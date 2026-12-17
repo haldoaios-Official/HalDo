@@ -346,6 +346,7 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   connection_id TEXT PRIMARY KEY NOT NULL,
   tenant_id TEXT NOT NULL,
   created_by_user_id TEXT NOT NULL,
+  consent_id TEXT NOT NULL,
   provider_id TEXT NOT NULL CHECK(length(provider_id) BETWEEN 1 AND 80),
   capability_id TEXT NOT NULL CHECK(length(capability_id) BETWEEN 1 AND 80),
   credential_kind TEXT NOT NULL CHECK(credential_kind IN ('byok','operator_secret')),
@@ -367,8 +368,14 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   revoked_at_ms INTEGER,
   FOREIGN KEY (tenant_id, created_by_user_id)
     REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (consent_id, created_by_user_id, tenant_id)
+    REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
   UNIQUE (connection_id, tenant_id, created_by_user_id),
   CHECK(connection_status <> 'verified' OR last_tested_at_ms IS NOT NULL),
+  CHECK(
+    (connection_status = 'revoked' AND revoked_at_ms IS NOT NULL)
+    OR (connection_status <> 'revoked' AND revoked_at_ms IS NULL)
+  ),
   CHECK(
     (credential_kind = 'byok'
       AND secret_algorithm = 'AES-256-GCM'
@@ -394,6 +401,42 @@ CREATE TABLE IF NOT EXISTS provider_connections (
 CREATE INDEX IF NOT EXISTS idx_provider_connections_owner
   ON provider_connections(tenant_id, created_by_user_id, provider_id, capability_id, connection_status);
 
+CREATE TRIGGER IF NOT EXISTS trg_provider_connection_consent_insert
+BEFORE INSERT ON provider_connections
+FOR EACH ROW
+WHEN NOT EXISTS (
+  SELECT 1 FROM consents
+  WHERE consent_id = NEW.consent_id
+    AND user_id = NEW.created_by_user_id
+    AND tenant_id = NEW.tenant_id
+    AND provider_id = NEW.provider_id
+    AND capability_id = NEW.capability_id
+    AND purpose = 'provider-connection'
+    AND revoked_at_ms IS NULL
+    AND granted_at_ms <= NEW.created_at_ms
+)
+BEGIN
+  SELECT RAISE(ABORT, 'provider_connection_consent_required');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_provider_connection_consent_active
+BEFORE UPDATE OF connection_status ON provider_connections
+FOR EACH ROW
+WHEN NEW.connection_status <> 'revoked'
+  AND NOT EXISTS (
+    SELECT 1 FROM consents
+    WHERE consent_id = NEW.consent_id
+      AND user_id = NEW.created_by_user_id
+      AND tenant_id = NEW.tenant_id
+      AND provider_id = NEW.provider_id
+      AND capability_id = NEW.capability_id
+      AND purpose = 'provider-connection'
+      AND revoked_at_ms IS NULL
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'provider_connection_consent_revoked');
+END;
+
 CREATE TRIGGER IF NOT EXISTS trg_provider_revocation_irreversible
 BEFORE UPDATE OF revoked_at_ms, connection_status ON provider_connections
 FOR EACH ROW
@@ -404,11 +447,12 @@ BEGIN
 END;
 
 CREATE TRIGGER IF NOT EXISTS trg_provider_identity_immutable
-BEFORE UPDATE OF connection_id, tenant_id, created_by_user_id, provider_id, capability_id, credential_kind, created_at_ms ON provider_connections
+BEFORE UPDATE OF connection_id, tenant_id, created_by_user_id, consent_id, provider_id, capability_id, credential_kind, created_at_ms ON provider_connections
 FOR EACH ROW
 WHEN NEW.connection_id IS NOT OLD.connection_id
   OR NEW.tenant_id IS NOT OLD.tenant_id
   OR NEW.created_by_user_id IS NOT OLD.created_by_user_id
+  OR NEW.consent_id IS NOT OLD.consent_id
   OR NEW.provider_id IS NOT OLD.provider_id
   OR NEW.capability_id IS NOT OLD.capability_id
   OR NEW.credential_kind IS NOT OLD.credential_kind
@@ -824,6 +868,9 @@ AFTER UPDATE OF revoked_at_ms ON consents
 FOR EACH ROW
 WHEN OLD.revoked_at_ms IS NULL AND NEW.revoked_at_ms IS NOT NULL
 BEGIN
+  UPDATE provider_connections
+    SET connection_status = 'revoked', revoked_at_ms = NEW.revoked_at_ms
+    WHERE consent_id = NEW.consent_id AND connection_status <> 'revoked';
   UPDATE identity_profiles
     SET profile_status = 'revoked', revoked_at_ms = NEW.revoked_at_ms,
         visibility = 'private', share_consent_id = NULL, is_default = 0,
