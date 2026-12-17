@@ -117,3 +117,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Echte KI-Text-/Audio-/Bildprovider sind noch nicht angeschlossen. Testadapter sind nur Regression-Fixtures und keine produktiven KI-Dienste.
 - Nächste technische Prüfung: native Media-Chromium-Regressionssuite um Offline-Zustand, Songentwurf, Sprache/Instrumente, Provider-Payload, Lyrics-Antwort, Audio-Decode, IndexedDB und Arrangement-Clip erweitern; parallel Experience-System-/Chat-/Emoji-Tests und den kanonischen Projektkatalog aktualisieren.
 
+### Musikstudio – lokale Text-zu-Instrumental-Komposition – 17.12.2026
+- Auf dem bereits laufenden Song-Composer wurde der separate lokale Kompositionsweg ergänzt.
+- Vier editierbare Patterns (Intro/Strophe/Refrain/Bridge), Piano-Roll-Noten und ein Acht-Takt-Arrangement werden aus Songbeschreibung/Lyrics abgeleitet und im existierenden Projekt gespeichert.
+- Vorhandene Patterns und Audio-Clips werden nicht still überschrieben; bei bestehendem Inhalt erscheint eine Bestätigungsabfrage.
+- Song-spezifisches BPM wird gespeichert und für die lokale Komposition sowie den späteren Provider übergeben.
+- Die Media-Chromium-Regression prüft nun die vier Patterns, acht Takte, Piano-Roll-Noten und einen nichtleeren PCM-WAV-Export.
+- Der lokale Weg ist keine KI-Songgenerierung und keine menschliche/AI-Singstimme. KI-Lyrics-/Audio bleibt adapterabhängig.
+
