@@ -846,3 +846,8 @@ Der Feature-Branch `feat/haldo-account-api-platform-20261217` enthält die erste
 ### Persönliche Identity-/Voice-Profile – Schemafortschritt 17.12.2026
 Die Entwurfsmigration enthält jetzt `identity_profiles` für persönliche Porträts und Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-/2D-/3D-Varianten sowie `voice_profiles` für getrennte Sprach-, Gesangs-, Dubbing- und Live-Assistant-Profile. Private Medien, Nutzer-Einwilligungen und optionale Provider-Verbindungen sind über Composite Foreign Keys an denselben User-/Tenant-Besitzer gebunden. Profilfreigaben benötigen eine gesonderte Sharing-Einwilligung. Das ist Schema- und Testgrundlage, keine bereits aktive Medien- oder Voice-Clone-Funktion.
 
+### 27. Identity-/Tenant-Schema – Owner- und Consent-Invarianten (17.12.2026)
+
+Die neue D1-Schemamigration ist im Feature-Branch weiter gehärtet: Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft, Tenant-Owner können nicht stillschweigend transferiert/herabgestuft werden, tenant-gebundene Einwilligungen benötigen echte Mitgliedschaft und Identitäts-/Voice-Sharing verlangt jeweils einen gesonderten Zweck-Consent. Widerruf der Profil-Einwilligung deaktiviert das Profil; Widerruf der Share-Einwilligung entfernt die öffentliche/freigegebene Sichtbarkeit. Bei Kontosperre werden aktive Sessions widerrufen. Der Schema-Vertragstest prüft diese Fälle.
+
+**Statusgrenze:** Nur Migration/SQLite-Testvertrag im Draft-Branch. Keine angewendete D1-Migration, kein echter Login, keine laufende Tenant-Autorisierung, keine private Medien-API und kein Provider-Vault. Worker bleibt fail-closed.
