@@ -299,7 +299,7 @@
         render();bind();say(asset.name+' wurde in Takt '+(bar+1)+' eingefügt.');
         return true;
       }
-      function removeAudioClip(clipId){state.audioClips=state.audioClips.filter(function(c){return c.id!==clipId;});save();render();bind();say('Audio-Clip aus dem Arrangement entfernt.');}
+      function removeAudioClip(clipId){var previous=state.audioClips.slice();state.audioClips=state.audioClips.filter(function(c){return c.id!==clipId;});if(!save()){state.audioClips=previous;say('Audio-Clip konnte nicht dauerhaft entfernt werden. Der bisherige Arrangement-Zustand bleibt erhalten.');return false;}render();bind();say('Audio-Clip aus dem Arrangement entfernt.');return true;}
       function stopAssetPreview(){
         previewToken++;var source=previewSource,ctx=previewContext;previewSource=null;previewContext=null;
         if(source){source.onended=null;try{source.stop();}catch(e){}}
