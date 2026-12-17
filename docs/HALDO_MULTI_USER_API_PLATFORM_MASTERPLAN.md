@@ -267,3 +267,24 @@ Die Schemafassung verlangt bei jeder Provider-Verbindung eine Einwilligung, die 
 
 Der Test `scripts/test-identity-schema.py` prüft falsche Provider-/Capability-Einwilligungen, fehlende BYOK-Verschlüsselungsfelder, Operator-Secret-Referenzen und den automatischen Verbindungswiderruf. Das beweist nur die lokale SQLite-/D1-Schema-Invariante; es implementiert noch keine Consent-Oberfläche, keine Authentifizierung und keinen Provider-Aufruf.
 
+## 14. Verifizierte Kontoaktivierung und Provider-Consent – 17.12.2026
+
+### Verifizierte E-Mail vor Status "active"
+Die Tabelle `users` erzwingt nun `account_status <> 'active' OR email_verified_at_ms IS NOT NULL`. Ein Konto ohne bestätigten E-Mail-Zeitstempel kann weder direkt als aktiv eingefügt noch von `pending` auf `active` aktualisiert werden. Dadurch greifen die bestehenden Tenant- und Session-Trigger nur für verifizierte Konten.
+
+Das Schema implementiert noch keinen E-Mail-Versand, Einmal-Link, Rate-Limit, Challenge-Validierungsendpunkt oder Recovery-Prozess. Der Worker muss später den Challenge-Hash einmalig verbrauchen, Ablaufzeit prüfen und den Verifikationszeitpunkt atomar eintragen.
+
+### Exakte Einwilligung jeder Provider-Verbindung
+`provider_connections` referenziert jetzt mit einem zusammengesetzten Fremdschlüssel einen Consent desselben Erstellers und Tenants. Vor dem Anlegen muss die Einwilligung exakt `provider_id`, `capability_id` und Zweck `provider-connection` entsprechen und noch aktiv sein. Die Consent-ID ist danach unveränderlich. Wird diese Einwilligung widerrufen, markiert ein Datenbanktrigger die zugehörige Provider-Verbindung als `revoked` und setzt einen Widerrufszeitstempel. Die Verbindung kann nicht reaktiviert werden.
+
+Ein späterer Nutzer-Neuanschluss benötigt eine neue Einwilligung und eine neue Verbindung. Der Consent-Widerruf ist nicht automatisch ein Widerruf des API-Schlüssels beim externen Anbieter; dazu braucht HalDo eine separate, vom Provider unterstützte Revoke-Aktion oder einen klaren Nutzerhinweis.
+
+### Prüfvertrag
+`scripts/test-identity-schema.py` prüft jetzt:
+- verweigerte Aktivierung ohne E-Mail-Verifizierung;
+- Provider-Consent für denselben Owner/Tenant/Provider/Capability;
+- Ablehnung eines Consent für den falschen Provider oder die falsche Fähigkeit;
+- den automatischen und irreversiblen Widerruf der verknüpften Provider-Verbindung.
+
+Diese Prüfungen belegen Datenbankinvarianten im lokalen SQLite-/D1-kompatiblen Test, keine produktive Registrierung, Consent-UI, Authentifizierung oder Providerverbindung.
+
