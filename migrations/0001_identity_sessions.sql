@@ -3,8 +3,6 @@
 -- This migration is a design/schema artifact only until a D1 database is
 -- explicitly provisioned and the reviewed migration is applied.
 
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   user_id TEXT PRIMARY KEY NOT NULL,
   email_normalized TEXT NOT NULL UNIQUE COLLATE NOCASE
