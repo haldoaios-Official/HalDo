@@ -108,3 +108,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Beide Regexe wurden auf echte Unicode-Mark-Erkennung (`[\u0300-\u036f]`) und echte Whitespace-Tokenisierung (`\s+`) korrigiert.
 - Ein isolierter Node-Smoke-Test mit „Was bedeutet Xwedê?“ liefert jetzt den Xwedê-Artikel und die Erklärung mit Quellen. Der Browser-Test prüft zusätzlich die unakzentierte Eingabe „Was bedeutet Xwede?“ als gleichwertigen Suchweg.
 - Vollständige Chromium-Abnahme steht noch aus; die korrigierten Läufe müssen den öffentlichen Direktaufruf und die gerenderte Frageantwort bestehen.
+
+### DataVault-Sicherheitsgrenze – 17.12.2026
+- AES-GCM-256 / PBKDF2-SHA-256 verschlüsselt die Nutzdatensätze; der nicht extrahierbare Schlüssel bleibt nur im Registerkarten-Arbeitsspeicher. Backup-Import prüft Passphrase und authentifizierte Datensätze, bevor IndexedDB atomar beschrieben wird.
+- Die Professional-Apps verwenden anwaelte-pro, gesetze-pro und logo-patent-pro als logische Namespace-IDs; Filter verhindern versehentliche appübergreifende Lese-/Löschvorgänge im normalen Fach-App-Ablauf.
+- **Wichtige Grenze:** window.HalDo.DataVault ist ein gemeinsamer Dienst im selben Browser-Origin. Beliebiger JavaScript-Code dieses Origins kann öffentliche Methoden aufrufen und unscoped list()/get() verwenden. Namespace ist daher keine harte Sicherheitsgrenze gegen kompromittierte/bösartige Same-Origin-Module.
+- Der Vault ist für vertrauenswürdige First-Party-HalDo-Module ausgelegt; nicht vertrauenswürdige Plugins oder unabhängige Mandanten benötigen getrennte Origins bzw. einen authentifizierten Server mit eigener Autorisierung.
+- README und Vault-Oberfläche zeigen diese Grenze explizit. Der Tresor ist kein freigegebenes Kanzlei-, Mandanten- oder Gesundheitsdatensystem.
+
