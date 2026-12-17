@@ -493,7 +493,7 @@
       "type": "JavaScript",
       "area": "HalDo Fach-Apps",
       "status": "loaded-in-shell",
-      "size": 38307
+      "size": 38303
     },
     {
       "path": "HalDo/apps/qr/LICENSE-qrcode-generator.txt",
@@ -577,7 +577,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 42965
+      "size": 42961
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -6604,7 +6604,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 16390
+      "size": 17090
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
