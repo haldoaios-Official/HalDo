@@ -733,6 +733,7 @@
           if(!mime.toLowerCase().startsWith('audio/'))throw new Error('Der Dienst hat kein Audioformat zurückgegeben.');
           var filename=String(result.fileName||'HalDo-AI-Song-'+Date.now()+'.wav').replace(/[\\\\/:*?"<>|]+/g,'-').slice(0,120);
           var file=new File([blob],filename,{type:mime});
+          state.bpm=draft.bpm;state.bars=8;
           var assetId=await importAudioFile(file);
           if(!assetId)throw new Error('Der erzeugte Song konnte nicht in der lokalen Audiobibliothek gespeichert werden.');
           state.songDraft=Object.assign({},draft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId});
