@@ -153,13 +153,41 @@ assert.equal(musicLyricsSuite.lastSuccessfulCommit,'9f968e95e2a52b7632fd4a1284be
 assert.equal(musicLyricsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230');
 assert.equal(musicLyricsSuite.testFile,'scripts/test-native-media-studios.mjs');
 assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-studios.yml');
+const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
+const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
+for (const [suite,appName,testFile,workflowFile,runId] of [
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50081077419'],
+  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50081077027']
+]) {
+  assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
+  assert.deepEqual([suite.passedChecks,suite.totalChecks],[1,1]);
+  assert.equal(suite.testFile,testFile);
+  assert.equal(suite.workflowFile,workflowFile);
+  assert.equal(suite.lastSuccessfulCommit,'fe1e27f62a9600a650b78454b746a765c0051b12');
+  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/'+runId);
+  assert.ok(suite.verifiedScopes.length>=2);
+}
+assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
+
 assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
 
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'25f8497277f5ffabe042b4360d0d5b4978b8cad2');
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'fe1e27f62a9600a650b78454b746a765c0051b12');
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'fe1e27f62a9600a650b78454b746a765c0051b12');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length,19);
+assert.equal(new Set(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns).size,19);
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemChecks,36);
+assert.equal(manifest.currentPrCandidateVerification.mediaStudioCoreChecks,27);
+assert.equal(manifest.currentPrCandidateVerification.mediaStudioMainShellChecks,15);
+assert.equal(manifest.currentPrCandidateVerification.musicProjectPortabilityChecks,12);
+assert.equal(manifest.currentPrCandidateVerification.anatomyAppBrowserChecks,34);
+assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50081077123');
+assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50081075653');
 assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'9f968e95e2a52b7632fd4a1284be0a7a6696eecf');
 assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230');
 
