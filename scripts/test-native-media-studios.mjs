@@ -399,7 +399,7 @@ try {
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoSongServiceCalls=[];
-    window.HalDoServices={music:{
+    window.HalDoServices=Object.assign({},window.HalDoServices||{},{music:{
       async generateLyrics(payload){
         window.__haldoSongServiceCalls.push({kind:'lyrics',payload});
         return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
@@ -408,7 +408,7 @@ try {
         window.__haldoSongServiceCalls.push({kind:'audio',payload});
         return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
       }
-    }};
+    }});
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
