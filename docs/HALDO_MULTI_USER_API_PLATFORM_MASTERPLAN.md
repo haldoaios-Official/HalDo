@@ -240,3 +240,6 @@ Die Schemafassung wurde im Branch weiter gehärtet. Zusätzlich zu den Tabellen/
 Der SQLite-Vertragstest enthält Negativfälle für inaktive Tenant-Owner, falsche Owner-Rollen, Owner-Löschung/-Demotion, fremde Tenant-Consents, falsche Profil-/Sharing-Consents, Widerruf von Profil-/Sharing-Rechten sowie Sessionwiderruf bei Kontosperrung.
 
 **Abgrenzung:** Diese Trigger und Constraints härten nur die Datenbankstruktur. Sie ersetzen weder eine serverseitige Autorisierung pro API-Request noch einen echten Auth-/CSRF-/Providerdienst. Die Migration bleibt unapplied, und der Cloudflare Worker bleibt fail-closed.
+
+### Datenformate und Medienintegrität
+Die Migration validiert zusätzlich die Form der strukturierten Daten: Listenfelder (Provider-Scopes, erlaubte Modelle, App-Allowlist, Locale-Codes, Consent-Datenkategorien und Passkey-Transporte) müssen gültige JSON-Arrays sein; Profil-/Audit-Metadaten müssen gültige JSON-Objekte sein. Medien-SHA-256 wird als genau 64 Zeichen langer kleingeschriebener Hexwert geprüft. Ungültige Formate dürfen nicht erst in der UI auffallen.
