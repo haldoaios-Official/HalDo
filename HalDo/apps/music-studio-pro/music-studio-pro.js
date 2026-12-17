@@ -962,7 +962,25 @@
             if(!response.ok)throw new Error('Generierte Audiodatei konnte nicht geladen werden ('+response.status+').');
             var finalAudioUrl=new URL(response.url||audioUrl.href,window.location.href);
             if(finalAudioUrl.origin!==window.location.origin)throw new Error('Die geladene Audiodatei wurde auf einen fremden Origin umgeleitet.');
-            blob=await response.blob();
+            var maxAudioBytes=20*1024*1024,contentLength=response.headers.get('content-length');
+            if(contentLength!==null&&Number(contentLength)>maxAudioBytes){
+              try{if(response.body)await response.body.cancel();}catch(cancelError){}
+              throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+            }
+            if(!response.body||typeof response.body.getReader!=='function')throw new Error('Sicherer Audio-Download wird von diesem Browser nicht unterstützt.');
+            var audioReader=response.body.getReader(),audioChunks=[],audioByteLength=0,audioPart;
+            while(true){
+              audioPart=await audioReader.read();
+              if(audioPart.done)break;
+              audioByteLength+=audioPart.value.byteLength;
+              if(audioByteLength>maxAudioBytes){
+                try{await audioReader.cancel();}catch(cancelError){}
+                throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+              }
+              audioChunks.push(audioPart.value);
+            }
+            if(audioByteLength<44)throw new Error('Die Audiodatei ist leer oder beschädigt.');
+            blob=new Blob(audioChunks,{type:result.mimeType||response.headers.get('content-type')||''});
           }
           if(blob instanceof ArrayBuffer||ArrayBuffer.isView(blob))blob=new Blob([blob],{type:result.mimeType||'audio/wav'});
           if(!(blob instanceof Blob))throw new Error('Der Musikdienst muss audioBlob/audio oder eine gleich-origin audioUrl zurückgeben.');
