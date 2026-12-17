@@ -108,3 +108,12 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Beide Regexe wurden auf echte Unicode-Mark-Erkennung (`[\u0300-\u036f]`) und echte Whitespace-Tokenisierung (`\s+`) korrigiert.
 - Ein isolierter Node-Smoke-Test mit „Was bedeutet Xwedê?“ liefert jetzt den Xwedê-Artikel und die Erklärung mit Quellen. Der Browser-Test prüft zusätzlich die unakzentierte Eingabe „Was bedeutet Xwede?“ als gleichwertigen Suchweg.
 - Vollständige Chromium-Abnahme steht noch aus; die korrigierten Läufe müssen den öffentlichen Direktaufruf und die gerenderte Frageantwort bestehen.
+
+### Chat Pro, Emoji Pro Max und Song Studio – 17.12.2026
+- Integrationszweig \`feat/haldo-chat-emoji-pro-max-20261217\` als Arbeitsbereich angelegt; \`main\` blieb während der Änderungen unverändert.
+- Chat Pro: separate Chat-Fenster pro Unterhaltung, Suchfeld, Export-/Teilen-Aktion und Emoji-Sticker-Übergabe. Ohne Backend bleibt Zustellung lokal gekennzeichnet.
+- Emoji Pro Max: Porträtauswahl aus der lokalen PersonalPhotoLibrary für beide Figuren, mehrstufige Szenen aus natürlich formulierter Beschreibung, Gedankenblasen und portable SVG-/PNG-Exporte mit eingebetteten Fotos.
+- Musikstudio: bestehende Oberfläche optisch erneuert und Song-Composer-Tab mit gespeicherten Draft-Daten sowie Adaptervertrag für Lyrics-/Audioerzeugung ergänzt.
+- Echte KI-Text-/Audio-/Bildprovider sind noch nicht angeschlossen. Testadapter sind nur Regression-Fixtures und keine produktiven KI-Dienste.
+- Nächste technische Prüfung: native Media-Chromium-Regressionssuite um Offline-Zustand, Songentwurf, Sprache/Instrumente, Provider-Payload, Lyrics-Antwort, Audio-Decode, IndexedDB und Arrangement-Clip erweitern; parallel Experience-System-/Chat-/Emoji-Tests und den kanonischen Projektkatalog aktualisieren.
+
