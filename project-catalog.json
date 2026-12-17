@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c5e4130bc5d18ee1dd123b31e99db934b4dac764",
+    "commit": "47bef8ff0dcc3c91b7280636fb474b7ce4e510e6",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -101,7 +101,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 15816
+      "size": 16070
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -6569,7 +6569,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 16879
+      "size": 17137
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",

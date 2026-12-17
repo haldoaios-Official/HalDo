@@ -70,9 +70,15 @@ async function launch(page,id){
 }
 
 try{
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const address=server.address();
-  const base='http://127.0.0.1:'+address.port;
+  let base=process.env.HALDO_PAGES_URL||'';
+  if(!base){
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const address=server.address();
+    base='http://127.0.0.1:'+address.port;
+  }
+  const normalizedBase=base.endsWith('/')?base:base+'/';
+  const indexURL=new URL('index.html',normalizedBase);
+  indexURL.searchParams.set('qrPagesSmoke',String(Date.now()));
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({acceptDownloads:true});
   const page=await context.newPage({viewport:{width:1440,height:1000}});
@@ -84,7 +90,7 @@ try{
     try{origin=new URL(url).origin;}catch{}
     if(origin!==localOrigin&&/qrcode-generator|qr-api|qr-service|barcode-api|jsdelivr\.net\/npm\/qrcode|unpkg\.com\/qrcode/i.test(url))externalQrRequests.push(url);
   });
-  await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.goto(indexURL.toString(),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.QRApps&&window.HalDo.QRApps.version==='1.0.0'),null,{timeout:30000});
   await dismissWelcome(page);
 
@@ -296,5 +302,5 @@ try{
   console.log('HalDo QR Sticker Chromium: '+stickerChecks.length+'/6 checks passed.');
 }finally{
   if(browser)await browser.close();
-  await new Promise(resolve=>server.close(resolve));
+  if(server.listening)await new Promise(resolve=>server.close(resolve));
 }
