@@ -10656,7 +10656,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     H:['weather','worldclock'],
     I:['science-lab','scientific','stats','analyzer'],
     J:['ezidi'],
-    K:[],
+    K:['emoji-pro','keyboard-pro'],
     L:['translator'],
     M:['music','music-studio','video-studio','video','gallery','podcasts','radio','mediathek','streaming','playlists','karaoke','camera'],
     N:['notes','sticky','clipboard','bookmarks','documents'],
@@ -10830,7 +10830,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   H.ChatPro = (() => {
     const KEY='chat_pro_v1';
     const initial=()=>load(KEY,{conversations:[],aiConsent:false});
-    const persist=s=>save(KEY,s);
+    const persist=s=>{const ok=save(KEY,s);try{window.dispatchEvent(new CustomEvent('haldo:chat-pro-updated',{detail:{key:KEY}}));}catch(e){}return ok;};
     const service=()=>window.HalDoServices&&window.HalDoServices.chat;
     const open=(conversationId)=>{
       const id=uid('chatpro');
@@ -14979,6 +14979,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <script src="HalDo/apps/personal/haldo-goals-workspace.js"></script>
 <script src="HalDo/apps/personal/haldo-journal-workspace.js"></script>
 <script src="./HalDo/apps/keyboard-pro/keyboard-studio-pro.js"></script>
+<script src="./HalDo/apps/emoji-pro/haldo-emoji-pro.js"></script>
 <script src="./HalDo/apps/personal/haldo-breathing-workspace.js"></script>
 
 <!-- HALDO SHARED CONTROL CONTRACT · consent-gated input and explicit sensor adapter lifecycle -->
