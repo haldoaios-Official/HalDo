@@ -1343,7 +1343,7 @@ try{
   await dismissWelcome(legacyKdfPage);
   await legacyKdfPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
   const legacyKdfPassphrase='HalDo-Legacy-KDF-2026!';
-  await legacyKdfPage.evaluate(async passphrase=>{
+  const legacyKdfEnvelopeSeed=await legacyKdfPage.evaluate(async passphrase=>{
     const encoder=new TextEncoder();
     const salt=crypto.getRandomValues(new Uint8Array(16));
     const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -1355,23 +1355,41 @@ try{
       author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],aiConsent:false};
     const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(state)));
     const b64=bytes=>btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(''));
-    const envelope={v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
+    return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
       salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
-    if(window.HalDo.Store.set('master150_chat_pro_v1',envelope)!==true)throw new Error('Could not seed legacy encrypted Chat Pro fixture.');
   },legacyKdfPassphrase);
+  // Unsupported work factors are rejected before PBKDF2 runs, preventing a
+  // modified local envelope from forcing an attacker-controlled iteration cost.
+  const unsupportedKdfEnvelope={...legacyKdfEnvelopeSeed,iterations:999999999};
+  assert.equal(await legacyKdfPage.evaluate(envelope=>window.HalDo.Store.set('master150_chat_pro_v1',envelope)===true,unsupportedKdfEnvelope),true);
   const legacyKdfWindowId=await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.open());
   const legacyKdfShell=legacyKdfPage.locator('#'+legacyKdfWindowId+' .hdx-chat-shell');
+  await dismissWelcome(legacyKdfPage);
   await legacyKdfShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-vault-error]').filter({hasText:'Passphrase falsch'}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'Unsupported iteration counts must not expose encrypted private state.');
+  assert.equal(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')).iterations),999999999,
+    'The invalid envelope must not be rewritten or silently normalized.');
+  assert.equal(await legacyKdfPage.evaluate(envelope=>window.HalDo.Store.set('master150_chat_pro_v1',envelope)===true,legacyKdfEnvelopeSeed),true);
+
   await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
   await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
   await legacyKdfShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
   await legacyKdfShell.getByText('Bestehender 210000er Chat-Tresor bleibt lesbar.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  await legacyKdfShell.locator('[data-chat-input]').fill('Neue Nachricht im alten 210k-Tresor.');
+  await legacyKdfShell.locator('[data-action="send-chat"]').click();
+  await legacyKdfShell.getByText('Neue Nachricht im alten 210k-Tresor.',{exact:true}).waitFor({state:'visible',timeout:5000});
   const legacyKdfEnvelope=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
   assert.equal(legacyKdfEnvelope.v,2);
   assert.equal(legacyKdfEnvelope.iterations,210000,
-    'Unlocking a legacy v2 archive must retain its true derivation factor until an explicit re-key is implemented.');
+    'Unlocking and updating a legacy v2 archive must retain its true derivation factor until an explicit re-key is implemented.');
   assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Bestehender 210000er Chat-Tresor bleibt lesbar.'),false,
     'Legacy v2 content must remain encrypted at rest.');
+  assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Neue Nachricht im alten 210k-Tresor.'),false,
+    'New writes to a legacy v2 archive must remain encrypted and not mislabel the derivation factor.');
   assert.deepEqual(legacyKdfErrors,[],'Legacy v2 PBKDF2 compatibility must not introduce browser errors.');
   await legacyKdfContext.close();
 
