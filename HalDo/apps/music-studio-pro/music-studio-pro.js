@@ -283,12 +283,20 @@
         return Promise.reject(new Error('Gespeicherte Audio-Daten haben ein unbekanntes Format.'));
       }
       function addAudioClip(assetId){
-        var asset=state.audioAssets.find(function(a){return a.id===assetId;});if(!asset){say('Audiodatei nicht gefunden.');return false;}
+        var asset=state.audioAssets.find(function(a){return a.id===assetId;});
+        if(!asset){say('Audiodatei nicht gefunden.');return false;}
         if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return false;}
-        var used=state.audioClips.map(function(c){return c.bar;}),bar=0;while(bar<8&&used.indexOf(bar)>=0)bar++;
+        var used=state.audioClips.map(function(c){return c.bar;}),bar=0;
+        while(bar<8&&used.indexOf(bar)>=0)bar++;
         if(bar>=8)bar=0;
-        state.audioClips.push({id:'clip-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),assetId:assetId,bar:bar,gain:.8,pan:0,trimStart:0,trimEnd:Math.max(.01,Number(asset.duration)||.01)});
-        save();render();bind();say(asset.name+' wurde in Takt '+(bar+1)+' eingefügt.');
+        var clip={id:'clip-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),assetId:assetId,bar:bar,gain:.8,pan:0,trimStart:0,trimEnd:Math.max(.01,Number(asset.duration)||.01)};
+        state.audioClips.push(clip);
+        if(!save()){
+          state.audioClips=state.audioClips.filter(function(item){return item.id!==clip.id;});
+          say('Audio-Clip konnte nicht dauerhaft gespeichert werden. Der Clip wurde zurückgenommen.');
+          return false;
+        }
+        render();bind();say(asset.name+' wurde in Takt '+(bar+1)+' eingefügt.');
         return true;
       }
       function removeAudioClip(clipId){state.audioClips=state.audioClips.filter(function(c){return c.id!==clipId;});save();render();bind();say('Audio-Clip aus dem Arrangement entfernt.');}
@@ -314,11 +322,15 @@
       async function importAudioFile(file,options){
         options=options||{};
         if(!file)return;
+        if(options.addToArrangement&&state.audioClips.length>=64){
+          say('Maximal 64 Audio-Clips pro Projekt. Generierter Song wurde nicht importiert.');
+          return;
+        }
         var allowed=/\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm)$/i.test(file.name||'');
         if(!(String(file.type||'').toLowerCase().startsWith('audio/')||allowed)){say('Nicht unterstütztes Audioformat. Bitte WAV, MP3, M4A, AAC, OGG, OPUS oder FLAC wählen.');return;}
         if(file.size<44){say('Die Audiodatei ist leer oder beschädigt.');return;}
         if(file.size>20*1024*1024){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
-        var decodeCtx=null;
+        var decodeCtx=null,assetId=null,mediaStored=false;
         try{
           say('Audiodatei wird geprüft und decodiert…');
           var bytes=await file.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;
@@ -326,18 +338,30 @@
           decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
           if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
           if(closed)throw new Error('Das Studiofenster wurde geschlossen.');
-          var id='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-          var record={id:id,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
+          assetId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+          var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
           await mediaRequest('readwrite',function(store){return store.put(record);});
-          state.audioAssets.push({id:id,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
+          mediaStored=true;
+          state.audioAssets.push({id:assetId,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           if(options.addToArrangement){
-            if(!addAudioClip(id))throw new Error('Der generierte Song konnte nicht in das Arrangement eingefügt werden.');
+            if(!addAudioClip(assetId))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
           }else{
-            save();render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
+            if(!save())throw new Error('Die Audiodatei konnte nicht dauerhaft im Musikprojekt gespeichert werden.');
+            render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
           }
-          return id;
-        }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);}
-        finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
+          return assetId;
+        }catch(e){
+          if(assetId){
+            state.audioAssets=state.audioAssets.filter(function(asset){return asset.id!==assetId;});
+            state.audioClips=state.audioClips.filter(function(clip){return clip.assetId!==assetId;});
+          }
+          if(mediaStored&&assetId){
+            try{await mediaRequest('readwrite',function(store){return store.delete(assetId);});}
+            catch(cleanupError){console.error('HalDo Music Studio: Audio-Rollback fehlgeschlagen.',cleanupError);}
+          }
+          if(assetId)save();
+          say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);
+        }finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
       }
       function stopStreamTracks(stream){
         if(!stream||typeof stream.getTracks!=='function')return;
