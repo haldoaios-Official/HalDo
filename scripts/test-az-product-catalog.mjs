@@ -82,24 +82,24 @@ assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
 assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
-assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,23);
-assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,23);
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,95);
+assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,24);
+assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,24);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,96);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
-assert.equal(new Set(registryIds).size,95,'Registry IDs must be unique.');
-assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,95);
+assert.equal(new Set(registryIds).size,96,'Registry IDs must be unique.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,96);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
-assert.equal(staticIds.length,123);
-assert.equal(new Set(staticIds).size,123,'Static A-Z app IDs must not repeat.');
+assert.equal(staticIds.length,124);
+assert.equal(new Set(staticIds).size,124,'Static A-Z app IDs must not repeat.');
 const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
 const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
 assert.equal(moduleIds.length,10);
 assert.equal(systemIds.length,1);
 const mappedIds=staticIds.concat(moduleIds,systemIds);
-assert.equal(mappedIds.length,134);
-assert.equal(new Set(mappedIds).size,134,'All category assignments must be unique.');
-assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
+assert.equal(mappedIds.length,135);
+assert.equal(new Set(mappedIds).size,135,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,135);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
@@ -129,14 +129,23 @@ assert.ok(travelSource.includes('H.TripPlanner ='));
 assert.ok(travelSource.includes('H.Packing ='));
 assert.match(travelSource,/haldo_trips_v1/);
 assert.match(travelSource,/haldo_packing_v1/);
+const kCategory=catalog.categories.find(c=>c.code==='K');
+assert.ok(kCategory.staticIds.includes('emoji-pro'));
+assert.ok(kCategory.moduleOwnedIds.includes('keyboard-pro'),
+  'Keyboard Studio must retain its single module-owned K assignment.');
+assert.equal(kCategory.registeredApps.filter(app=>app.id==='emoji-pro').length,1);
+assert.equal(kCategory.registeredApps.find(app=>app.id==='emoji-pro').registrationSource,'static-category-map + dynamic-module');
+assert.ok(!kCategory.unresolvedPlannedApps.some(app=>app.id==='emoji-pro'));
+assert.equal(registryIds.filter(id=>id==='emoji-pro').length,1);
+assert.ok(index.includes('./HalDo/apps/emoji-pro/haldo-emoji-pro.js'));
 const tCategory=catalog.categories.find(c=>c.code==='T');
 assert.deepEqual(tCategory.registeredApps.map(app=>app.id),['trip','packing']);
 assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook','wonders']);
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
 assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,39);
-assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,95);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,96);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,240);
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
 assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
@@ -152,4 +161,4 @@ for(const category of catalog.categories){
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 95 runtime app IDs / 134 unique category mappings / 39 unresolved plans / 241 unspecified slots.');
+console.log('26 categories / 375 planned slots / 96 runtime app IDs / 135 unique category mappings / 39 unresolved plans / 240 unspecified slots.');
