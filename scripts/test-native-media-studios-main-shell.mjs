@@ -407,6 +407,11 @@ try {
   assert.match(apiText,/Noch nicht eingerichtet/);
   assert.match(apiText,/OpenAI/);
   assert.match(apiText,/Deepgram/);
+  assert.match(apiText,/Kurdish TTS/);
+  assert.match(apiText,/TTS-Key/);
+  assert.match(apiText,/Kurdish STT/);
+  assert.match(apiText,/STT-Key/);
+  assert.match(apiText,/Sorani ist beim Professional Voice Clone nicht verfügbar/);
   assert.doesNotMatch(apiText,/HALDO_TEST_LEGACY_(?:OPENAI|DEEPGRAM)_SECRET_DO_NOT_USE/);
   assert.equal(await apiRoot.locator('[data-provider]').count(),0,'The API center must not expose provider key inputs.');
   assert.equal(await apiRoot.locator('[data-save]').count(),0,'The API center must not offer local provider-key saving.');
