@@ -258,6 +258,30 @@
       '@media(prefers-reduced-motion:reduce){.hemo-root *{scroll-behavior:auto!important;transition:none!important}}'
     ].join('');
   }
+  function blobAsDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(reader.error || new Error('Foto konnte nicht eingebettet werden.')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function createPortableSvg(state) {
+    var normalized = normalizeState(state), svg = createSvg(normalized), ids = [normalized.photoA, normalized.photoB];
+    var replacements = {};
+    for (var i = 0; i < ids.length; i++) {
+      var photo = photoAsset(ids[i]);
+      if (!photo || replacements[photo.src]) continue;
+      var response = await fetch(photo.src, { credentials:'same-origin' });
+      if (!response.ok) throw new Error('Dein HalDo-Porträt konnte nicht lokal geladen werden ('+response.status+').');
+      replacements[photo.src] = await blobAsDataUrl(await response.blob());
+    }
+    Object.keys(replacements).forEach(function (src) {
+      svg = svg.split(src).join(replacements[src]);
+    });
+    return svg;
+  }
+
   function open(options) {
     options = options || {};
     if (!H.Win || typeof H.Win.open !== 'function') {
@@ -389,29 +413,6 @@
       var url = URL.createObjectURL(blob), link = global.document.createElement('a');
       link.href = url; link.download = name; link.click();
       global.setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
-    }
-    function blobAsDataUrl(blob) {
-      return new Promise(function (resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function () { resolve(String(reader.result || '')); };
-        reader.onerror = function () { reject(reader.error || new Error('Foto konnte nicht eingebettet werden.')); };
-        reader.readAsDataURL(blob);
-      });
-    }
-    async function createPortableSvg(state) {
-      var normalized = normalizeState(state), svg = createSvg(normalized), ids = [normalized.photoA, normalized.photoB];
-      var replacements = {};
-      for (var i = 0; i < ids.length; i++) {
-        var photo = photoAsset(ids[i]);
-        if (!photo || replacements[photo.src]) continue;
-        var response = await fetch(photo.src, { credentials:'same-origin' });
-        if (!response.ok) throw new Error('Dein HalDo-Porträt konnte nicht lokal geladen werden ('+response.status+').');
-        replacements[photo.src] = await blobAsDataUrl(await response.blob());
-      }
-      Object.keys(replacements).forEach(function (src) {
-        svg = svg.split(src).join(replacements[src]);
-      });
-      return svg;
     }
     async function exportSvg() {
       var out = payload();
