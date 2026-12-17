@@ -114,7 +114,8 @@ CREATE TABLE IF NOT EXISTS consents (
   policy_version TEXT NOT NULL,
   granted_at_ms INTEGER NOT NULL,
   revoked_at_ms INTEGER,
-  created_at_ms INTEGER NOT NULL
+  created_at_ms INTEGER NOT NULL,
+  UNIQUE (consent_id, user_id, tenant_id)
 );
 CREATE INDEX IF NOT EXISTS idx_consents_user_provider
   ON consents(user_id, provider_id, capability_id, revoked_at_ms);
@@ -142,6 +143,7 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   revoked_at_ms INTEGER,
   FOREIGN KEY (tenant_id, created_by_user_id)
     REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  UNIQUE (connection_id, tenant_id, created_by_user_id),
   CHECK(
     (credential_kind = 'byok'
       AND secret_algorithm = 'AES-256-GCM'
@@ -200,10 +202,117 @@ CREATE TABLE IF NOT EXISTS private_media (
   created_at_ms INTEGER NOT NULL,
   deleted_at_ms INTEGER,
   FOREIGN KEY (tenant_id, owner_user_id)
-    REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT
+    REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  UNIQUE (media_id, tenant_id, owner_user_id, media_kind)
 );
 CREATE INDEX IF NOT EXISTS idx_private_media_owner_active
   ON private_media(tenant_id, owner_user_id, deleted_at_ms, created_at_ms);
+
+
+-- User-owned identity variants (human portrait, 2D/3D avatar, android, cyborg, etc.).
+-- All media references are constrained to the same owner and tenant.
+CREATE TABLE IF NOT EXISTS identity_profiles (
+  identity_profile_id TEXT PRIMARY KEY NOT NULL,
+  tenant_id TEXT NOT NULL,
+  owner_user_id TEXT NOT NULL,
+  profile_type TEXT NOT NULL CHECK(profile_type IN (
+    'personal_human','avatar_2d','avatar_3d','android','cyborg','robot','hologram','golden_angel'
+  )),
+  display_name TEXT NOT NULL CHECK(length(display_name) BETWEEN 1 AND 120),
+  source_portrait_media_id TEXT,
+  source_portrait_media_kind TEXT CHECK(source_portrait_media_kind IN ('photo','avatar','image')),
+  rendered_media_id TEXT,
+  rendered_media_kind TEXT CHECK(rendered_media_kind IN ('photo','avatar','image')),
+  profile_metadata_json TEXT NOT NULL DEFAULT '{}',
+  visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),
+  consent_id TEXT NOT NULL,
+  share_consent_id TEXT,
+  is_default INTEGER NOT NULL DEFAULT 0 CHECK(is_default IN (0,1)),
+  profile_status TEXT NOT NULL DEFAULT 'active'
+    CHECK(profile_status IN ('draft','active','disabled','revoked','deleted')),
+  created_at_ms INTEGER NOT NULL,
+  updated_at_ms INTEGER NOT NULL,
+  revoked_at_ms INTEGER,
+  FOREIGN KEY (tenant_id, owner_user_id)
+    REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (source_portrait_media_id, tenant_id, owner_user_id, source_portrait_media_kind)
+    REFERENCES private_media(media_id, tenant_id, owner_user_id, media_kind) ON DELETE RESTRICT,
+  FOREIGN KEY (rendered_media_id, tenant_id, owner_user_id, rendered_media_kind)
+    REFERENCES private_media(media_id, tenant_id, owner_user_id, media_kind) ON DELETE RESTRICT,
+  FOREIGN KEY (consent_id, owner_user_id, tenant_id)
+    REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
+  FOREIGN KEY (share_consent_id, owner_user_id, tenant_id)
+    REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
+  CHECK(
+    (source_portrait_media_id IS NULL AND source_portrait_media_kind IS NULL)
+    OR
+    (source_portrait_media_id IS NOT NULL AND source_portrait_media_kind IN ('photo','avatar','image'))
+  ),
+  CHECK(
+    (rendered_media_id IS NULL AND rendered_media_kind IS NULL)
+    OR
+    (rendered_media_id IS NOT NULL AND rendered_media_kind IN ('photo','avatar','image'))
+  ),
+  CHECK(profile_type <> 'personal_human' OR source_portrait_media_id IS NOT NULL),
+  CHECK(
+    (visibility = 'private' AND share_consent_id IS NULL)
+    OR
+    (visibility = 'shared' AND share_consent_id IS NOT NULL)
+  )
+);
+CREATE INDEX IF NOT EXISTS idx_identity_profiles_owner
+  ON identity_profiles(tenant_id, owner_user_id, profile_status, profile_type);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_identity_profiles_one_default
+  ON identity_profiles(tenant_id, owner_user_id)
+  WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
+
+-- Personal speech/singing/dubbing profiles are separate capabilities.
+-- Provider voice references are opaque IDs, never API keys or bearer tokens.
+CREATE TABLE IF NOT EXISTS voice_profiles (
+  voice_profile_id TEXT PRIMARY KEY NOT NULL,
+  tenant_id TEXT NOT NULL,
+  owner_user_id TEXT NOT NULL,
+  display_name TEXT NOT NULL CHECK(length(display_name) BETWEEN 1 AND 120),
+  voice_mode TEXT NOT NULL CHECK(voice_mode IN ('speech','singing','dubbing','live_assistant')),
+  source_audio_media_id TEXT NOT NULL,
+  source_audio_media_kind TEXT NOT NULL DEFAULT 'audio_sample'
+    CHECK(source_audio_media_kind = 'audio_sample'),
+  provider_connection_id TEXT,
+  provider_voice_ref TEXT CHECK(provider_voice_ref IS NULL OR length(provider_voice_ref) BETWEEN 1 AND 160),
+  provider_model_id TEXT CHECK(provider_model_id IS NULL OR length(provider_model_id) BETWEEN 1 AND 120),
+  locale_codes_json TEXT NOT NULL DEFAULT '[]',
+  verification_status TEXT NOT NULL DEFAULT 'unverified'
+    CHECK(verification_status IN ('unverified','pending','verified','rejected','revoked')),
+  profile_status TEXT NOT NULL DEFAULT 'draft'
+    CHECK(profile_status IN ('draft','active','disabled','revoked','deleted')),
+  visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),
+  consent_id TEXT NOT NULL,
+  share_consent_id TEXT,
+  is_default INTEGER NOT NULL DEFAULT 0 CHECK(is_default IN (0,1)),
+  created_at_ms INTEGER NOT NULL,
+  updated_at_ms INTEGER NOT NULL,
+  revoked_at_ms INTEGER,
+  FOREIGN KEY (tenant_id, owner_user_id)
+    REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (source_audio_media_id, tenant_id, owner_user_id, source_audio_media_kind)
+    REFERENCES private_media(media_id, tenant_id, owner_user_id, media_kind) ON DELETE RESTRICT,
+  FOREIGN KEY (provider_connection_id, tenant_id, owner_user_id)
+    REFERENCES provider_connections(connection_id, tenant_id, created_by_user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (consent_id, owner_user_id, tenant_id)
+    REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
+  FOREIGN KEY (share_consent_id, owner_user_id, tenant_id)
+    REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
+  CHECK(
+    (visibility = 'private' AND share_consent_id IS NULL)
+    OR
+    (visibility = 'shared' AND share_consent_id IS NOT NULL)
+  )
+);
+CREATE INDEX IF NOT EXISTS idx_voice_profiles_owner
+  ON voice_profiles(tenant_id, owner_user_id, voice_mode, profile_status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_voice_profiles_one_default_per_mode
+  ON voice_profiles(tenant_id, owner_user_id, voice_mode)
+  WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
 
 CREATE TABLE IF NOT EXISTS usage_ledger (
   usage_id TEXT PRIMARY KEY NOT NULL,
