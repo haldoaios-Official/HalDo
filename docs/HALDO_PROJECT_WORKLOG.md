@@ -142,3 +142,9 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Session-Erstellung ist auf aktive Konten begrenzt; ein Kontosuspend widerruft aktive Sessions.
 - Provider-Status `verified` braucht einen dokumentierten letzten Testzeitpunkt.
 - `scripts/test-identity-schema.py` deckt diese Negativ-/Widerrufsregeln ab. Die SQLite-Vertragsprüfung läuft über den Cloudflare-Worker-Workflow. Die Migration bleibt nicht angewendet; der Worker bleibt ohne D1-Bindung, Login, Session- und Providerlaufzeit fail-closed.
+
+### Datenformate und Medienintegrität – Schema-Nachtrag
+- JSON-Felder für Scopes, Allowlist, Modelle, Locale-Codes, Consent-Kategorien und Passkey-Transporte werden auf Array-Form geprüft; Profil-/Audit-Metadaten auf Objekt-Form.
+- Medien-Hashwerte müssen 64 Zeichen gültiges kleingeschriebenes Hex sein; Challenge-Zielhashes sind null oder 32 Byte.
+- scripts/test-identity-schema.py prüft nun negative Einfügungen für fehlerhafte JSON-Formate und Hashlängen/-zeichen.
+- D1-Unterstützung für SQLite-JSON-Erweiterung wurde gegen die offizielle D1-SQL-API geprüft. Die Migration bleibt unapplied, bis eine echte Datenbank-ID/Berechtigung, Backup- und Review-Freigabe existieren.
