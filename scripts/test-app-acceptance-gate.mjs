@@ -119,7 +119,7 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','fitness','qr','qr-sticker','system-center']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
 
@@ -161,8 +161,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 6);
-assert.equal(registryIds.length - partial, 89);
+assert.equal(partial, 8);
+assert.equal(registryIds.length - partial, 87);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -196,5 +196,5 @@ assert.ok(auditDoc.includes('**95 aktive Registry-Apps**'));
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 95 apps; A-Z: 26 categories; configured: 134/134; visible: 95/95.');
 console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 6 partially browser-tested; 89 with app-specific acceptance still open. QR Studio 8/8 and QR Sticker 6/6 have separate partial evidence records; API Tester, Gallery, KITT and Security Camera remain without complete app acceptance.');
+console.log('Acceptance: 0 fully accepted; 8 partially browser-tested; 87 with app-specific acceptance still open. Fitness 13/13, Music Studio 18/18 + 15/15 + ZIP 12/12, Video Studio shared core 18/18 + shell 15/15, QR Studio 9/9 and QR Sticker 6/6 carry partial evidence; all nine release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
