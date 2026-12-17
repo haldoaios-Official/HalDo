@@ -10,7 +10,7 @@
 | Vorgesehene sichtbare Apps / A–Z-Platzierungen | **99 / 99** (Kandidatenwert; CI offen) |
 | Eindeutige A–Z-Zuordnungen | **138** (Kandidatenwert; CI offen) |
 | Noch nicht registrierte A–Z-Planverweise | **39** |
-| Registrierte Apps ohne A–Z-Zuordnung | **0** |
+| Registry-Apps ohne A–Z-Zuordnung | 0 |
 | Vollständig freigegeben | **0** |
 | Teilweise browsergeprüft | **8** |
 | Individuelle App-Abnahme noch offen / neue Apps unverified | **91** |
