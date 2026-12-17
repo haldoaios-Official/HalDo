@@ -11295,11 +11295,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
         if(b.dataset.action==='begin-chat-vault-rekey'){
           if(vaultBusy)return;
-          rekeyPromptOpen=true;rekeyError='';render();return;
+          rekeyPromptOpen=true;rekeyError='';emitUpdate();return;
         }
         if(b.dataset.action==='cancel-chat-vault-rekey'){
           if(vaultBusy)return;
-          rekeyPromptOpen=false;rekeyError='';render();return;
+          rekeyPromptOpen=false;rekeyError='';emitUpdate();return;
         }
         if(b.dataset.action==='confirm-chat-vault-rekey'){
           await handleVaultRekeyAction(root);return;
