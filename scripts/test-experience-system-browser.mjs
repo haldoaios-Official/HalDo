@@ -52,6 +52,9 @@ async function settleWindowAnimations(windowLocator){
     await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
   });
 }
+async function emojiVaultPageStorage(page){
+  return page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
+}
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
@@ -931,7 +934,12 @@ try{
   // Compose a personal-photo emoji from the same chat and hand it back as a message.
   await secondChatShell.locator('[data-action="open-emoji"]').click();
   const emojiStudio=page.locator('.hemo-root').last();
-  await emojiStudio.waitFor({state:'visible',timeout:10000});
+  await emojiStudio.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  const emojiPassphrase='HalDo-Emoji-Test-Vault!2026';
+  await emojiStudio.locator('[data-vault-pass]').fill(emojiPassphrase);
+  await emojiStudio.locator('[data-vault-confirm]').fill(emojiPassphrase);
+  await emojiStudio.locator('[data-vault-submit]').click();
+  await emojiStudio.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
   const emojiControlAudit=await emojiStudio.evaluate(node=>{
     const controls=Array.from(node.querySelectorAll('input,textarea,select'));
     const missing=controls.filter(control=>{
@@ -957,8 +965,8 @@ try{
   assert.deepEqual(emojiControlAudit.duplicateIds,[],
     'Every Emoji Pro control ID must be unique within its window.');
   pass('Emoji Pro Max: alle Szenen-Eingaben besitzen eindeutige IDs und korrekt zugeordnete Beschriftungen.');
-  assert.match(await emojiStudio.textContent(),/unverschlüsselt im Browser-localStorage.*öffentliche Website-Dateien/i,
-    'Emoji Pro must disclose unencrypted local scene storage and public portrait asset visibility.');
+  assert.match(await emojiStudio.textContent(),/PBKDF2-SHA-256 und AES-GCM-256.*öffentliche Website-Dateien/i,
+    'Emoji Pro must disclose local authenticated encryption and the public portrait asset boundary.');
   await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
   await emojiStudio.locator('[data-photo-b]').selectOption('side-profile');
   await emojiStudio.locator('[data-person-a]').selectOption('haldo-human');
@@ -973,7 +981,25 @@ try{
     .length===2&&Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
     .every(image=>image.complete&&image.naturalWidth>0),null,{timeout:10000});
   await emojiStudio.locator('[data-action="save"]').click();
-  await emojiStudio.locator('[data-status]').filter({hasText:'Motiv lokal gespeichert'}).waitFor();
+  await emojiStudio.locator('[data-status]').filter({hasText:'Motiv verschlüsselt im lokalen Emoji-Tresor gespeichert'}).waitFor({timeout:15000});
+  const emojiEnvelopeAudit=await page.evaluate(()=>{
+    const raw=localStorage.getItem('haldo_emoji_scenes_v1')||'';
+    const envelope=JSON.parse(raw||'null');
+    return {
+      version:envelope&&envelope.v,algorithm:envelope&&envelope.algorithm,kdf:envelope&&envelope.kdf,
+      iterations:envelope&&envelope.iterations,
+      exposesPrompt:raw.includes('Wir laufen aufeinander zu'),
+      exposesThought:raw.includes('Ich denke an dich'),
+      containsSceneArray:Array.isArray(envelope),
+      stagingKeyPresent:localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')!==null,
+      savedCount:window.HalDo.EmojiPro.getScenes().length
+    };
+  });
+  assert.deepEqual(emojiEnvelopeAudit,{
+    version:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:600000,
+    exposesPrompt:false,exposesThought:false,containsSceneArray:false,stagingKeyPresent:false,savedCount:1
+  },'Emoji Pro saved scenes and thought bubbles must exist only inside an authenticated encrypted envelope.');
+  pass('Emoji Pro Max speichert Motivnamen, Song-/Chattexte und Gedankenblasen nur im PBKDF2/AES-GCM-256-Tresor; der Browserdatensatz enthält weder den Szenenarray noch Klartext.');
   const portablePersonalEmoji=await page.evaluate(async()=>{
     const scene=window.HalDo.EmojiPro.getScenes()[0];
     const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
@@ -1047,6 +1073,11 @@ try{
   const reverseEmojiRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
   const reverseEmojiStudio=page.locator('#'+reverseEmojiRootId);
   await reverseEmojiStudio.waitFor({state:'visible',timeout:10000});
+  if(await reverseEmojiStudio.locator('[data-emoji-vault-form]').count()){
+    await reverseEmojiStudio.locator('[data-vault-pass]').fill(emojiPassphrase);
+    await reverseEmojiStudio.locator('[data-vault-submit]').click();
+  }
+  await reverseEmojiStudio.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
   await reverseEmojiStudio.locator('[data-prompt]').fill('Wir trinken Kaffee, dann laufen wir aufeinander zu und umarmen uns.');
   await reverseEmojiStudio.locator('[data-action="build"]').click();
   await reverseEmojiStudio.locator('[data-status]').filter({hasText:'Szene lokal aus deinem Text zusammengestellt'}).waitFor();
@@ -1064,6 +1095,11 @@ try{
   const shareProbeRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
   const shareProbe=page.locator('#'+shareProbeRootId);
   await shareProbe.waitFor({state:'visible',timeout:10000});
+  if(await shareProbe.locator('[data-emoji-vault-form]').count()){
+    await shareProbe.locator('[data-vault-pass]').fill(emojiPassphrase);
+    await shareProbe.locator('[data-vault-submit]').click();
+  }
+  await shareProbe.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
   await page.evaluate(()=>{
     window.__haldoShareProbe={calls:0,fetches:0,payload:null};
     window.__haldoShareProbeOriginalFetch=window.fetch;
@@ -1656,6 +1692,140 @@ try{
   });
   await page.evaluate(id=>window.HalDo.Win.close(id),photoProbeId);
   pass('HalDo PersonalPhotoLibrary weist Apps feste Foto-Profile zu und zeigt das echte App-Porträt im geöffneten Arztbuch-Fensterkopf.');
+
+  // Dedicated Emoji Pro Max vault regression: migrate legacy plaintext only after
+  // explicit consent, preserve old bytes on failure, reject wrong passphrases,
+  // encrypt new writes, roll back failed writes, delete scenes, and lock on close.
+  const emojiVaultContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const emojiVaultPage=await emojiVaultContext.newPage();
+  const emojiVaultErrors=[];
+  emojiVaultPage.on('pageerror',error=>emojiVaultErrors.push(error.message));
+  const legacyEmojiScene={
+    id:'legacy-emoji-scene-001',name:'Altes persönliches Motiv',prompt:'LEGACY_PRIVATE_PROMPT_7F42',
+    action:'think',actions:['think'],personA:'haldo-human',personB:'woman',
+    photoA:'portrait',photoB:'none',drink:'tea',theme:'cosmic',
+    thought:'LEGACY_PRIVATE_THOUGHT_9C31',thoughtPosition:'a',
+    summary:'Legacy persönlicher Gedanke',symbols:'💭',createdAt:'2026-12-17T00:00:00.000Z'
+  };
+  const legacyEmojiRaw=JSON.stringify([legacyEmojiScene]);
+  await emojiVaultPage.addInitScript(raw=>{
+    localStorage.setItem('haldo_emoji_scenes_v1',raw);
+  },legacyEmojiRaw);
+  await emojiVaultPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(emojiVaultPage);
+  await emojiVaultPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.EmojiPro),null,{timeout:30000});
+  const legacyEmojiRootId=await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.open());
+  const legacyEmojiRoot=emojiVaultPage.locator('#'+legacyEmojiRootId);
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  assert.match(await legacyEmojiRoot.textContent(),/1 bisher unverschlüsselte Motive/);
+  assert.equal(await legacyEmojiPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'Opening the migration gate must not rewrite or automatically encrypt the legacy plaintext array.');
+
+  const emojiVaultPassphrase='HalDo-Migration-Vault-Passphrase!2026';
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill('different passphrase');
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'Passphrasen stimmen nicht überein'}).waitFor({timeout:10000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A passphrase confirmation mismatch must preserve the exact legacy record.');
+
+  // A blocked staging write must not overwrite the old plaintext source.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1.migration-staging')throw new DOMException('Injected quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'Migrations-Zwischensicherung'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A failed encrypted staging write must preserve every byte of the original plaintext scene array.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  const migratedEmojiAudit=await emojiVaultPage.evaluate(()=>{
+    const raw=localStorage.getItem('haldo_emoji_scenes_v1')||'';
+    const envelope=JSON.parse(raw);
+    return {
+      legacyPromptVisible:raw.includes('LEGACY_PRIVATE_PROMPT_7F42'),
+      legacyThoughtVisible:raw.includes('LEGACY_PRIVATE_THOUGHT_9C31'),
+      legacyNameVisible:raw.includes('Altes persönliches Motiv'),
+      envelopeVersion:envelope.v,algorithm:envelope.algorithm,kdf:envelope.kdf,
+      iterations:envelope.iterations,
+      stagingPresent:localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')!==null,
+      loaded:window.HalDo.EmojiPro.getScenes().map(scene=>scene.id)
+    };
+  });
+  assert.deepEqual(migratedEmojiAudit,{
+    legacyPromptVisible:false,legacyThoughtVisible:false,legacyNameVisible:false,
+    envelopeVersion:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:600000,
+    stagingPresent:false,loaded:['legacy-emoji-scene-001']
+  },'A successful migration must verify the encrypted read-back before replacing the legacy array and remove the encrypted staging copy.');
+
+  // A bad passphrase must not expose memory state or alter ciphertext.
+  await legacyEmojiRoot.locator('[data-emoji-lock]').click();
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  const migratedCiphertext=await emojiVaultPageStorage(emojiVaultPage);
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill('Wrong-Emoji-Vault-Passphrase!');
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'beschädigt'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0,
+    'A wrong passphrase must not leave decrypted emoji scenes in the public app API.');
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),migratedCiphertext,
+    'A wrong passphrase must not alter the encrypted legacy-migration result.');
+
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),1,
+    'A correct passphrase must restore the migrated legacy scene.');
+
+  // A refused primary write keeps the complete previously encrypted envelope.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1')throw new DOMException('Injected quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-name]').fill('Nicht gespeichert');
+  await legacyEmojiRoot.locator('[data-action="save"]').click();
+  await legacyEmojiRoot.locator('[data-status]').filter({hasText:'Speichern fehlgeschlagen'}).waitFor({timeout:15000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),migratedCiphertext,
+    'A failed encrypted write must preserve the previous complete ciphertext envelope.');
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes()[0].name),'Altes persönliches Motiv',
+    'A failed write must not replace the in-memory committed scene list.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
+  // Confirmed deletion changes only the encrypted scene array.
+  emojiVaultPage.once('dialog',dialog=>dialog.accept());
+  await legacyEmojiRoot.locator('[data-delete-scene="legacy-emoji-scene-001"]').click();
+  await legacyEmojiRoot.locator('[data-status]').filter({hasText:'Motiv wurde aus dem verschlüsselten Emoji-Tresor gelöscht'}).waitFor({timeout:15000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0);
+  assert.equal(await emojiVaultPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_emoji_scenes_v1')).v),1,
+    'Deleting scenes must keep the encrypted envelope format rather than revert to a plaintext array.');
+
+  // Closing the final Emoji window erases its in-memory key and scenes.
+  const legacyEmojiWindowId=await legacyEmojiRoot.evaluate(node=>node.closest('.win-pro,.window').id);
+  await emojiVaultPage.evaluate(id=>window.HalDo.Win.close(id),legacyEmojiWindowId);
+  await emojiVaultPage.waitForFunction(()=>!document.querySelector('.hemo-root'),null,{timeout:10000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getVaultStatus().unlocked),false,
+    'Closing the final Emoji Pro window must lock the private scene vault and clear its in-memory key.');
+  assert.deepEqual(emojiVaultErrors,[],'Emoji vault migration, lock and persistence must not introduce uncaught browser errors.');
+  await emojiVaultContext.close();
+  pass('Emoji Pro Tresor: Altbestand nur nach Zustimmung migriert; Schreibfehler und falsche Passphrase erhalten den Datensatz; Szenen bleiben AES-GCM-verschlüsselt; Löschen und Auto-Sperre des letzten Fensters sind geprüft.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
