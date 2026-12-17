@@ -135,3 +135,10 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Composite Fremdschlüssel binden Original-/Render-Medien, Audio-Proben, Einwilligungen und Provider-Verbindungen an denselben User/Tenant. Tests weisen Cross-Owner-Zugriffe und doppelte Default-Profile zurück.
 - SQLite-/D1-Schematest auf 15 Tabellen und zehn Assertion-Gruppen erweitert. Die Migration bleibt unverändert unapplied; keine Auth-, Upload-, R2- oder Voice-Training-Laufzeit ist vorhanden.
 
+### D1-Schema-Härtung – Tenant-Owner und Consent-Lifecycle (17.12.2026)
+- Die Migration erzeugt beim Tenant-Insert automatisch die aktive Owner-Mitgliedschaft; Owner-Transfer/Herabstufung/Löschen ist bis zu einem späteren geprüften Transferworkflow gesperrt.
+- Tenant-scoped Einwilligungen sind zusätzlich an die tatsächliche Mitgliedschaft gebunden.
+- Identity-/Voice-Profilanlage und Sharing verlangen getrennte, zweckgebundene Einwilligungen. Widerruf setzt geteilte Profile auf privat zurück bzw. deaktiviert Profile bei Widerruf der Quell-Einwilligung.
+- Session-Erstellung ist auf aktive Konten begrenzt; ein Kontosuspend widerruft aktive Sessions.
+- Provider-Status `verified` braucht einen dokumentierten letzten Testzeitpunkt.
+- `scripts/test-identity-schema.py` deckt diese Negativ-/Widerrufsregeln ab. Die SQLite-Vertragsprüfung läuft über den Cloudflare-Worker-Workflow. Die Migration bleibt nicht angewendet; der Worker bleibt ohne D1-Bindung, Login, Session- und Providerlaufzeit fail-closed.
