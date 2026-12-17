@@ -33,12 +33,22 @@ Die eigenständige App ist in Kategorie K registriert. Sie kann:
 - freigegebene HalDo-Porträts als Figuren verwenden;
 - Motive lokal speichern und SVG-/PNG-Sticker exportieren;
 
-**Speichergrenze:** Gespeicherte Szenen und Gedankenblasen liegen derzeit unverschlüsselt in `localStorage`. Keine vertraulichen persönlichen Angaben in Szenen speichern. Die persönlichen Porträtdateien sind öffentliche statische Website-Assets; siehe Abschnitt „Persönliche Bilder und Datenschutz“.
+**Speichergrenze:** Gespeicherte Szenen und Gedankenblasen liegen nach Einrichtung oder ausdrücklich bestätigter Migration verschlüsselt in einem lokalen AES-GCM-256-Umschlag in `localStorage`. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Der separate Szenen-Tresor ist nicht mit dem Chat-Pro-Tresor gekoppelt. Die ausgewählten Porträts bleiben öffentliche statische Website-Assets; siehe Abschnitt „Persönliche Bilder und Datenschutz“.
 - ein Motiv direkt in das offene Chatfenster übernehmen.
 - PNG-Sticker mit eingebetteten Foto-Bytes erstellen und anschließend als Bilddatei in anderen Apps teilen. Das native Teilen-Menü übergibt die Szenenbeschreibung; der PNG-Export bleibt ein eigener Schritt.
 - Die Gedankenblase bleibt in der Emoji-Vorschau, im ausstehenden Chat-Sticker und in der gesendeten Nachricht sichtbar.
 
 Ohne \`window.HalDoServices.emoji.generate\` ist die Szenenerstellung eine lokale Gestaltung aus Text, Auswahlfeldern und Unicode-Emoji – keine KI-generierte Bilddatei. Ein späterer KI-Bilddienst muss explizit verbunden sein und ein überprüfbares Ergebnis liefern.
+
+### Lokaler Emoji-Szenen-Tresor – 17.12.2026
+
+- Neue oder migrierte Szenen werden als Version-1-Umschlag mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen), zufälligem 16-Byte-Salt und AES-GCM-256 gespeichert. Jeder Speichervorgang verwendet einen neuen zufälligen 12-Byte-IV; der verschlüsselte Inhalt wird vor der Übernahme im Speicher erneut entschlüsselt und auf Gleichheit geprüft.
+- Vorhandene haldo_emoji_scenes_v1-Klartextarrays werden zunächst erkannt, aber nicht automatisch geändert. Erst nach Eingabe und Bestätigung einer mindestens 12 Zeichen langen Passphrase beginnt die Migration. Sie schreibt zunächst eine verschlüsselte Migrations-Zwischensicherung, schreibt und entschlüsselt den Hauptumschlag zur Read-back-Prüfung und entfernt erst danach die Zwischensicherung. Bei fehlgeschlagenem Staging- oder Hauptschreibvorgang bleibt der ursprüngliche Klartextbestand bytegleich erhalten.
+- Ein falsches Passwort lässt die Szenen gesperrt und verändert den Ciphertext nicht. Ein abgelehnter Szenen-Update-Schreibvorgang hält den vorherigen gespeicherten und bestätigten In-Memory-Stand fest. Das Löschen einzelner Szenen erfordert Bestätigung und speichert weiterhin ausschließlich einen verschlüsselten Umschlag.
+- Der letzte Emoji-Fensterschluss sowie pagehide sperren den Tresor, beenden die Studio-Event-Handler und geben die App-interne Szenenliste leer zurück. Beim nächsten Öffnen ist die Passphrase erneut erforderlich.
+- **Wiederherstellungsgrenze:** Die Passphrase wird nicht gespeichert und nicht an HalDo übertragen. Es gibt keinen Passwort-Reset, keinen Recovery-Key und keine Cloud-Wiederherstellung. Wer die Passphrase verliert, kann den verschlüsselten Szenenbestand nicht wiederherstellen. Vor der Migration sollte der Nutzer wichtige Altbestände deshalb außerhalb der App sichern.
+- **Sicherheitsgrenze:** Die Verschlüsselung schützt gespeicherte Browserdaten im gesperrten Zustand. Während einer entsperrten Sitzung kann JavaScript derselben Website auf Szenen zugreifen; ein kompromittierter Browser/Gerät oder XSS kann den Schutz umgehen. Das ist keine Ende-zu-Ende-Verschlüsselung und keine Freigabe zur Speicherung vertraulicher Gesundheits-, Rechts-, Finanz- oder Zugangsdaten. Szenen werden nicht automatisch geräteübergreifend synchronisiert.
+- **Browsernachweis:** Experience-System-Workflow [#50105804916](https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916), Commit d6ae0538a8f7614017b640d6b2103fb04015603b: **38/38 Chromium-Checks**. Der zusätzliche Emoji-Tresor-PASS-Block prüft Legacy-Migration, Passphrase-Bestätigung, fehlgeschlagene Staging-/Hauptschreibvorgänge, falsche Passphrase, verschlüsselte Speicherung, fehlgeschlagene Updates, Löschen, pagehide und Sperre des letzten Fensters.
 
 ## Persönliche Bilder und Datenschutz
 

@@ -762,9 +762,9 @@
             "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert.",
             "Die Chat-Arbeitsbereiche bleiben bei 900 px in drei nutzbaren Spalten und stapeln sich bei 390 px ohne horizontales Quetschen."
           ],
-          "lastSuccessfulCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
-          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen Experience-System-Workflow; aktueller Head wurde mit 14/14 Workflow-Schritten bestanden."
+          "lastSuccessfulCommit": "d6ae0538a8f7614017b640d6b2103fb04015603b",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916",
+          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen Experience-System-Workflow auf d6ae053; lokale Tresorfunktionen und Chatfensterregressionen sind auf diesem PR-Head erneut erfolgreich. Das bleibt lokale Verschlüsselung, kein E2E-/Mehrgeräte-/Servernachweis."
         }
       ],
       "note": "Begrenzter Browser-Teilnachweis. Offen bleiben insbesondere authentifizierte Mehrbenutzerzustellung, Konto-/Kontaktverwaltung, Ende-zu-Ende-Verschlüsselung, verschlüsselte lokale Speicherung, echte Dateibyte-Übertragung, Synchronisierung und mobile/Barrierefreiheits-Abnahme. Alle neun App-Release-Gates bleiben offen."
@@ -777,7 +777,8 @@
         "Natürlichsprachliche lokale Szenenbeschreibung erzeugt die geordnete Handlung Laufen → Umarmen → Trinken; eine umgekehrte Reihenfolge wird ebenfalls erhalten.",
         "Die Gedankenblase bleibt in der Vorschau und in der übernommenen Chatnachricht erhalten.",
         "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
-        "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
+        "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert.",
+        "Gespeicherte Emoji-Szenen liegen nach Einrichtung oder bestätigter Migration in einem lokalen PBKDF2-HMAC-SHA-256/AES-GCM-256-Umschlag; Prompt, Gedankenblase und Motivname erscheinen nicht als Klartext im Browser-Datensatz."
       ],
       "openGates": [
         "registry",
@@ -805,9 +806,9 @@
             "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
             "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
           ],
-          "lastSuccessfulCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
-          "note": "3/3 explizite Emoji-Pro-Max-PASS-Blöcke im aktuellen Experience-System-Workflow; aktueller Head wurde mit 14/14 Workflow-Schritten bestanden."
+          "lastSuccessfulCommit": "d6ae0538a8f7614017b640d6b2103fb04015603b",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916",
+          "note": "Die drei bestehenden Emoji-Pro-Max-Erlebnis-PASS-Blöcke sind im aktuellen 38/38 Experience-System-Chromium-Lauf auf d6ae053 erneut erfolgreich."
         },
         {
           "id": "emoji-pro-accessible-fields",
@@ -821,12 +822,31 @@
             "Alle Feld-IDs innerhalb des geöffneten Emoji-Pro-Fensters sind eindeutig.",
             "Die Prüfung läuft in der echten HalDo-Haupt-Shell und ist Teil des 36/36 Experience-System-Chromium-Laufs."
           ],
-          "lastSuccessfulCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419",
-          "note": "1/1 neuer expliziter PASS-Block für die Feldbeschriftungs-/ID-Prüfung. Das ist ein Accessibility-Teilnachweis, keine vollständige Barrierefreiheitsfreigabe; alle neun Emoji-App-Release-Gates bleiben offen."
+          "lastSuccessfulCommit": "d6ae0538a8f7614017b640d6b2103fb04015603b",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916",
+          "note": "1/1 expliziter Accessibility-PASS-Block im aktuellen Experience-System-Workflow auf d6ae053; alle erwarteten 11 Szenenfelder besitzen eindeutige IDs und zugängliche Beschriftungen. Teilnachweis, keine vollständige Barrierefreiheitsfreigabe."
+        },
+        {
+          "id": "emoji-pro-encrypted-vault-browser",
+          "name": "Emoji Pro Max: lokaler PBKDF2/AES-GCM-Szenen-Tresor, bestätigte Legacy-Migration, Fehler-Rollback, Löschen und Auto-Sperre",
+          "testFile": "scripts/test-experience-system-browser.mjs",
+          "workflowFile": ".github/workflows/validate-experience-system.yml",
+          "passedChecks": 1,
+          "totalChecks": 1,
+          "verifiedScopes": [
+            "Ein vorhandener Klartext-Szenenarray bleibt beim Öffnen bytegleich und wird erst nach Eingabe einer bestätigten Passphrase migriert.",
+            "Der erfolgreiche Szenen-Umschlag nutzt PBKDF2-HMAC-SHA-256 mit 600.000 Iterationen und AES-GCM-256; der gespeicherte Browserdatensatz enthält weder Legacy-Prompt noch Gedankenblase noch Motivname als Klartext.",
+            "Fehlende Passphrase-Bestätigung, abgelehnter Migrations-Zwischenspeicher und abgelehnter Hauptumschlag-Schreibvorgang erhalten den vollständigen alten Datensatz; die staging-Kopie wird nach dem fehlgeschlagenen Hauptschreibvorgang entfernt.",
+            "Falsche Passphrase macht keine entschlüsselten Szenen über die öffentliche App-API sichtbar und verändert den gespeicherten Ciphertext nicht.",
+            "Ein fehlgeschlagener Szenen-Update-Write erhält alten Ciphertext und bestätigten In-Memory-Stand; bestätigtes Löschen bleibt im verschlüsselten Umschlagformat.",
+            "Pagehide und Schließen des letzten Emoji-Fensters sperren den Tresor und entfernen entschlüsselte Szenen aus der App-API."
+          ],
+          "lastSuccessfulCommit": "d6ae0538a8f7614017b640d6b2103fb04015603b",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916",
+          "note": "1/1 eigener Emoji-Tresor-PASS-Block im Experience-System-Chromium-Lauf 38/38. Der Nachweis deckt die lokale Browser-Verschlüsselung und konkrete Fehler-/Migrationspfade ab; er ist keine E2E-, Konten-/Cloud-, Wiederherstellungs- oder private Fotoablage-Freigabe. Alle neun App-Release-Gates bleiben offen."
         }
       ],
-      "note": "Begrenzter Browser-Teilnachweis. Die Szenenzuordnung ist lokale Regelverarbeitung, keine KI-Bildgenerierung; die Porträts sind öffentliche Website-Dateien und lokale Szenen werden derzeit unverschlüsselt im Browser gespeichert. Ein produktiver Bildprovider, private Foto-Upload-Pipeline und vollständige Datenschutz-/Datenlebenszyklus-/Mobil-Abnahme fehlen. Alle neun App-Release-Gates bleiben offen."
+      "note": "Begrenzte Browser-Teilevidenz. Szenen werden im lokalen Browser nach Einrichtung bzw. ausdrücklich bestätigter Migration mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und AES-GCM-256 verschlüsselt gespeichert. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Die Passphrase wird nicht übertragen und kann nicht zurückgesetzt werden; ohne gesonderten Recovery-Weg sind verlorene Passphrasen nicht wiederherstellbar. Die Porträts bleiben öffentliche Website-Dateien. Kein produktiver KI-Bildprovider, kein privater Foto-Upload und keine Cloud-/Mehrgeräte-Synchronisierung. Alle neun App-Release-Gates bleiben offen; Emoji Pro Max bleibt partial."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-17",
