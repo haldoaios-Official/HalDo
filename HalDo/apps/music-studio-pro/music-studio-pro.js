@@ -958,8 +958,10 @@
           if(!blob&&result&&result.audioUrl){
             var audioUrl=new URL(result.audioUrl,window.location.href);
             if(audioUrl.origin!==window.location.origin)throw new Error('Audio-URL muss aus dem gleichen HalDo-Origin stammen.');
-            var response=await fetch(audioUrl.href,{credentials:'same-origin'});
+            var response=await fetch(audioUrl.href,{credentials:'same-origin',redirect:'error'});
             if(!response.ok)throw new Error('Generierte Audiodatei konnte nicht geladen werden ('+response.status+').');
+            var finalAudioUrl=new URL(response.url||audioUrl.href,window.location.href);
+            if(finalAudioUrl.origin!==window.location.origin)throw new Error('Die geladene Audiodatei wurde auf einen fremden Origin umgeleitet.');
             blob=await response.blob();
           }
           if(blob instanceof ArrayBuffer||ArrayBuffer.isView(blob))blob=new Blob([blob],{type:result.mimeType||'audio/wav'});
