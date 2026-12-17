@@ -96,3 +96,14 @@ Die BYOK-Zeilen verlangen strukturell AES-256-GCM-Ciphertext, einen gewrappten D
 
 **Wichtig – noch nicht produktiv:** Die Migration wird nicht angewendet. `wrangler.jsonc` enthält weiterhin keine D1-Bindung oder Datenbank-ID; es gibt keine Registrierung, Passwortprüfung, Passkey-Challenge, Sessionausgabe, CSRF-Ausstellung/-Prüfung, Tenant-Autorisierung, R2-Medienablage oder Secret-Vault-Laufzeit. Der Worker bleibt auf HTTP 503 für nicht eingerichtete Auth-/Provider-Routen. Die Schema-Constraints allein sind kein Beweis für Tenant-Isolation oder Verschlüsselung im laufenden Dienst.
 
+## 8. Identity-/Voice-Profile und private Medienbeziehungen
+
+Die aktuelle Schemafassung ergänzt `identity_profiles` und `voice_profiles`:
+- Originalporträts und abgeleitete 2D-/3D-/Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-Varianten bleiben im privaten Medienobjekt desselben Tenant-/User-Paares.
+- Sprach-, Gesangs-, Dubbing- und Live-Assistant-Stimmprofile sind getrennte Datensätze. Eine Sprechstimme ist kein Nachweis für eine singende Stimme.
+- Jede Profilanlage referenziert eine passende Einwilligung. Geteilte Profile benötigen zusätzlich eine eigene Sharing-Einwilligung.
+- Composite Foreign Keys binden Medien, Einwilligung und Provider-Verbindung an denselben Besitzer; weitere Nutzer dürfen nicht auf fremde Foto-/Audio-/Provider-Referenzen verweisen.
+- Der Test prüft doppelte Default-Profile und fremde Medien-/Provider-Beziehungen.
+
+Noch nicht vorhanden sind Upload-/Delete-Endpunkte, R2-Bucket-/Lifecycle-Konfiguration, echte Verifizierung des Stimm-Eigentümers, Profil-UI, signierte Download-URLs oder die tatsächliche Mandantenautorisierung im Worker. Das Schema ist nicht angewendet.
+
