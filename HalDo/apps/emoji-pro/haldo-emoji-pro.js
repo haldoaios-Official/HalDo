@@ -282,6 +282,31 @@
     return svg;
   }
 
+  async function createPngBlob(state) {
+    var svg = await createPortableSvg(state);
+    var blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    try {
+      var image = new Image();
+      await new Promise(function (resolve, reject) {
+        image.onload = resolve; image.onerror = reject; image.src = url;
+      });
+      var canvas = global.document.createElement('canvas');
+      canvas.width = 1000; canvas.height = 600;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas ist nicht verfügbar.');
+      ctx.drawImage(image, 0, 0);
+      return await new Promise(function (resolve, reject) {
+        canvas.toBlob(function (value) {
+          if (value) resolve(value);
+          else reject(new Error('PNG konnte nicht erstellt werden.'));
+        }, 'image/png');
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   function open(options) {
     options = options || {};
     if (!H.Win || typeof H.Win.open !== 'function') {
@@ -422,30 +447,6 @@
         paint('SVG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
       } catch (error) {
         paint('SVG-Export fehlgeschlagen: '+String(error && error.message || error));
-      }
-    }
-    async function createPngBlob(state) {
-      var svg = await createPortableSvg(state);
-      var blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      try {
-        var image = new Image();
-        await new Promise(function (resolve, reject) {
-          image.onload = resolve; image.onerror = reject; image.src = url;
-        });
-        var canvas = global.document.createElement('canvas');
-        canvas.width = 1000; canvas.height = 600;
-        var ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Canvas ist nicht verfügbar.');
-        ctx.drawImage(image, 0, 0);
-        return await new Promise(function (resolve, reject) {
-          canvas.toBlob(function (value) {
-            if (value) resolve(value);
-            else reject(new Error('PNG konnte nicht erstellt werden.'));
-          }, 'image/png');
-        });
-      } finally {
-        URL.revokeObjectURL(url);
       }
     }
     async function exportPng() {
