@@ -1,0 +1,51 @@
+# HalDo Chat Pro und Emoji Pro Max
+
+**Stand:** 17.12.2026  
+**Status:** Implementierung in separaten Feature-Branches; kein Merge nach \`main\` und keine bestätigte Live-Veröffentlichung.
+
+## HalDo Chat Pro
+
+Die vorhandene Chat-Pro-App bleibt die einzige kanonische Messenger-Implementierung. Der Arbeitsbereich enthält:
+- linke Unterhaltungsnavigation für private Chats, Gruppen und Kanäle;
+- zentrale Nachrichtenansicht mit Antworten, Reaktionen und lokalem Verlauf;
+- rechte Datenschutz-/Statusleiste mit ausdrücklicher KI-Freigabe;
+- separate HalDo-Fenster für einzelne Unterhaltungen;
+- Text-Export/Teilen und Übergabe von Emoji-Szenen.
+
+Ohne \`window.HalDoServices.chat\` bleiben Nachrichten im lokalen Browser-Speicher. Ein lokaler Eintrag ist keine Zustellung an eine andere Person. Ein Serveradapter muss Nachrichten authentifizieren und empfangen, Zustellung/Fehler rückmelden und Live-Nachrichten über \`subscribe(conversationId, onMessage)\` liefern. Erst nach echter Backend- und Mehrkonto-Prüfung darf Chat als geräteübergreifend oder live bezeichnet werden.
+
+Adaptervertrag:
+- \`send({ conversationId, message })\` → Promise mit \`{ accepted: true|false }\`
+- \`subscribe(conversationId, onMessage)\` → optionaler Cleanup-Callback
+- Eingehende Nachrichten besitzen eine eindeutige \`id\`, \`text\`, \`author\`, \`at\` und optional \`scene\`.
+
+## HalDo Emoji Pro Max
+
+Die eigenständige App ist in Kategorie K registriert. Sie kann:
+- eine Szene aus einer Textbeschreibung lokal ableiten;
+- zwei Figuren getrennt auswählen (männlich, weiblich, neutral, HalDo Human, AI, KI, Cyborg, Roboter, Hologramm);
+- Gedankenblasen und die Szenen Denken, Laufen, Umarmen, Kuscheln, Trinken, Essen, Herzgruß und Feiern erstellen;
+- Getränke, Hintergründe und Motivnamen auswählen;
+- freigegebene HalDo-Porträts als Figuren verwenden;
+- Motive lokal speichern und SVG-/PNG-Sticker exportieren;
+- ein Motiv direkt in das offene Chatfenster übernehmen.
+
+Ohne \`window.HalDoServices.emoji.generate\` ist die Szenenerstellung eine lokale Gestaltung aus Text, Auswahlfeldern und Unicode-Emoji – keine KI-generierte Bilddatei. Ein späterer KI-Bilddienst muss explizit verbunden sein und ein überprüfbares Ergebnis liefern.
+
+## Persönliche Bilder und Datenschutz
+
+Die vorhandenen vier HalDo-Porträtvarianten werden von \`HalDo.PersonalPhotoLibrary\` als statische Dateien unter \`assets/avatars/personal/\` bereitgestellt. Die ausgewählte Bild-ID wird in der Emoji-Szene gespeichert; Sticker-Exporte können die Bildbytes in das SVG einbetten.
+
+**Öffentlichkeitsgrenze:** Da diese Porträts statische Website-Assets sind, können Websitebesucher die Bilddateien abrufen. Die Emoji-App überträgt sie nicht automatisch an einen externen KI-Dienst, aber das ist keine private, kontogeschützte Ablage. Für private Nutzerfotos braucht HalDo einen authentifizierten Upload, zugriffskontrollierten Speicher und Lösch-/Widerrufsweg. Diese Funktion ist noch nicht vorhanden.
+
+## Verbindliche Abnahmetests
+
+- [ ] Zwei Unterhaltungen sind gleichzeitig in getrennten Fenstern geöffnet; jede zeigt die richtige aktive Unterhaltung.
+- [ ] Nachrichten und Emoji-Szenen bleiben in der lokalen Ansicht vollständig erhalten.
+- [ ] Ohne Chatserver wird „nur lokal“ angezeigt; es wird keine Zustellung vorgetäuscht.
+- [ ] Ein Motiv mit persönlichen Porträts wird im Vorschau- und SVG-Export korrekt angezeigt.
+- [ ] Ein Emoji wird in ein Chatfenster übernommen und als Szenenmetadaten gespeichert.
+- [ ] SVG-Export bettet die verwendeten Fotos ein, statt auf lokale Browserpfade des Erstellers angewiesen zu sein.
+- [ ] KI-Bildgenerierung bleibt als nicht verfügbar markiert, solange kein Dienst verbunden ist.
+- [ ] Desktop-, Tablet- und schmale Mobilfenster bleiben ohne horizontales Clipping bedienbar.
+- [ ] Mehrkonto-/Geräte-Zustellung, Authentifizierung, Berechtigungen und serverseitige Speicherung werden separat geprüft, sobald ein echter Chatdienst existiert.
