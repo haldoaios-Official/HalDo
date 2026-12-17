@@ -7,13 +7,13 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 95 Platzierungen, 95 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 123 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 134 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs.
+**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 96 Platzierungen, 96 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 124 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 135 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs.
 
 Die 39 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 39 Einträge.
 
-**Aktueller Registry-/A–Z-Snapshot auf diesem Commit:** Die Haupt-Shell enthält 72 Basis-IDs und 23 dynamische Registry-IDs (95 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 123 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 11 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der echte Haupt-Shell-Test bestätigt 95 Laufzeit-Platzierungen für 95 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Zahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
+**Aktueller Registry-/A–Z-Snapshot auf diesem Commit:** Die Haupt-Shell enthält 72 Basis-IDs und 24 dynamische Registry-IDs (96 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 124 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 11 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der echte Haupt-Shell-Test bestätigt 95 Laufzeit-Platzierungen für 95 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Zahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Die Zahlen zur Registry und A–Z-Abdeckung werden durch `scripts/test-app-triag
 
 ## Stand nach kanonischer Fitness-, Reiseplaner- und Packlisten-Registrierung — 16.12.2026
 
-- Die Live-Registry enthält **95 Platzierungen, 95 eindeutige Registry-Apps**.
+- Die Live-Registry enthält **96 Platzierungen, 96 eindeutige Registry-Apps**.
 - **39 IDs** aus dem A–Z-Plan sind weiterhin nicht in der Live-Registry.
 - Die bestehenden IDs `fitness`, `trip` und `packing` sind aus der offenen Triage-Liste entfernt worden. Fitness wird in D, Reiseplaner und Packliste in T jeweils genau einmal durch ihr kanonisches Modul registriert.
 - Die neue Registrierung beweist nicht die vollständige Freigabe der Fitness-App. Alle neun app-spezifischen Release-Gates bleiben offen.
