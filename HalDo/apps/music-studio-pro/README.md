@@ -30,7 +30,7 @@ Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Page
 ## Text → Song Creator (Feature-Branch-Erweiterung vom 17.12.2026)
 
 Im separaten Feature-Branch gibt es zusätzlich einen eigenen Tab „Text → Song“:
-- Songbeschreibung und eigene Lyrics mit Genre, Sprache, Stimmung, Gesangswunsch, Instrumenten, BPM und Länge (30–180 Sekunden) werden im Projekt gespeichert.
+- Songbeschreibung und eigene Lyrics mit Genre, Sprache, Stimmung, Gesangswunsch, Instrumenten, BPM und KI-Song-Wunschlänge (30–180 Sekunden) werden im Projekt gespeichert. Die Wunschlänge wird an einen verbundenen KI-Audiodienst übergeben; sie steuert nicht den lokalen Instrumental-Entwurf.
 - Der lokale Weg baut einen echten, editierbaren Instrumental-Entwurf aus vier Patterns (Intro, Strophe, Refrain, Bridge), Piano-Roll-Noten und einem Acht-Takt-Arrangement. Der bestehende WAV-/MIDI-Export verwendet diese Noten.
 - Dieser lokale Weg erzeugt **keinen** KI-Gesang. Die „Vocal Synth“-Spur bleibt ein Synthesizer.
 - Die KI-Schaltflächen bleiben deaktiviert, solange kein `window.HalDoServices.music`-Adapter verbunden ist.
