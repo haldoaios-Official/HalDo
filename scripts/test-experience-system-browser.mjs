@@ -791,7 +791,8 @@ try{
   assert.equal(encryptedVaultEnvelope.v,2,'New local Chat Pro data must use the encrypted v2 envelope.');
   assert.equal(encryptedVaultEnvelope.algorithm,'AES-GCM-256');
   assert.equal(encryptedVaultEnvelope.kdf,'PBKDF2-SHA-256');
-  assert.equal(encryptedVaultEnvelope.iterations,210000);
+  assert.equal(encryptedVaultEnvelope.iterations,600000,
+    'New Chat Pro vaults must use the current 600,000-iteration PBKDF2-HMAC-SHA-256 work factor.');
   assert.equal(encryptedVaultEnvelope.hasCipher,true);
   assert.equal(encryptedVaultEnvelope.hasPlainConversations,false);
   assert.equal(encryptedVaultEnvelope.containsVisibleChatKeys,false,
@@ -1332,6 +1333,47 @@ try{
     'Last-window lock and re-open must not rewrite or damage the encrypted vault.');
   assert.deepEqual(migrationErrors,[],'Last-window lock and re-open must not introduce uncaught browser errors.');
   await migrationContext.close();
+
+  // Existing v2 envelopes created by the original 210k work factor stay unlockable.
+  const legacyKdfContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const legacyKdfPage=await legacyKdfContext.newPage();
+  const legacyKdfErrors=[];
+  legacyKdfPage.on('pageerror',error=>legacyKdfErrors.push(error.message));
+  await legacyKdfPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(legacyKdfPage);
+  await legacyKdfPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+  const legacyKdfPassphrase='HalDo-Legacy-KDF-2026!';
+  await legacyKdfPage.evaluate(async passphrase=>{
+    const encoder=new TextEncoder();
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,
+      {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const state={conversations:[{id:'legacy-kdf-conversation',title:'Altes 210k-Testarchiv',type:'direct',
+      createdAt:1700000000000,messages:[{id:'legacy-kdf-message',text:'Bestehender 210000er Chat-Tresor bleibt lesbar.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],aiConsent:false};
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(state)));
+    const b64=bytes=>btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(''));
+    const envelope={v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
+      salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+    if(window.HalDo.Store.set('master150_chat_pro_v1',envelope)!==true)throw new Error('Could not seed legacy encrypted Chat Pro fixture.');
+  },legacyKdfPassphrase);
+  const legacyKdfWindowId=await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const legacyKdfShell=legacyKdfPage.locator('#'+legacyKdfWindowId+' .hdx-chat-shell');
+  await legacyKdfShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await legacyKdfShell.getByText('Bestehender 210000er Chat-Tresor bleibt lesbar.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const legacyKdfEnvelope=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  assert.equal(legacyKdfEnvelope.v,2);
+  assert.equal(legacyKdfEnvelope.iterations,210000,
+    'Unlocking a legacy v2 archive must retain its true derivation factor until an explicit re-key is implemented.');
+  assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Bestehender 210000er Chat-Tresor bleibt lesbar.'),false,
+    'Legacy v2 content must remain encrypted at rest.');
+  assert.deepEqual(legacyKdfErrors,[],'Legacy v2 PBKDF2 compatibility must not introduce browser errors.');
+  await legacyKdfContext.close();
 
   pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; lokaler PBKDF2/AES-GCM-Tresor, Sperre, falsche Passphrase, Altbestandsmigration und Auto-Sperre beim Schließen des letzten Chatfensters sind zusätzlich geprüft; Dateiübertragung wird nicht vorgetäuscht.');
 

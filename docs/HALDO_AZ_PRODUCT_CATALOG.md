@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidat-Branch `feat/travel-planner-packing-current-main-20261216`. Der Travel-/Packlisten-Port verwendet die bestehenden IDs `trip` und `packing`; er fügt keine zusätzlichen Kategorie-IDs hinzu. Der CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidatenstand ist Draft-PR #289 auf `feat/haldo-chat-emoji-pro-max-20261217` (Branch-Head `fb5798a5908a8a814aaa851826549bc562a04fc8`). Der aktuelle CI-Inventarvertrag prüft die nachstehenden Werte; der historische Travel-/Packlisten-Port verwendet weiterhin die bestehenden IDs `trip` und `packing`.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **23** | 21 Modul-Erweiterungen plus API Tester und die bestehenden IDs Reiseplaner/Packliste |
-| Laufzeit-Registry gesamt | **95** | 72 Basis-IDs + 23 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 95 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Dynamische Registry-IDs | **24** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
+| Laufzeit-Registry gesamt | **96** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **95** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **135** | 124 + 10 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **96** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 95 Registry-Apps sind nicht 95 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -342,7 +342,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 95 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 96 eindeutige Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 

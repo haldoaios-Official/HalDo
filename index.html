@@ -10830,13 +10830,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
      ------------------------------------------------------------ */
   H.ChatPro = (() => {
     const KEY='chat_pro_v1';
-    const VAULT_ITERATIONS=210000;
+    const VAULT_ITERATIONS=600000;
+    const SUPPORTED_VAULT_ITERATIONS=Object.freeze([210000,600000]);
     const MAX_CHAT_PLAIN_BYTES=2*1024*1024;
     const MAX_CHAT_CIPHER_BYTES=MAX_CHAT_PLAIN_BYTES+16;
     const encoder=new TextEncoder(),decoder=new TextDecoder();
     const emptyState=()=>({conversations:[],aiConsent:false});
     const cloneState=value=>JSON.parse(JSON.stringify(value));
-    let vaultKey=null,vaultSalt=null,vaultReady=false,vaultState=emptyState();
+    let vaultKey=null,vaultSalt=null,vaultIterations=VAULT_ITERATIONS,vaultReady=false,vaultState=emptyState();
     let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0;
     let persistQueue=Promise.resolve();
     const activeSubscriptions=new Set();
@@ -10896,28 +10897,33 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function supportsVaultCrypto(){
       return !!(window.isSecureContext&&window.crypto&&window.crypto.subtle&&window.crypto.getRandomValues&&window.TextEncoder&&window.TextDecoder);
     }
-    function deriveVaultKey(passphrase,salt){
+    function deriveVaultKey(passphrase,salt,iterations){
+      const workFactor=iterations==null?VAULT_ITERATIONS:iterations;
+      if(!SUPPORTED_VAULT_ITERATIONS.includes(workFactor))return Promise.reject(new Error('Der Chat-Tresor verwendet einen nicht unterstützten Schlüsselableitungswert.'));
       return window.crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']).then(baseKey=>
-        window.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:VAULT_ITERATIONS,hash:'SHA-256'},baseKey,
+        window.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:workFactor,hash:'SHA-256'},baseKey,
           {name:'AES-GCM',length:256},false,['encrypt','decrypt']));
     }
     function validateEnvelope(stored){
       if(!stored||typeof stored!=='object'||Array.isArray(stored)||stored.v!==2||
-        stored.algorithm!=='AES-GCM-256'||stored.kdf!=='PBKDF2-SHA-256'||stored.iterations!==VAULT_ITERATIONS||
+        stored.algorithm!=='AES-GCM-256'||stored.kdf!=='PBKDF2-SHA-256'||
+        !SUPPORTED_VAULT_ITERATIONS.includes(stored.iterations)||
         typeof stored.salt!=='string'||typeof stored.iv!=='string'||typeof stored.cipher!=='string'){
         throw new Error('Das gespeicherte Chat-Tresorformat ist ungültig.');
       }
       const salt=fromB64(stored.salt,16),iv=fromB64(stored.iv,12),cipher=fromB64(stored.cipher,MAX_CHAT_CIPHER_BYTES);
       if(salt.length!==16||iv.length!==12||cipher.length<16)throw new Error('Der gespeicherte Chat-Tresor ist unvollständig.');
-      return {salt,iv,cipher};
+      return {salt,iv,cipher,iterations:stored.iterations};
     }
-    async function buildEnvelope(state,key,salt){
+    async function buildEnvelope(state,key,salt,iterations){
+      const workFactor=iterations==null?VAULT_ITERATIONS:iterations;
+      if(!SUPPORTED_VAULT_ITERATIONS.includes(workFactor))throw new Error('Der Chat-Tresor verwendet einen nicht unterstützten Schlüsselableitungswert.');
       const plain=encoder.encode(JSON.stringify(state));
       if(plain.byteLength>MAX_CHAT_PLAIN_BYTES)throw new Error('Der lokale Chat-Tresor ist zu groß. Bitte exportiere wichtige Gespräche und entferne große alte Einträge.');
       const iv=window.crypto.getRandomValues(new Uint8Array(12));
       const cipher=await window.crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
       if(cipher.byteLength>MAX_CHAT_CIPHER_BYTES)throw new Error('Der verschlüsselte Chat-Tresor überschreitet die Speichergrenze.');
-      return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:VAULT_ITERATIONS,
+      return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:workFactor,
         salt:toB64(salt),iv:toB64(iv),cipher:toB64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
     }
     function saveEnvelope(envelope){
@@ -10943,10 +10949,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(!snapshot)return Promise.resolve(false);
       const operation=async()=>{
         if(!vaultReady||!vaultKey||!vaultSalt||expectedRevision!==stateRevision)return false;
-        const key=vaultKey,salt=vaultSalt;
+        const key=vaultKey,salt=vaultSalt,iterations=vaultIterations;
         try{
-          const envelope=await buildEnvelope(snapshot,key,salt);
-          if(!vaultReady||vaultKey!==key||vaultSalt!==salt||expectedRevision!==stateRevision)return false;
+          const envelope=await buildEnvelope(snapshot,key,salt,iterations);
+          if(!vaultReady||vaultKey!==key||vaultSalt!==salt||vaultIterations!==iterations||expectedRevision!==stateRevision)return false;
           if(!saveEnvelope(envelope))return false;
           vaultState=snapshot;
           stateRevision++;
@@ -10966,7 +10972,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(!H.Store||typeof H.Store.remove!=='function'||H.Store.remove(fullKey)!==true)return false;
       if(H.Store.get(fullKey,null)!==null)return false;
       stopAllSubscriptions();
-      vaultKey=null;vaultSalt=null;vaultReady=false;vaultState=emptyState();
+      vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
       vaultMode='setup';vaultError='';vaultBusy=false;stateRevision++;
       emitUpdate();
       return true;
@@ -10974,7 +10980,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function lockVault(){
       if(!vaultReady)return;
       stopAllSubscriptions();
-      vaultKey=null;vaultSalt=null;vaultReady=false;vaultState=emptyState();
+      vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
       vaultMode=detectVaultMode();vaultError='';vaultBusy=false;stateRevision++;
       emitUpdate();
     }
@@ -10990,13 +10996,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const stored=load(KEY,null);
         if(action==='unlock-chat-vault'){
           const decoded=validateEnvelope(stored);
-          const key=await deriveVaultKey(passphrase,decoded.salt);
+          const key=await deriveVaultKey(passphrase,decoded.salt,decoded.iterations);
           const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},key,decoded.cipher);
           let parsed;
           try{parsed=JSON.parse(decoder.decode(plain));}catch(_){throw new Error('Der Tresorinhalt ist beschädigt.');}
           const state=normalizeState(parsed);
           if(!state)throw new Error('Der entschlüsselte Chat-Tresor hat kein gültiges Datenformat.');
-          vaultKey=key;vaultSalt=decoded.salt;vaultState=state;
+          vaultKey=key;vaultSalt=decoded.salt;vaultIterations=decoded.iterations;vaultState=state;
         }else{
           const mode=detectVaultMode();
           if(action==='create-chat-vault'&&mode!=='setup')throw new Error('Der Speicherzustand hat sich geändert. Bitte lade Chat Pro neu.');
@@ -11006,14 +11012,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           const state=action==='migrate-chat-vault'?normalizeState(stored):emptyState();
           if(!state)throw new Error('Der vorhandene Chat-Verlauf ist beschädigt und wurde nicht verändert.');
           const salt=window.crypto.getRandomValues(new Uint8Array(16));
-          const key=await deriveVaultKey(passphrase,salt);
-          const envelope=await buildEnvelope(state,key,salt);
+          const key=await deriveVaultKey(passphrase,salt,VAULT_ITERATIONS);
+          const envelope=await buildEnvelope(state,key,salt,VAULT_ITERATIONS);
           if(!saveEnvelope(envelope))throw new Error('Der verschlüsselte Tresor konnte nicht bestätigt gespeichert werden. Die bisherigen Daten wurden nicht als migriert markiert.');
           const verified=load(KEY,null);
           if(!verified||verified.v!==2||verified.algorithm!=='AES-GCM-256'||verified.cipher!==envelope.cipher){
             throw new Error('Die Prüfung des gespeicherten Tresors ist fehlgeschlagen.');
           }
-          vaultKey=key;vaultSalt=salt;vaultState=state;
+          vaultKey=key;vaultSalt=salt;vaultIterations=VAULT_ITERATIONS;vaultState=state;
         }
         vaultReady=true;vaultMode='unlock';vaultError='';vaultBusy=false;stateRevision++;
         emitUpdate();

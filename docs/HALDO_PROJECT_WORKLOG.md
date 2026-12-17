@@ -235,3 +235,12 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Der Refresh-Pfad stellt nach erfolgreichem Entsperren die aktive (oder erste vorhandene) Unterhaltung und ihre Subscription wieder her.
 - Chromium-Regression: Einzelfenster schließen bei zwei offenen Fenstern lässt den Tresor entsperrt; letztes Fenster schließen sperrt den Tresor; erneutes Öffnen verlangt Passphrase und entschlüsselt den gespeicherten Altbestand erneut ohne Änderung des Ciphertexts.
 - **Grenze:** Keine zeitgesteuerte Inaktivitätssperre, kein E2E und kein Recovery-Key. Der neue Head benötigt den vollständigen 19-Workflow-Lauf.
+
+
+### Chat Pro – stärkerer PBKDF2-Work-Factor und Legacy-v2-Kompatibilität – 17.12.2026
+
+- Neue v2-Tresore verwenden PBKDF2-HMAC-SHA-256 mit 600.000 Iterationen, zufälligem 16-Byte-Salt und AES-GCM-256. Der bisherige 210.000er v2-Work-Factor bleibt explizit allowlisted und kann weiterhin entschlüsselt werden.
+- Ein geöffneter Alt-Tresor behält seinen tatsächlichen Iterationswert im Arbeitsspeicher. Schreibvorgänge kennzeichnen den Ciphertext nicht fälschlich als 600.000er, wenn der Schlüssel mit 210.000 Iterationen abgeleitet wurde. Eine ausdrückliche Re-Key-Migration für solche Altarchive bleibt offen.
+- Chromium-Regression: neu erstellter Tresor enthält 600.000 im Envelope; ein separat mit echter 210.000er-PBKDF2-Ableitung verschlüsselter v2-Altbestand wird erfolgreich entschlüsselt und bleibt verschlüsselt gespeichert.
+- Begründung: OWASP nennt 600.000 PBKDF2-HMAC-SHA-256-Iterationen als aktuellen empfohlenen Passwort-Work-Factor; NIST SP 800-132 verlangt mindestens 128 Bit zufälligen Salt-Anteil und fordert eine praktisch möglichst hohe Iterationszahl. Das ist eine sicherheitstechnische Orientierung, keine Behauptung einer E2E-/FIPS-Zertifizierung.
+- Der A–Z-Markdown-Kopf wurde mit dem bereits im JSON/CI geprüften Kandidaten-Snapshot synchronisiert: 72 Basis + 24 dynamische = 96 Registry-Apps; 124 statische + 10 Modul- + 1 System-ID = 135 eindeutige Zuordnungen; 39 offene benannte Pläne; 240 unbenannte Sollplätze. Die dated Main-Historie blieb unverändert.
