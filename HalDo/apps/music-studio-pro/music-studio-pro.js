@@ -17,7 +17,7 @@
   ];
   var DEFAULT = {
     projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
-    songDraft:{prompt:'',lyrics:'',genre:'Kurdisch / Êzîdî Folk',language:'Kurmancî',mood:'Emotional',voice:'Duett',instruments:'Tembûr, Daf, Duduk',bpm:110},
+    songDraft:{prompt:'',lyrics:'',genre:'Kurdisch / Êzîdî Folk',language:'Kurmancî',mood:'Emotional',voice:'Duett',instruments:'Tembûr, Daf, Duduk',bpm:110,durationSeconds:120},
     tracks: TRACKS.reduce(function (a,t) {
       a[t.id] = {steps:Array.from({length:16},function(){return false;}),vol:t.vol,pan:t.pan,mute:false,solo:false,send:.35};
       return a;
@@ -44,6 +44,7 @@
       state.songDraft=Object.assign({},DEFAULT.songDraft,saved.songDraft&&typeof saved.songDraft==='object'?saved.songDraft:{});
       ['prompt','lyrics','genre','language','mood','voice','instruments'].forEach(function(k){state.songDraft[k]=String(state.songDraft[k]||DEFAULT.songDraft[k]).slice(0,k==='lyrics'?12000:1000);});
       state.songDraft.bpm=Math.max(40,Math.min(240,Number(state.songDraft.bpm)||110));
+      state.songDraft.durationSeconds=Math.max(30,Math.min(180,Number(state.songDraft.durationSeconds)||120));
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
       state.audioAssets=Array.isArray(saved.audioAssets)?saved.audioAssets.filter(function(a){return a&&typeof a.id==='string'&&typeof a.name==='string';}).slice(0,200).map(function(a){return {id:a.id.slice(0,100),name:a.name.slice(0,180),type:String(a.type||'audio/*').slice(0,100),size:Math.max(0,Number(a.size)||0),duration:Math.max(0,Number(a.duration)||0),channels:Math.max(0,Number(a.channels)||0),sampleRate:Math.max(0,Number(a.sampleRate)||0)};}):[];
       state.audioClips=Array.isArray(saved.audioClips)?saved.audioClips.filter(function(c){return c&&typeof c.id==='string'&&typeof c.assetId==='string'&&state.audioAssets.some(function(a){return a.id===c.assetId;});}).slice(0,64).map(function(c){var asset=state.audioAssets.find(function(a){return a.id===c.assetId;});var duration=asset?Math.max(0.01,Number(asset.duration)||0.01):0.01;var trimStart=Math.max(0,Math.min(duration-0.01,Number.isFinite(Number(c.trimStart))?Number(c.trimStart):0));var trimEnd=Math.max(trimStart+0.01,Math.min(duration,Number.isFinite(Number(c.trimEnd))?Number(c.trimEnd):duration));return {id:c.id.slice(0,100),assetId:c.assetId.slice(0,100),bar:Math.max(0,Math.min(7,Math.floor(Number(c.bar)||0))),gain:Math.max(0,Math.min(1,Number.isFinite(Number(c.gain))?Number(c.gain):0.8)),pan:Math.max(-1,Math.min(1,Number.isFinite(Number(c.pan))?Number(c.pan):0)),trimStart:trimStart,trimEnd:trimEnd};}):[];
@@ -624,6 +625,7 @@
           draft.voice=String(root.querySelector('#hdms-song-voice')?.value||draft.voice);
           draft.instruments=String(root.querySelector('#hdms-song-instruments')?.value||'').slice(0,500);
           draft.bpm=Math.max(40,Math.min(240,Number(root.querySelector('#hdms-song-bpm')?.value)||110));
+          draft.durationSeconds=Math.max(30,Math.min(180,Number(root.querySelector('#hdms-song-duration')?.value)||120));
         }
         state.songDraft=draft;
         return draft;
@@ -719,8 +721,8 @@
         try{
           var result=await api.generateSong({
             prompt:draft.prompt,lyrics:draft.lyrics,genre:draft.genre,language:draft.language,
-            mood:draft.mood,voice:draft.voice,instruments:draft.instruments,bpm:draft.bpm,
-            instrumental:draft.voice==='Instrumental'||draft.language==='Instrumental',audioFormat:'wav'
+            mood:draft.mood,voice:draft.voice,instruments:draft.instruments,bpm:draft.bpm,durationSeconds:draft.durationSeconds,
+            instrumental:draft.voice==='Instrumental'||draft.language==='Instrumental',audioFormat:'mp3'
           });
           var audio=result&&(result.audioBlob||result.audio),blob=null;
           if(audio instanceof Blob)blob=audio;
@@ -755,7 +757,8 @@
           out+='<label class="hdms-label">Stimmung<select class="hdms-song-field" id="hdms-song-mood"><option>Emotional</option><option>Fröhlich</option><option>Traurig</option><option>Romantisch</option><option>Kraftvoll</option><option>Nachdenklich</option><option>Hoffnungsvoll</option><option>Episch</option><option>Entspannt</option></select></label>';
           out+='<label class="hdms-label">Stimme<select class="hdms-song-field" id="hdms-song-voice"><option>Duett</option><option>Männlich</option><option>Weiblich</option><option>Gemischter Chor</option><option>Männerchor</option><option>Frauenchor</option><option>Eigene Aufnahme</option><option>Instrumental</option></select></label>';
           out+='<label class="hdms-label">Instrumente<input class="hdms-song-field" id="hdms-song-instruments" maxlength="500" value="'+esc(draft.instruments)+'" placeholder="Tembûr, Daf, Duduk, Saz, Piano …"></label>';
-          out+='<label class="hdms-label">Tempo (BPM)<input class="hdms-song-field" id="hdms-song-bpm" type="number" min="40" max="240" value="'+Math.max(40,Math.min(240,Number(draft.bpm)||110))+'"></label></div></div>';
+          out+='<label class="hdms-label">Tempo (BPM)<input class="hdms-song-field" id="hdms-song-bpm" type="number" min="40" max="240" value="'+Math.max(40,Math.min(240,Number(draft.bpm)||110))+'"></label>';
+          out+='<label class="hdms-label">Songlänge · Sekunden<input class="hdms-song-field" id="hdms-song-duration" type="number" min="30" max="180" step="15" value="'+Math.max(30,Math.min(180,Number(draft.durationSeconds)||120))+'"></label></div><div class="hdms-muted" style="margin-top:5px">Aktuelles lokales Medienlimit: maximal 180 Sekunden und 20 MB pro Audiodatei.</div></div>';
           out+='<div class="hdms-card"><b>4. Song erstellen</b><div class="hdms-row" style="margin-top:8px"><button class="hdms-btn active" id="hdms-song-ai" type="button" '+(aiSongReady?'':'disabled')+'>🎤 KI-Song mit Gesang generieren</button><button class="hdms-btn" id="hdms-song-local" type="button">🎹 Instrumental-Entwurf lokal bauen</button></div><div class="hdms-song-status" id="hdms-song-provider-status" role="status" aria-live="polite" style="margin-top:10px">'+(aiSongReady?'KI-Audio-Backend ist verbunden. Der Dienst muss eine fertige Audiodatei zurückliefern.':'Kein KI-Songdienst verbunden. Die KI-Songtaste bleibt gesperrt. Der lokale Weg erstellt echte Instrumental-Noten im HalDo-Sequencer, aber keine synthetische Singstimme.')+'</div><div class="hdms-muted" style="margin-top:8px">KI-Generierung verwendet nur einen verbundenen Backend-Adapter. API-Schlüssel werden nicht im öffentlichen Browsercode gespeichert. Dein lokaler Instrumental-Entwurf kann danach im Sequencer, Piano Roll, Mixer und echten WAV-/MIDI-Export bearbeitet werden.</div></div>';
         }else if(tab==='sequencer'){
           out+='<div class="hdms-card"><b>Pattern-Verwaltung</b><div class="hdms-row" style="margin-top:8px"><select class="hdms-number" id="hdms-pattern-select" style="min-width:145px;flex:1">';
@@ -909,7 +912,7 @@
       }
       function bind(){
         if(tab==='song'){
-          ['#hdms-song-prompt','#hdms-song-lyrics','#hdms-song-genre','#hdms-song-language','#hdms-song-mood','#hdms-song-voice','#hdms-song-instruments','#hdms-song-bpm'].forEach(function(selector){
+          ['#hdms-song-prompt','#hdms-song-lyrics','#hdms-song-genre','#hdms-song-language','#hdms-song-mood','#hdms-song-voice','#hdms-song-instruments','#hdms-song-bpm','#hdms-song-duration'].forEach(function(selector){
             var field=root.querySelector(selector);if(!field)return;
             field.addEventListener('change',function(){
               var draft=captureSongDraft();save();
