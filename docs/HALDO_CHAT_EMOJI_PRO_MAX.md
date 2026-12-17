@@ -31,6 +31,7 @@ Die eigenständige App ist in Kategorie K registriert. Sie kann:
 - Motive lokal speichern und SVG-/PNG-Sticker exportieren;
 - ein Motiv direkt in das offene Chatfenster übernehmen.
 - PNG-Sticker mit eingebetteten Foto-Bytes erstellen und – sofern das Geräte-Teilen Dateien unterstützt – zusammen mit der Beschreibung über das System-Teilen-Menü weitergeben.
+- Die Gedankenblase bleibt in der Emoji-Vorschau, im ausstehenden Chat-Sticker und in der gesendeten Nachricht sichtbar.
 
 Ohne \`window.HalDoServices.emoji.generate\` ist die Szenenerstellung eine lokale Gestaltung aus Text, Auswahlfeldern und Unicode-Emoji – keine KI-generierte Bilddatei. Ein späterer KI-Bilddienst muss explizit verbunden sein und ein überprüfbares Ergebnis liefern.
 
