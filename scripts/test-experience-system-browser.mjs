@@ -752,6 +752,12 @@ try{
   // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
+  const kCategoryApps=await page.evaluate(()=>window.HalDo.Master.getCategoryApps('K').map(item=>item.id));
+  assert.equal(kCategoryApps.filter(id=>id==='emoji-pro').length,1,
+    'Emoji Pro Max must appear exactly once in the K category.');
+  assert.equal(kCategoryApps.filter(id=>id==='keyboard-pro').length,1,
+    'The existing Keyboard Studio dynamic K assignment must remain exactly once.');
+  pass('A–Z-Kategorie K enthält Emoji Pro Max und Keyboard Studio jeweils genau einmal.');
   // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
   const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
