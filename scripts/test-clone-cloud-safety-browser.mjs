@@ -174,6 +174,10 @@ try{
   page.once('dialog',dialog=>dialog.accept());
   const hostileLabel='<img src=x onerror="window.__haldoCloneXss=1">';
   const hostileQuick='<svg id="haldo-clone-xss" onload="window.__haldoCloneXss=1"></svg>';
+  assert.equal(await page.locator('#importData').isVisible(),false,
+    'The local data import button belongs to the hidden security/settings pane until the user opens that tab.');
+  await page.locator('.tab[data-pane="pKeys"]').click();
+  await page.locator('#importData').waitFor({state:'visible'});
   await page.locator('#importData').click();
   await page.locator('#importFile').setInputFiles({
     name:'haldo-clone-local-import.json',
