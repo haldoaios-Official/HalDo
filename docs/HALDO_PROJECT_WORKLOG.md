@@ -129,3 +129,9 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Worker-Workflow führt den Schema-Test aus und kontrolliert weiterhin, dass Migration und Testdatei niemals als öffentliche Static Assets ausgeliefert werden.
 - **Nicht produktiv:** Keine D1-Bindung/ID, kein Migration-Apply, keine Registrierung/Login-/Session-/CSRF-Endpunkte, kein Provider-Vault und kein R2-Bucket. Worker bleibt fail-closed.
 
+### Private Identity-/Voice-Profile – 17.12.2026
+- D1-Schema um `identity_profiles` und `voice_profiles` erweitert. Profilvarianten umfassen persönliches menschliches Porträt, 2D-/3D-Avatar, Android, Cyborg, Roboter, Hologramm und Golden Angel.
+- Voice-Modi werden getrennt als Sprache, Gesang, Dubbing und Live-Assistent gespeichert; Provider-Voice-Referenz ist nur eine opake ID, kein Schlüssel.
+- Composite Fremdschlüssel binden Original-/Render-Medien, Audio-Proben, Einwilligungen und Provider-Verbindungen an denselben User/Tenant. Tests weisen Cross-Owner-Zugriffe und doppelte Default-Profile zurück.
+- SQLite-/D1-Schematest auf 15 Tabellen und zehn Assertion-Gruppen erweitert. Die Migration bleibt unverändert unapplied; keine Auth-, Upload-, R2- oder Voice-Training-Laufzeit ist vorhanden.
+
