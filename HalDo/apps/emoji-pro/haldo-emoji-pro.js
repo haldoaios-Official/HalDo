@@ -92,13 +92,12 @@
   }
   function inferPrompt(prompt) {
     var text = String(prompt || '').toLocaleLowerCase('de');
-    var chosen = 'heart';
-    for (var i = 0; i < ACTIONS.length; i++) {
-      if (ACTIONS[i].words.some(function (word) { return text.indexOf(word) >= 0; })) {
-        chosen = ACTIONS[i].id;
-        break;
-      }
-    }
+    var matches = ACTIONS.map(function (item) {
+      var positions = item.words.map(function (word) { return text.indexOf(word); }).filter(function (position) { return position >= 0; });
+      return positions.length ? { id:item.id, position:Math.min.apply(Math,positions) } : null;
+    }).filter(Boolean).sort(function (a,b) { return a.position-b.position; });
+    var sequence = matches.map(function (item) { return item.id; });
+    if (!sequence.length) sequence = ['heart'];
     var selectedDrink = 'tea';
     if (/kaffee|kaffe|cappuccino/.test(text)) selectedDrink = 'coffee';
     else if (/wasser/.test(text)) selectedDrink = 'water';
@@ -107,7 +106,17 @@
     else if (/sekt|anstoßen|prost/.test(text)) selectedDrink = 'sparkling';
     else if (/cocktail/.test(text)) selectedDrink = 'cocktail';
     else if (/saft/.test(text)) selectedDrink = 'juice';
-    return { action:chosen, drink:selectedDrink };
+    return { action:sequence[0], actions:sequence, drink:selectedDrink };
+  }
+  function glyphForAction(state,id) {
+    if (id === 'drink') return drink(state.drink).emoji;
+    if (id === 'meal') return '🍽️🥗🍕';
+    if (id === 'celebrate') return '🎉🥂';
+    if (id === 'hug') return '🫂💗';
+    if (id === 'cuddle') return '🛋️💞';
+    if (id === 'walk') return '👣➡️👣';
+    if (id === 'think') return '💭';
+    return '💗✨';
   }
   function personVisual(id) {
     var p = persona(id);
@@ -138,25 +147,22 @@
       : '<span>'+escapeHtml(personVisual(personId))+'</span>';
   }
   function buildSummary(state) {
-    var a = persona(state.personA), b = persona(state.personB), act = action(state.action);
-    var result = a.label + ' und ' + b.label + ': ' + act.label.replace(/^[^\s]+\s*/, '');
-    if (state.action === 'drink') result += ' mit ' + drink(state.drink).label;
+    var a = persona(state.personA), b = persona(state.personB);
+    var ids = state.actions || [state.action];
+    var sequence = ids.map(function (id) { return action(id).label.replace(/^[^\s]+\s*/, ''); });
+    if (ids.indexOf('drink') >= 0) sequence.push(drink(state.drink).label + ' trinken');
+    var result = a.label + ' und ' + b.label + ': ' + sequence.join(' → ');
     if (state.thought) result += ' · Gedanke: ' + state.thought;
     return result;
   }
   function symbolsFor(state) {
     var a = personVisual(state.personA), b = personVisual(state.personB);
-    var prop = state.action === 'drink' ? drink(state.drink).emoji :
-      state.action === 'meal' ? '🍽️🥗🍕' :
-      state.action === 'celebrate' ? '🎉🥂' :
-      state.action === 'hug' ? '🫂💗' :
-      state.action === 'cuddle' ? '🛋️💞' :
-      state.action === 'walk' ? '👣➡️👣' : '💗✨';
-    return a + ' ' + prop + ' ' + b;
+    var sequence = (state.actions || [state.action]).map(function (id) { return glyphForAction(state,id); });
+    return a + ' ' + sequence.join(' ➜ ') + ' ' + b;
   }
   function defaultState() {
     return {
-      id:uid(), name:'Mein HalDo Emoji', prompt:'Ich denke an dich 💙', action:'think',
+      id:uid(), name:'Mein HalDo Emoji', prompt:'Ich denke an dich 💙', action:'think', actions:['think'],
       personA:'haldo-human', personB:'woman', photoA:'portrait', photoB:'none', drink:'tea', theme:'cosmic',
       thought:'Ich denke an dich', thoughtPosition:'a', createdAt:new Date().toISOString()
     };
@@ -165,6 +171,11 @@
     var defaults = defaultState();
     var next = Object.assign(defaults, state || {});
     if (!ACTIONS.some(function (x) { return x.id === next.action; })) next.action = 'heart';
+    next.actions = Array.isArray(next.actions)
+      ? next.actions.filter(function (id,index,all) { return ACTIONS.some(function (x) { return x.id === id; }) && all.indexOf(id) === index; }).slice(0,8)
+      : [next.action];
+    if (!next.actions.length) next.actions = [next.action];
+    next.action = next.actions[0];
     if (!PERSONAS.some(function (x) { return x.id === next.personA; })) next.personA = 'woman';
     if (!PERSONAS.some(function (x) { return x.id === next.personB; })) next.personB = 'man';
     var availablePhotos = photoOptions();
@@ -194,13 +205,8 @@
     var photoDefs = '<clipPath id="photoAClip"><circle cx="280" cy="315" r="76"/></clipPath><clipPath id="photoBClip"><circle cx="720" cy="315" r="76"/></clipPath>';
     var photoMarkA = photoA ? '<image href="'+xmlEscape(photoA.src)+'" x="204" y="239" width="152" height="152" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoAClip)"/>' : '<text x="280" y="355" font-size="116">'+xmlEscape(a.emoji)+'</text>';
     var photoMarkB = photoB ? '<image href="'+xmlEscape(photoB.src)+'" x="644" y="239" width="152" height="152" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoBClip)"/>' : '<text x="720" y="355" font-size="116">'+xmlEscape(b.emoji)+'</text>';
-    var actionGlyph = s.action === 'drink' ? drink(s.drink).emoji :
-      s.action === 'meal' ? '🍽️' :
-      s.action === 'walk' ? '👣  ➜  👣' :
-      s.action === 'hug' ? '🫂' :
-      s.action === 'cuddle' ? '🛋️💞' :
-      s.action === 'celebrate' ? '🎉🥂' :
-      s.action === 'think' ? '💭' : '💗';
+    var actionGlyph = (s.actions || [s.action]).map(function (id) { return glyphForAction(s,id); }).join(' ➜ ');
+    var actionFontSize = (s.actions || [s.action]).length > 2 ? 42 : (s.actions || [s.action]).length === 2 ? 60 : 88;
     var thought = s.thought ? '<g><rect x="315" y="58" width="370" height="96" rx="28" fill="#ffffff" fill-opacity=".95"/><circle cx="340" cy="164" r="13" fill="#ffffff"/><circle cx="324" cy="184" r="7" fill="#ffffff"/><text x="500" y="98" text-anchor="middle" fill="#202238" font-size="24" font-family="Arial,sans-serif">💭 '+xmlEscape(s.thought.slice(0,38))+'</text></g>' : '';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">' +
       '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg[0]+'"/><stop offset=".55" stop-color="'+bg[1]+'"/><stop offset="1" stop-color="'+bg[2]+'"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+photoDefs+'</defs>' +
@@ -209,25 +215,23 @@
       '<text x="500" y="42" text-anchor="middle" font-family="Arial,sans-serif" fill="#fff" fill-opacity=".78" font-size="18">HALDO EMOJI PRO MAX</text>' +
       thought +
       '<g text-anchor="middle" font-family="Arial,sans-serif"><circle cx="280" cy="315" r="78" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"/><circle cx="720" cy="315" r="78" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"/>'+photoMarkA+photoMarkB+
-      '<text x="500" y="290" font-size="88">'+xmlEscape(actionGlyph)+'</text>' +
+      '<text x="500" y="290" font-size="'+actionFontSize+'">'+xmlEscape(actionGlyph)+'</text>' +
       '<text x="280" y="410" font-size="20" fill="#fff" fill-opacity=".88">'+xmlEscape(a.label)+'</text><text x="720" y="410" font-size="20" fill="#fff" fill-opacity=".88">'+xmlEscape(b.label)+'</text>' +
       '<text x="500" y="520" font-size="26" fill="#fff" font-weight="700">'+xmlEscape(s.name)+'</text></g>' +
       '<text x="500" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#fff" fill-opacity=".68">Ein lokal erstelltes HalDo Emoji Motiv</text></svg>';
   }
   function sceneHtml(state) {
     var s = normalizeState(state), t = theme(s.theme);
-    var prop = s.action === 'drink' ? drink(s.drink).emoji :
-      s.action === 'meal' ? '🍽️🥗🍕' :
-      s.action === 'walk' ? '👣　➜　👣' :
-      s.action === 'hug' ? '🫂💗' :
-      s.action === 'cuddle' ? '🛋️💞' :
-      s.action === 'celebrate' ? '🎉🥂' :
-      s.action === 'think' ? '💭' : '💗✨';
+    var ids = s.actions || [s.action];
+    var actionSequence = ids.map(function (id) { return glyphForAction(s,id); });
+    var actionLabels = ids.map(function (id) { return action(id).label.replace(/^[^\s]+\s*/, ''); });
+    if (ids.indexOf('drink') >= 0) actionLabels.push(drink(s.drink).label + ' trinken');
+    var prop = actionSequence.join(' ➜ ');
     var thought = s.thought ? '<div class="hemo-thought '+(s.thoughtPosition === 'b' ? 'right' : 'left')+'"><span>💭</span><strong>'+escapeHtml(s.thought)+'</strong></div>' : '';
     return '<div class="hemo-scene" style="background:'+t.background+'">' +
       '<div class="hemo-scene-brand">🦚 HALDO EMOJI PRO MAX</div>' + thought +
       '<div class="hemo-scene-stage"><div class="hemo-person">'+personArtwork(s.personA,s.photoA,'hemo-person-photo')+'<small>'+escapeHtml(persona(s.personA).label)+'</small></div>' +
-      '<div class="hemo-scene-action"><span>'+escapeHtml(prop)+'</span><small>'+escapeHtml(action(s.action).label.replace(/^[^\s]+\s*/, ''))+'</small></div>' +
+      '<div class="hemo-scene-action"><span>'+escapeHtml(prop)+'</span><small>'+escapeHtml(actionLabels.join(' → '))+'</small></div>' +
       '<div class="hemo-person">'+personArtwork(s.personB,s.photoB,'hemo-person-photo')+'<small>'+escapeHtml(persona(s.personB).label)+'</small></div></div>' +
       '<div class="hemo-scene-title">'+escapeHtml(s.name)+'</div><div class="hemo-scene-caption">'+escapeHtml(s.prompt)+'</div></div>';
   }
@@ -271,7 +275,7 @@
       '<div class="hemo-grid"><section class="hemo-card">' +
       '<label class="hemo-label" for="'+id+'-prompt">Beschreibe dein Emoji wie in einem Chat</label><textarea class="hemo-field" id="'+id+'-prompt" data-prompt rows="3" maxlength="500" placeholder="z. B. Ich denke an dich. Wir laufen aufeinander zu und umarmen uns danach."></textarea>' +
       '<div class="hemo-row" style="margin-top:8px"><button class="hemo-btn primary" type="button" data-action="build">✨ HalDo AI / KI Szene erstellen</button><button class="hemo-btn" type="button" data-action="clear">Zurücksetzen</button></div>' +
-      '<div class="hemo-grid"><div><label class="hemo-label">Szene / Handlung</label><select class="hemo-field" data-action-select>'+ACTIONS.map(function(x){return '<option value="'+x.id+'">'+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
+      '<div class="hemo-grid"><div><label class="hemo-label">Szene / Reihenfolge</label><select class="hemo-field" data-action-select multiple size="4" aria-label="Mehrere Handlungen für eine Szene auswählen">'+ACTIONS.map(function(x){return '<option value="'+x.id+'" '+(state.actions.indexOf(x.id)>=0?'selected':'')+'>'+escapeHtml(x.label)+'</option>';}).join('')+'</select><div class="hemo-muted">Mehrere Handlungen möglich: z. B. Laufen → Umarmen → Trinken.</div></div>' +
       '<div><label class="hemo-label">Getränk / Requisite</label><select class="hemo-field" data-drink>'+DRINKS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
       '<div><label class="hemo-label">Person A</label><select class="hemo-field" data-person-a>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select>'+photoSelectMarkup('a',state.photoA)+'</div>' +
       '<div><label class="hemo-label">Person B</label><select class="hemo-field" data-person-b>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select>'+photoSelectMarkup('b',state.photoB)+'</div>' +
@@ -285,7 +289,9 @@
       '<section class="hemo-card"><div class="hemo-row" style="justify-content:space-between"><strong>Gespeicherte HalDo Motive</strong><span class="hemo-muted" data-count></span></div><div class="hemo-saved" data-saved></div></section>';
     function pullControls() {
       state.prompt = root.querySelector('[data-prompt]').value;
-      state.action = root.querySelector('[data-action-select]').value;
+      var selectedActions = Array.from(root.querySelector('[data-action-select]').selectedOptions).map(function (option) { return option.value; });
+      state.actions = selectedActions.length ? selectedActions : ['heart'];
+      state.action = state.actions[0];
       state.drink = root.querySelector('[data-drink]').value;
       state.personA = root.querySelector('[data-person-a]').value;
       state.personB = root.querySelector('[data-person-b]').value;
@@ -308,7 +314,9 @@
     }
     function syncFields() {
       root.querySelector('[data-prompt]').value = state.prompt;
-      root.querySelector('[data-action-select]').value = state.action;
+      Array.from(root.querySelector('[data-action-select]').options).forEach(function (option) {
+        option.selected = state.actions.indexOf(option.value) >= 0;
+      });
       root.querySelector('[data-drink]').value = state.drink;
       root.querySelector('[data-person-a]').value = state.personA;
       root.querySelector('[data-person-b]').value = state.personB;
@@ -324,6 +332,7 @@
       pullControls();
       var interpreted = inferPrompt(state.prompt);
       state.action = interpreted.action;
+      state.actions = interpreted.actions;
       state.drink = interpreted.drink;
       if (!state.thought && /denk|vermiss|gedanke|think/i.test(state.prompt)) state.thought = state.prompt.slice(0, 110);
       var adapter = global.HalDoServices && global.HalDoServices.emoji;
@@ -331,7 +340,7 @@
         root.querySelector('[data-status]').textContent = 'HalDo Emoji-Dienst wird angefragt …';
         try {
           var result = await adapter.generate({
-            prompt:state.prompt, action:state.action, personA:state.personA, personB:state.personB,
+            prompt:state.prompt, action:state.action, actions:state.actions, personA:state.personA, personB:state.personB,
             drink:state.drink, thought:state.thought, theme:state.theme
           });
           if (result && result.scene) state = normalizeState(Object.assign(state, result.scene));
