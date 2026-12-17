@@ -487,3 +487,12 @@ Der Experience-System-Workflow [#50030049869](https://github.com/haldoaios-Offic
 Der Musikstudio-Teilnachweis wurde um einen klar abgegrenzten lokalen Song-Composer-Fall erweitert. Auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` bestand der Media-Workflow mit **23/23** Schritten; der Browser-Test `scripts/test-native-media-studios.mjs` meldete **26/26** aktive Media-Studio-Checks, darunter **1/1** expliziten PASS-Block für unterschiedliche Liedtexte bei gleicher Songidee und unterschiedliche Piano-Roll-Notenfolgen. Run: https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
 
 Dies bleibt ein lokaler, deterministischer Instrumental-/Melodieentwurf. Es wurde keine KI-Singstimme und kein produktiver Text-to-Music-Dienst nachgewiesen. Das Musikstudio bleibt `partial`; alle neun individuellen Release-Gates bleiben offen.
+
+
+## PR #289 – geprüfte Nachweis-Commits getrennt ausgewiesen (17.12.2026)
+
+Die Teilnachweise sind an getrennte erfolgreiche Testläufe gebunden:
+- Chat Pro: 5/5 app-spezifische PASS-Blöcke und Emoji Pro Max: 3/3 PASS-Blöcke, Experience-Workflow auf Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869.
+- Musikstudio: 1/1 expliziter Liedtext-zu-Melodie-PASS-Block, vollständiger Media-Workflow 23/23, Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
+
+Diese Commits sind historische Testgrundlagen einzelner Teilnachweise. Sie ersetzen nicht den CI-Lauf für den jeweils aktuellen PR-Head. Alle zehn Teilnachweise bleiben unvollständig; 0 Apps sind vollständig akzeptiert und alle neun Release-Gates pro Teilnachweis bleiben offen.
