@@ -43,6 +43,6 @@ jobs:
       - name: Test fail-closed API and public asset contract
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
-        run: python scripts/test-identity-schema.py
+        run: python3 scripts/test-identity-schema.py
       - name: Validate Wrangler configuration and bundle without deploying
         run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
