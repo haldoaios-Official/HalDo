@@ -860,11 +860,14 @@ try{
     const scene=window.HalDo.EmojiPro.getScenes()[0];
     const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
     const png=await window.HalDo.EmojiPro.createPngBlob(scene);
+    const alcoholProbe=window.HalDo.EmojiPro.inferPrompt('Wir trinken Alkohol.');
     return {
       photoA:scene.photoA,photoB:scene.photoB,actions:scene.actions,
       embeddedPortraits:(svg.match(/data:image\/webp;base64,/g)||[]).length,
       hasThought:svg.includes('Ich denke an dich'),
-      pngType:png.type,pngSize:png.size
+      pngType:png.type,pngSize:png.size,
+      alcoholDrink:alcoholProbe.drink,
+      alcoholOptionAvailable:window.HalDo.EmojiPro.drinkIds.includes('alcohol')
     };
   });
   assert.equal(portablePersonalEmoji.photoA,'portrait');
@@ -876,6 +879,8 @@ try{
   assert.equal(portablePersonalEmoji.hasThought,true);
   assert.equal(portablePersonalEmoji.pngType,'image/png');
   assert.ok(portablePersonalEmoji.pngSize>1000,'The portable PNG sticker must contain actual image bytes.');
+  assert.equal(portablePersonalEmoji.alcoholDrink,'alcohol');
+  assert.equal(portablePersonalEmoji.alcoholOptionAvailable,true);
   await emojiStudio.locator('[data-action="share"]').click();
   await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
   assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
