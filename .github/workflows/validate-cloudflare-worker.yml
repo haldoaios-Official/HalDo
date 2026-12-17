@@ -8,6 +8,8 @@ on:
       - 'wrangler.jsonc'
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
+      - 'scripts/test-identity-schema.py'
+      - 'migrations/**'
       - 'index.html'
       - 'project-catalog.json'
       - 'HalDo/apps/jarvis/**'
@@ -40,5 +42,7 @@ jobs:
         run: node --check worker/index.js
       - name: Test fail-closed API and public asset contract
         run: node scripts/test-cloudflare-worker.mjs
+      - name: Test D1 identity and provider schema constraints
+        run: python scripts/test-identity-schema.py
       - name: Validate Wrangler configuration and bundle without deploying
         run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
