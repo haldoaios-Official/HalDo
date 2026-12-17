@@ -486,7 +486,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 6019
+      "size": 6624
     },
     {
       "path": "HalDo/apps/professional/haldo-professional-app-suite.js",
@@ -577,7 +577,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 43061
+      "size": 44594
     },
     {
       "path": "HalDo/apps/system-center/README.md",
