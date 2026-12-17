@@ -217,7 +217,7 @@ assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend th
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
 assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 138,
-  'Live category mapping must contain 134 placements including K.I.T.T. and Security Camera AI');
+  'Live category mapping must contain 138 placements including DataVault, Professional Apps, K.I.T.T. and Security Camera AI');
 assert.equal(new Set(liveCategoryIds).size, 138, 'Live category mapping must contain 138 unique IDs');
 
 const registrySet = new Set(registryIds);
