@@ -204,6 +204,36 @@ try {
   assert.ok(providerBinary.duration>0.09&&providerBinary.duration<0.11);
   pass('Music Studio: Ein kontrollierter Test-Provider liefert Lyrics und echte WAV-Bytes; HalDo importiert, validiert und speichert das Audio in IndexedDB und fügt es als Arrangement-Clip ein. Das ist ein Adaptervertragstest, kein Nachweis eines verbundenen Produktions-KI-Dienstes.');
 
+  // Remove only the injected provider fixture and reopen the same canonical app.
+  // This keeps the later pre-existing audio-library checks isolated and deterministic.
+  await page.evaluate(async assetId=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    project.audioAssets=(project.audioAssets||[]).filter(asset=>asset.id!==assetId);
+    project.audioClips=(project.audioClips||[]).filter(clip=>clip.assetId!==assetId);
+    if(project.songDraft){
+      delete project.songDraft.lastMode;
+      delete project.songDraft.lastGeneratedAt;
+      delete project.songDraft.lastGeneratedAudioAssetId;
+    }
+    window.__haldoTestStore.set('music_studio_pro_v1',project);
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('assets','readwrite');
+      tx.objectStore('assets').delete(assetId);
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    });
+    db.close();
+    window.__haldoTestWindows.at(-1)?.remove();
+  },providerSongState.project.songDraft.lastGeneratedAudioAssetId);
+  await page.evaluate(()=>HalDo.MusicStudio.open());
+  await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('[data-tab="audio"]').click();
+  assert.equal(await musicRoot.locator('[data-audio-play]').count(),0,
+    'The injected provider fixture must be removed before the original clean audio-import regression begins.');
+
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('#hdms-demo').click();
