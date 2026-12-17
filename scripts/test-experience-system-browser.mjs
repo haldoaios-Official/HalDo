@@ -900,6 +900,18 @@ try{
   assert.equal(portablePersonalEmoji.alcoholOptionAvailable,true);
   await emojiStudio.locator('[data-action="share"]').click();
   await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
+  const emojiReturnFocus=await page.evaluate(id=>{
+    const chat=document.getElementById(id);
+    const openEmojiWindows=Array.from(document.querySelectorAll('.hemo-root')).filter(root=>{
+      const win=root.closest('.win-pro,.window');
+      return win&&getComputedStyle(win).pointerEvents!=='none'&&getComputedStyle(win).display!=='none';
+    });
+    return {chatActive:!!chat&&chat.classList.contains('active'),openEmojiWindows:openEmojiWindows.length};
+  },secondChatWindowId);
+  assert.equal(emojiReturnFocus.chatActive,true,
+    'Selecting an emoji must return focus to the originating Chat Pro window.');
+  assert.equal(emojiReturnFocus.openEmojiWindows,0,
+    'The chat-linked Emoji Studio must close and stop intercepting the chat after selection.');
   assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
     'A selected personal-photo emoji must show both portraits in the pending chat preview.');
   assert.equal(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').count(),1,
