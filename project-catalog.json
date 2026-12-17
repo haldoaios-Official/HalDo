@@ -6513,7 +6513,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41500
+      "size": 41502
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
