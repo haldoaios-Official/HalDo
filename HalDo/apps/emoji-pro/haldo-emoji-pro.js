@@ -8,8 +8,22 @@
   if (H.EmojiPro && H.EmojiPro.version) return;
 
   var STORAGE_KEY = 'haldo_emoji_scenes_v1';
+  var STAGING_KEY = STORAGE_KEY + '.migration-staging';
   var MAX_SCENES = 100;
+  var MAX_SCENE_BYTES = 1024 * 1024;
+  var VAULT_ITERATIONS = 600000;
+  var VAULT_VERSION = 1;
+  var encoder = new global.TextEncoder();
+  var decoder = new global.TextDecoder();
   var activeInstances = 0;
+  var activeWindows = new Set();
+  var vaultKey = null;
+  var vaultSalt = null;
+  var vaultReady = false;
+  var vaultScenes = [];
+  var vaultGeneration = 0;
+  var vaultRevision = 0;
+  var persistQueue = Promise.resolve();
   var ACTIONS = [
     { id:'think', label:'💭 An dich denken', words:['denke','gedanke','vermiss','an dich','denk an','miss you'], symbol:'💭' },
     { id:'walk', label:'🚶 Aufeinander zulaufen', words:['lauf','laufen','aufeinander','zu dir kommen','entgegen'], symbol:'🚶‍♀️ ➜ 🚶‍♂️' },
@@ -61,23 +75,264 @@
   function uid() {
     return 'emoji-scene-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   }
-  function readScenes() {
+  function cloneJson(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+  function validateScenes(value) {
+    if (!Array.isArray(value) || value.length > MAX_SCENES) return null;
+    var scenes = [];
+    for (var i = 0; i < value.length; i++) {
+      var scene = value[i];
+      if (!scene || typeof scene !== 'object' || Array.isArray(scene) ||
+          typeof scene.id !== 'string' || !scene.id || scene.id.length > 120 ||
+          typeof scene.summary !== 'string' || scene.summary.length > 1200) return null;
+      scenes.push(cloneJson(scene));
+    }
     try {
-      var parsed = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed.filter(function (scene) {
-        return scene && typeof scene.id === 'string' && typeof scene.summary === 'string';
-      }).slice(0, MAX_SCENES) : [];
+      if (encoder.encode(JSON.stringify(scenes)).byteLength > MAX_SCENE_BYTES) return null;
+    } catch (error) {
+      return null;
+    }
+    return scenes;
+  }
+  function readRawStorage(key) {
+    try { return global.localStorage.getItem(key); }
+    catch (error) { return null; }
+  }
+  function readLegacyScenes() {
+    var raw = readRawStorage(STORAGE_KEY);
+    if (raw == null) return [];
+    try {
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (validateScenes(parsed) || []) : [];
     } catch (error) {
       return [];
     }
   }
-  function writeScenes(scenes) {
+  function readScenes() {
+    return vaultReady ? cloneJson(vaultScenes) : [];
+  }
+  function toB64(bytes) {
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return global.btoa(binary);
+  }
+  function fromB64(value, maxBytes) {
+    if (typeof value !== 'string' || !value || value.length > 4 * Math.ceil(maxBytes / 3) ||
+        value.length % 4 !== 0 ||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+      throw new Error('Der Emoji-Tresor enthält ungültige oder zu große Binärdaten.');
+    }
+    var binary = global.atob(value);
+    if (binary.length > maxBytes) throw new Error('Der Emoji-Tresor überschreitet die Speichergrenze.');
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+  function supportsVaultCrypto() {
+    return !!(global.isSecureContext && global.crypto && global.crypto.subtle &&
+      global.crypto.getRandomValues && global.TextEncoder && global.TextDecoder);
+  }
+  function deriveVaultKey(passphrase, salt) {
+    return global.crypto.subtle.importKey('raw', encoder.encode(passphrase), 'PBKDF2', false, ['deriveKey'])
+      .then(function (baseKey) {
+        return global.crypto.subtle.deriveKey(
+          { name:'PBKDF2', salt:salt, iterations:VAULT_ITERATIONS, hash:'SHA-256' },
+          baseKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+        );
+      });
+  }
+  async function buildVaultEnvelope(scenes, key, salt) {
+    var validated = validateScenes(scenes);
+    if (!validated) throw new Error('Die Emoji-Szenen sind ungültig oder überschreiten die Speichergrenze.');
+    var plain = encoder.encode(JSON.stringify(validated));
+    var iv = global.crypto.getRandomValues(new Uint8Array(12));
+    var cipher = await global.crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, key, plain);
+    return {
+      v:VAULT_VERSION, algorithm:'AES-GCM-256', kdf:'PBKDF2-SHA-256',
+      iterations:VAULT_ITERATIONS, salt:toB64(salt), iv:toB64(iv),
+      cipher:toB64(new Uint8Array(cipher)), updatedAt:new Date().toISOString()
+    };
+  }
+  function validateVaultEnvelope(envelope) {
+    if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope) ||
+        envelope.v !== VAULT_VERSION || envelope.algorithm !== 'AES-GCM-256' ||
+        envelope.kdf !== 'PBKDF2-SHA-256' || envelope.iterations !== VAULT_ITERATIONS ||
+        typeof envelope.salt !== 'string' || typeof envelope.iv !== 'string' ||
+        typeof envelope.cipher !== 'string') {
+      throw new Error('Das gespeicherte Emoji-Tresorformat ist unbekannt oder beschädigt.');
+    }
+    var salt = fromB64(envelope.salt, 16);
+    var iv = fromB64(envelope.iv, 12);
+    var cipher = fromB64(envelope.cipher, MAX_SCENE_BYTES + 16);
+    if (salt.length !== 16 || iv.length !== 12 || cipher.length < 16) {
+      throw new Error('Der gespeicherte Emoji-Tresor ist unvollständig.');
+    }
+    return { salt:salt, iv:iv, cipher:cipher };
+  }
+  async function decryptVaultEnvelope(envelope, key) {
+    var decoded = validateVaultEnvelope(envelope);
+    var plain = await global.crypto.subtle.decrypt({ name:'AES-GCM', iv:decoded.iv }, key, decoded.cipher);
+    var parsed;
+    try { parsed = JSON.parse(decoder.decode(plain)); }
+    catch (error) { throw new Error('Der Emoji-Tresorinhalt ist beschädigt.'); }
+    var scenes = validateScenes(parsed);
+    if (!scenes) throw new Error('Der entschlüsselte Emoji-Tresor hat kein gültiges Szenenformat.');
+    return scenes;
+  }
+  function saveEnvelope(envelope) {
+    var serialized = JSON.stringify(envelope);
     try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(scenes.slice(0, MAX_SCENES)));
-      return true;
+      global.localStorage.setItem(STORAGE_KEY, serialized);
+      return global.localStorage.getItem(STORAGE_KEY) === serialized;
     } catch (error) {
       return false;
     }
+  }
+  function detectVaultMode() {
+    var raw = readRawStorage(STORAGE_KEY);
+    if (raw == null) return 'setup';
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return validateScenes(parsed) ? 'migrate' : 'invalid';
+      if (parsed && parsed.v === VAULT_VERSION &&
+          parsed.algorithm === 'AES-GCM-256' && parsed.kdf === 'PBKDF2-SHA-256') return 'unlock';
+      return 'invalid';
+    } catch (error) {
+      return 'invalid';
+    }
+  }
+  function emitVaultUpdate() {
+    try { global.dispatchEvent(new global.CustomEvent('haldo:emoji-vault-updated')); } catch (error) {}
+  }
+  function lockVault(emit) {
+    vaultGeneration++;
+    vaultRevision++;
+    vaultKey = null;
+    vaultSalt = null;
+    vaultReady = false;
+    vaultScenes = [];
+    if (emit !== false) emitVaultUpdate();
+  }
+  function assertVaultAttempt(attempt, id, root) {
+    if (attempt !== vaultGeneration || !activeWindows.has(id) || !root || !root.isConnected) {
+      var error = new Error('Der Emoji-Tresorvorgang wurde abgebrochen, weil das Fenster geschlossen wurde.');
+      error.name = 'AbortError';
+      throw error;
+    }
+  }
+  async function setupVault(passphrase, confirmation, mode, oldRaw, attempt, id, root) {
+    if (!supportsVaultCrypto()) throw new Error('Dieser Browser bietet in diesem sicheren Kontext keine WebCrypto-Unterstützung.');
+    if (passphrase.length < 12) throw new Error('Die Tresor-Passphrase muss mindestens 12 Zeichen lang sein.');
+    if (passphrase !== confirmation) throw new Error('Die Passphrasen stimmen nicht überein.');
+    if (mode === 'migrate' && oldRaw == null) throw new Error('Der alte Emoji-Szenenbestand ist nicht mehr verfügbar.');
+    if (mode === 'setup' && oldRaw != null) throw new Error('Der Speicherzustand hat sich geändert. Bitte öffne den Emoji-Tresor erneut.');
+    var scenes = mode === 'migrate' ? readLegacyScenes() : [];
+    if (mode === 'migrate' && readRawStorage(STORAGE_KEY) !== oldRaw) throw new Error('Der alte Emoji-Szenenbestand wurde parallel geändert. Bitte öffne den Tresor erneut.');
+    var salt = global.crypto.getRandomValues(new Uint8Array(16));
+    var key = await deriveVaultKey(passphrase, salt);
+    assertVaultAttempt(attempt, id, root);
+    var envelope = await buildVaultEnvelope(scenes, key, salt);
+    var roundTrip = await decryptVaultEnvelope(envelope, key);
+    if (JSON.stringify(roundTrip) !== JSON.stringify(scenes)) {
+      throw new Error('Die interne Prüfung der verschlüsselten Szenen ist fehlgeschlagen.');
+    }
+    assertVaultAttempt(attempt, id, root);
+    var serialized = JSON.stringify(envelope);
+    var staged = false;
+    try {
+      if (mode === 'migrate') {
+        if (global.localStorage.getItem(STORAGE_KEY) !== oldRaw) throw new Error('Der alte Szenenbestand wurde parallel geändert. Er bleibt unverändert.');
+        global.localStorage.setItem(STAGING_KEY, serialized);
+        if (global.localStorage.getItem(STAGING_KEY) !== serialized) {
+          throw new Error('Die verschlüsselte Migrations-Zwischensicherung konnte nicht bestätigt werden. Der alte Szenenbestand bleibt erhalten.');
+        }
+        staged = true;
+        assertVaultAttempt(attempt, id, root);
+        if (global.localStorage.getItem(STORAGE_KEY) !== oldRaw) throw new Error('Der alte Szenenbestand wurde während der Migration geändert.');
+      }
+      if (!saveEnvelope(envelope)) throw new Error('Der verschlüsselte Emoji-Tresor konnte nicht bestätigt gespeichert werden. Der alte Szenenbestand bleibt erhalten.');
+      var stored = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || 'null');
+      var verified = await decryptVaultEnvelope(stored, key);
+      if (JSON.stringify(verified) !== JSON.stringify(scenes)) {
+        throw new Error('Die Read-back-Prüfung des Emoji-Tresors ist fehlgeschlagen.');
+      }
+      assertVaultAttempt(attempt, id, root);
+      if (staged) {
+        global.localStorage.removeItem(STAGING_KEY);
+        if (global.localStorage.getItem(STAGING_KEY) !== null) {
+          throw new Error('Der verschlüsselte Tresor ist gespeichert, aber die Migrations-Zwischensicherung konnte nicht entfernt werden.');
+        }
+      }
+      vaultKey = key;
+      vaultSalt = salt;
+      vaultScenes = scenes;
+      vaultReady = true;
+      vaultRevision++;
+      return true;
+    } catch (error) {
+      try {
+        if (global.localStorage.getItem(STORAGE_KEY) === serialized) {
+          if (oldRaw == null) global.localStorage.removeItem(STORAGE_KEY);
+          else global.localStorage.setItem(STORAGE_KEY, oldRaw);
+          if (global.localStorage.getItem(STORAGE_KEY) !== oldRaw) {
+            throw new Error('Der ursprüngliche Szenenbestand konnte nicht wiederhergestellt werden.');
+          }
+        }
+        if (staged && global.localStorage.getItem(STORAGE_KEY) === oldRaw) {
+          global.localStorage.removeItem(STAGING_KEY);
+        }
+      } catch (rollbackError) {
+        throw new Error(String(error && error.message || error) + ' Wiederherstellung benötigt Aufmerksamkeit: ' + String(rollbackError && rollbackError.message || rollbackError));
+      }
+      throw error;
+    }
+  }
+  async function unlockVault(passphrase, attempt, id, root) {
+    if (!supportsVaultCrypto()) throw new Error('Dieser Browser bietet in diesem sicheren Kontext keine WebCrypto-Unterstützung.');
+    var raw = global.localStorage.getItem(STORAGE_KEY);
+    var envelope;
+    try { envelope = JSON.parse(raw || 'null'); }
+    catch (error) { throw new Error('Der gespeicherte Emoji-Tresor ist beschädigt.'); }
+    var decoded = validateVaultEnvelope(envelope);
+    var key = await deriveVaultKey(passphrase, decoded.salt);
+    assertVaultAttempt(attempt, id, root);
+    var scenes = await decryptVaultEnvelope(envelope, key);
+    assertVaultAttempt(attempt, id, root);
+    vaultKey = key;
+    vaultSalt = decoded.salt;
+    vaultScenes = scenes;
+    vaultReady = true;
+    vaultRevision++;
+    return true;
+  }
+  function writeScenes(nextScenes) {
+    if (!vaultReady || !vaultKey || !vaultSalt) return Promise.resolve(false);
+    var snapshot = validateScenes(nextScenes);
+    if (!snapshot) return Promise.resolve(false);
+    var expectedRevision = vaultRevision;
+    var expectedGeneration = vaultGeneration;
+    var key = vaultKey;
+    var salt = vaultSalt;
+    var operation = async function () {
+      if (!vaultReady || vaultKey !== key || vaultSalt !== salt ||
+          expectedGeneration !== vaultGeneration || expectedRevision !== vaultRevision) return false;
+      try {
+        var envelope = await buildVaultEnvelope(snapshot, key, salt);
+        if (!vaultReady || vaultKey !== key || vaultSalt !== salt ||
+            expectedGeneration !== vaultGeneration || expectedRevision !== vaultRevision) return false;
+        if (!saveEnvelope(envelope)) return false;
+        vaultScenes = snapshot;
+        vaultRevision++;
+        emitVaultUpdate();
+        return true;
+      } catch (error) {
+        return false;
+      }
+    };
+    var pending = persistQueue.then(operation, operation);
+    persistQueue = pending.then(function () {}, function () {});
+    return pending.then(function (value) { return value === true; }, function () { return false; });
   }
   function persona(id) {
     return PERSONAS.find(function (item) { return item.id === id; }) || PERSONAS[2];
@@ -316,17 +571,113 @@
     }
     var id = 'hemo-' + Date.now().toString(36) + '-' + (++activeInstances);
     H.Win.open('🎭 HalDo Emoji Pro Max', '<div id="'+id+'" class="hemo-root"></div>', { w:980, h:820 });
-    global.setTimeout(function () { mount(id, options); }, 60);
+    activeWindows.add(id);
+    global.setTimeout(function () {
+      var root = global.document.getElementById(id);
+      if (!root) {
+        activeWindows.delete(id);
+        if (!activeWindows.size) lockVault();
+        return;
+      }
+      mount(id, options);
+    }, 60);
     return id;
   }
   function mount(id, options) {
     var root = global.document.getElementById(id);
     if (!root) return;
+    var studioMounted = false;
+    var render = function () {
+      if (!root.isConnected) return;
+      if (vaultReady) {
+        if (!studioMounted) {
+          studioMounted = true;
+          mountStudio(id, options);
+        } else {
+          root.dispatchEvent(new global.CustomEvent('hemo:emoji-scenes-updated'));
+        }
+      } else {
+        studioMounted = false;
+        renderVaultGate(root, id);
+      }
+    };
+    var onVaultUpdate = function () { render(); };
+    global.addEventListener('haldo:emoji-vault-updated', onVaultUpdate);
+    var observer = new global.MutationObserver(function () {
+      if (!root.isConnected) {
+        observer.disconnect();
+        global.removeEventListener('haldo:emoji-vault-updated', onVaultUpdate);
+        activeWindows.delete(id);
+        if (!activeWindows.size) lockVault();
+      }
+    });
+    observer.observe(global.document.body, { childList:true, subtree:true });
+    render();
+  }
+  function renderVaultGate(root, id) {
+    var mode = detectVaultMode();
+    var legacyCount = mode === 'migrate' ? readLegacyScenes().length : 0;
+    var title = mode === 'migrate' ? 'Alte Emoji-Motive sicher migrieren' :
+      mode === 'setup' ? 'Verschlüsselten Emoji-Tresor erstellen' :
+      mode === 'unlock' ? 'Emoji-Tresor entsperren' : 'Emoji-Tresor kann nicht geöffnet werden';
+    var description = mode === 'migrate'
+      ? legacyCount + ' bisher unverschlüsselte Motive wurden gefunden. Sie werden erst nach deiner Bestätigung verschlüsselt übernommen; der alte Datensatz bleibt bis zur erfolgreichen Read-back-Prüfung erhalten.'
+      : mode === 'setup'
+        ? 'Deine gespeicherten Motive erhalten einen eigenen lokalen AES-GCM-256-Tresor. Die Passphrase wird nicht gespeichert und kann nicht zurückgesetzt werden.'
+        : mode === 'unlock'
+          ? 'Gib deine Passphrase ein, um deine lokal verschlüsselten HalDo Emoji-Motive zu öffnen.'
+          : 'Das gespeicherte Format ist unbekannt oder beschädigt. HalDo verändert oder löscht diese Daten nicht automatisch.';
+    var needsConfirm = mode === 'setup' || mode === 'migrate';
+    root.innerHTML = '<style>'+baseStyles()+'</style>' +
+      '<section class="hemo-hero"><div class="hemo-title">🔐 HalDo Emoji Pro Max · Privater Szenen-Tresor</div>' +
+      '<div class="hemo-muted">Lokale Verschlüsselung · nur nach Passphrase entsperrt · keine automatische Cloud-Übertragung</div></section>' +
+      '<section class="hemo-card"><h3>'+escapeHtml(title)+'</h3><p class="hemo-muted">'+escapeHtml(description)+'</p>' +
+      (mode === 'invalid'
+        ? '<div class="hemo-status" role="alert">Der vorhandene Datensatz bleibt unverändert. Exportiere oder untersuche ihn vor jeder manuellen Wiederherstellung.</div>'
+        : '<form data-emoji-vault-form><label class="hemo-label" for="'+escapeHtml(id)+'-vault-pass">Tresor-Passphrase</label>' +
+          '<input class="hemo-field" id="'+escapeHtml(id)+'-vault-pass" data-vault-pass type="password" minlength="12" maxlength="256" autocomplete="new-password" required>' +
+          (needsConfirm ? '<label class="hemo-label" for="'+escapeHtml(id)+'-vault-confirm">Passphrase bestätigen</label><input class="hemo-field" id="'+escapeHtml(id)+'-vault-confirm" data-vault-confirm type="password" minlength="12" maxlength="256" autocomplete="new-password" required>' : '') +
+          '<div class="hemo-row" style="margin-top:10px"><button class="hemo-btn primary" type="submit" data-vault-submit>'+ (mode === 'migrate' ? '🔒 Motive verschlüsseln und migrieren' : mode === 'setup' ? '🔐 Tresor erstellen' : 'Tresor entsperren') +'</button></div>' +
+          '<div class="hemo-status" data-vault-error role="status" aria-live="polite"></div></form>') +
+      '<div class="hemo-muted" style="margin-top:12px">Wichtig: Ohne Passphrase gibt es keinen Zugriff auf den verschlüsselten Szenenbestand. Die Passphrase wird nicht an HalDo oder einen Server übertragen. Die ausgewählten HalDo-Porträts sind weiterhin öffentliche Website-Dateien und keine privaten Uploads.</div></section>';
+    var form = root.querySelector('[data-emoji-vault-form]');
+    if (!form) return;
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var passInput = form.querySelector('[data-vault-pass]');
+      var confirmInput = form.querySelector('[data-vault-confirm]');
+      var passphrase = passInput ? passInput.value : '';
+      var confirmation = confirmInput ? confirmInput.value : '';
+      var errorEl = form.querySelector('[data-vault-error]');
+      var button = form.querySelector('[data-vault-submit]');
+      if (button) button.disabled = true;
+      if (errorEl) errorEl.textContent = 'Tresor wird lokal vorbereitet und geprüft …';
+      var attempt = ++vaultGeneration;
+      var oldRaw = readRawStorage(STORAGE_KEY);
+      try {
+        if (mode === 'unlock') await unlockVault(passphrase, attempt, id, root);
+        else if (mode === 'setup' || mode === 'migrate') await setupVault(passphrase, confirmation, mode, oldRaw, attempt, id, root);
+        else throw new Error('Der Emoji-Tresor kann nicht geöffnet werden.');
+        if (passInput) passInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        emitVaultUpdate();
+      } catch (error) {
+        if (attempt !== vaultGeneration || !root.isConnected) return;
+        if (passInput) passInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        if (button) button.disabled = false;
+        if (errorEl) errorEl.textContent = String(error && error.message || 'Der Emoji-Tresor konnte nicht geöffnet werden.');
+      }
+    });
+  }
+  function mountStudio(id, options) {
+    var root = global.document.getElementById(id);
+    if (!root) return;
     var state = defaultState(), lastGeneratedBy = 'local';
     var status = '';
     root.innerHTML = '<style>'+baseStyles()+'</style>' +
-      '<header class="hemo-hero"><div class="hemo-title">🎭 HalDo Emoji Pro Max</div><div class="hemo-muted">Deine Worte werden zu besonderen HalDo-Szenen · Gedankenblasen · zwei Figuren · Gefühle · gemeinsame Momente</div></header>' +
-      '<div class="hemo-muted" role="note" style="padding:10px 12px;margin:10px 0;border:1px solid rgba(255,255,255,.18);border-radius:10px">Gespeicherte Emoji-Szenen liegen derzeit unverschlüsselt im Browser-localStorage. Die ausgewählten HalDo-Porträts sind öffentliche Website-Dateien, keine privaten Uploads. Bitte keine vertraulichen Gesundheits-, Rechts- oder Zugangsdaten in Szenen speichern.</div>' +
+      '<header class="hemo-hero"><div class="hemo-row" style="justify-content:space-between"><div class="hemo-title">🎭 HalDo Emoji Pro Max</div><button class="hemo-btn" type="button" data-emoji-lock>🔒 Tresor sperren</button></div><div class="hemo-muted">Deine Worte werden zu besonderen HalDo-Szenen · Gedankenblasen · zwei Figuren · Gefühle · gemeinsame Momente</div></header>' +
+      '<div class="hemo-muted" role="note" style="padding:10px 12px;margin:10px 0;border:1px solid rgba(69,216,237,.25);border-radius:10px">Gespeicherte Szenen werden lokal mit PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt. Die Passphrase bleibt bei dir; es gibt keinen Server-Upload und keinen Passwort-Reset. Die ausgewählten HalDo-Porträts sind öffentliche Website-Dateien, keine privaten Uploads.</div>' +
       '<div class="hemo-grid"><section class="hemo-card">' +
       '<label class="hemo-label" for="'+id+'-prompt">Beschreibe dein Emoji wie in einem Chat</label><textarea class="hemo-field" id="'+id+'-prompt" data-prompt rows="3" maxlength="500" placeholder="z. B. Ich denke an dich. Wir laufen aufeinander zu und umarmen uns danach."></textarea>' +
       '<div class="hemo-row" style="margin-top:8px"><button class="hemo-btn primary" type="button" data-action="build">✨ HalDo AI / KI Szene erstellen</button><button class="hemo-btn" type="button" data-action="clear">Zurücksetzen</button></div>' +
@@ -364,8 +715,8 @@
       var saved = readScenes();
       root.querySelector('[data-count]').textContent = saved.length + ' Motive';
       root.querySelector('[data-saved]').innerHTML = saved.length ? saved.map(function (item) {
-        return '<button class="hemo-btn" type="button" data-load="'+escapeHtml(item.id)+'"><strong>'+escapeHtml(item.name)+'</strong><span class="hemo-muted">'+escapeHtml(item.symbols || item.summary)+'</span></button>';
-      }).join('') : '<div class="hemo-empty">Noch keine Motive gespeichert. Erstelle deine erste Szene und speichere sie lokal.</div>';
+        return '<div class="hemo-card" style="margin:0"><strong>'+escapeHtml(item.name)+'</strong><div class="hemo-muted">'+escapeHtml(item.symbols || item.summary)+'</div><div class="hemo-row"><button class="hemo-btn" type="button" data-load="'+escapeHtml(item.id)+'">Laden</button><button class="hemo-btn" type="button" data-delete-scene="'+escapeHtml(item.id)+'">Löschen</button></div></div>';
+      }).join('') : '<div class="hemo-empty">Noch keine Motive im verschlüsselten Tresor gespeichert. Erstelle deine erste Szene und speichere sie.</div>';
     }
     function syncFields() {
       root.querySelector('[data-prompt]').value = state.prompt;
@@ -426,15 +777,25 @@
       out.generatedBy = lastGeneratedBy;
       return out;
     }
-    function saveCurrent() {
+    async function saveCurrent() {
       var out = payload();
       var list = readScenes().filter(function (item) { return item.id !== out.id; });
       list.unshift(out);
-      if (!writeScenes(list)) {
-        paint('Speichern fehlgeschlagen: Der Browser-Speicher ist nicht verfügbar oder voll.');
+      paint('Motiv wird verschlüsselt im lokalen Emoji-Tresor gespeichert …');
+      if (!await writeScenes(list)) {
+        paint('Speichern fehlgeschlagen. Der vorherige verschlüsselte Szenenbestand bleibt erhalten.');
         return;
       }
-      paint('Motiv lokal gespeichert. Du findest es bei „Gespeicherte HalDo Motive“.');
+      paint('Motiv verschlüsselt im lokalen Emoji-Tresor gespeichert.');
+    }
+    async function deleteSavedScene(sceneId) {
+      if (!global.confirm('Dieses Motiv dauerhaft aus dem lokalen Emoji-Tresor löschen?')) return;
+      var list = readScenes().filter(function (item) { return item.id !== sceneId; });
+      if (!await writeScenes(list)) {
+        paint('Löschen fehlgeschlagen. Der bisherige verschlüsselte Szenenbestand bleibt erhalten.');
+        return;
+      }
+      paint('Motiv wurde aus dem verschlüsselten Emoji-Tresor gelöscht.');
     }
     function download(name, blob) {
       var url = URL.createObjectURL(blob), link = global.document.createElement('a');
@@ -496,6 +857,9 @@
         paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
       }
     }
+    root.addEventListener('hemo:emoji-scenes-updated', function () {
+      if (root.isConnected && vaultReady) paint();
+    });
     root.addEventListener('input', function (event) {
       if (event.target.matches('[data-prompt],[data-thought],[data-name]')) {
         pullControls(); paint();
@@ -509,6 +873,8 @@
     root.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
+      if (button.dataset.emojiLock !== undefined) { lockVault();return; }
+      if (button.dataset.deleteScene) { deleteSavedScene(button.dataset.deleteScene);return; }
       if (button.dataset.action === 'build') { buildFromPrompt(); return; }
       if (button.dataset.action === 'clear') { state=defaultState();syncFields();paint('Neues Motiv bereit.');return; }
       if (button.dataset.action === 'save') { saveCurrent();return; }
@@ -525,8 +891,11 @@
   }
 
   H.EmojiPro = {
-    version:'1.1.0',
+    version:'1.2.0',
     storageKey:STORAGE_KEY,
+    getVaultStatus:function () {
+      return { unlocked:vaultReady, savedCount:vaultReady?vaultScenes.length:0, mode:detectVaultMode() };
+    },
     actionIds:ACTIONS.map(function (x) { return x.id; }),
     personaIds:PERSONAS.map(function (x) { return x.id; }),
     drinkIds:DRINKS.map(function (x) { return x.id; }),
@@ -538,6 +907,7 @@
     createPortableSvg:createPortableSvg,
     createPngBlob:createPngBlob
   };
+  global.addEventListener('pagehide', function () { lockVault(false); });
   H['emoji-pro'] = { open:open };
   if (H.Registry && Array.isArray(H.Registry.featured)) {
     var existing=H.Registry.featured.find(function (item) { return item && item.id === 'emoji-pro'; });
