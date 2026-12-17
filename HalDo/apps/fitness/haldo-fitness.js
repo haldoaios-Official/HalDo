@@ -112,8 +112,10 @@
     }
     if (!isPlainObject(parsed)) throw new Error('Das Backup muss ein JSON-Objekt enthalten.');
     var raw = parsed;
-    if (parsed.format === BACKUP_FORMAT) {
-      if (parsed.version !== BACKUP_VERSION) throw new Error('Diese Fitness-Backup-Version wird nicht unterstützt.');
+    if (Object.prototype.hasOwnProperty.call(parsed, 'format')) {
+      if (parsed.format !== BACKUP_FORMAT || parsed.version !== BACKUP_VERSION) {
+        throw new Error('Dieses Fitness-Backupformat oder seine Version wird nicht unterstützt.');
+      }
       if (!isPlainObject(parsed.data)) throw new Error('Im Backup fehlen die Fitnessdaten.');
       raw = parsed.data;
     } else if (parsed.schema !== 2) {
@@ -159,7 +161,9 @@
       var result = {};
       Object.keys(map).forEach(function (key) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error(label + ': ungültiges Datumsformat.');
-        var value = number(map[key], 0, maximum, true);
+        var date = new Date(key + 'T00:00:00.000Z');
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== key) throw new Error(label + ': ungültiges Kalenderdatum.');
+        var value = typeof map[key] === 'number' ? number(map[key], 0, maximum, true) : null;
         if (value === null) throw new Error(label + ': ungültiger Tageswert.');
         result[key] = value;
       });
@@ -167,8 +171,8 @@
     }
     var steps = validateDayMap(raw.steps, 'Schritte', 100000000);
     var water = validateDayMap(raw.water, 'Wasser', 1000);
-    var stepGoal = number(raw.goals.steps, 500, 100000, true);
-    var waterGoal = number(raw.goals.water, 1, 30, true);
+    var stepGoal = typeof raw.goals.steps === 'number' ? number(raw.goals.steps, 500, 100000, true) : null;
+    var waterGoal = typeof raw.goals.water === 'number' ? number(raw.goals.water, 1, 30, true) : null;
     if (stepGoal === null || waterGoal === null) throw new Error('Die Fitness-Tagesziele sind ungültig.');
     return {
       schema: 2,
@@ -395,7 +399,7 @@
       '<div data-fit-status class="hfit-status" role="status" aria-live="polite">Lokaler Fitnessspeicher bereit.</div>',
       '<section data-fit-import-preview class="hfit-card" hidden aria-live="polite"></section>',
       '<section data-fit-panel></section>',
-      '<p class="hfit-muted">Daten werden lokal in deinem HalDo-Browserprofil gespeichert. Schritt- und Wassermengen werden manuell erfasst, nicht durch Sensoren gemessen. Der BMI ist nur ein grober Rechenwert und keine Diagnose oder medizinische Empfehlung.</p>'
+      '<p class="hfit-muted">Daten werden lokal in deinem HalDo-Browserprofil gespeichert. Schritt- und Wassermengen werden manuell erfasst, nicht durch Sensoren gemessen. JSON-Backups sind unverschlüsselt und enthalten persönliche Fitnessdaten; sichere sie nur an einem vertrauenswürdigen Ort. Der BMI ist nur ein grober Rechenwert und keine Diagnose oder medizinische Empfehlung.</p>'
     ].join('');
 
     var panel = root.querySelector('[data-fit-panel]');
@@ -450,11 +454,22 @@
       var previous = state;
       var candidate = normaliseState(prepared.candidate);
       var store = getStore();
-      if (!store.set('state', candidate)) {
+      var saved = false;
+      try { saved = store.set('state', candidate); } catch (error) {
+        state = previous;
+        setStatus('Wiederherstellung fehlgeschlagen: ' + (error && error.message ? error.message : 'Speicherfehler.'));
+        return false;
+      }
+      if (!saved) {
         setStatus('Wiederherstellung fehlgeschlagen. Der letzte gültige Fitness-Bestand bleibt erhalten.');
         return false;
       }
-      var readBack = store.get('state', null);
+      var readBack = null;
+      try { readBack = store.get('state', null); } catch (error) {
+        state = previous;
+        setStatus('Die Speicherung wurde ausgelöst, aber das Rücklesen ist fehlgeschlagen. Die Anzeige bleibt beim letzten gültigen Stand.');
+        return false;
+      }
       if (!readBack || JSON.stringify(normaliseState(readBack)) !== JSON.stringify(candidate)) {
         state = previous;
         setStatus('Die Speicherung konnte nicht durch Rücklesen bestätigt werden. Die Anzeige bleibt beim letzten gültigen Stand; bitte den Speicher prüfen.');
