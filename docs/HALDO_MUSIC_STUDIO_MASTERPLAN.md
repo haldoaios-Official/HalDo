@@ -304,7 +304,7 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 **Status:** Implementierungsvorschlag und Browserabnahme stehen aus; nicht in \`main\`.
 
 ### Im Branch hinzugefügt
-- Eigener Tab „Text → Song“ mit Songidee, Lyrics, Genre, Sprache, Stimmung, Gesangswunsch, Instrumenten, BPM und Länge.
+- Eigener Tab „Text → Song“ mit Songidee, Lyrics, Genre, Sprache, Stimmung, Gesangswunsch, Instrumenten, BPM und KI-Song-Wunschlänge (30–180 Sekunden). Die Wunschlänge steuert den späteren KI-Provider; der lokale Entwurf bleibt ein 8-Takt-Instrumental.
 - Songparameter und Lyrics werden als \`songDraft\` im bestehenden Projektzustand gespeichert.
 - Lokaler Text-zu-Instrumental-Entwurf erzeugt Intro, Strophe, Refrain und Bridge als vier neue Patterns, dazu ein acht Takte langes Arrangement und Piano-Roll-Noten.
 - Der Entwurf kann mit dem bestehenden Web-Audio-Motor abgespielt und als echter WAV-/MIDI-Inhalt exportiert werden.
