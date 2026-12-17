@@ -27,7 +27,7 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidatenstand ist Draft-PR #289 auf `feat/haldo-chat-emoji-pro-max-20261217` (Branch-Head `fb5798a5908a8a814aaa851826549bc562a04fc8`). Der aktuelle CI-Inventarvertrag prüft die nachstehenden Werte; der historische Travel-/Packlisten-Port verwendet weiterhin die bestehenden IDs `trip` und `packing`.
+Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidatenstand ist Draft-PR #289 auf `feat/haldo-chat-emoji-pro-max-20261217`. Der CI-Inventarvertrag prüft die nachstehenden Werte; der historische Travel-/Packlisten-Port verwendet weiterhin die bestehenden IDs `trip` und `packing`.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -60,7 +60,7 @@ Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; akt
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
-| K | HalDo Keyboard | 11 | 1 | 0 |
+| K | HalDo Keyboard | 11 | 2 | 0 |
 | L | HalDo Lernen | 11 | 1 | 0 |
 | M | HalDo Medien | 12 | 6 | 7 |
 | N | HalDo Notizen | 11 | 6 | 0 |
@@ -916,7 +916,7 @@ Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte ein
 
 PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
 
-**Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
+**Historischer Kandidaten-Snapshot des damaligen PR #146 (Stand 11.12.2026):** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die aktuellen Kandidatenzahlen stehen in Abschnitt 2 und in der JSON-`verifiedSnapshot`-Prüfung.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
 

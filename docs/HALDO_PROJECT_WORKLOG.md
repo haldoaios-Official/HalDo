@@ -247,3 +247,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **KDF-Regression – Testdialog und Altbestand-Write-Back:** Der erste Experience-Lauf erreichte den Legacy-v2-Test, aber das HalDo-Willkommensdialogfenster lag beim direkten Öffnen per ChatPro.open() über dem Tresorknopf. Der Test schließt das Modal jetzt unmittelbar nach dem Öffnen des Fensters. Der Legacy-Test prüft zusätzlich, dass nicht erlaubte Iterationswerte vor dem teuren PBKDF2-Schritt abgewiesen werden und dass neue Nachrichten in einem bestehenden 210.000er v2-Archiv mit unverändert korrekten 210.000er-Metadaten verschlüsselt gespeichert werden.
+
+
+### A–Z-Dokumentationsabgleich – 17.12.2026
+
+- Der PR-Kopf `6c35c00253ba199e87bbfc48c2cd69a5f67ce088` bestand zuvor alle 19/19 PR-Workflows. Die Experience-Suite prüfte Chat-Pro-Tresor, 600.000er-Neutresor, 210.000er-Altbestand, Fenster-Auto-Sperre und Sticker-/Shell-Regressionsprüfungen; die separate Anatomy-Suite bestand 10/10 und der App-Inventar-Audit endete erfolgreich mit 77/79 Arbeitsschritten.
+- In der zusätzlichen Markdown-Kontrolle wurde ein einzelner Zahlendrift gefunden: Kategorie K listete eine registrierte App statt der zwei JSON-Einträge (Emoji Pro Max + Keyboard Studio). Die Zeile ist korrigiert.
+- Der 92-App-/134-Mapping-Snapshot aus dem damaligen PR #146 vom 11.12.2026 ist nun ausdrücklich als historisch gekennzeichnet. Die Einleitung enthält keinen veralteten Branch-Head-Hash mehr.
+- `scripts/test-az-product-catalog.mjs` vergleicht jetzt jede der 26 Markdown-Kategoriezeilen und alle zwölf sichtbaren Zusammenfassungskennzahlen direkt mit der JSON-Quelle. Ein künftiger Drift zwischen Dokument und Registry schlägt fehl statt unbemerkt zu bleiben.

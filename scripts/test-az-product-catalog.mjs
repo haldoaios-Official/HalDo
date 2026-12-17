@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'haldo-az-product-catalog.json'),'utf8'));
+const catalogMarkdown=fs.readFileSync(path.join(root,'docs/HALDO_AZ_PRODUCT_CATALOG.md'),'utf8');
 assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
@@ -160,5 +161,36 @@ for(const category of catalog.categories){
   for(const app of category.registeredApps)assert.ok(registryIds.includes(app.id));
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
+
+// The human-readable inventory table must not drift from the single JSON source of truth.
+const markdownCategoryRows=catalogMarkdown.split(/\r?\n/).filter(line=>/^\| [A-Z] \|/.test(line));
+assert.equal(markdownCategoryRows.length,catalog.categories.length,
+  'The Markdown A-Z table must contain exactly one row for every JSON category.');
+for(const category of catalog.categories){
+  const expected='| '+category.code+' | '+category.name+' | '+category.plannedSlots+' | '+
+    category.registeredApps.length+' | '+category.unresolvedPlannedApps.length+' |';
+  assert.ok(markdownCategoryRows.includes(expected),
+    'Markdown category row must match JSON for '+category.code+': '+expected);
+}
+const currentMarkdownSummary=[
+  '| A–Z-Kategorien | **'+catalog.verifiedSnapshot.categoryCount+'** |',
+  '| Geplante Kapazität | **'+catalog.verifiedSnapshot.plannedCapacity+'** |',
+  '| Basis-Registry | **'+catalog.verifiedSnapshot.baseFeaturedRegistryApps+'** |',
+  '| Dynamische Registry-IDs | **'+catalog.verifiedSnapshot.dynamicRegistryApps+'** |',
+  '| Laufzeit-Registry gesamt | **'+catalog.verifiedSnapshot.runtimeRegistryApps+'** |',
+  '| Statische Kategorie-IDs | **'+catalog.verifiedSnapshot.staticCategoryIds+'** |',
+  '| Modul-eigene zusätzliche Kategorien | **'+catalog.verifiedSnapshot.moduleOwnedCategoryIds+'** |',
+  '| System-Center-Zuordnung | **'+catalog.verifiedSnapshot.systemOwnedCategoryIds+'** |',
+  '| Eindeutige Kategorie-Zuordnungen | **'+catalog.verifiedSnapshot.allMappedCategoryIds+'** |',
+  '| Registrierte Apps mit Kategorie | **'+catalog.verifiedSnapshot.registeredAppsMapped+'** |',
+  '| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **'+catalog.verifiedSnapshot.unresolvedPlannedIds+'** |',
+  '| Noch nicht einzeln benannte Sollplätze | **'+catalog.verifiedSnapshot.unnamedPlanSlots+'** |'
+];
+for(const row of currentMarkdownSummary){
+  assert.ok(catalogMarkdown.includes(row),'Markdown summary must match JSON verifiedSnapshot: '+row);
+}
+assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR #146/,
+  'The dated 92-app candidate snapshot must not be presented as current.');
+console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
 console.log('26 categories / 375 planned slots / 96 runtime app IDs / 135 unique category mappings / 39 unresolved plans / 240 unspecified slots.');
