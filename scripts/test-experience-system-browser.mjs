@@ -809,7 +809,14 @@ try{
   await chatProShell.locator('[data-ai-consent]').check();
   assert.equal(await chatProShell.locator('[data-ai-consent]').isChecked(),true,
     'The existing explicit AI-consent checkbox must remain operable from the right rail.');
-  pass('Chat Pro erstellt eine lokale Unterhaltung, sendet eine Nachricht und behält die ausdrückliche KI-Freigabe rechts bei.');
+  assert.equal(await chatProShell.locator('[data-chat-file]').count(),0,
+    'Chat Pro must not expose a filename-only input that silently discards attachment bytes.');
+  const disabledAttachment=chatProShell.locator('.hdx-chat-attach');
+  assert.equal(await disabledAttachment.count(),1);
+  assert.equal(await disabledAttachment.isDisabled(),true,
+    'File transfer must remain visibly disabled until a real attachment store and delivery adapter exist.');
+  assert.match(await disabledAttachment.getAttribute('title'),/Dateiübertragung ist noch nicht angebunden/);
+  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe und täuscht keine Dateiübertragung vor.');
 
   // Multi-window conversations: keep one conversation in the original window and
   // open another conversation as a second independently selectable desktop window.
