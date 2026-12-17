@@ -159,7 +159,7 @@ assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
 assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,39);
 assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,99);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
+39 unresolved plans / 241 unspecified slots.
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
 assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
