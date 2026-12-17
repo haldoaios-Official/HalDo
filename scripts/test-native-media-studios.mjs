@@ -81,13 +81,46 @@ try {
   assert.deepEqual(registered, {music:true, video:true});
   pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
 
-  // MUSIC STUDIO — actual sequencer, arrangement, audio playback and file exports.
+  // MUSIC STUDIO — persistent text-to-song workspace and local arrangement composition.
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
+  await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('[data-tab="song"]').click();
+  await musicRoot.locator('#hdms-song-prompt').waitFor({state:'visible'});
+  assert.equal(await musicRoot.locator('#hdms-song-ai').isDisabled(), true,
+    'The real AI song button must stay disabled when there is no music backend.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-ai').isDisabled(), true,
+    'The real AI lyrics button must stay disabled when there is no lyrics backend.');
+  await musicRoot.locator('#hdms-song-prompt').fill('Emotional kurdisch-ezidisches Liebeslied über Heimat und Sehnsucht.');
+  await musicRoot.locator('#hdms-song-prompt').dispatchEvent('change');
+  await musicRoot.locator('#hdms-song-lyrics').fill('[Strophe 1] Heimat klingt in meinem Herzen.\\n[Refrain] Ein Lied verbindet uns.');
+  await musicRoot.locator('#hdms-song-lyrics').dispatchEvent('change');
+  await musicRoot.locator('#hdms-song-genre').selectOption({label:'Kurdisch / Êzîdî Folk'});
+  await musicRoot.locator('#hdms-song-language').selectOption({label:'Kurmancî'});
+  await musicRoot.locator('#hdms-song-mood').selectOption({label:'Emotional'});
+  await musicRoot.locator('#hdms-song-voice').selectOption({label:'Duett'});
+  await musicRoot.locator('#hdms-song-bpm').fill('103');
+  await musicRoot.locator('#hdms-song-bpm').dispatchEvent('change');
+  await musicRoot.locator('#hdms-song-local').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const localSongState = await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1'));
+  assert.equal(localSongState.bpm, 103);
+  assert.equal(localSongState.songDraft.language, 'Kurmancî');
+  assert.equal(localSongState.songDraft.voice, 'Duett');
+  assert.match(localSongState.songDraft.lyrics, /Heimat klingt/);
+  assert.equal(localSongState.arrangement.length, 8);
+  assert.ok(localSongState.arrangement.every(Boolean), 'The local text-based song must populate all eight arrangement bars.');
+  assert.ok(localSongState.patterns.some(pattern => pattern.name === 'Song · Refrain' && pattern.pianoNotes.length >= 4),
+    'The generated refrain must contain editable piano-roll notes.');
+  assert.ok(localSongState.patterns.some(pattern => pattern.name === 'Song · Strophe'),
+    'The generated song must include a verse pattern.');
+  pass('Music Studio: Songtext, Sprache, Genre, Stimmung, Gesangswunsch und BPM bleiben im Projekt gespeichert; lokaler Text-zu-Instrumental-Entwurf erzeugt vier editierbare Patterns und einen gefüllten 8-Takt-Ablauf. Ein unverbundener KI-Dienst wird nicht als verfügbar ausgegeben.');
+
+  await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
