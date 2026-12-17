@@ -284,6 +284,38 @@ def main():
          "private", "consent-voice", 1, now, now)
     )
 
+    # A verified voice must have a concrete verification method and timestamp.
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,is_default,
+           created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-unverified-claim", "t1", "u1", "Unproven voice", "dubbing",
+         "voice-sample-1", "audio_sample", "[]", "verified", "active", "private",
+         "consent-voice", 0, now, now)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("voice-evidence-1", "t1", "u1", "private/t1/u1/verification-sample.webm", "audio_sample", "audio/webm", 1024, "f" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        """UPDATE voice_profiles
+           SET verification_status='verified',
+               verification_method='challenge_phrase',
+               verification_evidence_media_id='voice-evidence-1',
+               verification_evidence_media_kind='audio_sample',
+               verified_at_ms=?
+           WHERE voice_profile_id='voice-1'""",
+        (now,)
+    )
+    verified_voice = db.execute(
+        "SELECT verification_status, verification_method, verified_at_ms FROM voice_profiles WHERE voice_profile_id='voice-1'"
+    ).fetchone()
+    assert verified_voice == ("verified", "challenge_phrase", now)
+
     # Tenant-owned resources must reference an active membership row at insert time.
     expect_integrity_error(
         db,
