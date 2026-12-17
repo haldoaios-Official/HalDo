@@ -210,3 +210,6 @@ Für Bildgenerierung, fotorealistische Avatar-Ableitungen, 3D-Rigging und Videog
 
 **Grundregel:** Ein Anbieter, eine Voice-ID oder ein API-Key ist kein universeller Funktionsnachweis. Provider, Modell, Fähigkeit, Sprache/Dialekt, Lizenz, Consent und realer Test müssen einzeln gespeichert und angezeigt werden.
 
+### D1-Schema – branchweise Grundlage, nicht angewendet
+Der Arbeitsbranch enthält `migrations/0001_identity_sessions.sql` und `scripts/test-identity-schema.py`. Das Schema modelliert User-Credentials, Passkeys/Challenges, Sessions, Tenants/Memberships, Einwilligungen, BYOK (nur AES-256-GCM-Ciphertext + gewrappten DEK + Nonce + Key-Version), Betreiber-Secrets (nur Binding-Referenz), gehashte HalDo-API-Tokens, private Medienmetadaten, Usage und Audit. Die CI führt eine SQLite-Vertragsprüfung durch. Es existiert weiterhin keine D1-Bindung, keine Auth-/Session-Laufzeit und kein produktiver Vault; die Migration wurde nicht angewendet.
+
