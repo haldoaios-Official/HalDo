@@ -23,6 +23,7 @@ Adaptervertrag:
 
 Die eigenständige App ist in Kategorie K registriert. Sie kann:
 - eine Szene aus einer Textbeschreibung lokal ableiten;
+- mehrere Handlungen in der Reihenfolge des Textes kombinieren, z. B. aufeinander zulaufen → umarmen → Kaffee trinken;
 - zwei Figuren getrennt auswählen (männlich, weiblich, neutral, HalDo Human, AI, KI, Cyborg, Roboter, Hologramm);
 - Gedankenblasen und die Szenen Denken, Laufen, Umarmen, Kuscheln, Trinken, Essen, Herzgruß und Feiern erstellen;
 - Getränke, Hintergründe und Motivnamen auswählen;
