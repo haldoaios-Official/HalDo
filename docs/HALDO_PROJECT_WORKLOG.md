@@ -223,3 +223,6 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **Wiederverwendung des Chat-Tresors in Accessibility-Läufen:** Der dynamische Formular-Test startet Chat Pro mehrfach in derselben Browserseite (Desktop-Formularprüfung und späteres 390px-Mobile-Layout). Nach dem ersten Setup bleibt der Tresor im Arbeitsspeicher entsperrt; spätere Fenster zeigen deshalb direkt die Navigation statt erneut die Passphrase-Gate-Seite. Der Launcher unterscheidet jetzt explizit: Gate sichtbar → Testpassphrase verarbeiten; Navigation bereits aktiv → bestehenden entsperrten Tresor wiederverwenden. So wartet der zweite mobile Lauf nicht auf ein absichtlich nicht gerendertes Gate.
+
+
+- **NVDA-Chat-Fixture:** Der NVDA-Test beantwortet jetzt nach dem Tresor-Setup auch den echten Dialog zur Benennung der Test-Unterhaltung mit einem kontrollierten Prompt-Fixture. Playwright verwirft nicht mehr versehentlich den nativen Dialog, bevor das Nachrichtenfeld für die NVDA-Sprachausgabe geöffnet wird.

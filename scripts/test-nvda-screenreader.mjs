@@ -183,6 +183,10 @@ try{
   await chat.locator('[data-chat-vault-confirm]').fill('HalDo-NVDA-Test-2026!');
   await chat.locator('[data-action="create-chat-vault"]').click();
   await chat.locator('[data-action="new-chat"]').waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>{
+    window.__haldoPromptFixture=['NVDA Screenreader Testchat','privat'];
+    window.prompt=()=>window.__haldoPromptFixture.shift()||'';
+  });
   await chat.locator('[data-action="new-chat"]').click();
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
   await expectNvdaAnnouncement(chat.locator('[data-chat-input]'),'Nachricht schreiben','Chat · Nachrichtenfeld');
