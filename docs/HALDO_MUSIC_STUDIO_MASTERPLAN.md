@@ -285,3 +285,12 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Die lokale Skizze ist keine KI-Generierung und kein KI-Gesang. Original-Samples für Tembûr, Daf und Duduk sind noch nicht Teil des lokalen Instrumentsystems.
 - Die Native-Media-Chromium-Suite prüft nun Songparameter, vier Pattern, acht Arrangement-Takte und einen nichtleeren PCM-WAV-Export aus der lokalen Skizze. Der Testadapter für KI-Lyrics-/Audio ist eine deterministische Schnittstellen-Fixture und kein produktiver Provider.
 
+
+
+### Nachtrag – textabhängige lokale Melodie-Regressionsprüfung – 17.12.2026
+
+- Der lokale Song-Composer verwendet nun nachweisbar den tatsächlich eingegebenen Liedtext (oder ersatzweise die Songidee), Genre und Stimmung als Eingaben für die deterministische Piano-Roll-Skizze.
+- Die Native-Media-Chromium-Suite setzt zwei unterschiedliche Liedtexte bei gleicher Songidee, vergleicht die vier erzeugten Piano-Roll-Patterns und verlangt, dass die Notenfolgen sich unterscheiden.
+- Beim Ersetzen einer vorhandenen Acht-Takt-Anordnung muss die App ausdrücklich nachfragen; die zuvor vorhandenen vier Song-Patterns bleiben als bearbeitbare Projekt-Patterns erhalten.
+- Der Nachweis betrifft eine lokale, regelbasierte Instrumental-/Melodieskizze, keine KI-Generierung, keinen realistischen Gesang und keine automatische Sprach-/Aussprache- oder Silbenanalyse. Der produktive KI-Lyrics-/Audio-Provider bleibt getrennt und nicht angeschlossen.
+- Der neue Test ist in `scripts/test-native-media-studios.mjs` ergänzt; CI-Abnahme auf dem neuen Commit steht noch aus.
