@@ -603,7 +603,7 @@
         {
           "id": "emoji-pro",
           "name": "HalDo Emoji Pro Max",
-          "registrationSource": "static-category-map + dynamic-module"
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
