@@ -3,7 +3,7 @@
 **Produkt-ID:** \`music-studio\`  
 **Codepfad:** \`HalDo/apps/music-studio-pro/\`  
 **Haupt-Shell:** \`index.html\`  
-**Stand:** 04.12.2026  
+**Stand:** 17.12.2026  
 **Status:** Browser-DAW-Grundlage mit 8 Synth-/Drum-Spuren, Piano Roll, 8-Takt-Arrangement, Mixer, Audioimport und geprüfter Projektportabilität. Keine vollständige professionelle DAW und keine angeschlossene KI-Musikgenerierungs-Engine.
 
 ## 1. Nutzerziel – verbindlich
@@ -296,3 +296,31 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 - Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
 
 **Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
+
+## Integrationscheckpoint 17.12.2026 – Song Studio, Chat Pro und Emoji Pro Max
+
+**Arbeitszweig:** \`feat/haldo-chat-emoji-pro-max-20261217\`  
+**Freigabe:** noch nicht nach \`main\` übernommen; die vorhandene native DAW bleibt der einzige kanonische Musikstudio-Einstieg.
+
+### Musikstudio – neu sichtbarer Song-Composer
+
+Die vorhandene Musikstudio-App bekommt einen zusätzlichen Tab „Song erstellen“. Der Formularentwurf wird im vorhandenen Projekt gespeichert und umfasst:
+- Songidee und bearbeitbaren Liedtext;
+- Sprache (u. a. Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch und Arabisch);
+- Genre, Stimmung, Gesangsform (weiblich/männlich, Duett, Chor, instrumental), Dauer und Instrumentauswahl;
+- lokale HalDo-Porträtansicht als Künstlerdarstellung.
+
+Der UI-Bereich ruft nur einen bewusst verbundenen \`window.HalDoServices.music\`-Adapter auf. Der Vertrag lautet \`generateLyrics(payload)\` und \`generateSong(payload)\`. Das Audio-Ergebnis muss als Blob oder same-origin URL zurückkommen; danach durchläuft es die vorhandene Audio-Decodierung, IndexedDB-Speicherung und Arrangement-Clip-Pipeline. Die bereits bestehenden Größen-/Dauergrenzen bleiben in Kraft.
+
+**Nicht behaupten:** Auf diesem Stand ist noch kein produktiver KI-Lyrics- oder Text-to-Music-Provider angeschlossen. ACE-Step 1.5 bleibt ein Kandidat für einen selbst betriebenen Backendtest. Ein deterministischer Chromium-Testadapter beweist ausschließlich den Übergabevertrag und die lokale Audio-Importstrecke, nicht echte Modellgenerierung, Gesang oder Sprachqualität.
+
+### Chat Pro und Emoji Pro Max
+
+- Chat Pro: getrennte Unterhaltungsleiste, aktive Unterhaltung, Datenschutz-/Kontextleiste, mehrere Gespräche gleichzeitig in separaten HalDo-Fenstern, Suchfeld, Antworten/Reaktionen, Gesprächsexport und Sticker-Übergabe.
+- Emoji Pro Max: mehrere Handlungen in einer natürlichen Textbeschreibung, Gedankenblase, zwei Figuren, HalDo-Identitäten, ausgewählte Originalporträts, Speichern sowie portable SVG-/PNG-Sticker.
+- Chat-Nachrichten bleiben lokal, solange kein vertrauenswürdiger \`HalDoServices.chat\`-Serveradapter verbunden ist. „Lokal“ wird nicht als zugestellt angezeigt.
+- Persönliche Fotos bleiben im Browser und werden für portable Sticker beim Export eingebettet. Eine Bild-KI wird nur bei explizit verbundenem Dienst angesprochen.
+
+### Release-Gates
+
+Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisregressionen. Keine Übernahme nach \`main\`, solange JavaScript-Syntax, Desktop-/Tablet-/Phone-Layouts, Chat-Mehrfenster, Stickerfoto-Export, Audio-Decode/IndexedDB und die bestehenden WAV-/MIDI-/ZIP-/Mikrofonabläufe nicht erfolgreich geprüft sind.
