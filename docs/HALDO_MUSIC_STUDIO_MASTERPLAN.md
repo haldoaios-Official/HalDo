@@ -324,3 +324,13 @@ Der UI-Bereich ruft nur einen bewusst verbundenen \`window.HalDoServices.music\`
 ### Release-Gates
 
 Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisregressionen. Keine Übernahme nach \`main\`, solange JavaScript-Syntax, Desktop-/Tablet-/Phone-Layouts, Chat-Mehrfenster, Stickerfoto-Export, Audio-Decode/IndexedDB und die bestehenden WAV-/MIDI-/ZIP-/Mikrofonabläufe nicht erfolgreich geprüft sind.
+
+### Nachtrag – lokale Songskizze und WAV-Abnahme
+
+- Der Song-Composer enthält nun einen ausdrücklich lokalen Button „Instrumental-Entwurf lokal bauen“.
+- Aus Songidee/Lyrics entstehen die vier editierbaren Abschnitte Intro, Strophe, Refrain und Bridge; jeder Abschnitt enthält echte Piano-Roll-Noten und passende Drum-/Synth-Patterns.
+- Die acht Takte werden in der vorhandenen Arrangementstruktur angeordnet und lassen sich über die bestehende Web-Audio-Engine wiedergeben und als WAV/MIDI exportieren.
+- Vorhandene Patterns und importierte Medien bleiben im Projekt erhalten. Bei bereits vorhandenen Inhalten fragt der Composer vor dem Ersetzen der aktiven Acht-Takt-Anordnung nach.
+- Die lokale Skizze ist keine KI-Generierung und kein KI-Gesang. Original-Samples für Tembûr, Daf und Duduk sind noch nicht Teil des lokalen Instrumentsystems.
+- Die Native-Media-Chromium-Suite prüft nun Songparameter, vier Pattern, acht Arrangement-Takte und einen nichtleeren PCM-WAV-Export aus der lokalen Skizze. Der Testadapter für KI-Lyrics-/Audio ist eine deterministische Schnittstellen-Fixture und kein produktiver Provider.
+
