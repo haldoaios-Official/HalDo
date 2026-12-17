@@ -516,3 +516,10 @@ Der Experience-System-Workflow [#50105804916](https://github.com/haldoaios-Offic
 
 Dies erhöht die nachgewiesenen Szenen-Datenschutz- und Wiederherstellungsteilfunktionen, aber nicht den Reifegrad: Emoji Pro Max bleibt partial; alle neun Freigabe-Gates registry, launcher, core-workflows, data-lifecycle, error-recovery, security-privacy, responsive-accessibility, documentation-support und release-ci bleiben offen. Es gibt keinen Passwort-Reset, Recovery-Key, private Fotoablage, Cloud-/Mehrgeräte-Synchronisierung, Ende-zu-Ende-Verschlüsselung oder produktiven KI-Bildprovider. Verlorene Passphrasen sind ohne Wiederherstellungsweg nicht wiederherstellbar. Die Porträtdateien bleiben öffentliche Website-Assets. Der PASS-Block ist ein Browser-Teilnachweis, keine Produktfreigabe, kein Merge und kein Pages-Deploy.
 
+
+
+## PR #289 – erneuter vollständiger CI-Nachweis auf aktuellem Head (17.12.2026)
+
+**Geprüfter PR-Head:** `c3d4ba2d1247cf7ac6642816ff34abed16ce6914`. Direkt über GitHub für genau diesen Commit abgerufen: **19/19 Pull-Request-Workflows abgeschlossen und erfolgreich**. Die 19 Workflow-Run-URLs und der exakte Head-SHA sind in `app-acceptance-evidence.json` unter `currentPrCandidateVerification.latestFullPrCi*` festgehalten.
+
+Dieser Nachweis aktualisiert ausschließlich den vollständigen CI-Stand des PR-Kopfes. Die app-spezifischen Browser- und Accessibility-Teilnachweise bleiben an ihre jeweils separat dokumentierten Test-Commits gebunden. Die Reifegrade bleiben unverändert: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft und 86 Apps mit individuellen Abnahmepunkten offen**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. Der erfolgreiche PR-CI-Lauf ist weder Produktfreigabe noch Merge oder GitHub-Pages-Deploy; `main` und die veröffentlichte Website werden dadurch nicht verändert.
