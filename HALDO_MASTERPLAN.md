@@ -857,3 +857,9 @@ Die neue D1-Schemamigration ist im Feature-Branch weiter gehärtet: Tenant-Erste
 Die Auth-/Identity-Migration schützt nun auch vor Rückgängigmachung sicherheitskritischer Zustände: Challenge-Einmalverbrauch, Passkey-/Session-Identität, Consent-Zweck, Provider-/API-Token-Identität, private Medienbesitzer und Profilquellen bleiben fest. Widerrufe und Löschmarkierungen können nicht einfach zurückgesetzt werden. Änderungen wie Schlüsselrotation, Kontowiederherstellung oder Profil-Neuanlage müssen als neue auditierte Workflows umgesetzt werden.
 
 **Abgrenzung:** Datenbank-Constraints/Trigger und negative SQLite-Tests sind noch kein produktiver Login, keine D1-Bindung, keine Laufzeit-Autorisierung und kein privater Medienservice.
+
+### 29. D1-Migrationspfad – lokaler Wrangler-Test ohne Produktionsbindung (17.12.2026)
+
+Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der Worker-CI-Workflow wendet sie auch mit Wrangler auf einer kurzlebigen lokalen D1-Testdatenbank an und führt anschließend PRAGMA foreign_key_check aus. Die Workflow-Testkonfiguration benutzt eine synthetische Datenbank-ID und wird nach dem Lauf entfernt. SQL-Dateien sind über .gitattributes auf LF festgelegt.
+
+**Statusgrenze:** Das ist ein lokaler Migrations-/Schema-Nachweis. Es ist weiterhin keine D1-Produktionsdatenbank, keine aktive Worker-Auth, kein Login und kein Deployment.
