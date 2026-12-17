@@ -372,10 +372,12 @@
       function svgMarkup() {
         var safeColor = validColor(color);
         var shapeMarkup = shape === 'square'
-          ? '<rect x="14" y="14" width="72" height="72" rx="18" fill="' + safeColor + '" fill-opacity=".14" stroke="' + safeColor + '" stroke-width="2"/>'
-          : '<circle cx="50" cy="50" r="36" fill="' + safeColor + '" fill-opacity=".12" stroke="' + safeColor + '" stroke-width="2"/>';
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Logo-Entwurf">' + shapeMarkup +
-          '<path d="M28 53 L43 68 L73 34" fill="none" stroke="' + safeColor + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+          ? '<rect x="24" y="14" width="72" height="72" rx="18" fill="' + safeColor + '" fill-opacity=".14" stroke="' + safeColor + '" stroke-width="2"/>'
+          : '<circle cx="60" cy="50" r="36" fill="' + safeColor + '" fill-opacity=".12" stroke="' + safeColor + '" stroke-width="2"/>';
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="Logo-Entwurf für ' + esc(brand.slice(0, 48)) + '">' + shapeMarkup +
+          '<path d="M38 53 L53 68 L83 34" fill="none" stroke="' + safeColor + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="60" y="107" text-anchor="middle" fill="#eaf7ff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">' + esc(brand.slice(0, 18)) + '</text>' +
+          '<text x="60" y="122" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="7.5">' + esc(subtitle.slice(0, 24)) + '</text>' +
           '</svg>';
       }
       function render() {
