@@ -100,8 +100,8 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 123, 'Static A-Z mapping must contain 123 primary placements');
-assert.equal(uniqueCategoryIds.length, 123, 'All 123 static category IDs must be unique');
+assert.equal(categoryIds.length, 124, 'Static A-Z mapping must contain 124 primary placements');
+assert.equal(uniqueCategoryIds.length, 124, 'All 124 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const moduleCategoryAssignments = [
