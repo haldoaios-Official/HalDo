@@ -325,7 +325,7 @@
     var status = '';
     root.innerHTML = '<style>'+baseStyles()+'</style>' +
       '<header class="hemo-hero"><div class="hemo-title">🎭 HalDo Emoji Pro Max</div><div class="hemo-muted">Deine Worte werden zu besonderen HalDo-Szenen · Gedankenblasen · zwei Figuren · Gefühle · gemeinsame Momente</div></header>' +
-      '<div class="hemo-muted" role="note" style="padding:10px 12px;margin:10px 0;border:1px solid rgba(255,255,255,.18);border-radius:10px">Gespeicherte Emoji-Szenen liegen derzeit unverschlüsselt im Browser-localStorage. Bitte keine vertraulichen Gesundheits-, Rechts- oder Zugangsdaten in Gedankenblasen oder Szenen speichern.</div>' +
+      '<div class="hemo-muted" role="note" style="padding:10px 12px;margin:10px 0;border:1px solid rgba(255,255,255,.18);border-radius:10px">Gespeicherte Emoji-Szenen liegen derzeit unverschlüsselt im Browser-localStorage. Die ausgewählten HalDo-Porträts sind öffentliche Website-Dateien, keine privaten Uploads. Bitte keine vertraulichen Gesundheits-, Rechts- oder Zugangsdaten in Szenen speichern.</div>' +
       '<div class="hemo-grid"><section class="hemo-card">' +
       '<label class="hemo-label" for="'+id+'-prompt">Beschreibe dein Emoji wie in einem Chat</label><textarea class="hemo-field" id="'+id+'-prompt" data-prompt rows="3" maxlength="500" placeholder="z. B. Ich denke an dich. Wir laufen aufeinander zu und umarmen uns danach."></textarea>' +
       '<div class="hemo-row" style="margin-top:8px"><button class="hemo-btn primary" type="button" data-action="build">✨ HalDo AI / KI Szene erstellen</button><button class="hemo-btn" type="button" data-action="clear">Zurücksetzen</button></div>' +
