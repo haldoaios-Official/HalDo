@@ -80,3 +80,8 @@ Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Clien
 - Löschfehler werden sichtbar gemeldet. Die Oberfläche behauptet keine Löschung, wenn der Browser-Speicher das Entfernen ablehnt. Ebenso wird eine Nachricht bei einem fehlgeschlagenen Schreibvorgang nicht als gespeichert oder gesendet dargestellt; der Text bleibt im Eingabefeld.
 - Der Umfang ist absichtlich begrenzt: Exportierte Dateien, Serverdaten eines später angeschlossenen Chat-Dienstes und die separate Emoji-Szenenbibliothek werden nicht gelöscht.
 - **Sicherheitsgrenze bleibt bestehen:** Der Chat-Datensatz ist weiterhin unverschlüsselt im Browser-localStorage gespeichert. Die neue Lösch- und Fehlerbehandlung ersetzt keine Verschlüsselung, Kontenverwaltung, Ende-zu-Ende-Verschlüsselung oder sichere Mehrbenutzerzustellung. Vertrauliche Inhalte sind weiterhin nicht freigegeben.
+
+
+### Synchronisierung geöffneter lokaler Chatfenster
+
+Jede gemountete Chat-Pro-Ansicht wird in einem eigenen Renderer-Set registriert. Nach einer erfolgreich bestätigten lokalen Änderung – einschließlich Gesprächslöschung und Gesamtlöschung – werden alle noch geöffneten Chat-Pro-Fenster direkt neu gerendert. Beim Schließen eines Fensters wird dessen Renderer aus der Menge entfernt; zugehörige lokale Subscriptions werden beendet. Das Ereignis `haldo:chat-pro-updated` bleibt zusätzlich als Modulereignis verfügbar. Die Regression prüft, dass ein gelöschter Chat aus dem Navigationsbereich des anderen offenen Fensters verschwindet.
