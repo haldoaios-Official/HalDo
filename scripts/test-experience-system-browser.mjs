@@ -938,10 +938,20 @@ try{
       const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
       return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
     }).map(control=>({tag:control.tagName,id:control.id,selector:control.getAttribute('data-action')||control.getAttribute('data-prompt')||control.getAttribute('data-name')||control.getAttribute('data-thought')||control.getAttribute('data-theme')||control.getAttribute('data-drink')||control.getAttribute('data-photo-a')||control.getAttribute('data-photo-b')||''}));
-    const ids=controls.map(control=>control.id).filter(Boolean);
-    return {controlCount:controls.length,missing,duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)};
+    const expectedAttributes=['data-prompt','data-action-select','data-drink','data-person-a','data-photo-a','data-person-b','data-photo-b','data-thought','data-thought-position','data-theme','data-name'];
+    const selectors=controls.map(control=>expectedAttributes.find(attribute=>control.hasAttribute(attribute))||'unmapped');
+    const ids=controls.map(control=>control.id);
+    return {
+      controlCount:controls.length,selectors,missing,
+      missingIds:controls.filter(control=>!control.id).map(control=>control.tagName+':'+selectors[controls.indexOf(control)]),
+      duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)
+    };
   });
-  assert.ok(emojiControlAudit.controlCount>=10,'Emoji Pro must expose its full scene editor controls.');
+  assert.deepEqual(emojiControlAudit.selectors,
+    ['data-prompt','data-action-select','data-drink','data-person-a','data-photo-a','data-person-b','data-photo-b','data-thought','data-thought-position','data-theme','data-name'],
+    'Emoji Pro must expose every expected scene editor field exactly once, with no missing or unexpected controls.');
+  assert.deepEqual(emojiControlAudit.missingIds,[],
+    'Every Emoji Pro field must have a stable unique DOM ID.');
   assert.deepEqual(emojiControlAudit.missing,[],
     'Every Emoji Pro input, select and textarea must have an associated visible label or a non-empty accessible name.');
   assert.deepEqual(emojiControlAudit.duplicateIds,[],
