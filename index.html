@@ -11281,7 +11281,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       'videocall':()=>H.VideoCalls.open(),
       'avatar':()=>H.LivingAvatar.open('ai'),
       'settings':()=>H.MasterSettings.open(),
-      'app-registry':()=>H.AppBrowser.open()
+      'app-registry':()=>{const store=H['app-registry'];if(store&&typeof store.open==='function')return store.open();if(H.AppBrowser&&typeof H.AppBrowser.open==='function')return H.AppBrowser.open();return previousLaunch.call(H,app);}
     };
     if(map[app.id])return map[app.id]();
     return previousLaunch.call(H,app);
