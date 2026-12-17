@@ -217,3 +217,6 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **CI-Anpassung nach Tresor-Einführung:** Der Emoji-Browsernachweis las eine gespeicherte Nachricht noch direkt über H.Store aus dem alten Klartextschema. Das widerspricht dem neuen Tresorvertrag. Der Test liest den entschlüsselten Inhalt jetzt ausschließlich über ChatPro.all() und prüft parallel, dass H.Store nur den v2-Ciphertext-Umschlag ohne conversations-Klartextfeld enthält. Der Produktionscode wurde für diese Korrektur nicht verändert; ein neuer Experience-Lauf ist erforderlich.
+
+
+- **Test-Runner-Integration nach Chat-Tresor:** Der dynamische Formular-Accessibility-Test und der echte NVDA-Sprachtest starteten Chat Pro noch über den alten sofort sichtbaren „Neue Unterhaltung“-Button. Seit dem lokalen Tresor ist davor die Passphrase-Gate-Seite sichtbar. Beide Test-Launcher schließen jetzt im isolierten Browserprofil den regulären Setup-/Migrations-/Unlock-Schritt ab; der NVDA-Test liest zusätzlich den zugänglichen Namen des Tresor-Passphrase-Feldes über den echten Speech Viewer, bevor er den Test-Tresor öffnet. Keine Produkt-Sicherheitsprüfung wird übersprungen. Der nächste CI-Lauf muss beide Korrekturen bestätigen.

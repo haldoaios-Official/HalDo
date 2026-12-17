@@ -109,12 +109,29 @@ async function dismissWelcome(page){
     await page.waitForTimeout(500);
   }
 }
-async function launch(page,appId,selector){
+async function launch(page,appId,selector,options={}){
   await page.evaluate(id=>{
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
     window.HalDo.Launch({id:id,n:'HalDo '+id});
   },appId);
   await dismissWelcome(page);
+  if(appId==='chat-pro'&&!options.skipChatVault){
+    const gate=page.locator('[data-chat-vault-gate]').first();
+    await gate.waitFor({state:'visible',timeout:10000});
+    const mode=await gate.getAttribute('data-chat-vault-mode');
+    const passphrase='HalDo-NVDA-Test-2026!';
+    if(mode==='setup'||mode==='migrate'){
+      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+      await gate.locator('[data-chat-vault-confirm]').fill(passphrase);
+      await gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]').click();
+    }else if(mode==='unlock'){
+      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+      await gate.locator('[data-action="unlock-chat-vault"]').click();
+    }else{
+      throw new Error('Chat Pro vault is in an invalid NVDA test state: '+mode);
+    }
+    await page.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:15000});
+  }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   const windowId=await target.evaluate(el=>{
@@ -160,7 +177,12 @@ try{
     window.__haldoPromptFixture=['NVDA Screenreader Testchat','privat'];
     window.prompt=()=>window.__haldoPromptFixture.shift()||'';
   });
-  const chat=await launch(page,'chat-pro','[data-action="new-chat"]');
+  const chat=await launch(page,'chat-pro','[data-chat-vault-pass]',{skipChatVault:true});
+  await expectNvdaAnnouncement(chat.locator('[data-chat-vault-pass]'),'Passphrase','Chat Pro · Tresor-Passphrase');
+  await chat.locator('[data-chat-vault-pass]').fill('HalDo-NVDA-Test-2026!');
+  await chat.locator('[data-chat-vault-confirm]').fill('HalDo-NVDA-Test-2026!');
+  await chat.locator('[data-action="create-chat-vault"]').click();
+  await chat.locator('[data-action="new-chat"]').waitFor({state:'visible',timeout:15000});
   await chat.locator('[data-action="new-chat"]').click();
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
   await expectNvdaAnnouncement(chat.locator('[data-chat-input]'),'Nachricht schreiben','Chat · Nachrichtenfeld');

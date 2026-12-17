@@ -58,6 +58,23 @@ async function launch(page,appId,selector){
     await welcome.waitFor({state:'detached',timeout:10000});
     await page.waitForTimeout(500);
   }
+  if(appId==='chat-pro'){
+    const gate=page.locator('[data-chat-vault-gate]').first();
+    await gate.waitFor({state:'visible',timeout:10000});
+    const mode=await gate.getAttribute('data-chat-vault-mode');
+    const passphrase='HalDo-Accessibility-Test-2026!';
+    if(mode==='setup'||mode==='migrate'){
+      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+      await gate.locator('[data-chat-vault-confirm]').fill(passphrase);
+      await gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]').click();
+    }else if(mode==='unlock'){
+      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+      await gate.locator('[data-action="unlock-chat-vault"]').click();
+    }else{
+      throw new Error('Chat Pro vault is in an invalid test state: '+mode);
+    }
+    await page.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:15000});
+  }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(sel=>{
