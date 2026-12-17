@@ -185,8 +185,8 @@ try {
   assert.equal(await center.locator('.hsc-product-card').getAttribute('data-product-id'),'job-search');
   await center.locator('[data-product-search]').fill('');
   await center.locator('[data-product-category]').selectOption('D');
-  assert.equal(await center.locator('.hsc-product-card').count(),11,
-    'Category D must show five registered entries plus six named unresolved plans.');
+  assert.equal(await center.locator('.hsc-product-card').count(),12,
+    'Category D must show all 12 entries from the current registered and unresolved inventory.');
   await center.locator('[data-product-category]').selectOption('all');
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
