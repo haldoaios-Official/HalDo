@@ -136,6 +136,16 @@ try {
   assert.equal(localInstrumental.generatedMode,'local-instrumental');
   assert.equal(localInstrumental.audioClipCount,0,'The local MIDI instrument sketch must not invent a rendered audio file.');
   pass('Music Studio: Songidee und Lyrics bauen vier echte editierbare Patterns und einen 8-Takt-Entwurf mit Piano-Roll-Noten; es wird kein KI-Audio vorgetäuscht.');
+  await musicRoot.locator('[data-tab="master"]').click();
+  const localWavPromise=page.waitForEvent('download');
+  await musicRoot.locator('#hdms-export').click();
+  const localWavDownload=await localWavPromise;
+  const localWav=await fs.readFile(await localWavDownload.path());
+  assert.equal(localWav.toString('ascii',0,4),'RIFF');
+  assert.equal(localWav.toString('ascii',8,12),'WAVE');
+  assert.ok(localWav.readUInt32LE(40)>0,'Locally composed text-to-instrumental WAV must contain actual PCM data.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
+  pass('Music Studio: lokaler Text-zu-Instrumental-Entwurf wird mit hörbaren Synth-/Drum-Noten als PCM-WAV exportiert.');
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
