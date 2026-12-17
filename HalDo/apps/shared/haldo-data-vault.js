@@ -684,9 +684,9 @@
       var observer = new MutationObserver(function () {
         if (root.isConnected) return;
         observer.disconnect();
-        window.removeEventListener('haldo:datavault-locked', lockHandler);
+        document.removeEventListener('haldo:datavault-locked', lockHandler);
       });
-      window.addEventListener('haldo:datavault-locked', lockHandler);
+      document.addEventListener('haldo:datavault-locked', lockHandler);
       observer.observe(document.body, { childList: true, subtree: true });
 
       function notice(message, type) {
