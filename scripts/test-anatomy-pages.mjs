@@ -5,6 +5,8 @@ const baseURL=process.env.HALDO_PAGES_URL||'https://haldoaios-official.github.io
 const requiredAssets=[
   'index.html',
   'HalDo/apps/anatomy/skeleton-atlas.js',
+  'HalDo/apps/anatomy/haldo-anatomy.js',
+  'HalDo/apps/arztbuch/haldo-arztbuch.js',
   'models/skeleton-catalog.json',
   'models/registration/skull-c1-landmark-annotations.template.json'
 ];
@@ -26,6 +28,8 @@ for(let attempt=0;attempt<36;attempt++){
     const missing=responses.filter(item=>!item.ok);
     const html=responses.find(item=>item.asset==='index.html')?.body||'';
     const runtime=responses.find(item=>item.asset.endsWith('/skeleton-atlas.js'))?.body||'';
+    const anatomyRuntime=responses.find(item=>item.asset.endsWith('/haldo-anatomy.js'))?.body||'';
+    const arztbuchRuntime=responses.find(item=>item.asset.endsWith('/haldo-arztbuch.js'))?.body||'';
     const catalogText=responses.find(item=>item.asset.endsWith('/skeleton-catalog.json'))?.body||'';
     const templateText=responses.find(item=>item.asset.endsWith('landmark-annotations.template.json'))?.body||'';
     let catalog=null,template=null;
@@ -43,6 +47,12 @@ for(let attempt=0;attempt<36;attempt++){
     ready=missing.length===0&&
       html.includes('data-haldo-pinned-app="anatomy"')&&
       html.includes('./HalDo/apps/anatomy/skeleton-atlas.js')&&
+      html.includes('./HalDo/apps/anatomy/haldo-anatomy.js')&&
+      html.includes('./HalDo/apps/arztbuch/haldo-arztbuch.js')&&
+      anatomyRuntime.includes('function open(initialTab=')&&
+      anatomyRuntime.includes('H.Anatomy3D')&&
+      arztbuchRuntime.includes('canonical v154.3.0 module')&&
+      arztbuchRuntime.includes('H.Arztbuch = (function(){')&&
       runtime.includes('data-hsa-local-skull')&&
       runtime.includes('data-hsa-landmarks')&&
       runtime.includes('captureLandmarkIntersection')&&
@@ -54,7 +64,7 @@ for(let attempt=0;attempt<36;attempt++){
       catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
       templateUnitContract;
     lastStatus=missing.map(item=>item.asset+'='+item.status).join(', ')||
-      'HTTP 200; anatomy launcher/runtime/catalog/template contracts checked';
+      'HTTP 200; Anatomy, Arztbuch, catalog and landmark-template contracts checked';
     if(ready)break;
   }catch(error){
     lastStatus=error&&error.message?error.message:String(error);
@@ -74,12 +84,12 @@ try{
   const page=await browser.newPage({viewport:{width:1600,height:1100}});
   page.on('pageerror',error=>pageErrors.push(error.message));
   page.on('requestfailed',request=>{
-    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(request.url())){
+    if(/\/HalDo\/apps\/(?:anatomy\/(skeleton-atlas|haldo-anatomy)|arztbuch\/haldo-arztbuch)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(request.url())){
       failedCriticalRequests.push({url:request.url(),error:request.failure()?.errorText||'request failed'});
     }
   });
   page.on('response',response=>{
-    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(response.url())){
+    if(/\/HalDo\/apps\/(?:anatomy\/(skeleton-atlas|haldo-anatomy)|arztbuch\/haldo-arztbuch)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(response.url())){
       checkedResponses.push({url:response.url(),status:response.status()});
     }
   });
@@ -126,6 +136,10 @@ try{
     'Live Pages Anatomy launcher must expose all 179 selectable catalogue entries.');
   assert.equal(await root.locator('[data-hsa-local-skull]').isChecked(),false,
     'Live Pages must keep the unregistered skull source frame hidden by default.');
+  assert.ok(checkedResponses.some(item=>item.url.endsWith('/haldo-anatomy.js')&&item.status===200),
+    'Live Pages Anatomy workspace runtime must return HTTP 200: '+JSON.stringify(checkedResponses));
+  assert.ok(checkedResponses.some(item=>item.url.endsWith('/haldo-arztbuch.js')&&item.status===200),
+    'Live Pages encrypted Arztbuch module must return HTTP 200: '+JSON.stringify(checkedResponses));
   assert.ok(checkedResponses.some(item=>item.url.endsWith('/skeleton-atlas.js')&&item.status===200),
     'Live Pages skeleton viewer must return HTTP 200: '+JSON.stringify(checkedResponses));
   assert.ok(checkedResponses.some(item=>item.url.endsWith('/skeleton-catalog.json')&&item.status===200),
@@ -147,13 +161,32 @@ try{
   assert.ok(landmarkCanvas&&landmarkCanvas.width>100&&landmarkCanvas.height>100,
     'Live Pages must keep the 3D canvas visible while the landmark editor is expanded.');
 
-  // Verify the exact Arztbuch overview update on the published website, not
-  // only the separately pinned skeleton viewer above.
-  await page.waitForFunction(()=>typeof window.HalDo?.Arztbuch?.open==='function',null,{timeout:15000});
-  // Arztbuch.open() schedules window creation through requestAnimationFrame
-  // and intentionally returns no value on the new-window path. Assert the
-  // user-visible result below instead of relying on an unspecified return.
+  // The canonical Arztbuch entry opens its own encrypted local vault.
+  // Anatomy is a separate workspace; do not confuse the two public APIs.
+  await page.waitForFunction(()=>typeof window.HalDo?.Arztbuch?.open==='function'&&
+    typeof window.HalDo?.Anatomy3D?.open==='function'&&
+    typeof window.HalDo?.Win?.open==='function',null,{timeout:15000});
+  const appEntryPoints=await page.evaluate(()=>({
+    arztbuchVersion:window.HalDo.Arztbuch.version,
+    separate:window.HalDo.Arztbuch.open!==window.HalDo.Anatomy3D.open
+  }));
+  assert.equal(appEntryPoints.arztbuchVersion,'154.3.0',
+    'Published Arztbuch must expose the canonical encrypted-vault module.');
+  assert.equal(appEntryPoints.separate,true,
+    'Arztbuch vault and Anatomy workspace must remain distinct entry points.');
+
   await page.evaluate(()=>window.HalDo.Arztbuch.open());
+  const medicalVaultRoot=page.locator('.hdp154-root').last();
+  await medicalVaultRoot.waitFor({state:'visible',timeout:15000});
+  await medicalVaultRoot.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
+  assert.match(await medicalVaultRoot.innerText(),/HalDo Arztbuch Pro Max Professionell/);
+  const medicalWindowId=await medicalVaultRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(medicalWindowId,'The encrypted Arztbuch must open inside the canonical HalDo window manager.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),medicalWindowId);
+  await medicalVaultRoot.waitFor({state:'detached',timeout:10000});
+
+  // Open the distinct Anatomy overview, which contains the Farbige Anatomie card.
+  await page.evaluate(()=>window.HalDo.Anatomy3D.open('overview'));
   const arztbuchRoot=page.locator('.hdx-anatomy-host').last();
   await arztbuchRoot.waitFor({state:'visible',timeout:15000});
   const overviewTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="overview"]');
@@ -178,7 +211,8 @@ try{
   console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
   console.log('PASS live Anatomy launcher loaded the approved PersonalPhotoLibrary portrait as a decoded 2D image.');
   console.log('PASS live landmark editor exposes three manual pairs, standard-based meter units, and a visible 3D canvas.');
-  console.log('PASS published Arztbuch overview exposes Farbige Anatomie, the personal 2D portrait notice, and the working launch route.');
+  console.log('PASS published Arztbuch entry opens its canonical encrypted-vault lock screen.');
+  console.log('PASS separate published Anatomy overview exposes Farbige Anatomie, the personal 2D portrait notice, and the working launch route.');
   console.log('RESULT HalDo Anatomy Pages smoke test passed.');
 }catch(error){
   console.error(error);
