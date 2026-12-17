@@ -48,7 +48,7 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 
@@ -62,8 +62,8 @@ assert.ok(html.includes("'packing':'Packing'"));
 assert.ok(travel.includes('H.TripPlanner ='));
 assert.ok(travel.includes('H.Packing ='));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 95);
-assert.equal(new Set(registryIds).size, 95);
+assert.equal(registryIds.length, 96);
+assert.equal(new Set(registryIds).size, 96);
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -73,8 +73,8 @@ const categoryMap = Object.fromEntries(categoryEntries.map((m) => [
 ]));
 const staticIds = Object.values(categoryMap).flat();
 const uniqueStaticIds = [...new Set(staticIds)];
-assert.equal(staticIds.length, 123);
-assert.equal(uniqueStaticIds.length, 123);
+assert.equal(staticIds.length, 124);
+assert.equal(uniqueStaticIds.length, 124);
 
 const moduleCategoryAdditions = {
   A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap'],
@@ -89,8 +89,8 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 134);
-assert.equal(new Set(configuredIds).size, 134);
+assert.equal(configuredIds.length, 135);
+assert.equal(new Set(configuredIds).size, 135);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
@@ -103,8 +103,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 95);
-assert.equal(renderedUniqueApps.length, 95);
+assert.equal(renderedPlacements.length, 96);
+assert.equal(renderedUniqueApps.length, 96);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -164,7 +164,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 8);
-assert.equal(registryIds.length - partial, 87);
+assert.equal(registryIds.length - partial, 88);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -194,9 +194,13 @@ assert.ok(routerAI.includes('H.RouterAIPro = {'));
 assert.ok(gateDoc.includes('95 Platzierungen (95 unterschiedliche Apps)'));
 assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
 assert.ok(auditDoc.includes('**95 aktive Registry-Apps**'));
+assert.ok(auditDoc.includes('PR-Kandidat #289'));
+assert.ok(gateDoc.includes('PR-Kandidat #289'));
+assert.ok(gateDoc.includes('96 Registry-Apps'));
+assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Registry: 95 apps; A-Z: 26 categories; configured: 134/134; visible: 95/95.');
+console.log('PR candidate Registry: 96 apps; A-Z: 26 categories; configured: 135/135; visible: 96/96; main remains 95 until merge.');
 console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 8 partially browser-tested; 87 with app-specific acceptance still open. Fitness 13/13, Music Studio 18/18 + 15/15 + ZIP 12/12, Video Studio shared core 18/18 + shell 15/15, QR Studio 9/9 and QR Sticker 6/6 carry partial evidence; all nine release gates remain open.');
+console.log('Acceptance candidate: 0 fully accepted; 8 partially browser-tested; 88 with app-specific acceptance still open. Fitness 13/13, Music Studio 18/18 + 15/15 + ZIP 12/12, Video Studio shared core 18/18 + shell 15/15, QR Studio 9/9 and QR Sticker 6/6 carry partial evidence; all nine release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
