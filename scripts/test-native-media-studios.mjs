@@ -484,6 +484,35 @@ try {
   await page.unroute('https://outside.invalid/**');
   pass('Music Studio: gleich-origin Audio-URLs folgen keinen Weiterleitungen zu fremden Origins und erzeugen bei Ablehnung keine Audio-Assets/Clips.');
 
+  // A large provider response is rejected at the HTTP boundary before the
+  // complete body can be materialized as a Blob or imported into IndexedDB.
+  const oversizedAudioBytes=Buffer.alloc(20*1024*1024+1);
+  await page.route('**/haldo-audio-oversize-test', route => route.fulfill({
+    status:200,
+    headers:{'content-type':'audio/wav'},
+    body:oversizedAudioBytes
+  }));
+  const beforeOversizedResponse = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = async () => ({
+      audioUrl:new URL('/haldo-audio-oversize-test',window.location.href).href,
+      mimeType:'audio/wav'
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
+  const afterOversizedResponse = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.deepEqual(afterOversizedResponse,beforeOversizedResponse,
+    'An oversized provider response must not create an asset or arrangement clip.');
+  await page.unroute('**/haldo-audio-oversize-test');
+  pass('Music Studio: Provider-Audio über 20 MiB wird bereits beim Download abgewiesen, bevor es als Blob oder Projekt-Asset gespeichert wird.');
+
   // A failed HalDo project write must roll back both the IndexedDB binary and
   // the in-memory asset/arrangement references; no orphan generated track is allowed.
   const beforeFailedImport=await page.evaluate(async()=>{
