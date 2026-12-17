@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ecf3bc3228142a5e26d895612711c243a0c0c68d",
+    "commit": "62af9221468cc25562e5e699e8e789dbbe479e38",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -6170,7 +6170,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9214
+      "size": 10955
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",
