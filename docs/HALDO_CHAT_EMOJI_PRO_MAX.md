@@ -26,7 +26,7 @@ Die eigenständige App ist in Kategorie K registriert. Sie kann:
 - mehrere Handlungen in der Reihenfolge des Textes kombinieren, z. B. aufeinander zulaufen → umarmen → Kaffee trinken;
 - zwei Figuren getrennt auswählen (männlich, weiblich, neutral, HalDo Human, AI, KI, Cyborg, Roboter, Hologramm);
 - Gedankenblasen und die Szenen Denken, Laufen, Umarmen, Kuscheln, Trinken, Essen, Herzgruß und Feiern erstellen;
-- Getränke, Hintergründe und Motivnamen auswählen;
+- Getränke, Hintergründe und Motivnamen auswählen; inklusive Tee, Kaffee, Wasser, Saft, Wein, Bier, Sekt, Cocktail und allgemeinem alkoholischem Getränk;
 - freigegebene HalDo-Porträts als Figuren verwenden;
 - Motive lokal speichern und SVG-/PNG-Sticker exportieren;
 - ein Motiv direkt in das offene Chatfenster übernehmen.
