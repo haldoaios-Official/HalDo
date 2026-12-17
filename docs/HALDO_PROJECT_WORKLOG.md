@@ -125,3 +125,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Die Media-Chromium-Regression prüft nun die vier Patterns, acht Takte, Piano-Roll-Noten und einen nichtleeren PCM-WAV-Export.
 - Der lokale Weg ist keine KI-Songgenerierung und keine menschliche/AI-Singstimme. KI-Lyrics-/Audio bleibt adapterabhängig.
 
+### KI-Musikprovider-Recherche – ACE-Step 1.5 – 17.12.2026
+- Offizielle API-Dokumentation geprüft: asynchroner Ablauf POST /release_task → POST /query_result (0=queued/running, 1=succeeded, 2=failed) → GET /v1/audio nach erfolgreicher Task.
+- API-Request-Mapping dokumentiert: prompt, lyrics, vocal_language, audio_format, bpm und audio_duration. HalDos UI-Werte müssen serverseitig übersetzt und innerhalb der HalDo-Importgrenze von 180 Sekunden / 20 MiB gehalten werden.
+- /format_input ist als Formatierungs-/Verbesserungsendpunkt für vorhandene Lyrics/Beschreibung dokumentiert; kein eindeutiger allgemeiner Lyrics-Writer-Endpunkt. Ein separater, abgesicherter Lyrics-Dienst bzw. validierter Workflow bleibt erforderlich.
+- Serverhinweis geprüft: In-Memory-Queue und Jobstore, deshalb zunächst ein API-Worker (workers=1). Mehrworker-Skalierung benötigt separate persistente Queue/Jobverwaltung.
+- Installationshinweise geprüft: stabile Python-Versionen 3.11–3.12, mindestens 4 GB VRAM für DiT-only bzw. 6 GB für LLM+DiT, ungefähr 10 GB Kernmodell-Speicher; die eigene Geräte-/Server-GPU muss vor einer Auswahl gemessen werden.
+- ACE-Step bleibt ein Kandidat und ist nicht installiert oder mit HalDo verbunden. Die dokumentierte Repository-Lizenz ersetzt keine separate Prüfung der eingesetzten Modellgewichte und Abhängigkeiten.
+
