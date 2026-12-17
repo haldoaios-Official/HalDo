@@ -325,6 +325,23 @@ BEGIN
   SELECT RAISE(ABORT, 'consent_revocation_is_irreversible');
 END;
 
+CREATE TRIGGER IF NOT EXISTS trg_consent_scope_immutable
+BEFORE UPDATE OF consent_id, user_id, tenant_id, provider_id, capability_id, purpose, data_categories_json, policy_version, granted_at_ms, created_at_ms ON consents
+FOR EACH ROW
+WHEN NEW.consent_id IS NOT OLD.consent_id
+  OR NEW.user_id IS NOT OLD.user_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.provider_id IS NOT OLD.provider_id
+  OR NEW.capability_id IS NOT OLD.capability_id
+  OR NEW.purpose IS NOT OLD.purpose
+  OR NEW.data_categories_json IS NOT OLD.data_categories_json
+  OR NEW.policy_version IS NOT OLD.policy_version
+  OR NEW.granted_at_ms IS NOT OLD.granted_at_ms
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'consent_scope_is_immutable');
+END;
+
 CREATE TABLE IF NOT EXISTS provider_connections (
   connection_id TEXT PRIMARY KEY NOT NULL,
   tenant_id TEXT NOT NULL,
@@ -384,6 +401,20 @@ WHEN (OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL)
   OR (OLD.connection_status = 'revoked' AND NEW.connection_status <> 'revoked')
 BEGIN
   SELECT RAISE(ABORT, 'provider_revocation_is_irreversible');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_provider_identity_immutable
+BEFORE UPDATE OF connection_id, tenant_id, created_by_user_id, provider_id, capability_id, credential_kind, created_at_ms ON provider_connections
+FOR EACH ROW
+WHEN NEW.connection_id IS NOT OLD.connection_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.created_by_user_id IS NOT OLD.created_by_user_id
+  OR NEW.provider_id IS NOT OLD.provider_id
+  OR NEW.capability_id IS NOT OLD.capability_id
+  OR NEW.credential_kind IS NOT OLD.credential_kind
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'provider_connection_identity_is_immutable');
 END;
 
 CREATE TABLE IF NOT EXISTS api_tokens (
@@ -539,6 +570,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_identity_profiles_one_default
   ON identity_profiles(tenant_id, owner_user_id)
   WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
 
+CREATE TRIGGER IF NOT EXISTS trg_identity_profile_owner_and_source_immutable
+BEFORE UPDATE OF identity_profile_id, tenant_id, owner_user_id, source_portrait_media_id, source_portrait_media_kind, consent_id, created_at_ms ON identity_profiles
+FOR EACH ROW
+WHEN NEW.identity_profile_id IS NOT OLD.identity_profile_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.owner_user_id IS NOT OLD.owner_user_id
+  OR NEW.source_portrait_media_id IS NOT OLD.source_portrait_media_id
+  OR NEW.source_portrait_media_kind IS NOT OLD.source_portrait_media_kind
+  OR NEW.consent_id IS NOT OLD.consent_id
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'identity_profile_owner_and_source_are_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_identity_profile_revocation_irreversible
+BEFORE UPDATE OF profile_status, revoked_at_ms ON identity_profiles
+FOR EACH ROW
+WHEN (OLD.profile_status = 'revoked' AND NEW.profile_status <> 'revoked')
+  OR (OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL)
+BEGIN
+  SELECT RAISE(ABORT, 'identity_profile_revocation_is_irreversible');
+END;
+
 -- A profile must be backed by an unrevoked, purpose-specific consent belonging
 -- to the same user and tenant. Sharing requires a separate sharing consent.
 CREATE TRIGGER IF NOT EXISTS trg_identity_profile_consent_insert
@@ -674,6 +728,30 @@ CREATE INDEX IF NOT EXISTS idx_voice_profiles_owner
 CREATE UNIQUE INDEX IF NOT EXISTS idx_voice_profiles_one_default_per_mode
   ON voice_profiles(tenant_id, owner_user_id, voice_mode)
   WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
+
+CREATE TRIGGER IF NOT EXISTS trg_voice_profile_owner_source_immutable
+BEFORE UPDATE OF voice_profile_id, tenant_id, owner_user_id, voice_mode, source_audio_media_id, source_audio_media_kind, consent_id, created_at_ms ON voice_profiles
+FOR EACH ROW
+WHEN NEW.voice_profile_id IS NOT OLD.voice_profile_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.owner_user_id IS NOT OLD.owner_user_id
+  OR NEW.voice_mode IS NOT OLD.voice_mode
+  OR NEW.source_audio_media_id IS NOT OLD.source_audio_media_id
+  OR NEW.source_audio_media_kind IS NOT OLD.source_audio_media_kind
+  OR NEW.consent_id IS NOT OLD.consent_id
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'voice_profile_owner_and_source_are_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_voice_profile_revocation_irreversible
+BEFORE UPDATE OF profile_status, revoked_at_ms ON voice_profiles
+FOR EACH ROW
+WHEN (OLD.profile_status = 'revoked' AND NEW.profile_status <> 'revoked')
+  OR (OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL)
+BEGIN
+  SELECT RAISE(ABORT, 'voice_profile_revocation_is_irreversible');
+END;
 
 CREATE TRIGGER IF NOT EXISTS trg_voice_profile_consent_insert
 BEFORE INSERT ON voice_profiles
