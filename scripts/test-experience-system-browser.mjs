@@ -885,9 +885,14 @@ try{
   await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
   assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
     'A selected personal-photo emoji must show both portraits in the pending chat preview.');
+  assert.equal(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').count(),1,
+    'The selected thought bubble must remain visible in the pending chat sticker preview.');
+  assert.match(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').textContent(),/Ich denke an dich/);
   await secondChatShell.locator('[data-chat-input]').fill('Ich denke an dich 💙');
   await secondChatShell.locator('[data-action="send-chat"]').click();
   await secondChatShell.locator('[data-chat-emoji] img').count().then(count=>assert.equal(count,2));
+  assert.equal(await secondChatShell.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
+    'The sent emoji message must preserve the thought bubble, not only the caption.');
   const sharedEmojiState=await page.evaluate(()=>{
     const state=window.HalDo.Store.get('chat_pro_v1');
     const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
