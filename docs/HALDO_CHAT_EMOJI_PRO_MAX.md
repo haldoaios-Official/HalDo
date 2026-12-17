@@ -8,6 +8,8 @@
 Die vorhandene Chat-Pro-App bleibt die einzige kanonische Messenger-Implementierung. Der Arbeitsbereich enthält:
 - linke Unterhaltungsnavigation für private Chats, Gruppen und Kanäle;
 - zentrale Nachrichtenansicht mit Antworten, Reaktionen und lokalem Verlauf;
+
+**Speichergrenze:** Der lokale Chatverlauf wird derzeit über `H.Store` unverschlüsselt in `localStorage` gespeichert. Chat Pro ist deshalb noch nicht für vertrauliche Gesundheits-, Rechts-, Finanz- oder Zugangsdaten freigegeben. Vor einer solchen Nutzung ist eine getestete Verschlüsselungsintegration erforderlich.
 - rechte Datenschutz-/Statusleiste mit ausdrücklicher KI-Freigabe;
 - separate HalDo-Fenster für einzelne Unterhaltungen;
 - Dateiübertragung ist vorerst sichtbar deaktiviert; der frühere Platzhalter konnte nur Dateinamen speichern und hat keine Binärdaten übertragen. Erst ein getesteter lokaler Anhangspeicher plus authentifizierter Upload/Download darf diese Schaltfläche aktivieren.
