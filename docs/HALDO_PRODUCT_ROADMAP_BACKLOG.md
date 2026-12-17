@@ -1123,3 +1123,16 @@ Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-
 - Reale Mikrofon-/Lautsprecherprüfung sowie iOS/Safari-, Android- und Huawei-Geräteprüfungen stehen aus.
 - Die Tastatur ist eine In-App-Eingabehilfe und ersetzt keine systemweite Windows-/iOS-/Android-Tastatur.
 - Die App wird erst nach frischem Chromium-/CI-Lauf auf dem aktuellen `main` und dokumentierter Inhaltsprüfung als abgenommen geführt.
+
+## Integrationscheckpoint 17.12.2026 – Chat, Emoji und Musikstudio
+
+Arbeitszweig: \`feat/haldo-chat-emoji-pro-max-20261217\` – noch nicht in \`main\`.
+
+- **Chat Pro:** Mehrfenster-Unterhaltungen, Suchfeld, Antworten/Reaktionen, Gesprächsexport und direkte Emoji-Sticker-Übergabe sind in die vorhandene Messenger-Ansicht integriert. Ohne \`HalDoServices.chat\` bleiben Nachrichten lokal; ein Serverzustellstatus wird nicht vorgetäuscht.
+- **Emoji Pro Max:** Mehrfachaktionen aus natürlicher Sprache, Gedankenblasen, zwei Personen/Identitäten, HalDo-Porträts aus der lokalen PersonalPhotoLibrary und portable SVG-/PNG-Sticker sind ergänzt. Die Szenen-Zuordnung bleibt lokale Regelverarbeitung; echte Bild-KI benötigt einen explizit verbundenen Dienst.
+- **Musikstudio:** Die vorhandene DAW erhält einen Song-Composer mit Songidee, Liedtext, Sprache, Genre, Stimmung, Gesangsform und Instrumenten. Der Projektentwurf wird in der vorhandenen Musikprojektdatei gespeichert.
+- **Musik-KI bleibt offen:** Die UI stellt den Vertrag \`HalDoServices.music.generateLyrics\` und \`generateSong\` bereit. Ein produktiver Modell-/Backenddienst ist nicht verbunden. ACE-Step 1.5 bleibt zu prüfender selbst betriebener Kandidat; die Chromium-Testimplementierung ist nur ein deterministischer Adaptertest.
+- **Persönliche Fotos:** Die bereits freigegebenen HalDo-Bilder werden für Emoji-Szenen und Musikerprofil lokal referenziert. Für portable Sticker werden ausgewählte Fotos im SVG/PNG eingebettet.
+
+Die Änderungen werden nicht als Live-/Main-Fertigstellung gezählt, bevor die bestehenden Chromium-, Inventar-, Musik-/Video- und Shell-Tests auf dem PR-Head erfolgreich sind.
+
