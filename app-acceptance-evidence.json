@@ -642,6 +642,22 @@
             "Der Test bleibt auf lokale, deterministische Instrumental-/Melodieskizzen begrenzt; er erzeugt keine KI-Singstimme und behauptet keinen produktiven Text-to-Music-Provider."
           ],
           "note": "1/1 expliziter app-spezifischer PASS-Block innerhalb der Native-Media-Chromium-Suite (26/26 aktive Media-Studio-Browserchecks). Der vollständige Media-GitHub-Actions-Workflow endete auf diesem Commit mit 23/23 erfolgreichen Workflow-Schritten."
+        },
+        {
+          "id": "music-studio-song-accessible-fields",
+          "name": "Music Studio Song Studio: Labels für Songidee, Lyrics und Musikeinstellungen",
+          "testFile": "scripts/test-native-media-studios.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 1,
+          "totalChecks": 1,
+          "verifiedScopes": [
+            "Songidee, Liedtext, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Instrumentwünsche werden auf sichtbare zugeordnete Beschriftungen geprüft.",
+            "Die Eingabefelder im Song-Composer besitzen eindeutige IDs.",
+            "Die Prüfung ist Teil der 27/27 aktiven Media-Studio-Chromium-Checks."
+          ],
+          "lastSuccessfulCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077027",
+          "note": "1/1 neuer expliziter PASS-Block für die Song-Composer-Feldbeschriftungen. Das ist ein Accessibility-Teilnachweis, keine vollständige DAW-/Screenreader-Freigabe; alle neun Music-Studio-Release-Gates bleiben offen."
         }
       ],
       "note": "Technischer Teilnachweis, keine vollständige professionelle DAW und keine KI-Musikfreigabe. Offen bleiben insbesondere MIDI-Import/Hardware-I/O, mehrspurige freie Audio-/MIDI-Timeline jenseits des festen Acht-Takt-Modells, vollständige Instrument-/Soundfont-Bibliothek, umfassende EQ-/Kompressor-/Automation-/Undo-Redo-Kette, Audiointerface-/Mehrfach-Take-/Monitoring-Abnahme, KI-Musikprovider, echte Vocals und mehrsprachige/dialektale Voice-Abnahme. Alle neun individuellen App-Release-Gates bleiben offen."
@@ -792,6 +808,22 @@
           "lastSuccessfulCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
           "note": "3/3 explizite Emoji-Pro-Max-PASS-Blöcke im aktuellen Experience-System-Workflow; aktueller Head wurde mit 14/14 Workflow-Schritten bestanden."
+        },
+        {
+          "id": "emoji-pro-accessible-fields",
+          "name": "Emoji Pro Max: Beschriftungen, zugängliche Namen und eindeutige Feld-IDs",
+          "testFile": "scripts/test-experience-system-browser.mjs",
+          "workflowFile": ".github/workflows/validate-experience-system.yml",
+          "passedChecks": 1,
+          "totalChecks": 1,
+          "verifiedScopes": [
+            "Jedes Textfeld, Auswahlfeld und Textarea im Emoji-Szeneneditor besitzt ein sichtbares zugeordnetes Label oder einen nichtleeren zugänglichen Namen.",
+            "Alle Feld-IDs innerhalb des geöffneten Emoji-Pro-Fensters sind eindeutig.",
+            "Die Prüfung läuft in der echten HalDo-Haupt-Shell und ist Teil des 36/36 Experience-System-Chromium-Laufs."
+          ],
+          "lastSuccessfulCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419",
+          "note": "1/1 neuer expliziter PASS-Block für die Feldbeschriftungs-/ID-Prüfung. Das ist ein Accessibility-Teilnachweis, keine vollständige Barrierefreiheitsfreigabe; alle neun Emoji-App-Release-Gates bleiben offen."
         }
       ],
       "note": "Begrenzter Browser-Teilnachweis. Die Szenenzuordnung ist lokale Regelverarbeitung, keine KI-Bildgenerierung; die Porträts sind öffentliche Website-Dateien und lokale Szenen werden derzeit unverschlüsselt im Browser gespeichert. Ein produktiver Bildprovider, private Foto-Upload-Pipeline und vollständige Datenschutz-/Datenlebenszyklus-/Mobil-Abnahme fehlen. Alle neun App-Release-Gates bleiben offen."
@@ -840,8 +872,8 @@
   "currentPrCandidateVerification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
-    "codeTestedCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
-    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
+    "codeTestedCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419",
     "testedOn": "2026-12-17",
     "runtimeCategorySnapshot": {
       "categories": 26,
@@ -860,8 +892,39 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Nur PR-Kandidatenstatus. Chat Pro und Emoji Pro Max sind mit 5/5 bzw. 3/3 app-spezifischen Browser-PASS-Blöcken auf Commit 25f8497277f5ffabe042b4360d0d5b4978b8cad2 nachgewiesen; der Musikstudio-Liedtext-zu-Melodie-Teilnachweis ist mit 1/1 PASS-Block auf Commit 9f968e95e2a52b7632fd4a1284be0a7a6696eecf nachgewiesen. Jeder Einzelnachweis ist an seinen eigenen vollständigen erfolgreichen GitHub-Actions-Lauf gebunden. Der veröffentlichte Main-Snapshot bleibt bis zu Merge und Main-CI unverändert.",
+    "note": "Aktueller PR-Kopf fe1e27f62a9600a650b78454b746a765c0051b12: alle 19/19 Pull-Request-Workflows erfolgreich. Experience-System 36/36, Media Studios 27/27, echte Media-Haupt-Shell 15/15, Musikprojekt-ZIP 12/12, 3D-Anatomie 34/34 plus zusammengesetzter Skelett-Viewer mit 179/179 lokalen GLBs; Inventar-/Katalogprüfung und Arztbuch-Tresor ebenfalls bestanden. Neue explizite Accessibility-Teilnachweise: Emoji-Pro-Feldbeschriftungen 1/1 und Music-Studio-Song-Composer-Feldbeschriftungen 1/1. Diese Prüfungen ändern keine Reifegrade: 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit individuellen Abnahmepunkten offen; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 ist Draft, nicht gemergt; main und GitHub Pages bleiben unverändert.",
     "musicStudioLyricsTestCommit": "9f968e95e2a52b7632fd4a1284be0a7a6696eecf",
-    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230"
+    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230",
+    "latestFullPrCiCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
+    "latestFullPrCiCompletedWorkflows": 19,
+    "latestFullPrCiConclusion": "success",
+    "latestFullPrCiWorkflowRuns": [
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077123",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077019",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077286",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077005",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081076981",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077138",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077296",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077083",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077111",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077027",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075550",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075740",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075557",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075682",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075620",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075577",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075723",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075653"
+    ],
+    "experienceSystemChecks": 36,
+    "mediaStudioCoreChecks": 27,
+    "mediaStudioMainShellChecks": 15,
+    "musicProjectPortabilityChecks": 12,
+    "anatomyAppBrowserChecks": 34,
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077123",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081075653"
   }
 }
