@@ -6261,7 +6261,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12928
+      "size": 13116
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
