@@ -6170,7 +6170,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14428
+      "size": 14420
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",
