@@ -626,6 +626,7 @@
     }).then(function () {
       sessionKeys.delete(VAULT_ID);
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
+      announceLock('deleted');
       return true;
     });
   }
@@ -760,7 +761,7 @@
           var auth = !status.unlocked ? '<section class="hdv1-card"><h3 style="margin-top:0">' + (status.vaultExists ? 'Tresor entsperren' : 'Neuen Tresor erstellen') + '</h3>' +
             '<form data-vault-auth><label>Passphrase (mindestens 12 Zeichen)</label><input type="password" name="passphrase" autocomplete="new-password" minlength="12" maxlength="200" required>' +
             '<button class="primary" type="submit">' + (status.vaultExists ? '🔓 Entsperren' : '✨ Tresor erstellen') + '</button></form>' +
-            '<p class="hdv1-muted">Die Passphrase wird weder gespeichert noch übertragen. Bei Verlust gibt es keine Rücksetzung. Der Arbeitsschlüssel bleibt nur bis zum Sperren oder Neuladen im Arbeitsspeicher.</p></section>' : '';
+            '<p class="hdv1-muted">Die Passphrase wird weder gespeichert noch übertragen. Bei Verlust gibt es keine Rücksetzung. Der Arbeitsschlüssel bleibt nur im Speicher dieser Browser-Registerkarte; er wird beim manuellen Sperren, Neuladen oder Schließen der Registerkarte entfernt.</p></section>' : '';
           var importMarkup = !status.vaultExists ? '<section class="hdv1-card"><h3 style="margin-top:0">Verschlüsseltes Backup importieren</h3><label>Datei auswählen</label><input type="file" accept=".hdvault,.json,application/json" data-vault-import-file><button type="button" data-vault-import>Backup prüfen und importieren</button><p class="hdv1-muted">Import ist nur möglich, wenn in diesem Browser noch kein DataVault vorhanden ist.</p></section>' : '';
           var workspace = '';
           if (status.unlocked) {
