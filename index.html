@@ -10932,7 +10932,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           '<aside class="hdx-chat-rail hdx-chat-context" data-chat-area="context" aria-label="Chatstatus und Datenschutz">'+
             '<div class="hdx-chat-brand"><div class="hdx-chat-brand-icon">💬</div><div><strong>HalDo Chat Pro</strong><span>Kommunikation</span></div><span class="hdx-status '+(serviceReady?'ok':'')+'">'+(serviceReady?'Chat-Dienst verbunden':'Nur lokal · Server fehlt')+'</span></div>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle. Gespräche lassen sich separat in mehreren Fenstern öffnen.</p></section>'+
-            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">HALDO EMOJI PRO MAX</div><strong>Eigene Szenen statt Standard-Emoji</strong><p>Gedankenblasen, persönliche HalDo-Fotos, Umarmung, Kuscheln, gemeinsames Essen und Trinken.</p><button class="hdx-btn" data-action="open-emoji">🎭 Emoji Studio öffnen</button></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">HALDO EMOJI PRO MAX</div><strong>Eigene Szenen statt Standard-Emoji</strong><p>Gedankenblasen, persönliche HalDo-Fotos, Umarmung, Kuscheln, gemeinsames Essen und Trinken.</p><button class="hdx-btn" data-action="open-emoji-panel">🎭 Emoji Studio öffnen</button></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">KI-FREIGABE</div><label class="hdx-chat-consent"><input type="checkbox" data-ai-consent '+(s.aiConsent?'checked':'')+'><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small>Standardmäßig aus. Private Nachrichten werden nicht automatisch freigegeben.</small></span></label></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Ohne Server bleiben Nachrichten auf diesem Browser. Ein verbundener Dienst übernimmt die Zustellung; Serverannahme ist keine Lesebestätigung.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Sendeadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span></section>'+
           '</aside></div>';
@@ -10956,7 +10956,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
         if(b.dataset.action==='popout-chat'){if(active)openConversationWindow(active);return;}
         if(b.dataset.action==='export-chat'){exportConversation();return;}
-        if(b.dataset.action==='open-emoji'){
+        if(b.dataset.action==='open-emoji'||b.dataset.action==='open-emoji-panel'){
           if(!H.EmojiPro||typeof H.EmojiPro.openForChat!=='function'){toast('HalDo Emoji Pro Max ist noch nicht geladen.','warning');return;}
           H.EmojiPro.openForChat(function(scene){if(!scene)return;pendingScene=scene;render();});
           return;
