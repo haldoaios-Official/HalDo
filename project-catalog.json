@@ -6366,7 +6366,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12094
+      "size": 12396
     },
     {
       "path": "scripts/test-clone-cloud-safety.mjs",
