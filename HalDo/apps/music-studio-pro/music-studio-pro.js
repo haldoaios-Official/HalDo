@@ -304,7 +304,8 @@
           await mediaRequest('readwrite',function(store){return store.put(record);});
           state.audioAssets.push({id:id,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           save();render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
-        }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);}
+          return id;
+        }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);return null;}
         finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
       }
       function stopStreamTracks(stream){
@@ -611,6 +612,133 @@
       }
 
       function activeTracks(trackState){var tracks=trackState||state.tracks;var anySolo=TRACKS.some(function(t){return tracks[t.id].solo;});return TRACKS.filter(function(t){var x=tracks[t.id];return !x.mute&&(!anySolo||x.solo);});}
+      function captureSongDraft(){
+        var draft=state.songDraft||clone(DEFAULT.songDraft);
+        var promptField=root.querySelector('#hdms-song-prompt');
+        if(promptField){
+          draft.prompt=String(promptField.value||'').slice(0,2000);
+          draft.lyrics=String(root.querySelector('#hdms-song-lyrics')?.value||'').slice(0,12000);
+          draft.genre=String(root.querySelector('#hdms-song-genre')?.value||draft.genre);
+          draft.language=String(root.querySelector('#hdms-song-language')?.value||draft.language);
+          draft.mood=String(root.querySelector('#hdms-song-mood')?.value||draft.mood);
+          draft.voice=String(root.querySelector('#hdms-song-voice')?.value||draft.voice);
+          draft.instruments=String(root.querySelector('#hdms-song-instruments')?.value||'').slice(0,500);
+          draft.bpm=Math.max(40,Math.min(240,Number(root.querySelector('#hdms-song-bpm')?.value)||110));
+        }
+        state.songDraft=draft;
+        return draft;
+      }
+      function songStatus(message){
+        var field=root.querySelector('#hdms-song-provider-status');
+        if(field)field.textContent=message;
+        say(message);
+      }
+      function buildLocalInstrumental(){
+        var draft=captureSongDraft();
+        if(!draft.prompt.trim()&&!draft.lyrics.trim()){
+          songStatus('Bitte beschreibe zuerst deine Songidee oder schreibe einen Liedtext.');
+          root.querySelector('#hdms-song-prompt')?.focus();return;
+        }
+        var api=window.confirm;
+        var hasExisting=state.audioClips.length>0||state.patterns.some(function(p){
+          return (p.pianoNotes||[]).length>0||TRACKS.some(function(t){return p.tracks&&p.tracks[t.id]&&p.tracks[t.id].steps&&p.tracks[t.id].steps.some(Boolean);});
+        });
+        if(hasExisting&&typeof api==='function'&&!api('Eine neue Songskizze ersetzt die aktuelle 8-Takt-Anordnung. Vorhandene Patterns und importierte Audiodateien bleiben im Projekt erhalten. Fortfahren?'))return;
+        if(state.patterns.length>28){songStatus('Es sind höchstens 32 Patterns pro Projekt erlaubt. Bitte lösche zuerst alte Patterns oder exportiere ein neues Projekt.');return;}
+        var words=(draft.lyrics.match(/[\p{L}\p{N}']+/gu)||draft.prompt.match(/[\p{L}\p{N}']+/gu)||['HalDo','Song']);
+        var seedText=[draft.prompt,draft.lyrics,draft.genre,draft.mood].join('|'),seed=0;
+        for(var si=0;si<seedText.length;si++)seed=(seed*31+seedText.charCodeAt(si))>>>0;
+        var minor=/traurig|emotional|romantisch|nachdenklich/i.test(draft.mood);
+        var scale=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+        var folk=/folk|kurdisch|êzîdî|traditionell/i.test(draft.genre);
+        var dance=/edm|dance|pop/i.test(draft.genre);
+        var rap=/rap|hip-hop/i.test(draft.genre);
+        var bassStep=folk?[0,6,10,14]:dance?[0,4,8,12]:rap?[0,6,10]:[0,8];
+        var sections=[
+          {name:'Song · Intro',rhythm:'intro'},
+          {name:'Song · Strophe',rhythm:'verse'},
+          {name:'Song · Refrain',rhythm:'chorus'},
+          {name:'Song · Bridge',rhythm:'bridge'}
+        ];
+        var created=[];
+        sections.forEach(function(section,sectionIndex){
+          var tracks=clone(DEFAULT.tracks),notes=[];
+          TRACKS.forEach(function(track){tracks[track.id].steps.fill(false);});
+          var kick=sectionIndex===0?[0,8]:(folk?[0,6,10]:dance?[0,4,8,12]:rap?[0,6,10]:[0,8]);
+          var snare=sectionIndex===0?[12]:(folk?[3,9,15]:[4,12]);
+          var hats=folk?[0,2,3,5,6,8,9,11,12,14,15]:[0,2,4,6,8,10,12,14];
+          kick.forEach(function(step){tracks.kick.steps[step]=true;});
+          snare.forEach(function(step){tracks.snare.steps[step]=true;});
+          hats.forEach(function(step){if(sectionIndex!==0||step%4===0)tracks.hat.steps[step]=true;});
+          bassStep.forEach(function(step){tracks.bass.steps[step]=true;});
+          [0,4,8,12].forEach(function(step){if(sectionIndex!==0||step===0||step===8)tracks.chords.steps[step]=true;});
+          for(var step=0;step<16;step+=2){
+            var word=String(words[(sectionIndex*5+step/2+seed)%words.length]||'Song');
+            var charCode=0;for(var ci=0;ci<word.length;ci++)charCode=(charCode+word.charCodeAt(ci)*(ci+1))>>>0;
+            var degree=(charCode+seed+sectionIndex*3+step)%scale.length;
+            var octave=(step===0||step===8||sectionIndex===2&&step%4===0)?12:0;
+            var note=60+scale[degree]+octave;
+            if(note>83)note-=12;
+            notes.push({step:step,note:note,velocity:step%4===0?.78:.58,duration:sectionIndex===2?.32:.22});
+            tracks.piano.steps[step]=true;
+            if(step%4===0||sectionIndex===2)tracks.lead.steps[step]=true;
+            if(step===2||step===6||step===10||step===14)tracks.vocal.steps[step]=true;
+          }
+          var pattern={id:makePatternId(),name:section.name,tracks:tracks,pianoNotes:notes};
+          state.patterns.push(pattern);created.push(pattern);
+        });
+        state.bpm=draft.bpm;state.bars=8;state.activePatternId=created[2].id;
+        state.tracks=clone(created[2].tracks);state.pianoNotes=clone(created[2].pianoNotes);
+        state.arrangement=[created[0].id,created[1].id,created[2].id,created[1].id,created[2].id,created[3].id,created[2].id,created[2].id];
+        state.songDraft=Object.assign({},draft,{lastMode:'local-instrumental',lastGeneratedAt:new Date().toISOString()});
+        save();tab='sequencer';state.selected='sequencer';render();bind();
+        say('Lokaler Instrumental-Entwurf erstellt: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.');
+      }
+      async function generateLyricsWithAI(){
+        var draft=captureSongDraft(),api=window.HalDoServices&&window.HalDoServices.music;
+        if(!api||typeof api.generateLyrics!=='function'){songStatus('Kein KI-Lyrics-Dienst verbunden. Dein Text wurde nicht automatisch verändert.');return;}
+        if(!draft.prompt.trim()){songStatus('Bitte zuerst eine Songidee eingeben.');return;}
+        var button=root.querySelector('#hdms-song-lyrics-ai');if(button)button.disabled=true;
+        songStatus('HalDo AI schreibt den Liedtext über den verbundenen Backend-Dienst …');
+        try{
+          var result=await api.generateLyrics({prompt:draft.prompt,genre:draft.genre,language:draft.language,mood:draft.mood,voice:draft.voice});
+          var lyrics=typeof result==='string'?result:result&&result.lyrics;
+          if(typeof lyrics!=='string'||!lyrics.trim())throw new Error('Der KI-Dienst hat keinen gültigen Liedtext zurückgegeben.');
+          draft.lyrics=lyrics.slice(0,12000);state.songDraft=draft;
+          var field=root.querySelector('#hdms-song-lyrics');if(field)field.value=draft.lyrics;
+          save();songStatus('Liedtext vom verbundenen KI-Dienst übernommen. Bitte vor der Songgenerierung prüfen.');
+        }catch(error){songStatus('KI-Lyrics fehlgeschlagen: '+String(error&&error.message||error));}
+        finally{if(button&&button.isConnected)button.disabled=false;}
+      }
+      async function generateSongWithAI(){
+        var draft=captureSongDraft(),api=window.HalDoServices&&window.HalDoServices.music;
+        if(!api||typeof api.generateSong!=='function'){songStatus('Kein KI-Audio-Dienst verbunden. Es wurde kein KI-Song generiert. Nutze den lokalen Instrumental-Entwurf oder verbinde einen geschützten Backend-Adapter.');return;}
+        if(!draft.prompt.trim()&&!draft.lyrics.trim()){songStatus('Bitte zuerst Songidee oder Songtext eingeben.');return;}
+        var button=root.querySelector('#hdms-song-ai');if(button)button.disabled=true;
+        songStatus('KI-Song wird über den verbundenen Backend-Dienst angefordert …');
+        try{
+          var result=await api.generateSong({
+            prompt:draft.prompt,lyrics:draft.lyrics,genre:draft.genre,language:draft.language,
+            mood:draft.mood,voice:draft.voice,instruments:draft.instruments,bpm:draft.bpm,
+            instrumental:draft.voice==='Instrumental'||draft.language==='Instrumental',audioFormat:'wav'
+          });
+          var audio=result&&(result.audioBlob||result.audio),blob=null;
+          if(audio instanceof Blob)blob=audio;
+          else if(audio instanceof ArrayBuffer||ArrayBuffer.isView(audio))blob=new Blob([audio],{type:String(result.mimeType||'audio/wav')});
+          if(!blob)throw new Error('Der Backend-Dienst muss eine fertige Audiodatei als Blob oder ArrayBuffer zurückgeben.');
+          if(blob.size>20*1024*1024)throw new Error('Die erzeugte Audiodatei überschreitet das lokale Limit von 20 MB.');
+          var mime=String(result.mimeType||blob.type||'audio/wav');
+          if(!mime.toLowerCase().startsWith('audio/'))throw new Error('Der Dienst hat kein Audioformat zurückgegeben.');
+          var filename=String(result.fileName||'HalDo-AI-Song-'+Date.now()+'.wav').replace(/[\\\\/:*?"<>|]+/g,'-').slice(0,120);
+          var file=new File([blob],filename,{type:mime});
+          var assetId=await importAudioFile(file);
+          if(!assetId)throw new Error('Der erzeugte Song konnte nicht in der lokalen Audiobibliothek gespeichert werden.');
+          state.songDraft=Object.assign({},draft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId});
+          save();addAudioClip(assetId);
+          songStatus('KI-Audiodatei wurde lokal geprüft, gespeichert und in das Arrangement eingefügt. Prüfe Wiedergabe und Export.');
+        }catch(error){songStatus('KI-Songgenerierung fehlgeschlagen: '+String(error&&error.message||error));}
+        finally{if(button&&button.isConnected)button.disabled=false;}
+      }
       function render(){
         root.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
         var out='';
