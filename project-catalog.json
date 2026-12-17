@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "920ffeb139c9df1d5e572e0706f353203df6aae2",
+    "commit": "b4081292d156bad2ba01f3adda61b1b9415492d1",
     "ref": "main"
   },
-  "fileCount": 1003,
+  "fileCount": 1004,
   "statusCounts": {
     "deployment-config": 2,
-    "quality-tooling": 125,
+    "quality-tooling": 126,
     "documentation": 83,
     "loaded-in-shell": 34,
     "repository-source": 174,
@@ -101,7 +101,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 16273
+      "size": 16656
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1340,14 +1340,14 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 29183
+      "size": 43768
     },
     {
       "path": "HalDo/apps/fitness/README.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 2656
+      "size": 3428
     },
     {
       "path": "HalDo/apps/gallery/haldo-gallery.js",
@@ -6430,6 +6430,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 13835
+    },
+    {
+      "path": "scripts/test-fitness-json-import-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 12455
     },
     {
       "path": "scripts/test-gallery-browser.mjs",

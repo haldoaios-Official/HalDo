@@ -6,6 +6,9 @@
 
   var STORE_KEY = 'fitness';
   var LEGACY_KEY = 'haldo_fitness_v1';
+  var BACKUP_FORMAT = 'haldo-fitness-backup';
+  var BACKUP_VERSION = 1;
+  var MAX_IMPORT_BYTES = 1024 * 1024;
   var PLANS = {
     'Ganzkörper': ['Kniebeugen', 'Liegestütze', 'Ausfallschritte', 'Plank'],
     'Beine': ['Kniebeugen', 'Ausfallschritte', 'Wadenheben'],
@@ -82,6 +85,180 @@
     out.migration.legacyV1Imported = Boolean(s.migration && s.migration.legacyV1Imported);
     return out;
   }
+  function isPlainObject(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    var prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  function canonicalActivity(item) {
+    return {
+      id: item.id,
+      type: item.type,
+      title: item.title,
+      amount: Number(item.amount),
+      unit: item.unit || '',
+      createdAt: Number(item.createdAt),
+      note: item.note || '',
+      source: item.source || ''
+    };
+  }
+  function canonicalWeight(item) {
+    return { id: item.id, kg: Number(item.kg), createdAt: Number(item.createdAt) };
+  }
+  function decodeBackup(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (_) {
+      throw new Error('Die Datei enthält kein gültiges JSON.');
+    }
+    if (!isPlainObject(parsed)) throw new Error('Das Backup muss ein JSON-Objekt enthalten.');
+    var raw = parsed;
+    if (Object.prototype.hasOwnProperty.call(parsed, 'format')) {
+      if (parsed.format !== BACKUP_FORMAT || parsed.version !== BACKUP_VERSION) {
+        throw new Error('Dieses Fitness-Backupformat oder seine Version wird nicht unterstützt.');
+      }
+      if (!isPlainObject(parsed.data)) throw new Error('Im Backup fehlen die Fitnessdaten.');
+      raw = parsed.data;
+    } else if (parsed.schema !== 2) {
+      throw new Error('Unbekanntes Backupformat. Unterstützt werden HalDo-Fitness-Backups und ältere Schema-2-Exporte.');
+    }
+    if (!isPlainObject(raw) || raw.schema !== 2) throw new Error('Das Backup besitzt kein unterstütztes Datenschema (Schema 2).');
+    if (!Array.isArray(raw.activities) || !Array.isArray(raw.weights) ||
+        !isPlainObject(raw.steps) || !isPlainObject(raw.water) || !isPlainObject(raw.goals)) {
+      throw new Error('Das Backup ist unvollständig oder besitzt ungültige Datenbereiche.');
+    }
+    if (raw.activities.length > 5000 || raw.weights.length > 1000 ||
+        Object.keys(raw.steps).length > 730 || Object.keys(raw.water).length > 730) {
+      throw new Error('Das Backup überschreitet die erlaubte Anzahl an Einträgen.');
+    }
+    var activityIds = Object.create(null);
+    var activities = raw.activities.map(function (item) {
+      if (!isPlainObject(item) || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 160 ||
+          typeof item.type !== 'string' || !item.type.trim() || item.type.length > 40 ||
+          typeof item.title !== 'string' || item.title.length > 200 ||
+          typeof item.unit !== 'string' || item.unit.length > 40 ||
+          !Number.isFinite(item.amount) || item.amount <= 0 || item.amount > 100000000 ||
+          !Number.isSafeInteger(item.createdAt) || item.createdAt <= 0 ||
+          (item.note !== undefined && (typeof item.note !== 'string' || item.note.length > 160)) ||
+          (item.source !== undefined && (typeof item.source !== 'string' || item.source.length > 64))) {
+        throw new Error('Mindestens eine Trainingsaktivität enthält ungültige Felder.');
+      }
+      if (activityIds[item.id]) throw new Error('Das Backup enthält doppelte Aktivitäts-IDs.');
+      activityIds[item.id] = true;
+      return canonicalActivity(item);
+    });
+    var weightIds = Object.create(null);
+    var weights = raw.weights.map(function (item) {
+      var kg = item && number(item.kg, 20, 400, false);
+      if (!isPlainObject(item) || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 160 ||
+          kg === null || !Number.isSafeInteger(item.createdAt) || item.createdAt <= 0) {
+        throw new Error('Mindestens ein Gewichtseintrag enthält ungültige Felder.');
+      }
+      if (weightIds[item.id]) throw new Error('Das Backup enthält doppelte Gewichts-IDs.');
+      weightIds[item.id] = true;
+      return canonicalWeight(item);
+    });
+    function validateDayMap(map, label, maximum) {
+      var result = {};
+      Object.keys(map).forEach(function (key) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error(label + ': ungültiges Datumsformat.');
+        var date = new Date(key + 'T00:00:00.000Z');
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== key) throw new Error(label + ': ungültiges Kalenderdatum.');
+        var value = typeof map[key] === 'number' ? number(map[key], 0, maximum, true) : null;
+        if (value === null) throw new Error(label + ': ungültiger Tageswert.');
+        result[key] = value;
+      });
+      return result;
+    }
+    var steps = validateDayMap(raw.steps, 'Schritte', 100000000);
+    var water = validateDayMap(raw.water, 'Wasser', 1000);
+    var stepGoal = typeof raw.goals.steps === 'number' ? number(raw.goals.steps, 500, 100000, true) : null;
+    var waterGoal = typeof raw.goals.water === 'number' ? number(raw.goals.water, 1, 30, true) : null;
+    if (stepGoal === null || waterGoal === null) throw new Error('Die Fitness-Tagesziele sind ungültig.');
+    return {
+      schema: 2,
+      activities: activities,
+      steps: steps,
+      water: water,
+      weights: weights,
+      goals: { steps: stepGoal, water: waterGoal },
+      migration: { legacyV1Imported: Boolean(raw.migration && raw.migration.legacyV1Imported) }
+    };
+  }
+  function prepareBackupImport(imported, current) {
+    var candidate = JSON.parse(JSON.stringify(current));
+    var report = {
+      newActivities: 0,
+      existingActivities: 0,
+      newWeights: 0,
+      existingWeights: 0,
+      newStepDays: 0,
+      existingStepDays: 0,
+      newWaterDays: 0,
+      existingWaterDays: 0,
+      settingsUpdated: false,
+      conflicts: []
+    };
+    var activityIndex = Object.create(null);
+    candidate.activities.forEach(function (item) { activityIndex[item.id] = item; });
+    imported.activities.forEach(function (item) {
+      var existing = activityIndex[item.id];
+      if (!existing) {
+        candidate.activities.push(item);
+        activityIndex[item.id] = item;
+        report.newActivities += 1;
+      } else if (JSON.stringify(canonicalActivity(existing)) === JSON.stringify(canonicalActivity(item))) {
+        report.existingActivities += 1;
+      } else {
+        report.conflicts.push('Aktivität ' + item.id);
+      }
+    });
+    var weightIndex = Object.create(null);
+    candidate.weights.forEach(function (item) { weightIndex[item.id] = item; });
+    imported.weights.forEach(function (item) {
+      var existing = weightIndex[item.id];
+      if (!existing) {
+        candidate.weights.push(item);
+        weightIndex[item.id] = item;
+        report.newWeights += 1;
+      } else if (JSON.stringify(canonicalWeight(existing)) === JSON.stringify(canonicalWeight(item))) {
+        report.existingWeights += 1;
+      } else {
+        report.conflicts.push('Gewichtseintrag ' + item.id);
+      }
+    });
+    Object.keys(imported.steps).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(candidate.steps, key)) {
+        candidate.steps[key] = imported.steps[key];
+        report.newStepDays += 1;
+      } else if (candidate.steps[key] === imported.steps[key]) {
+        report.existingStepDays += 1;
+      } else {
+        report.conflicts.push('Schritte am ' + key);
+      }
+    });
+    Object.keys(imported.water).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(candidate.water, key)) {
+        candidate.water[key] = imported.water[key];
+        report.newWaterDays += 1;
+      } else if (candidate.water[key] === imported.water[key]) {
+        report.existingWaterDays += 1;
+      } else {
+        report.conflicts.push('Wasser am ' + key);
+      }
+    });
+    report.settingsUpdated = candidate.goals.steps !== imported.goals.steps ||
+      candidate.goals.water !== imported.goals.water;
+    candidate.goals = { steps: imported.goals.steps, water: imported.goals.water };
+    candidate.migration.legacyV1Imported = Boolean(candidate.migration.legacyV1Imported || imported.migration.legacyV1Imported);
+    report.changes = report.newActivities + report.newWeights + report.newStepDays +
+      report.newWaterDays + (report.settingsUpdated ? 1 : 0);
+    if (candidate.activities.length > 5000 || candidate.weights.length > 1000 ||
+        Object.keys(candidate.steps).length > 730 || Object.keys(candidate.water).length > 730) {
+      throw new Error('Der zusammengeführte Bestand überschreitet die erlaubte Speichermenge.');
+    }
+    return { candidate: normaliseState(candidate), report: report };
+  }
+
   function getStore() {
     if (!H.Store || typeof H.Store.get !== 'function' || typeof H.Store.set !== 'function') {
       throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
@@ -210,7 +387,7 @@
       '.hfit-root *{box-sizing:border-box}.hfit-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid rgba(0,220,255,.22);border-radius:13px;background:rgba(0,20,42,.58)}.hfit-head h2{margin:0;font-size:18px}.hfit-muted{font-size:10px;opacity:.68}.hfit-tabs{display:flex;gap:6px;flex-wrap:wrap}.hfit-tab,.hfit-btn{border:1px solid rgba(0,220,255,.25);background:rgba(0,220,255,.07);color:inherit;border-radius:9px;padding:8px 11px;min-height:35px;font:inherit;cursor:pointer}.hfit-tab.active,.hfit-btn.primary{background:linear-gradient(120deg,rgba(0,175,215,.3),rgba(145,90,220,.22));border-color:rgba(0,220,255,.55)}.hfit-btn.danger{border-color:rgba(255,90,110,.4);background:rgba(255,80,100,.08)}.hfit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}.hfit-card{padding:12px;border:1px solid rgba(0,220,255,.17);border-radius:12px;background:rgba(0,17,36,.48);min-width:0}.hfit-card h3{margin:0 0 8px;font-size:12px}.hfit-value{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;color:#78eaff}.hfit-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.hfit-field{display:flex;flex-direction:column;gap:4px;min-width:0}.hfit-field label{font-size:10px;opacity:.72}.hfit-field input,.hfit-field select,.hfit-field textarea{width:100%;min-height:36px;border:1px solid rgba(0,220,255,.22);border-radius:8px;padding:8px 9px;background:rgba(0,5,20,.55);color:inherit;font:inherit}.hfit-field textarea{min-height:68px;resize:vertical}.hfit-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;align-items:end}.hfit-list{display:grid;gap:6px}.hfit-row{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;background:rgba(255,255,255,.035);min-width:0}.hfit-row>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}.hfit-status{padding:8px 10px;border:1px solid rgba(0,220,255,.18);background:rgba(0,0,0,.18);border-radius:9px;font-size:11px}.hfit-empty{padding:24px;text-align:center;border:1px dashed rgba(0,220,255,.22);border-radius:10px;opacity:.7}.hfit-progress{height:7px;background:rgba(255,255,255,.09);border-radius:8px;overflow:hidden}.hfit-progress i{display:block;height:100%;background:linear-gradient(90deg,#21c7e8,#a78bfa)}',
       '@media(max-width:600px){.hfit-root{padding:8px}.hfit-head{align-items:flex-start;flex-direction:column}.hfit-tabs{display:grid;grid-template-columns:repeat(3,1fr)}.hfit-tab{padding:7px 5px;font-size:10px}}',
       '</style>',
-      '<div class="hfit-head"><div><h2>💪 HalDo Fitness Pro</h2><div class="hfit-muted">Training · Schritte · Wasser · Gewicht · BMI · Verlauf</div></div><div class="hfit-actions"><button type="button" class="hfit-btn" data-fit-action="export-json">JSON exportieren</button><button type="button" class="hfit-btn" data-fit-action="export-csv">CSV exportieren</button></div></div>',
+      '<div class="hfit-head"><div><h2>💪 HalDo Fitness Pro</h2><div class="hfit-muted">Training · Schritte · Wasser · Gewicht · BMI · Verlauf</div></div><div class="hfit-actions"><button type="button" class="hfit-btn" data-fit-action="import-json">JSON wiederherstellen</button><button type="button" class="hfit-btn" data-fit-action="export-json">JSON exportieren</button><button type="button" class="hfit-btn" data-fit-action="export-csv">CSV exportieren</button><input type="file" accept=".json,application/json" data-fit-import-file hidden></div></div>',
       '<nav class="hfit-tabs" aria-label="Fitnessbereiche">',
       '<button class="hfit-tab active" type="button" data-fit-tab="overview">Übersicht</button>',
       '<button class="hfit-tab" type="button" data-fit-tab="training">Training</button>',
@@ -220,13 +397,112 @@
       '<button class="hfit-tab" type="button" data-fit-tab="bmi">BMI-Rechner</button>',
       '</nav>',
       '<div data-fit-status class="hfit-status" role="status" aria-live="polite">Lokaler Fitnessspeicher bereit.</div>',
+      '<section data-fit-import-preview class="hfit-card" hidden aria-live="polite"></section>',
       '<section data-fit-panel></section>',
-      '<p class="hfit-muted">Daten werden lokal in deinem HalDo-Browserprofil gespeichert. Schritt- und Wassermengen werden manuell erfasst, nicht durch Sensoren gemessen. Der BMI ist nur ein grober Rechenwert und keine Diagnose oder medizinische Empfehlung.</p>'
+      '<p class="hfit-muted">Daten werden lokal in deinem HalDo-Browserprofil gespeichert. Schritt- und Wassermengen werden manuell erfasst, nicht durch Sensoren gemessen. JSON-Backups sind unverschlüsselt und enthalten persönliche Fitnessdaten; sichere sie nur an einem vertrauenswürdigen Ort. Der BMI ist nur ein grober Rechenwert und keine Diagnose oder medizinische Empfehlung.</p>'
     ].join('');
 
     var panel = root.querySelector('[data-fit-panel]');
     var status = root.querySelector('[data-fit-status]');
+    var importPreview = root.querySelector('[data-fit-import-preview]');
+    var importFile = root.querySelector('[data-fit-import-file]');
+    var pendingImport = null;
     function setStatus(message) { if (status) status.textContent = message; }
+    function showImportPreview(fileName, prepared) {
+      importPreview.replaceChildren();
+      importPreview.hidden = false;
+      var heading = document.createElement('h3');
+      heading.textContent = 'JSON-Backup geprüft';
+      var detail = document.createElement('p');
+      var r = prepared.report;
+      detail.textContent = 'Datei: ' + fileName + '\nNeue Aktivitäten: ' + r.newActivities +
+        ' · bereits vorhanden: ' + r.existingActivities +
+        '\nNeue Gewichtseinträge: ' + r.newWeights + ' · bereits vorhanden: ' + r.existingWeights +
+        '\nNeue Schritt-/Wassertage: ' + r.newStepDays + ' / ' + r.newWaterDays +
+        '\nTagesziele: ' + (r.settingsUpdated ? 'werden aus dem Backup übernommen' : 'unverändert') +
+        '\nKonflikte: ' + r.conflicts.length;
+      var buttons = document.createElement('div');
+      buttons.className = 'hfit-actions';
+      var confirm = document.createElement('button');
+      confirm.type = 'button';
+      confirm.className = 'hfit-btn primary';
+      confirm.setAttribute('data-fit-action', 'confirm-import');
+      confirm.textContent = 'Zusammenführen bestätigen';
+      confirm.disabled = r.conflicts.length > 0 || r.changes === 0;
+      var cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'hfit-btn';
+      cancel.setAttribute('data-fit-action', 'cancel-import');
+      cancel.textContent = 'Abbrechen';
+      buttons.append(confirm, cancel);
+      var warning = document.createElement('p');
+      warning.className = 'hfit-muted';
+      warning.textContent = r.conflicts.length
+        ? 'Es gibt abweichende Einträge mit derselben ID oder demselben Tagesdatum. Es wurde nichts gespeichert. Bitte Konflikte außerhalb des Imports prüfen.'
+        : r.changes === 0
+          ? 'Alle Daten sind bereits identisch vorhanden. Es ist keine Änderung nötig.'
+          : 'Vorhandene Daten werden nicht überschrieben. Identische Einträge werden übersprungen; abweichende Einträge blockieren den Import.';
+      importPreview.append(heading, detail, warning, buttons);
+      pendingImport = r.conflicts.length === 0 && r.changes > 0 ? prepared : null;
+    }
+    function hideImportPreview() {
+      pendingImport = null;
+      importPreview.replaceChildren();
+      importPreview.hidden = true;
+    }
+    function commitBackupImport(prepared) {
+      var previous = state;
+      var candidate = normaliseState(prepared.candidate);
+      var store = getStore();
+      var saved = false;
+      try { saved = store.set('state', candidate); } catch (error) {
+        state = previous;
+        setStatus('Wiederherstellung fehlgeschlagen: ' + (error && error.message ? error.message : 'Speicherfehler.'));
+        return false;
+      }
+      if (!saved) {
+        setStatus('Wiederherstellung fehlgeschlagen. Der letzte gültige Fitness-Bestand bleibt erhalten.');
+        return false;
+      }
+      var readBack = null;
+      try { readBack = store.get('state', null); } catch (error) {
+        state = previous;
+        setStatus('Die Speicherung wurde ausgelöst, aber das Rücklesen ist fehlgeschlagen. Die Anzeige bleibt beim letzten gültigen Stand.');
+        return false;
+      }
+      if (!readBack || JSON.stringify(normaliseState(readBack)) !== JSON.stringify(candidate)) {
+        state = previous;
+        setStatus('Die Speicherung konnte nicht durch Rücklesen bestätigt werden. Die Anzeige bleibt beim letzten gültigen Stand; bitte den Speicher prüfen.');
+        return false;
+      }
+      state = normaliseState(readBack);
+      hideImportPreview();
+      render();
+      var r = prepared.report;
+      setStatus('Backup sicher zusammengeführt: ' + r.newActivities + ' Aktivitäten, ' + r.newWeights +
+        ' Gewichtseinträge und ' + (r.newStepDays + r.newWaterDays) + ' Tageswerte importiert.');
+      return true;
+    }
+    if (importFile) importFile.addEventListener('change', function () {
+      var file = importFile.files && importFile.files[0];
+      importFile.value = '';
+      if (!file) return;
+      hideImportPreview();
+      if (file.size > MAX_IMPORT_BYTES) {
+        setStatus('Backup abgelehnt: Die JSON-Datei darf höchstens 1 MiB groß sein.');
+        return;
+      }
+      file.text().then(function (text) {
+        var imported = decodeBackup(text);
+        var prepared = prepareBackupImport(imported, state);
+        showImportPreview(file.name, prepared);
+        setStatus(prepared.report.conflicts.length
+          ? 'Backup geprüft; Konflikte gefunden. Es wurde nichts verändert.'
+          : 'Backup-Vorschau bereit. Noch wurde nichts gespeichert.');
+      }).catch(function (error) {
+        setStatus('Backup abgelehnt: ' + (error && error.message ? error.message : String(error)));
+      });
+    });
     function progress(value, goal) {
       var pct = goal > 0 ? Math.max(0, Math.min(100, Math.round(value / goal * 100))) : 0;
       return '<div class="hfit-progress"><i style="width:' + pct + '%"></i></div>';
@@ -376,8 +652,20 @@
           if (result) result.textContent = 'BMI: ' + bmi.toFixed(1).replace('.',',') + ' · reiner Rechenwert, keine Diagnose.';
           setStatus('BMI-Rechenwert berechnet.');
         }
+        if (action === 'import-json') {
+          if (importFile) importFile.click();
+        }
+        if (action === 'confirm-import') {
+          if (!pendingImport) { setStatus('Es liegt keine gültige Import-Vorschau vor.'); return; }
+          commitBackupImport(pendingImport);
+        }
+        if (action === 'cancel-import') {
+          hideImportPreview();
+          setStatus('Backup-Import abgebrochen. Der gespeicherte Bestand blieb unverändert.');
+        }
         if (action === 'export-json') {
-          download('haldo-fitness-backup.json',JSON.stringify(state,null,2),'application/json');
+          var backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: state };
+          download('haldo-fitness-backup.json',JSON.stringify(backup,null,2),'application/json');
           setStatus('JSON-Sicherung wurde heruntergeladen.');
         }
         if (action === 'export-csv') {
@@ -451,7 +739,9 @@
       tabs: ['overview','training','steps','water','weight','bmi'],
       manualEntry: true,
       legacyMigration: 'haldo_fitness_v1',
-      export: ['json','csv']
+      export: ['json','csv'],
+      import: ['json'],
+      importMode: 'validated non-destructive merge'
     };
     return report;
   };
