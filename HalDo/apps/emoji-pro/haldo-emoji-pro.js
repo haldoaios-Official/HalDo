@@ -919,7 +919,7 @@
     createPortableSvg:createPortableSvg,
     createPngBlob:createPngBlob
   };
-  global.addEventListener('pagehide', function () { lockVault(false); });
+  global.addEventListener('pagehide', function () { lockVault(); });
   H['emoji-pro'] = { open:open };
   if (H.Registry && Array.isArray(H.Registry.featured)) {
     var existing=H.Registry.featured.find(function (item) { return item && item.id === 'emoji-pro'; });
