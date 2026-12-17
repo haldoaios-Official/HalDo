@@ -103,6 +103,17 @@ try{
   for(const secret of [CLIENT_SECRET,BRAND_SECRET,'Synthetic matter 001','No real client data'])assert.ok(!JSON.stringify(rows).includes(secret));
   pass('Synthetic client, legal notes and logo data remain encrypted at rest; appId is the only cleartext namespace metadata.');
 
+  await page.evaluate(()=>window.HalDo.DataVault.open());
+  const vaultWindow=page.locator('.hdv1-root').last();
+  await vaultWindow.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  await page.waitForFunction(()=>{
+    const root=document.querySelector('.hdv1-root');
+    return !!root&&root.textContent.includes('Gesperrt')&&!root.textContent.includes('Synthetic case file');
+  },null,{timeout:10000});
+  pass('The DataVault own window clears decrypted records and shows its locked state after the shared vault is locked.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
   const isolation=await page.evaluate(async ids=>{
     const lawyer=await window.HalDo.DataVault.list('anwaelte-pro'),brand=await window.HalDo.DataVault.list('logo-patent-pro');
     const foreignGet=await window.HalDo.DataVault.get(ids.brandId,'anwaelte-pro');
