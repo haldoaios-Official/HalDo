@@ -687,6 +687,94 @@
         }
       ],
       "note": "Technischer Teilnachweis, kein vollständiger nichtlinearer Videoeditor. Offen bleiben insbesondere Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy-/Medien-Relinking, Autosave/Versionshistorie, mehrere Exportprofile und echte mobile/Hardware-Abnahme. Projekt-JSON speichert keine Quelldatei-Binärdaten; Clips müssen beim erneuten Öffnen wieder importiert werden. Alle neun individuellen App-Release-Gates bleiben offen."
+    },
+    {
+      "appId": "chat-pro",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Zwei Chat-Unterhaltungen lassen sich gleichzeitig in getrennten HalDo-Fenstern öffnen; das erste Fenster behält seine aktive Unterhaltung.",
+        "Desktop-Chatansicht zeigt die getrennten Bereiche für Unterhaltungen, Nachrichten und Kontext/Datenschutz.",
+        "Lokale Textnachrichten werden im vorhandenen Store gespeichert; ohne HalDoServices.chat wird keine Serverzustellung behauptet.",
+        "Die ausdrückliche KI-Freigabe bleibt standardmäßig deaktiviert.",
+        "Dateiübertragung ist sichtbar deaktiviert; es wird kein Dateiupload oder Versand vorgetäuscht.",
+        "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "chat-pro-experience-browser",
+          "name": "Chat Pro / Emoji Pro Max in der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-experience-system-browser.mjs",
+          "workflowFile": ".github/workflows/validate-experience-system.yml",
+          "passedChecks": 14,
+          "totalChecks": 14,
+          "verifiedScopes": [
+            "Zwei Chat-Unterhaltungen lassen sich gleichzeitig in getrennten HalDo-Fenstern öffnen; das erste Fenster behält seine aktive Unterhaltung.",
+            "Desktop-Chatansicht zeigt die getrennten Bereiche für Unterhaltungen, Nachrichten und Kontext/Datenschutz.",
+            "Lokale Textnachrichten werden im vorhandenen Store gespeichert; ohne HalDoServices.chat wird keine Serverzustellung behauptet.",
+            "Die ausdrückliche KI-Freigabe bleibt standardmäßig deaktiviert.",
+            "Dateiübertragung ist sichtbar deaktiviert; es wird kein Dateiupload oder Versand vorgetäuscht.",
+            "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert."
+          ],
+          "lastSuccessfulCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
+          "note": "14/14 Assertions der vollständigen Experience-System-Chromium-Suite. Die aufgeführten Scopes sind die app-spezifischen Prüffälle innerhalb der breiteren Experience-Suite."
+        }
+      ],
+      "note": "Begrenzter Browser-Teilnachweis. Offen bleiben insbesondere authentifizierte Mehrbenutzerzustellung, Konto-/Kontaktverwaltung, Ende-zu-Ende-Verschlüsselung, verschlüsselte lokale Speicherung, echte Dateibyte-Übertragung, Synchronisierung und mobile/Barrierefreiheits-Abnahme. Alle neun App-Release-Gates bleiben offen."
+    },
+    {
+      "appId": "emoji-pro",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Zwei ausgewählte persönliche HalDo-Porträts werden als getrennte Figuren in einer Szene dargestellt.",
+        "Natürlichsprachliche lokale Szenenbeschreibung erzeugt die geordnete Handlung Laufen → Umarmen → Trinken; eine umgekehrte Reihenfolge wird ebenfalls erhalten.",
+        "Die Gedankenblase bleibt in der Vorschau und in der übernommenen Chatnachricht erhalten.",
+        "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
+        "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "emoji-pro-experience-browser",
+          "name": "Chat Pro / Emoji Pro Max in der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-experience-system-browser.mjs",
+          "workflowFile": ".github/workflows/validate-experience-system.yml",
+          "passedChecks": 14,
+          "totalChecks": 14,
+          "verifiedScopes": [
+            "Zwei ausgewählte persönliche HalDo-Porträts werden als getrennte Figuren in einer Szene dargestellt.",
+            "Natürlichsprachliche lokale Szenenbeschreibung erzeugt die geordnete Handlung Laufen → Umarmen → Trinken; eine umgekehrte Reihenfolge wird ebenfalls erhalten.",
+            "Die Gedankenblase bleibt in der Vorschau und in der übernommenen Chatnachricht erhalten.",
+            "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
+            "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
+          ],
+          "lastSuccessfulCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
+          "note": "14/14 Assertions der vollständigen Experience-System-Chromium-Suite. Die aufgeführten Scopes sind die app-spezifischen Prüffälle innerhalb der breiteren Experience-Suite."
+        }
+      ],
+      "note": "Begrenzter Browser-Teilnachweis. Die Szenenzuordnung ist lokale Regelverarbeitung, keine KI-Bildgenerierung; die Porträts sind öffentliche Website-Dateien und lokale Szenen werden derzeit unverschlüsselt im Browser gespeichert. Ein produktiver Bildprovider, private Foto-Upload-Pipeline und vollständige Datenschutz-/Datenlebenszyklus-/Mobil-Abnahme fehlen. Alle neun App-Release-Gates bleiben offen."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-17",
@@ -728,5 +816,30 @@
       }
     },
     "routerAiVerifiedCommit": "3871ce5485600397a3512a0022b386666274152d"
+  },
+  "currentPrCandidateVerification": {
+    "prNumber": 289,
+    "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
+    "codeTestedCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
+    "testedOn": "2026-12-17",
+    "runtimeCategorySnapshot": {
+      "categories": 26,
+      "registryApps": 96,
+      "configuredPlacements": 135,
+      "configuredUniqueIds": 135,
+      "renderedPlacements": 96,
+      "renderedUniqueAppIds": 96,
+      "unresolvedCategoryReferences": 39,
+      "registryAppsWithoutCategory": 0,
+      "unnamedPlanSlots": 240
+    },
+    "acceptanceSnapshot": {
+      "fullyAccepted": 0,
+      "partiallyBrowserTested": 10,
+      "appSpecificAcceptanceOpen": 86,
+      "requiredReleaseGatesPerPartialApp": 9
+    },
+    "note": "Nur PR-Kandidatenstatus. Der veröffentlichte Main-Snapshot bleibt im currentMainVerification unverändert; die Dokumentations-/Evidenznachführung des PR wurde nach dem code-tested commit separat committed."
   }
 }
