@@ -25,7 +25,7 @@ const server=http.createServer(async(req,res)=>{
     createReadStream(file).pipe(res);
   }catch{return res.writeHead(404).end();}
 });
-let browser,contextA,contextB;
+let browser,contextA,contextB,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function closeWelcome(page){
@@ -113,6 +113,26 @@ try{
     return !!root&&root.textContent.includes('Gesperrt')&&!root.textContent.includes('Synthetic case file');
   },null,{timeout:10000});
   pass('The DataVault own window clears decrypted records and shows its locked state after the shared vault is locked.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
+  secondTab=await contextA.newPage();
+  secondTab.on('pageerror',e=>errors.push(e.message));
+  await secondTab.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await secondTab.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(secondTab);
+  const remoteLockAvailable=await secondTab.evaluate(()=>window.HalDo.DataVault.getStatus().then(status=>status.crossTabLockAvailable));
+  assert.equal(remoteLockAvailable,true,'Chromium should provide the DataVault BroadcastChannel lock contract.');
+  await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  await secondTab.evaluate(()=>window.HalDo.DataVault.open());
+  const secondVault=secondTab.locator('.hdv1-root').last();
+  await secondVault.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  await page.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:5000});
+  await secondTab.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:10000});
+  await secondVault.waitForFunction(node=>node.textContent.includes('Gesperrt')&&!node.textContent.includes('Synthetic case file'),null,{timeout:10000});
+  pass('A lock in one browser tab clears the memory key and decrypted DataVault window in every same-origin tab.');
+  await secondTab.close();
+  secondTab=null;
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
 
   const isolation=await page.evaluate(async ids=>{
