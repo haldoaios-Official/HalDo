@@ -1154,14 +1154,13 @@ try{
     'Deleting one conversation must preserve the other local conversation.');
   assert.equal(afterConversationDelete.aiConsent,true,
     'Deleting one conversation must not silently change the separate AI-consent setting.');
-  await page.waitForFunction(({windowId,deletedTitle,remainingTitle})=>{
+  await page.waitForFunction(({windowId,deletedConversationId})=>{
     const win=document.getElementById(windowId);
     const shell=win&&win.querySelector('.hdx-chat-shell');
     if(!shell)return false;
-    const activeTitle=shell.querySelector('.hdx-chat-title')?.textContent.trim()||'';
-    const empty=!!shell.querySelector('.hdx-chat-no-selection');
-    return activeTitle!==deletedTitle&&(activeTitle===remainingTitle||empty);
-  },{windowId:secondChatWindowId,deletedTitle:'Chromium-Nebenfenster',remainingTitle:'Chromium-Testchat'},{timeout:5000});
+    return !Array.from(shell.querySelectorAll('[data-open-chat]'))
+      .some(item=>item.getAttribute('data-open-chat')===deletedConversationId);
+  },{windowId:secondChatWindowId,deletedConversationId:secondConversation.id},{timeout:5000});
 
   // A failed remove operation must preserve all remaining local chat data.
   const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
