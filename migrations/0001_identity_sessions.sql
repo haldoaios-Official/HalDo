@@ -168,6 +168,22 @@ BEGIN
   SELECT RAISE(ABORT, 'active_membership_requires_active_user');
 END;
 
+CREATE TRIGGER IF NOT EXISTS trg_membership_update_requires_active_account
+BEFORE UPDATE OF tenant_id, user_id, membership_status ON tenant_memberships
+FOR EACH ROW
+WHEN (
+  NEW.membership_status = 'active'
+  AND NOT EXISTS (
+    SELECT 1 FROM users
+    WHERE user_id = NEW.user_id AND account_status = 'active'
+  )
+)
+OR NEW.user_id <> OLD.user_id
+OR NEW.tenant_id <> OLD.tenant_id
+BEGIN
+  SELECT RAISE(ABORT, 'membership_identity_or_active_user_invalid');
+END;
+
 CREATE TABLE IF NOT EXISTS sessions (
   session_id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
