@@ -25,7 +25,7 @@ Der gemeinsame DataVault speichert Nutzdaten lokal in IndexedDB und verschlüsse
 - Es gibt keine Cloud-Synchronisierung, keinen Online-Schlüssel- oder Kontowiederherstellungsdienst.
 - Der Arztbuch-Tresor (`haldo_v154_arztbuch_encrypted_vault`) bleibt vollständig getrennt. Es wird nichts automatisch aus dem Arztbuch importiert.
 - Ein globales Löschen des DataVault entfernt die Datensätze aller Fach-Apps in diesem gemeinsamen Tresor.
-- Bei Verlust der Passphrase gibt es keine Wiederherstellung. Unverschlüsselte Klartext-Exporte werden von diesem Modul nicht als Ersatz angeboten.
+- Bei Verlust der Passphrase gibt es keine Wiederherstellung. Ein globaler Sperrvorgang leert bereits geöffnete DataVault- und Fach-App-Ansichten; nach erneutem Entsperren müssen die Apps bewusst neu geöffnet werden. Unverschlüsselte Klartext-Exporte werden von diesem Modul nicht als Ersatz angeboten.
 
 Diese Architektur ist ein technischer lokaler Tresor, kein freigegebenes Kanzlei-, Mandanten- oder Gesundheitsdatensystem. Vor echten Mandanten-, Rechts-, Schutzrechts- oder Patientendaten sind ein unabhängiger Sicherheitsreview sowie Datenschutz- und Berufsrechtsprüfung erforderlich.
 
