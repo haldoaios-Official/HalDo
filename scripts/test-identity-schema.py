@@ -520,6 +520,73 @@ def main():
     ).fetchone()
     assert revoked_session == (now + 5,), "Suspending a user must revoke active sessions."
 
+    # Reject malformed JSON payloads and invalid media digest data at the database boundary.
+    expect_integrity_error(
+        db,
+        "INSERT INTO passkeys(passkey_id,user_id,credential_id,public_key,transports_json,created_at_ms) VALUES(?,?,?,?,?,?)",
+        ("pk-invalid-json", "u1", b"p" * 32, b"k" * 64, "not-json", now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO auth_challenges(challenge_id,challenge_hash,user_id,purpose,destination_hash,expires_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("challenge-invalid-hash", b"h" * 32, "u1", "password_reset", b"d" * 31, now + 1000, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-invalid-json", "u1", "t1", "identity.visual", "identity-profile", "not-json", "v1", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO provider_connections(
+           connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
+           credential_kind,connection_status,operator_secret_ref,scopes_json,created_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("pc-invalid-json", "t1", "u1", "openai", "chat", "operator_secret", "pending",
+         "HALDO_OPENAI_KEY", "not-json", now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO api_tokens(
+           api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+           scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("at-invalid-json", "t1", "u1", b"j" * 32, "hdo_json", "Invalid JSON",
+         "not-json", "[]", now, now + 1000)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,profile_metadata_json,
+           visibility,consent_id,is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-invalid-json", "t1", "u1", "avatar_2d", "Invalid metadata", "portrait-1",
+         "photo", "not-json", "private", "consent-identity", 0, "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,is_default,
+           created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-invalid-json", "t1", "u1", "Invalid locales", "speech", "voice-sample-1",
+         "audio_sample", "not-json", "unverified", "draft", "private", "consent-voice", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("media-invalid-hash", "t1", "u1", "private/t1/u1/invalid.webp", "photo",
+         "image/webp", 123, "g" * 64, "r2-e2e-v1", now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO audit_events(audit_event_id,tenant_id,actor_user_id,event_type,outcome,redacted_metadata_json,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("audit-invalid-json", "t1", "u1", "test", "allowed", "not-json", now)
+    )
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
