@@ -802,6 +802,8 @@ try{
   await chatProShell.locator('[data-chat-area="navigation"] [data-action="new-chat"]').click();
   await chatProShell.locator('.hdx-chat-title').waitFor({state:'visible',timeout:5000});
   assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat');
+  assert.match(await chatProShell.locator('[data-chat-area="context"]').textContent(),/unverschlüsselt im Browser-localStorage/i,
+    'Chat Pro must disclose that local conversation history is currently stored without encryption.');
   const messageInput=chatProShell.locator('[data-chat-input]');
   await messageInput.fill('Seitliche Chat-Arbeitsfläche funktioniert.');
   await chatProShell.locator('[data-action="send-chat"]').click();
