@@ -124,10 +124,10 @@ assert.equal(new Set(evidenceIds).size, evidenceIds.length);
 assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
-assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '1bbb31605eb16e162733f8ac4b7f87210774a35f');
-assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50270710151');
-assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '1bbb31605eb16e162733f8ac4b7f87210774a35f');
-assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50270710151');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, 'd96d3cf4d688d3c2ccf33f93cda1339d6388609b');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, 'd96d3cf4d688d3c2ccf33f93cda1339d6388609b');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789');
 assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
 const chatEvidence = evidence.find((entry) => entry.appId === 'chat-pro');
 const emojiEvidence = evidence.find((entry) => entry.appId === 'emoji-pro');
@@ -156,7 +156,7 @@ assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-stu
 const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
 const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
 for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
-  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50270710151','1bbb31605eb16e162733f8ac4b7f87210774a35f'],
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50275655789','d96d3cf4d688d3c2ccf33f93cda1339d6388609b'],
   [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50275655547','d96d3cf4d688d3c2ccf33f93cda1339d6388609b']
 ]) {
   assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
@@ -174,8 +174,8 @@ assert.ok(emojiVaultSuite,'Emoji Pro must keep the dedicated local encrypted-sce
 assert.deepEqual([emojiVaultSuite.passedChecks,emojiVaultSuite.totalChecks],[1,1]);
 assert.equal(emojiVaultSuite.testFile,'scripts/test-experience-system-browser.mjs');
 assert.equal(emojiVaultSuite.workflowFile,'.github/workflows/validate-experience-system.yml');
-assert.equal(emojiVaultSuite.lastSuccessfulCommit,'1bbb31605eb16e162733f8ac4b7f87210774a35f');
-assert.equal(emojiVaultSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50270710151');
+assert.equal(emojiVaultSuite.lastSuccessfulCommit,'d96d3cf4d688d3c2ccf33f93cda1339d6388609b');
+assert.equal(emojiVaultSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789');
 assert.ok(emojiVaultSuite.verifiedScopes.length>=5);
 assert.equal(emojiEvidence.maturity,'partial','The local Emoji vault is a focused security improvement, not complete app acceptance.');
 assert.deepEqual(emojiEvidence.openGates,gates.map((gate)=>gate.id));
