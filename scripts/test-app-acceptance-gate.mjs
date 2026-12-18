@@ -157,8 +157,8 @@ assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-stu
 const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
 const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
 for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
-  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50381289586','66de20ac1ee376531377d1dee561a4c45a85c662'],
-  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50381289705','66de20ac1ee376531377d1dee561a4c45a85c662']
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50384026097','66de20ac1ee376531377d1dee561a4c45a85c662'],
+  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50384026209','66de20ac1ee376531377d1dee561a4c45a85c662']
 ]) {
   assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[1,1]);
