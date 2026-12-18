@@ -1760,7 +1760,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1094846
+      "size": 1096540
     },
     {
       "path": "init.js",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 138426
+      "size": 144403
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
