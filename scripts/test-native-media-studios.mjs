@@ -638,6 +638,89 @@ try {
     delete window.__haldoResolveDeferredAudio;
   });
   pass('Music Studio: verspätetes KI-Audio wird nach Fensterschluss vor Decodierung und IndexedDB-Import verworfen; Projekt und Medienbestand bleiben unverändert.');
+  // Closing after the IndexedDB write commits but before its completion callback
+  // resumes importAudioFile must roll the binary back and never save stale project state.
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoOriginalGenerateSong = window.HalDoServices.music.generateSong;
+    window.__haldoNativeDbTransaction = IDBDatabase.prototype.transaction;
+    window.__haldoHoldNextAudioAssetWrite = true;
+    window.__haldoAudioAssetWriteCommitted = false;
+    IDBDatabase.prototype.transaction = function(stores,mode,options) {
+      const tx=window.__haldoNativeDbTransaction.call(this,stores,mode,options);
+      const names=Array.isArray(stores)?stores:[stores];
+      if(window.__haldoHoldNextAudioAssetWrite&&mode==='readwrite'&&names.includes('assets')){
+        window.__haldoHoldNextAudioAssetWrite=false;
+        const nativeAdd=tx.addEventListener.bind(tx);
+        Object.defineProperty(tx,'oncomplete',{
+          configurable:true,
+          get(){return null;},
+          set(handler){
+            nativeAdd('complete',event=>{
+              window.__haldoAudioAssetWriteCommitted=true;
+              window.setTimeout(()=>handler.call(tx,event),300);
+            },{once:true});
+          }
+        });
+      }
+      return tx;
+    };
+    window.HalDoServices.music.generateSong = async () => ({
+      audioBlob:new Blob([bytes],{type:'audio/wav'}),
+      fileName:'HalDo-Close-During-IndexedDB-Commit.wav'
+    });
+  },generatedFixtureBase64);
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingCommittedAudioRoot=page.locator('.hdms-root').last();
+  await closingCommittedAudioRoot.waitFor({state:'visible'});
+  await closingCommittedAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingCommittedAudioRoot.locator('[data-tab="song"]').click();
+  const projectBeforeCommittedAudioClose=await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountBeforeCommittedAudioClose=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  await closingCommittedAudioRoot.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>window.__haldoAudioAssetWriteCommitted===true,null,{timeout:15000});
+  await closingCommittedAudioRoot.evaluate(root=>{
+    const owner=root.closest('.win-pro,.window,.window-pro');
+    if(!owner)throw new Error('Das Besitzerfenster fehlt beim verzögerten IndexedDB-Abschluss.');
+    owner.remove();
+    window.__haldoTestWindows=window.__haldoTestWindows.filter(win=>win.isConnected);
+  });
+  await page.waitForFunction(async expected=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count===expected;
+  },mediaCountBeforeCommittedAudioClose,{timeout:10000});
+  const projectAfterCommittedAudioClose=await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  assert.equal(projectAfterCommittedAudioClose,projectBeforeCommittedAudioClose,
+    'Closing after the IndexedDB binary commit must not persist a stale project snapshot.');
+  await page.evaluate(()=>{
+    IDBDatabase.prototype.transaction=window.__haldoNativeDbTransaction;
+    window.HalDoServices.music.generateSong=window.__haldoOriginalGenerateSong;
+    delete window.__haldoNativeDbTransaction;
+    delete window.__haldoOriginalGenerateSong;
+    delete window.__haldoHoldNextAudioAssetWrite;
+    delete window.__haldoAudioAssetWriteCommitted;
+  });
+  pass('Music Studio: Fensterschluss nach abgeschlossenem IndexedDB-Binärschreibvorgang führt zum Audio-Rollback; Projekt und Medienbestand bleiben unverändert.');
+
 
 
   // Removing an arrangement clip must roll back in-memory state when the
