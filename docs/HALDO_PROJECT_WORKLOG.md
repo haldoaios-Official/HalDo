@@ -312,3 +312,21 @@ Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als 
 - Live-Smokes im App-Inventar prüfen ausschließlich die schon veröffentlichte `main`-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Dies ist kein PR-Branch-Deployment.
 - Strukturierte Testmetadaten wurden in `app-acceptance-evidence.json` auf diesen exakten Head und die zugehörigen Run-URLs aktualisiert. Der Katalog wird nach der Dokumentationsänderung bytegenau synchronisiert.
 - Abnahmegrenze unverändert: 0 vollständig akzeptierte Apps, 10 partial, 86 individuell offen; alle neun Release-Gates bleiben offen. PR bleibt Draft; kein Merge, kein Pages-Deploy und keine Änderung an `main`.
+
+
+## PR #289 – vollständiger CI- und Browsernachweis (18.12.2026)
+
+**Exakter vollständig geprüfter Code-Head:** `7914469590ff0b289088ac7ba192acb49932dc6a` · **PR #289:** offen, Draft, nicht gemergt · **GitHub Actions:** 19/19 erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+
+- [Colorful Anatomy App – Run 50305409119](https://github.com/haldoaios-Official/HalDo/actions/runs/50305409119): kanonischer Anatomie-Browser 34/34, Skelett-/Quellraumphase 11/11 und 179/179 GLB-Teile im sichtbaren Viewer. Vier Becken-GLBs bleiben quellgetrennt; 36 regionale Kandidaten verweisen auf SHA-geprüfte Quellen. Keine klinische Freigabe.
+- [Experience System – Run 50305408502](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408502): 38/38 Chromium-Checks, 31/31 dynamische Accessibility-Checks, 3/3 Haupt-Shell-Accessibility-Checks und 5/5 native Autofill-Checks; 96 PASS-markierte Protokollzeilen. Chat Pro 5/5, Emoji Pro Max 3/3 app-spezifische Erfahrungsblöcke.
+- [Media Studios – Run 50305408477](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408477): 33/33 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Geprüft sind u. a. textabhängige lokale Melodieentwürfe, echter WAV-/MIDI-Export, Audio-Binärspeicherung und -Rollback, Video-WebM-Export sowie Abbruch bei Fensterschluss.
+- [NVDA – Run 50305408408](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408408): 13/13 echte Sprachausgaben über acht Apps; darin Emoji Pro Max (2) und Musikstudio Song Studio (3).
+- [App Inventory Audit – Run 50305408600](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408600): 320 PASS-markierte Logzeilen; 1.009/1.009 getrackte Dateien, Pfade und Byte-Größen; Haupt-Shell-Struktur 3/3; read-only Live-Smokes für Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- [Arztbuch Encrypted Vault – Run 50305408562](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408562): alle Workflow- und Browserjobs erfolgreich; die vorhandenen Vault-/Legacy-/Fallmanagement-Teilnachweise bleiben partiell.
+
+Die drei Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `main`-Website**. Sie beweisen keinen Deploy dieses PR-Branches. Der PR-Branch ist nicht veröffentlicht; `main` und GitHub Pages wurden nicht verändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
+
+**Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.

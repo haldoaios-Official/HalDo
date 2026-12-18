@@ -848,3 +848,17 @@ Der aktuelle Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` wurde auf d
 - Anatomie: 34/34 Browserchecks und 179/179 geladene GLB-Teile; die Quellraum-/Viewer-Tests sind keine klinische Freigabe.
 
 **Release-Grenze:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. `main` und GitHub Pages wurden nicht geändert.
+
+
+## PR #289 – aktueller verifizierter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a` alle **19/19 GitHub-Actions-Workflows**. Der PR lag beim Abruf 399 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Browsernachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 11/11 Skelett-/Quellraumprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; kein produktiver KI-Song-/Stimmprovider.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Dateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
