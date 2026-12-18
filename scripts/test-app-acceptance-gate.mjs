@@ -125,10 +125,10 @@ assert.equal(new Set(evidenceIds).size, evidenceIds.length);
 assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
-assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766');
-assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '921aec096c8d1740e2586c4e77a79a5d00519c51');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '921aec096c8d1740e2586c4e77a79a5d00519c51');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975');
 assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
 const chatEvidence = evidence.find((entry) => entry.appId === 'chat-pro');
 const emojiEvidence = evidence.find((entry) => entry.appId === 'emoji-pro');
@@ -150,15 +150,15 @@ for (const record of [chatEvidence,emojiEvidence]) {
 }
 assert.ok(musicLyricsSuite,'Music Studio must keep its lyric-driven local melody regression in the acceptance evidence.');
 assert.deepEqual([musicLyricsSuite.passedChecks,musicLyricsSuite.totalChecks],[1,1]);
-assert.equal(musicLyricsSuite.lastSuccessfulCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(musicLyricsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964667');
+assert.equal(musicLyricsSuite.lastSuccessfulCommit,'921aec096c8d1740e2586c4e77a79a5d00519c51');
+assert.equal(musicLyricsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235935');
 assert.equal(musicLyricsSuite.testFile,'scripts/test-native-media-studios.mjs');
 assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-studios.yml');
 const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
 const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
 for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
-  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50324964766','78d81067a5377b27235f4ab9f3f60e8fa809d78e'],
-  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50324964667','78d81067a5377b27235f4ab9f3f60e8fa809d78e']
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50375235975','921aec096c8d1740e2586c4e77a79a5d00519c51'],
+  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50375235935','921aec096c8d1740e2586c4e77a79a5d00519c51']
 ]) {
   assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[1,1]);
@@ -177,8 +177,8 @@ for (const [suite,appName,count] of [[emojiNvdaSuite,'Emoji Pro Max',2],[musicNv
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[count,count]);
   assert.equal(suite.testFile,'scripts/test-nvda-screenreader.mjs');
   assert.equal(suite.workflowFile,'.github/workflows/validate-native-accessibility.yml');
-  assert.equal(suite.lastSuccessfulCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324965259');
+  assert.equal(suite.lastSuccessfulCommit,'921aec096c8d1740e2586c4e77a79a5d00519c51');
+  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235961');
   assert.ok(suite.verifiedScopes.length>=2);
 }
 
@@ -195,8 +195,8 @@ assert.ok(emojiVaultSuite,'Emoji Pro must keep the dedicated local encrypted-sce
 assert.deepEqual([emojiVaultSuite.passedChecks,emojiVaultSuite.totalChecks],[1,1]);
 assert.equal(emojiVaultSuite.testFile,'scripts/test-experience-system-browser.mjs');
 assert.equal(emojiVaultSuite.workflowFile,'.github/workflows/validate-experience-system.yml');
-assert.equal(emojiVaultSuite.lastSuccessfulCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(emojiVaultSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766');
+assert.equal(emojiVaultSuite.lastSuccessfulCommit,'921aec096c8d1740e2586c4e77a79a5d00519c51');
+assert.equal(emojiVaultSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975');
 assert.ok(emojiVaultSuite.verifiedScopes.length>=5);
 assert.equal(emojiEvidence.maturity,'partial','The local Emoji vault is a focused security improvement, not complete app acceptance.');
 assert.deepEqual(emojiEvidence.openGates,gates.map((gate)=>gate.id));
@@ -218,7 +218,9 @@ for (const runUrl of [
   manifest.currentPrCandidateVerification.inventoryAuditRunUrl,
   manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,
   manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,
-  manifest.currentPrCandidateVerification.nvdaRunUrl
+  manifest.currentPrCandidateVerification.nvdaRunUrl,
+  'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235935',
+  'https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975'
 ]) {
   assert.ok(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.includes(runUrl),
     'Every named latest PR verification run must also appear in the exact 19-workflow snapshot: '+runUrl);

@@ -409,3 +409,10 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - Inventur [50375236035](https://github.com/haldoaios-Official/HalDo/actions/runs/50375236035): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009 Dateien bytegenau im Katalog; Acceptance-Gate PASS. Live-Smokes testen Main, nicht den PR-Branch.
 - `app-acceptance-evidence.json`, `scripts/test-app-acceptance-gate.mjs` und die drei Nachweisdokumente sind auf diesen exakten Head und die zugehörigen Run-URLs synchronisiert. Die Katalog-Byte-Größen der geänderten Dateien wurden aktualisiert.
 - Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy; `main` und GitHub Pages unverändert. Der nachfolgende reine Evidenz-/Dokumentationscommit benötigt seinen eigenen frischen 19/19-CI-Lauf.
+
+### Acceptance-Gate-Pin korrigiert – Video-Studio-Evidenzabgleich – 18.12.2026
+
+- Der erste vollständige CI-Lauf des Evidenz-Commits `ffcd66d1c0117669fa0c30c7919cec86dec87f1a` stoppte im Acceptance-Gate bei `music-studio-lyrics-driven-local-melody`: Die strukturierten Datensätze waren bereits auf den aktuellen Medien-/Experience-/NVDA-Lauf `921aec0` gesetzt, aber einige zugehörige Assertions hielten noch an historischen Commit-/Run-IDs fest.
+- Der Fehler war damit ein uneinheitlicher Nachweis-Pin, kein Fehler in der Song-Komposition oder im Video-Studio-Code. Die betroffenen Chat-/Emoji-Experience-, Emoji-Vault-, Musik-Lyrics-/Feld- und NVDA-Suiten sind jetzt paarweise auf die tatsächlich erfolgreichen aktuellen Workflow-Runs gesetzt.
+- Das Acceptance-Gate prüft die exakten Commit-/Run-Paare und hält zugleich alle neun Release-Gates pro Teilnachweis offen. Der korrigierte Evidenz-/Testcommit benötigt einen neuen vollständigen 19-Workflow-Lauf.
+- Der zuvor vollständig bestandene Produkt-Code-Head `921aec0` bleibt unverändert getestet; `main` und GitHub Pages werden nicht verändert. PR #289 bleibt Draft und ungemergt.

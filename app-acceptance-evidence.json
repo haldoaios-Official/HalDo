@@ -896,8 +896,8 @@
             "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert.",
             "Die Chat-Arbeitsbereiche bleiben bei 900 px in drei nutzbaren Spalten und stapeln sich bei 390 px ohne horizontales Quetschen."
           ],
-          "lastSuccessfulCommit": "78d81067a5377b27235f4ab9f3f60e8fa809d78e",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766",
+          "lastSuccessfulCommit": "921aec096c8d1740e2586c4e77a79a5d00519c51",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975",
           "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen 38/38 Experience-System-Chromiumlauf auf de5daef6. Die App bleibt lokal gekennzeichnet, solange kein vertrauenswürdiger Chat-Serveradapter verbunden ist; es gibt keine behauptete Zustellung."
         }
       ],
@@ -941,8 +941,8 @@
             "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
             "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
           ],
-          "lastSuccessfulCommit": "78d81067a5377b27235f4ab9f3f60e8fa809d78e",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766",
+          "lastSuccessfulCommit": "921aec096c8d1740e2586c4e77a79a5d00519c51",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975",
           "note": "Drei explizite Emoji-Pro-Max-Erlebnis-PASS-Blöcke im aktuellen 38/38 Experience-System-Chromium-Lauf auf 3b4c0c14; persönliche Porträts, Handlungsreihenfolge, portabler Stickerexport und Chatübergabe sind erneut geprüft."
         },
         {
@@ -957,8 +957,8 @@
             "Alle Feld-IDs innerhalb des geöffneten Emoji-Pro-Fensters sind eindeutig.",
             "Die Prüfung läuft in der echten HalDo-Haupt-Shell und ist Teil des 36/36 Experience-System-Chromium-Laufs."
           ],
-          "lastSuccessfulCommit": "78d81067a5377b27235f4ab9f3f60e8fa809d78e",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766",
+          "lastSuccessfulCommit": "921aec096c8d1740e2586c4e77a79a5d00519c51",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975",
           "note": "1/1 expliziter Accessibility-PASS-Block im aktuellen Experience-System-Workflow auf de5daef6; alle Szenenfelder besitzen eindeutige IDs und zugängliche Beschriftungen."
         },
         {
@@ -976,8 +976,8 @@
             "Ein fehlgeschlagener Szenen-Update-Write erhält alten Ciphertext und bestätigten In-Memory-Stand; bestätigtes Löschen bleibt im verschlüsselten Umschlagformat.",
             "Pagehide und Schließen des letzten Emoji-Fensters sperren den Tresor und entfernen entschlüsselte Szenen aus der App-API."
           ],
-          "lastSuccessfulCommit": "78d81067a5377b27235f4ab9f3f60e8fa809d78e",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766",
+          "lastSuccessfulCommit": "921aec096c8d1740e2586c4e77a79a5d00519c51",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975",
           "note": "1/1 eigener Emoji-Tresor-PASS-Block im Experience-System-Chromium-Lauf auf 3b4c0c14. Der Nachweis deckt die lokale Browser-Verschlüsselung und konkrete Fehler-/Migrationspfade ab; er ist keine E2E-, Konten-/Cloud-, Wiederherstellungs- oder private Fotoablage-Freigabe. Alle neun App-Release-Gates bleiben offen."
         },
         {
