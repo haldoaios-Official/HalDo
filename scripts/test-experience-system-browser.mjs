@@ -1097,6 +1097,17 @@ try{
   // A server-side send is successful only when the adapter explicitly returns
   // the documented { accepted: true } object. False, null and malformed results
   // must remain failed/local rather than being presented as delivered.
+  // Adapter sends below interact with the pop-out window. The previous
+  // cross-window assertion deliberately brought the original window forward;
+  // focus the pop-out again before any pointer-driven composer actions.
+  await page.evaluate(windowId=>{
+    const target=document.getElementById(windowId);
+    if(!target||!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function'){
+      throw new Error('The Chat Pro pop-out could not be focused for outbound adapter tests.');
+    }
+    window.HalDo.Win.focus(target);
+  },secondChatWindowId);
+  await settleWindowAnimations(secondChatWindow);
   const sendAdapterCases=[
     {label:'Adapter bestätigt Annahme',response:{accepted:true},expected:'accepted'},
     {label:'Adapter lehnt Annahme ab',response:{accepted:false},expected:'failed'},
