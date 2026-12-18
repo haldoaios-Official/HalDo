@@ -133,7 +133,11 @@
         if(stored===false)throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
         return true;
       }
+      function isWindowActive(){
+        return !closed && !!(win && win.isConnected && root && root.isConnected);
+      }
       function save(){
+        if(!isWindowActive())return false;
         syncActivePattern();
         try{
           persistProjectState(state);
@@ -283,6 +287,7 @@
         return Promise.reject(new Error('Gespeicherte Audio-Daten haben ein unbekanntes Format.'));
       }
       function addAudioClip(assetId){
+        if(!isWindowActive())return false;
         var asset=state.audioAssets.find(function(a){return a.id===assetId;});
         if(!asset){say('Audiodatei nicht gefunden.');return false;}
         if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return false;}
@@ -332,17 +337,23 @@
         if(file.size>20*1024*1024){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
         var decodeCtx=null,assetId=null,mediaStored=false;
         try{
+          if(!isWindowActive())return;
           say('Audiodatei wird geprüft und decodiert…');
-          var bytes=await file.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;
+          var bytes=await file.arrayBuffer();
+          if(!isWindowActive())return;
+          var AC=window.AudioContext||window.webkitAudioContext;
           if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
           decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
+          if(!isWindowActive())return;
           if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
-          if(closed)throw new Error('Das Studiofenster wurde geschlossen.');
+
           assetId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
           var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
           await mediaRequest('readwrite',function(store){return store.put(record);});
           mediaStored=true;
-          if(closed)throw new Error('Das Studiofenster wurde während der Audio-Speicherung geschlossen.');
+          // The MutationObserver is asynchronous. Check the owning DOM node directly
+          // after IndexedDB commits so a just-closed window cannot persist a stale project.
+          if(!isWindowActive())throw new Error('Das Studiofenster wurde während der Audio-Speicherung geschlossen.');
           state.audioAssets.push({id:assetId,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           if(options.addToArrangement){
             if(!addAudioClip(assetId))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
@@ -360,8 +371,8 @@
             try{await mediaRequest('readwrite',function(store){return store.delete(assetId);});}
             catch(cleanupError){console.error('HalDo Music Studio: Audio-Rollback fehlgeschlagen.',cleanupError);}
           }
-          if(assetId&&!closed)save();
-          if(!closed)say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);
+          if(assetId&&isWindowActive())save();
+          if(isWindowActive())say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);
         }finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
       }
       function stopStreamTracks(stream){
