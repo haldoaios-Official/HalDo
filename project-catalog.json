@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 77195
+      "size": 77653
     },
     {
       "path": "app-manager.js",
@@ -6261,7 +6261,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23782
+      "size": 24268
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
