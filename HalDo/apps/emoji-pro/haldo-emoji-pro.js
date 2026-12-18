@@ -743,7 +743,7 @@
       (mode === 'invalid'
         ? '<div class="hemo-status" role="alert">Der vorhandene Datensatz bleibt unverändert. Exportiere oder untersuche ihn vor jeder manuellen Wiederherstellung.</div>'
         : '<form data-emoji-vault-form><label class="hemo-label" for="'+escapeHtml(id)+'-vault-pass">Tresor-Passphrase</label>' +
-          '<input class="hemo-field" id="'+escapeHtml(id)+'-vault-pass" data-vault-pass type="password" minlength="12" maxlength="256" autocomplete="new-password" required>' +
+          '<input class="hemo-field" id="'+escapeHtml(id)+'-vault-pass" data-vault-pass type="password" minlength="12" maxlength="256" autocomplete="'+(mode === 'unlock' ? 'current-password' : 'new-password')+'" required>' +
           (needsConfirm ? '<label class="hemo-label" for="'+escapeHtml(id)+'-vault-confirm">Passphrase bestätigen</label><input class="hemo-field" id="'+escapeHtml(id)+'-vault-confirm" data-vault-confirm type="password" minlength="12" maxlength="256" autocomplete="new-password" required>' : '') +
           '<div class="hemo-row" style="margin-top:10px"><button class="hemo-btn primary" type="submit" data-vault-submit>'+ (mode === 'migrate' ? '🔒 Motive verschlüsseln und migrieren' : mode === 'setup' ? '🔐 Tresor erstellen' : 'Tresor entsperren') +'</button></div>' +
           '<div class="hemo-status" data-vault-error role="status" aria-live="polite"></div></form>') +
