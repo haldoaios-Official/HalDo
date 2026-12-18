@@ -536,3 +536,18 @@ Dieser Nachweis aktualisiert ausschließlich den vollständigen CI-Stand des PR-
 - Die vollständigen 19 Workflow-Run-URLs und der exakte Head-SHA stehen in `app-acceptance-evidence.json` unter `currentPrCandidateVerification.latestFullPrCi*`.
 
 **Nicht bestanden/ausstehend ist hier nicht zu behaupten:** Zwei Live-Smoke-Test-Schritte für GitHub Pages wurden übersprungen. Dieser CI-Lauf beweist keinen Pages-Deploy. Der Abnahmestand bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates bleiben offen. Die app-spezifischen Suite-Einträge behalten ihre jeweils eigenen historischen Test-Commits, da diese die Commits bezeichnen, auf denen die jeweilige Assertion erstmals verifiziert wurde. PR #289 bleibt Draft und ungemergt; `main` wurde nicht verändert.
+
+
+## PR #289 – vollständiger aktueller PR-CI-Nachweis (18.12.2026)
+
+**Exakter geprüfter Branch-Head:** `de5daef6c56027fa9194e958db61b0991b0453ad` · **PR #289:** offen, Draft, ungemergt · **GitHub Actions:** **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. Der Commit liegt 382 Commits vor und 0 Commits hinter `main`.
+
+- Experience System [Run #50301940460](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940460): **38/38 Chromium-Checks**, zusätzlich 31/31 dynamische Accessibility-Checks, 3/3 Haupt-Shell-Accessibility-Checks, 5/5 native Chromium-Autofill-Checks und 96 PASS-markierte Logzeilen. Chat Pro und Emoji Pro Max bestehen ihre app-spezifischen Szenen-/Mehrfenster-/Tresorprüfungen.
+- Media Studios [Run #50301940605](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940605): **33/33 Kernchecks**, **15/15 Haupt-Shell-Integrationschecks**, **12/12 ZIP-Portabilitätschecks**. Song Studio speichert Songidee und Lyrics, erzeugt vier editierbare lokale Patterns und ein Acht-Takt-Arrangement; unterschiedliche Lyrics führen zu unterschiedlichen Piano-Roll-Melodien. Dies ist keine KI-Singstimme und kein produktiver Text-to-Music-Dienst.
+- NVDA [Run #50301940652](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940652): **13/13 echte Sprachausgaben über acht HalDo-Apps**, darunter Emoji Pro Max (Passphrase und Szenenbeschreibung) und Musikstudio (Songidee, Liedtext und Sprache).
+- Farbige Anatomie [Run #50301940456](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940456): **34/34 Anatomy-Browserchecks**; der zusammengesetzte Viewer lädt **179/179 lokale GLB-Teile**. Zusätzlich werden eine getrennte Becken-Quellgruppe, 36 SHA-gepinnte regionale Kandidaten, unveränderte Quelltransformationen und Importintegrität geprüft. Das ist kein klinischer oder medizinischer Vollständigkeitsnachweis.
+- App Inventar [Run #50301940455](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455): **320 PASS-markierte Logzeilen**, Project Explorer **1.009/1.009 getrackte Dateien** mit bytegenau geprüften Größen und drei Haupt-Shell-Strukturprüfungen.
+
+Die lesenden Live-Smokes im Inventarlauf prüfen nur die bereits veröffentlichte `main`-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Sie belegen weder ein Deployment noch Funktionen des PR-Branches.
+
+**Abnahme bleibt unverändert:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten. Alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Chatserver und keine E2E-Verschlüsselung; Emoji Pro Max hat keinen produktiven Bild-KI-Dienst; Musikstudio hat keinen produktiven KI-Musik-/Gesangsprovider. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages wurden nicht geändert.
