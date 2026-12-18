@@ -674,7 +674,8 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const closingCommittedAudioRoot=page.locator('.hdms-root').last();
   await closingCommittedAudioRoot.waitFor({state:'visible'});
-  // Reopening restores the last selected tab (Song Studio); explicitly switch to the sequencer before waiting for its selector.
+  // Wait for the async window initializer to render and bind the restored Song Studio tab before switching.
+  await closingCommittedAudioRoot.locator('#hdms-song-local').waitFor({state:'attached'});
   await closingCommittedAudioRoot.locator('[data-tab="sequencer"]').click();
   await closingCommittedAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   const projectBeforeCommittedAudioClose=await page.evaluate(() =>
