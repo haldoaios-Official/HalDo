@@ -342,6 +342,7 @@
           var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
           await mediaRequest('readwrite',function(store){return store.put(record);});
           mediaStored=true;
+          if(closed)throw new Error('Das Studiofenster wurde während der Audio-Speicherung geschlossen.');
           state.audioAssets.push({id:assetId,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           if(options.addToArrangement){
             if(!addAudioClip(assetId))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
@@ -359,8 +360,8 @@
             try{await mediaRequest('readwrite',function(store){return store.delete(assetId);});}
             catch(cleanupError){console.error('HalDo Music Studio: Audio-Rollback fehlgeschlagen.',cleanupError);}
           }
-          if(assetId)save();
-          say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);
+          if(assetId&&!closed)save();
+          if(!closed)say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);
         }finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
       }
       function stopStreamTracks(stream){
