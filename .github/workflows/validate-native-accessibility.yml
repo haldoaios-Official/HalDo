@@ -1,5 +1,5 @@
 name: Validate HalDo Windows NVDA Screenreader
-# The PR regression suite covers eight apps, including Emoji Pro Max and Music Studio.
+# Keep these path filters synchronized with all eight apps exercised by the browser and NVDA suites.
 
 on:
   push:
