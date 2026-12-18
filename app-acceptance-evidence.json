@@ -173,8 +173,8 @@
             "36 regionale Kandidaten mit SHA-gepinnten Quellen und gesperrtem Solver",
             "echte Quellvertex-/Dreiecks-Evidenz, abgelehnte manipulierte Imports und gesperrte parallele Importtransaktionen"
           ],
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057326",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940456",
           "passedChecks": 11,
           "totalChecks": 11,
           "note": "11 explizite PASS-Meldungen in der abschließenden Chromium-Phase: sichtbarer 179-GLB-Skelett-Viewer, getrennte Becken-Quellgruppe, 36 SHA-gepinnte Kandidaten, sichere JSON-Wiederherstellung, Manipulationsschutz, Import-Transaktionssperren, Isolation/Reset und keine Browserfehler."
@@ -195,8 +195,8 @@
             "Der veröffentlichte Arztbuch-Einstieg öffnet den kanonischen verschlüsselten Tresor-Sperrbildschirm.",
             "Die separate Anatomie-Übersicht zeigt „Farbige Anatomie“, den Hinweis auf das persönliche 2D-Porträt und den funktionierenden Startweg."
           ],
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455",
           "note": "7/7 lesende Live-GitHub-Pages-Smoke-Assertions im PR-Inventurlauf. Geprüft wurde ausschließlich die bereits veröffentlichte offizielle main-Website: Hauptindex, 179-Einträge-Anatomiekatalog, leerer Landmarken-Template-Vertrag mit glTF-Meter-Nachweis, Launcher, freigegebenes persönliches 2D-Porträt, sichtbare 3D-Canvas/Landmarken-Oberfläche und Arztbuch-Lockscreen. Dies belegt keinen Deploy des PR-Branches, kein vollständiges persönliches 3D-Körpermodell und keine klinische Freigabe."
         },
         {
@@ -206,8 +206,8 @@
           "workflowFile": ".github/workflows/test-anatomy-app-browser.yml",
           "passedChecks": 66,
           "totalChecks": 66,
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057326",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940456",
           "verifiedScopes": [
             "Freigegebenes PersonalPhotoLibrary-Porträt wird in Chromium dekodiert (240×320).",
             "Responsive 3D-Arbeitsfläche bei 1024×768, 1366×768 und 1920×1080; WebGL-Canvas und Seitenleisten behalten ihre Funktionen.",
@@ -483,8 +483,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 9,
           "totalChecks": 9,
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455",
           "verifiedScopes": [
             "Aktuell veröffentlichte GitHub-Pages-Hauptseite öffnet ohne lokalen Server.",
             "Bestehende QR-App-ID und lokale UTF-8-Renderer-Registrierung sind in der veröffentlichten Registry vorhanden.",
@@ -540,8 +540,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 6,
           "totalChecks": 6,
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455",
           "verifiedScopes": [
             "Aktuell veröffentlichte QR Sticker-App öffnet über den bestehenden Registry-Eintrag.",
             "Mehrere Sticker werden lokal gerendert; Textausgabe verhindert HTML-Ausführung.",
@@ -802,8 +802,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 2,
           "totalChecks": 2,
-          "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057300",
+          "lastSuccessfulCommit": "de5daef6c56027fa9194e958db61b0991b0453ad",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940605",
           "verifiedScopes": [
             "Fensterschluss während verzögertem MediaRecorder.onstop unterdrückt partielle WebM-Downloads.",
             "Fensterschluss während eines ausstehenden video.play()-Promises bricht Rendering ab, gibt die Canvas-Capture-Spur frei und verhindert Teildownloads."
