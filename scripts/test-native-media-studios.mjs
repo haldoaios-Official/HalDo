@@ -561,6 +561,76 @@ try {
     delete window.__haldoResolveDeferredLyrics;
   });
   pass('Music Studio: ein verspätetes KI-Lyrics-Ergebnis wird nach Fensterschluss verworfen und verändert den gespeicherten Projektentwurf nicht.');
+  // A delayed generated-audio response must be discarded before decode/IndexedDB
+  // import if the owning Studio window was closed while the provider was pending.
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoDeferredAudioBlob=new Blob([bytes],{type:'audio/wav'});
+    window.__haldoDeferredAudioStarted=false;
+    window.__haldoResolveDeferredAudio=null;
+    window.HalDoServices.music.generateSong=() => new Promise(resolve => {
+      window.__haldoDeferredAudioStarted=true;
+      window.__haldoResolveDeferredAudio=resolve;
+    });
+  }, generatedFixtureBase64);
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingAudioRoot = page.locator('.hdms-root').last();
+  await closingAudioRoot.waitFor({state:'visible'});
+  await closingAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingAudioRoot.locator('[data-tab="song"]').click();
+  const projectBeforeLateAudio = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountBeforeLateAudio = await page.evaluate(async() => {
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  await closingAudioRoot.locator('#hdms-song-generate').click();
+  await page.waitForFunction(() => window.__haldoDeferredAudioStarted === true, null, {timeout:10000});
+  await closingAudioRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Audio-Lifecycle-Test.');
+    owner.remove();
+  });
+  await page.waitForTimeout(30);
+  await page.evaluate(() => {
+    if(typeof window.__haldoResolveDeferredAudio!=='function')throw new Error('Der verzögerte Audio-Testadapter wurde nicht gestartet.');
+    window.__haldoResolveDeferredAudio({
+      audioBlob:window.__haldoDeferredAudioBlob,
+      fileName:'HalDo-Late-Closed-Window.wav'
+    });
+  });
+  await page.waitForTimeout(120);
+  const projectAfterLateAudio = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountAfterLateAudio = await page.evaluate(async() => {
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  assert.equal(projectAfterLateAudio,projectBeforeLateAudio,
+    'A generated audio response arriving after window close must not change the stored project.');
+  assert.equal(mediaCountAfterLateAudio,mediaCountBeforeLateAudio,
+    'A generated audio response arriving after window close must not create an IndexedDB media asset.');
+  await page.evaluate(() => {
+    delete window.__haldoDeferredAudioBlob;
+    delete window.__haldoDeferredAudioStarted;
+    delete window.__haldoResolveDeferredAudio;
+  });
+  pass('Music Studio: verspätetes KI-Audio wird nach Fensterschluss vor Decodierung und IndexedDB-Import verworfen; Projekt und Medienbestand bleiben unverändert.');
+
 
   // Removing an arrangement clip must roll back in-memory state when the
   // persistent project store rejects the write.
