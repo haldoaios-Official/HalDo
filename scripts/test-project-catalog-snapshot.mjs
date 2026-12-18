@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -31,9 +31,11 @@ for (const entry of entries) {
     'Catalog entry needs type, area and status: ' + entry.path);
   assert.ok(Number.isInteger(entry.size) && entry.size >= 0,
     'Catalog entry needs a valid byte size: ' + entry.path);
-  const actualSize = statSync(path.join(root, entry.path)).size;
+  // Compare the committed Git object, not the checked-out working-tree file.
+  // Checkout filters/line-ending conversion can legitimately change working-tree bytes.
+  const actualSize = Number(execFileSync('git', ['cat-file', '-s', 'HEAD:' + entry.path], { encoding: 'utf8' }).trim());
   assert.equal(entry.size, actualSize,
-    'Catalog byte size differs from Git checkout: ' + entry.path);
+    'Catalog byte size differs from committed Git blob: ' + entry.path);
   calculatedCounts[entry.status] = (calculatedCounts[entry.status] || 0) + 1;
 }
 assert.deepEqual(

@@ -1,19 +1,19 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
-Prüfstand: 11.12.2026 · Registry-Nachführung  
-Geprüfte Basis: `security/code-editor-egress-isolation-latest-main` · `a1862bf05b4cfa076eb94b288b7d3adb1402a894`  
+Prüfstand: 17.12.2026 · Kandidat Professional Suite / DataVault  
+Main-Basis: `f1b9e4c587e439e84b0830f22794b9ec5e5abd20` · Feature-Branch `feat/professional-suite-secure-main-20261217` (CI-Abnahme offen)  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 95 Platzierungen, 95 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 123 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 134 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs.
+**Kandidaten-Laufzeitvertrag:** Der Professional-Suite-Port erweitert den bisherigen Stand rechnerisch auf 26 Kategorien, 99 Platzierungen, 99 eindeutige Registry-Apps und 0 Kategorieeinträge ohne Registry-ID. Die 14 Modul-Erweiterungen einschließlich DataVault, Anwälte, Gesetze und Logo/Patent plus die eine System-Center-Zuordnung ergänzen 123 statische IDs um 15 eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 138 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs. Dieser Kandidatenvertrag wird durch die neue CI geprüft; der Stand ist noch nicht Main.
 
 Die 39 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 39 Einträge.
 
-**Aktueller Registry-/A–Z-Snapshot auf diesem Commit:** Die Haupt-Shell enthält 72 Basis-IDs und 23 dynamische Registry-IDs (95 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 123 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 11 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der echte Haupt-Shell-Test bestätigt 95 Laufzeit-Platzierungen für 95 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Zahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
+**Aktueller Kandidaten-Snapshot:** 72 Basis-IDs plus 27 dynamische Registry-IDs ergeben 99 Apps. Die 123 statischen IDs werden um 14 Modul-Zuordnungen und 1 System-Center-Zuordnung ergänzt: **15 Registry-IDs** und **15 eindeutige Laufzeit-Zuordnungen**, insgesamt 138 eindeutige A–Z-Zuordnungen. 39 Plan-IDs bleiben ohne Registry-Eintrag; 0 registrierte Apps bleiben unzugeordnet. Die 375 Plätze sind Sollkapazität und kein Fertigstellungsmaß. Die vier neuen Fachmodule gelten bis zum erfolgreichen CI-Lauf als Kandidaten.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
@@ -85,10 +85,11 @@ Die Zahlen zur Registry und A–Z-Abdeckung werden durch `scripts/test-app-triag
 
 
 
-## Stand nach kanonischer Fitness-, Reiseplaner- und Packlisten-Registrierung — 16.12.2026
+## Kandidatenstand Professional Suite – 17.12.2026
 
-- Die Live-Registry enthält **95 Platzierungen, 95 eindeutige Registry-Apps**.
-- **39 IDs** aus dem A–Z-Plan sind weiterhin nicht in der Live-Registry.
-- Die bestehenden IDs `fitness`, `trip` und `packing` sind aus der offenen Triage-Liste entfernt worden. Fitness wird in D, Reiseplaner und Packliste in T jeweils genau einmal durch ihr kanonisches Modul registriert.
-- Die neue Registrierung beweist nicht die vollständige Freigabe der Fitness-App. Alle neun app-spezifischen Release-Gates bleiben offen.
-- Quellenzeilen in `index.html` wurden nach Entfernung des alten Fitness-, Reiseplaner- und Packlisten-Inline-Codes korrigiert. Reiseplaner und Packliste werden aus `HalDo/apps/travel/haldo-travel-planner.js` geladen; die alten Store-Schlüssel bleiben zur Migration erhalten.
+- Die statische A–Z-Grundlage enthält **123 eindeutige konfigurierte IDs** in 26 Kategorien.
+- Der Professional-Suite-Kandidat hat 72 Basis-IDs plus 27 dynamische Registry-IDs, insgesamt **99 Platzierungen und 99 eindeutige Registry-Apps**. Im Kandidaten sind 14 Modulzuordnungen und 1 System-Center-Zuordnung zusätzlich zu 123 statischen IDs erfasst: 138 eindeutige Kategoriezuordnungen, ohne Duplikate. Es gibt **0 Registry-Apps ohne Laufzeit-Kategorie**.
+- **39 IDs in der Live-Registry fehlen weiterhin**, d. h. sie sind Planverweise ohne aktuellen Registry-Eintrag. Das ist kein Beweis, dass kein Quellcode existiert; jede ID muss anhand der kanonischen Module einzeln triagiert werden.
+- Die Professional-IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` sind im Kandidaten registriert, bleiben aber bis zur erfolgreichen eigenen Chromium-Abnahme `unverified`.
+- Diese Zahlen beschreiben den Feature-Branch `feat/professional-suite-secure-main-20261217`, nicht den veröffentlichten `main`-Stand. Die Kandidaten-CI muss vollständig bestehen, bevor die neuen Apps nach `main` übernommen oder als freigegeben bezeichnet werden.
+- Die Registrierung beweist keine vollständige App-Freigabe. Alle neun app-spezifischen Release-Gates bleiben offen.

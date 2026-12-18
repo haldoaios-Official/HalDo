@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const PASS='HalDo Synthetic Vault Test 2026!';
+const WRONG='HalDo Wrong Vault Test 2026!';
+const CLIENT_SECRET='SYNTHETIC_CLIENT_SECRET_4D9C1';
+const BRAND_SECRET='SYNTHETIC_BRAND_SECRET_82AF7';
+const DELETE_SECRET='SYNTHETIC_DELETE_GUARD_SECRET_13BC';
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const file=path.resolve(ROOT,'.'+pathname);
+    if(file!==ROOT&&!file.startsWith(ROOT+path.sep))return res.writeHead(403).end();
+    const stat=await fs.stat(file);
+    if(!stat.isFile())return res.writeHead(404).end();
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{return res.writeHead(404).end();}
+});
+let browser,contextA,contextB,secondTab;
+const errors=[],checks=[];
+function pass(label){checks.push(label);console.log('PASS '+label);}
+async function closeWelcome(page){
+  await page.waitForTimeout(380);
+  await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
+  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
+}
+async function rawRows(page){
+  return page.evaluate(()=>new Promise((resolve,reject)=>{
+    const req=indexedDB.open('haldo_datavault_v1');
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      const tx=db.transaction(['records'],'readonly');
+      const get=tx.objectStore('records').getAll();
+      get.onsuccess=()=>{const rows=get.result;db.close();resolve(rows);};
+      get.onerror=()=>{db.close();reject(get.error);};
+    };
+  }));
+}
+async function setNamespace(page,id,appId){
+  await page.evaluate(async({id,appId})=>{
+    const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('haldo_datavault_v1');r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result);});
+    try{
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(['records'],'readwrite'),store=tx.objectStore('records'),request=store.get('primary:'+id);
+        request.onerror=()=>reject(request.error);
+        request.onsuccess=()=>{const row=request.result;if(!row){reject(new Error('missing record'));return;}row.appId=appId;store.put(row);};
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('abort'));
+      });
+    }finally{db.close();}
+  },{id,appId});
+}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const port=server.address().port;
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+  contextA=await browser.newContext({acceptDownloads:true});
+  const page=await contextA.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault&&window.HalDo.ProfessionalSuite&&window.HalDo.AppBrowser),null,{timeout:30000});
+  await closeWelcome(page);
+
+  const registry=await page.evaluate(()=>{
+    const H=window.HalDo,ids=['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro','app-registry'];
+    return {
+      counts:Object.fromEntries(ids.map(id=>[id,H.Registry.featured.filter(a=>a&&a.id===id).length])),
+      categories:Object.fromEntries([['D','data-vault'],['A','anwaelte-pro'],['G','gesetze-pro'],['L','logo-patent-pro']].map(([letter,id])=>[id,(H.Master.getCategoryApps(letter)||[]).filter(a=>a&&a.id===id).length])),
+      appStoreRoute:H.AppBrowser.open===H['app-registry'].open,
+      status:H.ProfessionalSuite.getStatus()
+    };
+  });
+  assert.deepEqual(registry.counts,{'data-vault':1,'anwaelte-pro':1,'gesetze-pro':1,'logo-patent-pro':1,'app-registry':1});
+  assert.deepEqual(registry.categories,{'data-vault':1,'anwaelte-pro':1,'gesetze-pro':1,'logo-patent-pro':1});
+  assert.equal(registry.appStoreRoute,true);
+  assert.equal(registry.status.legalAdviceService,false);
+  assert.equal(registry.status.trademarkClearanceService,false);
+  assert.equal(registry.status.liveInstallAndUpdateService,false);
+  pass('Professional modules register once, upgrade the existing AppStore ID and extend exactly their D/A/G/L categories.');
+
+  await page.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+  const status=await page.evaluate(()=>window.HalDo.DataVault.getStatus());
+  assert.equal(status.storage,'indexeddb-encrypted');assert.equal(status.unlocked,true);
+  assert.equal(status.keyPersistence,'memory-only');assert.equal(status.remoteSync,false);
+  pass('Shared DataVault creates an AES-GCM encrypted local vault with a memory-only key and no remote sync.');
+
+  const ids=await page.evaluate(async({clientSecret,brandSecret})=>({
+    clientId:await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Synthetic case file',client:clientSecret,matter:'Synthetic matter 001',notes:'No real client data'}),
+    brandId:await window.HalDo.DataVault.put({appId:'logo-patent-pro',title:'Synthetic brand file',brand:brandSecret})
+  }),{clientSecret:CLIENT_SECRET,brandSecret:BRAND_SECRET});
+  const rows=await rawRows(page);
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(r=>typeof r.ciphertext==='string'&&r.ciphertext.length>16));
+  assert.ok(rows.some(r=>r.appId==='anwaelte-pro')&&rows.some(r=>r.appId==='logo-patent-pro'));
+  for(const secret of [CLIENT_SECRET,BRAND_SECRET,'Synthetic matter 001','No real client data'])assert.ok(!JSON.stringify(rows).includes(secret));
+  pass('Synthetic client, legal notes and logo data remain encrypted at rest; appId is the only cleartext namespace metadata.');
+
+  await page.evaluate(()=>window.HalDo.DataVault.open());
+  const vaultWindow=page.locator('.hdv1-root').last();
+  await vaultWindow.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  await page.waitForFunction(()=>{
+    const root=document.querySelector('.hdv1-root');
+    return !!root&&root.textContent.includes('Gesperrt')&&!root.textContent.includes('Synthetic case file');
+  },null,{timeout:10000});
+  pass('The DataVault own window clears decrypted records and shows its locked state after the shared vault is locked.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
+  secondTab=await contextA.newPage();
+  secondTab.on('pageerror',e=>errors.push(e.message));
+  await secondTab.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await secondTab.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(secondTab);
+  const remoteLockAvailable=await secondTab.evaluate(()=>window.HalDo.DataVault.getStatus().then(status=>status.crossTabLockAvailable));
+  assert.equal(remoteLockAvailable,true,'Chromium should provide the DataVault BroadcastChannel lock contract.');
+  await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  await secondTab.evaluate(()=>window.HalDo.DataVault.open());
+  const secondVault=secondTab.locator('.hdv1-root').last();
+  await secondVault.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  await page.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:5000});
+  await secondTab.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:10000});
+  await secondVault.waitForFunction(node=>node.textContent.includes('Gesperrt')&&!node.textContent.includes('Synthetic case file'),null,{timeout:10000});
+  pass('A lock in one browser tab clears the memory key and decrypted DataVault window in every same-origin tab.');
+  await secondTab.close();
+  secondTab=null;
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
+  const isolation=await page.evaluate(async ids=>{
+    const lawyer=await window.HalDo.DataVault.list('anwaelte-pro'),brand=await window.HalDo.DataVault.list('logo-patent-pro');
+    const foreignGet=await window.HalDo.DataVault.get(ids.brandId,'anwaelte-pro');
+    const foreignDelete=await window.HalDo.DataVault.deleteRecord(ids.brandId,'anwaelte-pro');
+    let switchRejected=false;try{await window.HalDo.DataVault.put({appId:'gesetze-pro',title:'switch'},ids.clientId);}catch(_){switchRejected=true;}
+    return {lawyer:lawyer.map(r=>r.appId),brand:brand.map(r=>r.appId),foreignGet,foreignDelete,switchRejected};
+  },ids);
+  assert.deepEqual(isolation.lawyer,['anwaelte-pro']);assert.deepEqual(isolation.brand,['logo-patent-pro']);
+  assert.equal(isolation.foreignGet,null);assert.equal(isolation.foreignDelete,false);assert.equal(isolation.switchRejected,true);
+  pass('App namespace isolation prevents cross-app reads/deletes and prevents stored records from changing app ownership.');
+
+  await setNamespace(page,ids.clientId,'logo-patent-pro');
+  const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id);return false;}catch(_){return true;}},ids.clientId);
+  assert.equal(tamper,true);
+  await setNamespace(page,ids.clientId,'anwaelte-pro');
+  assert.equal((await page.evaluate(id=>window.HalDo.DataVault.get(id,'anwaelte-pro'),ids.clientId)).client,CLIENT_SECRET);
+  pass('Tampering with the cleartext namespace metadata is detected against the encrypted payload.');
+
+  const backup=await page.evaluate(()=>window.HalDo.DataVault.exportEncryptedBackup());
+  assert.equal(backup.format,'HalDoDataVaultEncryptedBackup');assert.equal(backup.encrypted,true);assert.equal(backup.records.length,2);
+  assert.ok(backup.records.every(r=>['anwaelte-pro','logo-patent-pro'].includes(r.appId)));
+  const overwriteBlocked=await page.evaluate(async pack=>{try{await window.HalDo.DataVault.importEncryptedBackup(pack,'HalDo Synthetic Vault Test 2026!');return false;}catch(e){return /existiert bereits/.test(e.message);}},backup);
+  assert.equal(overwriteBlocked,true);
+  pass('Encrypted backup export retains app namespaces and refuses to overwrite an existing vault.');
+
+  contextB=await browser.newContext();
+  const pageB=await contextB.newPage();
+  pageB.on('pageerror',e=>errors.push(e.message));
+  await pageB.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageB.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageB);
+  const wrongPass=await pageB.evaluate(async({pack,pass})=>{try{await window.HalDo.DataVault.importEncryptedBackup(pack,pass);return false;}catch(_){return !(await window.HalDo.DataVault.getStatus()).vaultExists;}},{pack:backup,pass:WRONG});
+  assert.equal(wrongPass,true);
+  const restored=await pageB.evaluate(({pack,pass})=>window.HalDo.DataVault.importEncryptedBackup(pack,pass),{pack:backup,pass:PASS});
+  assert.equal(restored.imported,true);assert.equal(restored.records,2);
+  const recovered=await pageB.evaluate(async()=>{
+    const l=(await window.HalDo.DataVault.list('anwaelte-pro'))[0];
+    const record=await window.HalDo.DataVault.get(l.id,'anwaelte-pro');
+    return {count:(await window.HalDo.DataVault.list()).length,client:record.client,logo:(await window.HalDo.DataVault.list('logo-patent-pro')).length};
+  });
+  assert.deepEqual(recovered,{count:2,client:CLIENT_SECRET,logo:1});
+  pass('Wrong-passphrase backup import leaves no vault; a correct passphrase restores all encrypted namespaced records in a clean browser profile.');
+
+  const lock=await page.evaluate(()=>{window.HalDo.DataVault.lockAll();return !window.HalDo.DataVault.isUnlocked();});
+  assert.equal(lock,true);
+  const writesBlocked=await page.evaluate(async()=>{try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'blocked'});return false;}catch(_){return true;}});
+  assert.equal(writesBlocked,true);
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  pass('Manual shared-vault lock clears the memory key; writes stay blocked until the correct passphrase unlocks it.');
+
+  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
+  const store=page.locator('.hdpro-store').last();
+  await store.waitFor({state:'visible',timeout:15000});
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.getByText('HalDo Anwälte App Pro',{exact:true}).waitFor({state:'visible',timeout:10000});
+  const categories=await store.locator('[data-store-category] option').allTextContents();
+  assert.ok(categories.includes('A'));
+  pass('Existing AppStore/Registry launcher displays the real runtime catalogue, supports search and reflects dynamic A-Z categories.');
+
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  const lawyer=page.locator('.hdpro-workspace').last();
+  const form=lawyer.locator('[data-workspace-form]');
+  await form.waitFor({state:'visible',timeout:15000});
+  await form.locator('[name="client"]').fill('Synthetic test client');
+  await form.locator('[name="matter"]').fill('Synthetic matter 002');
+  await form.locator('[name="status"]').fill('Prüfung');
+  await form.locator('[name="deadline"]').fill('2026-12-30');
+  await form.locator('[name="notes"]').fill('Synthetic legal workspace note only.');
+  await form.locator('button[type="submit"]').click();
+  await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===2),null,{timeout:15000});
+  await lawyer.getByText('Synthetic test client',{exact:false}).waitFor({state:'visible',timeout:10000});
+  pass('Lawyers workspace saves and displays synthetic client/matter records through the encrypted anwaelte-pro namespace.');
+
+  page.once('dialog',d=>d.accept());
+  await lawyer.locator('[data-workspace-delete]').last().click();
+  await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===1),null,{timeout:15000});
+  pass('Lawyers workspace deletes a selected app-scoped record only after explicit confirmation.');
+
+  const lockedCount=await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  assert.equal(lockedCount,1);
+  await page.waitForFunction(()=>!document.querySelector('.hdpro-workspace')?.textContent.includes('Synthetic test client'),null,{timeout:10000});
+  const lockedWorkspaceText=await lawyer.innerText();
+  assert.match(lockedWorkspaceText,/gesperrt/);
+  assert.ok(!lockedWorkspaceText.includes(CLIENT_SECRET),'The open lawyer view must clear previously decrypted content on global lock.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
+  await lawyerAfterUnlock.getByText('Synthetic case file',{exact:false}).waitFor({state:'visible',timeout:12000});
+  pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
+
+  await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
+  await store.locator('[data-store-open="gesetze-pro"]').click();
+  const laws=page.locator('.hdpro-laws').last();
+  await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
+  await laws.locator('[data-law-search]').fill('Grundgesetz');
+  await laws.getByText('Grundgesetz',{exact:false}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await laws.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').count(),1);
+  await laws.locator('[data-law-save="GG"]').click();
+  await page.waitForFunction(()=>window.HalDo.DataVault.list('gesetze-pro').then(items=>items.length===1),null,{timeout:15000});
+  await laws.getByText('GG wurde verschlüsselt gemerkt',{exact:false}).waitFor({state:'visible',timeout:10000});
+  pass('Laws app filters its curated German statute index, links to the official portal and stores saved references encrypted.');
+
+  await store.locator('[data-store-search]').fill('HalDo Logo & Patent App Pro');
+  await store.locator('[data-store-open="logo-patent-pro"]').click();
+  const brand=page.locator('.hdpro-brand').last();
+  await brand.locator('[data-brand-name]').waitFor({state:'visible',timeout:15000});
+  await brand.locator('[data-brand-name]').fill(BRAND_SECRET);
+  await brand.locator('[data-brand-sub]').fill('Synthetic local draft');
+  const downloadWait=page.waitForEvent('download');
+  await brand.locator('[data-brand-export]').click();
+  const download=await downloadWait;
+  assert.equal(download.suggestedFilename(),'haldo-logo-entwurf.svg');
+  const svgPath=path.join(ROOT,'.haldo-professional-suite-test.svg');
+  await download.saveAs(svgPath);
+  const svg=await fs.readFile(svgPath,'utf8');
+  assert.match(svg,/<svg\s/);assert.match(svg,/<circle|<rect/);
+  assert.ok(svg.includes(BRAND_SECRET.slice(0,18)),'The downloaded SVG must contain the selected brand name.');
+  assert.ok(svg.includes('Synthetic local draft'),'The downloaded SVG must contain the selected subtitle.');
+  pass('The exported SVG includes the selected brand name and subtitle, not only a generic symbol.');
+  await fs.unlink(svgPath);
+  await brand.locator('[data-brand-save]').click();
+  await page.waitForFunction(()=>window.HalDo.DataVault.list('logo-patent-pro').then(items=>items.length===2),null,{timeout:15000});
+  pass('Logo studio creates a genuine SVG file and saves editable drafts in the encrypted logo-patent-pro namespace.');
+
+  await page.evaluate(secret=>window.HalDo.DataVault.put({
+    appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
+  }),DELETE_SECRET);
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  const deleteGuard=page.locator('.hdpro-workspace').last();
+  await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
+  await page.waitForFunction(secret=>{
+    const workspace=document.querySelectorAll('.hdpro-workspace');
+    const vault=document.querySelector('.hdv1-root');
+    return workspace.length>0&&Array.from(workspace).every(root=>
+      root.textContent.includes('gemeinsame HalDo DataVault wurde gesperrt')&&!root.textContent.includes(secret)
+    )&&!!vault&&vault.textContent.includes('Noch kein Tresor')&&!vault.textContent.includes('Synthetic case file');
+  },DELETE_SECRET,{timeout:15000});
+  pass('Deleting the shared vault atomically removes its records and clears decrypted content from every open DataVault/Professional window.');
+
+  assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
+  console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
+} finally {
+  if(contextB)await contextB.close();
+  if(contextA)await contextA.close();
+  if(browser)await browser.close();
+  if(server.listening)await new Promise(resolve=>server.close(resolve));
+}

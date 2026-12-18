@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 16.12.2026 · Travel-/Packlisten-Port auf aktueller main-Basis (Kandidat)  
+**Stand:** 17.12.2026 · Professional-Suite-/DataVault-Port auf Main-Basis `f1b9e4c` (Kandidat; CI-Abnahme offen)  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,41 +27,41 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidat-Branch `feat/travel-planner-packing-current-main-20261216`. Der Travel-/Packlisten-Port verwendet die bestehenden IDs `trip` und `packing`; er fügt keine zusätzlichen Kategorie-IDs hinzu. Der CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`-Ausgangsstand `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; Kandidat-Branch `feat/professional-suite-secure-main-20261217`. Der Kandidat erweitert die Registry um `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro`; der bestehende `app-registry`-Eintrag wird auf den aktuellen AppStore-Handler umgestellt. Die CI-Abnahme des Kandidaten ist noch offen.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **23** | 21 Modul-Erweiterungen plus API Tester und die bestehenden IDs Reiseplaner/Packliste |
-| Laufzeit-Registry gesamt | **95** | 72 Basis-IDs + 23 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 95 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **27** | 25 bisherige dynamische IDs plus DataVault und drei Professional-Module |
+| Laufzeit-Registry gesamt | **99** (Kandidat) | 72 Basis-IDs + 27 dynamische Ergänzungen; keine Aussage über Vollfreigabe |
 | Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
-| Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
+| Modul-eigene zusätzliche Kategorien | **14** (Kandidat) | 10 bestehende plus DataVault und drei Professional-Module |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **95** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **138** (Kandidat) | 123 + 14 Modul-IDs + 1 System-Center-Zuordnung, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **99** (Kandidat) | Jede neue Runtime-ID erhält genau eine A–Z-Kategorie |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **237** | 375 minus 138 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 95 Registry-Apps sind nicht 95 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 99 Registry-Apps im Kandidaten sind nicht 99 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die vier neuen Apps bleiben `unverified`, bis ihre eigenen Chromium-Tests erfolgreich gelaufen sind. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 237 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
 | Code | Kategorie im Hauptsystem | Sollplätze | Registrierte Apps | Plan-IDs ohne Registry |
 |---|---|---:|---:|---:|
-| A | HalDo AI & Assistant | 17 | 5 | 1 |
+| A | HalDo AI & Assistant | 17 | 6 | 1 |
 | B | HalDo Bildung | 39 | 8 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
-| D | HalDo Gesundheit | 24 | 5 | 6 |
+| D | HalDo Gesundheit | 24 | 6 | 6 |
 | E | HalDo Arbeit | 18 | 0 | 8 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
-| G | HalDo Zuhause & Familie | 13 | 4 | 0 |
+| G | HalDo Zuhause & Familie | 13 | 5 | 0 |
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
 | K | HalDo Keyboard | 11 | 1 | 0 |
-| L | HalDo Lernen | 11 | 1 | 0 |
+| L | HalDo Lernen | 11 | 2 | 0 |
 | M | HalDo Medien | 12 | 6 | 7 |
 | N | HalDo Notizen | 11 | 6 | 0 |
 | O | HalDo Online | 9 | 4 | 6 |
@@ -342,7 +342,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 95 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 99 Kandidaten-Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
@@ -443,6 +443,12 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
+| `data-vault` | HalDo DataVault Pro | D | neues dynamisches Modul (Kandidat) |
+| `anwaelte-pro` | HalDo Anwälte App Pro | A | neues dynamisches Modul (Kandidat) |
+| `gesetze-pro` | HalDo Gesetze App Pro | G | neues dynamisches Modul (Kandidat) |
+| `logo-patent-pro` | HalDo Logo & Patent App Pro | L | neues dynamisches Modul (Kandidat) |
+
+**Professional-Suite-Kandidat – Funktionsgrenzen:** `app-registry` bleibt eine einzige ID und zeigt die aktuelle Live-Registry-Suche; es gibt keinen Download-/Installationsdienst für entfernte Module. DataVault verschlüsselt lokale Datensätze mit AES-GCM-256 und PBKDF2-SHA-256; App-ID bleibt als sichtbares Metadatum, alle Apps teilen denselben lokalen Master-Schlüssel. Kein Cloud-Sync, keine Schlüsselwiederherstellung, keine Migration aus dem getrennten Arztbuch-Tresor. Anwälte ist eine lokale Akten-/Notizhilfe, keine Rechtsberatung oder Vertretung. Gesetze verlinkt auf fünf kuratierte amtliche Quellen und ist keine Live-Gesetzesdatenbank. Logo/Patent exportiert SVG-Entwürfe und speichert Projektnotizen; es gibt keine Marken-Kollisionsprüfung, Patentierbarkeitsbewertung oder automatische Anmeldung. Diese vier neuen IDs bleiben bis zum erfolgreichen app-spezifischen Browserlauf unverified; alle neun Freigabe-Gates sind offen.
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 

@@ -54,13 +54,13 @@ async function settleWindowAnimations(windowLocator){
 }
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    const primary=welcome.locator('.h161-button').first();
-    if(await primary.count()&&await primary.isVisible().catch(()=>false)){
-      await primary.click({timeout:10000});
-      await welcome.waitFor({state:'detached',timeout:10000});
-    }
-  }
+  // The global welcome is intentionally scheduled 260 ms after shell bootstrap.
+  // Wait for that delayed first-paint rather than racing an immediate count().
+  await welcome.waitFor({state:'visible',timeout:5000});
+  const primary=welcome.locator('.h161-button').first();
+  await primary.waitFor({state:'visible',timeout:5000});
+  await primary.click({timeout:10000});
+  await welcome.waitFor({state:'detached',timeout:10000});
 }
 
 try{

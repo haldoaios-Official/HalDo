@@ -1,0 +1,66 @@
+# HalDo Professional App Suite – Kandidatenstand
+
+## Zweck und Integration
+
+Dieser Kandidaten-Port bündelt den Ausbau des vorhandenen AppStore-Einstiegs und drei Fach-Apps: Anwälte, Gesetze sowie Logo/Patent. Die bestehende Registry-ID `app-registry` bleibt erhalten und öffnet den aktuellen Registry-/AppBrowser-Katalog. Es wird keine zweite AppStore-ID angelegt.
+
+Die neuen Fach-IDs sind:
+
+- `data-vault` – gemeinsamer lokaler DataVault-Einstieg.
+- `anwaelte-pro` – lokale Akten-/Mandanten-Notizen und Wiedervorlagen.
+- `gesetze-pro` – kuratierter Gesetzesindex mit Verweisen auf amtliche Quellen.
+- `logo-patent-pro` – lokale SVG-Entwürfe und Schutzrechtsprojekt-Notizen.
+
+Registry- und Kategorieeintrag bedeuten nur Sichtbarkeit und einen Startweg. Sie sind keine vollständige Funktions- oder Produktfreigabe. Die vier neuen IDs bleiben bis zum erfolgreichen echten Haupt-Shell-/Chromium-Nachweis `unverified`; alle neun individuellen Release-Gates sind offen.
+
+## Gemeinsamer DataVault
+
+Der gemeinsame DataVault speichert Nutzdaten lokal in IndexedDB und verschlüsselt den Datensatzinhalt mit AES-GCM-256. Der Schlüssel wird aus einer Passphrase mit PBKDF2-SHA-256 abgeleitet und bleibt nur im Arbeitsspeicher. Verschlüsselte Backups können in einem separaten Browserprofil wiederhergestellt werden.
+
+**Wichtige Architekturgrenzen:**
+
+- Die App-ID ist als logisches Namespace-Metadatum sichtbar; der verschlüsselte Payload wird gegen diese Namespace-ID geprüft.
+- Die Fach-App-Lese-, Schreib- und Löschpfade filtern nach App-Namespace; ein vorhandener Datensatz darf seinen Namespace nicht wechseln.
+- **Keine harte Sandbox-/Mandantentrennung:** `window.HalDo.DataVault` ist ein gemeinsamer Dienst im selben Browser-Origin. Beliebiger JavaScript-Code dieses Origins kann die öffentlichen DataVault-Methoden aufrufen und unscoped `list()`/`get()` verwenden. Der Namespace-Filter verhindert versehentliche Fehlzugriffe vertrauenswürdiger Fachmodule, ist aber keine Autorisierung gegen bösartige/kompromittierte Module. Nicht vertrauenswürdige Plugins oder unabhängige Mandanten benötigen getrennte Origins bzw. einen authentifizierten Server mit eigener Autorisierung.
+- Die Fach-Apps teilen sich einen lokalen Master-Schlüssel. Es sind keine getrennten Schlüssel pro App oder echte Mandantentrennung implementiert.
+- Es gibt keine Cloud-Synchronisierung, keinen Online-Schlüssel- oder Kontowiederherstellungsdienst.
+- Der Arztbuch-Tresor (`haldo_v154_arztbuch_encrypted_vault`) bleibt vollständig getrennt. Es wird nichts automatisch aus dem Arztbuch importiert.
+- Ein globales Löschen des DataVault entfernt die Datensätze aller Fach-Apps in diesem gemeinsamen Tresor.
+- Manuelles Sperren und das Löschen des Tresors informieren geöffnete HalDo-Fenster auf derselben Origin; über `BroadcastChannel` wird der Sperrstatus zusätzlich auf andere Tabs desselben Browserprofils übertragen, sofern der Browser diese API unterstützt. Andere Browserprofile oder Geräte werden nicht synchronisiert.
+- Das Schließen eines HalDo-Unterfensters sperrt nicht automatisch den gemeinsamen Tresor. Der Schlüssel bleibt tab-lokal im Arbeitsspeicher, bis er manuell gesperrt, die Registerkarte geschlossen oder neu geladen wird. Eine globale Sperre leert bereits geöffnete Fach-App-Ansichten in den verbundenen Tabs.
+- Bei Verlust der Passphrase gibt es keine Wiederherstellung. Ein globaler Sperrvorgang leert bereits geöffnete DataVault- und Fach-App-Ansichten; nach erneutem Entsperren müssen die Apps bewusst neu geöffnet werden. Unverschlüsselte Klartext-Exporte werden von diesem Modul nicht als Ersatz angeboten.
+
+Diese Architektur ist ein technischer lokaler Tresor, kein freigegebenes Kanzlei-, Mandanten- oder Gesundheitsdatensystem. Vor echten Mandanten-, Rechts-, Schutzrechts- oder Patientendaten sind ein unabhängiger Sicherheitsreview sowie Datenschutz- und Berufsrechtsprüfung erforderlich.
+
+## Anwälte
+
+Die Anwälte-App ist eine lokale Organisationshilfe für synthetische oder anderweitig ausdrücklich freigegebene Aktennotizen, Mandanten-/Fallbezüge, Status, Fristenfelder und Wiedervorlagen. Einträge werden im Namespace `anwaelte-pro` verschlüsselt gespeichert.
+
+Sie bietet **keine anwaltliche Beratung, Vertretung, Fristenberechnung, Gerichts-/Kanzleiübermittlung oder zertifizierte Kanzleisoftware**. Datumsfelder sind manuelle Notizen und keine rechtlich validierte Fristenkontrolle. Nutzer müssen alle Fristen, Rechtsstände und Inhalte selbst fachlich prüfen.
+
+## Gesetze
+
+Die Gesetze-App ist ein kleiner kuratierter Einstieg zu fünf deutschen Gesetzen und ihren amtlichen Seiten bei „Gesetze im Internet“. Ausgewählte Referenzen können lokal verschlüsselt im Namespace `gesetze-pro` gemerkt werden.
+
+Sie enthält keine vollständige Gesetzesvolltextdatenbank, keine automatische Aktualisierung von Fassungen oder Änderungsverläufen und keine Rechtsauskunft. Vor jeder rechtlichen Verwendung ist die aktuelle amtliche Fassung selbst zu prüfen.
+
+## Logo & Patent
+
+Die Logo/Patent-App erstellt lokale SVG-Entwürfe mit bearbeitbarem Markennamen und Untertitel und speichert Projektnotizen im Namespace `logo-patent-pro`. Verweise zu DPMA, EUIPO und WIPO dienen als Recherche-Einstieg.
+
+Sie führt **keine Marken-Kollisionsprüfung, Patentierbarkeitsbewertung, professionelle Schutzrechtsrecherche oder automatische Marken-/Patentanmeldung** aus. Ein SVG-Entwurf begründet weder Schutzfähigkeit noch Verfügbarkeit oder Rechte an einer Marke.
+
+## AppStore
+
+Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-Registry, Kategorien und vorhandene Startmodule. Er ist kein Remote-Paketmanager: Es werden keine Apps aus dem Internet installiert, aktualisiert oder heruntergeladen. Apps ohne Startmodul dürfen nicht als startbereit angezeigt werden.
+
+## Kandidatenstatus und Tests
+
+- Branch: `feat/professional-suite-secure-main-20261217`
+- Main-Basis: `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`
+- Aktueller Kandidatenumfang: 72 Basis-IDs + 27 dynamische IDs = 99 Registry-IDs; 123 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 138 eindeutige A–Z-Zuordnungen.
+- 39 zuvor ungeklärte A–Z-Plan-IDs bleiben offen; es werden keine zusätzlichen Sollplätze erfunden.
+- Die 4 neuen IDs sind `unverified`, bis `scripts/test-professional-suite-browser.mjs` im echten Haupt-Shell-/Chromium-Lauf erfolgreich ist.
+- Nach bestandener Prüfung werden eigene `partial`-Evidenzeinträge ergänzt. Alle neun Freigabe-Gates bleiben dabei offen.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
