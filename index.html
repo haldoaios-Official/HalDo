@@ -11412,10 +11412,25 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(typeof api?.send==='function'){
             try{
               const response=await api.send({conversationId:conv.remoteId||conv.id,message:msg});
+              const accepted=!!response&&typeof response==='object'&&!Array.isArray(response)&&response.accepted===true;
               const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
-              if(currentMsg){currentMsg.deliveryStatus=response&&response.accepted===false?'failed':'accepted';await persist(current);}
+              if(!accepted){
+                if(currentMsg){
+                  currentMsg.deliveryStatus='failed';
+                  const saved=await persist(current);
+                  if(!saved)toast('Der Chat-Dienst hat die Nachricht nicht angenommen; der lokal gespeicherte Zustand konnte nicht aktualisiert werden.','warning');
+                  else toast(response&&response.accepted===false?'Der Chat-Dienst hat die Nachricht nicht angenommen.':'Der Chat-Dienst lieferte keine gültige Annahmebestätigung; die Nachricht bleibt lokal gespeichert.','warning');
+                }else toast('Der Chat-Dienst lieferte keine gültige Annahmebestätigung; die Nachricht bleibt lokal gespeichert.','warning');
+                render();
+                return;
+              }
+              if(currentMsg){
+                currentMsg.deliveryStatus='accepted';
+                if(!await persist(current)){
+                  toast('Der Server hat die Nachricht angenommen, aber der Zustellstatus konnte nicht lokal verschlüsselt gespeichert werden.','warning');
+                }
+              }
               render();
-              if(response&&response.accepted===false)toast('Der Chat-Dienst hat die Nachricht nicht angenommen.','warning');
             }catch(err){
               const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
               if(currentMsg){currentMsg.deliveryStatus='failed';await persist(current);}
