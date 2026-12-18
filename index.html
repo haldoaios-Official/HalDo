@@ -11205,28 +11205,40 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const api=service();
         if(!conv||typeof api?.subscribe!=='function')return;
         try{
-          const close=api.subscribe(conv.remoteId||conv.id,async function(incoming){
-            if(!vaultReady)return;
-            const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
-            if(!c)return;
-            c.messages=Array.isArray(c.messages)?c.messages:[];
+          // Serialize provider callbacks per subscription. Each queued event reads
+          // the latest encrypted-vault revision only after the previous write has
+          // completed, so message bursts cannot invalidate each other's snapshots.
+          let receiveActive=true,receiveQueue=Promise.resolve();
+          const receiveIncoming=incoming=>{
             const message=normalizeIncomingMessage(incoming,conv);
-            if(!message)return;
-            if(c.messages.some(m=>String(m&&m.id)===message.id))return;
-            c.messages.push(message);
-            if(!await persist(s)){toast('Eingehende Nachricht konnte nicht verschlüsselt lokal gespeichert werden. Prüfe den freien Browser-Speicher.','error');return;}
-            render();
-          });
-          if(typeof close==='function'){
-            let stopped=false;
-            const trackedStop=()=>{
-              if(stopped)return;
-              stopped=true;activeSubscriptions.delete(trackedStop);
-              if(unsubscribe===trackedStop)unsubscribe=null;
-              try{close();}catch(_){}
-            };
-            unsubscribe=trackedStop;activeSubscriptions.add(trackedStop);
-          }
+            if(!message)return Promise.resolve(false);
+            const operation=receiveQueue.then(async()=>{
+              if(!receiveActive||!vaultReady)return false;
+              const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
+              if(!c)return false;
+              c.messages=Array.isArray(c.messages)?c.messages:[];
+              if(c.messages.some(m=>String(m&&m.id)===message.id))return true;
+              c.messages.push(message);
+              if(!await persist(s)){
+                toast('Eingehende Nachricht konnte nicht verschlüsselt lokal gespeichert werden. Prüfe den freien Browser-Speicher.','error');
+                return false;
+              }
+              render();
+              return true;
+            });
+            receiveQueue=operation.then(()=>undefined,()=>undefined);
+            return operation;
+          };
+          const close=api.subscribe(conv.remoteId||conv.id,receiveIncoming);
+          let stopped=false;
+          const trackedStop=()=>{
+            if(stopped)return;
+            stopped=true;receiveActive=false;
+            activeSubscriptions.delete(trackedStop);
+            if(unsubscribe===trackedStop)unsubscribe=null;
+            if(typeof close==='function'){try{close();}catch(_){}}
+          };
+          unsubscribe=trackedStop;activeSubscriptions.add(trackedStop);
         }catch(error){console.warn('[HalDo Chat] Subscription unavailable:',error);}
       }
       function chooseConversation(id){
