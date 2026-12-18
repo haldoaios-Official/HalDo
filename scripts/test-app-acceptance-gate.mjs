@@ -192,6 +192,15 @@ assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWork
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length,19);
 assert.equal(new Set(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns).size,19);
+for (const runUrl of [
+  manifest.currentPrCandidateVerification.experienceSystemRunUrl,
+  manifest.currentPrCandidateVerification.inventoryAuditRunUrl,
+  manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,
+  manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl
+]) {
+  assert.ok(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.includes(runUrl),
+    'Every named latest PR verification run must also appear in the exact 19-workflow snapshot: '+runUrl);
+}
 assert.equal(manifest.currentPrCandidateVerification.experienceSystemChecks,96);
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioCoreChecks,28);
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioMainShellChecks,15);
