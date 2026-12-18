@@ -6,18 +6,19 @@ import { dirname, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = await readFile(resolve(root, 'index.html'), 'utf8');
 
+// Mask comments and complete script blocks without changing string length.
+// Keeping offsets intact lets the test compare real script positions with
+// the document's closing tags while ignoring HTML-looking text inside JS.
+const mask = (text) => ' '.repeat(text.length);
+const withoutComments = source.replace(/<!--[\s\S]*?-->/g, mask);
 const scriptPattern = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
-const scriptBlocks = [...source.matchAll(scriptPattern)];
-const scriptOpenCount = (source.match(/<script\b/gi) || []).length;
-const scriptCloseCount = (source.match(/<\/script\s*>/gi) || []).length;
-assert.equal(scriptOpenCount, scriptCloseCount,
-  'Every executable script element must have exactly one closing tag.');
+const scriptBlocks = [...withoutComments.matchAll(scriptPattern)];
+const markup = withoutComments.replace(scriptPattern, mask);
 
-const markup = source
-  .replace(scriptPattern, '')
-  .replace(/<!--[\s\S]*?-->/g, '');
+assert.doesNotMatch(markup, /<\/?script\b/i,
+  'The document contains an unmatched script opening/closing tag outside a complete script block.');
+
 const count = (pattern) => (markup.match(pattern) || []).length;
-
 assert.match(markup, /^\s*<!doctype\s+html\s*>/i,
   'index.html must begin with one HTML5 doctype.');
 assert.equal(count(/<!doctype\s+html\s*>/gi), 1,
