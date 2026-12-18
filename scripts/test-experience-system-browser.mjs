@@ -1193,8 +1193,11 @@ try{
   assert.match(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').textContent(),/Ich denke an dich/);
   await secondChatShell.locator('[data-chat-input]').fill('Ich denke an dich 💙');
   await secondChatShell.locator('[data-action="send-chat"]').click();
-  await secondChatShell.locator('[data-chat-emoji] img').count().then(count=>assert.equal(count,2));
-  assert.equal(await secondChatShell.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
+  const sentEmojiMessage=secondChatShell.locator('.hdx-message').filter({hasText:'Ich denke an dich 💙'}).last();
+  await sentEmojiMessage.locator('[data-chat-emoji]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await sentEmojiMessage.locator('[data-chat-emoji] img').count(),2,
+    'The sent emoji message must include both selected portraits.');
+  assert.equal(await sentEmojiMessage.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
     'The sent emoji message must preserve the thought bubble, not only the caption.');
   const sharedEmojiState=await page.evaluate(()=>{
     // Chat Pro now exposes decrypted state only through its in-memory API.
