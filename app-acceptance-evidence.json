@@ -989,7 +989,7 @@
     },
     "note": "PR #289: Der app-codebezogene Chromium-/Integrationsnachweis für die Video-Studio-Abbruchkorrektur wurde auf dem Code-Head 83aa327 erbracht. Der neueste Acceptance-/Workflow-Head d96d3cf4d688d3c2ccf33f93cda1339d6388609b besteht 19/19 Workflows. 0 Apps sind vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit individuellen Abnahmepunkten offen; alle neun Release-Gates pro Teilnachweis bleiben offen. Der aktuelle Lauf enthält 306 App-Inventur-PASS-Meldungen sowie drei explizite HTML-Shell-Strukturprüfungen. Die drei Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Website. Der PR-Branch wurde nicht deployed. PR #289 bleibt Draft und ungemergt; main und GitHub Pages wurden nicht verändert.",
     "musicStudioLyricsTestCommit": "1bbb31605eb16e162733f8ac4b7f87210774a35f",
-    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50270710244",
+    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50275655547",
     "latestFullPrCiCommit": "d96d3cf4d688d3c2ccf33f93cda1339d6388609b",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
