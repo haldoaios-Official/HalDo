@@ -960,6 +960,7 @@ try{
           messageId:payload&&payload.message&&payload.message.id,
           text:payload&&payload.message&&payload.message.text
         });
+        if(window.__haldoChatSendReject===true)throw new Error('Adapter-Test: Transportfehler');
         return window.__haldoChatSendResult;
       }
     };
@@ -1050,10 +1051,16 @@ try{
     {label:'Adapter bestätigt Annahme',response:{accepted:true},expected:'accepted'},
     {label:'Adapter lehnt Annahme ab',response:{accepted:false},expected:'failed'},
     {label:'Adapter liefert ungültige Antwort',response:{},expected:'failed'},
-    {label:'Adapter liefert falschen Typ',response:null,expected:'failed'}
+    {label:'Adapter liefert Array statt Annahmeobjekt',response:[{accepted:true}],expected:'failed'},
+    {label:'Adapter liefert keinen booleschen Annahmewert',response:{accepted:'true'},expected:'failed'},
+    {label:'Adapter liefert falschen Typ',response:null,expected:'failed'},
+    {label:'Adapter-Promise schlägt fehl',response:null,reject:true,expected:'failed'}
   ];
   for(const testCase of sendAdapterCases){
-    await page.evaluate(response=>{window.__haldoChatSendResult=response;},testCase.response);
+    await page.evaluate(testCase=>{
+      window.__haldoChatSendResult=testCase.response;
+      window.__haldoChatSendReject=testCase.reject===true;
+    },testCase.response);
     const text='Chat-Adapter-Probe: '+testCase.label;
     await secondChatShell.locator('[data-chat-input]').fill(text);
     await secondChatShell.locator('[data-action="send-chat"]').click();
@@ -1080,6 +1087,8 @@ try{
     'Every outgoing Chat Pro test message must reach the configured adapter exactly once.');
   assert.ok(outboundAdapterAudit.messageIds.every(id=>typeof id==='string'&&id.length>0),
     'Every outgoing adapter message must carry a stable message ID.');
+  assert.equal(new Set(outboundAdapterAudit.messageIds).size,sendAdapterCases.length,
+    'Each outgoing Chat Pro message must have a distinct idempotency key.');
   assert.ok(outboundAdapterAudit.conversations.every(id=>id===secondConversation.id),
     'Outgoing messages must target the selected remote conversation.');
   assert.deepEqual(outboundAdapterAudit.texts,sendAdapterCases.map(item=>'Chat-Adapter-Probe: '+item.label),
@@ -1095,6 +1104,7 @@ try{
     delete window.__haldoRemoteChatSubscription;
     delete window.__haldoChatSendPayloads;
     delete window.__haldoChatSendResult;
+    delete window.__haldoChatSendReject;
   });
 
   // Compose a personal-photo emoji from the same chat and hand it back as a message.
