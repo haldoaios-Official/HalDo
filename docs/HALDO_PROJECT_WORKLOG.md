@@ -473,3 +473,10 @@ Der Vergleich des Produkt-Code-Heads `921aec096c8d1740e2586c4e77a79a5d00519c51` 
 **Produktabnahme bleibt unverändert:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen. Chat Pro hat keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Wiederherstellungsweg; Music Studio keinen produktiven KI-Song-/Stimmprovider.
 
 **Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. Die Live-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website; `main` und GitHub Pages blieben unverändert.
+
+### Chat Pro – Adapterannahme, Transportfehler und Idempotenzvertrag – 18.12.2026
+
+- Die ausgehende Chromium-Regression prüft nun sieben Antwortpfade: explizite Annahme, Ablehnung, leeres Objekt, Array-Antwort, falsch typisiertes `accepted`-Feld, `null` und ein abgelehntes Adapter-Promise.
+- Nur `{ accepted: true }` wird als serverseitig angenommen gewertet. Ein verworfenes Promise bleibt ein lokaler Fehlstatus; der Test kontrolliert zusätzlich, dass jede ausgehende Nachricht eine eigene, stabile Nachrichten-ID an den Adapter übergibt.
+- Der Adaptervertrag dokumentiert diese ID ausdrücklich als Idempotenzkennung: ein späterer echter Server muss Wiederholungen derselben Nachricht innerhalb derselben Unterhaltung deduplizieren und Gesprächsmitgliedschaft serverseitig autorisieren.
+- Dies ist weiterhin eine Adapter-/Chromium-Regression, kein produktiver Chatserver, keine Ende-zu-Ende-Verschlüsselung und keine bestätigte Mehrbenutzerzustellung. PR #289 bleibt Draft, bis der neue Commit die vollständige CI besteht.
