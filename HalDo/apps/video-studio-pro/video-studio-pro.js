@@ -411,8 +411,13 @@
           await new Promise(function (resolve) { window.setTimeout(resolve, 250); });
           recorder.stop();
           await finished;
+          // Closing the owning desktop window stops MediaRecorder and resolves
+          // its onstop promise. That is a cleanup signal, not a successful export:
+          // never offer a partial download after the user has closed the studio.
+          if (closed) throw new Error('Das Studiofenster wurde während des Exports geschlossen.');
           var blob = new Blob(chunks, {type:mime || 'video/webm'});
           if (!blob.size) throw new Error('Der Browser hat keine Videodaten erstellt.');
+          if (closed) throw new Error('Das Studiofenster wurde vor dem Download geschlossen.');
           download(safeName(root.querySelector('#hdvs-project-name').value, 'HalDo-Video') + '.webm', blob);
           say('Export abgeschlossen: ' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB · WebM.');
         } catch (e) {
