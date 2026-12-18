@@ -210,7 +210,7 @@ try{
   assert.match(realDeviceAudioScript,/\$allAudible = \(\$answers\.Count -eq 8\)/,
     'The physical-device test must require eight positive audible confirmations.');
   assert.match(realDeviceAudioScript,/allEightAnnouncementsConfirmedAudible = \$allAudible/);
-  assert.match(realDeviceAudioScript,/PR #289 remains Draft/);
+  assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
   console.log('Real-device NVDA audio checklist contract: all eight apps require explicit audible confirmation.');
   await waitForSpeechViewer();
