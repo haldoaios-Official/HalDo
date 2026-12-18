@@ -203,6 +203,16 @@ async function closeWindow(page,win){
 try{
   await fs.mkdir(path.dirname(output),{recursive:true});
   await fs.writeFile(output,'HalDo actual NVDA screenreader session\n','utf8');
+  const realDeviceAudioScript=await fs.readFile(path.join(ROOT,'scripts','run-nvda-real-device-audio-test.ps1'),'utf8');
+  const manualAudioApps=[...realDeviceAudioScript.matchAll(/@\{App='([^']+)';Name='([^']+)'\}/g)].map(([,app])=>app);
+  assert.deepEqual(manualAudioApps,['Arztbuch','E-Mail','Chat','Telefon','Einstellungen','Sprachstudio','Emoji Pro Max','Musikstudio'],
+    'The physical-device audible confirmation must cover every app in the eight-app NVDA session.');
+  assert.match(realDeviceAudioScript,/\$allAudible = \(\$answers\.Count -eq 8\)/,
+    'The physical-device test must require eight positive audible confirmations.');
+  assert.match(realDeviceAudioScript,/allEightAnnouncementsConfirmedAudible = \$allAudible/);
+  assert.match(realDeviceAudioScript,/PR #289 remains Draft/);
+  assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
+  console.log('Real-device NVDA audio checklist contract: all eight apps require explicit audible confirmation.');
   await waitForSpeechViewer();
 
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
