@@ -185,7 +185,7 @@ assert.match(emojiEvidence.note,/lost|verlor/i);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'a1141db55007746748c760ffafd75d54da87849c');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'83aa327154da519a6a92b58ef6f332bc3635cb22');
 assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964833');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'a1141db55007746748c760ffafd75d54da87849c');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
@@ -214,7 +214,6 @@ assert.equal(manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks,6
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn,'2026-12-18');
 assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyPassBlocks,77);
 assert.equal(manifest.currentPrCandidateVerification.videoStudioWindowCloseCancellationChecks,2);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964853');
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964853');
 assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964720');
 assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964691');
