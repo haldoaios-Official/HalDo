@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5603
+      "size": 5607
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10799
+      "size": 12336
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
