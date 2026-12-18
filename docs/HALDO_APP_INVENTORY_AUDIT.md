@@ -705,3 +705,16 @@ Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise b
 - Separater Anatomy-Workflow [50305409119](https://github.com/haldoaios-Official/HalDo/actions/runs/50305409119) bestätigt 34/34 kanonische Browserprüfungen, 11/11 Skelett-/Quellraumprüfungen und 179/179 geladene lokale GLB-Teile.
 
 Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 mit individuellen Abnahmepunkten offene Apps**; alle neun Release-Gates je Teilnachweis bleiben offen. Dieser Nachtrag selbst ist eine neue Dokumentations-/Evidenzänderung und muss im nachfolgenden PR-Head erneut durch Inventar- und Gesamt-CI geprüft werden.
+
+
+## PR #289 – aktueller bytegenauer Inventar- und Browsernachweis (18.12.2026)
+
+**Geprüfter Code-Head:** `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` · [Inventory Audit – Run 50309549923](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923) · Workflow erfolgreich.
+
+- 1.009/1.009 getrackte Repository-Dateien sind im Project Explorer genau einmal vorhanden; die Katalog-Byte-Größen stimmen mit den Git-Blobs überein.
+- Haupt-Shell-Vertrag: 3/3 – ein HTML5-DOCTYPE, genau ein Dokumentgerüst, 68 Scripts vor `</body>`, 31 eindeutige statische IDs.
+- App-Inventar, A–Z-Katalog und app-spezifische Acceptance-Datensätze bestanden; 320 PASS-markierte Logzeilen.
+- Read-only Live-Smokes: veröffentlichte Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Diese Prüfungen betreffen ausschließlich die bereits veröffentlichte `main`-Website, nicht den PR-Branch.
+- Separater Anatomy-Workflow [50309550009](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009) bestätigt 34/34 kanonische Browserprüfungen und 179/179 geladene lokale GLB-Teile; vier Beckenmodelle bleiben quellgetrennt.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 mit individuellen Abnahmepunkten offene Apps**; alle neun Release-Gates je Teilnachweis bleiben offen. Dieser Nachtrag selbst ist eine neue Dokumentations-/Evidenzänderung und muss im nachfolgenden PR-Head erneut durch Inventar- und Gesamt-CI geprüft werden.

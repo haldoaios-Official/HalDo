@@ -330,3 +330,21 @@ Die drei Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlicht
 **Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
 
 **Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.
+
+
+## PR #289 – vollständiger CI- und Browsernachweis (18.12.2026, aktualisiert)
+
+**Exakter vollständig geprüfter Code-Head:** `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` · **PR #289:** offen, Draft, nicht gemergt · **GitHub Actions:** **19/19 erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- [Colorful Anatomy App – Run 50309550009](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009): kanonischer Anatomie-Browser 34/34. Im sichtbaren WebGL-Skelett wurden **179/179 lokale GLB-Teile** geladen. Vier Becken-GLBs bleiben in einem separaten Quellraum; die Quelltransformationen bleiben bei Kameraänderungen erhalten. Alle 36 regionalen Kandidaten verweisen auf exakte SHA-geprüfte GLB-Pfade und Quellräume; Solver-Felder sind weiterhin null. Keine klinische Fachabnahme.
+- [Experience System – Run 50309550284](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284): 38/38 Chromium-Checks, 31/31 dynamische Accessibility-Checks, 3/3 Haupt-Shell-Accessibility-Checks und 5/5 native Autofill-Checks; 96 PASS-markierte Protokollzeilen. Chat Pro 5/5 und Emoji Pro Max 3/3 app-spezifische Erfahrungsblöcke.
+- [Media Studios – Run 50309549883](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883): 33/33 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Der deterministische Fensterschluss-Test bestätigt nach abgeschlossenem IndexedDB-Binärcommit den Rollback, ohne das Projekt zu verändern. Außerdem geprüft: WAV-/MIDI-Export, Audio-Decodierung, Mikrofonaufnahme, WebM-Export und Abbruch laufender Videoexporte.
+- [NVDA – Run 50309550041](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550041): 13/13 echte Sprachausgaben über acht Apps; darin Emoji Pro Max (2) und Musikstudio Song Studio (3).
+- [App Inventory Audit – Run 50309549923](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923): 320 PASS-markierte Logzeilen; 1.009/1.009 Katalogdateien mit korrekten Pfaden und Byte-Größen; Haupt-Shell-Struktur 3/3; read-only Live-Smokes für Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- [Arztbuch Encrypted Vault – Run 50309549978](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549978): Tresor-Kern 7/7, Sicherheitsrandfälle 4/4 und Legacy-V1-Kompatibilität 5/5; auch Patienten-/Fallverwaltung sowie verschlüsselte Dokumente, Einwilligungen und Überweisungen bestanden ihre Browserprüfungen.
+
+Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `main`-Website**. Sie beweisen keinen Deploy dieses PR-Branches. Der PR-Branch wurde nicht veröffentlicht; `main` und GitHub Pages wurden nicht verändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
+
+**Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.

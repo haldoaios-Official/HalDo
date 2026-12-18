@@ -862,3 +862,18 @@ Die aktuellen Browsernachweise umfassen:
 - Inventory: 1.009/1.009 Dateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
 
 **Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
+
+
+## PR #289 – aktueller vollständig geprüfter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` alle **19/19 GitHub-Actions-Workflows**; 0 fehlgeschlagen, 0 aktiv. Der PR lag beim Abruf 401 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Nachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben separat und quellgetreu; 36 regionale Kandidaten sind SHA-gepinnt und lösen keine unbelegten Landmark-Koordinaten aus.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; der IndexedDB-Fensterschluss-Rollback ist jetzt deterministisch reproduzierbar. Ein produktiver KI-Song-/Stimmprovider ist weiterhin nicht angeschlossen.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Katalogdateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+- Arztbuch: Tresor 7/7, Sicherheitsrandfälle 4/4, Legacy-V1-Kompatibilität 5/5; Patienten-/Fall- und Dokumentenprüfungen bestanden.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
