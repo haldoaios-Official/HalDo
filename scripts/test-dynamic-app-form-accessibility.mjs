@@ -120,7 +120,12 @@ async function launch(page,appId,selector){
 async function audit(win,name){
   const state=await win.evaluate(root=>{
     const fields=[...root.querySelectorAll('input,select,textarea')];
-    const visible=fields.filter(field=>field.type!=='hidden'&&!field.hidden&&!field.closest('[hidden]'));
+    const visible=fields.filter(field=>{
+      const style=window.getComputedStyle(field);
+      return field.type!=='hidden'&&!field.hidden&&!field.closest('[hidden]')&&
+        !field.closest('[aria-hidden="true"]')&&style.display!=='none'&&
+        style.visibility!=='hidden'&&style.visibility!=='collapse'&&field.getClientRects().length>0;
+    });
     const ids=fields.map(field=>field.id);
     const describe=field=>{
       const labels=Array.from(field.labels||[]).map(label=>(label.innerText||label.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean);
