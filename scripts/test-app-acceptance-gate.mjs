@@ -221,7 +221,7 @@ assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://
 assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655728');
 assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655648');
 assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'1bbb31605eb16e162733f8ac4b7f87210774a35f');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50270710244');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655547');
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
 const anatomyCanonicalSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-canonical-viewer-personal-portrait-chromium');
