@@ -186,7 +186,7 @@ assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAcc
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
 assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'83aa327154da519a6a92b58ef6f332bc3635cb22');
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50270710151');
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'d96d3cf4d688d3c2ccf33f93cda1339d6388609b');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
