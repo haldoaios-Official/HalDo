@@ -214,6 +214,7 @@ try{
   await emoji.locator('[data-vault-submit]').click();
   await emoji.locator('[data-prompt]').waitFor({state:'visible',timeout:20000});
   await expectNvdaAnnouncement(emoji.locator('[data-prompt]'),'Beschreibe dein Emoji wie in einem Chat','Emoji Pro · Szenenbeschreibung');
+  await expectNvdaAnnouncement(emoji.locator('[data-action-select]'),'Mehrere Handlungen für eine Szene auswählen','Emoji Pro · Handlungsreihenfolge');
   await closeWindow(page,emoji);
 
   // Music Studio: verify the text-to-song composer fields in its real desktop window.
@@ -223,6 +224,8 @@ try{
   await expectNvdaAnnouncement(music.locator('[data-song-field="prompt"]'),'Beschreibe deinen Song','Musikstudio · Songidee');
   await expectNvdaAnnouncement(music.locator('[data-song-field="lyrics"]'),'Liedtext / Lyrics','Musikstudio · Liedtext');
   await expectNvdaAnnouncement(music.locator('[data-song-field="language"]'),'Sprache','Musikstudio · Song-Sprache');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="genre"]'),'Genre','Musikstudio · Song-Genre');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="voice"]'),'Gesang','Musikstudio · Gesangsform');
   await closeWindow(page,music);
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
