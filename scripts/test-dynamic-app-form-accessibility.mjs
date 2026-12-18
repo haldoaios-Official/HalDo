@@ -349,6 +349,14 @@ try{
   assert.equal(await emoji.getByLabel('Szene / Reihenfolge – mehrere Handlungen auswählen',{exact:true}).count(),1);
   assert.equal(await emoji.getByLabel('Getränk / Requisite',{exact:true}).count(),1);
   assert.equal(await emoji.getByLabel('Gedankenblase',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Person A',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Person B',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Persönliches Foto für Person A',{exact:true}).count(),1,
+    'Person A portrait selector must have a distinct accessible name.');
+  assert.equal(await emoji.getByLabel('Persönliches Foto für Person B',{exact:true}).count(),1,
+    'Person B portrait selector must have a distinct accessible name.');
+  await expectTab(page,emoji.locator('[data-person-a]'),emoji.locator('[data-photo-a]'),'Emoji Pro Max Person A portrait controls');
+  await expectTab(page,emoji.locator('[data-person-b]'),emoji.locator('[data-photo-b]'),'Emoji Pro Max Person B portrait controls');
   await expectTab(page,emoji.locator('[data-prompt]'),emoji.locator('[data-action="build"]'),'Emoji Pro Max Szenenbeschreibung');
   await expectTab(page,emoji.locator('[data-action-select]'),emoji.locator('[data-drink]'),'Emoji Pro Max Handlungsreihenfolge');
   await emoji.locator('[data-prompt]').fill('HalDo Accessibility Fixture: aufeinander zulaufen und umarmen.');
