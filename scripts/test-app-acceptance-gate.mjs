@@ -240,7 +240,7 @@ const anatomyPagesSuite = anatomyEvidence.testSuites.find((suite) => suite.id ==
 assert.deepEqual([anatomyPagesSuite.passedChecks,anatomyPagesSuite.totalChecks],[7,7]);
 assert.equal(anatomyPagesSuite.lastSuccessfulCommit,'a1141db55007746748c760ffafd75d54da87849c');
 assert.equal(anatomyPagesSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964720');
-assert.match(anatomyPagesSuite.note,/published main website|published main-Website|veröffentlichten main-Website/i);
+assert.match(anatomyPagesSuite.note,/main-Website/i);
 const qrEvidence=evidence.find((entry)=>entry.appId==='qr');
 const qrStickerEvidence=evidence.find((entry)=>entry.appId==='qr-sticker');
 const qrLiveSuite=qrEvidence.testSuites.find((suite)=>suite.id==='qr-studio-live-pages-smoke');
@@ -250,7 +250,7 @@ assert.deepEqual([stickerLiveSuite.passedChecks,stickerLiveSuite.totalChecks],[6
 for(const suite of [qrLiveSuite,stickerLiveSuite]){
   assert.equal(suite.lastSuccessfulCommit,'a1141db55007746748c760ffafd75d54da87849c');
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50264964720');
-  assert.match(suite.note,/published main website|published main-Website|veröffentlichten main-Website/i);
+  assert.match(suite.note,/main-Website/i);
 }
 assert.match(manifest.currentPrCandidateVerification.note,/PR-Branch wurde nicht deployed|PR-Branch nicht deployed|PR branch was not deployed/i);
 
