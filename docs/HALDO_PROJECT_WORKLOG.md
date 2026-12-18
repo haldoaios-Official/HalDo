@@ -398,3 +398,14 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - Der erste CI-Lauf bestätigte die neuen Video-Studio-Accessibility-Assertions und die Enter-Sortierung. Er deckte danach einen Fehler in der Testreihenfolge auf: Der hinzugefügte Zusatzclip wurde vor der bestehenden Import-Statusassertion entfernt.
 - Der Testblock ist nun hinter die erfolgreiche Import-Statusprüfung verschoben. Danach entfernt er den Zusatzclip wieder; die nachfolgenden Vorschau-/Exportregressionen behalten den ursprünglichen Einzelclip-Aufbau.
 - Der App-Code bleibt unverändert. Die geänderte Testsequenz benötigt einen neuen vollständigen Media-/PR-CI-Lauf.
+
+### PR #289 – Video-Studio-Accessibility bestanden und Evidenz synchronisiert – 18.12.2026
+
+- Exakter PR-Code-Head `921aec096c8d1740e2586c4e77a79a5d00519c51`: **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+- Video Studio hat jetzt zugängliche Namen für Videovorschau und Clip-Sortierung, eine höfliche Status-Live-Region sowie eine beschriftete ARIA-Fortschrittsanzeige mit synchronisiertem Wert. Die Clip-Sortierung wurde mit Fokus und Enter-Taste tatsächlich ausgeführt.
+- Der korrigierte Media-Lauf [50375235935](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235935) besteht **34/34** aktive Chromium-Checks, **15/15** Haupt-Shell-Checks und **12/12** ZIP-Portabilitätschecks. Dazu gehören realer WebM-Export und beide Fenster-Schließen-/Abbruchtests.
+- NVDA [50375235961](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235961): **29/29 echte Sprachansagen**, **30/30** Gesamtprüfungen. Experience [50375235975](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975): 38/38, dynamische Accessibility 45/45, Basis-Accessibility 3/3, Autofill 5/5.
+- Anatomie [50375235898](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235898): 34/34 und 179/179 lokale GLB-Teile; keine medizinische Fachfreigabe.
+- Inventur [50375236035](https://github.com/haldoaios-Official/HalDo/actions/runs/50375236035): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009 Dateien bytegenau im Katalog; Acceptance-Gate PASS. Live-Smokes testen Main, nicht den PR-Branch.
+- `app-acceptance-evidence.json`, `scripts/test-app-acceptance-gate.mjs` und die drei Nachweisdokumente sind auf diesen exakten Head und die zugehörigen Run-URLs synchronisiert. Die Katalog-Byte-Größen der geänderten Dateien wurden aktualisiert.
+- Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy; `main` und GitHub Pages unverändert. Der nachfolgende reine Evidenz-/Dokumentationscommit benötigt seinen eigenen frischen 19/19-CI-Lauf.
