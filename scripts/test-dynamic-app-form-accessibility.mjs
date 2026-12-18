@@ -345,10 +345,10 @@ try{
   // visible scene-editor control for accessible names, unique IDs and keyboard order.
   const emoji=await launch(page,'emoji-pro','[data-prompt]');
   await audit(emoji,'Emoji Pro Max Szeneneditor');
-  assert.equal(await emoji.getByLabel('Beschreibe dein Emoji wie in einem Chat').count(),1);
-  assert.equal(await emoji.getByLabel('Szene / Reihenfolge – mehrere Handlungen auswählen').count(),1);
-  assert.equal(await emoji.getByLabel('Getränk / Requisite').count(),1);
-  assert.equal(await emoji.getByLabel('Gedankenblase').count(),1);
+  assert.equal(await emoji.getByLabel('Beschreibe dein Emoji wie in einem Chat',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Szene / Reihenfolge – mehrere Handlungen auswählen',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Getränk / Requisite',{exact:true}).count(),1);
+  assert.equal(await emoji.getByLabel('Gedankenblase',{exact:true}).count(),1);
   await expectTab(page,emoji.locator('[data-prompt]'),emoji.locator('[data-action="build"]'),'Emoji Pro Max Szenenbeschreibung');
   await expectTab(page,emoji.locator('[data-action-select]'),emoji.locator('[data-drink]'),'Emoji Pro Max Handlungsreihenfolge');
   await emoji.locator('[data-prompt]').fill('HalDo Accessibility Fixture: aufeinander zulaufen und umarmen.');
