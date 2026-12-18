@@ -839,7 +839,7 @@
           ],
           "lastSuccessfulCommit": "d96d3cf4d688d3c2ccf33f93cda1339d6388609b",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789",
-          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen Experience-System-Workflow auf d6ae053; lokale Tresorfunktionen und Chatfensterregressionen sind auf diesem PR-Head erneut erfolgreich. Das bleibt lokale Verschlüsselung, kein E2E-/Mehrgeräte-/Servernachweis."
+          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen Experience-System-Workflow auf d96d3cf4; lokale Tresorfunktionen und Chatfensterregressionen sind auf diesem PR-Head erneut erfolgreich. Das bleibt lokale Verschlüsselung, kein E2E-/Mehrgeräte-/Servernachweis."
         }
       ],
       "note": "Begrenzter Browser-Teilnachweis. Offen bleiben insbesondere authentifizierte Mehrbenutzerzustellung, Konto-/Kontaktverwaltung, Ende-zu-Ende-Verschlüsselung, verschlüsselte lokale Speicherung, echte Dateibyte-Übertragung, Synchronisierung und mobile/Barrierefreiheits-Abnahme. Alle neun App-Release-Gates bleiben offen."
@@ -883,7 +883,7 @@
           ],
           "lastSuccessfulCommit": "d96d3cf4d688d3c2ccf33f93cda1339d6388609b",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789",
-          "note": "Die drei bestehenden Emoji-Pro-Max-Erlebnis-PASS-Blöcke sind im aktuellen 38/38 Experience-System-Chromium-Lauf auf d6ae053 erneut erfolgreich."
+          "note": "Drei explizite Emoji-Pro-Max-Erlebnis-PASS-Blöcke im aktuellen 38/38 Experience-System-Chromium-Lauf auf d96d3cf4; persönliche Porträts, Handlungsreihenfolge, portabler Stickerexport und Chatübergabe sind erneut geprüft."
         },
         {
           "id": "emoji-pro-accessible-fields",
@@ -899,7 +899,7 @@
           ],
           "lastSuccessfulCommit": "d96d3cf4d688d3c2ccf33f93cda1339d6388609b",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789",
-          "note": "1/1 expliziter Accessibility-PASS-Block im aktuellen Experience-System-Workflow auf d6ae053; alle erwarteten 11 Szenenfelder besitzen eindeutige IDs und zugängliche Beschriftungen. Teilnachweis, keine vollständige Barrierefreiheitsfreigabe."
+          "note": "1/1 expliziter Accessibility-PASS-Block im aktuellen Experience-System-Workflow auf d96d3cf4; alle Szenenfelder besitzen eindeutige IDs und zugängliche Beschriftungen. Teilnachweis, keine vollständige Barrierefreiheitsfreigabe."
         },
         {
           "id": "emoji-pro-encrypted-vault-browser",
@@ -918,7 +918,7 @@
           ],
           "lastSuccessfulCommit": "d96d3cf4d688d3c2ccf33f93cda1339d6388609b",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50275655789",
-          "note": "1/1 eigener Emoji-Tresor-PASS-Block im Experience-System-Chromium-Lauf 38/38. Der Nachweis deckt die lokale Browser-Verschlüsselung und konkrete Fehler-/Migrationspfade ab; er ist keine E2E-, Konten-/Cloud-, Wiederherstellungs- oder private Fotoablage-Freigabe. Alle neun App-Release-Gates bleiben offen."
+          "note": "1/1 eigener Emoji-Tresor-PASS-Block im Experience-System-Chromium-Lauf auf d96d3cf4. Der Nachweis deckt die lokale Browser-Verschlüsselung und konkrete Fehler-/Migrationspfade ab; er ist keine E2E-, Konten-/Cloud-, Wiederherstellungs- oder private Fotoablage-Freigabe. Alle neun App-Release-Gates bleiben offen."
         }
       ],
       "note": "Begrenzte Browser-Teilevidenz. Szenen werden im lokalen Browser nach Einrichtung bzw. ausdrücklich bestätigter Migration mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und AES-GCM-256 verschlüsselt gespeichert. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Die Passphrase wird nicht übertragen und kann nicht zurückgesetzt werden; ohne gesonderten Recovery-Weg sind verlorene Passphrasen nicht wiederherstellbar. Die Porträts bleiben öffentliche Website-Dateien. Kein produktiver KI-Bildprovider, kein privater Foto-Upload und keine Cloud-/Mehrgeräte-Synchronisierung. Alle neun App-Release-Gates bleiben offen; Emoji Pro Max bleibt partial."
