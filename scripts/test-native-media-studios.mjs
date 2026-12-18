@@ -675,7 +675,7 @@ try {
   const closingCommittedAudioRoot=page.locator('.hdms-root').last();
   await closingCommittedAudioRoot.waitFor({state:'visible'});
   // Reopening restores the last selected tab (Song Studio); explicitly switch to the sequencer before waiting for its selector.
-  await closingCommittedAudioRoot.locator('[data-tab="song"]').click();
+  await closingCommittedAudioRoot.locator('[data-tab="sequencer"]').click();
   await closingCommittedAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   const projectBeforeCommittedAudioClose=await page.evaluate(() =>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
