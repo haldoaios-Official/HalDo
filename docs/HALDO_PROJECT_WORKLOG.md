@@ -370,3 +370,16 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - Media Studios: **33/33**, **15/15**, **12/12**; Colorful Anatomy **34/34** und **179/179** GLB-Teile. Keine KI-/Medizin-/Produktvollfreigabe daraus ableiten.
 - Die strukturierte Acceptance-Evidenz führt den neuen Live-Region-Nachweis separat mit 1/1. Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis offen.
 - PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy. Der neue Dokumentations-/Evidenzcommit benötigt seinen eigenen frischen vollständigen CI-Lauf.
+
+
+### PR #289 – Abnahme-Evidenz auf den vollständigen 19/19-Head synchronisiert – 18.12.2026
+
+- Exakter PR-Code-Head `3603b9c47adb69635de954ef114e1aaf6e2c6dc1`: **19/19 GitHub-Actions erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+- Experience: **38/38** Chromium, **45/45** dynamische Accessibility, **3/3** Haupt-Shell-Accessibility, **5/5** native Autofill.
+- NVDA: **29/29 echte Sprachansagen** über acht Apps; die Emoji-Live-Region wird wirklich gesprochen; **30/30** Gesamtprüfungen.
+- Media Studios: **33/33** Kern-, **15/15** Haupt-Shell- und **12/12** ZIP-Portabilitätsprüfungen.
+- Anatomie: **34/34** kanonische Chromium-Prüfungen und **179/179** geladene lokale GLB-Teile; Becken-Quellgruppe bleibt isoliert; keine medizinische Fachfreigabe.
+- Inventur: **80/80** Workflow-Schritte, **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Kataloggrößen.
+- `app-acceptance-evidence.json` und `scripts/test-app-acceptance-gate.mjs` sind auf denselben exakten Head und die neuen Run-URLs synchronisiert; die neue Anatomie-Regression und die NVDA-Live-Region werden commitgenau geprüft. Der Projektkatalog wurde auf die geänderten Byte-Größen aktualisiert.
+- Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven KI-Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
+- PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. `main` und GitHub Pages bleiben unverändert. Dieser Dokumentations-/Evidenzcommit benötigt seinen eigenen vollständigen PR-CI-Lauf.
