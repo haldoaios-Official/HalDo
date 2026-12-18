@@ -946,13 +946,19 @@ try{
   await page.evaluate(()=>{
     window.__haldoPreviousChatService=window.HalDoServices&&window.HalDoServices.chat;
     window.__haldoRemoteChatSubscription=null;
+    window.__haldoRemoteChatSubscriptions=[];
     window.__haldoChatSendPayloads=[];
     window.__haldoChatSendResult={accepted:true};
     window.HalDoServices=window.HalDoServices||{};
     window.HalDoServices.chat={
       subscribe(conversationId,onMessage){
-        window.__haldoRemoteChatSubscription={conversationId,onMessage};
-        return ()=>{window.__haldoRemoteChatSubscription=null;};
+        const subscription={conversationId,onMessage,closed:false};
+        window.__haldoRemoteChatSubscriptions.push(subscription);
+        window.__haldoRemoteChatSubscription=subscription;
+        return ()=>{
+          subscription.closed=true;
+          if(window.__haldoRemoteChatSubscription===subscription)window.__haldoRemoteChatSubscription=null;
+        };
       },
       async send(payload){
         window.__haldoChatSendPayloads.push({
@@ -1007,6 +1013,21 @@ try{
     const burstResults=await Promise.all(burst.map(message=>receive(message)));
     window.__haldoRemoteBurstResults=burstResults;
   });
+  // Subscribe to the same conversation from the original chat window as well.
+  await chatProShell.locator('[data-open-chat="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(conversationId=>{
+    const subscriptions=window.__haldoRemoteChatSubscriptions||[];
+    return subscriptions.filter(item=>!item.closed&&item.conversationId===conversationId).length===2;
+  },secondConversation.id,{timeout:5000});
+  await page.evaluate(async conversationId=>{
+    const subscriptions=(window.__haldoRemoteChatSubscriptions||[]).filter(item=>!item.closed&&item.conversationId===conversationId);
+    if(subscriptions.length!==2)throw new Error('Expected two live Chat Pro subscriptions for the same conversation.');
+    const messages=[
+      {id:'remote-cross-window-1',text:'Mehrfenster-Eingang 1',author:'Fenster A',at:Date.now()},
+      {id:'remote-cross-window-2',text:'Mehrfenster-Eingang 2',author:'Fenster B',at:Date.now()}
+    ];
+    window.__haldoCrossWindowBurstResults=await Promise.all(messages.map((message,index)=>subscriptions[index].onMessage(message)));
+  },secondConversation.id);
   await secondChatShell.getByText('<img src=x onerror="window.__haldoRemoteXss=1">',{exact:true})
     .waitFor({state:'visible',timeout:5000});
   const remoteSceneMessage=secondChatShell.locator('.hdx-message').filter({hasText:'Sticker'}).last();
@@ -1033,7 +1054,9 @@ try{
       boundedTimestampIsFinite:!!(bounded&&Number.isFinite(bounded.at)),
       rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored'),
       burstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.id),
-      burstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.text)
+      burstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.text),
+      crossWindowBurstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-cross-window-')).map(item=>item.id),
+      crossWindowBurstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-cross-window-')).map(item=>item.text)
     };
   });
   assert.equal(remoteMessageAudit.safeCount,1,'Duplicate remote message IDs must be idempotent after normalization.');
@@ -1055,7 +1078,11 @@ try{
   assert.deepEqual(remoteMessageAudit.burstIds,['remote-burst-1','remote-burst-2','remote-burst-3'],
     'Concurrent incoming messages must be serialized and all three committed to the encrypted vault.');
   assert.deepEqual(remoteMessageAudit.burstTexts,['Eingang im Burst 1','Eingang im Burst 2','Eingang im Burst 3']);
-  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert, serialisiert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
+  assert.deepEqual(remoteMessageAudit.crossWindowBurstIds,['remote-cross-window-1','remote-cross-window-2'],
+    'Incoming messages from two windows subscribed to the same conversation must share one persistence queue.');
+  assert.deepEqual(remoteMessageAudit.crossWindowBurstTexts,['Mehrfenster-Eingang 1','Mehrfenster-Eingang 2']);
+  await chatProShell.locator('[data-open-chat="'+firstConversation.id+'"]').click();
+  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert, über alle Fenster serialisiert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
 
   // A server-side send is successful only when the adapter explicitly returns
   // the documented { accepted: true } object. False, null and malformed results
@@ -1121,6 +1148,8 @@ try{
     else delete window.HalDoServices.chat;
     delete window.__haldoPreviousChatService;
     delete window.__haldoRemoteChatSubscription;
+    delete window.__haldoRemoteChatSubscriptions;
+    delete window.__haldoCrossWindowBurstResults;
     delete window.__haldoChatSendPayloads;
     delete window.__haldoChatSendResult;
     delete window.__haldoChatSendReject;
