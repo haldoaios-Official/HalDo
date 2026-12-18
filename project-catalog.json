@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 88655
+      "size": 90902
     },
     {
       "path": "app-manager.js",
@@ -766,14 +766,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 99378
+      "size": 102176
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 87889
+      "size": 89671
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -801,7 +801,7 @@
       "type": "Markdown",
       "area": "HalDo Produktplanung und Dokumentation",
       "status": "documentation",
-      "size": 19781
+      "size": 21630
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -913,7 +913,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 80302
+      "size": 83775
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6261,7 +6261,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30516
+      "size": 33444
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",

@@ -791,3 +791,16 @@ Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweis
 - Separater Colorful-Anatomy-Workflow [50387989101](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101): **34/34** aktuelle Browserprüfungen, **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer sowie **11/11** Skelett-/Becken-Quellraumchecks.
 
 Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+
+## PR #289 – aktueller Voll-CI-/Chat-Pro-Auditstand auf 2705a23 (19.12.2026)
+
+**Exakter CI-Head:** `2705a230dde6c6ebd9ac7dff2159173e1ff29b5f` · PR #289 offen, Draft und ungemergt · **19/19 Workflows erfolgreich**.
+
+- Experience [Run 50407592906](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906): 40/40 Haupt-Chromium-, 45/45 dynamische Accessibility-, 3/3 Basis-Accessibility- und 5/5 native Autofillchecks. Chat Pro 3/3 Kernblöcke und 2/2 Adapterverträge.
+- NVDA [Run 50407593005](https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005): 29/29 echte Sprachansagen über acht Apps, 30/30 Gesamtprüfungen.
+- Media Studios [Run 50407592772](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772): 34/34 Core, 15/15 Haupt-Shell, 12/12 ZIP-Portabilität.
+- Colorful Anatomy [Run 50407592961](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961): 34/34 aktuelle Browserchecks, 11/11 Skelett-/Beckenprüfungen, 179/179 lokale GLB-Teile.
+- Inventory [Run 50407592872](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Projektkataloggrößen; Acceptance-Gate PASS. Live-Smokes betreffen nur die bereits veröffentlichte Main-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+
+Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; die zehn Commits bis zum CI-Head ändern nur Regressionstests, Testnachweise, Chat-Dokumentation, Worklog und Katalog. **Produktabnahme:** 0 vollständig akzeptiert, 10 teilweise browsergeprüft, 86 individuelle Abnahmen offen. Alle neun Release-Gates pro Teilnachweis bleiben offen. Kein Merge und kein PR-Branch-Deploy; `main` und Pages unverändert.

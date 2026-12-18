@@ -137,3 +137,14 @@ Der Chromium-Test verzögert PBKDF2 deterministisch und schließt anschließend 
 ### Explizites Re-Key für alte 210k-v2-Tresore
 
 Der Eigentümer eines geöffneten 210.000er-Archivs sieht nun in der Datenschutzleiste den Hinweis auf das ältere KDF-Profil und kann eine explizite Aktualisierung starten. Er muss die aktuelle Passphrase erneut eingeben und eine mindestens 12 Zeichen lange neue Passphrase zweimal bestätigen; dieselbe Passphrase darf beibehalten werden. Vor dem synchronen Storage-Write werden alter Ciphertext, entschlüsselter Zustand, neuer 600k-Umschlag und dessen AES-GCM-Read-back geprüft. Das neue Envelope verwendet frisches Salt und IV. Bei falscher alter Passphrase, geänderter Revision, parallel verändertem Store oder verweigertem Schreibvorgang bleibt der alte 210k-Umschlag erhalten. Es gibt keine automatische Hintergrundmigration ohne Nutzerbestätigung.
+
+
+## Chat Pro – eingehende Adapter-Bursts, Multi-Fenster-Warteschlange und strikte Annahme – 19.12.2026
+
+Auf dem vollständig geprüften PR-Head `2705a230dde6c6ebd9ac7dff2159173e1ff29b5f` bestand der Experience-Workflow [50407592906](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906) alle 40/40 Haupt-Chromiumchecks. Zwei getrennte Chat-Pro-Fenster abonnieren dieselbe Unterhaltung; gleichzeitige eingehende Ereignisse teilen jetzt eine modulweite Persistenzwarteschlange. Jeder Eintrag liest den neuesten Tresorstand erst nach Abschluss des vorherigen verschlüsselten Writes. Abgebrochene/gestoppte Subscriptions verwerfen noch wartende Ereignisse; doppelte IDs werden ignoriert. Unbekannte Providerfelder werden nicht in den gespeicherten Zustand übernommen.
+
+Der ausgehende Vertrag wurde mit sieben Ergebnisfällen geprüft. Ausschließlich ein Antwortobjekt mit dem booleschen Feld `accepted: true` zählt als Annahme. `accepted: false`, leere Objekte, Arrays, falsche Typen, `null` und abgelehnte Promises bleiben fehlgeschlagen statt als zugestellt angezeigt zu werden. Die Nachrichten-ID wird als stabile Idempotenzkennung übergeben; ein echter Server muss Wiederholungen und die Gesprächsmitgliedschaft serverseitig kontrollieren.
+
+Der separate NVDA-Lauf [50407593005](https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005) bestätigt 2/2 tatsächliche Ansagen für die Chat-Pro-Tresor-Passphrase und deren Bestätigungsfeld. Der persönliche Lautsprecher-/Kopfhörer-Hörtest ist damit nicht ersetzt.
+
+**Grenze:** Dies ist die Browser-/Adapterregression eines lokalen Chatclients, kein angeschlossener Chatserver, keine authentifizierte Mehrbenutzerzustellung, keine Ende-zu-Ende-Verschlüsselung und kein Dateibyte-Transport. Chat Pro bleibt `partial`; alle neun App-Release-Gates bleiben offen.

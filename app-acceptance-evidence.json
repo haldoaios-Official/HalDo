@@ -173,8 +173,8 @@
             "36 regionale Kandidaten mit SHA-gepinnten Quellen und gesperrtem Solver",
             "echte Quellvertex-/Dreiecks-Evidenz, abgelehnte manipulierte Imports und gesperrte parallele Importtransaktionen"
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961",
           "passedChecks": 11,
           "totalChecks": 11,
           "note": "11 explizite PASS-Meldungen in der abschließenden Chromium-Phase: sichtbarer 179-GLB-Skelett-Viewer, getrennte Becken-Quellgruppe, 36 SHA-gepinnte Kandidaten, sichere JSON-Wiederherstellung, Manipulationsschutz, Import-Transaktionssperren, Isolation/Reset und keine Browserfehler."
@@ -195,8 +195,8 @@
             "Der veröffentlichte Arztbuch-Einstieg öffnet den kanonischen verschlüsselten Tresor-Sperrbildschirm.",
             "Die separate Anatomie-Übersicht zeigt „Farbige Anatomie“, den Hinweis auf das persönliche 2D-Porträt und den funktionierenden Startweg."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
           "note": "7/7 lesende Live-GitHub-Pages-Smoke-Assertions im PR-Inventurlauf. Geprüft wurde ausschließlich die bereits veröffentlichte offizielle main-Website: Hauptindex, 179-Einträge-Anatomiekatalog, leerer Landmarken-Template-Vertrag mit glTF-Meter-Nachweis, Launcher, freigegebenes persönliches 2D-Porträt, sichtbare 3D-Canvas/Landmarken-Oberfläche und Arztbuch-Lockscreen. Dies belegt keinen Deploy des PR-Branches, kein vollständiges persönliches 3D-Körpermodell und keine klinische Freigabe."
         },
         {
@@ -237,8 +237,8 @@
             "Manipulierte regionale Beobachtungsimporte werden fail-closed abgewiesen und überschreiben keine vorherigen Beobachtungen.",
             "Keine ungefangenen Browserfehler in den beiden Anatomie-Testphasen."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961",
           "note": "34/34 kanonische Chromium-Prüfungen im aktuellen PR-Lauf; die Skelett-Regression bestätigt zusätzlich alle 179/179 lokalen GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben quellgetrennt; manipulierte Imports fail-closed. Dies ist keine medizinische oder klinische Fachfreigabe."
         }
       ],
@@ -505,8 +505,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 9,
           "totalChecks": 9,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
           "verifiedScopes": [
             "Aktuell veröffentlichte GitHub-Pages-Hauptseite öffnet ohne lokalen Server.",
             "Bestehende QR-App-ID und lokale UTF-8-Renderer-Registrierung sind in der veröffentlichten Registry vorhanden.",
@@ -562,8 +562,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 6,
           "totalChecks": 6,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
           "verifiedScopes": [
             "Aktuell veröffentlichte QR Sticker-App öffnet über den bestehenden Registry-Eintrag.",
             "Mehrere Sticker werden lokal gerendert; Textausgabe verhindert HTML-Ausführung.",
@@ -663,8 +663,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 34,
           "totalChecks": 34,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Groove/Arrangement, Web-Audio-Playback, PCM-WAV- und Standard-MIDI-Export.",
             "WAV-Import, Decodierung, lokale IndexedDB-Speicherung, reale Wiedergabe, Clip-Trim/Gain/Pan und nachweisbarer Audioinhalt im WAV-Render.",
@@ -679,8 +679,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 15,
           "totalChecks": 15,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Echte Haupt-Shell und Music-Studio-Modul werden geladen; Storage-Write-Fehler erhalten den vorherigen bestätigten Projektstand.",
             "Fehlerzustand wird sichtbar; das Fenster kann geschlossen werden; Wiedergabe, Timer und AudioContext werden freigegeben."
@@ -694,8 +694,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 12,
           "totalChecks": 12,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "ZIP-Export/Import echter WAV-Binärdateien; JSON-only-Export bleibt getrennt.",
             "Versioniertes Manifest, feste relative Dateipfade und SHA-256-Prüfsummen.",
@@ -713,8 +713,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 1,
           "totalChecks": 1,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Zwei unterschiedliche Liedtexte bei identischer Songidee und unveränderten übrigen Songparametern erzeugen unterschiedliche Piano-Roll-Notenfolgen.",
             "Eine neue Skizze verlangt ausdrückliche Bestätigung, wenn bereits Song-Patterns/Arrangement-Inhalte existieren.",
@@ -735,8 +735,8 @@
             "Die Eingabefelder im Song-Composer besitzen eindeutige IDs.",
             "Die Prüfung ist Teil der 27/27 aktiven Media-Studio-Chromium-Checks."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "note": "1/1 expliziter Song-Studio-Accessibility-PASS-Block im aktuellen 33/33 Media-Core-Lauf auf de5daef6. Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Instrumentwünsche besitzen sichtbare Labels und eindeutige IDs."
         },
         {
@@ -746,8 +746,8 @@
           "workflowFile": ".github/workflows/validate-native-accessibility.yml",
           "passedChecks": 3,
           "totalChecks": 3,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
           "verifiedScopes": [
             "NVDA liest das Songideen-Textfeld mit dem zugänglichen Namen „Beschreibe deinen Song“ vor.",
             "NVDA liest das Liedtextfeld mit dem zugänglichen Namen „Liedtext / Lyrics“ vor.",
@@ -794,8 +794,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 34,
           "totalChecks": 34,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Echte WebM-Testdatei wird unabhängig durch Chromium decodiert.",
             "Video Studio importiert den Clip über seine echte Oberfläche und liest Breite, Höhe und Dauer.",
@@ -811,8 +811,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 15,
           "totalChecks": 15,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Video-Metadaten-Speicherfehler werden angezeigt; Retry stellt den normalen Zustand wieder her.",
             "Schließen des Video-Fensters widerruft jede zuvor erzeugte temporäre Blob-URL.",
@@ -827,8 +827,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 2,
           "totalChecks": 2,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Fensterschluss während verzögertem MediaRecorder.onstop unterdrückt partielle WebM-Downloads.",
             "Fensterschluss während eines ausstehenden video.play()-Promises bricht Rendering ab, gibt die Canvas-Capture-Spur frei und verhindert Teildownloads."
@@ -842,8 +842,8 @@
           "workflowFile": ".github/workflows/validate-media-studios.yml",
           "passedChecks": 1,
           "totalChecks": 1,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
           "verifiedScopes": [
             "Video-Vorschau besitzt den zugänglichen Namen Videovorschau.",
             "Statusmeldung ist role=status und aria-live=polite.",
@@ -861,12 +861,10 @@
       "maturity": "partial",
       "verifiedScopes": [
         "Zwei Chat-Unterhaltungen lassen sich gleichzeitig in getrennten HalDo-Fenstern öffnen; das erste Fenster behält seine aktive Unterhaltung.",
-        "Desktop-Chatansicht zeigt die getrennten Bereiche für Unterhaltungen, Nachrichten und Kontext/Datenschutz.",
-        "Lokale Textnachrichten werden im vorhandenen Store gespeichert; ohne HalDoServices.chat wird keine Serverzustellung behauptet.",
-        "Die ausdrückliche KI-Freigabe bleibt standardmäßig deaktiviert.",
-        "Dateiübertragung ist sichtbar deaktiviert; es wird kein Dateiupload oder Versand vorgetäuscht.",
-        "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert.",
-        "Die Chat-Arbeitsbereiche bleiben bei 900 px in drei nutzbaren Spalten und stapeln sich bei 390 px ohne horizontales Quetschen."
+        "Lokale Nachrichten bleiben im verschlüsselten Gerätetresor; ein fehlender Chatserver wird nicht als Zustellung dargestellt.",
+        "Eingehende Adapter-Nachrichten werden begrenzt, dedupliziert und über alle Chat-Fenster serialisiert; unbekannte Providerdaten werden verworfen.",
+        "Ausgehend bestätigt ausschließlich { accepted: true } eine Adapterannahme; ungültige Antworten und Fehler bleiben als fehlgeschlagen sichtbar.",
+        "NVDA spricht beide Chat-Pro-Tresor-Passphrasefelder mit ihren zugänglichen Namen aus."
       ],
       "openGates": [
         "registry",
@@ -885,23 +883,53 @@
           "name": "Chat Pro: Mehrfenster, lokale Nachrichten und responsive Chatansicht",
           "testFile": "scripts/test-experience-system-browser.mjs",
           "workflowFile": ".github/workflows/validate-experience-system.yml",
-          "passedChecks": 5,
-          "totalChecks": 5,
+          "passedChecks": 3,
+          "totalChecks": 3,
           "verifiedScopes": [
             "Zwei Chat-Unterhaltungen lassen sich gleichzeitig in getrennten HalDo-Fenstern öffnen; das erste Fenster behält seine aktive Unterhaltung.",
             "Desktop-Chatansicht zeigt die getrennten Bereiche für Unterhaltungen, Nachrichten und Kontext/Datenschutz.",
-            "Lokale Textnachrichten werden im vorhandenen Store gespeichert; ohne HalDoServices.chat wird keine Serverzustellung behauptet.",
+            "Lokale Textnachrichten werden im verschlüsselten Gerätetresor gespeichert; ohne HalDoServices.chat wird keine Serverzustellung behauptet.",
             "Die ausdrückliche KI-Freigabe bleibt standardmäßig deaktiviert.",
-            "Dateiübertragung ist sichtbar deaktiviert; es wird kein Dateiupload oder Versand vorgetäuscht.",
-            "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert.",
-            "Die Chat-Arbeitsbereiche bleiben bei 900 px in drei nutzbaren Spalten und stapeln sich bei 390 px ohne horizontales Quetschen."
+            "Dateiübertragung bleibt sichtbar deaktiviert, solange keine echte Dateibyte-Übertragung angebunden ist."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
-          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen 38/38 Experience-System-Chromiumlauf auf de5daef6. Die App bleibt lokal gekennzeichnet, solange kein vertrauenswürdiger Chat-Serveradapter verbunden ist; es gibt keine behauptete Zustellung."
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
+          "note": "3/3 getrennte Chat-Pro-Kernprüfungen im vollständigen Experience-System-Chromiumlauf auf dem exakten CI-Head 2705a23. Zwei Chat-Fenster, drei Arbeitsbereiche und lokale Tresorpersistenz sind geprüft; dies ist keine produktive Serverzustellung."
+        },
+        {
+          "id": "chat-pro-adapter-contract-browser",
+          "name": "Chat Pro: normalisierter eingehender Nachrichtenstrom und strikter ausgehender Adaptervertrag",
+          "testFile": "scripts/test-experience-system-browser.mjs",
+          "workflowFile": ".github/workflows/validate-experience-system.yml",
+          "passedChecks": 2,
+          "totalChecks": 2,
+          "verifiedScopes": [
+            "Eingehende Nachrichten werden auf bekannte Felder und Längen begrenzt, doppelte IDs werden ignoriert, unbekannte Providerfelder verworfen.",
+            "Drei gleichzeitige eingehende Nachrichten werden in Reihenfolge verschlüsselt gespeichert; zwei gleichzeitig abonnierende Chat-Fenster teilen dieselbe globale Persistenzwarteschlange.",
+            "Nur ein Antwortobjekt mit accepted === true gilt als vom Adapter angenommen; Ablehnung, leeres Objekt, Array, falsch typisierter Wert, null und Promise-Fehler bleiben fehlgeschlagen.",
+            "Jede ausgehende Nachricht übergibt eine eigene stabile Nachrichten-ID und den richtigen Unterhaltungstext an den Adapter."
+          ],
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
+          "note": "2/2 dedizierte Chat-Pro-Adapter-PASS-Blöcke im Workflow 50407592906 auf Head 2705a23. Lokale Eingangspersistenz und Antwortvertrag sind regressionsgeprüft; dies ersetzt keinen produktiven Chatserver."
+        },
+        {
+          "id": "chat-pro-nvda-speech-labels",
+          "name": "Chat Pro: echte NVDA-Ansagen für die Tresor-Passphrase und Bestätigung",
+          "testFile": "scripts/test-nvda-screenreader.mjs",
+          "workflowFile": ".github/workflows/validate-native-accessibility.yml",
+          "passedChecks": 2,
+          "totalChecks": 2,
+          "verifiedScopes": [
+            "NVDA-Sprachmodul gibt das Feld „Passphrase“ im Chat-Pro-Tresor aus.",
+            "NVDA-Sprachmodul gibt das Feld „Passphrase bestätigen“ im Chat-Pro-Tresor aus."
+          ],
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
+          "note": "2/2 tatsächliche NVDA-Sprachansagen im Windows-NVDA-Lauf 50407593005 auf Head 2705a23. Das persönliche Lautsprecher-/Kopfhörer-Hörerlebnis bleibt zusätzlich manuell zu bestätigen."
         }
       ],
-      "note": "Begrenzter Browser-Teilnachweis. Offen bleiben insbesondere authentifizierte Mehrbenutzerzustellung, Konto-/Kontaktverwaltung, Ende-zu-Ende-Verschlüsselung, verschlüsselte lokale Speicherung, echte Dateibyte-Übertragung, Synchronisierung und mobile/Barrierefreiheits-Abnahme. Alle neun App-Release-Gates bleiben offen."
+      "note": "Chat Pro bleibt ein partieller lokaler Chatbereich. Eingangs-/Ausgangsadapterverträge, Mehrfenster-Persistenz, verschlüsselter Gerätetresor und NVDA-Feldansagen sind getestet. Es gibt weiterhin keinen produktiven Chatserver, keine authentifizierte Mehrbenutzerzustellung, keine Ende-zu-Ende-Verschlüsselung und keinen Datei-Byte-Transport."
     },
     {
       "appId": "emoji-pro",
@@ -941,8 +969,8 @@
             "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
             "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
           "note": "Drei explizite Emoji-Pro-Max-Erlebnis-PASS-Blöcke im aktuellen 38/38 Experience-System-Chromium-Lauf auf 3b4c0c14; persönliche Porträts, Handlungsreihenfolge, portabler Stickerexport und Chatübergabe sind erneut geprüft."
         },
         {
@@ -957,8 +985,8 @@
             "Alle Feld-IDs innerhalb des geöffneten Emoji-Pro-Fensters sind eindeutig.",
             "Die Prüfung läuft in der echten HalDo-Haupt-Shell und ist Teil des 36/36 Experience-System-Chromium-Laufs."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
           "note": "1/1 expliziter Accessibility-PASS-Block im aktuellen Experience-System-Workflow auf de5daef6; alle Szenenfelder besitzen eindeutige IDs und zugängliche Beschriftungen."
         },
         {
@@ -976,8 +1004,8 @@
             "Ein fehlgeschlagener Szenen-Update-Write erhält alten Ciphertext und bestätigten In-Memory-Stand; bestätigtes Löschen bleibt im verschlüsselten Umschlagformat.",
             "Pagehide und Schließen des letzten Emoji-Fensters sperren den Tresor und entfernen entschlüsselte Szenen aus der App-API."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
           "note": "1/1 eigener Emoji-Tresor-PASS-Block im Experience-System-Chromium-Lauf auf 3b4c0c14. Der Nachweis deckt die lokale Browser-Verschlüsselung und konkrete Fehler-/Migrationspfade ab; er ist keine E2E-, Konten-/Cloud-, Wiederherstellungs- oder private Fotoablage-Freigabe. Alle neun App-Release-Gates bleiben offen."
         },
         {
@@ -987,8 +1015,8 @@
           "workflowFile": ".github/workflows/validate-native-accessibility.yml",
           "passedChecks": 2,
           "totalChecks": 2,
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
           "verifiedScopes": [
             "NVDA liest die Tresor-Passphrase mit dem zugänglichen Namen „Tresor-Passphrase“ vor.",
             "NVDA liest das Szenenbeschreibungsfeld mit dem zugänglichen Namen „Beschreibe dein Emoji wie in einem Chat“ vor."
@@ -1006,8 +1034,8 @@
             "Der dynamische Szenenstatus bleibt mit role=status und aria-live=polite für assistive Technik verfügbar.",
             "Nach „Szene aus Text erstellen“ spricht NVDA die lokale Statusmeldung „Szene lokal aus deinem Text zusammengestellt“ tatsächlich aus."
           ],
-          "lastSuccessfulCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147",
+          "lastSuccessfulCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
           "note": "1/1 zusätzliche echte NVDA-Live-Region-Sprachausgabe im erfolgreichen 29/29-Speech-Run auf dem aktuellen PR-Head; zusammen mit 28 Feldansagen und dem getrennten JavaScript-Fehlercheck 30/30 Gesamtprüfungen."
         }
       ],
@@ -1057,9 +1085,9 @@
   "currentPrCandidateVerification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
-    "codeTestedCommit": "921aec096c8d1740e2586c4e77a79a5d00519c51",
-    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
-    "testedOn": "2026-12-18",
+    "codeTestedCommit": "1824611a8bc5c39806a354ed576ec43abaa03706",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
+    "testedOn": "2026-12-19",
     "runtimeCategorySnapshot": {
       "categories": 26,
       "registryApps": 96,
@@ -1077,56 +1105,56 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Für den exakten PR-Head d93a7fe90708567720bb5efdf8fc680a9aa15822 sind alle 19/19 Pull-Request-Workflows abgeschlossen und erfolgreich; 0 fehlgeschlagen, 0 aktiv. Der getrennt ausgewiesene Produkt-Code-Head bleibt 921aec096c8d1740e2586c4e77a79a5d00519c51: Der Vergleich von dort bis d93a7fe90708567720bb5efdf8fc680a9aa15822 umfasst 20 Commits und acht geänderte Dateien ausschließlich für Tests, NVDA-Prüfskripte, Acceptance-Evidenz, Katalog und Dokumentation; keine Produktmodule wurden geändert. Experience System: 38/38 Chromium-Checks, dynamische Formular-/Keyboard-/Mobile-Accessibility 45/45, Haupt-Shell-Accessibility 3/3 und natives Chromium-Autofill 5/5. Windows NVDA: 29/29 echte Sprachansagen über acht Apps und 30/30 Gesamtprüfungen; unter anderem werden Emoji-Live-Status sowie Emoji-/Musikstudio-Formularnamen gesprochen. Die manuelle Hörbestätigung auf einem persönlichen Windows-Gerät bleibt separat. Media Studios: 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; echter WebM-Export und zwei Abbruchpfade beim Fensterschluss bestanden. Colorful Anatomy: 34/34 aktuelle Browserprüfungen, 11/11 Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett; vier Becken-GLBs bleiben quellgetrennt. Kein medizinischer oder klinischer Fachnachweis. App Inventory Audit: 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Kataloggrößen; Acceptance-Gate PASS. Haupt-Shell-Struktur 3/3. Read-only Main-Pages-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. PR-Kandidat: 96 Registry-Apps, 135 eindeutige A–Z-Platzierungen, 39 offene benannte Planreferenzen und 240 unbenannte Sollplätze. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung. Emoji Pro Max besitzt keinen produktiven KI-Bildprovider und keine Passwortwiederherstellung. Music Studio besitzt keinen produktiven KI-Song-/Stimmprovider. PR #289 bleibt Open · Draft · ungemergt. Der PR-Branch wurde nicht deployed; main und GitHub Pages blieben unverändert.",
-    "musicStudioLyricsTestCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
-    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
-    "latestFullPrCiCommit": "d93a7fe90708567720bb5efdf8fc680a9aa15822",
+    "note": "Der Produkt-Code-Head ist 1824611a8bc5c39806a354ed576ec43abaa03706; der Vergleich bis zum geprüften vollständigen PR-Head 2705a230dde6c6ebd9ac7dff2159173e1ff29b5f umfasst zehn nachfolgende Commits und ausschließlich Experience-/NVDA-Testkorrekturen, Dokumentation und Projektkatalog, keine weiteren Produktmoduländerungen. Auf dem exakten PR-Head 2705a230dde6c6ebd9ac7dff2159173e1ff29b5f sind alle 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv. Experience System: 40/40 Haupt-Chromiumchecks, dynamische Formular-/Keyboard-/Mobile-Accessibility 45/45, Haupt-Shell-Accessibility 3/3 und natives Chromium-Autofill 5/5; 112 PASS-markierte Logzeilen. Chat Pro: 3/3 Kern- und 2/2 Adaptervertrags-PASS-Blöcke; nur { accepted: true } bestätigt die Adapterannahme. Windows NVDA: 29/29 tatsächliche Sprachansagen über acht Apps und 30/30 Gesamtprüfungen; Chat-Pro-Tresor, Emoji-Porträts und Live-Region sowie Song-Composer-Felder werden gesprochen. Die manuelle Hörbestätigung auf einem persönlichen Windows-Gerät bleibt separat. Media Studios: 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Colorful Anatomy: 34/34 aktuelle Browserprüfungen, 11/11 Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett; keine medizinische oder klinische Fachfreigabe. App Inventory Audit: 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Kataloggrößen; Acceptance-Gate PASS. Read-only Main-Pages-Smokes prüfen ausschließlich den bereits veröffentlichten Main-Stand: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Kandidat: 96 Registry-Apps, 135 eindeutige A–Z-Platzierungen, 39 offene benannte Planreferenzen und 240 unbenannte Sollplätze. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg; Musikstudio keinen produktiven KI-Song-/Stimmprovider. PR #289 bleibt Open · Draft · ungemergt. Der PR-Branch wurde nicht deployed; main und GitHub Pages blieben unverändert.",
+    "musicStudioLyricsTestCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
+    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
+    "latestFullPrCiCommit": "2705a230dde6c6ebd9ac7dff2159173e1ff29b5f",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
     "latestFullPrCiWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989204",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989242",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989120",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989199",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989098",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989127",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989100",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989092",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989133",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989166",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989162",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989105",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989070",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989081",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592784",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592827",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592883",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592779",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593023",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592826",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592852",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592782",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592839",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592929",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592828",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592909",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592761",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592762",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961"
     ],
-    "experienceSystemChecks": 110,
+    "experienceSystemChecks": 112,
     "mediaStudioCoreChecks": 34,
     "mediaStudioMainShellChecks": 15,
     "musicProjectPortabilityChecks": 12,
     "anatomyAppBrowserChecks": 66,
-    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
-    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101",
-    "latestFullPrCiTestedOn": "2026-12-18",
-    "latestFullPrCiNote": "Für den exakten PR-Head d93a7fe90708567720bb5efdf8fc680a9aa15822 sind alle 19/19 Pull-Request-Workflows abgeschlossen und erfolgreich; 0 fehlgeschlagen, 0 aktiv. Der getrennt ausgewiesene Produkt-Code-Head bleibt 921aec096c8d1740e2586c4e77a79a5d00519c51: Der Vergleich von dort bis d93a7fe90708567720bb5efdf8fc680a9aa15822 umfasst 20 Commits und acht geänderte Dateien ausschließlich für Tests, NVDA-Prüfskripte, Acceptance-Evidenz, Katalog und Dokumentation; keine Produktmodule wurden geändert. Experience System: 38/38 Chromium-Checks, dynamische Formular-/Keyboard-/Mobile-Accessibility 45/45, Haupt-Shell-Accessibility 3/3 und natives Chromium-Autofill 5/5. Windows NVDA: 29/29 echte Sprachansagen über acht Apps und 30/30 Gesamtprüfungen; unter anderem werden Emoji-Live-Status sowie Emoji-/Musikstudio-Formularnamen gesprochen. Die manuelle Hörbestätigung auf einem persönlichen Windows-Gerät bleibt separat. Media Studios: 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; echter WebM-Export und zwei Abbruchpfade beim Fensterschluss bestanden. Colorful Anatomy: 34/34 aktuelle Browserprüfungen, 11/11 Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett; vier Becken-GLBs bleiben quellgetrennt. Kein medizinischer oder klinischer Fachnachweis. App Inventory Audit: 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Kataloggrößen; Acceptance-Gate PASS. Haupt-Shell-Struktur 3/3. Read-only Main-Pages-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. PR-Kandidat: 96 Registry-Apps, 135 eindeutige A–Z-Platzierungen, 39 offene benannte Planreferenzen und 240 unbenannte Sollplätze. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung. Emoji Pro Max besitzt keinen produktiven KI-Bildprovider und keine Passwortwiederherstellung. Music Studio besitzt keinen produktiven KI-Song-/Stimmprovider. PR #289 bleibt Open · Draft · ungemergt. Der PR-Branch wurde nicht deployed; main und GitHub Pages blieben unverändert.",
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961",
+    "latestFullPrCiTestedOn": "2026-12-19",
+    "latestFullPrCiNote": "Der Produkt-Code-Head ist 1824611a8bc5c39806a354ed576ec43abaa03706; der Vergleich bis zum geprüften vollständigen PR-Head 2705a230dde6c6ebd9ac7dff2159173e1ff29b5f umfasst zehn nachfolgende Commits und ausschließlich Experience-/NVDA-Testkorrekturen, Dokumentation und Projektkatalog, keine weiteren Produktmoduländerungen. Auf dem exakten PR-Head 2705a230dde6c6ebd9ac7dff2159173e1ff29b5f sind alle 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv. Experience System: 40/40 Haupt-Chromiumchecks, dynamische Formular-/Keyboard-/Mobile-Accessibility 45/45, Haupt-Shell-Accessibility 3/3 und natives Chromium-Autofill 5/5; 112 PASS-markierte Logzeilen. Chat Pro: 3/3 Kern- und 2/2 Adaptervertrags-PASS-Blöcke; nur { accepted: true } bestätigt die Adapterannahme. Windows NVDA: 29/29 tatsächliche Sprachansagen über acht Apps und 30/30 Gesamtprüfungen; Chat-Pro-Tresor, Emoji-Porträts und Live-Region sowie Song-Composer-Felder werden gesprochen. Die manuelle Hörbestätigung auf einem persönlichen Windows-Gerät bleibt separat. Media Studios: 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Colorful Anatomy: 34/34 aktuelle Browserprüfungen, 11/11 Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett; keine medizinische oder klinische Fachfreigabe. App Inventory Audit: 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Kataloggrößen; Acceptance-Gate PASS. Read-only Main-Pages-Smokes prüfen ausschließlich den bereits veröffentlichten Main-Stand: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Kandidat: 96 Registry-Apps, 135 eindeutige A–Z-Platzierungen, 39 offene benannte Planreferenzen und 240 unbenannte Sollplätze. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg; Musikstudio keinen produktiven KI-Song-/Stimmprovider. PR #289 bleibt Open · Draft · ungemergt. Der PR-Branch wurde nicht deployed; main und GitHub Pages blieben unverändert.",
     "anatomySkeletonBrowserChecks": 11,
     "inventoryAuditPassBlocks": 320,
     "colorfulAnatomyPassBlocks": 77,
     "videoStudioWindowCloseCancellationChecks": 2,
-    "mediaStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
+    "mediaStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
     "anatomyPagesSmokeChecks": 7,
     "qrStudioPagesSmokeChecks": 9,
     "qrStickerPagesSmokeChecks": 6,
     "mainShellStructureChecks": 3,
     "mainShellStructureTestFile": "scripts/test-index-shell-structure.mjs",
-    "mainShellStructureRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094",
-    "musicStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074",
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147",
-    "experienceSystemChromiumChecks": 38,
+    "mainShellStructureRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872",
+    "musicStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772",
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005",
+    "experienceSystemChromiumChecks": 40,
     "dynamicAccessibilityChecks": 45,
     "baseAccessibilityChecks": 3,
     "nativeAutofillChecks": 5,
@@ -1142,6 +1170,9 @@
     "videoStudioScreenreaderControlsChecks": 1,
     "videoStudioKeyboardClipReorderChecks": 1,
     "nvdaTotalChecks": 30,
-    "inventoryAuditWorkflowSteps": 80
+    "inventoryAuditWorkflowSteps": 80,
+    "chatProAdapterContractChecks": 2,
+    "chatProExperienceChecks": 3,
+    "chatProNvdaAnnouncements": 2
   }
 }
