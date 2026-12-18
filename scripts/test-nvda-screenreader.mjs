@@ -29,6 +29,7 @@ const server=http.createServer(async(req,res)=>{
 let browser,serverStarted=false;
 const errors=[];
 const checks=[];
+let speechAnnouncements=0;
 function pass(message){checks.push(message);console.log('PASS '+message);}
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 let lastSpeechViewerReadError='';
@@ -90,7 +91,13 @@ async function expectNvdaAnnouncement(locator,expected,description){
     if(normalize(utterances).includes(normalize(expected))){
       const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
-      await fs.appendFile(output,description+'\nSpeech engine: '+evidence+'\nSpeech Viewer window: open\n\n','utf8');
+      speechAnnouncements++;
+      await fs.appendFile(output,[
+        description,
+        'Speech engine: '+evidence,
+        'Speech Viewer window: open',
+        ''
+      ].join(String.fromCharCode(10))+String.fromCharCode(10),'utf8');
       pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
       console.log('NVDA '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
@@ -128,7 +135,14 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
     if(normalize(utterances).includes(normalize(expected))){
       const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
-      await fs.appendFile(output,description+'\nLive region: '+status+'\nSpeech engine: '+evidence+'\nSpeech Viewer window: open\n\n','utf8');
+      speechAnnouncements++;
+      await fs.appendFile(output,[
+        description,
+        'Live region: '+status,
+        'Speech engine: '+evidence,
+        'Speech Viewer window: open',
+        ''
+      ].join(String.fromCharCode(10))+String.fromCharCode(10),'utf8');
       pass('NVDA-Sprachmodul hat die dynamische Statusmeldung "'+expected+'" aus der höflichen Live-Region ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
       console.log('NVDA live '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
@@ -296,7 +310,9 @@ try{
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Fehler während der echten NVDA-Sitzung.');
-  console.log('HalDo NVDA Screenreader: '+checks.length+'/'+checks.length+' real speech announcements verified.');
+  assert.equal(speechAnnouncements,29,'The eight-app NVDA session must verify exactly 29 real speech announcements.');
+  assert.equal(checks.length,30,'The NVDA job must pass 30 total checks: 29 speech announcements plus the JavaScript-error assertion.');
+  console.log('HalDo NVDA Screenreader: '+speechAnnouncements+'/29 real speech announcements verified; '+checks.length+'/'+checks.length+' total checks passed.');
 }finally{
   if(browser)await browser.close();
   if(serverStarted)await new Promise(resolve=>server.close(resolve));

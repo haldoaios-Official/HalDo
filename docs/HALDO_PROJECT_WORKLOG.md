@@ -359,3 +359,14 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - Inventur: **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Project-Catalog-Größen; A–Z-/Shell-Verträge sowie read-only Main-Pages-Smokes Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6 bestanden.
 - Die Acceptance-Metadaten und der Acceptance-Testvertrag wurden auf diesen nachgewiesenen Code-Head synchronisiert. Die Produktreife bleibt unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
 - PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. Der neue Evidenz-/Dokumentationscommit muss seinen eigenen vollständigen PR-CI-Lauf bestehen.
+
+
+### PR #289 – NVDA-Live-Region und vollständiger 19/19-Nachweis – 18.12.2026
+- Exakter vollständig geprüfter Code-Head: `c7d89c411a30b28f0d289a550a1eb26034eb30a9`; alle **19/19** Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+- NVDA: **29 echte Sprachansagen** über acht Apps: 28 Feldansagen plus eine neue Emoji-Pro-Max-Live-Region-Ansage. Zusammen mit dem getrennten JavaScript-Fehlercheck sind **30/30 Gesamtprüfungen** erfolgreich.
+- Die neue Emoji-Statusprüfung verifiziert `role=status`, `aria-live=polite`, die sichtbare Statusänderung und die tatsächliche Ausgabe durch die NVDA-Sprach-Engine. Der Aktionsbutton heißt korrekt „Szene aus Text erstellen“ und behauptet keine verfügbare KI-Bildgenerierung.
+- Dynamische Formular-/Keyboard-/Mobile-Accessibility: **45/45**; Experience Chromium **38/38**; Haupt-Shell-Accessibility **3/3**; natives Autofill **5/5**.
+- Inventur: **80/80 Schritte**, **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Project-Catalog-Größen; Pages-Smokes auf dem bereits veröffentlichten Main: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- Media Studios: **33/33**, **15/15**, **12/12**; Colorful Anatomy **34/34** und **179/179** GLB-Teile. Keine KI-/Medizin-/Produktvollfreigabe daraus ableiten.
+- Die strukturierte Acceptance-Evidenz führt den neuen Live-Region-Nachweis separat mit 1/1. Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis offen.
+- PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy. Der neue Dokumentations-/Evidenzcommit benötigt seinen eigenen frischen vollständigen CI-Lauf.
