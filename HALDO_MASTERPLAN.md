@@ -835,3 +835,16 @@ Der folgende Ausbau liegt ausschließlich im Feature-Branch \`feat/haldo-chat-em
 - Der Ablauf produziert keine menschliche oder KI-Gesangsstimme und verwendet noch keine Original-Samples der gewählten traditionellen Instrumente.
 - Ein echter KI-Lyrics-/Audio-Provider bleibt backendseitig offen; ohne Adapter bleiben KI-Tasten gesperrt.
 
+
+
+## PR #289 – aktueller verifizierter Kandidatenstand (18.12.2026)
+
+Der aktuelle Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` wurde auf dem exakten Commit `de5daef6c56027fa9194e958db61b0991b0453ad` geprüft. Alle **19/19 PR-Workflows** sind erfolgreich; 0 fehlgeschlagen. Der Branch liegt 382 Commits vor und 0 hinter `main`.
+
+- Chat Pro: app-spezifische Mehrfenster-/lokale Nachrichtenprüfungen bestehen; Zustellung bleibt lokal, solange kein echter Chat-Serveradapter vorliegt.
+- Emoji Pro Max: persönliche HalDo-Porträts, Handlungssequenz, Gedankenblase, portabler SVG-/PNG-Sticker, lokaler AES-GCM-Szenen-Tresor und Fehler-/Migrationspfade geprüft. Die lokale Wortzuordnung ist keine Bild-KI.
+- Musikstudio: bestehende DAW bleibt erhalten; Songidee/Lyrics erzeugen lokal editierbare Instrumentalpatterns und Piano-Roll-Melodien, WAV/MIDI und ZIP-Projekte wurden geprüft. Keine KI-Singstimme oder produktive Text-to-Music-Engine ohne Backend.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps; darin die neuen Emoji- und Song-Composer-Felder.
+- Anatomie: 34/34 Browserchecks und 179/179 geladene GLB-Teile; die Quellraum-/Viewer-Tests sind keine klinische Freigabe.
+
+**Release-Grenze:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. `main` und GitHub Pages wurden nicht geändert.
