@@ -992,6 +992,7 @@
     "anatomySkeletonBrowserChecks": 11,
     "inventoryAuditPassBlocks": 281,
     "colorfulAnatomyPassBlocks": 77,
-    "videoStudioWindowCloseCancellationChecks": 2
+    "videoStudioWindowCloseCancellationChecks": 2,
+    "mediaStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50256817973"
   }
 }
