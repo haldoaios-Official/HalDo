@@ -1013,6 +1013,16 @@ try{
     const burstResults=await Promise.all(burst.map(message=>receive(message)));
     window.__haldoRemoteBurstResults=burstResults;
   });
+  // The second pop-out is currently above the original window. Focus the
+  // original HalDo window before interacting with its conversation navigation.
+  await page.evaluate(windowId=>{
+    const target=document.getElementById(windowId);
+    if(!target||!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function'){
+      throw new Error('The original Chat Pro window could not be focused for the multi-window subscription test.');
+    }
+    window.HalDo.Win.focus(target);
+  },chatProWindowId);
+  await settleWindowAnimations(chatProWindow);
   // Subscribe to the same conversation from the original chat window as well.
   await chatProShell.locator('[data-open-chat="'+secondConversation.id+'"]').click();
   await page.waitForFunction(conversationId=>{
