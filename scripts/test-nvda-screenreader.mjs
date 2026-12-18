@@ -76,7 +76,8 @@ async function waitForSpeechViewer(){
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
   const tagName=await locator.evaluate(element=>element.tagName);
-  if(tagName==='SELECT')await locator.focus();
+  const focusOnly=tagName==='SELECT'||(tagName==='INPUT'&&await locator.getAttribute('type')==='checkbox');
+  if(focusOnly)await locator.focus();
   else await locator.click({timeout:10000});
   const deadline=Date.now()+12000;
   let latest='';
@@ -191,6 +192,8 @@ try{
   await chat.locator('[data-action="new-chat"]').click();
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
   await expectNvdaAnnouncement(chat.locator('[data-chat-input]'),'Nachricht schreiben','Chat · Nachrichtenfeld');
+  await expectNvdaAnnouncement(chat.locator('[data-chat-search]'),'Unterhaltungen suchen','Chat · Unterhaltungen durchsuchen');
+  await expectNvdaAnnouncement(chat.locator('[data-ai-consent]'),'HalDo AI darf ausgewählte Chatnachrichten sehen','Chat · ausdrückliche KI-Datenschutzfreigabe');
   await closeWindow(page,chat);
 
   const phone=await launch(page,'phone','[data-phone-number]');
@@ -217,6 +220,11 @@ try{
   await emoji.locator('[data-prompt]').waitFor({state:'visible',timeout:20000});
   await expectNvdaAnnouncement(emoji.locator('[data-prompt]'),'Beschreibe dein Emoji wie in einem Chat','Emoji Pro · Szenenbeschreibung');
   await expectNvdaAnnouncement(emoji.locator('[data-action-select]'),'Szene / Reihenfolge – mehrere Handlungen auswählen','Emoji Pro · Handlungsreihenfolge');
+  await expectNvdaAnnouncement(emoji.locator('[data-person-a]'),'Person A','Emoji Pro · erste Figur');
+  await expectNvdaAnnouncement(emoji.locator('[data-photo-a]'),'Persönliches Foto für Person A','Emoji Pro · Porträt der ersten Figur');
+  await expectNvdaAnnouncement(emoji.locator('[data-person-b]'),'Person B','Emoji Pro · zweite Figur');
+  await expectNvdaAnnouncement(emoji.locator('[data-photo-b]'),'Persönliches Foto für Person B','Emoji Pro · Porträt der zweiten Figur');
+  await expectNvdaAnnouncement(emoji.locator('[data-thought]'),'Gedankenblase','Emoji Pro · Gedankenblasentext');
   await closeWindow(page,emoji);
 
   // Music Studio: verify the text-to-song composer fields in its real desktop window.
@@ -229,6 +237,9 @@ try{
   await expectNvdaAnnouncement(music.locator('[data-song-field="genre"]'),'Genre','Musikstudio · Song-Genre');
   await expectNvdaAnnouncement(music.locator('[data-song-field="mood"]'),'Stimmung','Musikstudio · Song-Stimmung');
   await expectNvdaAnnouncement(music.locator('[data-song-field="voice"]'),'Gesang','Musikstudio · Gesangsform');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="duration"]'),'Dauer (Sekunden)','Musikstudio · gewünschte Songdauer');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="bpm"]'),'Tempo (BPM)','Musikstudio · Songtempo');
+  await expectNvdaAnnouncement(music.locator('[data-song-instrument="tembur"]'),'Tembûr','Musikstudio · Instrumentwunsch Tembûr');
   await closeWindow(page,music);
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
