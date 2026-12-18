@@ -683,3 +683,20 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 **Produktabnahme unverändert:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun Release-Gates je Teilnachweis bleiben offen. Die technischen CI-Ergebnisse sind keine Produktvollfreigabe. Die manuelle Hörbestätigung auf einem realen Windows-Gerät steht weiterhin separat aus.
 
 **Freigabegrenze:** PR #289 bleibt Draft und ungemergt. Keine Veröffentlichung dieses PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – neuester vollständiger CI-Stand auf 66de20a (18.12.2026)
+
+**Exakter PR-Head:** `66de20ac1ee376531377d1dee561a4c45a85c662` · **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- Experience System [Run 50384026097](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026097): 38/38 Chromium, 45/45 dynamische Accessibility, 3/3 Haupt-Shell-Accessibility, 5/5 Autofill.
+- Windows NVDA [Run 50384026195](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026195): 29/29 echte Sprachansagen über acht Apps, 30/30 Gesamtprüfungen.
+- Media Studios [Run 50384026209](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026209): 34/34 Core, 15/15 Haupt-Shell, 12/12 ZIP-Portabilität.
+- Colorful Anatomy [Run 50384026092](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026092): 34/34 Browserprüfungen, 179/179 GLB-Teile im sichtbaren Skelett-Viewer und 11/11 dedizierte Skelett-/Becken-Quellraumprüfungen.
+- App Inventory Audit [Run 50384026147](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026147): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 Dateien und bytegenaue Kataloggrößen; Haupt-Shell 3/3. Live-Main-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- Arztbuch [Run 50384026093](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026093): alle Vault-, Edge-, Legacy- und Patienten-/Fallverwaltungs-Schritte erfolgreich.
+
+Der Produkt-Code-Nachweis bleibt getrennt bei `921aec096c8d1740e2586c4e77a79a5d00519c51`; der Vergleich bis `66de20ac1ee376531377d1dee561a4c45a85c662` enthält ausschließlich Tests, Evidenz, NVDA-Prüfskripte, Katalog und Dokumentation, keine Produktmoduländerungen.
+
+**Acceptance bleibt streng:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps, 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. Die CI ist keine Produktionsfreigabe. Die manuelle Hörbestätigung auf einem echten Windows-Gerät steht separat aus. Kein Merge, kein PR-Branch-Deploy; `main` und GitHub Pages blieben unverändert.
