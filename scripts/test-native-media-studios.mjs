@@ -544,6 +544,7 @@ try {
     const owner = root.closest('.win-pro, .window, .window-pro');
     if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Lifecycle-Test.');
     owner.remove();
+    window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
   });
   await page.waitForTimeout(30);
   await page.evaluate(() => {
@@ -601,6 +602,7 @@ try {
     const owner = root.closest('.win-pro, .window, .window-pro');
     if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Audio-Lifecycle-Test.');
     owner.remove();
+    window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
   });
   await page.waitForTimeout(30);
   await page.evaluate(() => {
