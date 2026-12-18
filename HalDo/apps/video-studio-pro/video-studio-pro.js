@@ -88,8 +88,27 @@
       var recorder = null;
       var exportCanvas = null;
       var exportRaf = 0;
+      var exportAbortController = null;
 
       function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
+      function waitForExportOperation(operation, signal) {
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          function cleanup() {
+            if (signal) signal.removeEventListener('abort', onAbort);
+          }
+          function finish(error, value) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (error) reject(error); else resolve(value);
+          }
+          function onAbort() { finish(new Error('Das Studiofenster wurde während des Exports geschlossen.')); }
+          if (signal && signal.aborted) { onAbort(); return; }
+          if (signal) signal.addEventListener('abort', onAbort, {once:true});
+          Promise.resolve(operation).then(function (value) { finish(null, value); }, finish);
+        });
+      }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
       function updateOverlay() {
@@ -183,28 +202,59 @@
         });
         renderClips();
       }
-      function loadPreviewClip(index) {
+      function loadPreviewClip(index, signal) {
         var c = clips[index];
         if (!c || !c.url || c.missing) return Promise.reject(new Error('Quelldatei fehlt.'));
         return new Promise(function (resolve, reject) {
-          function ready() { video.onloadedmetadata = null; video.onerror = null; resolve(); }
+          var settled = false;
+          function cleanup() {
+            if (video.onloadedmetadata === ready) video.onloadedmetadata = null;
+            if (video.onerror === failed) video.onerror = null;
+            if (signal) signal.removeEventListener('abort', aborted);
+          }
+          function finish(error) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (error) reject(error); else resolve();
+          }
+          function ready() { finish(); }
+          function failed() { finish(new Error('Video konnte nicht geladen werden: ' + c.name)); }
+          function aborted() { finish(new Error('Studio wurde geschlossen.')); }
+          if (signal && signal.aborted) { aborted(); return; }
           if (video.dataset.sourceUrl === c.url && video.readyState >= 1) { resolve(); return; }
           video.pause();
           video.onloadedmetadata = ready;
-          video.onerror = function () { video.onloadedmetadata = null; reject(new Error('Video konnte nicht geladen werden: ' + c.name)); };
+          video.onerror = failed;
+          if (signal) signal.addEventListener('abort', aborted, {once:true});
           video.dataset.sourceUrl = c.url;
           video.src = c.url;
           video.load();
         });
       }
-      function seekVideo(seconds) {
-        return new Promise(function (resolve) {
+      function seekVideo(seconds, signal) {
+        return new Promise(function (resolve, reject) {
+          var settled = false, timer = 0;
+          function cleanup() {
+            video.removeEventListener('seeked', done);
+            if (signal) signal.removeEventListener('abort', aborted);
+            if (timer) window.clearTimeout(timer);
+          }
+          function finish(error) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (error) reject(error); else resolve();
+          }
+          function done() { finish(); }
+          function aborted() { finish(new Error('Studio wurde geschlossen.')); }
+          if (signal && signal.aborted) { aborted(); return; }
           var target = clamp(seconds, 0, Math.max(0, (video.duration || seconds) - 0.05));
           if (Math.abs(video.currentTime - target) < 0.04) { resolve(); return; }
-          var done = function () { video.removeEventListener('seeked', done); resolve(); };
           video.addEventListener('seeked', done);
-          video.currentTime = target;
-          window.setTimeout(done, 1500);
+          if (signal) signal.addEventListener('abort', aborted, {once:true});
+          timer = window.setTimeout(done, 1500);
+          try { video.currentTime = target; } catch (error) { finish(error); }
         });
       }
       async function playClip(index, asPlaylist) {
@@ -284,11 +334,11 @@
           progress.style.width = Math.round(pct * 100) + '%';
         }
       }
-      function waitForExportClip(c) {
-        return loadPreviewClip(clips.indexOf(c)).then(function () { return seekVideo(c.start); });
+      function waitForExportClip(c, signal) {
+        return loadPreviewClip(clips.indexOf(c), signal).then(function () { return seekVideo(c.start, signal); });
       }
-      async function renderExportClip(c, ctx, canvas, canvasTrack) {
-        await waitForExportClip(c);
+      async function renderExportClip(c, ctx, canvas, canvasTrack, signal) {
+        await waitForExportOperation(waitForExportClip(c, signal), signal);
         await new Promise(function (resolve, reject) {
           var settled = false;
           var beganAt = performance.now();
@@ -301,12 +351,16 @@
             if (settled) return;
             settled = true;
             window.clearTimeout(watchdog);
+            if (signal) signal.removeEventListener('abort', aborted);
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             exportRaf = 0;
             if (error) reject(error); else resolve();
           }
+          function aborted() { finish(new Error('Studio wurde geschlossen.')); }
+          if (signal && signal.aborted) { aborted(); return; }
+          if (signal) signal.addEventListener('abort', aborted, {once:true});
           function tick() {
-            if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
+            if (closed || (signal && signal.aborted)) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
             // Explicitly request a canvas frame in addition to the 30-fps clock.
             // Headless Chromium can otherwise mux only the initial frame while the
@@ -330,7 +384,7 @@
           try { video.currentTime = c.start; } catch (e) {}
           var startPromise;
           try { startPromise = video.play(); } catch (e) { finish(e); return; }
-          Promise.resolve(startPromise).then(tick).catch(finish);
+          waitForExportOperation(startPromise, signal).then(tick).catch(finish);
         });
       }
       async function exportVideo() {
@@ -347,7 +401,12 @@
         button.disabled = true;
         stopPreview();
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
+        var exportController = null, exportSignal = null;
         try {
+          if (typeof AbortController !== 'function') throw new Error('Der Browser unterstützt keinen abbrechbaren Videoexport.');
+          exportController = new AbortController();
+          exportSignal = exportController.signal;
+          exportAbortController = exportController;
           // All fallible setup belongs inside the same try/finally as rendering.
           // In particular, MediaStream() may throw in restricted browser runtimes.
           canvas = document.createElement('canvas');
@@ -370,7 +429,8 @@
           canvasTrack = canvasStream.getVideoTracks()[0] || null;
           if (!canvasTrack) throw new Error('Canvas-Videospur konnte nicht erstellt werden.');
           var audio = ensureAudioGraph();
-          if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
+          if (audioContext) { try { await waitForExportOperation(audioContext.resume(), exportSignal); } catch (e) { if (closed || exportSignal.aborted) throw e; } }
+          if (closed || exportSignal.aborted) throw new Error('Studio wurde geschlossen.');
           var tracks = canvasStream.getVideoTracks().slice();
           if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
           stream = new MediaStream(tracks);
@@ -389,28 +449,42 @@
           recorder.start(500);
           for (var i = 0; i < valid.length; i++) {
             say('Export läuft: Clip ' + (i + 1) + ' von ' + valid.length + ' · ' + valid[i].name);
-            await renderExportClip(valid[i], ctx, canvas, canvasTrack);
+            await renderExportClip(valid[i], ctx, canvas, canvasTrack, exportSignal);
           }
           // Keep the recorder alive briefly after the final requested frame and ask
           // for the pending media segment before stopping the muxer.
           // Keep the output track alive long enough to mux a real, timed frame
           // sequence even when headless playback reaches the end very quickly.
-          await new Promise(function (resolve) {
-            var flushFrames = 0;
+          await new Promise(function (resolve, reject) {
+            var flushFrames = 0, timer = 0, settled = false;
+            function cleanup() {
+              if (timer) window.clearTimeout(timer);
+              if (exportSignal) exportSignal.removeEventListener('abort', aborted);
+            }
+            function finish(error) {
+              if (settled) return;
+              settled = true; cleanup();
+              if (error) reject(error); else resolve();
+            }
+            function aborted() { finish(new Error('Studio wurde geschlossen.')); }
+            if (exportSignal.aborted) { aborted(); return; }
+            exportSignal.addEventListener('abort', aborted, {once:true});
             function flushFrame() {
+              if (closed || exportSignal.aborted) { aborted(); return; }
               if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
                 try { canvasTrack.requestFrame(); } catch (e) {}
               }
               flushFrames++;
-              if (flushFrames >= 6) { resolve(); return; }
-              window.setTimeout(flushFrame, 100);
+              if (flushFrames >= 6) { finish(); return; }
+              timer = window.setTimeout(flushFrame, 100);
             }
             flushFrame();
           });
           if (recorder && typeof recorder.requestData === 'function') recorder.requestData();
-          await new Promise(function (resolve) { window.setTimeout(resolve, 250); });
+          await waitForExportOperation(new Promise(function (resolve) { window.setTimeout(resolve, 250); }), exportSignal);
+          if (closed || exportSignal.aborted) throw new Error('Studio wurde geschlossen.');
           recorder.stop();
-          await finished;
+          await waitForExportOperation(finished, exportSignal);
           // Closing the owning desktop window stops MediaRecorder and resolves
           // its onstop promise. That is a cleanup signal, not a successful export:
           // never offer a partial download after the user has closed the studio.
@@ -433,6 +507,7 @@
           exporting = false;
           button.disabled = false;
           progress.style.width = '0%';
+          if (exportAbortController === exportController) exportAbortController = null;
         }
       }
       function saveProject() {
@@ -550,7 +625,9 @@
       if (typeof MutationObserver === 'function' && win) {
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
-            closed = true; stopPreview();
+            closed = true;
+            if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
+            stopPreview();
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
