@@ -746,3 +746,18 @@ Der aktuelle Inventarworkflow [Run 50324964831](https://github.com/haldoaios-Off
 - Separater Anatomy-Lauf [50375235898](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235898): 34/34 kanonische Browserchecks, 179/179 geladene lokale GLB-Teile, Becken-Quellgruppe getrennt.
 
 Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+
+## PR #289 – aktueller bytegenauer Inventar- und Browsernachweis – 18.12.2026
+
+**Exakter geprüfter PR-Head:** `b07af61fa9ffa7523f3dacd310424b6c43a1c7af` · [Inventory Audit – Run 50381289674](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289674) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80 Workflow-Schritte** erfolgreich; **320 PASS-markierte Logzeilen**.
+- **1.009/1.009** getrackte Repository-Dateien vorhanden; Projektkatalog-Pfade und Byte-Größen sind exakt.
+- Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`. Der PR-Kandidat enthält **96 Registry-Apps**, **135 eindeutige A–Z-Platzierungen**, **39 offene benannte Planreferenzen** und **240 unbenannte Sollplätze**.
+- Haupt-Shell-Struktur: **3/3**. Reale Chromium-Regressionen umfassen unter anderem System Center 10/10, API Tester 15/15, Jarvis 13/13, Assistant Core 18/18, Fitness 13/13 plus JSON-Restore 11/11, Travel/Packing 17/17, QR Studio 9/9 und QR Sticker 6/6.
+- Arztbuch-Dokumente/Einwilligungen/Überweisungen: **10/10**; Documents Pro IndexedDB Blob/Recovery: **8/8**.
+- Read-only-Smokes betreffen ausschließlich die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**. Kein Beleg für einen PR-Branch-Deploy.
+- Separater Colorful-Anatomy-Workflow [50381289741](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289741): **34/34** kanonische Browserprüfungen; **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer.
+
+Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates je Teilnachweis bleiben offen. `main` und GitHub Pages wurden nicht verändert.
