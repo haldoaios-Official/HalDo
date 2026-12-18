@@ -913,7 +913,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 78608
+      "size": 79462
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 152001
+      "size": 152549
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
