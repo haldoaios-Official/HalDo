@@ -391,3 +391,10 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - Die Videovorschau hat einen zugänglichen Namen; die dynamische Meldung nutzt `role=status` / `aria-live=polite`; die Exportfortschrittsanzeige erhält `role=progressbar`, Min/Max/Current-Werte und aktualisiert den ARIA-Wert synchron zur sichtbaren Füllbreite.
 - Die Media-Studio-Chromium-Regressionssuite prüft die Semantik, die eindeutigen Clipnamen, Disabled-Zustände an den Listenrändern sowie die Sortierung mit fokussiertem Button und Enter-Taste. Der Zusatzclip wird anschließend entfernt, damit die bestehenden Exporttests denselben Einzelclip-Testaufbau behalten.
 - Status: implementiert auf dem PR-Branch; der neue Media-/Accessibility-CI-Lauf muss diese Änderung noch auf dem exakten Commit bestätigen. Keine Freigabe von Video Studio allein durch diesen Code-Nachtrag.
+
+
+### Video Studio – Chromium-Testreihenfolge korrigiert – 18.12.2026
+
+- Der erste CI-Lauf bestätigte die neuen Video-Studio-Accessibility-Assertions und die Enter-Sortierung. Er deckte danach einen Fehler in der Testreihenfolge auf: Der hinzugefügte Zusatzclip wurde vor der bestehenden Import-Statusassertion entfernt.
+- Der Testblock ist nun hinter die erfolgreiche Import-Statusprüfung verschoben. Danach entfernt er den Zusatzclip wieder; die nachfolgenden Vorschau-/Exportregressionen behalten den ursprünglichen Einzelclip-Aufbau.
+- Der App-Code bleibt unverändert. Die geänderte Testsequenz benötigt einen neuen vollständigen Media-/PR-CI-Lauf.

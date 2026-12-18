@@ -957,6 +957,26 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
+
+
+  try {
+    await videoRoot.locator('#hdvs-status').waitFor({state:'visible', timeout:5000});
+    await page.waitForFunction(() => {
+      const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+      const status = roots.length ? roots[roots.length - 1].querySelector('#hdvs-status') : null;
+      return status && /Video importiert|kann dieser Browser nicht decodieren|Projektinformationen konnten nicht dauerhaft gespeichert werden/.test(status.textContent);
+    }, null, {timeout:20000});
+  } catch (error) {
+    const diagnostic = await videoRoot.evaluate(root => ({
+      status:root.querySelector('#hdvs-status')?.textContent || null,
+      clips:Array.from(root.querySelectorAll('.hdvs-clipname')).map(node=>node.textContent),
+      preview:{readyState:root.querySelector('#hdvs-preview')?.readyState, error:root.querySelector('#hdvs-preview')?.error?.message || null},
+      persisted:window.HalDo?.Store?.get?.('haldo_video_studio_pro_v1', null) || null
+    }));
+    throw new Error('Video import did not settle into a known state: '+JSON.stringify(diagnostic)+'; '+error.message);
+  }
+  const importStatus = await videoRoot.locator('#hdvs-status').innerText();
+  assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
   // Video Studio controls must expose accessible names and progress semantics.
   // Reorder must remain keyboard-operable rather than being a pointer-only action.
   await videoRoot.locator('#hdvs-files').setInputFiles({
@@ -1015,25 +1035,6 @@ try {
   await page.waitForFunction(()=>document.querySelectorAll('.hdvs-root .hdvs-clip').length===1);
   assert.match(await videoRoot.locator('.hdvs-clipname').first().innerText(),/haldo-source\.webm/);
   pass('Video Studio: Videovorschau, Live-Status und Exportfortschritt haben Screenreader-Semantik; Clip-Sortierung ist benannt und per Enter-Taste bedienbar.');
-
-  try {
-    await videoRoot.locator('#hdvs-status').waitFor({state:'visible', timeout:5000});
-    await page.waitForFunction(() => {
-      const roots = Array.from(document.querySelectorAll('.hdvs-root'));
-      const status = roots.length ? roots[roots.length - 1].querySelector('#hdvs-status') : null;
-      return status && /Video importiert|kann dieser Browser nicht decodieren|Projektinformationen konnten nicht dauerhaft gespeichert werden/.test(status.textContent);
-    }, null, {timeout:20000});
-  } catch (error) {
-    const diagnostic = await videoRoot.evaluate(root => ({
-      status:root.querySelector('#hdvs-status')?.textContent || null,
-      clips:Array.from(root.querySelectorAll('.hdvs-clipname')).map(node=>node.textContent),
-      preview:{readyState:root.querySelector('#hdvs-preview')?.readyState, error:root.querySelector('#hdvs-preview')?.error?.message || null},
-      persisted:window.HalDo?.Store?.get?.('haldo_video_studio_pro_v1', null) || null
-    }));
-    throw new Error('Video import did not settle into a known state: '+JSON.stringify(diagnostic)+'; '+error.message);
-  }
-  const importStatus = await videoRoot.locator('#hdvs-status').innerText();
-  assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
   // Import probes metadata in a detached media element; the visible preview loads
   // only when the user selects the clip, matching the actual editor workflow.
   await videoRoot.locator('.hdvs-clip').first().click();
