@@ -659,7 +659,12 @@ try {
           set(handler){
             nativeAdd('complete',event=>{
               window.__haldoAudioAssetWriteCommitted=true;
-              window.setTimeout(()=>handler.call(tx,event),300);
+              // Hold the completion callback until the test has removed the owning
+              // window. A fixed delay is flaky when CI scheduling exceeds the delay.
+              window.__haldoReleaseAudioAssetWrite=function(){
+                window.__haldoReleaseAudioAssetWrite=null;
+                handler.call(tx,event);
+              };
             },{once:true});
           }
         });
@@ -700,6 +705,13 @@ try {
     if(!owner)throw new Error('Das Besitzerfenster fehlt beim verzögerten IndexedDB-Abschluss.');
     owner.remove();
     window.__haldoTestWindows=window.__haldoTestWindows.filter(win=>win.isConnected);
+    if(owner.isConnected||root.isConnected)throw new Error('Das Musikstudiofenster wurde im IndexedDB-Race-Test nicht vollständig entfernt.');
+  });
+  // Release the transaction callback only after DOM disconnection is guaranteed.
+  await page.evaluate(()=>{
+    const release=window.__haldoReleaseAudioAssetWrite;
+    if(typeof release!=='function')throw new Error('Der gehaltene IndexedDB-Abschluss kann nicht freigegeben werden.');
+    release();
   });
   await page.waitForFunction(async expected=>{
     const db=await new Promise((resolve,reject)=>{
@@ -723,6 +735,7 @@ try {
     delete window.__haldoOriginalGenerateSong;
     delete window.__haldoHoldNextAudioAssetWrite;
     delete window.__haldoAudioAssetWriteCommitted;
+    delete window.__haldoReleaseAudioAssetWrite;
   });
   pass('Music Studio: Fensterschluss nach abgeschlossenem IndexedDB-Binärschreibvorgang führt zum Audio-Rollback; Projekt und Medienbestand bleiben unverändert.');
 
