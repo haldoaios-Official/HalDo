@@ -480,3 +480,10 @@ Der Vergleich des Produkt-Code-Heads `921aec096c8d1740e2586c4e77a79a5d00519c51` 
 - Nur `{ accepted: true }` wird als serverseitig angenommen gewertet. Ein verworfenes Promise bleibt ein lokaler Fehlstatus; der Test kontrolliert zusätzlich, dass jede ausgehende Nachricht eine eigene, stabile Nachrichten-ID an den Adapter übergibt.
 - Der Adaptervertrag dokumentiert diese ID ausdrücklich als Idempotenzkennung: ein späterer echter Server muss Wiederholungen derselben Nachricht innerhalb derselben Unterhaltung deduplizieren und Gesprächsmitgliedschaft serverseitig autorisieren.
 - Dies ist weiterhin eine Adapter-/Chromium-Regression, kein produktiver Chatserver, keine Ende-zu-Ende-Verschlüsselung und keine bestätigte Mehrbenutzerzustellung. PR #289 bleibt Draft, bis der neue Commit die vollständige CI besteht.
+
+### Chat Pro – eingehende Nachrichten-Bursts verlustfrei serialisieren – 18.12.2026
+
+- Die Prüfung der revisionsgeschützten Tresor-Persistenz zeigte eine Parallelitätslücke: zeitgleiche Provider-Callbacks konnten denselben Ausgangsstand lesen; nach dem ersten erfolgreichen verschlüsselten Write wurden spätere Snapshots mit alter Revision korrekt abgewiesen, aber die eingehenden Nachrichten gingen dadurch verloren.
+- Jede aktive Chat-Subscription verarbeitet normalisierte Nachrichten jetzt über eine eigene Promise-Warteschlange. Der nächste Eintrag liest den aktuellen Tresorstand erst nach Abschluss des vorherigen Writes. Beim Wechsel/Schließen der Subscription werden noch wartende Callback-Ereignisse verworfen; ein vorhandener Provider-Cleanup-Callback wird weiterhin ausgeführt.
+- Die Chromium-Regression sendet drei Nachrichten gleichzeitig und verlangt, dass alle drei in der ursprünglichen Reihenfolge im verschlüsselten Chat-Zustand erscheinen. Der gleiche Test deckt weiterhin XSS-Escaping, Deduplizierung, Eingabelimits und verworfene Providerfelder ab.
+- Zusätzlich wurde die neue ausgehende Adapterprüfung korrigiert und synchronisiert: Sie übergibt den vollständigen Testfall, wartet explizit auf den finalen Zustellstatus und prüft Promise-Ablehnung sowie ungültige Antworttypen.
