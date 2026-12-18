@@ -23,6 +23,7 @@ Adaptervertrag:
 - „Angenommen“ bedeutet nur, dass der Dienst die Nachricht akzeptiert hat; es ist keine Bestätigung, dass das Gegenüber sie zugestellt oder gelesen hat.
 - `subscribe(conversationId, onMessage)` → optionaler Cleanup-Callback
 - Eingehende Nachrichten besitzen eine eindeutige `id`, `text`, `author`, `at` und optional `scene`.
+- Eingehende Provider-Ereignisse werden je aktiver Subscription serialisiert und erst danach mit der aktuellen Tresorrevision verschlüsselt gespeichert. Mehrere gleichzeitig eintreffende Nachrichten dürfen nicht an einer veralteten Snapshot-Revision scheitern.
 
 ## HalDo Emoji Pro Max
 
