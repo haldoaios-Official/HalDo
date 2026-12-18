@@ -6,32 +6,32 @@ import { dirname, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = await readFile(resolve(root, 'index.html'), 'utf8');
 
-const scriptPattern = /<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi;
+const scriptPattern = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
 const scriptBlocks = [...source.matchAll(scriptPattern)];
-const scriptOpenCount = (source.match(/<script\\b/gi) || []).length;
-const scriptCloseCount = (source.match(/<\\/script\\s*>/gi) || []).length;
+const scriptOpenCount = (source.match(/<script\b/gi) || []).length;
+const scriptCloseCount = (source.match(/<\/script\s*>/gi) || []).length;
 assert.equal(scriptOpenCount, scriptCloseCount,
   'Every executable script element must have exactly one closing tag.');
 
 const markup = source
   .replace(scriptPattern, '')
-  .replace(/<!--[\\s\\S]*?-->/g, '');
+  .replace(/<!--[\s\S]*?-->/g, '');
 const count = (pattern) => (markup.match(pattern) || []).length;
 
-assert.match(markup, /^\\s*<!doctype\\s+html\\s*>/i,
+assert.match(markup, /^\s*<!doctype\s+html\s*>/i,
   'index.html must begin with one HTML5 doctype.');
-assert.equal(count(/<!doctype\\s+html\\s*>/gi), 1,
+assert.equal(count(/<!doctype\s+html\s*>/gi), 1,
   'The document must contain exactly one HTML5 doctype.');
-assert.equal(count(/<html\\b/gi), 1, 'The document must have exactly one html root.');
-assert.equal(count(/<\\/html\\s*>/gi), 1, 'The document must close its html root exactly once.');
-assert.equal(count(/<head\\b/gi), 1, 'The document must have exactly one head element.');
-assert.equal(count(/<\\/head\\s*>/gi), 1, 'The document must close its head element exactly once.');
-assert.equal(count(/<body\\b/gi), 1, 'The document must have exactly one body element.');
-assert.equal(count(/<\\/body\\s*>/gi), 1, 'The document must close its body element exactly once.');
+assert.equal(count(/<html\b/gi), 1, 'The document must have exactly one html root.');
+assert.equal(count(/<\/html\s*>/gi), 1, 'The document must close its html root exactly once.');
+assert.equal(count(/<head\b/gi), 1, 'The document must have exactly one head element.');
+assert.equal(count(/<\/head\s*>/gi), 1, 'The document must close its head element exactly once.');
+assert.equal(count(/<body\b/gi), 1, 'The document must have exactly one body element.');
+assert.equal(count(/<\/body\s*>/gi), 1, 'The document must close its body element exactly once.');
 
-const bodyOpen = markup.search(/<body\\b[^>]*>/i);
-const bodyCloseMatch = /<\\/body\\s*>/i.exec(markup);
-const htmlCloseMatch = /<\\/html\\s*>/i.exec(markup);
+const bodyOpen = markup.search(/<body\b[^>]*>/i);
+const bodyCloseMatch = /<\/body\s*>/i.exec(markup);
+const htmlCloseMatch = /<\/html\s*>/i.exec(markup);
 assert.ok(bodyOpen >= 0 && bodyCloseMatch && htmlCloseMatch,
   'The body and html boundaries must be present.');
 assert.ok(bodyOpen < bodyCloseMatch.index && bodyCloseMatch.index < htmlCloseMatch.index,
@@ -46,7 +46,7 @@ assert.equal(lateScripts.length, 0,
   'Executable scripts must be loaded before </body>; found ' + lateScripts.length + ' script(s) after it.');
 
 const ids = new Map();
-for (const match of markup.matchAll(/\\bid\\s*=\\s*(["'])(.*?)\\1/gi)) {
+for (const match of markup.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)) {
   const id = match[2].trim();
   assert.ok(id, 'Static id attributes must not be empty.');
   ids.set(id, (ids.get(id) || 0) + 1);
