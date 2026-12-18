@@ -998,6 +998,14 @@ try{
     await receive({id:{unexpected:'object'},text:'must-not-be-stored'});
     await receive({id:'x'.repeat(129),text:'must-not-be-stored'});
     await receive({id:'remote-safe-message-1',text:'duplicate must not replace the first copy'});
+    const burst=[1,2,3].map(number=>({
+      id:'remote-burst-'+number,
+      text:'Eingang im Burst '+number,
+      author:'Burst-Test',
+      at:Date.now()
+    }));
+    const burstResults=await Promise.all(burst.map(message=>receive(message)));
+    window.__haldoRemoteBurstResults=burstResults;
   });
   await secondChatShell.getByText('<img src=x onerror="window.__haldoRemoteXss=1">',{exact:true})
     .waitFor({state:'visible',timeout:5000});
@@ -1023,7 +1031,9 @@ try{
       boundedSymbolsLength:bounded&&bounded.scene&&bounded.scene.symbols.length,
       boundedSummaryLength:bounded&&bounded.scene&&bounded.scene.summary.length,
       boundedTimestampIsFinite:!!(bounded&&Number.isFinite(bounded.at)),
-      rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored')
+      rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored'),
+      burstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.id),
+      burstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.text)
     };
   });
   assert.equal(remoteMessageAudit.safeCount,1,'Duplicate remote message IDs must be idempotent after normalization.');
@@ -1042,7 +1052,10 @@ try{
   assert.equal(remoteMessageAudit.boundedTimestampIsFinite,true);
   assert.equal(remoteMessageAudit.rejectedIdsStored,false,
     'Malformed or overlong remote message IDs must be rejected before persistence.');
-  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
+  assert.deepEqual(remoteMessageAudit.burstIds,['remote-burst-1','remote-burst-2','remote-burst-3'],
+    'Concurrent incoming messages must be serialized and all three committed to the encrypted vault.');
+  assert.deepEqual(remoteMessageAudit.burstTexts,['Eingang im Burst 1','Eingang im Burst 2','Eingang im Burst 3']);
+  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert, serialisiert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
 
   // A server-side send is successful only when the adapter explicitly returns
   // the documented { accepted: true } object. False, null and malformed results
@@ -1060,11 +1073,17 @@ try{
     await page.evaluate(testCase=>{
       window.__haldoChatSendResult=testCase.response;
       window.__haldoChatSendReject=testCase.reject===true;
-    },testCase.response);
+    },testCase);
     const text='Chat-Adapter-Probe: '+testCase.label;
     await secondChatShell.locator('[data-chat-input]').fill(text);
     await secondChatShell.locator('[data-action="send-chat"]').click();
     await secondChatShell.locator('.hdx-message').filter({hasText:text}).waitFor({state:'visible',timeout:5000});
+    await page.waitForFunction(({messageText,expected})=>{
+      const state=window.HalDo.ChatPro.all();
+      const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+      const message=conversation&&conversation.messages.find(item=>item.text===messageText);
+      return !!message&&message.deliveryStatus===expected;
+    },{messageText:text,expected:testCase.expected},{timeout:8000});
     const delivery=await page.evaluate(messageText=>{
       const state=window.HalDo.ChatPro.all();
       const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
