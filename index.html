@@ -11164,20 +11164,56 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
         return (m.text?'<div>'+esc(m.text)+'</div>':'')+scene+(m.file?'<div class="hdx-muted">📎 '+esc(m.file)+'</div>':'');
       }
+      function normalizeIncomingScene(raw){
+        if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+        const scene={};
+        const copyText=(key,maxLength)=>{
+          const value=raw[key];
+          if(typeof value==='string'&&value.trim())scene[key]=value.slice(0,maxLength);
+        };
+        copyText('name',60);
+        copyText('thought',110);
+        copyText('symbols',200);
+        copyText('summary',280);
+        const library=H.PersonalPhotoLibrary;
+        const safePhotoId=value=>{
+          if(typeof value!=='string'||value.length>80||!library||typeof library.getAsset!=='function')return '';
+          const asset=library.getAsset(value);
+          return asset&&/^assets\/avatars\/personal\/[A-Za-z0-9._-]+\.webp$/.test(String(asset.src||''))?value:'';
+        };
+        const photoA=safePhotoId(raw.photoA),photoB=safePhotoId(raw.photoB);
+        if(photoA)scene.photoA=photoA;
+        if(photoB)scene.photoB=photoB;
+        return Object.keys(scene).length?scene:null;
+      }
+      function normalizeIncomingMessage(raw,conv){
+        if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+        const rawId=typeof raw.id==='string'?raw.id.trim()
+          :(typeof raw.id==='number'&&Number.isSafeInteger(raw.id)?String(raw.id):'');
+        if(!rawId||rawId.length>128)return null;
+        const text=typeof raw.text==='string'?raw.text.slice(0,10000):'';
+        const scene=normalizeIncomingScene(raw.scene);
+        if(!text.trim()&&!scene)return null;
+        const author=typeof raw.author==='string'&&raw.author.trim()
+          ?raw.author.trim().slice(0,100):String(conv.title||'Kontakt').slice(0,100);
+        const at=typeof raw.at==='number'&&Number.isFinite(raw.at)&&Math.abs(raw.at)<=8640000000000000
+          ?raw.at:Date.now();
+        return {id:rawId,text,author,mine:false,at,scene,deliveryStatus:'received'};
+      }
       function subscribeConversation(conv){
         stopSubscription();
         const api=service();
         if(!conv||typeof api?.subscribe!=='function')return;
         try{
           const close=api.subscribe(conv.remoteId||conv.id,async function(incoming){
-            if(!vaultReady||!incoming||typeof incoming!=='object'||!incoming.id)return;
+            if(!vaultReady)return;
             const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
             if(!c)return;
             c.messages=Array.isArray(c.messages)?c.messages:[];
-            if(c.messages.some(m=>m.id===incoming.id))return;
-            c.messages.push({id:String(incoming.id),text:String(incoming.text||'').slice(0,10000),
-              author:String(incoming.author||conv.title||'Kontakt').slice(0,100),mine:false,
-              at:Number(incoming.at)||Date.now(),scene:incoming.scene||null,deliveryStatus:'received'});
+            const message=normalizeIncomingMessage(incoming,conv);
+            if(!message)return;
+            if(c.messages.some(m=>String(m&&m.id)===message.id))return;
+            c.messages.push(message);
             if(!await persist(s)){toast('Eingehende Nachricht konnte nicht verschlüsselt lokal gespeichert werden. Prüfe den freien Browser-Speicher.','error');return;}
             render();
           });
