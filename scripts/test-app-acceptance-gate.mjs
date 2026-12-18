@@ -145,7 +145,7 @@ const musicLyricsSuite = musicEvidence.testSuites.find((suite) => suite.id === '
 assert.deepEqual(
   [chatEvidence.testSuites[0].passedChecks,chatEvidence.testSuites[0].totalChecks],
   [3,3],
-  'Chat Pro evidence must represent its five explicit browser PASS blocks, not the overall workflow-step count.'
+  'Chat Pro core evidence must represent its three explicit browser PASS blocks, not the overall workflow-step count.'
 );
 assert.deepEqual(
   [emojiEvidence.testSuites[0].passedChecks,emojiEvidence.testSuites[0].totalChecks],
@@ -165,8 +165,8 @@ assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-stu
 const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
 const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
 for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
-  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50387989156','2705a230dde6c6ebd9ac7dff2159173e1ff29b5f'],
-  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50387989074','2705a230dde6c6ebd9ac7dff2159173e1ff29b5f']
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50407592906','2705a230dde6c6ebd9ac7dff2159173e1ff29b5f'],
+  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50407592772','2705a230dde6c6ebd9ac7dff2159173e1ff29b5f']
 ]) {
   assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[1,1]);
