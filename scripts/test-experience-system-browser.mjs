@@ -941,6 +941,106 @@ try{
     'Each conversation window must have its own HalDo window identity.');
   pass('Chat Pro öffnet zwei getrennte Unterhaltungen gleichzeitig in unterschiedlichen HalDo-Fenstern.');
 
+  // Remote adapter events are untrusted input. Store only a bounded, display-safe
+  // message shape; ignore provider-only fields, nested objects and unknown photo URLs.
+  await page.evaluate(()=>{
+    window.__haldoPreviousChatService=window.HalDoServices&&window.HalDoServices.chat;
+    window.__haldoRemoteChatSubscription=null;
+    window.HalDoServices=window.HalDoServices||{};
+    window.HalDoServices.chat={
+      subscribe(conversationId,onMessage){
+        window.__haldoRemoteChatSubscription={conversationId,onMessage};
+        return ()=>{window.__haldoRemoteChatSubscription=null;};
+      }
+    };
+  });
+  await secondChatShell.locator('[data-open-chat="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(()=>!!(window.__haldoRemoteChatSubscription&&
+    typeof window.__haldoRemoteChatSubscription.onMessage==='function'),null,{timeout:5000});
+  await page.evaluate(async()=>{
+    const receive=window.__haldoRemoteChatSubscription.onMessage;
+    await receive({
+      id:'remote-safe-message-1',
+      text:'<img src=x onerror="window.__haldoRemoteXss=1">',
+      author:'<svg onload="window.__haldoRemoteXss=2">',
+      at:Date.now(),
+      scene:{
+        name:'Sticker <svg onload="window.__haldoRemoteXss=3">',
+        thought:'Thought <script>window.__haldoRemoteXss=4</script>',
+        photoA:'portrait',photoB:'side-profile',
+        symbols:'<img src=x onerror=alert(1)>',
+        summary:'Summary <svg onload=alert(1)>',
+        prompt:'must-not-be-persisted',
+        actions:['invented-action'],
+        nested:{payload:'must-not-be-persisted'},
+        photoUrl:'https://attacker.invalid/photo.webp'
+      }
+    });
+    await receive({
+      id:'remote-bounded-message-2',
+      text:'T'.repeat(12000),
+      author:'A'.repeat(140),
+      at:Infinity,
+      scene:{name:'N'.repeat(90),thought:'H'.repeat(150),symbols:'S'.repeat(300),summary:'M'.repeat(400),
+        nested:{payload:'drop'}}
+    });
+    await receive({id:{unexpected:'object'},text:'must-not-be-stored'});
+    await receive({id:'x'.repeat(129),text:'must-not-be-stored'});
+    await receive({id:'remote-safe-message-1',text:'duplicate must not replace the first copy'});
+  });
+  await secondChatShell.getByText('<img src=x onerror="window.__haldoRemoteXss=1">',{exact:true})
+    .waitFor({state:'visible',timeout:5000});
+  const remoteSceneMessage=secondChatShell.locator('.hdx-message').filter({hasText:'Sticker'}).last();
+  assert.equal(await remoteSceneMessage.locator('script,svg,[onerror],[onload]').count(),0,
+    'Untrusted remote text and scene fields must be rendered as text, never executable markup.');
+  assert.equal(await remoteSceneMessage.locator('img').count(),2,
+    'Only the two locally allowlisted HalDo portrait assets may render as images.');
+  const remoteMessageAudit=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+    const safe=conversation.messages.find(item=>item.id==='remote-safe-message-1');
+    const bounded=conversation.messages.find(item=>item.id==='remote-bounded-message-2');
+    return {
+      safeCount:conversation.messages.filter(item=>item.id==='remote-safe-message-1').length,
+      safeText:safe&&safe.text,safeAuthor:safe&&safe.author,
+      safeSceneKeys:safe&&Object.keys(safe.scene||{}).sort(),
+      safePhotoA:safe&&safe.scene&&safe.scene.photoA,safePhotoB:safe&&safe.scene&&safe.scene.photoB,
+      hasUnknownSceneData:!!(safe&&safe.scene&&(safe.scene.prompt||safe.scene.actions||safe.scene.nested||safe.scene.photoUrl)),
+      boundedTextLength:bounded&&bounded.text.length,boundedAuthorLength:bounded&&bounded.author.length,
+      boundedNameLength:bounded&&bounded.scene&&bounded.scene.name.length,
+      boundedThoughtLength:bounded&&bounded.scene&&bounded.scene.thought.length,
+      boundedSymbolsLength:bounded&&bounded.scene&&bounded.scene.symbols.length,
+      boundedSummaryLength:bounded&&bounded.scene&&bounded.scene.summary.length,
+      boundedTimestampIsFinite:!!(bounded&&Number.isFinite(bounded.at)),
+      rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored')
+    };
+  });
+  assert.equal(remoteMessageAudit.safeCount,1,'Duplicate remote message IDs must be idempotent after normalization.');
+  assert.equal(remoteMessageAudit.safePhotoA,'portrait');
+  assert.equal(remoteMessageAudit.safePhotoB,'side-profile');
+  assert.deepEqual(remoteMessageAudit.safeSceneKeys,['name','photoA','photoB','summary','symbols','thought'],
+    'Remote scenes must be reduced to the known, bounded fields rendered by Chat Pro.');
+  assert.equal(remoteMessageAudit.hasUnknownSceneData,false,
+    'Provider-only, nested and arbitrary photo-URL fields must never enter the encrypted chat record.');
+  assert.equal(remoteMessageAudit.boundedTextLength,10000);
+  assert.equal(remoteMessageAudit.boundedAuthorLength,100);
+  assert.equal(remoteMessageAudit.boundedNameLength,60);
+  assert.equal(remoteMessageAudit.boundedThoughtLength,110);
+  assert.equal(remoteMessageAudit.boundedSymbolsLength,200);
+  assert.equal(remoteMessageAudit.boundedSummaryLength,280);
+  assert.equal(remoteMessageAudit.boundedTimestampIsFinite,true);
+  assert.equal(remoteMessageAudit.rejectedIdsStored,false,
+    'Malformed or overlong remote message IDs must be rejected before persistence.');
+  await page.evaluate(()=>{
+    const current=window.HalDoServices&&window.HalDoServices.chat;
+    if(current&&typeof current.subscribe==='function')current.subscribe=undefined;
+    if(window.__haldoPreviousChatService)window.HalDoServices.chat=window.__haldoPreviousChatService;
+    else delete window.HalDoServices.chat;
+    delete window.__haldoPreviousChatService;
+    delete window.__haldoRemoteChatSubscription;
+  });
+  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
+
   // Compose a personal-photo emoji from the same chat and hand it back as a message.
   await secondChatShell.locator('[data-action="open-emoji"]').click();
   const emojiStudio=page.locator('.hemo-root').last();
