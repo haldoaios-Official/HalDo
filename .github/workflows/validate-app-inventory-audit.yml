@@ -38,6 +38,7 @@ on:
       - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
       - 'scripts/test-az-product-catalog.mjs'
       - 'scripts/test-project-catalog-snapshot.mjs'
+      - 'scripts/test-index-shell-structure.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-profile-catalog.mjs'
