@@ -522,6 +522,7 @@ try {
   // A delayed provider response must not persist a song draft after the owning
   // Music Studio window has been closed.
   await page.evaluate(() => {
+    window.__haldoOriginalGenerateLyrics = window.HalDoServices.music.generateLyrics;
     window.__haldoDeferredLyricsStarted = false;
     window.__haldoResolveDeferredLyrics = null;
     window.HalDoServices.music.generateLyrics = () => new Promise(resolve => {
@@ -557,6 +558,8 @@ try {
   assert.equal(projectAfterLateLyrics, projectBeforeLateLyrics,
     'A provider result arriving after the Music Studio window closes must not change or persist the project draft.');
   await page.evaluate(() => {
+    window.HalDoServices.music.generateLyrics = window.__haldoOriginalGenerateLyrics;
+    delete window.__haldoOriginalGenerateLyrics;
     delete window.__haldoDeferredLyricsStarted;
     delete window.__haldoResolveDeferredLyrics;
   });
@@ -565,6 +568,7 @@ try {
   // import if the owning Studio window was closed while the provider was pending.
   await page.evaluate(base64 => {
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoOriginalGenerateSong = window.HalDoServices.music.generateSong;
     window.__haldoDeferredAudioBlob=new Blob([bytes],{type:'audio/wav'});
     window.__haldoDeferredAudioStarted=false;
     window.__haldoResolveDeferredAudio=null;
@@ -625,6 +629,8 @@ try {
   assert.equal(mediaCountAfterLateAudio,mediaCountBeforeLateAudio,
     'A generated audio response arriving after window close must not create an IndexedDB media asset.');
   await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = window.__haldoOriginalGenerateSong;
+    delete window.__haldoOriginalGenerateSong;
     delete window.__haldoDeferredAudioBlob;
     delete window.__haldoDeferredAudioStarted;
     delete window.__haldoResolveDeferredAudio;
