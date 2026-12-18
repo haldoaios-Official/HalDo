@@ -10840,7 +10840,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     let vaultKey=null,vaultSalt=null,vaultIterations=VAULT_ITERATIONS,vaultReady=false,vaultState=emptyState();
     let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0,vaultOperationGeneration=0;
     let rekeyPromptOpen=false,rekeyError='';
-    let persistQueue=Promise.resolve();
+    let persistQueue=Promise.resolve(),incomingPersistQueue=Promise.resolve();
     const activeSubscriptions=new Set();
     function toB64(bytes){
       let binary='',chunk=0x8000;
@@ -11205,14 +11205,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const api=service();
         if(!conv||typeof api?.subscribe!=='function')return;
         try{
-          // Serialize provider callbacks per subscription. Each queued event reads
-          // the latest encrypted-vault revision only after the previous write has
-          // completed, so message bursts cannot invalidate each other's snapshots.
-          let receiveActive=true,receiveQueue=Promise.resolve();
+          // Serialize every provider callback across all Chat Pro windows. Each
+          // queued event reads the latest encrypted-vault revision only after the
+          // previous write has completed, including when two windows share a chat.
+          let receiveActive=true;
           const receiveIncoming=incoming=>{
             const message=normalizeIncomingMessage(incoming,conv);
             if(!message)return Promise.resolve(false);
-            const operation=receiveQueue.then(async()=>{
+            const operation=incomingPersistQueue.then(async()=>{
               if(!receiveActive||!vaultReady)return false;
               const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
               if(!c)return false;
@@ -11226,7 +11226,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
               render();
               return true;
             });
-            receiveQueue=operation.then(()=>undefined,()=>undefined);
+            incomingPersistQueue=operation.then(()=>undefined,()=>undefined);
             return operation;
           };
           const close=api.subscribe(conv.remoteId||conv.id,receiveIncoming);
