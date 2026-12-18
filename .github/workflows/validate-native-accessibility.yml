@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   nvda-screenreader:
-    name: NVDA speech-engine announcements for six HalDo apps
+    name: NVDA speech-engine announcements for eight HalDo apps
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -117,7 +117,7 @@ jobs:
           "NVDA_CONFIG_PATH=$config" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NVDA_LOG_PATH=$nvdaLog" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "NVDA $version installed as a portable test reader; official SHA-256 verified."
-      - name: Run NVDA session across six HalDo apps
+      - name: Run NVDA session across eight HalDo apps
         shell: pwsh
         run: node scripts/test-nvda-screenreader.mjs
       - name: Upload NVDA speech-engine and Speech Viewer evidence
