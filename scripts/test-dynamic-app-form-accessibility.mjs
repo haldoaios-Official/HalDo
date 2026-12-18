@@ -346,7 +346,7 @@ try{
   const emoji=await launch(page,'emoji-pro','[data-prompt]');
   await audit(emoji,'Emoji Pro Max Szeneneditor');
   assert.equal(await emoji.getByLabel('Beschreibe dein Emoji wie in einem Chat').count(),1);
-  assert.equal(await emoji.getByLabel('Szene / Reihenfolge').count(),1);
+  assert.equal(await emoji.getByLabel('Szene / Reihenfolge – mehrere Handlungen auswählen').count(),1);
   assert.equal(await emoji.getByLabel('Getränk / Requisite').count(),1);
   assert.equal(await emoji.getByLabel('Gedankenblase').count(),1);
   await expectTab(page,emoji.locator('[data-prompt]'),emoji.locator('[data-action="build"]'),'Emoji Pro Max Szenenbeschreibung');
