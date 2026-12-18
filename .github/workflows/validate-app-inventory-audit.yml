@@ -97,6 +97,7 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'docs/HALDO_CORE_APPS_GAP_ANALYSIS.md'
       - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-index-shell-structure.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-safe-math-engine.mjs'
       - 'scripts/test-code-editor-sandbox.mjs'
@@ -165,6 +166,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Validate index.html document structure, unique static IDs and script placement
+        run: node scripts/test-index-shell-structure.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright draco3dgltf@1.5.9
