@@ -913,7 +913,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 45512
+      "size": 47101
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1424,7 +1424,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 111640
+      "size": 111903
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -6597,7 +6597,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 60820
+      "size": 63239
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
