@@ -406,7 +406,8 @@
   function photoSelectMarkup(which, selected, instanceId) {
     var options = photoOptions();
     var fieldId = String(instanceId || 'hemo') + '-photo-' + which;
-    return '<label class="hemo-label" for="'+escapeHtml(fieldId)+'">Dein persönliches Foto</label><select id="'+escapeHtml(fieldId)+'" class="hemo-field" data-photo-'+which+'><option value="none">Nur Emoji / Figur</option>' +
+    var personLabel = which === 'a' ? 'Person A' : which === 'b' ? 'Person B' : 'Person ' + String(which).toUpperCase();
+    return '<label class="hemo-label" for="'+escapeHtml(fieldId)+'">Persönliches Foto für '+escapeHtml(personLabel)+'</label><select id="'+escapeHtml(fieldId)+'" class="hemo-field" data-photo-'+which+'><option value="none">Nur Emoji / Figur</option>' +
       options.map(function (item) { return '<option value="'+escapeHtml(item.id)+'" '+(item.id===selected?'selected':'')+'>'+escapeHtml(item.label)+'</option>'; }).join('') +
       '</select><div class="hemo-muted">Deine freigegebenen HalDo-Porträts bleiben lokal auf der Seite und werden nicht an eine KI hochgeladen.</div>';
   }
