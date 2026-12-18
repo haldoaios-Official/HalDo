@@ -293,3 +293,12 @@ Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als 
 - **Nachweis:** Experience-System-Run [#50105804916](https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916), PR-Code-Commit d6ae0538a8f7614017b640d6b2103fb04015603b: **38/38 Chromium-Checks**, einschließlich 1/1 eigenem Emoji-Pro-Tresor-PASS-Block. Das ist ein Teilnachweis für den lokalen Browser-Datenlebenszyklus, keine Produkt-/App-Vollfreigabe.
 - **Offene Grenze:** Passphrase wird nicht gespeichert/übertragen; kein Passwort-Reset, Recovery-Key oder Cloud-/Mehrgeräte-Weg. Die Porträts bleiben öffentliche statische Website-Dateien. Im entsperrten Zustand ist die Szene für JavaScript derselben Website erreichbar. Kein E2E und weiterhin kein produktiver KI-Bildprovider oder privater Foto-Upload. Emoji Pro Max bleibt partial; alle neun individuellen Abnahme-Gates bleiben offen. PR #289 bleibt Draft und ungemergt; main und Pages werden nicht verändert.
 
+
+
+### Musikstudio – verspätete Lyrics-Antwort nach Fensterschluss verwerfen – 18.12.2026
+- Die erneute vollständige CI-Runde auf Commit `e66134850f36a1f422e624c1336a68522fda501d` endete mit **19/19 erfolgreichen Workflows**; keine fehlgeschlagenen oder wartenden Läufe.
+- Im Lifecycle-Audit wurde eine konkrete Race-Condition gefunden: Ein verbundener Lyrics-Provider kann nach dem Schließen des zugehörigen Musikstudio-Fensters noch antworten. Ohne Lebenszyklusprüfung wurde das Ergebnis anschließend in den Projektentwurf übernommen und gespeichert, obwohl das Fenster bereits geschlossen war.
+- Produktionskorrektur: Nach Rückkehr des Provider-Aufrufs wird `closed` geprüft. Verspätete Ergebnisse werden verworfen; Fehler- und Button-Aufräumcode verändert keine geschlossene Fensterinstanz mehr.
+- Browserregression: Ein kontrollierter, verzögerter Lyrics-Adapter hält die Antwort zurück, während das Fenster geschlossen wird. Nach Freigabe der verspäteten Antwort muss der vollständige persistierte Musikprojekt-Snapshot byte-/JSON-identisch bleiben.
+- **Prüfstatus dieser neuen Korrektur:** Code und Regression sind auf dem neuen PR-Branch committed; der neue Head benötigt seinen eigenen vollständigen CI-Lauf. Der vorherige 19/19-Nachweis gilt ausschließlich für `e661348`, nicht automatisch für den neueren Commit.
+- Produktgrenze unverändert: Es ist ein Lifecycle-/Datenintegritätsfix. Kein produktiver KI-Lyrics-, Gesangs- oder Text-to-Music-Provider wird dadurch bereitgestellt. PR #289 bleibt Draft; `main` und GitHub Pages bleiben unverändert.
