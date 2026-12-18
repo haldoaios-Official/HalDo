@@ -913,7 +913,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 60546
+      "size": 61573
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1585,7 +1585,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 40670
+      "size": 41281
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -6597,7 +6597,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 73559
+      "size": 77303
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",

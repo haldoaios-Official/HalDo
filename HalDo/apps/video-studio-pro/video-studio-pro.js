@@ -54,9 +54,9 @@
       '<button class="hdvs-btn primary" id="hdvs-add">＋ Videos importieren</button><input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple>' +
       '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
       '<div class="hdvs-muted" style="margin-top:7px">Videodateien werden lokal im Browser verarbeitet. Für ein exportiertes Projekt müssen die Quelldateien beim nächsten Öffnen erneut importiert werden.</div></div>' +
-      '<div class="hdvs-stage"><video id="hdvs-preview" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
+      '<div class="hdvs-stage"><video id="hdvs-preview" aria-label="Videovorschau" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
       '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
-      '<div class="hdvs-progress"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
+      '<div class="hdvs-progress" id="hdvs-progress" role="progressbar" aria-label="Videoexport-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" role="status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
       '<div class="hdvs-card"><div class="hdvs-cardhead">🎞 Timeline und Clip-Schnitt</div><div class="hdvs-muted">Clips auswählen, sortieren und Start-/Endzeit festlegen. Der Filmexport setzt die Clips in dieser Reihenfolge zusammen.</div><div id="hdvs-clips"></div></div>' +
       '<div class="hdvs-card"><div class="hdvs-cardhead">✨ Titel und Einblendung</div><div class="hdvs-grid2"><label>Titeltext<input class="hdvs-in" id="hdvs-title-text" maxlength="120" style="width:100%" value="' + esc(overlayTitle) + '" placeholder="Dein Titel…"></label>' +
       '<label>Position<select class="hdvs-in" id="hdvs-title-position" style="width:100%"><option value="top"' + (titlePosition === 'top' ? ' selected' : '') + '>Oben</option><option value="center"' + (titlePosition === 'center' ? ' selected' : '') + '>Mitte</option><option value="bottom"' + (titlePosition === 'bottom' ? ' selected' : '') + '>Unten</option></select></label></div>' +
@@ -91,6 +91,12 @@
       var exportAbortController = null;
 
       function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
+      function setProgress(value) {
+        var percent = Math.round(clamp(Number(value) || 0, 0, 100));
+        if (progress) progress.style.width = percent + '%';
+        var bar = root.querySelector('#hdvs-progress');
+        if (bar) bar.setAttribute('aria-valuenow', String(percent));
+      }
       function waitForExportOperation(operation, signal) {
         return new Promise(function (resolve, reject) {
           var settled = false;
@@ -140,7 +146,7 @@
             '<div><div class="hdvs-clipname">' + (i + 1) + '. ' + esc(c.name) + '</div><div class="hdvs-muted">' + (missing ? '<span class="hdvs-missing">Quelldatei erneut importieren</span>' : (Number(c.duration || 0).toFixed(2) + ' s')) + '</div></div>' +
             '<div class="hdvs-trim"><label class="hdvs-muted">Start <input class="hdvs-in" data-trim="start" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.start || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label>' +
             '<label class="hdvs-muted">Ende <input class="hdvs-in" data-trim="end" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.end || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label></div>' +
-            '<div class="hdvs-row" style="margin:0;justify-content:flex-end"><button class="hdvs-btn hdvs-mini" data-action="up" data-id="' + esc(c.id) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="hdvs-btn hdvs-mini" data-action="down" data-id="' + esc(c.id) + '"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></div>';
+            '<div class="hdvs-row" style="margin:0;justify-content:flex-end"><button class="hdvs-btn hdvs-mini" data-action="up" aria-label="Clip ' + esc(c.name) + ' nach oben verschieben" title="Nach oben verschieben" data-id="' + esc(c.id) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="hdvs-btn hdvs-mini" data-action="down" aria-label="Clip ' + esc(c.name) + ' nach unten verschieben" title="Nach unten verschieben" data-id="' + esc(c.id) + '"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></div>';
         });
         clipsNode.innerHTML = out;
       }
@@ -331,7 +337,7 @@
         }
         if (clip && status) {
           var pct = clip.end > clip.start ? clamp((video.currentTime - clip.start) / (clip.end - clip.start), 0, 1) : 0;
-          progress.style.width = Math.round(pct * 100) + '%';
+          setProgress(pct * 100);
         }
       }
       function waitForExportClip(c, signal) {
@@ -506,7 +512,7 @@
           if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
           button.disabled = false;
-          progress.style.width = '0%';
+          setProgress(0);
           if (exportAbortController === exportController) exportAbortController = null;
         }
       }

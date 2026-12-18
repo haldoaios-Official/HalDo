@@ -957,6 +957,65 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
+  // Video Studio controls must expose accessible names and progress semantics.
+  // Reorder must remain keyboard-operable rather than being a pointer-only action.
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-second.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-second.webm'}).waitFor();
+  const videoAccessibility=await videoRoot.evaluate(root=>{
+    const preview=root.querySelector('#hdvs-preview');
+    const status=root.querySelector('#hdvs-status');
+    const progress=root.querySelector('#hdvs-progress');
+    const moveButtons=Array.from(root.querySelectorAll('button[data-action="up"],button[data-action="down"]'));
+    return {
+      previewLabel:preview?.getAttribute('aria-label')||'',
+      statusRole:status?.getAttribute('role')||'',
+      statusLive:status?.getAttribute('aria-live')||'',
+      progressRole:progress?.getAttribute('role')||'',
+      progressLabel:progress?.getAttribute('aria-label')||'',
+      progressMin:progress?.getAttribute('aria-valuemin'),
+      progressMax:progress?.getAttribute('aria-valuemax'),
+      progressNow:progress?.getAttribute('aria-valuenow'),
+      moveButtons:moveButtons.map(button=>({
+        action:button.dataset.action,
+        name:button.getAttribute('aria-label')||'',
+        disabled:button.disabled
+      }))
+    };
+  });
+  assert.equal(videoAccessibility.previewLabel,'Videovorschau');
+  assert.equal(videoAccessibility.statusRole,'status');
+  assert.equal(videoAccessibility.statusLive,'polite');
+  assert.equal(videoAccessibility.progressRole,'progressbar');
+  assert.equal(videoAccessibility.progressLabel,'Videoexport-Fortschritt');
+  assert.deepEqual([videoAccessibility.progressMin,videoAccessibility.progressMax,videoAccessibility.progressNow],['0','100','0']);
+  assert.deepEqual(videoAccessibility.moveButtons.map(button=>button.name),[
+    'Clip haldo-source.webm nach oben verschieben',
+    'Clip haldo-source.webm nach unten verschieben',
+    'Clip haldo-second.webm nach oben verschieben',
+    'Clip haldo-second.webm nach unten verschieben'
+  ]);
+  assert.equal(videoAccessibility.moveButtons[0].disabled,true);
+  assert.equal(videoAccessibility.moveButtons[1].disabled,false);
+  assert.equal(videoAccessibility.moveButtons[2].disabled,false);
+  assert.equal(videoAccessibility.moveButtons[3].disabled,true);
+  const keyboardMoveDown=videoRoot.locator('.hdvs-clip').first().locator('[data-action="down"]');
+  await keyboardMoveDown.focus();
+  assert.equal(await keyboardMoveDown.evaluate(button=>document.activeElement===button),true,
+    'Clip reorder control must be keyboard focusable.');
+  await keyboardMoveDown.press('Enter');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hdvs-root .hdvs-clipname'))
+    .map(node=>node.textContent).join('|').includes('haldo-second.webm') &&
+    Array.from(document.querySelectorAll('.hdvs-root .hdvs-clipname'))[0]?.textContent.startsWith('1. haldo-second.webm'));
+  const reorderedNames=await videoRoot.locator('.hdvs-clipname').allTextContents();
+  assert.ok(reorderedNames[0].includes('haldo-second.webm')&&reorderedNames[1].includes('haldo-source.webm'),
+    'Enter must move the focused clip down into the next timeline position.');
+  await videoRoot.locator('.hdvs-clip').first().locator('[data-action="remove"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.hdvs-root .hdvs-clip').length===1);
+  assert.match(await videoRoot.locator('.hdvs-clipname').first().innerText(),/haldo-source\.webm/);
+  pass('Video Studio: Videovorschau, Live-Status und Exportfortschritt haben Screenreader-Semantik; Clip-Sortierung ist benannt und per Enter-Taste bedienbar.');
+
   try {
     await videoRoot.locator('#hdvs-status').waitFor({state:'visible', timeout:5000});
     await page.waitForFunction(() => {

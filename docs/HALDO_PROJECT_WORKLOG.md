@@ -383,3 +383,11 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - `app-acceptance-evidence.json` und `scripts/test-app-acceptance-gate.mjs` sind auf denselben exakten Head und die neuen Run-URLs synchronisiert; die neue Anatomie-Regression und die NVDA-Live-Region werden commitgenau geprüft. Der Projektkatalog wurde auf die geänderten Byte-Größen aktualisiert.
 - Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven KI-Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
 - PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. `main` und GitHub Pages bleiben unverändert. Dieser Dokumentations-/Evidenzcommit benötigt seinen eigenen vollständigen PR-CI-Lauf.
+
+
+### Video Studio – Screenreader-Namen und Tastatur-Sortierung – 18.12.2026
+
+- Die Clip-Sortierknöpfe tragen jetzt sprechende, dateibezogene Namen („Clip … nach oben/unten verschieben“) statt nur der sichtbaren Pfeilzeichen.
+- Die Videovorschau hat einen zugänglichen Namen; die dynamische Meldung nutzt `role=status` / `aria-live=polite`; die Exportfortschrittsanzeige erhält `role=progressbar`, Min/Max/Current-Werte und aktualisiert den ARIA-Wert synchron zur sichtbaren Füllbreite.
+- Die Media-Studio-Chromium-Regressionssuite prüft die Semantik, die eindeutigen Clipnamen, Disabled-Zustände an den Listenrändern sowie die Sortierung mit fokussiertem Button und Enter-Taste. Der Zusatzclip wird anschließend entfernt, damit die bestehenden Exporttests denselben Einzelclip-Testaufbau behalten.
+- Status: implementiert auf dem PR-Branch; der neue Media-/Accessibility-CI-Lauf muss diese Änderung noch auf dem exakten Commit bestätigen. Keine Freigabe von Video Studio allein durch diesen Code-Nachtrag.
