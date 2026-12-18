@@ -493,3 +493,9 @@ Der Vergleich des Produkt-Code-Heads `921aec096c8d1740e2586c4e77a79a5d00519c51` 
 - Die vollständige CI-Runde auf dem vorherigen Head bestand 18/19 Workflows. Der einzige Fehler war ein Playwright-Timeout im Experience-Browser-Test: Beim Öffnen der zweiten Subscription lag das separate Chat-Fenster über dem ursprünglichen Fenster und fing dessen Klick ab.
 - Der Test bringt jetzt das ursprüngliche Chat-Pro-Fenster explizit mit `HalDo.Win.focus(...)` nach vorn und wartet auf das Ende der Fensteranimation, bevor die zweite Subscription für dieselbe Unterhaltung geöffnet wird.
 - Der Fehler war ein überlagerter Testklick, kein fehlgeschlagener Storage- oder Inbox-Assertion-Beleg. Die gemeinsame eingehende Persistenzwarteschlange bleibt unverändert; die Korrektur benötigt einen neuen vollständigen 19-Workflow-Lauf.
+
+### Chat Pro – Experience-Test: Pop-out vor ausgehenden Adaptertests fokussieren – 19.12.2026
+
+- Die vollständige Experience-Suite arbeitet absichtlich abwechselnd im ursprünglichen Chat-Fenster und im separaten Pop-out. Nach dem Inbox-Test wird das Originalfenster nach vorn geholt; die nachfolgenden ausgehenden Adaptertests und der Emoji-Übergabepfad arbeiten jedoch mit dem Pop-out.
+- Vor den ausgehenden Adapterfällen fokussiert der Test deshalb ausdrücklich das zweite Chat-Fenster und wartet die Fensteranimation ab. So wird ein zweiter pointer-interception-Timeout verhindert, statt nur den zuerst sichtbaren Klickfehler zu korrigieren.
+- Es werden ausschließlich Testfokus und Testsequenz angepasst; Chat-Pro-Funktionalität, Hauptfensterverwaltung und die gemeinsame Inbox-Persistenzwarteschlange bleiben unverändert.
