@@ -100,6 +100,44 @@ async function expectNvdaAnnouncement(locator,expected,description){
   }
   throw new Error('NVDA speech engine did not emit "'+expected+'" for '+description+'. New speech utterances: '+utterances);
 }
+async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,expected,description){
+  assert.equal(await regionLocator.getAttribute('role'),'status',
+    description+': the dynamic message must be exposed as a status role.');
+  assert.equal(await regionLocator.getAttribute('aria-live'),'polite',
+    description+': the dynamic message must use a polite live region.');
+  const previousStatus=String(await regionLocator.textContent()||'');
+  const before=await readNvdaLog();
+  await triggerLocator.click({timeout:10000});
+  const statusDeadline=Date.now()+10000;
+  let status='';
+  while(Date.now()<statusDeadline){
+    status=String(await regionLocator.textContent()||'');
+    if(status!==previousStatus&&normalize(status).includes(normalize(expected)))break;
+    await delay(100);
+  }
+  assert.ok(status!==previousStatus&&normalize(status).includes(normalize(expected)),
+    description+': the status region did not update with the expected message. Current text: '+status);
+  const speechDeadline=Date.now()+15000;
+  let latest='';
+  let delta='';
+  let utterances='';
+  while(Date.now()<speechDeadline){
+    latest=await readNvdaLog();
+    delta=latest.startsWith(before)?latest.slice(before.length):latest;
+    utterances=speechUtterances(delta).join('\\n');
+    if(normalize(utterances).includes(normalize(expected))){
+      const matching=utterances.split(/\\r?\\n/).filter(line=>normalize(line).includes(normalize(expected)));
+      const evidence=matching.join(' ').slice(-1200);
+      await fs.appendFile(output,description+'\\nLive region: '+status+'\\nSpeech engine: '+evidence+'\\nSpeech Viewer window: open\\n\\n','utf8');
+      pass('NVDA-Sprachmodul hat die dynamische Statusmeldung "'+expected+'" aus der höflichen Live-Region ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
+      console.log('NVDA live '+description+': '+evidence);
+      if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
+      return;
+    }
+    await delay(300);
+  }
+  throw new Error('NVDA speech engine did not announce the dynamic live-region message "'+expected+'" for '+description+'. New speech utterances: '+utterances);
+}
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
@@ -225,6 +263,20 @@ try{
   await expectNvdaAnnouncement(emoji.locator('[data-person-b]'),'Person B','Emoji Pro · zweite Figur');
   await expectNvdaAnnouncement(emoji.locator('[data-photo-b]'),'Persönliches Foto für Person B','Emoji Pro · Porträt der zweiten Figur');
   await expectNvdaAnnouncement(emoji.locator('[data-thought]'),'Gedankenblase','Emoji Pro · Gedankenblasentext');
+  const buildSceneButton=emoji.locator('[data-action="build"]');
+  assert.equal((await buildSceneButton.textContent()).trim(),'Szene aus Text erstellen',
+    'The local scene-composition control must not imply that an unavailable AI image provider is connected.');
+  await emoji.evaluate(()=>{
+    window.HalDoServices=window.HalDoServices||{};
+    delete window.HalDoServices.emoji;
+  });
+  await emoji.locator('[data-prompt]').fill('Wir umarmen uns und trinken Kaffee.');
+  await expectNvdaLiveRegionAnnouncement(
+    buildSceneButton,
+    emoji.locator('[data-status]'),
+    'Szene lokal aus deinem Text zusammengestellt',
+    'Emoji Pro · lokale Szenenstatusmeldung'
+  );
   await closeWindow(page,emoji);
 
   // Music Studio: verify the text-to-song composer fields in its real desktop window.

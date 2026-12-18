@@ -1312,7 +1312,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 64643
+      "size": 64634
     },
     {
       "path": "HalDo/apps/emoji-pro/README.md",
@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14568
+      "size": 17401
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
