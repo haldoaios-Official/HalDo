@@ -82,6 +82,30 @@ async function launch(page,appId,selector){
     // for a gate which is intentionally not rendered.
     await navigation.waitFor({state:'visible',timeout:15000});
   }
+  if(appId==='emoji-pro'){
+    const gate=page.locator('[data-vault-pass]').first();
+    const scene=page.locator('[data-prompt]').first();
+    await page.waitForFunction(()=>!!document.querySelector('[data-vault-pass]')||
+      !!document.querySelector('[data-prompt]'),null,{timeout:10000});
+    if(await gate.isVisible().catch(()=>false)){
+      const mode=await page.evaluate(()=>window.HalDo?.EmojiPro?.getVaultStatus?.().mode||'invalid');
+      assert.notEqual(mode,'invalid','Emoji Pro Max must not open an invalid vault state.');
+      assert.equal(await gate.getAttribute('autocomplete'),mode==='unlock'?'current-password':'new-password',
+        'Emoji vault setup and unlock must use the correct password-manager autocomplete purpose.');
+      const confirmation=page.locator('[data-vault-confirm]').first();
+      const passphrase='HalDo-Emoji-A11y-Test-2026!';
+      if(await confirmation.count()){
+        assert.equal(await confirmation.getAttribute('autocomplete'),'new-password');
+        await expectTab(page,gate,confirmation,'Emoji Pro Max Tresor einrichten');
+        await confirmation.fill(passphrase);
+      }else{
+        await expectTab(page,gate,page.locator('[data-vault-submit]').first(),'Emoji Pro Max Tresor entsperren');
+      }
+      await gate.fill(passphrase);
+      await page.locator('[data-vault-submit]').first().click();
+      await scene.waitFor({state:'visible',timeout:20000});
+    }
+  }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(sel=>{
@@ -127,16 +151,21 @@ async function closeWindow(page,win){
   await page.waitForTimeout(100);
 }
 async function mobileLayout(page,appId,selector,name){
-  const launchSelector=appId==='email'?'[data-tab="accounts"]':selector;
+  const launchSelector=appId==='email'?'[data-tab="accounts"]':
+    appId==='music-studio'?'[data-tab="song"]':selector;
   const win=await launch(page,appId,launchSelector);
   if(appId==='email'){
     await win.locator('[data-tab="accounts"]').click();
     await win.locator(selector).waitFor({state:'visible',timeout:10000});
   }
+  if(appId==='music-studio'){
+    await win.locator('[data-tab="song"]').click();
+    await win.locator(selector).waitFor({state:'visible',timeout:10000});
+  }
   await page.waitForTimeout(100);
   const geometry=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
-    const root=node.querySelector('.hdx-root,.hdp154-root,.hv158');
+    const root=node.querySelector('.hdx-root,.hdp154-root,.hv158,.hemo-root,.hdms-root');
     return {
       x:r.x,right:r.right,width:r.width,
       rootClient:root?.clientWidth||0,
@@ -157,7 +186,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio&&window.HalDo.EmojiPro&&window.HalDo.MusicStudio),null,{timeout:30000});
   await dismissWelcome(page);
 
   // Arztbuch: use the real launcher, create a synthetic vault, and inspect both states.
@@ -307,6 +336,47 @@ try{
   pass('Sprachstudio: Sprache/Text sind beschriftet; Sprachpräferenz wird lokal gespeichert, ohne Mikrofon oder externe Sprach-API zu starten.');
   await closeWindow(page,voice);
 
+  // Emoji Pro Max: inspect the real encrypted-vault setup/unlock flow and every
+  // visible scene-editor control for accessible names, unique IDs and keyboard order.
+  const emoji=await launch(page,'emoji-pro','[data-prompt]');
+  await audit(emoji,'Emoji Pro Max Szeneneditor');
+  assert.equal(await emoji.getByLabel('Beschreibe dein Emoji wie in einem Chat').count(),1);
+  assert.equal(await emoji.getByLabel('Szene / Reihenfolge').count(),1);
+  assert.equal(await emoji.getByLabel('Getränk / Requisite').count(),1);
+  assert.equal(await emoji.getByLabel('Gedankenblase').count(),1);
+  await expectTab(page,emoji.locator('[data-prompt]'),emoji.locator('[data-action="build"]'),'Emoji Pro Max Szenenbeschreibung');
+  await expectTab(page,emoji.locator('[data-action-select]'),emoji.locator('[data-drink]'),'Emoji Pro Max Handlungsreihenfolge');
+  await emoji.locator('[data-prompt]').fill('HalDo Accessibility Fixture: aufeinander zulaufen und umarmen.');
+  await emoji.locator('[data-action-select]').selectOption(['walk','hug']);
+  pass('Emoji Pro Max: Szenenbeschreibung, Handlungsfolge und Requisiten sind programmatisch beschriftet und per Tastatur erreichbar.');
+  await closeWindow(page,emoji);
+
+  // Music Studio: audit the full Song Composer, including the text areas and
+  // musical selectors, without invoking any remote generation provider.
+  const music=await launch(page,'music-studio','[data-tab="song"]');
+  await music.locator('[data-tab="song"]').click();
+  await music.locator('[data-song-field="prompt"]').waitFor({state:'visible',timeout:10000});
+  await audit(music,'Musikstudio Song Composer');
+  for(const [field,label] of [
+    ['prompt','Beschreibe deinen Song'],
+    ['lyrics','Liedtext / Lyrics'],
+    ['language','Sprache'],
+    ['genre','Genre'],
+    ['mood','Stimmung'],
+    ['voice','Gesang']
+  ]){
+    assert.equal(await music.locator('[data-song-field="'+field+'"]').getAttribute('id')!==null,true,
+      'Music Studio '+field+' must have a stable control ID.');
+    assert.equal(await music.getByLabel(label).count(),1,'Music Studio '+field+' must have an accessible label.');
+  }
+  await expectTab(page,music.locator('[data-song-field="prompt"]'),music.locator('[data-song-field="lyrics"]'),'Musikstudio Song Composer Textfelder');
+  await expectTab(page,music.locator('[data-song-field="language"]'),music.locator('[data-song-field="genre"]'),'Musikstudio Song Composer Auswahlfelder');
+  await music.locator('[data-song-field="prompt"]').fill('HalDo Accessibility Fixture Songidee.');
+  await music.locator('[data-song-field="lyrics"]').fill('HalDo Accessibility Fixture Liedtext.');
+  await music.locator('[data-song-field="language"]').selectOption('de');
+  pass('Musikstudio: Songidee, Lyrics, Sprache, Genre, Stimmung und Gesang sind beschriftet und per Tastatur bedienbar; kein Provider wird aufgerufen.');
+  await closeWindow(page,music);
+
   // Mobile: open each real app at 390px and inspect its measured window/content bounds.
   await page.setViewportSize({width:390,height:844});
   await mobileLayout(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]','Arztbuch');
@@ -315,9 +385,11 @@ try{
   await mobileLayout(page,'phone','[data-phone-number]','Telefon');
   await mobileLayout(page,'settings','[data-setting]','Einstellungen');
   await mobileLayout(page,'language-voice','[data-hv-text]','Sprachstudio');
+  await mobileLayout(page,'emoji-pro','[data-prompt]','Emoji Pro Max');
+  await mobileLayout(page,'music-studio','[data-song-field="prompt"]','Musikstudio Song Composer');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
-  pass('Keine ungefangenen JavaScript-Fehler während der sechs App-Formularprüfungen.');
+  pass('Keine ungefangenen JavaScript-Fehler während der acht App-Formularprüfungen.');
   console.log('HalDo Dynamic App Accessibility Chromium: '+checks.length+'/'+checks.length+' checks passed.');
 }finally{
   if(browser)await browser.close();
