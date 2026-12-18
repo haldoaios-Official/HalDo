@@ -18,6 +18,7 @@ const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
 const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
 const mediaWorkflow = read('.github/workflows/validate-media-studios.yml');
 const experienceWorkflow = read('.github/workflows/validate-experience-system.yml');
+const nvdaWorkflow = read('.github/workflows/validate-native-accessibility.yml');
 const auditDoc = read('docs/HALDO_APP_INVENTORY_AUDIT.md');
 const gateDoc = read('docs/HALDO_APP_ACCEPTANCE_GATE.md');
 
@@ -311,7 +312,8 @@ for (const record of evidence) {
     const suiteWorkflow = isAnatomyBrowserSuite ? anatomyWorkflow :
       suite.workflowFile === '.github/workflows/validate-arztbuch-vault.yml' ? arztbuchWorkflow :
       suite.workflowFile === '.github/workflows/validate-media-studios.yml' ? mediaWorkflow :
-      suite.workflowFile === '.github/workflows/validate-experience-system.yml' ? experienceWorkflow : workflow;
+      suite.workflowFile === '.github/workflows/validate-experience-system.yml' ? experienceWorkflow :
+      suite.workflowFile === '.github/workflows/validate-native-accessibility.yml' ? nvdaWorkflow : workflow;
     assert.ok(suiteWorkflow.includes('node ' + suite.testFile),
       'CI workflow ' + suite.workflowFile + ' does not run ' + suite.testFile);
     assert.equal(suite.passedChecks, suite.totalChecks);
@@ -361,5 +363,5 @@ console.log('HalDo app acceptance gate: PASS');
 console.log('PR candidate Registry: 96 apps; A-Z: 26 categories; configured: 135/135; visible: 96/96; main remains 95 until merge.');
 console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
 console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 86 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 33/33 + 15/15 + ZIP 12/12, Video Studio shared core 33/33 + shell 15/15, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
-console.log('Current PR #289 evidence is pinned to 3b4c0c14: 19/19 workflows; Experience 96, Media 33/15/12, Anatomy 66/11, Inventory 320 PASS-marked log lines including the 3-assertion main-shell structure contract; read-only published-main smoke checks: Anatomy 7/7, QR Studio 9/9, QR Sticker 6/6; Video Studio window-close cancellation 2/2.');
+console.log('Last fully verified PR #289 code evidence is pinned to de5daef6: 19/19 workflows; Experience 96, Media 33/15/12, Anatomy 66/11, Inventory 320 PASS-marked log lines including the 3-assertion main-shell structure contract; read-only published-main smoke checks: Anatomy 7/7, QR Studio 9/9, QR Sticker 6/6; Video Studio window-close cancellation 2/2.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
