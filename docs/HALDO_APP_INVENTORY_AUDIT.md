@@ -776,3 +776,18 @@ Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise b
 - Separater Colorful-Anatomy-Workflow [50384026092](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026092): **34/34** aktuelle Browserprüfungen, **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer sowie **11/11** Skelett-/Becken-Quellraumchecks.
 
 Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – aktueller Inventory-/Browsernachweis auf d93a7fe (18.12.2026)
+
+**Exakter PR-Head:** `d93a7fe90708567720bb5efdf8fc680a9aa15822` · [App Inventory Audit – Run 50387989094](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80 Workflow-Schritte** erfolgreich; **320 PASS-markierte Logzeilen**.
+- **1.009/1.009** getrackte Repository-Dateien vorhanden; Projektkatalog-Pfade und Byte-Größen sind exakt.
+- Haupt-Shell-Struktur **3/3**; Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`.
+- System Center 10/10, API Tester 15/15, Jarvis 13/13, Assistant Core 18/18, Fitness 13/13 plus JSON-Restore 11/11, Travel/Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+- Read-only-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- Separater Colorful-Anatomy-Workflow [50387989101](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101): **34/34** aktuelle Browserprüfungen, **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer sowie **11/11** Skelett-/Becken-Quellraumchecks.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
