@@ -204,6 +204,27 @@ try{
   await expectNvdaAnnouncement(voice.locator('[data-hv-language]'),'Sprache','Sprachstudio · Sprachauswahl');
   await closeWindow(page,voice);
 
+  // Emoji Pro Max: verify the encrypted-vault gate and the live scene-description field
+  // with actual NVDA speech, not only DOM label attributes.
+  const emoji=await launch(page,'emoji-pro','[data-vault-pass]');
+  await expectNvdaAnnouncement(emoji.locator('[data-vault-pass]'),'Tresor-Passphrase','Emoji Pro · Tresor-Passphrase');
+  const emojiPassphrase='HalDo-NVDA-Emoji-2026!';
+  await emoji.locator('[data-vault-pass]').fill(emojiPassphrase);
+  await emoji.locator('[data-vault-confirm]').fill(emojiPassphrase);
+  await emoji.locator('[data-vault-submit]').click();
+  await emoji.locator('[data-prompt]').waitFor({state:'visible',timeout:20000});
+  await expectNvdaAnnouncement(emoji.locator('[data-prompt]'),'Beschreibe dein Emoji wie in einem Chat','Emoji Pro · Szenenbeschreibung');
+  await closeWindow(page,emoji);
+
+  // Music Studio: verify the text-to-song composer fields in its real desktop window.
+  const music=await launch(page,'music-studio','[data-tab="song"]');
+  await music.locator('[data-tab="song"]').click();
+  await music.locator('[data-song-field="prompt"]').waitFor({state:'visible',timeout:10000});
+  await expectNvdaAnnouncement(music.locator('[data-song-field="prompt"]'),'Beschreibe deinen Song','Musikstudio · Songidee');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="lyrics"]'),'Liedtext / Lyrics','Musikstudio · Liedtext');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="language"]'),'Sprache','Musikstudio · Song-Sprache');
+  await closeWindow(page,music);
+
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Fehler während der echten NVDA-Sitzung.');
   console.log('HalDo NVDA Screenreader: '+checks.length+'/'+checks.length+' real speech announcements verified.');
