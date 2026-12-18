@@ -214,7 +214,7 @@ try{
   await emoji.locator('[data-vault-submit]').click();
   await emoji.locator('[data-prompt]').waitFor({state:'visible',timeout:20000});
   await expectNvdaAnnouncement(emoji.locator('[data-prompt]'),'Beschreibe dein Emoji wie in einem Chat','Emoji Pro · Szenenbeschreibung');
-  await expectNvdaAnnouncement(emoji.locator('[data-action-select]'),'Mehrere Handlungen für eine Szene auswählen','Emoji Pro · Handlungsreihenfolge');
+  await expectNvdaAnnouncement(emoji.locator('[data-action-select]'),'Szene / Reihenfolge – mehrere Handlungen auswählen','Emoji Pro · Handlungsreihenfolge');
   await closeWindow(page,emoji);
 
   // Music Studio: verify the text-to-song composer fields in its real desktop window.
