@@ -302,3 +302,13 @@ Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als 
 - Browserregressionen: Kontrollierte, verzögerte Lyrics- und Audio-Adapter halten ihre Antworten zurück, während das Fenster geschlossen wird. Zusätzlich wird der Fensterschluss nach einem bereits committed IndexedDB-Binärschreibvorgang, aber vor Rückkehr des asynchronen Commit-Callbacks simuliert. In allen Fällen müssen Projekt-Snapshot und Medienbestand unverändert bleiben.
 - **Prüfstatus dieser neuen Korrektur:** Code und Regression sind auf dem neuen PR-Branch committed; der neue Head benötigt seinen eigenen vollständigen CI-Lauf. Der vorherige 19/19-Nachweis gilt ausschließlich für `e661348`, nicht automatisch für den neueren Commit.
 - Produktgrenze unverändert: Es ist ein Lifecycle-/Datenintegritätsfix. Kein produktiver KI-Lyrics-, Gesangs- oder Text-to-Music-Provider wird dadurch bereitgestellt. PR #289 bleibt Draft; `main` und GitHub Pages bleiben unverändert.
+
+
+### PR #289 – vollständiger Head-Nachweis und NVDA-Erweiterung – 18.12.2026
+
+- Exakter PR-Head `de5daef6c56027fa9194e958db61b0991b0453ad`: **19/19 Actions-Workflows erfolgreich**, 0 fehlgeschlagen. Vergleich: 382 Commits ahead, 0 behind `main`.
+- Die NVDA-Suite wurde auf acht HalDo-Apps erweitert. Der reale Screenreader-/Speech-Viewer-Test meldete **13/13 tatsächliche Sprachausgaben**; neu geprüft werden Emoji Pro Max (Tresor-Passphrase, Szenenbeschreibung) und Musikstudio Song Studio (Songidee, Lyrics, Sprache). Die dynamische Accessibility-Suite bestand mit 31/31, die Haupt-Shell-Accessibility mit 3/3 und native Autofill mit 5/5.
+- Experience System: 38/38 Chromium-Checks. Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätschecks. App Inventory: 320 PASS-markierte Logzeilen, 1.009/1.009 bytegenaue Projektkatalogeinträge. Farbige Anatomie: 34/34 Browserchecks und 179/179 geladene lokale GLB-Teile.
+- Live-Smokes im App-Inventar prüfen ausschließlich die schon veröffentlichte `main`-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Dies ist kein PR-Branch-Deployment.
+- Strukturierte Testmetadaten wurden in `app-acceptance-evidence.json` auf diesen exakten Head und die zugehörigen Run-URLs aktualisiert. Der Katalog wird nach der Dokumentationsänderung bytegenau synchronisiert.
+- Abnahmegrenze unverändert: 0 vollständig akzeptierte Apps, 10 partial, 86 individuell offen; alle neun Release-Gates bleiben offen. PR bleibt Draft; kein Merge, kein Pages-Deploy und keine Änderung an `main`.
