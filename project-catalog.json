@@ -6597,7 +6597,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 72538
+      "size": 72609
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
