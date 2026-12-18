@@ -162,7 +162,7 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.MasterSettings),null,{timeout:30000});
   await dismissWelcome(page);
 
-  // The actual NVDA speech output is read from the real Speech Viewer window.
+  // Read the actual NVDA speech-engine utterances from its debug log; the real Speech Viewer desktop window is required separately.
   const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
   await expectNvdaAnnouncement(arzt.locator('[data-ab-unlock-form] input[name="pass"]'),'Passphrase (mindestens 12 Zeichen)','Arztbuch · Tresor-Passphrase');
   await closeWindow(page,arzt);
@@ -179,6 +179,7 @@ try{
   });
   const chat=await launch(page,'chat-pro','[data-chat-vault-pass]',{skipChatVault:true});
   await expectNvdaAnnouncement(chat.locator('[data-chat-vault-pass]'),'Passphrase','Chat Pro · Tresor-Passphrase');
+  await expectNvdaAnnouncement(chat.locator('[data-chat-vault-confirm]'),'Passphrase bestätigen','Chat Pro · Tresor-Passphrase bestätigen');
   await chat.locator('[data-chat-vault-pass]').fill('HalDo-NVDA-Test-2026!');
   await chat.locator('[data-chat-vault-confirm]').fill('HalDo-NVDA-Test-2026!');
   await chat.locator('[data-action="create-chat-vault"]').click();
@@ -208,6 +209,7 @@ try{
   // with actual NVDA speech, not only DOM label attributes.
   const emoji=await launch(page,'emoji-pro','[data-vault-pass]');
   await expectNvdaAnnouncement(emoji.locator('[data-vault-pass]'),'Tresor-Passphrase','Emoji Pro · Tresor-Passphrase');
+  await expectNvdaAnnouncement(emoji.locator('[data-vault-confirm]'),'Passphrase bestätigen','Emoji Pro · Tresor-Passphrase bestätigen');
   const emojiPassphrase='HalDo-NVDA-Emoji-2026!';
   await emoji.locator('[data-vault-pass]').fill(emojiPassphrase);
   await emoji.locator('[data-vault-confirm]').fill(emojiPassphrase);
@@ -225,6 +227,7 @@ try{
   await expectNvdaAnnouncement(music.locator('[data-song-field="lyrics"]'),'Liedtext / Lyrics','Musikstudio · Liedtext');
   await expectNvdaAnnouncement(music.locator('[data-song-field="language"]'),'Sprache','Musikstudio · Song-Sprache');
   await expectNvdaAnnouncement(music.locator('[data-song-field="genre"]'),'Genre','Musikstudio · Song-Genre');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="mood"]'),'Stimmung','Musikstudio · Song-Stimmung');
   await expectNvdaAnnouncement(music.locator('[data-song-field="voice"]'),'Gesang','Musikstudio · Gesangsform');
   await closeWindow(page,music);
 
