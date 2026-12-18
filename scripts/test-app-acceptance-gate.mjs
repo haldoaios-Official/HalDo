@@ -125,9 +125,9 @@ assert.equal(new Set(evidenceIds).size, evidenceIds.length);
 assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
-assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284');
-assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284');
 assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
 const chatEvidence = evidence.find((entry) => entry.appId === 'chat-pro');
@@ -150,15 +150,15 @@ for (const record of [chatEvidence,emojiEvidence]) {
 }
 assert.ok(musicLyricsSuite,'Music Studio must keep its lyric-driven local melody regression in the acceptance evidence.');
 assert.deepEqual([musicLyricsSuite.passedChecks,musicLyricsSuite.totalChecks],[1,1]);
-assert.equal(musicLyricsSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(musicLyricsSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(musicLyricsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883');
 assert.equal(musicLyricsSuite.testFile,'scripts/test-native-media-studios.mjs');
 assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-studios.yml');
 const emojiAccessibleSuite = emojiEvidence.testSuites.find((suite) => suite.id === 'emoji-pro-accessible-fields');
 const musicAccessibleSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-song-accessible-fields');
 for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
-  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50309550284','6ada7fd41cb368fabc1f3e45f68219b94e11ae96a'],
-  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50309549883','6ada7fd41cb368fabc1f3e45f68219b94e11ae96a']
+  [emojiAccessibleSuite,'Emoji Pro Max','scripts/test-experience-system-browser.mjs','.github/workflows/validate-experience-system.yml','50309550284','6ada7fd41cb368fabc1f3e45f68219b94e11ae96'],
+  [musicAccessibleSuite,'Music Studio Song Studio','scripts/test-native-media-studios.mjs','.github/workflows/validate-media-studios.yml','50309549883','6ada7fd41cb368fabc1f3e45f68219b94e11ae96']
 ]) {
   assert.ok(suite,appName+' must retain its field-accessibility regression evidence.');
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[1,1]);
@@ -177,7 +177,7 @@ for (const [suite,appName,count] of [[emojiNvdaSuite,'Emoji Pro Max',2],[musicNv
   assert.deepEqual([suite.passedChecks,suite.totalChecks],[count,count]);
   assert.equal(suite.testFile,'scripts/test-nvda-screenreader.mjs');
   assert.equal(suite.workflowFile,'.github/workflows/validate-native-accessibility.yml');
-  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550041');
   assert.ok(suite.verifiedScopes.length>=2);
 }
@@ -187,7 +187,7 @@ assert.ok(emojiVaultSuite,'Emoji Pro must keep the dedicated local encrypted-sce
 assert.deepEqual([emojiVaultSuite.passedChecks,emojiVaultSuite.totalChecks],[1,1]);
 assert.equal(emojiVaultSuite.testFile,'scripts/test-experience-system-browser.mjs');
 assert.equal(emojiVaultSuite.workflowFile,'.github/workflows/validate-experience-system.yml');
-assert.equal(emojiVaultSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(emojiVaultSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(emojiVaultSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284');
 assert.ok(emojiVaultSuite.verifiedScopes.length>=5);
 assert.equal(emojiEvidence.maturity,'partial','The local Emoji vault is a focused security improvement, not complete app acceptance.');
@@ -198,9 +198,9 @@ assert.match(emojiEvidence.note,/lost|verlor/i);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284');
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length,19);
@@ -243,7 +243,7 @@ assert.equal(manifest.currentPrCandidateVerification.videoStudioWindowCloseCance
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883');
 assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923');
 assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883');
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
@@ -252,19 +252,19 @@ const anatomySkeletonSuite = anatomyEvidence.testSuites.find((suite) => suite.id
 assert.deepEqual([anatomyCanonicalSuite.passedChecks,anatomyCanonicalSuite.totalChecks],[66,66]);
 assert.deepEqual([anatomySkeletonSuite.passedChecks,anatomySkeletonSuite.totalChecks],[11,11]);
 for (const suite of [anatomyCanonicalSuite,anatomySkeletonSuite]) {
-  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009');
 }
 const videoEvidence = evidence.find((entry) => entry.appId === 'video-studio');
 const videoCloseSuite = videoEvidence.testSuites.find((suite) => suite.id === 'video-studio-window-close-cancellation');
 assert.ok(videoCloseSuite,'Video Studio must keep its dedicated window-close cancellation regression.');
 assert.deepEqual([videoCloseSuite.passedChecks,videoCloseSuite.totalChecks],[2,2]);
-assert.equal(videoCloseSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(videoCloseSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(videoCloseSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883');
 
 const anatomyPagesSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-live-pages-smoke');
 assert.deepEqual([anatomyPagesSuite.passedChecks,anatomyPagesSuite.totalChecks],[7,7]);
-assert.equal(anatomyPagesSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+assert.equal(anatomyPagesSuite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
 assert.equal(anatomyPagesSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923');
 assert.match(anatomyPagesSuite.note,/main-Website/i);
 const qrEvidence=evidence.find((entry)=>entry.appId==='qr');
@@ -274,7 +274,7 @@ const stickerLiveSuite=qrStickerEvidence.testSuites.find((suite)=>suite.id==='qr
 assert.deepEqual([qrLiveSuite.passedChecks,qrLiveSuite.totalChecks],[9,9]);
 assert.deepEqual([stickerLiveSuite.passedChecks,stickerLiveSuite.totalChecks],[6,6]);
 for(const suite of [qrLiveSuite,stickerLiveSuite]){
-  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96a');
+  assert.equal(suite.lastSuccessfulCommit,'6ada7fd41cb368fabc1f3e45f68219b94e11ae96');
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923');
   assert.match(suite.note,/main-Website/i);
 }
