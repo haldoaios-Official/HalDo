@@ -948,6 +948,68 @@ try {
   });
   pass('Video Studio: closing the owning OS window during MediaRecorder onstop suppresses partial WebM download.');
 
+  // Closing during a stalled preview play() must abort the export immediately,
+  // release its capture tracks and avoid leaving an async render promise hanging.
+  await page.evaluate(() => window.HalDo.VideoStudio.open());
+  const stalledVideoRoot = page.locator('.hdvs-root').last();
+  await stalledVideoRoot.waitFor({state:'visible'});
+  await page.waitForTimeout(140);
+  await stalledVideoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-close-during-play.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const status = roots[roots.length - 1]?.querySelector('#hdvs-status');
+    return status && /Video importiert/.test(status.textContent);
+  }, null, {timeout:20000});
+  await stalledVideoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const preview = document.querySelectorAll('.hdvs-root');
+    const video = preview[preview.length - 1]?.querySelector('#hdvs-preview');
+    return video && video.readyState >= 1 && video.videoWidth > 0;
+  }, null, {timeout:15000});
+  await stalledVideoRoot.locator('#hdvs-stop').click();
+  await page.evaluate(() => {
+    const root = Array.from(document.querySelectorAll('.hdvs-root')).pop();
+    const video = root?.querySelector('#hdvs-preview');
+    if (!video) throw new Error('The active preview video is missing before the stalled-play cancellation test.');
+    window.__haldoNativeVideoPlay = video.play.bind(video);
+    window.__haldoVideoPlayPending = false;
+    video.play = function () {
+      window.__haldoVideoPlayPending = true;
+      return new Promise(function () {});
+    };
+    window.__haldoNativeCanvasCaptureStream = HTMLCanvasElement.prototype.captureStream;
+    window.__haldoVideoExportCanvasTrack = null;
+    HTMLCanvasElement.prototype.captureStream = function () {
+      const stream = window.__haldoNativeCanvasCaptureStream.apply(this, arguments);
+      window.__haldoVideoExportCanvasTrack = stream.getVideoTracks()[0] || null;
+      return stream;
+    };
+  });
+  const stalledExportDownload = page.waitForEvent('download', {timeout:1800})
+    .then(download => download.suggestedFilename())
+    .catch(() => null);
+  await stalledVideoRoot.locator('#hdvs-export').click();
+  await page.waitForFunction(() => window.__haldoVideoPlayPending === true, null, {timeout:15000});
+  await stalledVideoRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('The active Video Studio owner window is missing during stalled playback.');
+    owner.remove();
+  });
+  await page.waitForFunction(() => window.__haldoVideoExportCanvasTrack?.readyState === 'ended', null, {timeout:3000});
+  const stalledDownloadName = await stalledExportDownload;
+  assert.equal(stalledDownloadName, null,
+    'Closing Video Studio while the source video play() promise is pending must abort the render and suppress a partial WebM download.');
+  await page.evaluate(() => {
+    if (window.__haldoNativeCanvasCaptureStream) HTMLCanvasElement.prototype.captureStream = window.__haldoNativeCanvasCaptureStream;
+    delete window.__haldoNativeCanvasCaptureStream;
+    delete window.__haldoVideoExportCanvasTrack;
+    delete window.__haldoVideoPlayPending;
+    delete window.__haldoNativeVideoPlay;
+  });
+  pass('Video Studio: closing during a pending source-video play() aborts the render promise, releases the canvas capture track and prevents a partial WebM download.');
+
   assert.deepEqual(errors, [], 'Ungefangene JavaScript-Laufzeitfehler: ' + errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Music-/Video-Kernabläufe.');
   console.log('RESULT ' + checks.length + '/' + checks.length + ' aktive Media-Studio-Chromium-Checks bestanden.');
