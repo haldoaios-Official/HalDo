@@ -928,6 +928,9 @@
         if(status)status.textContent='Der verbundene Lyrics-Dienst arbeitet …';
         try{
           var result=await api.generateLyrics(payload);
+          // A provider may resolve after the user closes the owning studio window.
+          // Discard that late result instead of mutating or saving a closed project.
+          if(closed)return;
           var lyrics=typeof result==='string'?result:result&&result.lyrics;
           if(typeof lyrics!=='string'||!lyrics.trim())throw new Error('Der Lyrics-Dienst hat keinen gültigen Liedtext zurückgegeben.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lyrics:lyrics.slice(0,30000),lastMode:'ai-lyrics',lastGeneratedAt:new Date().toISOString()}));
@@ -940,10 +943,13 @@
             ? 'KI-Liedtext übernommen und im Projekt gespeichert.'
             : 'KI-Liedtext empfangen, aber das Speichern ist fehlgeschlagen. Der Text bleibt im offenen Editor; bitte exportiere das Projekt.');
         }catch(error){
+          if(closed)return;
           if(status)status.textContent='Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
         }finally{
-          var activeButton=root.querySelector('#hdms-song-lyrics-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateLyrics!=='function';activeButton.textContent='✨ Liedtext mit KI schreiben';}
+          if(!closed){
+            var activeButton=root.querySelector('#hdms-song-lyrics-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateLyrics!=='function';activeButton.textContent='✨ Liedtext mit KI schreiben';}
+          }
         }
       }
       async function generateSongAudio(){
