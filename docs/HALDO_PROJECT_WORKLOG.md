@@ -516,3 +516,19 @@ Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Vergle
 **Produktabnahme bleibt streng:** 0 Apps vollständig akzeptiert, 10 Apps teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun App-Release-Gates bleiben offen. Chat Pro hat keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg; Musikstudio keinen produktiven KI-Song-/Stimmprovider.
 
 **Freigabegrenze:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – NVDA-Hörtest-Dokumentation und exakter CI-Head ce35d63 (19.12.2026)
+
+**Geprüfter Head:** `ce35d63db0e81dac0c7f46178a7634ca58190b73` · **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #289 bleibt Open · Draft · ungemergt.
+
+- **Windows NVDA – [Run 50412296376](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296376):** 29/29 tatsächliche NVDA-Sprachansagen in acht Apps und 30/30 Gesamtchecks; die Logs zeigen auch Chat-Pro-Tresor, Emoji-Porträtfelder und Live-Region sowie alle neun Song-Composer-Felder.
+- **Colorful Anatomy – [Run 50412296420](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296420):** 34/34 kanonische Browserchecks erfolgreich. Der separate Skelett-/Becken-Schritt bestätigt die 179 sichtbaren lokalen GLB-Teile, die getrennte Vier-GLB-Becken-Quellgruppe und die sicheren Beobachtungs-/Importpfade.
+- **App Inventory – [Run 50412296416](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296416):** vollständiger Workflow erfolgreich; der PR-Katalog- und Abnahmevertrag wurde geprüft.
+
+Bei der Nachprüfung wurde ein Dokumentationsfehler gefunden: Das NVDA-Handbuch beschrieb noch sechs Apps/Ansagen, während der aktuelle lokale Hörtest acht repräsentative Geräte-Hörbestätigungen verlangt und die CI 29 Sprachansagen über acht Apps nachweist. Handbuch und Projektkatalog wurden synchronisiert. Die acht lokalen Bestätigungen sind nicht mit den 29 automatisierten Sprachansagen gleichzusetzen.
+
+**Offen bleibt:** Der persönliche Windows-Lautsprecher-/Kopfhörer-Test kann nicht durch Cloud-CI ersetzt werden. Das Produkt bleibt mit 0 vollständig abgenommenen Apps und 10 teilweise browsergeprüften Apps im fail-closed Zustand.
+
+**Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
