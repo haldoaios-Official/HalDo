@@ -1753,7 +1753,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1054744
+      "size": 1054934
     },
     {
       "path": "index_alt.html",
@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2533
+      "size": 2752
     },
     {
       "path": "scripts/test-qr-apps-browser.mjs",
