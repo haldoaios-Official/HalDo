@@ -581,7 +581,8 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const closingAudioRoot = page.locator('.hdms-root').last();
   await closingAudioRoot.waitFor({state:'visible'});
-  await closingAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  // Reopened studios preserve the last selected tab; wait for the Song control rather than assuming Sequencer is active.
+  await closingAudioRoot.locator('#hdms-song-generate').waitFor({state:'attached'});
   await closingAudioRoot.locator('[data-tab="song"]').click();
   const projectBeforeLateAudio = await page.evaluate(() =>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
