@@ -871,6 +871,83 @@ try {
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
 
+  // Closing the owning OS window while MediaRecorder is finishing must not
+  // turn the recorder's cleanup onstop event into a downloadable partial movie.
+  await page.evaluate(() => window.HalDo.VideoStudio.open());
+  const closingVideoRoot = page.locator('.hdvs-root').last();
+  await closingVideoRoot.waitFor({state:'visible'});
+  await page.waitForTimeout(140);
+  await closingVideoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-close-during-export.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const status = roots[roots.length - 1]?.querySelector('#hdvs-status');
+    return status && /Video importiert/.test(status.textContent);
+  }, null, {timeout:20000});
+  await closingVideoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const preview = roots[roots.length - 1]?.querySelector('#hdvs-preview');
+    return preview && preview.readyState >= 1 && preview.videoWidth > 0;
+  }, null, {timeout:15000});
+  await page.evaluate(() => {
+    window.__haldoNativeMediaRecorderForClose = window.MediaRecorder;
+    window.__haldoDeferredRecorderStarted = false;
+    window.__haldoDeferredRecorderCompleted = false;
+    class DeferredMediaRecorder {
+      constructor(stream, options) {
+        this.stream = stream;
+        this.mimeType = options && options.mimeType || 'video/webm';
+        this.state = 'inactive';
+        this.ondataavailable = null;
+        this.onerror = null;
+        this.onstop = null;
+      }
+      static isTypeSupported() { return true; }
+      start() { this.state = 'recording'; }
+      requestData() {
+        if (this.state !== 'inactive' && typeof this.ondataavailable === 'function') {
+          this.ondataavailable({data:new Blob(['haldo-test-webm-segment'], {type:this.mimeType})});
+        }
+      }
+      stop() {
+        if (this.state === 'inactive') return;
+        this.state = 'inactive';
+        window.__haldoDeferredRecorderStarted = true;
+        window.setTimeout(() => {
+          if (typeof this.ondataavailable === 'function') {
+            this.ondataavailable({data:new Blob(['haldo-test-webm-segment'], {type:this.mimeType})});
+          }
+          window.__haldoDeferredRecorderCompleted = true;
+          if (typeof this.onstop === 'function') this.onstop(new Event('stop'));
+        }, 900);
+      }
+    }
+    window.MediaRecorder = DeferredMediaRecorder;
+  });
+  const unexpectedCloseDownload = page.waitForEvent('download', {timeout:2500})
+    .then(download => download.suggestedFilename())
+    .catch(() => null);
+  await closingVideoRoot.locator('#hdvs-export').click();
+  await page.waitForFunction(() => window.__haldoDeferredRecorderStarted === true, null, {timeout:20000});
+  await closingVideoRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('The active Video Studio owner window is missing.');
+    owner.remove();
+  });
+  await page.waitForFunction(() => window.__haldoDeferredRecorderCompleted === true, null, {timeout:5000});
+  const closeDownloadName = await unexpectedCloseDownload;
+  assert.equal(closeDownloadName, null,
+    'Closing Video Studio while MediaRecorder is finishing must not download a partial WebM file: ' + String(closeDownloadName));
+  await page.evaluate(() => {
+    if (window.__haldoNativeMediaRecorderForClose) window.MediaRecorder = window.__haldoNativeMediaRecorderForClose;
+    delete window.__haldoNativeMediaRecorderForClose;
+    delete window.__haldoDeferredRecorderStarted;
+    delete window.__haldoDeferredRecorderCompleted;
+  });
+  pass('Video Studio: closing the owning OS window during MediaRecorder onstop suppresses partial WebM download.');
+
   assert.deepEqual(errors, [], 'Ungefangene JavaScript-Laufzeitfehler: ' + errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Music-/Video-Kernabläufe.');
   console.log('RESULT ' + checks.length + '/' + checks.length + ' aktive Media-Studio-Chromium-Checks bestanden.');
