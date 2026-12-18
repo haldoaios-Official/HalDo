@@ -678,6 +678,8 @@ try {
   await closingCommittedAudioRoot.locator('#hdms-song-local').waitFor({state:'attached'});
   await closingCommittedAudioRoot.locator('[data-tab="sequencer"]').click();
   await closingCommittedAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingCommittedAudioRoot.locator('[data-tab="song"]').click();
+  await closingCommittedAudioRoot.locator('#hdms-song-generate').waitFor({state:'attached'});
   const projectBeforeCommittedAudioClose=await page.evaluate(() =>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
   const mediaCountBeforeCommittedAudioClose=await page.evaluate(async()=>{
