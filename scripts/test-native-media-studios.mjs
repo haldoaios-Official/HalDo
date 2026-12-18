@@ -519,6 +519,49 @@ try {
   assert.equal(generatedSongState.draft.language,'ku-kmr');
   assert.equal(generatedSongState.draft.genre,'ezidi');
   pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+  // A delayed provider response must not persist a song draft after the owning
+  // Music Studio window has been closed.
+  await page.evaluate(() => {
+    window.__haldoDeferredLyricsStarted = false;
+    window.__haldoResolveDeferredLyrics = null;
+    window.HalDoServices.music.generateLyrics = () => new Promise(resolve => {
+      window.__haldoDeferredLyricsStarted = true;
+      window.__haldoResolveDeferredLyrics = resolve;
+    });
+  });
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingLyricsRoot = page.locator('.hdms-root').last();
+  await closingLyricsRoot.waitFor({state:'visible'});
+  await closingLyricsRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingLyricsRoot.locator('[data-tab="song"]').click();
+  await closingLyricsRoot.locator('[data-song-field="prompt"]').fill('Dieser verspätete Text darf nach Fensterschluss nicht gespeichert werden.');
+  const projectBeforeLateLyrics = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  await closingLyricsRoot.locator('#hdms-song-lyrics-generate').click();
+  await page.waitForFunction(() => window.__haldoDeferredLyricsStarted === true, null, {timeout:10000});
+  await closingLyricsRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Lifecycle-Test.');
+    owner.remove();
+  });
+  await page.waitForTimeout(30);
+  await page.evaluate(() => {
+    if (typeof window.__haldoResolveDeferredLyrics !== 'function') {
+      throw new Error('Der verzögerte Lyrics-Testadapter wurde nicht gestartet.');
+    }
+    window.__haldoResolveDeferredLyrics({lyrics:'VERSCHLOSSENER_LYRICS_SPÄTRESULTAT'});
+  });
+  await page.waitForTimeout(80);
+  const projectAfterLateLyrics = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  assert.equal(projectAfterLateLyrics, projectBeforeLateLyrics,
+    'A provider result arriving after the Music Studio window closes must not change or persist the project draft.');
+  await page.evaluate(() => {
+    delete window.__haldoDeferredLyricsStarted;
+    delete window.__haldoResolveDeferredLyrics;
+  });
+  pass('Music Studio: ein verspätetes KI-Lyrics-Ergebnis wird nach Fensterschluss verworfen und verändert den gespeicherten Projektentwurf nicht.');
+
   // Removing an arrangement clip must roll back in-memory state when the
   // persistent project store rejects the write.
   await reopenedWithAudio.locator('[data-tab="arrangement"]').click();
