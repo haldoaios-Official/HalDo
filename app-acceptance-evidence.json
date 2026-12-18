@@ -408,7 +408,7 @@
             "Reload-Persistenz sowie 390-px-Responsivität",
             "Keine unbehandelten Browserfehler"
           ],
-          "note": "13/13 Browserprüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 2a9fc90ad8b0d5a2b2b39836625caf45e6e349de erfolgreich. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
+          "note": "13/13 Browserprüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
         },
         {
           "id": "fitness-json-backup-restore-browser",
@@ -432,7 +432,7 @@
             "Ablehnung ungültiger Tageswerte ohne Änderung des Bestands",
             "Keine unbehandelten Browserfehler"
           ],
-          "note": "11/11 Chromium-Prüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 2a9fc90ad8b0d5a2b2b39836625caf45e6e349de erfolgreich. Zusätzlicher technischer Teilnachweis; Fitness bleibt partial und keines der neun individuellen Release-Gates wird dadurch geschlossen."
+          "note": "11/11 Chromium-Prüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Zusätzlicher technischer Teilnachweis; Fitness bleibt partial und keines der neun individuellen Release-Gates wird dadurch geschlossen."
         }
       ]
     },
@@ -474,7 +474,7 @@
           ],
           "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
-          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
+          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         },
         {
           "id": "qr-studio-live-pages-smoke",
@@ -531,7 +531,7 @@
           ],
           "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
-          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
+          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         },
         {
           "id": "qr-sticker-live-pages-smoke",
@@ -598,7 +598,7 @@
           ],
           "lastSuccessfulCommit": "3b4c0c14e513f0f034560b1ae2e477a09755c1bc",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
-          "note": "10/10 explizite Chromium-Assertions im erfolgreichen Main-Push-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d. Das bleibt ein begrenzter technischer Teilnachweis; alle neun individuellen Release-Gates bleiben offen."
+          "note": "10/10 explizite Chromium-Assertions im erfolgreichen Main-Push-Inventarlauf #49960842489 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc. Das bleibt ein begrenzter technischer Teilnachweis; alle neun individuellen Release-Gates bleiben offen."
         }
       ],
       "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
