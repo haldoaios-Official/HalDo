@@ -992,7 +992,7 @@ try{
     ['hug'],'A valid scene adapter response must apply its validated action sequence.');
   assert.equal(await emojiStudio.locator('[data-theme]').inputValue(),'gold',
     'A valid scene adapter response must apply its allowlisted theme.');
-  assert.match(await emojiStudio.locator('[data-status]').textContent(),/Sticker-Grafik wird weiterhin lokal erstellt.*keine KI-Bilddatei/i,
+  assert.match(await emojiStudio.locator('[data-status]').textContent(),/Sticker-Grafik wird weiterhin lokal erstellt.*KI-Bilddatei wurde nicht übernommen/i,
     'Structured scene metadata must not be described as a provider-generated image.');
   await page.evaluate(() => {
     window.HalDoServices.emoji.generate = async () => ({});
