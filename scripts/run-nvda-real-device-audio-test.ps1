@@ -87,7 +87,9 @@ try {
       @{App='Chat';Name='Nachricht schreiben'},
       @{App='Telefon';Name='Telefonnummer oder SIP-Adresse'},
       @{App='Einstellungen';Name='Anzeigename'},
-      @{App='Sprachstudio';Name='Sprache'}
+      @{App='Sprachstudio';Name='Sprache'},
+      @{App='Emoji Pro Max';Name='Beschreibe dein Emoji wie in einem Chat'},
+      @{App='Musikstudio';Name='Beschreibe deinen Song'}
     )
     foreach ($item in $expected) {
       $reply = (Read-Host "Hast du die NVDA-Ansage für $($item.App) hörbar verstanden ('$($item.Name)')? (j/n)").Trim().ToLowerInvariant()
@@ -109,7 +111,7 @@ finally {
 }
 
 if (Test-Path $speechLog) { Copy-Item $speechLog (Join-Path $evidence 'nvda-speech-engine-output.log') -Force }
-$allAudible = ($answers.Count -eq 6) -and (@($answers | Where-Object { -not $_.userConfirmedAudible }).Count -eq 0)
+$allAudible = ($answers.Count -eq 8) -and (@($answers | Where-Object { -not $_.userConfirmedAudible }).Count -eq 0)
 $result = [ordered]@{
   schemaVersion = 1
   test = 'HalDo real Windows device NVDA audible session'
@@ -123,7 +125,7 @@ $result = [ordered]@{
   automatedTestExitCode = $testCode
   automatedTestError = $testError
   audibleAnnouncements = @($answers)
-  allSixAnnouncementsConfirmedAudible = $allAudible
+  allEightAnnouncementsConfirmedAudible = $allAudible
   limitation = 'Audibility is confirmed by the operator on the physical device; runtime logs alone are not treated as proof of sound.'
 }
 $result | ConvertTo-Json -Depth 6 | Set-Content -Path $summaryPath -Encoding UTF8
@@ -131,6 +133,6 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path (Join-Path $evidence '*') -DestinationPath $zipPath -Force
 Write-Host ('Nachweispaket: ' + $zipPath) -ForegroundColor Cyan
 if ($testCode -ne 0 -or $testError -or -not $allAudible) {
-  throw 'Hörbarer NVDA-Test NICHT bestanden. PR #116 bleibt Draft.'
+  throw 'Hörbarer NVDA-Test NICHT bestanden. PR #289 bleibt Draft.'
 }
-Write-Host 'BESTANDEN: Systemton und alle sechs NVDA-Ansagen wurden hörbar bestätigt.' -ForegroundColor Green
+Write-Host 'BESTANDEN: Systemton und alle acht NVDA-Ansagen wurden hörbar bestätigt.' -ForegroundColor Green
