@@ -124,11 +124,11 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
   while(Date.now()<speechDeadline){
     latest=await readNvdaLog();
     delta=latest.startsWith(before)?latest.slice(before.length):latest;
-    utterances=speechUtterances(delta).join('\\n');
+    utterances=speechUtterances(delta).join('\n');
     if(normalize(utterances).includes(normalize(expected))){
-      const matching=utterances.split(/\\r?\\n/).filter(line=>normalize(line).includes(normalize(expected)));
+      const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
-      await fs.appendFile(output,description+'\\nLive region: '+status+'\\nSpeech engine: '+evidence+'\\nSpeech Viewer window: open\\n\\n','utf8');
+      await fs.appendFile(output,description+'\nLive region: '+status+'\nSpeech engine: '+evidence+'\nSpeech Viewer window: open\n\n','utf8');
       pass('NVDA-Sprachmodul hat die dynamische Statusmeldung "'+expected+'" aus der höflichen Live-Region ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
       console.log('NVDA live '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
