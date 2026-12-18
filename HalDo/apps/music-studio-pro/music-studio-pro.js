@@ -962,11 +962,17 @@
         if(status)status.textContent='Der verbundene Musikdienst generiert Audio. Das kann je nach Backend dauern.';
         try{
           var result=await api.generateSong(payload);
+          // Ignore delayed provider responses once the owning window has closed.
+          if(closed)return;
           var blob=result&& (result.audioBlob||result.audio);
           if(!blob&&result&&result.audioUrl){
             var audioUrl=new URL(result.audioUrl,window.location.href);
             if(audioUrl.origin!==window.location.origin)throw new Error('Audio-URL muss aus dem gleichen HalDo-Origin stammen.');
             var response=await fetch(audioUrl.href,{credentials:'same-origin',redirect:'error'});
+            if(closed){
+              try{if(response.body)await response.body.cancel();}catch(cancelError){}
+              return;
+            }
             if(!response.ok)throw new Error('Generierte Audiodatei konnte nicht geladen werden ('+response.status+').');
             var finalAudioUrl=new URL(response.url||audioUrl.href,window.location.href);
             if(finalAudioUrl.origin!==window.location.origin)throw new Error('Die geladene Audiodatei wurde auf einen fremden Origin umgeleitet.');
@@ -979,6 +985,10 @@
             var audioReader=response.body.getReader(),audioChunks=[],audioByteLength=0,audioPart;
             while(true){
               audioPart=await audioReader.read();
+              if(closed){
+                try{await audioReader.cancel();}catch(cancelError){}
+                return;
+              }
               if(audioPart.done)break;
               audioByteLength+=audioPart.value.byteLength;
               if(audioByteLength>maxAudioBytes){
@@ -998,15 +1008,19 @@
           var ext=mime.indexOf('wav')>=0?'wav':mime.indexOf('mpeg')>=0?'mp3':mime.indexOf('ogg')>=0?'ogg':mime.indexOf('mp4')>=0?'m4a':'webm';
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
           var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true});
+          if(closed)return;
           if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MB / 180 Sekunden) prüfen.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
           tab='arrangement';state.selected='arrangement';save();render();bind();
           say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
         }catch(error){
+          if(closed)return;
           if(status)status.textContent='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Song-Generierung fehlgeschlagen: '+String(error&&error.message||error));
         }finally{
-          var activeButton=root.querySelector('#hdms-song-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateSong!=='function';activeButton.textContent='🎵 Song-Audio generieren';}
+          if(!closed){
+            var activeButton=root.querySelector('#hdms-song-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateSong!=='function';activeButton.textContent='🎵 Song-Audio generieren';}
+          }
         }
       }
       function bind(){
