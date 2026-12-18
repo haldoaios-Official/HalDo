@@ -198,9 +198,9 @@ assert.match(emojiEvidence.note,/lost|verlor/i);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766');
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'fc891a77c927881f7538bed4b0bda843c377699b');
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336625907');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'fc891a77c927881f7538bed4b0bda843c377699b');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length,19);
@@ -209,20 +209,21 @@ for (const runUrl of [
   manifest.currentPrCandidateVerification.experienceSystemRunUrl,
   manifest.currentPrCandidateVerification.inventoryAuditRunUrl,
   manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,
-  manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl
+  manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,
+  manifest.currentPrCandidateVerification.nvdaRunUrl
 ]) {
   assert.ok(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.includes(runUrl),
     'Every named latest PR verification run must also appear in the exact 19-workflow snapshot: '+runUrl);
 }
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemChecks,108);
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemChecks,110);
 assert.equal(manifest.currentPrCandidateVerification.experienceSystemChromiumChecks,38);
-assert.equal(manifest.currentPrCandidateVerification.dynamicAccessibilityChecks,43);
+assert.equal(manifest.currentPrCandidateVerification.dynamicAccessibilityChecks,45);
 assert.equal(manifest.currentPrCandidateVerification.baseAccessibilityChecks,3);
 assert.equal(manifest.currentPrCandidateVerification.nativeAutofillChecks,5);
-assert.equal(manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements,16);
+assert.equal(manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements,29);
 assert.equal(manifest.currentPrCandidateVerification.nvdaCoveredApps,8);
-assert.equal(manifest.currentPrCandidateVerification.nvdaEmojiAnnouncements,2);
-assert.equal(manifest.currentPrCandidateVerification.nvdaMusicStudioAnnouncements,3);
+assert.equal(manifest.currentPrCandidateVerification.nvdaEmojiAnnouncements,9);
+assert.equal(manifest.currentPrCandidateVerification.nvdaMusicStudioAnnouncements,9);
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioCoreChecks,33);
 assert.equal(manifest.currentPrCandidateVerification.mediaStudioMainShellChecks,15);
 assert.equal(manifest.currentPrCandidateVerification.musicProjectPortabilityChecks,12);
@@ -230,21 +231,22 @@ assert.equal(manifest.currentPrCandidateVerification.anatomyAppBrowserChecks,66)
 assert.equal(manifest.currentPrCandidateVerification.anatomyCurrentRunChecks,34);
 assert.equal(manifest.currentPrCandidateVerification.anatomySkeletonParts,179);
 assert.equal(manifest.currentPrCandidateVerification.anatomySkeletonBrowserChecks,11);
-assert.equal(manifest.currentPrCandidateVerification.inventoryAuditPassBlocks,305);
+assert.equal(manifest.currentPrCandidateVerification.inventoryAuditPassBlocks,321);
 assert.equal(manifest.currentPrCandidateVerification.mainShellStructureChecks,3);
 assert.equal(manifest.currentPrCandidateVerification.mainShellStructureTestFile,'scripts/test-index-shell-structure.mjs');
-assert.equal(manifest.currentPrCandidateVerification.mainShellStructureRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964831');
+assert.equal(manifest.currentPrCandidateVerification.mainShellStructureRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336625993');
 assert.equal(manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks,7);
 assert.equal(manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks,9);
 assert.equal(manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks,6);
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn,'2026-12-18');
 assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyPassBlocks,77);
 assert.equal(manifest.currentPrCandidateVerification.videoStudioWindowCloseCancellationChecks,2);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964667');
-assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964831');
-assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964801');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'78d81067a5377b27235f4ab9f3f60e8fa809d78e');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50324964667');
+assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336625898');
+assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336625993');
+assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336626115');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'fc891a77c927881f7538bed4b0bda843c377699b');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336625898');
+assert.equal(manifest.currentPrCandidateVerification.nvdaRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50336626067');
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
 const anatomyCanonicalSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-canonical-viewer-personal-portrait-chromium');

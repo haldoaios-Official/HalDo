@@ -348,3 +348,14 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 **Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
 
 **Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.
+
+
+### PR #289 – NVDA-/Accessibility-Nachweis und Evidenzsynchronisierung – 18.12.2026
+- Auf dem exakten Code-Head `fc891a77c927881f7538bed4b0bda843c377699b` sind **19/19 Pull-Request-Workflows erfolgreich** abgeschlossen.
+- NVDA: **29/29 echte Sprachausgaben** über acht Apps. Die beiden Emoji-Porträtfelder werden getrennt als „Persönliches Foto für Person A“ und „Persönliches Foto für Person B“ angesagt; Musikstudio-Song-Studio-Felder sind ebenfalls enthalten.
+- Dynamische Formular-/Keyboard-/Mobile-Accessibility: **45/45**; Experience Chromium **38/38**; Haupt-Shell-Accessibility **3/3**; natives Autofill **5/5**.
+- Media Studios: **33/33** Core-, **15/15** echte Haupt-Shell- und **12/12** ZIP-Portabilitätsprüfungen.
+- Colorful Anatomy: **34/34** kanonische Browserprüfungen und **179/179** lokale GLB-Teile im sichtbaren Skelett-Viewer; keine klinische Freigabe.
+- Inventur: **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Project-Catalog-Größen; A–Z-/Shell-Verträge sowie read-only Main-Pages-Smokes Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6 bestanden.
+- Die Acceptance-Metadaten und der Acceptance-Testvertrag wurden auf diesen nachgewiesenen Code-Head synchronisiert. Die Produktreife bleibt unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
+- PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. Der neue Evidenz-/Dokumentationscommit muss seinen eigenen vollständigen PR-CI-Lauf bestehen.

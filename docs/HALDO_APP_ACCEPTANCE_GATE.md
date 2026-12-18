@@ -601,3 +601,19 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 - [Arztbuch Encrypted Vault – Run 50324964704](https://github.com/haldoaios-Official/HalDo/actions/runs/50324964704): Tresor-Kern 7/7, Sicherheitsrandfälle 4/4 und Legacy-V1-Kompatibilität 5/5; Patienten-/Fallverwaltung ebenfalls erfolgreich. Der Inventarlauf prüfte zusätzlich verschlüsselte Dokumente, Einwilligungen und Überweisungen 10/10.
 
 **Abnahmestatus unverändert:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten. Für jeden der zehn Teilnachweise bleiben alle neun Release-Gates offen. Grüner CI-Status ist keine Produktfreigabe, kein Merge und kein Live-Deployment.
+
+
+## Aktueller PR-#289-Nachweis – 18.12.2026
+
+**Exakter vollständig geprüfter Code-Head:** `fc891a77c927881f7538bed4b0bda843c377699b` · **PR #289:** offen, Draft, nicht gemergt · **GitHub Actions:** **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- [Experience System – Run 50336625907](https://github.com/haldoaios-Official/HalDo/actions/runs/50336625907): **38/38** Experience-Chromium-Checks, **45/45** dynamische Formular-/Keyboard-/Mobile-Accessibility-Checks, **3/3** Haupt-Shell-Accessibility-Checks und **5/5** native Autofill-Checks.
+- [Windows NVDA – Run 50336626067](https://github.com/haldoaios-Official/HalDo/actions/runs/50336626067): **29/29 echte Sprachausgaben** über acht Apps; darin neun Emoji-Pro-Max-Felder und neun Musikstudio-Song-Studio-Felder. NVDA sagt die persönlichen Fotofelder von Person A und Person B mit getrennten Namen an.
+- [Media Studios – Run 50336625898](https://github.com/haldoaios-Official/HalDo/actions/runs/50336625898): **33/33** Media-Core-, **15/15** Haupt-Shell-Integrations- und **12/12** ZIP-Portabilitätsprüfungen. Geprüft sind auch verspätete Lyrics-/Audio-Ergebnisse nach Fensterschluss sowie der Rollback nach abgeschlossenem IndexedDB-Binärschreiben.
+- [Colorful Anatomy – Run 50336626115](https://github.com/haldoaios-Official/HalDo/actions/runs/50336626115): **34/34** kanonische Browserprüfungen; **179/179** lokale GLB-Teile im sichtbaren WebGL-Skelett; 77 PASS-markierte Prüfblöcke. Das ist keine medizinische oder klinische Fachfreigabe.
+- [App Inventory Audit – Run 50336625993](https://github.com/haldoaios-Official/HalDo/actions/runs/50336625993): **321 PASS-markierte Logzeilen**; Project Explorer bestätigt **1.009 getrackte Dateien** und bytegenaue Kataloggrößen. Haupt-Shell-Struktur, A–Z-Katalog und Inventurvertrag sind erfolgreich. Die Live-Pages-Smokes prüfen ausschließlich den bereits veröffentlichten `main`-Stand: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- Der PR-Kandidat enthält **96 Registry-Apps**, **135 eindeutige A–Z-Platzierungen**, **39 offene benannte Planreferenzen** und **240 unbenannte Sollplätze**.
+
+**Produktabnahme bleibt unverändert:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Für jeden Teilnachweis bleiben alle neun individuellen Release-Gates offen. Chat Pro hat keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max hat keinen produktiven Bildprovider, keine Passwortwiederherstellung und keine private Fotoablage; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Anatomie-Browser- und Geometrieprüfungen sind keine medizinische Fachabnahme.
+
+**Freigabegrenze:** PR #289 bleibt Draft und ungemergt. Die Live-Pages-Smokes belegen nur den bereits veröffentlichten `main`-Stand; sie beweisen keinen Deploy dieses PR-Branches. `main` wurde nicht verändert. Dieser Evidence-/Dokumentationscommit benötigt seinen eigenen frischen vollständigen PR-CI-Lauf.
