@@ -967,7 +967,7 @@
   "currentPrCandidateVerification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
-    "codeTestedCommit": "a1141db55007746748c760ffafd75d54da87849c",
+    "codeTestedCommit": "83aa327154da519a6a92b58ef6f332bc3635cb22",
     "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50264964833",
     "testedOn": "2026-12-18",
     "runtimeCategorySnapshot": {
@@ -987,7 +987,7 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "PR #289: Der app-codebezogene Chromium-/Integrationsnachweis wurde auf dem Code-Head 83aa327 erbracht; der aktuelle Acceptance-/Workflow-Stand a1141db55007746748c760ffafd75d54da87849c besteht 19/19 Workflows. 0 Apps sind vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit individuellen Abnahmepunkten offen; alle neun Release-Gates pro Teilnachweis bleiben offen. Die drei Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Website und veröffentlichen den PR-Kandidaten nicht. PR #289 bleibt Draft und ungemergt; main und GitHub Pages wurden nicht verändert.",
+    "note": "PR #289: Der app-codebezogene Chromium-/Integrationsnachweis wurde auf dem Code-Head 83aa327 erbracht; der aktuelle Acceptance-/Workflow-Head a1141db55007746748c760ffafd75d54da87849c besteht 19/19 Workflows. 0 Apps sind vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit individuellen Abnahmepunkten offen; alle neun Release-Gates pro Teilnachweis bleiben offen. Die drei Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Website. Der PR-Branch wurde nicht deployed. PR #289 bleibt Draft und ungemergt; main und GitHub Pages wurden nicht verändert.",
     "musicStudioLyricsTestCommit": "a1141db55007746748c760ffafd75d54da87849c",
     "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50264964853",
     "latestFullPrCiCommit": "a1141db55007746748c760ffafd75d54da87849c",
