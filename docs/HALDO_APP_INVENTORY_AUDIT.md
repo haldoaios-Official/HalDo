@@ -680,3 +680,15 @@ Der Musikstudio-Evidenzeintrag enthält zusätzlich die gezielte Regression `mus
 - NVDA, Arztbuch-Tresor sowie die übrigen 14 Workflows sind für denselben PR-Head ebenfalls erfolgreich abgeschlossen.
 
 Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als getrennte 1/1-Teilsuites und pinnt ihre jeweiligen erfolgreichen Workflows auf den exakten PR-Head. Die bestehenden Reifegrade werden ausdrücklich nicht hochgestuft: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten**. Alle neun Release-Gates pro Teilnachweis bleiben offen. Insbesondere bestehen weiterhin die dokumentierten Grenzen: Emoji-Szenen liegen separat unverschlüsselt im Browser-Speicher; es gibt keinen produktiven Bildprovider; das Musikstudio besitzt keinen produktiven KI-Musik-/Gesangsprovider; Chat Pro besitzt keinen produktiven Server-/E2E-Dienst. Ein erfolgreicher CI-Lauf ist weder Produktfreigabe noch Merge oder GitHub-Pages-Deploy. `main` und die veröffentlichte Website wurden durch diesen PR-Lauf nicht verändert.
+
+
+## PR #289 – aktueller bytegenau geprüfter Inventar- und CI-Stand (18.12.2026)
+
+**Branch-Head:** `de5daef6c56027fa9194e958db61b0991b0453ad` · [App Inventory Audit Run #50301940455](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455) · Workflow erfolgreich. Der aktuelle PR-Kandidat enthält **96 registrierte Apps**, **135 eindeutige A–Z-Platzierungen**, **39 benannte offene Plan-IDs**, **240 unbenannte Sollplätze** und 0 Registry-Apps ohne Kategorie.
+
+- Project Explorer: **1.009/1.009 getrackte Dateien**, Pfade und Git-Blob-Byte-Größen stimmen überein.
+- Haupt-Shell-Dokumentvertrag: 3/3 Strukturprüfungen; genau ein HTML5-DOCTYPE, ein html/head/body-Gerüst, Script-Platzierung vor `</body>` und eindeutige statische IDs.
+- App-Inventory-Workflow: **320 PASS-markierte Logzeilen** und erfolgreich abgeschlossene Registry-, A–Z-, Akzeptanz- und Browserverträge.
+- Read-only-Smokes prüfen die bereits veröffentlichte `main`-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Kein PR-Branch-Deploy wurde ausgelöst.
+
+Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft/unmerged; `main` und GitHub Pages bleiben unverändert.
