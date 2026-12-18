@@ -40,6 +40,12 @@ Die eigenständige App ist in Kategorie K registriert. Sie kann:
 
 Ohne \`window.HalDoServices.emoji.generate\` ist die Szenenerstellung eine lokale Gestaltung aus Text, Auswahlfeldern und Unicode-Emoji – keine KI-generierte Bilddatei. Ein späterer KI-Bilddienst muss explizit verbunden sein und ein überprüfbares Ergebnis liefern.
 
+### Adaptervertrag und Bildgrenze
+
+Der optionale `window.HalDoServices.emoji.generate(payload)`-Adapter muss derzeit ein Objekt der Form `{ scene: { ... } }` zurückgeben. Die zulässigen Szenenparameter sind `actions` (1–8 eindeutige bekannte Handlungs-IDs), `action`, `personA`, `personB`, `drink`, `thought` (maximal 110 Zeichen), `thoughtPosition` (`a` oder `b`), `theme` und `name` (maximal 60 Zeichen). Fehlende, leere oder ungültige Szenenantworten werden verworfen; dann bleibt die lokal aus dem Text abgeleitete Szene erhalten. Prompttext und ausgewählte Porträtressourcen werden nicht durch die Providerantwort überschrieben.
+
+**Wichtig:** Diese Schnittstelle nimmt strukturierte Szenenparameter entgegen, keine Bilddatei. Auch nach einer erfolgreichen Adapterantwort zeichnet HalDo die Sticker-Grafik weiterhin mit dem lokalen SVG-/PNG-Renderer. Eine echte KI-Bilddatei ist damit noch nicht integriert oder nachgewiesen. Dafür braucht es einen getrennten, validierten Bild-Output-Vertrag (Bytes/MIME/Größe), eine sichere Vorschau-/Exportstrecke und eigene Browserprüfungen.
+
 ### Lokaler Emoji-Szenen-Tresor – 17.12.2026
 
 - Neue oder migrierte Szenen werden als Version-1-Umschlag mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen), zufälligem 16-Byte-Salt und AES-GCM-256 gespeichert. Jeder Speichervorgang verwendet einen neuen zufälligen 12-Byte-IV; der verschlüsselte Inhalt wird vor der Übernahme im Speicher erneut entschlüsselt und auf Gleichheit geprüft.

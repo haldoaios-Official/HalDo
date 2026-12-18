@@ -462,6 +462,92 @@
     next.symbols = symbolsFor(next);
     return next;
   }
+  function normalizeProviderScene(currentState, result) {
+    var scene = result && result.scene;
+    if (!scene || typeof scene !== 'object' || Array.isArray(scene)) {
+      throw new Error('Der Emoji-Dienst hat keine gültige Szenenbeschreibung zurückgegeben.');
+    }
+    var has = function (key) { return Object.prototype.hasOwnProperty.call(scene, key); };
+    var patch = {};
+    var supplied = false;
+    if (has('actions')) {
+      if (!Array.isArray(scene.actions) || scene.actions.length < 1 || scene.actions.length > 8 ||
+          scene.actions.some(function (id, index, all) {
+            return !ACTIONS.some(function (item) { return item.id === id; }) || all.indexOf(id) !== index;
+          })) {
+        throw new Error('Der Emoji-Dienst hat eine ungültige Handlungsreihenfolge geliefert.');
+      }
+      patch.actions = scene.actions.slice();
+      supplied = true;
+    }
+    if (has('action')) {
+      if (!ACTIONS.some(function (item) { return item.id === scene.action; })) {
+        throw new Error('Der Emoji-Dienst hat eine ungültige Handlung geliefert.');
+      }
+      if (patch.actions && patch.actions[0] !== scene.action) {
+        throw new Error('Handlung und Handlungsreihenfolge des Emoji-Dienstes widersprechen sich.');
+      }
+      patch.action = scene.action;
+      if (!patch.actions) patch.actions = [scene.action];
+      supplied = true;
+    }
+    if (has('personA')) {
+      if (!PERSONAS.some(function (item) { return item.id === scene.personA; })) {
+        throw new Error('Der Emoji-Dienst hat eine ungültige erste Figur geliefert.');
+      }
+      patch.personA = scene.personA;
+      supplied = true;
+    }
+    if (has('personB')) {
+      if (!PERSONAS.some(function (item) { return item.id === scene.personB; })) {
+        throw new Error('Der Emoji-Dienst hat eine ungültige zweite Figur geliefert.');
+      }
+      patch.personB = scene.personB;
+      supplied = true;
+    }
+    if (has('drink')) {
+      if (!DRINKS.some(function (item) { return item.id === scene.drink; })) {
+        throw new Error('Der Emoji-Dienst hat ein ungültiges Getränk geliefert.');
+      }
+      patch.drink = scene.drink;
+      supplied = true;
+    }
+    if (has('thought')) {
+      if (typeof scene.thought !== 'string' || scene.thought.length > 110) {
+        throw new Error('Die Gedankenblase des Emoji-Dienstes ist ungültig oder zu lang.');
+      }
+      patch.thought = scene.thought;
+      supplied = true;
+    }
+    if (has('thoughtPosition')) {
+      if (scene.thoughtPosition !== 'a' && scene.thoughtPosition !== 'b') {
+        throw new Error('Die Position der Gedankenblase des Emoji-Dienstes ist ungültig.');
+      }
+      patch.thoughtPosition = scene.thoughtPosition;
+      supplied = true;
+    }
+    if (has('theme')) {
+      if (!THEMES.some(function (item) { return item.id === scene.theme; })) {
+        throw new Error('Der Emoji-Dienst hat einen ungültigen Hintergrundstil geliefert.');
+      }
+      patch.theme = scene.theme;
+      supplied = true;
+    }
+    if (has('name')) {
+      if (typeof scene.name !== 'string' || !scene.name.trim() || scene.name.length > 60) {
+        throw new Error('Der Motivname des Emoji-Dienstes ist ungültig oder zu lang.');
+      }
+      patch.name = scene.name;
+      supplied = true;
+    }
+    if (!supplied) {
+      throw new Error('Der Emoji-Dienst hat keine unterstützten Szenenparameter zurückgegeben.');
+    }
+    // The user's prompt and selected public-persona photos are retained locally.
+    // The adapter can return scene metadata, not replace photo resources or prompt text.
+    return normalizeState(Object.assign({}, currentState, patch));
+  }
+
   function createSvg(state) {
     var s = normalizeState(state), t = theme(s.theme);
     var bg = {
@@ -788,21 +874,21 @@
             drink:state.drink, thought:state.thought, theme:state.theme
           });
           if (!isStudioActive(generation)) return;
-          if (result && result.scene) state = normalizeState(Object.assign(state, result.scene));
-          lastGeneratedBy = 'provider';
+          state = normalizeProviderScene(state, result);
+          lastGeneratedBy = 'provider-scene';
           syncFields();
-          paint('HalDo Emoji-Dienst hat eine Szene zurückgegeben. Prüfe das Ergebnis vor dem Teilen.');
+          paint('Der verbundene Emoji-Dienst hat gültige Szenenparameter geliefert. Die Sticker-Grafik wird weiterhin lokal erstellt; eine KI-Bilddatei wurde nicht übernommen.');
           return;
         } catch (error) {
           if (!isStudioActive(generation)) return;
           lastGeneratedBy = 'local';
-          paint('KI-Dienst nicht erreichbar: '+String(error && error.message || error)+'. Die Szene wurde lokal aus deinem Text zusammengestellt.');
+          paint('Der verbundene Emoji-Dienst lieferte kein verwendbares Ergebnis: '+String(error && error.message || error)+'. Die Szene bleibt lokal aus deinem Text zusammengestellt; eine KI-Bilddatei wurde nicht erzeugt.');
           return;
         }
       }
       lastGeneratedBy = 'local';
       syncFields();
-      paint('Szene lokal aus deinem Text zusammengestellt. Ein KI-generiertes Bild benötigt einen verbundenen HalDoServices.emoji.generate-Dienst.');
+      paint('Szene lokal aus deinem Text zusammengestellt. Eine KI-Bilddatei ist erst verfügbar, wenn ein verbundener Dienst ein geprüftes Bildresultat und einen passenden Bildrenderer bereitstellt.');
     }
     function payload() {
       if (!pullControls() || !state) return null;

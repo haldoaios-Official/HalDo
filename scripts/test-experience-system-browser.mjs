@@ -975,6 +975,43 @@ try{
   assert.deepEqual(emojiControlAudit.duplicateIds,[],
     'Every Emoji Pro control ID must be unique within its window.');
   pass('Emoji Pro Max: alle Szenen-Eingaben besitzen eindeutige IDs und korrekt zugeordnete Beschriftungen.');
+
+  // Structured scene parameters use the local sticker renderer. Invalid,
+  // empty or malformed provider responses must never be reported as images.
+  await page.evaluate(() => {
+    window.__haldoOriginalEmojiService = window.HalDoServices && window.HalDoServices.emoji;
+    window.HalDoServices = window.HalDoServices || {};
+    window.HalDoServices.emoji = {
+      generate: async () => ({scene:{actions:['hug'],theme:'gold'}})
+    };
+  });
+  await emojiStudio.locator('[data-prompt]').fill('Adapter-Test: Wir umarmen uns.');
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'gültige Szenenparameter geliefert'}).waitFor({timeout:10000});
+  assert.deepEqual(await emojiStudio.locator('[data-action-select]').evaluate(select=>Array.from(select.selectedOptions).map(option=>option.value)),
+    ['hug'],'A valid scene adapter response must apply its validated action sequence.');
+  assert.equal(await emojiStudio.locator('[data-theme]').inputValue(),'gold',
+    'A valid scene adapter response must apply its allowlisted theme.');
+  assert.match(await emojiStudio.locator('[data-status]').textContent(),/Sticker-Grafik wird weiterhin lokal erstellt.*keine KI-Bilddatei/i,
+    'Structured scene metadata must not be described as a provider-generated image.');
+  await page.evaluate(() => {
+    window.HalDoServices.emoji.generate = async () => ({});
+  });
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'kein verwendbares Ergebnis'}).waitFor({timeout:10000});
+  assert.doesNotMatch(await emojiStudio.locator('[data-status]').textContent(),/gültige Szenenparameter geliefert|KI-Bilddatei wurde übernommen/i,
+    'An empty provider response must not be marked as a successful provider result.');
+  await page.evaluate(() => {
+    window.HalDoServices.emoji.generate = async () => ({scene:{actions:['invented-action']}});
+  });
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'kein verwendbares Ergebnis'}).waitFor({timeout:10000});
+  await page.evaluate(() => {
+    if (window.__haldoOriginalEmojiService) window.HalDoServices.emoji = window.__haldoOriginalEmojiService;
+    else delete window.HalDoServices.emoji;
+    delete window.__haldoOriginalEmojiService;
+  });
+
   assert.match(await emojiStudio.textContent(),/PBKDF2-SHA-256 und AES-GCM-256.*öffentliche Website-Dateien/i,
     'Emoji Pro must disclose local authenticated encryption and the public portrait asset boundary.');
   await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
