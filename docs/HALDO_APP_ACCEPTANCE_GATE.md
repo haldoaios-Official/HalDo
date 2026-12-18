@@ -700,3 +700,20 @@ Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `ma
 Der Produkt-Code-Nachweis bleibt getrennt bei `921aec096c8d1740e2586c4e77a79a5d00519c51`; der Vergleich bis `66de20ac1ee376531377d1dee561a4c45a85c662` enthält ausschließlich Tests, Evidenz, NVDA-Prüfskripte, Katalog und Dokumentation, keine Produktmoduländerungen.
 
 **Acceptance bleibt streng:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps, 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. Die CI ist keine Produktionsfreigabe. Die manuelle Hörbestätigung auf einem echten Windows-Gerät steht separat aus. Kein Merge, kein PR-Branch-Deploy; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – neuester vollständiger CI-Stand auf d93a7fe (18.12.2026)
+
+**Exakter PR-Head:** `d93a7fe90708567720bb5efdf8fc680a9aa15822` · **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- Experience System [Run 50387989156](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156): 38/38 Chromium, 45/45 dynamische Accessibility, 3/3 Haupt-Shell-Accessibility, 5/5 Autofill.
+- Windows NVDA [Run 50387989147](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147): 29/29 echte Sprachansagen über acht Apps, 30/30 Gesamtprüfungen.
+- Media Studios [Run 50387989074](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074): 34/34 Core, 15/15 Haupt-Shell, 12/12 ZIP-Portabilität.
+- Colorful Anatomy [Run 50387989101](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101): 34/34 Browserprüfungen, 179/179 GLB-Teile im sichtbaren Skelett-Viewer und 11/11 dedizierte Skelett-/Becken-Quellraumprüfungen.
+- App Inventory Audit [Run 50387989094](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 Dateien und bytegenaue Kataloggrößen; Haupt-Shell 3/3. Live-Main-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- Arztbuch [Run 50387989204](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989204): alle Vault-, Edge-, Legacy- und Patienten-/Fallverwaltungs-Schritte erfolgreich.
+
+Der Produkt-Code-Nachweis bleibt getrennt bei `921aec096c8d1740e2586c4e77a79a5d00519c51`; der Vergleich bis `d93a7fe90708567720bb5efdf8fc680a9aa15822` enthält ausschließlich Tests, Evidenz, NVDA-Prüfskripte, Katalog und Dokumentation, keine Produktmoduländerungen.
+
+**Acceptance bleibt streng:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps, 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. Die CI ist keine Produktionsfreigabe. Die manuelle Hörbestätigung auf einem echten Windows-Gerät steht separat aus. Kein Merge, kein PR-Branch-Deploy; `main` und GitHub Pages blieben unverändert.
