@@ -946,11 +946,21 @@ try{
   await page.evaluate(()=>{
     window.__haldoPreviousChatService=window.HalDoServices&&window.HalDoServices.chat;
     window.__haldoRemoteChatSubscription=null;
+    window.__haldoChatSendPayloads=[];
+    window.__haldoChatSendResult={accepted:true};
     window.HalDoServices=window.HalDoServices||{};
     window.HalDoServices.chat={
       subscribe(conversationId,onMessage){
         window.__haldoRemoteChatSubscription={conversationId,onMessage};
         return ()=>{window.__haldoRemoteChatSubscription=null;};
+      },
+      async send(payload){
+        window.__haldoChatSendPayloads.push({
+          conversationId:payload&&payload.conversationId,
+          messageId:payload&&payload.message&&payload.message.id,
+          text:payload&&payload.message&&payload.message.text
+        });
+        return window.__haldoChatSendResult;
       }
     };
   });
@@ -1031,6 +1041,51 @@ try{
   assert.equal(remoteMessageAudit.boundedTimestampIsFinite,true);
   assert.equal(remoteMessageAudit.rejectedIdsStored,false,
     'Malformed or overlong remote message IDs must be rejected before persistence.');
+  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
+
+  // A server-side send is successful only when the adapter explicitly returns
+  // the documented { accepted: true } object. False, null and malformed results
+  // must remain failed/local rather than being presented as delivered.
+  const sendAdapterCases=[
+    {label:'Adapter bestätigt Annahme',response:{accepted:true},expected:'accepted'},
+    {label:'Adapter lehnt Annahme ab',response:{accepted:false},expected:'failed'},
+    {label:'Adapter liefert ungültige Antwort',response:{},expected:'failed'},
+    {label:'Adapter liefert falschen Typ',response:null,expected:'failed'}
+  ];
+  for(const testCase of sendAdapterCases){
+    await page.evaluate(response=>{window.__haldoChatSendResult=response;},testCase.response);
+    const text='Chat-Adapter-Probe: '+testCase.label;
+    await secondChatShell.locator('[data-chat-input]').fill(text);
+    await secondChatShell.locator('[data-action="send-chat"]').click();
+    await secondChatShell.locator('.hdx-message').filter({hasText:text}).waitFor({state:'visible',timeout:5000});
+    const delivery=await page.evaluate(messageText=>{
+      const state=window.HalDo.ChatPro.all();
+      const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+      const message=conversation&&conversation.messages.find(item=>item.text===messageText);
+      return message&&message.deliveryStatus;
+    },text);
+    assert.equal(delivery,testCase.expected,
+      'Chat adapter result must map only an explicit accepted:true to delivered state: '+testCase.label);
+  }
+  const outboundAdapterAudit=await page.evaluate(()=>{
+    const sent=window.__haldoChatSendPayloads||[];
+    return {
+      count:sent.length,
+      conversations:sent.map(item=>item.conversationId),
+      messageIds:sent.map(item=>item.messageId),
+      texts:sent.map(item=>item.text)
+    };
+  });
+  assert.equal(outboundAdapterAudit.count,sendAdapterCases.length,
+    'Every outgoing Chat Pro test message must reach the configured adapter exactly once.');
+  assert.ok(outboundAdapterAudit.messageIds.every(id=>typeof id==='string'&&id.length>0),
+    'Every outgoing adapter message must carry a stable message ID.');
+  assert.ok(outboundAdapterAudit.conversations.every(id=>id===secondConversation.id),
+    'Outgoing messages must target the selected remote conversation.');
+  assert.deepEqual(outboundAdapterAudit.texts,sendAdapterCases.map(item=>'Chat-Adapter-Probe: '+item.label),
+    'The adapter must receive the exact locally composed message text.');
+  pass('Chat Pro: nur {accepted:true} bestätigt eine Serverannahme; Ablehnung, null und fehlerhafte Providerantworten bleiben sichtbar fehlgeschlagen statt als zugestellt zu gelten.');
+
   await page.evaluate(()=>{
     const current=window.HalDoServices&&window.HalDoServices.chat;
     if(current&&typeof current.subscribe==='function')current.subscribe=undefined;
@@ -1038,8 +1093,9 @@ try{
     else delete window.HalDoServices.chat;
     delete window.__haldoPreviousChatService;
     delete window.__haldoRemoteChatSubscription;
+    delete window.__haldoChatSendPayloads;
+    delete window.__haldoChatSendResult;
   });
-  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
 
   // Compose a personal-photo emoji from the same chat and hand it back as a message.
   await secondChatShell.locator('[data-action="open-emoji"]').click();
