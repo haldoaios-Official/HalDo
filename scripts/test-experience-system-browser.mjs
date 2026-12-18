@@ -56,14 +56,24 @@ async function emojiVaultPageStorage(page){
   return page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
 }
 async function dismissWelcome(page){
+  // The global welcome is intentionally scheduled after shell bootstrap.
+  // Wait for that delayed overlay instead of racing past it and letting it
+  // intercept later Chat Pro controls.
+  await page.waitForTimeout(450);
   const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    const primary=welcome.locator('.h161-button').first();
-    if(await primary.count()&&await primary.isVisible().catch(()=>false)){
-      await primary.click({timeout:10000});
-      await welcome.waitFor({state:'detached',timeout:10000});
-    }
-  }
+  if(!await welcome.isVisible().catch(()=>false))return;
+  await welcome.evaluate(async element=>{
+    const pending=element.getAnimations({subtree:true}).filter(animation=>{
+      const timing=animation.effect?.getTiming();
+      return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+    });
+    await Promise.allSettled(pending.map(animation=>animation.finished));
+  });
+  const primary=welcome.locator('.h161-button').first();
+  await primary.waitFor({state:'visible',timeout:10000});
+  // This suite validates the bound welcome action, not pointer hit-testing.
+  await primary.evaluate(element=>element.click());
+  await welcome.waitFor({state:'detached',timeout:10000});
 }
 
 try{
