@@ -18,9 +18,11 @@ Die vorhandene Chat-Pro-App bleibt die einzige kanonische Messenger-Implementier
 Ohne \`window.HalDoServices.chat\` bleiben Nachrichten im lokalen Browser-Speicher. Ein lokaler Eintrag ist keine Zustellung an eine andere Person. Ein Serveradapter muss Nachrichten authentifizieren und empfangen, Zustellung/Fehler rückmelden und Live-Nachrichten über \`subscribe(conversationId, onMessage)\` liefern. Erst nach echter Backend- und Mehrkonto-Prüfung darf Chat als geräteübergreifend oder live bezeichnet werden.
 
 Adaptervertrag:
-- \`send({ conversationId, message })\` → Promise mit \`{ accepted: true|false }\`
-- \`subscribe(conversationId, onMessage)\` → optionaler Cleanup-Callback
-- Eingehende Nachrichten besitzen eine eindeutige \`id\`, \`text\`, \`author\`, \`at\` und optional \`scene\`.
+- `send({ conversationId, message })` → Promise mit einem Objekt, dessen Feld `accepted` exakt den booleschen Wert `true` oder `false` enthält. Nur ein nicht-array Objekt mit `accepted === true` bestätigt die Annahme durch den Dienst. `false`, fehlende/falsch typisierte Felder, Array-/Null-Antworten oder ein verworfenes Promise gelten als fehlgeschlagen; der Client stellt die Nachricht dann nicht als angenommen dar.
+- `message.id` ist die clientseitige Idempotenzkennung. Ein produktiver Server muss dieselbe ID innerhalb der Unterhaltung deduplizieren, damit ein erneuter Versuch nach einer unklaren Netzwerkantwort keine zweite Nachricht erzeugt. Conversation-Mitgliedschaft und Absenderberechtigung müssen serverseitig geprüft werden.
+- „Angenommen“ bedeutet nur, dass der Dienst die Nachricht akzeptiert hat; es ist keine Bestätigung, dass das Gegenüber sie zugestellt oder gelesen hat.
+- `subscribe(conversationId, onMessage)` → optionaler Cleanup-Callback
+- Eingehende Nachrichten besitzen eine eindeutige `id`, `text`, `author`, `at` und optional `scene`.
 
 ## HalDo Emoji Pro Max
 
