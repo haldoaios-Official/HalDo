@@ -1049,7 +1049,7 @@
     "mediaStudioCoreChecks": 33,
     "mediaStudioMainShellChecks": 15,
     "musicProjectPortabilityChecks": 12,
-    "anatomyAppBrowserChecks": 34,
+    "anatomyAppBrowserChecks": 66,
     "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455",
     "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940456",
     "latestFullPrCiTestedOn": "2026-12-18",
@@ -1064,7 +1064,7 @@
     "qrStickerPagesSmokeChecks": 6,
     "mainShellStructureChecks": 3,
     "mainShellStructureTestFile": "scripts/test-index-shell-structure.mjs",
-    "mainShellStructureRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50296057175",
+    "mainShellStructureRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455",
     "musicStudioRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940605",
     "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50301940652",
     "experienceSystemChromiumChecks": 38,
@@ -1078,6 +1078,7 @@
     "nvdaMusicStudioAnnouncements": 3,
     "anatomySkeletonParts": 179,
     "projectCatalogTrackedFiles": 1009,
-    "projectCatalogByteSizesVerified": true
+    "projectCatalogByteSizesVerified": true,
+    "anatomyCurrentRunChecks": 34
   }
 }
