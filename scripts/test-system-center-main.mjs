@@ -138,6 +138,29 @@ try {
       }));
   }, expectedModuleCategories, {timeout:15000});
   await page.evaluate(() => window.HalDo.AppBrowser.open());
+  await page.waitForTimeout(250);
+  const registryDebug = await page.evaluate(() => {
+    const H = window.HalDo;
+    return {
+      appBrowserOpenSource:String(H.AppBrowser && H.AppBrowser.open || '').slice(0,900),
+      appBrowserOwnKeys:Object.keys(H.AppBrowser || {}),
+      masterVersion:H.Master && H.Master.version,
+      masterCategoryAccessor:typeof H.Master?.getCategoryApps,
+      registryCategoryCount:Object.keys(H.Registry?.getCategories?.() || {}).length,
+      windowLayerExists:!!document.getElementById('winLayer'),
+      windows:Array.from(document.querySelectorAll('.window,.win-pro')).map(w=>({
+        id:w.id,
+        title:w.querySelector('.win-title')?.textContent || w.querySelector('.win-header')?.textContent || '',
+        visible:!!(w.getClientRects().length && getComputedStyle(w).display!=='none'),
+        registrySearches:w.querySelectorAll('[data-registry-search]').length,
+        legacyCategoryTiles:w.querySelectorAll('[data-cat]').length
+      }))
+    };
+  });
+  console.log('APPBROWSER RUNTIME DIAGNOSTIC ' + JSON.stringify({
+    ...registryDebug,
+    pageErrors:pageErrors.slice(-20)
+  }));
   const registrySearch = page.locator('[data-registry-search]').last();
   await registrySearch.waitFor({state:'visible',timeout:10000});
   const registryWindowId = await registrySearch.evaluate((element) => {
