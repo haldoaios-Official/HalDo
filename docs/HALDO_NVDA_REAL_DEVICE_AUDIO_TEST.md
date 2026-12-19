@@ -85,25 +85,33 @@ CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe
 
 ## Aktueller verifizierter Stand – 19.12.2026
 
-**PR #289:** Open · Draft · ungemergt. Die nachfolgenden automatisierten Funktionsnachweise beziehen sich auf den ausdrücklich genannten Produkt-/Code-Evidenz-Head und den dazugehörigen Workflow-Lauf; reine Dokumentations-/Katalogsynchronisierungen werden davon getrennt ausgewiesen.  
-**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`; `3c8a108b` und `58b27893` enthalten Test-/Reader-Korrekturen und Dokumentationsnachweise, keine zusätzlichen Produktoberflächen-Änderungen.  
-**Aktueller `main`-Head nach dem separaten Zwischenrelease:** `4522bf73cfea33ce69092a8c99cecef511d6310b`.
+**PR #289:** Open · Draft · ungemergt.  
+**Exakter aktueller PR-Head vor dieser Dokumentationsaktualisierung:** `f559819aa8d503a9affcd96e7ed843e5457e9071`.  
+**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`; die nachfolgenden Commits dieses Prüfstands betreffen NVDA-Testhärtung, Dokumentation und Katalogsynchronisierung, nicht zusätzliche Produktoberflächen.  
+**Base / main:** `4522bf73cfea33ce69092a8c99cecef511d6310b`.
 
-- **Vollständiger Pull-Request-CI-Lauf auf `122d6492c190180bf514abf44bf75f2e40b7a3be`:** [19/19 Workflows erfolgreich](https://github.com/haldoaios-Official/HalDo/actions?query=branch%3Afeat%2Fhaldo-chat-emoji-pro-max-20261217), 0 fehlgeschlagen, 0 aktiv.
-- **Windows NVDA:** [Run 50489172060](https://github.com/haldoaios-Official/HalDo/actions/runs/50489172060) auf dem aktuellen PR-Head vollständig erfolgreich. NVDA 2026.3.2 hat **29/29 tatsächliche Sprachansagen in acht HalDo-Apps** ausgegeben; jede Ansage wurde mit dem sichtbaren Speech Viewer abgeglichen. Der Job meldet **30/30 Gesamtprüfungen**. Das Profileingabefeld spricht im Test ausschließlich `NVDA Testprofil`.
-- **CI-Nachweisartefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50489172060/artifacts/17310338379), Artefakt-ID `17310338379`, 15.399 Bytes, SHA-256 `d42771254093145ba191be3fead1e70b0b8fcc7fbf58267ff174fc862270dc15`.
-- **NVDA-Reader-Korrektur:** Auf dem vorherigen Head `5f3c848d` konnte die wiederholte UI-Automation-Desktop-Suche beim zeitweise leeren nativen Speech-Viewer-Transkript in einen `powershell.exe ETIMEDOUT` laufen. Auf `58b27893` wird der UIA-Fallback nur noch benutzt, wenn die native Fenstererkennung den Speech Viewer nicht findet; nach erfolgreicher Fenstererkennung wird der RichEdit-Text nativ erneut gelesen. Dadurch bestehen wieder alle 29 Sprachansagen.
-- **App Inventory Audit:** [Run 50489171984](https://github.com/haldoaios-Official/HalDo/actions/runs/50489171984), **80/80 Workflow-Schritte** erfolgreich, **320 PASS-markierte Logzeilen**, **1.009 getrackte Branch-Dateien** und bytegenau geprüfte Kataloggrößen/Statussummen.
-- **Farbige Anatomie / Skelett-Viewer:** [Run 50489171970](https://github.com/haldoaios-Official/HalDo/actions/runs/50489171970) auf dem aktuellen PR-Head vollständig erfolgreich: **34/34** kanonische Anatomie-Browserchecks, **77 PASS-markierte Geometrie-/Anatomieprüfungen** und **179/179 lokale GLB-Teile** im sichtbaren Skelett-Viewer. Vier Becken-GLBs bleiben in einer separaten Quellgruppe; manipulierte Beobachtungsimporte werden fail-closed abgewiesen. Keine medizinische oder klinische Fachfreigabe.
-- **Experience System:** [Run 50477202879](https://github.com/haldoaios-Official/HalDo/actions/runs/50477202879): **40/40** Haupt-Shell-/Fenster-/Layout-Chromiumchecks, **45/45** dynamische Accessibilitychecks, **3/3** Shell-Accessibilitychecks und **5/5** native Autofillchecks.
+### CI auf dem exakten PR-Head
 
-### Neuester Prüfstand auf dem PR-Head – 19.12.2026
+Die vollständige Pull-Request-Runde für `f559819aa8d503a9affcd96e7ed843e5457e9071` ist abgeschlossen: **19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv/ausstehend**. Alle 19 Läufe wurden anhand des exakten Head-SHA abgefragt.
 
-- Geprüfter PR-Head: `122d6492c190180bf514abf44bf75f2e40b7a3be`; **19/19 Workflows erfolgreich**, kein fehlgeschlagener oder laufender Workflow.
-- Der aktuelle NVDA-Lauf bestätigt 29/29 Sprachansagen und 30/30 Gesamtprüfungen. Das ist weiterhin ein Windows-CI-/Speech-Viewer-Nachweis, keine menschliche Hörbestätigung auf einem privaten PC.
-- Der aktuelle Inventurlauf bestätigt 80/80 Schritte; der Anatomie-Lauf bestätigt 34/34 Browserchecks und 179/179 geladene lokale GLB-Teile.
-- PR #289 bleibt Open · Draft · ungemergt. Der `main`-Head bleibt `4522bf73cfea33ce69092a8c99cecef511d6310b`; dieser Prüfstand hat `main` nicht verändert.
-- Der lokale Windows-Hörtest mit 880-Hz-Testton und acht positiven Hörbestätigungen bleibt offen und muss auf einem echten Windows-PC durchgeführt werden.
+- **Windows NVDA – [Run 50495300250](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300250):** **29/29 tatsächliche Sprachansagen** im sichtbaren Speech Viewer bestätigt, **30/30 Gesamtprüfungen** und **45/45 dynamische Accessibility-Checks**. NVDA 2026.3.2 wurde anhand der offiziellen SHA-256-Prüfsumme verifiziert. Das ist ein CI-/Speech-Viewer-Nachweis, keine Bestätigung, dass ein Mensch die Ausgabe über private Lautsprecher/Kopfhörer gehört hat.
+- **NVDA-CI-Artefakt:** [Sprachprotokoll](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300250/artifacts/17312827279), Artefakt-ID `17312827279`, 15.321 Bytes, SHA-256 `08b85dab6e9e7b4aadd9c79dd58afecbfc31a81fd96f3e55d3dc164ce7f295e7`.
+- **Farbige Anatomie – [Run 50495300085](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300085):** **77 PASS-markierte Prüfergebnisse**, **34/34 kanonische Browserchecks** und **179/179 lokale GLB-Teile** sichtbar im zusammengesetzten WebGL-Skelett-Viewer geladen. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe mit erhaltenen Node-Transformationen. Die männlichen 15 Human-Atlas-Systeme (2.234 Teile) bestanden den Kaltstart; 17/17 weibliche Basisgruppen mit 1.212 Meshes sind separat auswählbar/isolierbar. Der Coverage-Report trennt 18 Provenienzgruppen / 1.220 Teile ausdrücklich von tatsächlich geladener Geometrie.
+- **Quellraum-/Geometrieprüfung im Anatomie-Lauf:** 4/4 SHA-gepinnte Grenzkomponenten wurden gegen die Laufzeit-GLB-Indizes abgeglichen; 123 Quellpositionen/-Kanten wurden geprüft; 13 manipulierte Datensätze wurden fail-closed abgewiesen. Bilaterale Fibula-, Tibia- und Talus-Topologie-/Nahtprüfungen bestanden; die durchgeführten Talus- und Tibia-Audits meldeten keine nicht benachbarten Dreiecksüberschneidungen. Diese Ergebnisse sind technische Browser-/Geometrieprüfungen, keine medizinische oder klinische Fachfreigabe.
+- **App Inventory Audit – [Run 50495300111](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300111):** Workflow erfolgreich; Registry-, A–Z-, Projektkatalog- und Browserregressionen bestanden.
+- **Experience System – [Run 50495300143](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300143):** erfolgreich, einschließlich dynamischer Formular-/Tastatur-/Mobil-Accessibility und nativer Chromium-Autofill-Prüfungen.
+- **Media Studios – [Run 50495300134](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300134)** und **Arztbuch Encrypted Vault – [Run 50495300132](https://github.com/haldoaios-Official/HalDo/actions/runs/50495300132):** erfolgreich. Die weiteren 13 Workflows desselben Heads sind ebenfalls erfolgreich.
+
+### Offener lokaler NVDA-Hörnachweis
+
+Der separate Windows-Gerätetest ist vorbereitet, aber **noch nicht durchgeführt**. Er verlangt auf einem echten Windows-PC zuerst die hörbare Bestätigung des 880-Hz-/700-ms-Testtons und anschließend acht ausdrücklich positive NVDA-Hörbestätigungen (Arztbuch, E-Mail, Chat, Telefon, Einstellungen, Sprachstudio, Emoji Pro Max und Musikstudio). Ohne alle neun Bestätigungen darf der lokale Test nicht als bestanden gelten. Die Anleitung und der Runner liegen in `docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md` und `scripts/run-nvda-real-device-audio-test.ps1`.
+
+### Produktabnahme und Freigabe
+
+Der automatisierte CI-Erfolg ist **keine vollständige Produktfreigabe**. Der dokumentierte Gesamtstand bleibt **0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen App-Release-Gates bleiben offen.
+
+**Release-Schutz:** PR #289 bleibt Open · Draft · ungemergt. `main` und GitHub Pages wurden durch diesen PR-Prüfstand nicht verändert. Der Umfang des PRs (560 Commits / 38 geänderte Dateien) bleibt ein eigener Review-/Aufteilungsgrund; grüne CI ist keine automatische Merge-Freigabe.
+
 
 ### Bereits veröffentlichter Zwischenrelease auf `main`
 
