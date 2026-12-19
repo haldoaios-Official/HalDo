@@ -13,11 +13,15 @@ The current repository already contains:
 - **.assetsignore**: public-asset filter.
 - **scripts/test-cloudflare-worker.mjs**: local Worker contract test.
 
-The Worker delegates non-API requests to env.ASSETS.fetch(). The Jarvis routes deliberately fail closed:
+The Worker delegates non-API requests to env.ASSETS.fetch(). The Jarvis and Music routes deliberately fail closed:
 
 - GET /api/haldo/jarvis/v1/health returns HTTP 503 with not_configured.
 - POST /api/haldo/jarvis/v1/chat requires an exact same-origin Origin header and otherwise returns 403. Even with the correct origin, it returns 503 and does not read the request body.
+- GET /api/haldo/music/v1/health returns HTTP 503 with service=haldo-music-provider and not_configured.
+- POST /api/haldo/music/v1/lyrics and /api/haldo/music/v1/songs require an exact same-origin Origin header and otherwise return 403. Even with the correct origin, each returns HTTP 503 and does not read the request body.
 - Unsupported methods return 405. Unknown API routes return 404. API requests never fall through to static assets.
+
+The Music routes define a stable, fail-closed boundary for a future Lyrics/Audio backend. They do not authenticate a user, validate CSRF, issue sessions, call ACE-Step or any other provider, or mount window.HalDoServices.music. The browser Song Studio therefore remains disabled for provider generation until the complete authenticated backend and provider adapter are deployed and verified.
 
 The current index.html loads js/haldo-jarvis-provider.js, but has no provider endpoint or CSRF meta tags. The client therefore remains not-configured and does not contact a provider. No login, server-side session, CSRF-token issuer/validator, D1 binding, provider call or production Worker deployment is implemented by this scaffold.
 

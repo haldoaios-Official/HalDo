@@ -816,3 +816,64 @@ Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
 - Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
 
 **Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
+
+## Arbeitsstand 17.12.2026 – Kommunikation, Emoji und Song Studio
+
+Der folgende Ausbau liegt ausschließlich im Feature-Branch \`feat/haldo-chat-emoji-pro-max-20261217\`; er ist noch kein Bestandteil des öffentlichen \`main\`-/Pages-Stands.
+
+- Chat Pro erweitert die vorhandene Messenger-Shell um separate Unterhaltungsfenster, Unterhaltungssuche, Gesprächsexport und Emoji-Sticker-Einbettung. Ohne Chat-Serveradapter wird lokal gespeichert und ausdrücklich nicht als zugestellt markiert.
+- Emoji Pro Max verwendet die freigegebenen HalDo-Porträts, mehrstufige Handlungsfolgen, Gedankenblasen, lokale Bibliothek und SVG-/PNG-Export mit eingebetteten Fotos. Die natürliche Textzuordnung ist noch kein KI-Bildmodell.
+- Musikstudio erhält eine neue Song-Composer-Ansicht; Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform und Instrumente werden im bestehenden Projektentwurf gespeichert. Ein sicherer Adaptervertrag für Lyrics- und Audioerzeugung ist vorgesehen.
+- Der produktive KI-Musikprovider ist noch nicht angeschlossen. Der aktuelle Chromium-Testadapter beweist ausschließlich die technische Service-zu-DAW-Importkette, keine echte Songgenerierung oder Sängerstimme.
+- Die funktionierende native DAW, Mikrofonaufnahme, Audiodecodierung, lokale IndexedDB-Medienablage, WAV-/MIDI-Export und ZIP-Projektportabilität bleiben die Basis; keine zweite Musik-Engine wird angelegt.
+
+**Release-Regel:** Erst nach bestandenen PR-Workflows und geprüften echten Browserabläufen darf dieser Arbeitsstand nach \`main\` übernommen und auf Pages als verfügbar bezeichnet werden.
+
+### Musikstudio-Nachtrag 17.12.2026 – Text zu lokaler Instrumental-Skizze
+- Der Song-Composer erstellt aus der Beschreibung/Lyrics einen lokalen, editierbaren Acht-Takt-Instrumental-Entwurf aus Intro, Strophe, Refrain und Bridge.
+- Die Noten/Patterns werden im vorhandenen Musikprojekt gespeichert, über die vorhandene Web-Audio-Engine abgespielt und als WAV/MIDI ausgegeben.
+- Der Ablauf produziert keine menschliche oder KI-Gesangsstimme und verwendet noch keine Original-Samples der gewählten traditionellen Instrumente.
+- Ein echter KI-Lyrics-/Audio-Provider bleibt backendseitig offen; ohne Adapter bleiben KI-Tasten gesperrt.
+
+
+
+## PR #289 – aktueller verifizierter Kandidatenstand (18.12.2026)
+
+Der aktuelle Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` wurde auf dem exakten Commit `de5daef6c56027fa9194e958db61b0991b0453ad` geprüft. Alle **19/19 PR-Workflows** sind erfolgreich; 0 fehlgeschlagen. Der Branch liegt 382 Commits vor und 0 hinter `main`.
+
+- Chat Pro: app-spezifische Mehrfenster-/lokale Nachrichtenprüfungen bestehen; Zustellung bleibt lokal, solange kein echter Chat-Serveradapter vorliegt.
+- Emoji Pro Max: persönliche HalDo-Porträts, Handlungssequenz, Gedankenblase, portabler SVG-/PNG-Sticker, lokaler AES-GCM-Szenen-Tresor und Fehler-/Migrationspfade geprüft. Die lokale Wortzuordnung ist keine Bild-KI.
+- Musikstudio: bestehende DAW bleibt erhalten; Songidee/Lyrics erzeugen lokal editierbare Instrumentalpatterns und Piano-Roll-Melodien, WAV/MIDI und ZIP-Projekte wurden geprüft. Keine KI-Singstimme oder produktive Text-to-Music-Engine ohne Backend.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps; darin die neuen Emoji- und Song-Composer-Felder.
+- Anatomie: 34/34 Browserchecks und 179/179 geladene GLB-Teile; die Quellraum-/Viewer-Tests sind keine klinische Freigabe.
+
+**Release-Grenze:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. `main` und GitHub Pages wurden nicht geändert.
+
+
+## PR #289 – aktueller verifizierter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a` alle **19/19 GitHub-Actions-Workflows**. Der PR lag beim Abruf 399 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Browsernachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 11/11 Skelett-/Quellraumprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; kein produktiver KI-Song-/Stimmprovider.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Dateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
+
+
+## PR #289 – aktueller vollständig geprüfter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` alle **19/19 GitHub-Actions-Workflows**; 0 fehlgeschlagen, 0 aktiv. Der PR lag beim Abruf 401 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Nachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben separat und quellgetreu; 36 regionale Kandidaten sind SHA-gepinnt und lösen keine unbelegten Landmark-Koordinaten aus.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; der IndexedDB-Fensterschluss-Rollback ist jetzt deterministisch reproduzierbar. Ein produktiver KI-Song-/Stimmprovider ist weiterhin nicht angeschlossen.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Katalogdateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+- Arztbuch: Tresor 7/7, Sicherheitsrandfälle 4/4, Legacy-V1-Kompatibilität 5/5; Patienten-/Fall- und Dokumentenprüfungen bestanden.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.

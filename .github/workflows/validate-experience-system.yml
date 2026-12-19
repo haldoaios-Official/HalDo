@@ -8,6 +8,8 @@ on:
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
+      - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
+      - 'docs/HALDO_CHAT_EMOJI_PRO_MAX.md'
       - 'scripts/test-keyboard-studio-browser.mjs'
       - 'HalDo/apps/ezidi/**'
       - 'scripts/test-ezidi-pro-max-browser.mjs'
@@ -27,6 +29,8 @@ on:
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
+      - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
+      - 'docs/HALDO_CHAT_EMOJI_PRO_MAX.md'
       - 'scripts/test-keyboard-studio-browser.mjs'
       - 'HalDo/apps/ezidi/**'
       - 'scripts/test-ezidi-pro-max-browser.mjs'
@@ -59,6 +63,7 @@ jobs:
           node --check js/haldo-experience-system.js
           node --check scripts/test-experience-system-browser.mjs
           node --check HalDo/apps/keyboard-pro/keyboard-studio-pro.js
+          node --check HalDo/apps/emoji-pro/haldo-emoji-pro.js
           node --check scripts/test-keyboard-studio-browser.mjs
           node --check HalDo/apps/ezidi/haldo-ezidi-pro-max.js
           node --check scripts/test-ezidi-pro-max-browser.mjs
