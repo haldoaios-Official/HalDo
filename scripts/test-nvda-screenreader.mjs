@@ -343,6 +343,8 @@ try{
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
+  assert.match(screenreaderSource,/element\.value='NVDA Testprofil'/);
+  assert.match(screenreaderSource,/The NVDA test must use a synthetic display name/);
   assert.match(screenreaderSource,/const deadline=Date\.now\(\)\+15000/);
   assert.match(screenreaderSource,/Last transient PowerShell reader timeout/);
   assert.match(screenreaderSource,/async function activateWithKeyboard\(locator,description\)/);
@@ -435,7 +437,17 @@ try{
   await closeWindow(page,phone);
 
   const settings=await launch(page,'settings','[data-setting="A.Anzeigename"]');
-  await expectNvdaAnnouncement(settings.locator('[data-setting="A.Anzeigename"]'),'Anzeigename','Einstellungen · Profilname');
+  const displayNameField=settings.locator('[data-setting="A.Anzeigename"]');
+  // Keep the CI artifact free of the profile's real/default display name.
+  // Change only this isolated browser context without focusing the field;
+  // NVDA will announce the synthetic test value on the following focus check.
+  await displayNameField.evaluate(element=>{
+    element.value='NVDA Testprofil';
+    element.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  assert.equal(await displayNameField.inputValue(),'NVDA Testprofil',
+    'The NVDA test must use a synthetic display name instead of a personal profile value.');
+  await expectNvdaAnnouncement(displayNameField,'Anzeigename','Einstellungen · Profilname');
   await closeWindow(page,settings);
 
   const voice=await launch(page,'language-voice','[data-hv-language]');
