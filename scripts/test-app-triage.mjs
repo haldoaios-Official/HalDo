@@ -6,12 +6,12 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
-// Source line numbers are checked against the current main checkout, not a stale branch snapshot.
+// Source line numbers are checked against the exact feature-branch index snapshot pinned below.
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/travel-planner-packing-current-main-20261216');
-assert.equal(triage.source.commit, 'aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4');
+assert.equal(triage.source.branch, 'feat/haldo-account-api-platform-20261217');
+assert.equal(triage.source.commit, 'b05a6b3a221db28b26228369863a8c592683da11');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),

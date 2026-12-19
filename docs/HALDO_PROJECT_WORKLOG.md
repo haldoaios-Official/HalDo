@@ -108,3 +108,79 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Beide Regexe wurden auf echte Unicode-Mark-Erkennung (`[\u0300-\u036f]`) und echte Whitespace-Tokenisierung (`\s+`) korrigiert.
 - Ein isolierter Node-Smoke-Test mit „Was bedeutet Xwedê?“ liefert jetzt den Xwedê-Artikel und die Erklärung mit Quellen. Der Browser-Test prüft zusätzlich die unakzentierte Eingabe „Was bedeutet Xwede?“ als gleichwertigen Suchweg.
 - Vollständige Chromium-Abnahme steht noch aus; die korrigierten Läufe müssen den öffentlichen Direktaufruf und die gerenderte Frageantwort bestehen.
+
+## 2026-12-17 – API & Provider Center und Multi-User-Plattform
+
+### Tatsächlich vorgenommene Änderungen im Arbeitsbranch
+- HalDo.ApiKeys in index.html zeigt einen Provider-/Capability-Katalog statt unverschlüsselter Eingabefelder und Klartext-Export.
+- Der Dialog meldet klar, dass Login, serverseitige Session und Provider-Vault noch fehlen. Er zeigt Backendstatus aus dem bestehenden same-origin Clientvertrag, behauptet aber keine Verbindung.
+- Bereits vorhandene Legacy-Key-Einträge werden nur dem Providernamen nach angezeigt. Die geheimen Werte werden nicht offengelegt; lokales Entfernen erfordert eine Bestätigung und erklärt ausdrücklich, dass Anbieter-Schlüssel separat widerrufen werden müssen.
+- scripts/test-native-media-studios-main-shell.mjs prüft das Fehlen von Provider-Eingaben/Save-/Export, das fail-closed Backend, Legacy-Key-Hinweis und bestätigte Löschung.
+- Der ausführliche Plattformvertrag wurde in docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md angelegt.
+
+### Noch nicht umgesetzt
+- Kein produktiver Login, Registrierung, Session-/CSRF-Aussteller, MFA, Recovery oder Tenant-Isolation.
+- Kein serverseitiger BYOK- oder Betreiber-Secret-Vault, kein internes API-Token-Issuing, Usage/Billing und keine private Medien-Cloud.
+- Kein Produktionsdeploy. Der Arbeitsbranch muss alle Browser-/Inventar-/Worker-CI-Prüfungen bestehen und als Draft geprüft bleiben.
+
+### D1-Identity-/Provider-Schema – 17.12.2026
+- Neue Migration `migrations/0001_identity_sessions.sql` erstellt: Accounts, Passwort-Hash-Metadaten, Passkeys/Challenges, Sessions, Tenants/Memberships, Consents, verschlüsselte BYOK-Verbindungen, Operator-Secret-Referenzen, gehashte HalDo-API-Tokens, private Medienmetadaten, Usage und Audit.
+- `scripts/test-identity-schema.py` ergänzt; prüft SQLite/D1-kompatible Tabellen und Constraints im In-Memory-DB-Modus.
+- Worker-Workflow führt den Schema-Test aus und kontrolliert weiterhin, dass Migration und Testdatei niemals als öffentliche Static Assets ausgeliefert werden.
+- **Nicht produktiv:** Keine D1-Bindung/ID, kein Migration-Apply, keine Registrierung/Login-/Session-/CSRF-Endpunkte, kein Provider-Vault und kein R2-Bucket. Worker bleibt fail-closed.
+
+### Private Identity-/Voice-Profile – 17.12.2026
+- D1-Schema um `identity_profiles` und `voice_profiles` erweitert. Profilvarianten umfassen persönliches menschliches Porträt, 2D-/3D-Avatar, Android, Cyborg, Roboter, Hologramm und Golden Angel.
+- Voice-Modi werden getrennt als Sprache, Gesang, Dubbing und Live-Assistent gespeichert; Provider-Voice-Referenz ist nur eine opake ID, kein Schlüssel.
+- Composite Fremdschlüssel binden Original-/Render-Medien, Audio-Proben, Einwilligungen und Provider-Verbindungen an denselben User/Tenant. Tests weisen Cross-Owner-Zugriffe und doppelte Default-Profile zurück.
+- SQLite-/D1-Schematest auf 15 Tabellen und zehn Assertion-Gruppen erweitert. Die Migration bleibt unverändert unapplied; keine Auth-, Upload-, R2- oder Voice-Training-Laufzeit ist vorhanden.
+
+### D1-Schema-Härtung – Tenant-Owner und Consent-Lifecycle (17.12.2026)
+- Die Migration erzeugt beim Tenant-Insert automatisch die aktive Owner-Mitgliedschaft; Owner-Transfer/Herabstufung/Löschen ist bis zu einem späteren geprüften Transferworkflow gesperrt.
+- Tenant-scoped Einwilligungen sind zusätzlich an die tatsächliche Mitgliedschaft gebunden.
+- Identity-/Voice-Profilanlage und Sharing verlangen getrennte, zweckgebundene Einwilligungen. Widerruf setzt geteilte Profile auf privat zurück bzw. deaktiviert Profile bei Widerruf der Quell-Einwilligung.
+- Session-Erstellung ist auf aktive Konten begrenzt; ein Kontosuspend widerruft aktive Sessions.
+- Provider-Status `verified` braucht einen dokumentierten letzten Testzeitpunkt.
+- `scripts/test-identity-schema.py` deckt diese Negativ-/Widerrufsregeln ab. Die SQLite-Vertragsprüfung läuft über den Cloudflare-Worker-Workflow. Die Migration bleibt nicht angewendet; der Worker bleibt ohne D1-Bindung, Login, Session- und Providerlaufzeit fail-closed.
+
+### Datenformate und Medienintegrität – Schema-Nachtrag
+- JSON-Felder für Scopes, Allowlist, Modelle, Locale-Codes, Consent-Kategorien und Passkey-Transporte werden auf Array-Form geprüft; Profil-/Audit-Metadaten auf Objekt-Form.
+- Medien-Hashwerte müssen 64 Zeichen gültiges kleingeschriebenes Hex sein; Challenge-Zielhashes sind null oder 32 Byte.
+- scripts/test-identity-schema.py prüft nun negative Einfügungen für fehlerhafte JSON-Formate und Hashlängen/-zeichen.
+- D1-Unterstützung für SQLite-JSON-Erweiterung wurde gegen die offizielle D1-SQL-API geprüft. Die Migration bleibt unapplied, bis eine echte Datenbank-ID/Berechtigung, Backup- und Review-Freigabe existieren.
+
+### Membership-UPDATE-Grenze
+- Tenant/User-Reassignment bestehender Mitgliedschaften wird bis zu einem späteren geprüften Einladungsworkflow blockiert.
+- Ein gesperrter Nutzer kann eine Membership nicht durch UPDATE wieder auf active setzen.
+- Negativtests decken Reassignment und Reaktivierung nach Kontosperre ab.
+
+### Irreversible Auth-/Consent-/Medienzustände
+- Auth-Challenges sind unveränderlich und nach dem ersten Verbrauch nicht erneut konsumierbar.
+- Passkey-, Session-, Consent-, Provider- und HalDo-API-Token-Identität können nicht auf andere Besitzer/Zwecke umgeschrieben werden.
+- Widerruf und private Medienlöschung können nicht durch Zurücksetzen des Zeitstempels aufgehoben werden.
+- Identity-/Voice-Profile behalten Besitzer, Tenant und Quellmedien; Profilwiderruf bleibt final.
+- Tests prüfen die Versuche, Consent-Zwecke umzuschreiben, Provider-/Profilbesitzer zu ändern und widerrufene Zugänge wieder zu aktivieren.
+
+### Lokaler Wrangler-D1-Migrationstest
+- Der Worker-CI-Workflow führt nach dem Python-Schema-Vertragstest die Migration mit Wrangler gegen eine lokale, kurzlebige D1-Testdatenbank aus.
+- Danach prüft er die Foreign-Key-Integrität. Es gibt keinen Remote-D1-Befehl, keine echte Datenbank-ID und keinen Deployment-Schritt.
+- .gitattributes erzwingt LF für SQL-Migrationen, damit lokale Windows-Checkouts keinen CRLF-Migrationsfehler verursachen.
+
+### Provider-Consent und Widerruf – 17.12.2026
+- Jede Provider-Verbindung referenziert jetzt eine Einwilligung desselben Besitzers/Tenants mit exakt passendem Provider, Capability und Zweck `provider-connection`.
+- Neue Verbindungen ohne passende Einwilligung oder mit einem Consent für einen anderen Provider/eine andere Fähigkeit werden vom Datenbankschema abgewiesen.
+- Bei Einwilligungs-Widerruf wird die verknüpfte Provider-Verbindung mit Zeitstempel irreversibel als `revoked` markiert. Ein Reaktivieren ist gesperrt; erneute Nutzung braucht einen neuen Consent und einen neuen Connector.
+- BYOK- und Betreiber-Secret-Testfixtures enthalten jeweils gültige, explizite Provider-Consents. Negativtests prüfen falsche Consents, fehlende Verschlüsselungsfelder und Widerruf.
+- Statusgrenze bleibt unverändert: nur Schema-/SQLite-/lokale D1-Migrationsprüfung; keine produktive Auth-, Consent-UI-, D1- oder Providerlaufzeit.
+
+### E-Mail-Verifizierung vor Aktivierung – 17.12.2026
+- Die Users-Tabelle erlaubt `account_status='active'` nur mit einem gesetzten `email_verified_at_ms`.
+- Neue Negativtests decken direkte Anlage und Statusänderung eines unbestätigten Kontos auf `active` ab.
+- Die E-Mail-Challenge-/Versand-/Rate-Limit-/Recovery-Laufzeit bleibt offen und gehört in den späteren Worker-Auth-Service.
+
+### Aktualisierte Identity-Schema-Nachweise – 17.12.2026
+- Provider-Verbindungen sind an eine passende Consent-ID derselben User-/Tenant-/Provider-/Capability-Kombination gebunden.
+- Ein falscher Consent oder fehlende BYOK-Verschlüsselungsfelder werden abgelehnt; Consent-Widerruf markiert Provider-Connectors irreversibel als `revoked`.
+- Der Schema-Test enthält nun zusätzlich Fälle für E-Mail-Verifizierung, Provider-Consent und Verbindungswiderruf.
+- Statusgrenze: noch keine produktive Auth-/Consent-/Provider-API, keine D1-Bindung und kein Deployment.
+

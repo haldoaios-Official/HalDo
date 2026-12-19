@@ -423,3 +423,18 @@ Nachgewiesen sind lokale Canvas-Erzeugung für URL/WLAN/E-Mail/SMS/Geo, 2.048-UT
 ### Nachtrag PR #271 – vCard-Zeilenumbruchschutz (16.12.2026)
 
 Der QR-Studio-Kontaktgenerator hat einen zusätzlichen Sicherheitsnachweis erhalten: vCard-Feldwerte normalisieren CRLF, einzelnes CR und LF. Der produktive Escape-Helper wurde direkt mit allen drei Formen getestet, zusätzlich zur regulären Kontakt-vCard mit Name, Telefon und E-Mail. Der vollständige Inventory-/Chromiumlauf auf PR-Head `ac0ba451365c836c6320184cb98dec27994e8025` bestand **75/75** Schritte ([Run 49922212790](https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790)); darin QR Studio **9/9** und QR Sticker **6/6**. Der Pages-Live-Smoke-Test ist in diesem Pull-Request-Lauf übersprungen; der bestehende Main-Pages-Build bleibt im vorherigen Main-Nachweis dokumentiert. Die beiden QR-Apps bleiben `partial`; alle neun individuellen Release-Gates sind weiterhin offen.
+
+## 20. Plattformweite Account-, Tenant- und Provider-Sicherheitsgates
+
+Jede A–Z-App braucht vor der öffentlichen Multi-User-Freigabe zusätzlich zur App-eigenen Abnahme:
+1. Authentifizierung: anonyme Requests können private Daten/Funktionen nicht lesen oder ändern.
+2. Tenant-Isolation: zwei unabhängige Testkonten/-Organisationen sind in sämtlichen CRUD-, Such-, Export- und Medienpfaden gegenseitig isoliert.
+3. Autorisierung: Rollen, Scopes, Apprechte und Ressourceneigentum werden serverseitig geprüft; Manipulation von Client-IDs wird abgewiesen.
+4. Session-/CSRF-Sicherheit: Ablauf, Logout, Rotation, fremde Origin, fehlende/ungültige CSRF-Token und Replay werden abgewiesen.
+5. Provider-Secrets: BYOK und Betreiber-Schlüssel kommen nicht in Browser, Repository, Datenbank-Klartext, URL, Logs oder Fehlerantwort.
+6. Nutzung/Kosten: Limits, Rate-/Budget-Grenzen, Modell-Allowlist, Provider-Ausfall und nachvollziehbare Usage-Einträge.
+7. Privacy: Account-Export, Account-Löschung, Einwilligungs-Widerruf, Provider-Verbindung entfernen und Aufbewahrungs-/Recovery-Regeln.
+8. Private Identität/Medien: Nutzerbilder, Audio, Stimme/Embeddings sind nur für autorisierte Besitzer/Empfänger erreichbar; keine öffentlichen Ableitungen ohne explizite Freigabe.
+9. Ende-zu-Ende: reale Browser-/Mobilgeräte-/Accessibility- und Wiederherstellungstests.
+
+Diese neuen Plattformgates sind zusätzlich zu den neun bestehenden app-spezifischen Release-Gates.

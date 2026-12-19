@@ -391,29 +391,44 @@ try {
   await journalRoot.waitFor({state:'detached'});
   pass('Journal: ein privater Entwurf bleibt bei Quota-Fehlern erhalten und wird erst nach bestätigtem Schreiben übernommen.');
 
-  // API KEYS — no false success; explain that browser localStorage is not an encrypted vault.
+  // API KEYS — fail closed until account sessions and a server-side credential vault exist.
+  const apiKey = 'haldo_haldo_api_keys_v1';
+  const apiBefore = await page.evaluate(key => localStorage.getItem(key),apiKey);
+  const legacyApiKeys = {
+    openai:'HALDO_TEST_LEGACY_OPENAI_SECRET_DO_NOT_USE',
+    deepgram:'HALDO_TEST_LEGACY_DEEPGRAM_SECRET_DO_NOT_USE'
+  };
+  await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:apiKey,value:legacyApiKeys});
   await page.evaluate(() => window.HalDo.ApiKeys.open());
   const apiRoot = page.locator('#ak-root');
   await apiRoot.waitFor({state:'visible'});
-  assert.match(await apiRoot.innerText(),/nicht verschlüsselt/);
-  const apiInput = apiRoot.locator('[data-provider="openai"]');
-  await apiInput.fill('haldo-ci-placeholder-key-not-a-real-secret');
-  const apiKey = 'haldo_haldo_api_keys_v1';
-  const apiBefore = await page.evaluate(key => localStorage.getItem(key),apiKey);
-  await injectQuotaFailure(apiKey,'API-Key Manager');
-  await apiRoot.locator('[data-save="openai"]').click();
-  await page.locator('#toasts').getByText(/API-Key konnte nicht gespeichert werden/).waitFor();
-  assert.equal(await apiInput.inputValue(),'haldo-ci-placeholder-key-not-a-real-secret');
-  assert.equal(await page.evaluate(key => localStorage.getItem(key),apiKey),apiBefore);
-  await restoreQuotaFailure();
-  await apiRoot.locator('[data-save="openai"]').click();
-  await apiRoot.getByText(/OpenAI/).waitFor();
-  const apiStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey);
-  assert.equal(apiStored.openai,'haldo-ci-placeholder-key-not-a-real-secret');
+  const apiText = await apiRoot.innerText();
+  assert.match(apiText,/sichere Konten- und Schlüsselverwaltung ist noch nicht aktiv/i);
+  assert.match(apiText,/Noch nicht eingerichtet/);
+  assert.match(apiText,/OpenAI/);
+  assert.match(apiText,/Deepgram/);
+  assert.match(apiText,/Kurdish TTS/);
+  assert.match(apiText,/TTS-Key/);
+  assert.match(apiText,/Kurdish STT/);
+  assert.match(apiText,/STT-Key/);
+  assert.match(apiText,/Sorani ist beim Professional Voice Clone nicht verfügbar/);
+  assert.doesNotMatch(apiText,/HALDO_TEST_LEGACY_(?:OPENAI|DEEPGRAM)_SECRET_DO_NOT_USE/);
+  assert.equal(await apiRoot.locator('[data-provider]').count(),0,'The API center must not expose provider key inputs.');
+  assert.equal(await apiRoot.locator('[data-save]').count(),0,'The API center must not offer local provider-key saving.');
+  assert.equal(await apiRoot.locator('#ak-export').count(),0,'Plaintext provider-key export must be absent.');
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,'Legacy plaintext entries must be clearly disclosed.');
+  assert.match(await apiRoot.locator('[data-legacy-key-warning]').innerText(),/widerruft keinen Schlüssel beim jeweiligen Anbieter/i);
+  page.once('dialog',dialog=>dialog.accept());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  await apiRoot.locator('[data-legacy-key-clean]').waitFor();
+  const clearedLegacyState = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey);
+  assert.deepEqual(clearedLegacyState,{});
+  assert.doesNotMatch(await page.evaluate(key=>localStorage.getItem(key)||'',apiKey),/HALDO_TEST_LEGACY_/);
+  assert.equal(await apiRoot.locator('[data-provider]').count(),0);
   await restoreRawStorage(apiKey,apiBefore);
   await apiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   await apiRoot.waitFor({state:'detached'});
-  pass('API-Key Manager: Speicherfehler werden gemeldet, der Eingabewert bleibt erhalten und der lokale Speicher wird nicht als verschlüsselter Tresor dargestellt.');
+  pass('API & Provider Center: no plaintext key form/export; backend absence is explicit; legacy local keys are removable only by user action, without claiming external revocation.');
 
   // CAMERA — simulate a local camera frame; failed photo writes must not play success or add a gallery item.
   await page.evaluate(() => {

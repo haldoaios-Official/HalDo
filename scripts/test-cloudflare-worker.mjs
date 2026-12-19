@@ -171,6 +171,8 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   for (const assetPath of publicFixtures) {
     await access(atRoot(assetPath));
   }
+  await access(atRoot('migrations/0001_identity_sessions.sql'));
+  await access(atRoot('scripts/test-identity-schema.py'));
 
   const html = await readFile(atRoot('index.html'), 'utf8');
   assert.match(html, /js\/haldo-jarvis-provider\.js/);

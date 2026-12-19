@@ -4954,76 +4954,119 @@ HalDo.Arztbuch = {
 HalDo.ApiKeys = {
   open() {
     const PROVIDERS = [
-      { id: 'openai', n: 'OpenAI', ic: '🤖', desc: 'GPT-4, GPT-3.5', url: 'platform.openai.com' },
-      { id: 'gemini', n: 'Google Gemini', ic: '💎', desc: 'Gemini Pro/Flash', url: 'makersuite.google.com' },
-      { id: 'anthropic', n: 'Anthropic Claude', ic: '🎭', desc: 'Claude 3.5', url: 'console.anthropic.com' },
-      { id: 'ollama', n: 'Ollama (Lokal)', ic: '🦙', desc: 'Lokal, kostenlos', url: 'ollama.ai' },
-      { id: 'openweather', n: 'OpenWeather', ic: '🌤', desc: 'Wetter-API', url: 'openweathermap.org' },
-      { id: 'deepgram', n: 'Deepgram', ic: '🎤', desc: 'Speech-to-Text', url: 'deepgram.com' },
-      { id: 'elevenlabs', n: 'ElevenLabs', ic: '🔊', desc: 'Text-to-Speech', url: 'elevenlabs.io' },
-      { id: 'unsplash', n: 'Unsplash', ic: '📸', desc: 'Bilder', url: 'unsplash.com' }
+      { id:'openai', name:'OpenAI', icon:'🤖', family:'KI-Text und Chat', detail:'Externe Provider-Verbindung; Konto und Schlüssel beim Anbieter.' },
+      { id:'gemini', name:'Google Gemini', icon:'💎', family:'KI-Text und Chat', detail:'Externe Provider-Verbindung; Modell und Kosten serverseitig begrenzen.' },
+      { id:'anthropic', name:'Anthropic Claude', icon:'🎭', family:'KI-Text und Chat', detail:'Externe Provider-Verbindung; nur freigegebene Modelle.' },
+      { id:'groq', name:'Groq', icon:'⚡', family:'KI-Text und Chat', detail:'Externe Provider-Verbindung; nur freigegebene Modelle.' },
+      { id:'ollama', name:'Ollama', icon:'🦙', family:'Lokale KI', detail:'Lokaler/self-hosted Adapter; kein allgemeiner Cloud-Key erforderlich.' },
+      { id:'deepgram', name:'Deepgram', icon:'🎤', family:'Speech-to-Text', detail:'Transkription; Sprache und Dialekt einzeln prüfen.' },
+      { id:'elevenlabs', name:'ElevenLabs', icon:'🔊', family:'Text-to-Speech und Stimme', detail:'Eleven v4 wirbt mit 90+ TTS-Sprachen; Voice-Cloning-Sprachabdeckung ist modellabhängig. Sorani ist beim Professional Voice Clone nicht verfügbar.' },
+      { id:'kurdishtts-tts', name:'Kurdish TTS', icon:'🗣️', family:'Text-to-Speech · eigener TTS-Key', detail:'Kurmancî, Soranî und Badînî sowie 23 weitere TTS-Sprachen; eigene Clone-Speaker-IDs laut Anbieter nur im Paid-Tarif.' },
+      { id:'kurdishtts-stt', name:'Kurdish STT', icon:'🎙️', family:'Speech-to-Text · eigener STT-Key', detail:'Datei-Upload für 100 Sprachen; Live-Streaming aktuell für Soranî, Kurmancî und Badînî. Upload-Limit und Dialekt einzeln beachten.' },
+      { id:'openweather', name:'OpenWeather', icon:'🌤️', family:'Wetter', detail:'Provider-Key je nach verwendetem Wetterdienst; Open-Meteo kann keylos genutzt werden.' },
+      { id:'openrouteservice', name:'OpenRouteService', icon:'🧭', family:'Karten und Routen', detail:'Karten-/Routen-Adapter; Standort nur nach Einwilligung.' },
+      { id:'unsplash', name:'Unsplash', icon:'📸', family:'Bildsuche', detail:'Bildsuche; Nutzungsrechte und Quellnachweis beachten.' },
+      { id:'image-generation', name:'Bildgenerierung', icon:'🎨', family:'Bilder und Design', detail:'Provider noch auszuwählen und technisch/rechtlich zu prüfen.' },
+      { id:'ace-step', name:'ACE-Step / Music AI', icon:'🎼', family:'Musik und Gesang', detail:'Self-hosted/lokaler Modellkandidat; nicht mit TTS gleichsetzen.' },
+      { id:'video-generation', name:'Video-Generierung', icon:'🎬', family:'Video und Medien', detail:'Provider/Modell noch auszuwählen und separat zu testen.' }
     ];
     const STORE = 'haldo_api_keys_v1';
-    const load = () => HalDo.Store.get(STORE, {});
-    const save = (k, v) => { const all = load(); all[k] = v; return HalDo.Store.setOrThrow(STORE, all); };
-    const remove = (k) => { const all = load(); delete all[k]; return HalDo.Store.setOrThrow(STORE, all); };
-
+    const loadLegacy = () => {
+      try {
+        const value = HalDo.Store.get(STORE, {});
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch (_) { return {}; }
+    };
+    const backendStatus = () => {
+      try {
+        return HalDo.JarvisProvider && typeof HalDo.JarvisProvider.status === 'function'
+          ? HalDo.JarvisProvider.status()
+          : { state:'not-configured', message:'Kein sicherer HalDo-Backenddienst verfügbar.' };
+      } catch (_) {
+        return { state:'error', message:'Der HalDo-Backendstatus konnte nicht gelesen werden.' };
+      }
+    };
     const render = (root) => {
-      const keys = load();
+      if (!root || !root.isConnected) return;
+      const legacy = loadLegacy();
+      const legacyIds = Object.keys(legacy).filter(id => {
+        const value = legacy[id];
+        return typeof value === 'string' ? value.trim().length > 0 : Boolean(value);
+      });
+      const legacyLabels = {
+        openai:'OpenAI',gemini:'Google Gemini',anthropic:'Anthropic Claude',groq:'Groq',
+        ollama:'Ollama',openweather:'OpenWeather',deepgram:'Deepgram',elevenlabs:'ElevenLabs',
+        unsplash:'Unsplash',openrouteservice:'OpenRouteService'
+      };
+      const backend = backendStatus();
+      const backendText = backend.state === 'reachable'
+        ? 'Erreichbar – Benutzeranmeldung und Provider-Speicher sind damit noch nicht automatisch freigegeben.'
+        : backend.state === 'configured-untested'
+          ? 'Konfiguriert, aber nicht getestet.'
+          : backend.state === 'not-configured'
+            ? 'Noch nicht eingerichtet.'
+            : 'Nicht verfügbar oder fehlerhaft.';
       root.innerHTML = `
         <div style="padding:4px">
-          <div style="padding:12px;background:rgba(255,180,60,.1);border-radius:12px;margin-bottom:12px;border:1px solid rgba(255,180,60,.3);font-size:11px;line-height:1.6">
-            🔐 <strong>Keys liegen im lokalen Browser-Speicher und sind dort nicht verschlüsselt.</strong><br>
-            Nicht auf öffentlichen oder geteilten Geräten verwenden. Der JSON-Export enthält die Keys im Klartext; bei Nutzung eines Anbieters kann der jeweilige Schlüssel an diesen Dienst gesendet werden.
-          </div>
-          ${PROVIDERS.map(p => {
-            const hasKey = keys[p.id];
-            return `
-              <div style="padding:12px;margin-bottom:8px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid ${hasKey ? 'var(--accent)' : 'rgba(0,229,255,.2)'}">
-                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
-                  <div style="font-size:24px">${p.ic}</div>
-                  <div style="flex:1">
-                    <strong style="font-size:13px">${p.n} ${hasKey ? '✅' : ''}</strong>
-                    <div style="font-size:10px;opacity:.6">${p.desc} · ${p.url}</div>
-                  </div>
+          <section style="padding:13px;border:1px solid rgba(245,158,11,.45);border-radius:12px;background:rgba(245,158,11,.09);margin-bottom:12px;line-height:1.55">
+            <strong>🛡️ Sichere Konten- und Schlüsselverwaltung ist noch nicht aktiv.</strong>
+            <p style="font-size:12px;margin:6px 0 0">Bitte hier keine Provider-API-Schlüssel eingeben. Dieser Browser-Einstieg speichert keine neuen Schlüssel mehr und exportiert keine Geheimnisse. Der HalDo-Login, die serverseitige Sitzung und der verschlüsselte Provider-Tresor sind noch nicht eingerichtet.</p>
+          </section>
+          <section style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px">
+            <strong>🔐 HalDo API & Provider Center</strong>
+            <div style="font-size:12px;margin-top:7px">Backend-Status: <b>${backendText}</b></div>
+            <div style="font-size:11px;opacity:.75;margin-top:5px">HalDo-interne API-Tokens mit Ablaufdatum, Rechten, Kontingent, Rotation und Widerruf werden erst nach Einführung von Benutzerkonten serverseitig erzeugt. Eine App-Kachel oder ein Provider-Eintrag ist noch keine API-Verbindung.</div>
+          </section>
+          <h3 style="margin:10px 0">Provider- und Fähigkeitskatalog</h3>
+          <p style="font-size:11px;opacity:.7;margin:0 0 8px">Jede Integration erhält später einen eigenen Verbindungsstatus, erlaubte Modelle/Funktionen, Sprachtests, Kostenlimit und Nutzerfreigabe. Nicht jeder Dienst benötigt zwingend einen API-Key.</p>
+          ${PROVIDERS.map(provider => `
+            <article style="padding:11px;margin-bottom:7px;border:1px solid var(--border);border-radius:10px;background:rgba(0,229,255,.035)">
+              <div style="display:flex;align-items:center;gap:9px">
+                <span style="font-size:21px">${provider.icon}</span>
+                <div style="flex:1;min-width:0">
+                  <strong style="font-size:13px">${provider.name}</strong>
+                  <div style="font-size:10px;opacity:.7">${provider.family}</div>
                 </div>
-                <div style="display:flex;gap:6px">
-                  <input type="password" placeholder="${hasKey ? '•••••••••••(gespeichert)' : 'API-Key eingeben…'}" data-provider="${p.id}" style="flex:1;padding:8px 12px;border-radius:8px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
-                  <button data-save="${p.id}" class="chip active" style="min-width:56px;font-size:11px">Speichern</button>
-                  ${hasKey ? `<button data-del="${p.id}" class="chip" style="min-width:44px;font-size:11px">🗑</button>` : ''}
-                </div>
+                <span style="font-size:10px;color:var(--text-dim)">Nicht verbunden</span>
               </div>
-            `;
-          }).join('')}
-          <button id="ak-export" class="chip" style="width:100%;padding:12px;margin-top:8px">📤 Alle Keys exportieren (JSON)</button>
+              <p style="font-size:11px;opacity:.78;margin:6px 0 0">${provider.detail}</p>
+            </article>
+          `).join('')}
+          ${legacyIds.length ? `
+            <section data-legacy-key-warning style="padding:12px;border:1px solid rgba(239,68,68,.5);border-radius:12px;background:rgba(239,68,68,.08);margin-top:12px">
+              <strong>⚠️ Alte lokale Schlüsselkopien gefunden: ${legacyIds.length}</strong>
+              <p style="font-size:11px;margin:6px 0">Diese Legacy-Werte liegen unverschlüsselt im Browser-Speicher. Ihre Namen werden angezeigt, nicht die Geheimnisse. Die App verwendet sie nicht. Löschen entfernt nur diese lokale Kopie und widerruft keinen Schlüssel beim jeweiligen Anbieter.</p>
+              <div data-legacy-key-names style="font-size:11px;margin:6px 0"></div>
+              <button type="button" class="chip" data-remove-legacy-keys style="width:100%;padding:10px;margin-top:5px">Lokale Alt-Key-Kopien löschen</button>
+            </section>
+          ` : `
+            <p data-legacy-key-clean style="font-size:11px;opacity:.65;margin-top:12px">Keine alten lokalen Provider-Key-Einträge gefunden.</p>
+          `}
+          <p style="font-size:10px;opacity:.65;margin-top:12px">Hinweis: Provider-Schlüssel werden beim Anbieter erstellt. Sie dürfen später ausschließlich nach Anmeldung, Einwilligung und serverseitiger Verschlüsselung verbunden werden – niemals in öffentlichem JavaScript, localStorage, URLs oder Logs.</p>
         </div>
       `;
-      root.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
-        const p = b.dataset.save;
-        const inp = root.querySelector(`[data-provider="${p}"]`);
-        if (inp.value.trim()) {
+      if (legacyIds.length) {
+        const names = root.querySelector('[data-legacy-key-names]');
+        legacyIds.forEach(id => {
+          const label = document.createElement('span');
+          label.textContent = (legacyLabels[id] || 'Unbekannter Provider') + (id === legacyIds[legacyIds.length - 1] ? '' : ' · ');
+          names.appendChild(label);
+        });
+        root.querySelector('[data-remove-legacy-keys]').addEventListener('click', () => {
+          if (!window.confirm('Nur die alten Schlüsselkopien aus diesem Browser entfernen? Die Provider-Schlüssel selbst bleiben beim Anbieter aktiv und müssen dort separat widerrufen werden.')) return;
           try {
-            save(p, inp.value.trim());
-            HalDo.Sound.play('success');
-            HalDo.Toast.show('🔐 ' + PROVIDERS.find(x => x.id === p).n + ' gespeichert', 1500, 'success');
+            const saved = HalDo.Store.setOrThrow(STORE, {});
+            if (saved !== true) throw new Error('Der lokale Speicher hat das Löschen nicht bestätigt.');
+            HalDo.Toast.show('Lokale Alt-Key-Kopien wurden entfernt. Prüfe und widerrufe betroffene Schlüssel beim Anbieter.', 4200, 'success');
             render(root);
           } catch (error) {
-            HalDo.Toast.show('API-Key konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+            HalDo.Toast.show('Lokale Alt-Key-Kopien konnten nicht entfernt werden: ' + (error && error.message || error), 3500, 'error');
           }
-        }
-      });
-      root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-        try { remove(b.dataset.del); HalDo.Sound.play('tap'); render(root); }
-        catch (error) { HalDo.Toast.show('API-Key konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error'); }
-      });
-      root.querySelector('#ak-export').onclick = () => {
-        const blob = new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'haldo-api-keys.json'; a.click();
-        HalDo.Toast.show('📤 Exportiert', 1500, 'success');
-      };
+        });
+      }
     };
 
-    HalDo.Win.open('🔐 API-Key Manager', '<div id="ak-root"></div>', { w: 460, h: 640 });
+    HalDo.Win.open('🔐 HalDo API & Provider Center', '<div id="ak-root"></div>', { w: 520, h: 720 });
     setTimeout(() => render(document.getElementById('ak-root')), 100);
   }
 };
