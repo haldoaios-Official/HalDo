@@ -1760,7 +1760,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1098261
+      "size": 1098348
     },
     {
       "path": "init.js",
@@ -6268,7 +6268,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20197
+      "size": 20321
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6653,7 +6653,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19469
+      "size": 22778
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",

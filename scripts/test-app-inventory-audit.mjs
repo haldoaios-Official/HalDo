@@ -226,8 +226,8 @@ assert.notEqual(appBrowserEnd, -1, 'The current AppBrowser implementation must c
 const activeAppBrowser = html.slice(appBrowserStart, appBrowserEnd);
 assert.match(activeAppBrowser, /H\.Registry\?\.featured\s*\|\|\s*\[\]/,
   'The active AppBrowser must read the live Registry');
-assert.match(activeAppBrowser, /namedForCategory\(cat\)/,
-  'The active AppBrowser category view must use the master category mapping');
+assert.match(activeAppBrowser, /H\.Master&&typeof H\.Master\.getCategoryApps==='function'\?H\.Master\.getCategoryApps\(cat\):namedForCategory\(cat\)/,
+  'The active AppBrowser category view must use the shared live category accessor and retain its fallback.');
 assert.match(activeAppBrowser, /list\.map\(a\s*=>/,
   'The active AppBrowser must render the full filtered Registry list');
 assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
