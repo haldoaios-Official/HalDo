@@ -283,6 +283,41 @@ try{
   await lawyerAfterUnlock.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:12000});
   pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
 
+  const raceWorkspaceHarness=await page.evaluate(()=>{
+    const vault=window.HalDo.DataVault;
+    const originalGet=vault.get;
+    window.__haldoOriginalVaultGet=originalGet;
+    window.__haldoDelayedVaultGetReady=false;
+    window.__haldoReleaseVaultGet=null;
+    vault.get=function(id,appId){
+      return originalGet.call(vault,id,appId).then(payload=>new Promise(resolve=>{
+        window.__haldoDelayedVaultGetReady=true;
+        window.__haldoReleaseVaultGet=()=>resolve(payload);
+      }));
+    };
+    return true;
+  });
+  assert.equal(raceWorkspaceHarness,true);
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
+  const raceWorkspace=page.locator('.hdpro-workspace').last();
+  await page.waitForFunction(()=>window.__haldoDelayedVaultGetReady===true,null,{timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  await raceWorkspace.waitForFunction(root=>root.textContent.includes('gesperrt')&&!root.textContent.includes('Synthetic case file'),null,{timeout:10000});
+  await page.evaluate(()=>window.__haldoReleaseVaultGet());
+  await page.waitForTimeout(100);
+  const postLockWorkspaceText=await raceWorkspace.innerText();
+  assert.match(postLockWorkspaceText,/gesperrt/);
+  assert.ok(!postLockWorkspaceText.includes('Synthetic case file'),
+    'A decrypted load that completes after a vault lock must never repopulate the workspace.');
+  await page.evaluate(()=>{
+    window.HalDo.DataVault.get=window.__haldoOriginalVaultGet;
+    delete window.__haldoOriginalVaultGet;
+    delete window.__haldoDelayedVaultGetReady;
+    delete window.__haldoReleaseVaultGet;
+  });
+  pass('A delayed decrypt finishing after global lock cannot repopulate a professional workspace with plaintext.');
+
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
   await store.locator('[data-store-open="gesetze-pro"]').click();
   await acceptAppWelcome(page,'HalDo Gesetze App Pro');
