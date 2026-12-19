@@ -61,6 +61,7 @@ $zipPath = Join-Path $root 'artifacts\haldo-nvda-real-device-audio-evidence.zip'
 $nvdaProcess = $null
 $testCode = 1
 $testError = $null
+$toneConfirmed = $false
 $answers = @()
 
 try {
