@@ -106,6 +106,44 @@ try{
   assert.equal(languageResult.hasSorani,true);
   pass('40 Sprach-/Regionalvarianten sind zentral auswählbar; Sorani wird als ckb-IQ geführt und die gemeinsame Spracheinstellung wird über Jarvis, Avatar, Voice Hub und Voice Core synchronisiert.');
 
+  const capabilityReport=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const kurmanci=H.AssistantCore.getLanguageCapabilities('ku-TR');
+    const sorani=H.AssistantCore.getLanguageCapabilities('ckb-IQ');
+    const snapshot=H.AssistantCore.getSnapshot();
+    return {
+      kurmanci:{locale:kurmanci.locale,name:kurmanci.name,selectable:kurmanci.selectable,
+        ttsApi:kurmanci.textToSpeech.browserApiAvailable,voiceCount:kurmanci.textToSpeech.matchingBrowserVoiceCount,
+        ttsQualityVerified:kurmanci.textToSpeech.localeQualityVerified,
+        sttApi:kurmanci.speechToText.browserApiAvailable,sttQualityVerified:kurmanci.speechToText.localeQualityVerified,
+        cloneStatus:kurmanci.personalVoiceClone.status,ownerVerified:kurmanci.personalVoiceClone.ownerIdentityVerified,
+        singingStatus:kurmanci.singingVoice.status,singingConnected:kurmanci.singingVoice.providerConnected,
+        ezidiIsLanguage:kurmanci.culturalContext.ezidi.isLanguage},
+      sorani:{locale:sorani.locale,name:sorani.name,rtl:sorani.ui.rtl,selectable:sorani.selectable,
+        ttsQualityVerified:sorani.textToSpeech.localeQualityVerified,sttQualityVerified:sorani.speechToText.localeQualityVerified},
+      snapshotHasCapabilities:!!snapshot.language.capabilities
+    };
+  });
+  assert.equal(capabilityReport.kurmanci.locale,'ku-TR');
+  assert.equal(capabilityReport.kurmanci.name,'Kurmancî',
+    'Êzîdî cultural context must not be used as a language label.');
+  assert.equal(capabilityReport.kurmanci.selectable,true);
+  assert.equal(typeof capabilityReport.kurmanci.ttsApi,'boolean');
+  assert.equal(typeof capabilityReport.kurmanci.sttApi,'boolean');
+  assert.equal(capabilityReport.kurmanci.ttsQualityVerified,false);
+  assert.equal(capabilityReport.kurmanci.sttQualityVerified,false);
+  assert.equal(capabilityReport.kurmanci.cloneStatus,'not-verified');
+  assert.equal(capabilityReport.kurmanci.ownerVerified,false);
+  assert.equal(capabilityReport.kurmanci.singingStatus,'separate-provider-required');
+  assert.equal(capabilityReport.kurmanci.singingConnected,false);
+  assert.equal(capabilityReport.kurmanci.ezidiIsLanguage,false);
+  assert.equal(capabilityReport.sorani.locale,'ckb-IQ');
+  assert.equal(capabilityReport.sorani.rtl,true);
+  assert.equal(capabilityReport.sorani.ttsQualityVerified,false);
+  assert.equal(capabilityReport.sorani.sttQualityVerified,false);
+  assert.equal(capabilityReport.snapshotHasCapabilities,true);
+  pass('Die gemeinsame Voice-Matrix trennt Browser-API, passende installierte Stimmen, Sprachqualitätsnachweis, persönliche Voice-Clone-Verifizierung und KI-Gesang. Êzîdî bleibt ein eigener Kulturkontext.');
+
   const rejectedLanguageSave=await page.evaluate(()=>{
     const H=window.HalDo;
     const original=H.Store.setOrThrow;

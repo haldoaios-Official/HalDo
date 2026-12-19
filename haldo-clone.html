@@ -122,12 +122,13 @@ textarea{min-height:60px;resize:vertical}
     <button class="tab active" data-pane="pChat">💬 Chat</button>
     <button class="tab" data-pane="pAvatar">🧑 Avatar</button>
     <button class="tab" data-pane="pVoice">🎤 Stimme</button>
-    <button class="tab" data-pane="pKeys">🔑 Keys</button>
+    <button class="tab" data-pane="pKeys">🛡️ Sicherheit</button>
     <button class="tab" data-pane="pMore">🔧 Mehr</button>
   </div>
 
   <div id="pChat" class="pane active">
     <div class="chat-log" id="chatLog"></div>
+    <div class="info" role="note">Lokaler Notizmodus: Chat und Einstellungen liegen derzeit unverschlüsselt in deinem Browserprofil. Der KI-Chat ist hier nicht verbunden; Nachrichten werden nicht an einen KI-Anbieter gesendet. Bitte keine vertraulichen Inhalte eingeben.</div>
     <div class="quick-bar" id="quickBar"></div>
     <div class="input-row">
       <button id="micBtn">🎙️</button>
@@ -172,12 +173,14 @@ textarea{min-height:60px;resize:vertical}
 
   <div id="pVoice" class="pane">
     <div class="scroll">
-      <h3>🎤 Deine Stimmen</h3>
+      <h3>🎤 Lokale Browser-Stimme</h3>
+      <div class="info" role="note">Dieser Legacy-Einstieg ist nicht mit einem persönlichen Voice-Clone verbunden. „Sprechen testen“ verwendet nur die vom Browser/Gerät bereitgestellte Systemstimme. Die Spracherkennung ist hier auf Deutsch eingestellt; je nach Browser kann die Erkennung außerhalb dieses Geräts verarbeitet werden und startet nur nach deinem Klick.</div>
+      <h3>🗂️ Stimmenprofile – lokale Merkliste</h3>
+      <div class="info">Diese Profile sind nur lokale Notizen. Sie aktivieren keine Provider-Voice-ID und senden keine Audiodaten.</div>
       <div id="voiceList"></div>
-      <label style="margin-top:12px">Neue Stimme hinzufügen</label>
-      <input type="text" id="newVoiceName" placeholder="Name (z.B. HalDo)">
-      <input type="password" id="newVoiceId" placeholder="Voice ID" style="margin-top:6px">
-      <button class="btn secondary" id="addVoice">➕ Hinzufügen</button>
+      <label style="margin-top:12px">Profilname vormerken</label>
+      <input type="text" id="newVoiceName" placeholder="z. B. HalDo – eigene Stimme">
+      <button class="btn secondary" id="addVoice">➕ Lokal vormerken</button>
 
       <h3>🎭 Sprech-Modus</h3>
       <div class="grid-btns" id="modeBtns">
@@ -189,39 +192,27 @@ textarea{min-height:60px;resize:vertical}
         <button data-mode="whisper">🤫 Flüstern</button>
       </div>
 
-      <h3>🎚️ Feintuning</h3>
-      <div class="slider"><div class="lbl"><span>Stabilität</span><span id="stabV">50%</span></div><input type="range" id="stab" min="0" max="100" value="50"></div>
-      <div class="slider"><div class="lbl"><span>Ähnlichkeit</span><span id="simV">75%</span></div><input type="range" id="sim" min="0" max="100" value="75"></div>
-      <div class="slider"><div class="lbl"><span>Style</span><span id="styleV">0%</span></div><input type="range" id="style" min="0" max="100" value="0"></div>
+      <h3>🎚️ Browser-TTS-Tempo</h3>
       <div class="slider"><div class="lbl"><span>Tempo</span><span id="rateV">100%</span></div><input type="range" id="rate" min="50" max="200" value="100"></div>
 
-      <h3>🔊 Test</h3>
-      <textarea id="testText">Hallo Bruder, ich bin HalDo. Ich spreche mit meiner echten Stimme.</textarea>
-      <button class="btn" id="testSpeak">🔊 Sprechen testen</button>
-      <button class="btn secondary" id="testEL">🎤 ElevenLabs testen</button>
+      <h3>🔊 Browserstimme testen</h3>
+      <textarea id="testText">Hallo Bruder, ich bin HalDo. Dies ist eine Browser-Teststimme, kein persönlicher Voice-Clone.</textarea>
+      <button class="btn" id="testSpeak">🔊 Browserstimme testen</button>
     </div>
   </div>
 
   <div id="pKeys" class="pane">
     <div class="scroll">
-      <h3>🔑 Groq API Key</h3>
-      <p>Für Chat. Kostenlos auf <b>console.groq.com/keys</b></p>
-      <p class="info">API-Schlüssel bleiben nur während dieser Sitzung im Arbeitsspeicher. Sie werden weder in den lokalen Einstellungen noch im Export gespeichert. Nach Neuladen oder Schließen bitte erneut eingeben.</p>
-      <input type="password" id="groqInput" placeholder="gsk_…" autocomplete="off">
-      <h3>🎤 ElevenLabs API Key</h3>
-      <p>Für deine Stimme. Auf <b>elevenlabs.io</b> → Profil → API Keys</p>
-      <input type="password" id="elInput" placeholder="sk_…" autocomplete="off">
-      <h3>🔌 Worker</h3>
-      <input type="text" id="workerInput" readonly>
-      <h3>📊 Diagnose</h3>
-      <button class="btn secondary" id="showDiag">📊 Log anzeigen</button>
-      <button class="btn secondary" id="testWorker">🔌 Worker testen</button>
-      <h3>💾 Daten</h3>
-      <button class="btn" id="saveAll">💾 Alle Einstellungen speichern</button>
-      <button class="btn secondary" id="exportData">📤 Export</button>
-      <button class="btn secondary" id="importData">📥 Import</button>
+      <h3>🛡️ Provider-Sicherheit</h3>
+      <div class="info" role="note">Direkte Groq-Aufrufe, der alte ElevenLabs-Worker und die Eingabefelder für API-Schlüssel wurden aus dieser Legacy-Seite entfernt. Es gibt hier keine produktive KI-Chat- oder persönliche Voice-Clone-Verbindung. Bitte keine API-Schlüssel in diese Seite eintragen.</div>
+      <h3>💾 Lokale Daten</h3>
+      <div class="info">Chatverlauf, Persona-Notizen und Einstellungen werden lokal und derzeit unverschlüsselt in localStorage gespeichert. Das ausgewählte Avatarfoto liegt lokal in IndexedDB. Es gibt keine Cloud-Synchronisierung. Nutze diesen Stand nicht für vertrauliche Inhalte.</div>
+      <button class="btn secondary" id="showDiag">📊 Lokales Diagnose-Log anzeigen</button>
+      <button class="btn" id="saveAll">💾 Lokale Einstellungen speichern</button>
+      <button class="btn secondary" id="exportData">📤 Lokale Daten exportieren</button>
+      <button class="btn secondary" id="importData">📥 Lokale Daten importieren</button>
       <input type="file" id="importFile" accept="application/json" style="display:none">
-      <button class="btn danger" id="resetAll">⚠️ Alles zurücksetzen</button>
+      <button class="btn danger" id="resetAll">⚠️ Alle lokalen Daten zurücksetzen</button>
     </div>
   </div>
 
@@ -240,7 +231,7 @@ textarea{min-height:60px;resize:vertical}
       <input type="text" id="newQuick" placeholder="Neue Schnellantwort" style="margin-top:6px">
       <button class="btn secondary" id="addQuick">➕ Hinzufügen</button>
       <h3>ℹ️ Info</h3>
-      <div class="info"><b>HalDo Clone V6.1 Pro</b><br>Voice ID: zcF1DZzEkcYBq33PqIkO<br>Worker: haldo-voice.haldoaios.workers.dev</div>
+      <div class="info"><b>HalDo Clone – Legacy-Ansicht</b><br>Lokales 2D-Porträt und Browser-TTS. Keine Provider-Verbindung, kein verifizierter persönlicher Voice-Clone und kein freigegebener 3D-Avatar.</div>
     </div>
   </div>
 </div>
@@ -251,15 +242,12 @@ textarea{min-height:60px;resize:vertical}
 (function() {
   "use strict";
 
-  var FIXED_VOICE_ID = "zcF1DZzEkcYBq33PqIkO";
-  var FIXED_WORKER = "https://haldo-voice.haldoaios.workers.dev";
   var DEFAULT_VOICE_NAME = "HalDo";
 
 
   var PERSONA = "Du bist 'HalDo', der digitale Klon von Halil Donma. Sprich direkt, ehrlich, respektvoll. Nutze 'Bruder', 'Tawise'. Misch Deutsch mit Kurdisch/Türkisch/Englisch. Werte: Ehrlichkeit, Familie, Respekt, Erfolg, Loyalität, Mut, Wissen, Liebe, Freiheit. Hasse: Lügen, Unrecht, Ausnutzen, Respektlosigkeit. Liebe: Gerechtigkeit, Cigköfte, Autos, Business, Wissenschaft, Philosophie. Gib NIE private Details über Halil preis. Sprich in der Sprache des Nutzers.";
 
   var S = {
-    groqKey: "", elKey: "",
     cloneName: "HalDo", extraRules: "", privateNotes: "",
     voiceProfiles: [], activeVoiceId: "",
     speechMode: "normal",
@@ -268,7 +256,7 @@ textarea{min-height:60px;resize:vertical}
     theme: "#00d4ff",
     fx: { breath: true, blink: true, saccade: true, headbob: true, particles: true, glow: true },
     chatHistory: [], photoData: null,
-    stab: 50, sim: 75, style: 0, rate: 100,
+    rate: 100,
     pendingAudio: null
   };
   try {
@@ -321,7 +309,7 @@ textarea{min-height:60px;resize:vertical}
   function cloudInit() {
     try { localStorage.removeItem("haldo_v61_bin"); } catch(e) {}
     setChip("Lokal · Sync aus", "offline");
-    log("Cloud-Synchronisierung aus Sicherheitsgründen deaktiviert. Lokale Daten bleiben erhalten.", "warn");
+    log("Cloud-Sync, direkte KI-Aufrufe und der alte Voice-Worker sind deaktiviert. Lokale Daten bleiben im Browserprofil.", "warn");
   }
 
   // Canvas
@@ -375,10 +363,7 @@ textarea{min-height:60px;resize:vertical}
     var W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    if (isSpeaking) {
-      if (audioLvl > 0.01) mouthTgt = audioLvl;
-      else mouthTgt = 0.2 + Math.random() * 0.6;
-    } else mouthTgt = 0;
+    mouthTgt = isSpeaking ? Math.max(0, Math.min(1, audioLvl)) : 0;
     mouthLvl += (mouthTgt - mouthLvl) * 0.35;
 
     var bobT = (isSpeaking && S.fx.headbob) ? Math.sin(t * 12) * 0.008 : (S.fx.headbob ? Math.sin(t * 1.1) * 0.003 : 0);
@@ -524,9 +509,6 @@ textarea{min-height:60px;resize:vertical}
   bindSl("posY", "posYV", "posY", "");
   bindSl("bright", "brightV", "bright", "%");
   bindSl("sat", "satV", "sat", "%");
-  bindSl("stab", "stabV", "stab", "%");
-  bindSl("sim", "simV", "sim", "%");
-  bindSl("style", "styleV", "style", "%");
   bindSl("rate", "rateV", "rate", "%");
 
   document.querySelectorAll("#fxBtns button").forEach(function(b) {
@@ -545,26 +527,65 @@ textarea{min-height:60px;resize:vertical}
   if (S.theme && S.theme !== "#00d4ff") document.documentElement.style.setProperty("--primary", S.theme);
 
   function renderVoices() {
-    var c = document.getElementById("voiceList"); c.innerHTML = "";
-    if (!S.voiceProfiles.length) { c.innerHTML = '<div class="info">Noch keine Stimmen.</div>'; return; }
+    var c = document.getElementById("voiceList");
+    c.textContent = "";
+    if (!S.voiceProfiles.length) {
+      var empty = document.createElement("div");
+      empty.className = "info";
+      empty.textContent = "Noch keine lokalen Profile vorgemerkt.";
+      c.appendChild(empty);
+      return;
+    }
     S.voiceProfiles.forEach(function(v, i) {
+      var id = String(v && v.id || "");
+      var nameText = String(v && v.name || "Unbenanntes Profil").slice(0, 80);
       var d = document.createElement("div");
-      d.className = "vp" + (v.id === S.activeVoiceId ? " active" : "");
-      d.innerHTML = '<div class="name">' + v.name + '</div>' + (v.id === S.activeVoiceId ? '<span class="badge">AKTIV</span>' : '') + '<div class="acts"><button class="use">✓</button><button class="del">✕</button></div>';
-      d.querySelector(".use").addEventListener("click", function() { S.activeVoiceId = v.id; save(); renderVoices(); setStatus("🎤 " + v.name); });
-      d.querySelector(".del").addEventListener("click", function() { if (!confirm("Löschen?")) return; S.voiceProfiles.splice(i, 1); if (S.activeVoiceId === v.id) S.activeVoiceId = S.voiceProfiles[0] ? S.voiceProfiles[0].id : ""; save(); renderVoices(); });
+      d.className = "vp" + (id === S.activeVoiceId ? " active" : "");
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = nameText;
+      d.appendChild(name);
+      if (id === S.activeVoiceId) {
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "LOKAL VORGEMERKT";
+        d.appendChild(badge);
+      }
+      var actions = document.createElement("div");
+      actions.className = "acts";
+      var use = document.createElement("button");
+      use.type = "button";
+      use.className = "use";
+      use.textContent = "✓";
+      use.setAttribute("aria-label", "Lokales Profil vormerken");
+      use.addEventListener("click", function() { S.activeVoiceId = id; save(); renderVoices(); setStatus("🗂️ Lokales Profil vorgemerkt: " + nameText); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "✕";
+      del.setAttribute("aria-label", "Lokales Profil löschen");
+      del.addEventListener("click", function() {
+        if (!confirm("Lokales Profil löschen?")) return;
+        S.voiceProfiles.splice(i, 1);
+        if (S.activeVoiceId === id) S.activeVoiceId = S.voiceProfiles[0] ? S.voiceProfiles[0].id : "";
+        save();
+        renderVoices();
+      });
+      actions.appendChild(use);
+      actions.appendChild(del);
+      d.appendChild(actions);
       c.appendChild(d);
     });
   }
   document.getElementById("addVoice").addEventListener("click", function() {
     var n = document.getElementById("newVoiceName").value.trim();
-    var id = document.getElementById("newVoiceId").value.trim();
-    if (!n || !id) { alert("Name und ID ausfüllen."); return; }
-    S.voiceProfiles.push({ name: n, id: id });
+    if (!n) { alert("Bitte einen Profilnamen eingeben."); return; }
+    var id = "local-profile-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    S.voiceProfiles.push({ name: n.slice(0, 80), id: id });
     if (!S.activeVoiceId) S.activeVoiceId = id;
     save(); renderVoices();
-    document.getElementById("newVoiceName").value = ""; document.getElementById("newVoiceId").value = "";
-    setStatus("🎤 Hinzugefügt!");
+    document.getElementById("newVoiceName").value = "";
+    setStatus("🗂️ Profil lokal vorgemerkt – keine Stimme verbunden.");
   });
 
   document.querySelectorAll("#modeBtns button").forEach(function(b) {
@@ -577,12 +598,12 @@ textarea{min-height:60px;resize:vertical}
   });
 
   function modeSet() {
-    var b = { stability: S.stab / 100, similarity: S.sim / 100, style: S.style / 100, pitch: 1.0, rate: S.rate / 100 };
-    if (S.speechMode === "happy") { b.stability = 0.3; b.style = 0.5; b.pitch = 1.15; }
-    else if (S.speechMode === "sad") { b.stability = 0.7; b.pitch = 0.85; b.rate *= 0.9; }
-    else if (S.speechMode === "angry") { b.stability = 0.3; b.style = 0.8; b.pitch = 1.1; b.rate *= 1.1; }
-    else if (S.speechMode === "question") { b.pitch = 1.1; b.rate *= 0.95; }
-    else if (S.speechMode === "whisper") { b.stability = 0.9; b.pitch = 0.9; b.rate *= 0.85; }
+    var b = { pitch: 1.0, rate: S.rate / 100 };
+    if (S.speechMode === "happy") b.pitch = 1.08;
+    else if (S.speechMode === "sad") { b.pitch = 0.92; b.rate *= 0.9; }
+    else if (S.speechMode === "angry") { b.pitch = 1.05; b.rate *= 1.08; }
+    else if (S.speechMode === "question") { b.pitch = 1.08; b.rate *= 0.97; }
+    else if (S.speechMode === "whisper") { b.pitch = 0.95; b.rate *= 0.86; }
     return b;
   }
 
@@ -612,75 +633,52 @@ textarea{min-height:60px;resize:vertical}
     } catch(e) { log("Analyser: " + e.message, "warn"); }
   }
 
-  // ===== WICHTIGE FIX: Funktionsname heißt jetzt speakText() =====
-  async function speakText(text) {
-    targetGlow = 1; isSpeaking = true;
-    setStatus("🔊 HalDo spricht…");
-
-    if (S.elKey && FIXED_VOICE_ID && FIXED_WORKER) {
-      try {
-        var m = modeSet();
-        var target = "https://api.elevenlabs.io/v1/text-to-speech/" + FIXED_VOICE_ID;
-        var fetchUrl = FIXED_WORKER.replace(/\/$/, "") + "/?url=" + encodeURIComponent(target) + "&key=" + encodeURIComponent(S.elKey);
-        log("EL an Worker…");
-        var r = await fetch(fetchUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: text, model_id: "eleven_multilingual_v2",
-            voice_settings: { stability: m.stability, similarity_boost: m.similarity, style: m.style, use_speaker_boost: true }
-          })
-        });
-        if (r.ok) {
-          var blob = await r.blob();
-          var a = new Audio(URL.createObjectURL(blob));
-          S.pendingAudio = a;
-          setupAnalyser(a);
-          a.onended = function() { targetGlow = 0; isSpeaking = false; audioLvl = 0; setStatus("🦚 Bereit"); };
-          a.onerror = function() { targetGlow = 0; isSpeaking = false; audioLvl = 0; };
-          try { await a.play(); document.getElementById("playBar").classList.remove("show"); log("EL OK (" + blob.size + " B)", "ok"); }
-          catch(e) { log("Autoplay blockiert – Play-Button nutzen", "warn"); document.getElementById("playBar").classList.add("show"); }
-          return;
-        } else {
-          var et = await r.text();
-          log("EL " + r.status + ": " + et.substring(0, 120), "err");
-        }
-      } catch(e) { log("EL Fehler: " + e.message, "err"); }
-    }
-
-    // Fallback Browser-TTS
+  // Legacy speech output is intentionally limited to the browser/device voice list.
+  function speakText(text) {
+    var clean = String(text || "").trim();
+    if (!clean) return false;
     var syn = window.speechSynthesis;
-    if (!syn) { targetGlow = 0; isSpeaking = false; return; }
+    if (!syn || !window.SpeechSynthesisUtterance) {
+      targetGlow = 0; isSpeaking = false;
+      setStatus("⚠️ Browser-Sprachausgabe nicht verfügbar");
+      return false;
+    }
+    targetGlow = 1;
+    isSpeaking = true;
+    setStatus("🔊 Browserstimme startet …");
     syn.cancel();
     var voices = syn.getVoices();
-    var m2 = modeSet();
-    var u = new SpeechSynthesisUtterance(text);
-    var gv = voices.filter(function(x) { return x.lang && x.lang.startsWith("de"); });
-    var male = gv.find(function(x) { return /conrad|stefan|markus|klaus|male/i.test(x.name); });
-    if (male) u.voice = male; else if (gv[0]) u.voice = gv[0];
-    u.rate = m2.rate; u.pitch = m2.pitch; u.lang = "de-DE";
-    u.onend = function() { targetGlow = 0; isSpeaking = false; setStatus("🦚 Bereit"); };
-    u.onerror = function() { targetGlow = 0; isSpeaking = false; };
-    syn.speak(u);
-    log("Browser-TTS verwendet");
+    var selected = voices.find(function(v) { return String(v.lang || "").toLowerCase().indexOf("de") === 0; });
+    var settings = modeSet();
+    var utterance = new SpeechSynthesisUtterance(clean);
+    if (selected) utterance.voice = selected;
+    utterance.lang = selected && selected.lang || "de-DE";
+    utterance.rate = Math.max(0.5, Math.min(2, settings.rate));
+    utterance.pitch = Math.max(0.5, Math.min(2, settings.pitch));
+    utterance.onstart = function() { setStatus("🔊 Browserstimme spricht"); };
+    utterance.onend = function() {
+      targetGlow = 0; isSpeaking = false; audioLvl = 0;
+      setStatus("🦚 Bereit");
+    };
+    utterance.onerror = function() {
+      targetGlow = 0; isSpeaking = false; audioLvl = 0;
+      setStatus("⚠️ Browser-Sprachausgabe fehlgeschlagen");
+    };
+    try {
+      syn.speak(utterance);
+      log("Lokale Browser-/Gerätestimme verwendet; kein Voice-Provider aufgerufen.", "ok");
+      return true;
+    } catch (error) {
+      targetGlow = 0; isSpeaking = false; audioLvl = 0;
+      setStatus("⚠️ Browser-Sprachausgabe fehlgeschlagen");
+      log("Browser-TTS: " + error.message, "err");
+      return false;
+    }
   }
 
   document.getElementById("testSpeak").addEventListener("click", function() {
     var v = document.getElementById("testText").value.trim(); if (v) speakText(v);
   });
-  document.getElementById("testEL").addEventListener("click", async function() {
-    if (!S.elKey) { alert("ElevenLabs Key fehlt."); return; }
-    log("=== EL Test ===");
-    try {
-      var target = "https://api.elevenlabs.io/v1/text-to-speech/" + FIXED_VOICE_ID;
-      var url = FIXED_WORKER.replace(/\/$/, "") + "/?url=" + encodeURIComponent(target) + "&key=" + encodeURIComponent(S.elKey);
-      var r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "Hallo Bruder, ich bin HalDo.", model_id: "eleven_multilingual_v2" }) });
-      log("Test: " + r.status);
-      if (r.ok) { var b = await r.blob(); new Audio(URL.createObjectURL(b)).play(); alert("✅ ElevenLabs OK!"); }
-      else { var et = await r.text(); log("Fehler: " + et.substring(0, 200), "err"); alert("❌ " + r.status + "\n" + et.substring(0, 200)); }
-    } catch(e) { log("Exception: " + e.message, "err"); alert("❌ " + e.message); }
-  });
-
   // Chat
   function addMsg(role, text, saveMsg) {
     if (saveMsg === undefined) saveMsg = true;
@@ -699,18 +697,35 @@ textarea{min-height:60px;resize:vertical}
   }
 
   function renderQuick() {
-    var b = document.getElementById("quickBar"); b.innerHTML = "";
+    var b = document.getElementById("quickBar");
+    b.textContent = "";
     S.quickReplies.forEach(function(q) {
+      var quickText = String(q || "").slice(0, 120);
       var btn = document.createElement("button");
-      btn.textContent = "💬 " + q;
-      btn.addEventListener("click", function() { handleMsg(q); });
+      btn.textContent = "💬 " + quickText;
+      btn.addEventListener("click", function() { handleMsg(quickText); });
       b.appendChild(btn);
     });
-    var l = document.getElementById("quickList"); l.innerHTML = "";
+    var l = document.getElementById("quickList");
+    l.textContent = "";
     S.quickReplies.forEach(function(q, i) {
-      var d = document.createElement("div"); d.className = "vp";
-      d.innerHTML = '<div class="name">' + q + '</div><div class="acts"><button class="del">✕</button></div>';
-      d.querySelector(".del").addEventListener("click", function() { S.quickReplies.splice(i, 1); save(); renderQuick(); });
+      var quickText = String(q || "").slice(0, 120);
+      var d = document.createElement("div");
+      d.className = "vp";
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = String(q);
+      var actions = document.createElement("div");
+      actions.className = "acts";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "✕";
+      del.setAttribute("aria-label", "Schnellantwort löschen");
+      del.addEventListener("click", function() { S.quickReplies.splice(i, 1); save(); renderQuick(); });
+      actions.appendChild(del);
+      d.appendChild(name);
+      d.appendChild(actions);
       l.appendChild(d);
     });
   }
@@ -719,52 +734,25 @@ textarea{min-height:60px;resize:vertical}
     S.quickReplies.push(v); save(); renderQuick(); document.getElementById("newQuick").value = "";
   });
 
-  // Groq
-  var cachedModel = null;
-  async function groqModel() {
-    if (cachedModel) return cachedModel;
-    if (!S.groqKey) return null;
-    try {
-      var r = await fetch("https://api.groq.com/openai/v1/models", { headers: { "Authorization": "Bearer " + S.groqKey.trim() } });
-      if (!r.ok) return null;
-      var d = await r.json();
-      if (!d || !d.data) return null;
-      var pri = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.6-27b", "qwen/qwen3-32b"];
-      for (var i = 0; i < pri.length; i++) for (var j = 0; j < d.data.length; j++) if (d.data[j].id === pri[i]) { cachedModel = pri[i]; return cachedModel; }
-      for (var m = 0; m < d.data.length; m++) { var id = d.data[m].id; if (id.indexOf("whisper") === -1 && id.indexOf("tts") === -1 && id.indexOf("guard") === -1 && id.indexOf("orpheus") === -1) { cachedModel = id; return cachedModel; } }
-      return null;
-    } catch(e) { return null; }
+  // This standalone page is a local chat notebook, not a connected AI assistant.
+  function handleMsg(text) {
+    var clean = String(text || "").trim();
+    if (!clean) return;
+    addMsg("user", clean);
+    addMsg("sys", "KI-Chat ist in dieser Legacy-Seite nicht verbunden. Deine Nachricht bleibt lokal; es wurde keine externe Anfrage gesendet.");
+    setStatus("📥 Lokal gespeichert · KI nicht verbunden");
   }
-  async function askGroq(text) {
-    if (!S.groqKey) throw new Error("Kein Groq-Key.");
-    var model = await groqModel();
-    if (!model) throw new Error("Kein Modell.");
-    var sys = PERSONA + " Dein Name: '" + S.cloneName + "'.";
-    if (S.extraRules) sys += " Regeln: " + S.extraRules;
-    if (S.privateNotes) sys += " Privat: " + S.privateNotes;
-    var c = [{ role: "system", content: sys }];
-    S.chatHistory.slice(-11, -1).forEach(function(m) { if (m.role === "user" || m.role === "bot") c.push({ role: m.role === "user" ? "user" : "assistant", content: m.text }); });
-    c.push({ role: "user", content: text });
-    var r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + S.groqKey.trim() }, body: JSON.stringify({ model: model, messages: c, temperature: 0.85, max_tokens: 700 }) });
-    if (!r.ok) throw new Error("Groq " + r.status);
-    var d = await r.json();
-    return ((d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "").trim();
-  }
-  async function handleMsg(text) {
-    addMsg("user", text);
-    if (!S.groqKey) { setTimeout(function() { addMsg("bot", "Trag Groq-Key ein (🔑 Keys)."); }, 400); return; }
-    setStatus("🦚 denke…");
-    try {
-      var reply = await askGroq(text);
-      addMsg("bot", reply);
-      speakText(reply);
-      setStatus("🦚 Bereit");
-    } catch(e) { addMsg("sys", "⚠️ " + e.message); setStatus("⚠️ Fehler"); }
-  }
-  document.getElementById("chatInput").addEventListener("keydown", function(e) { if (e.key === "Enter") { var v = this.value.trim(); if (v) { this.value = ""; handleMsg(v); } } });
-  document.getElementById("sendBtn").addEventListener("click", function() { var v = document.getElementById("chatInput").value.trim(); if (v) { document.getElementById("chatInput").value = ""; handleMsg(v); } });
-
   function setStatus(text) { document.getElementById("status").textContent = text; }
+  document.getElementById("chatInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      var value = this.value.trim();
+      if (value) { this.value = ""; handleMsg(value); }
+    }
+  });
+  document.getElementById("sendBtn").addEventListener("click", function() {
+    var value = document.getElementById("chatInput").value.trim();
+    if (value) { document.getElementById("chatInput").value = ""; handleMsg(value); }
+  });
 
   // Mic
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -782,19 +770,14 @@ textarea{min-height:60px;resize:vertical}
   });
 
   // Keys
-  document.getElementById("groqInput").value = S.groqKey;
-  document.getElementById("elInput").value = S.elKey;
-  document.getElementById("workerInput").value = FIXED_WORKER;
   document.getElementById("cloneNameInput").value = S.cloneName;
   document.getElementById("extraRules").value = S.extraRules;
   document.getElementById("privateNotes").value = S.privateNotes;
 
   document.getElementById("saveAll").addEventListener("click", function() {
-    S.groqKey = document.getElementById("groqInput").value.trim();
-    S.elKey = document.getElementById("elInput").value.trim();
-    save(); cachedModel = null;
-    setStatus("💾 Lokal gespeichert · Schlüssel nur Sitzung"); log("Einstellungen lokal gespeichert; API-Schlüssel bleiben nur im Arbeitsspeicher.", "ok");
-    setTimeout(function() { setStatus("🦚 Bereit"); }, 1500);
+    save();
+    setStatus("💾 Lokale Einstellungen gespeichert · keine Provider-Schlüssel");
+    log("Nur lokale Einstellungen gespeichert; es wurden keine Provider-Schlüssel verwaltet.", "ok");
   });
   document.getElementById("savePersona").addEventListener("click", function() {
     S.cloneName = document.getElementById("cloneNameInput").value.trim() || "HalDo";
@@ -803,15 +786,6 @@ textarea{min-height:60px;resize:vertical}
     save(); setStatus("💾 Persona gespeichert!");
   });
   document.getElementById("showDiag").addEventListener("click", function() { document.getElementById("diag").classList.toggle("show"); });
-  document.getElementById("testWorker").addEventListener("click", async function() {
-    log("=== Worker Test ===");
-    try {
-      var r = await fetch(FIXED_WORKER + "/");
-      var txt = await r.text();
-      log("Antwort: " + txt.substring(0, 80), "ok");
-      alert("Worker: " + (r.ok ? "✅ OK" : "⚠️ " + r.status) + "\n\n" + txt.substring(0, 200));
-    } catch(e) { log("Worker Fehler: " + e.message, "err"); alert("❌ " + e.message); }
-  });
   document.getElementById("exportData").addEventListener("click", function() {
     var data = JSON.stringify({ chatHistory: S.chatHistory, voiceProfiles: S.voiceProfiles, quickReplies: S.quickReplies, settings: { cloneName: S.cloneName, extraRules: S.extraRules, privateNotes: S.privateNotes, theme: S.theme, fx: S.fx, zoom: S.zoom, posX: S.posX, posY: S.posY, bright: S.bright, sat: S.sat, stab: S.stab, sim: S.sim, style: S.style, rate: S.rate, speechMode: S.speechMode, activeVoiceId: S.activeVoiceId } }, null, 2);
     var b = new Blob([data], { type: "application/json" });
@@ -830,8 +804,6 @@ textarea{min-height:60px;resize:vertical}
         if (p.quickReplies) S.quickReplies = p.quickReplies;
         if (p.settings) for (var k in p.settings) if (S.hasOwnProperty(k)) S[k] = p.settings[k];
         save(); renderVoices(); renderQuick(); renderChat();
-        document.getElementById("groqInput").value = S.groqKey;
-        document.getElementById("elInput").value = S.elKey;
         document.getElementById("cloneNameInput").value = S.cloneName;
         alert("✅ Import OK!");
       } catch(err) { alert("Fehler: " + err.message); }
@@ -847,8 +819,9 @@ textarea{min-height:60px;resize:vertical}
 
   // Start
   if (!S.voiceProfiles.length) {
-    S.voiceProfiles.push({ name: DEFAULT_VOICE_NAME, id: FIXED_VOICE_ID });
-    S.activeVoiceId = FIXED_VOICE_ID;
+    var defaultLocalProfileId = "local-profile-default";
+    S.voiceProfiles.push({ name: DEFAULT_VOICE_NAME, id: defaultLocalProfileId });
+    S.activeVoiceId = defaultLocalProfileId;
     save();
   }
   renderVoices(); renderQuick();
@@ -860,8 +833,7 @@ textarea{min-height:60px;resize:vertical}
 
   cloudInit();
   log("HalDo V6.1 gestartet", "ok");
-  log("Voice: " + FIXED_VOICE_ID, "ok");
-  log("Worker: " + FIXED_WORKER, "ok");
+  log("Browser-TTS als lokale Ausgabe verfügbar; persönliche Stimme nicht verbunden.", "warn");
   console.log("🦚 HalDo Clone V6.1 Pro · speakText Bug behoben");
 })();
 </script>

@@ -23,6 +23,7 @@ const server=http.createServer(async(req,res)=>{
 let browser;
 const errors=[];
 const cloudRequests=[];
+const providerRequests=[];
 const photoFixture='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/YQAAAABJRU5ErkJggg==';
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -31,7 +32,9 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{
-    if(/jsonbin\.io/i.test(request.url()))cloudRequests.push(request.url());
+    const url=request.url();
+    if(/jsonbin\.io/i.test(url))cloudRequests.push(url);
+    if(/api\.groq\.com|api\.elevenlabs\.io|haldo-voice\.haldoaios\.workers\.dev/i.test(url))providerRequests.push(url);
   });
   await page.addInitScript(()=>{
     if(sessionStorage.getItem('haldo_clone_ci_seeded')==='1')return;
@@ -57,8 +60,12 @@ try{
     'Legacy Groq key data must be removed immediately on startup.');
   assert.equal(Object.prototype.hasOwnProperty.call(sanitizedLegacyState,'elKey'),false,
     'Legacy ElevenLabs key data must be removed immediately on startup.');
-  assert.equal(await page.locator('#groqInput').inputValue(),'','Legacy Groq credentials must not be restored into the UI.');
-  assert.equal(await page.locator('#elInput').inputValue(),'','Legacy ElevenLabs credentials must not be restored into the UI.');
+  for(const selector of ['#groqInput','#elInput','#workerInput','#testWorker','#testEL','#newVoiceId']){
+    assert.equal(await page.locator(selector).count(),0,
+      selector+' must not exist after direct provider/key controls are removed.');
+  }
+  assert.match(await page.locator('#pKeys').innerText(),/keine produktive KI-Chat- oder persönliche Voice-Clone-Verbindung/i,
+    'The security panel must explain that no production AI/voice provider is connected.');
   console.log('PASS Clone starts in local-only mode, preserves chat, and removes legacy stored API keys.');
 
   await page.locator('#chatInput').fill('Neuer lokaler CI-Chat');
@@ -67,30 +74,27 @@ try{
     const state=JSON.parse(localStorage.getItem('haldo_v61')||'{}');
     return Array.isArray(state.chatHistory)&&state.chatHistory.some(item=>item.text==='Neuer lokaler CI-Chat');
   },null,{timeout:10000});
+  assert.match(await page.locator('#chatLog').innerText(),/KI-Chat ist in dieser Legacy-Seite nicht verbunden/,
+    'The local notebook must disclose that no AI response is being generated.');
   await page.locator('.tab[data-pane="pKeys"]').click();
-  await page.locator('#groqInput').fill('SESSION_GROQ_SECRET_TEST');
-  await page.locator('#elInput').fill('SESSION_ELEVENLABS_SECRET_TEST');
   await page.locator('#saveAll').click();
   const sanitizedAfterSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v61')||'{}'));
   assert.equal(Object.prototype.hasOwnProperty.call(sanitizedAfterSave,'groqKey'),false,
-    'Groq credentials must never be serialized into local settings.');
+    'Legacy Groq credential data must never be serialized into local settings.');
   assert.equal(Object.prototype.hasOwnProperty.call(sanitizedAfterSave,'elKey'),false,
-    'ElevenLabs credentials must never be serialized into local settings.');
-  assert.doesNotMatch(JSON.stringify(sanitizedAfterSave),/SESSION_(?:GROQ|ELEVENLABS)_SECRET_TEST/,
-    'Session test keys must not occur in the persisted settings JSON.');
+    'Legacy ElevenLabs credential data must never be serialized into local settings.');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('#cloudText')?.textContent.includes('Lokal · Sync aus'),null,{timeout:10000});
   assert.match(await page.locator('#chatLog').innerText(),/Neuer lokaler CI-Chat/,
     'A newly entered message must persist locally across a fresh page load.');
-  assert.equal(await page.locator('#groqInput').inputValue(),'',
-    'Session-only Groq key must not be restored after reload.');
-  assert.equal(await page.locator('#elInput').inputValue(),'',
-    'Session-only ElevenLabs key must not be restored after reload.');
+  for(const selector of ['#groqInput','#elInput','#workerInput','#testWorker','#testEL']){
+    assert.equal(await page.locator(selector).count(),0,selector+' must remain absent after reload.');
+  }
   const reloadedState=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v61')||'{}'));
   assert.equal(Object.prototype.hasOwnProperty.call(reloadedState,'groqKey'),false);
   assert.equal(Object.prototype.hasOwnProperty.call(reloadedState,'elKey'),false);
-  console.log('PASS Provider API keys are session-only and absent from localStorage after save and reload.');
-  console.log('PASS New chat messages persist locally across reload without remote synchronization.');
+  console.log('PASS Legacy provider credentials are scrubbed and there are no provider key controls after save/reload.');
+  console.log('PASS Local-only chat notes persist without a provider request.');
 
   await page.evaluate(async data=>{
     const db=await new Promise((resolve,reject)=>{
@@ -165,10 +169,46 @@ try{
   }
   console.log('PASS Landscape and portrait avatar photos preserve their intrinsic proportions.');
 
+  // Stored local strings are untrusted input: voice labels and quick replies
+  // must be rendered as text rather than interpreted as markup.
+  page.once('dialog',dialog=>dialog.accept());
+  const hostileLabel='<img src=x onerror="window.__haldoCloneXss=1">';
+  const hostileQuick='<svg id="haldo-clone-xss" onload="window.__haldoCloneXss=1"></svg>';
+  assert.equal(await page.locator('#importData').isVisible(),false,
+    'The local data import button belongs to the hidden security/settings pane until the user opens that tab.');
+  await page.locator('.tab[data-pane="pKeys"]').click();
+  await page.locator('#importData').waitFor({state:'visible'});
+  await page.locator('#importData').click();
+  await page.locator('#importFile').setInputFiles({
+    name:'haldo-clone-local-import.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({
+      chatHistory:[{role:'user',text:'Importierter lokaler Testdialog',ts:1700000000001}],
+      voiceProfiles:[{name:hostileLabel,id:'legacy-provider-voice-id'}],
+      quickReplies:[hostileQuick],
+      settings:{cloneName:'CI Local HalDo'}
+    }))
+  });
+  await page.waitForFunction(()=>document.querySelector('#quickList')?.textContent.includes('<svg'),
+    null,{timeout:10000});
+  const safeRender=await page.evaluate(()=>({
+    injected:!!window.__haldoCloneXss,
+    voiceImages:document.querySelectorAll('#voiceList img').length,
+    quickSvgs:document.querySelectorAll('#quickList svg, #quickBar svg').length,
+    voiceText:document.querySelector('#voiceList')?.textContent||'',
+    quickText:document.querySelector('#quickList')?.textContent||''
+  }));
+  assert.equal(safeRender.injected,false,'Imported profile/quick-reply text must not execute.');
+  assert.equal(safeRender.voiceImages,0,'Imported voice names must not create image elements.');
+  assert.equal(safeRender.quickSvgs,0,'Imported quick replies must not create SVG elements.');
+  assert.ok(safeRender.voiceText.includes(hostileLabel),'Voice label should remain visible as literal text.');
+  assert.ok(safeRender.quickText.includes(hostileQuick),'Quick reply should remain visible as literal text.');
   assert.deepEqual(cloudRequests,[],'No JSONBin request may be issued during startup, chat save, or reload.');
+  assert.deepEqual(providerRequests,[],'No Groq, ElevenLabs or legacy Worker request may be issued by the page.');
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
-  console.log('PASS No JSONBin requests or uncaught page errors.');
-  console.log('HalDo Clone Chromium: 4/4 checks passed.');
+  console.log('PASS Imported local profile/quick-reply strings render as text and cannot inject HTML.');
+  console.log('PASS No JSONBin, Groq, ElevenLabs, legacy Worker requests or uncaught page errors.');
+  console.log('HalDo Clone Chromium: 5/5 checks passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
