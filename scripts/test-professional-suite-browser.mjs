@@ -227,6 +227,9 @@ try{
   await page.evaluate(()=>window.HalDo.DataVault.open());
   const vaultWindow=page.locator('.hdv1-root').last();
   await vaultWindow.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await vaultWindow.getByRole('searchbox',{name:'DataVault-Einträge durchsuchen'}).waitFor({state:'visible',timeout:10000});
+  await vaultWindow.getByRole('button',{name:'Datensatz Synthetic case file löschen'}).waitFor({state:'visible',timeout:10000});
+  pass('DataVault search and delete actions expose distinct, descriptive accessible names to screen readers.');
   await page.evaluate(()=>window.HalDo.DataVault.lockAll());
   await page.waitForFunction(()=>{
     const root=document.querySelector('.hdv1-root');
@@ -563,6 +566,9 @@ try{
   await form.locator('button[type="submit"]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===2),null,{timeout:15000});
   await lawyer.getByText('Synthetic test client',{exact:true}).waitFor({state:'visible',timeout:10000});
+  await lawyer.getByRole('searchbox',{name:'Gespeicherte Einträge durchsuchen'}).waitFor({state:'visible',timeout:10000});
+  await lawyer.getByRole('button',{name:'Eintrag Synthetic test client löschen'}).waitFor({state:'visible',timeout:10000});
+  pass('Lawyer workspace search and record deletion expose descriptive accessible names to screen readers.');
   pass('Lawyers workspace saves and displays synthetic client/matter records through the encrypted anwaelte-pro namespace.');
 
   page.once('dialog',d=>d.accept());
