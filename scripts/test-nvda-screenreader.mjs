@@ -210,9 +210,15 @@ try{
   assert.match(realDeviceAudioScript,/\$allAudible = \(\$answers\.Count -eq 8\)/,
     'The physical-device test must require eight positive audible confirmations.');
   assert.match(realDeviceAudioScript,/allEightAnnouncementsConfirmedAudible = \$allAudible/);
+  assert.match(realDeviceAudioScript,/system-test-tone\.wav/);
+  assert.match(realDeviceAudioScript,/HalDoAudioPlayback/);
+  assert.match(realDeviceAudioScript,/PlaySoundW/);
+  assert.match(realDeviceAudioScript,/0x00020002/);
+  assert.match(realDeviceAudioScript,/Hast du den Testton klar über dein aktuell ausgewähltes Windows-Ausgabegerät/);
+  assert.doesNotMatch(realDeviceAudioScript,/\[Console\]::Beep/);
   assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
-  console.log('Real-device NVDA audio checklist contract: all eight apps require explicit audible confirmation.');
+  console.log('Real-device NVDA audio checklist contract: WAV tone uses Windows default playback, then all eight announcements require explicit audible confirmation.');
   await waitForSpeechViewer();
 
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
