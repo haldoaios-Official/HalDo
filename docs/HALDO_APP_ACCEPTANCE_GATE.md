@@ -735,3 +735,17 @@ Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; zehn nachf
 **Acceptance bleibt unverändert:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps, 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. CI-Erfolg ist keine Produktionsfreigabe. Chat Pro hat keinen produktiven Chatserver oder E2E-Verschlüsselung; Music Studio keinen KI-Song-/Stimmprovider; Emoji Pro Max keinen KI-Bildprovider oder Passwort-Wiederherstellungsweg. Die Anatomie-Prüfung ist keine medizinische Fachabnahme.
 
 **Unverändert:** kein Merge, kein PR-Branch-Deploy; `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20` und GitHub Pages blieben unverändert.
+
+
+## PR #289 – aktualisierter vollständiger Prüfnachweis (19.12.2026)
+
+**Exakter geprüfter Produkt-/Code-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) bleibt offen, Draft und ungemergt. Für genau diesen Commit sind **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen und 0 aktiv.
+
+- **Musik-/Videostudio:** [Media Studios CI](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229188) mit 34/34 Chromium-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Der generierte Lyrics-Modus bleibt nach Persistierung erhalten. Ein produktiver KI-Musik-/Gesangsprovider ist weiterhin nicht angeschlossen.
+- **Musik-Backend-Grenze:** [Cloudflare Worker Foundation](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229197) mit 7/7 Vertragsgruppen und erfolgreichem Wrangler-Dry-Run. Die neuen Music-Routen bleiben bewusst fail-closed; es wurden keine Prompts/Lyrics verarbeitet und nichts deployed.
+- **Farbige Anatomie:** [Chromium-Prüfung](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229323) mit 34/34 Browserchecks sowie sichtbaren 179/179 lokalen GLB-Teilen im WebGL-Skelett. Vier Becken-GLBs bleiben separat und quellengetreu; keine klinische oder medizinische Fachfreigabe.
+- **App-Inventur und Galerie:** [Inventarprüfung](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229226) mit 80/80 Workflow-Schritten, 320 PASS-markierten Logzeilen und 1.009/1.009 bytegenau geprüften Projektdateien. Die Galerie besteht 12/12 Browserchecks einschließlich der behobenen 390-px-Regression.
+- **NVDA und Barrierefreiheit:** [NVDA](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229216) mit 29/29 realen Sprachansagen und 30/30 Gesamtprüfungen; [Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/50463229281) mit 40/40 Haupt-Chromium-, 45/45 dynamischen Accessibility-, 3/3 Shell-Accessibility- und 5/5 Autofillchecks. Der persönliche Hörtest über Lautsprecher/Kopfhörer bleibt offen.
+- **Schreibgeschützte Live-Smokes der veröffentlichten main-Website:** Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6. Diese Prüfungen deployen nicht den PR-Branch.
+
+Die Produktabnahme bleibt bewusst unverändert: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten**. Alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat weiterhin keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg. Der PR-Branch wurde nicht deployed; `main` und GitHub Pages blieben unverändert.
