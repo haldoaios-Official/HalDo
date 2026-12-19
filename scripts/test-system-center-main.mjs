@@ -139,17 +139,17 @@ try {
   });
   await center.locator('.hsc-tabs [data-tab="catalog"]').click();
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
-  assert.equal(await center.locator('.hsc-product-card').count(),134,
-    'The canonical AppStore must render all 95 registered IDs and 39 named planned IDs.');
-  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),95);
+  assert.equal(await center.locator('.hsc-product-card').count(),135,
+    'The canonical AppStore must render all 96 registered IDs and 39 named planned IDs.');
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),96);
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),39);
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
-  assert.ok(appStoreMetrics[1].includes('95'));
+  assert.ok(appStoreMetrics[1].includes('96'));
   assert.ok(appStoreMetrics[2].includes('39'));
-  assert.ok(appStoreMetrics[3].includes('241'));
+  assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
@@ -166,7 +166,7 @@ try {
   assert.equal(await center.locator('.hsc-product-card').count(),39);
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
-  assert.ok(startableCount>0&&startableCount<=95,
+  assert.ok(startableCount>0&&startableCount<=96,
     'The startable filter must show only registered apps with an evidenced route.');
   const fitnessCard=center.locator('.hsc-product-card[data-product-id="fitness"]');
   assert.equal(await fitnessCard.count(),1,'Fitness must appear exactly once as a registered Health category app.');
@@ -210,12 +210,12 @@ try {
   });
   assert.deepEqual(liveCategoryAudit, {
     categories:26,
-    renderedPlacements:95,
-    renderedUniqueApps:95,
+    renderedPlacements:96,
+    renderedUniqueApps:96,
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 95 sichtbare Platzierungen / 95 Apps / 0 unzugeordnete Registry-Apps; 39 geplante/verwaiste Rohverweise werden nicht angezeigt.');
+  pass('A–Z-Ansicht: 96 sichtbare Platzierungen / 96 Apps / 0 unzugeordnete Registry-Apps; 39 geplante/verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
@@ -250,7 +250,7 @@ try {
       'The UI must use the derived acceptance status for ' + appId);
   }
   const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
-  for (const value of ['39','0','95']) {
+  for (const value of ['39','0','96']) {
     assert.ok(categorySummaryText.includes(value),
       'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
   }

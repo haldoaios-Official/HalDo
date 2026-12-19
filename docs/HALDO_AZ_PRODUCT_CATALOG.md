@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidat-Branch `feat/travel-planner-packing-current-main-20261216`. Der Travel-/Packlisten-Port verwendet die bestehenden IDs `trip` und `packing`; er fügt keine zusätzlichen Kategorie-IDs hinzu. Der CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidatenstand ist Draft-PR #289 auf `feat/haldo-chat-emoji-pro-max-20261217`. Der CI-Inventarvertrag prüft die nachstehenden Werte; der historische Travel-/Packlisten-Port verwendet weiterhin die bestehenden IDs `trip` und `packing`.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **23** | 21 Modul-Erweiterungen plus API Tester und die bestehenden IDs Reiseplaner/Packliste |
-| Laufzeit-Registry gesamt | **95** | 72 Basis-IDs + 23 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 95 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Dynamische Registry-IDs | **24** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
+| Laufzeit-Registry gesamt | **96** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **95** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **135** | 124 + 10 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **96** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 95 Registry-Apps sind nicht 95 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -60,7 +60,7 @@ Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; akt
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
-| K | HalDo Keyboard | 11 | 1 | 0 |
+| K | HalDo Keyboard | 11 | 2 | 0 |
 | L | HalDo Lernen | 11 | 1 | 0 |
 | M | HalDo Medien | 12 | 6 | 7 |
 | N | HalDo Notizen | 11 | 6 | 0 |
@@ -342,7 +342,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 95 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 96 eindeutige Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
@@ -916,7 +916,7 @@ Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte ein
 
 PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
 
-**Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
+**Historischer Kandidaten-Snapshot des damaligen PR #146 (Stand 11.12.2026):** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die aktuellen Kandidatenzahlen stehen in Abschnitt 2 und in der JSON-`verifiedSnapshot`-Prüfung.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
 
@@ -962,3 +962,15 @@ Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständige
 ### Nachtrag PR #271 – Kontakt-vCard-Zeilenumbruchschutz
 
 Die Kontakt-vCard-Funktion wurde zusätzlich gegen CR/LF-Eigenschaftsinjektion gehärtet. Der produktive vCard-Escaper normalisiert CRLF, CR und LF; die Chromium-Regressionssuite prüft die normale Kontaktkarte sowie die drei Zeilenumbruchvarianten direkt. Vollständiger PR-Inventarlauf **75/75**, QR Studio **9/9**, QR Sticker **6/6** ([Run 49920048501](https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501), PR-Head `ed829c94e702f93c1b0e67dbb1f57e298d677fca`). Dieser zusätzliche Sicherheitsnachweis hebt keine der neun Release-Gates auf.
+
+
+## PR #289 – Emoji Pro Max in den kanonischen A–Z-Katalog aufgenommen (17.12.2026)
+
+Der Kandidatenstand des PR-Branches `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` als registrierte App in Kategorie K. Sie steht zusätzlich zur weiterhin modulverwalteten App `keyboard-pro` und wird nicht als offene Plan-ID geführt.
+
+- 72 Basis-Registry-Apps + 24 dynamische Registry-Apps = **96 aktive Registry-Apps**.
+- 124 statische A–Z-IDs + 10 modulverwaltete IDs + 1 System-Center-ID = **135 eindeutige A–Z-Zuordnungen**.
+- **96** registrierte Katalogeinträge, **39** weiterhin offene benannte Plan-IDs und **240** nicht einzeln benannte Sollplätze.
+- Die Gesamtkapazität bleibt **375** über 26 Kategorien.
+
+**Statusgrenze:** Diese Zahlen und der Katalogeintrag gelten für den offenen Draft-PR #289. Sie sind noch keine Änderung an `main` und keine Veröffentlichung auf GitHub Pages. Die App-Aufnahme ist keine vollständige Funktionsfreigabe.
