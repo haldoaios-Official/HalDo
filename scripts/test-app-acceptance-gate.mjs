@@ -66,9 +66,6 @@ assert.ok(html.includes('./HalDo/apps/professional/haldo-professional-app-suite.
 assert.match(dataVault, /AES-GCM-256/);
 assert.match(dataVault, /PBKDF2-SHA-256/);
 assert.match(professional, /H\.ProfessionalSuite\s*=\s*Object\.freeze/);
-for (const id of ['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro']) {
-  assert.ok(registryIds.includes(id), 'Professional registry ID must appear exactly once: '+id);
-}
 assert.ok(html.includes("'trip':'TripPlanner'"));
 assert.ok(html.includes("'packing':'Packing'"));
 assert.ok(travel.includes('H.TripPlanner ='));
@@ -76,6 +73,9 @@ assert.ok(travel.includes('H.Packing ='));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
 assert.equal(registryIds.length, 100);
 assert.equal(new Set(registryIds).size, 100);
+for (const id of ['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro']) {
+  assert.ok(registryIds.includes(id), 'Professional registry ID must appear exactly once: '+id);
+}
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
