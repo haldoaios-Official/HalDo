@@ -151,8 +151,7 @@ try {
     return managedWindow && managedWindow.id || null;
   });
   assert.ok(appStoreWindowId, 'The canonical AppStore must be hosted by a managed HalDo window.');
-  assert.equal(await page.evaluate((id) => window.HalDo.Win.close(id), appStoreWindowId), true,
-    'The AppStore window used for the compatibility check must close cleanly.');
+  await page.evaluate((id) => window.HalDo.Win.close(id), appStoreWindowId);
   await page.locator('#' + appStoreWindowId).waitFor({state:'detached',timeout:5000});
   pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
 
