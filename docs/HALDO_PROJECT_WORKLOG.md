@@ -584,3 +584,30 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 **Produktabnahme:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates bleiben offen. Der physische 880-Hz-/700-ms-Hörtest und acht positive Bestätigungen über die lokalen Lautsprecher/Kopfhörer stehen weiterhin aus.
 
 **Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
+---
+
+### PR #289 – NVDA Reader timeout korrigiert, 29/29 Ansagen; Media-Zwischenrelease auf main (19.12.2026)
+
+**Exakter PR-Head:** `b5a0b38d5da74f3e5665d89e1951e8e2f3048acd` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.  
+**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`. `b5a0b38d` enthält nur Reader-/Testkorrekturen und Nachweisdokumentation.
+
+- **Vollständige PR-CI:** 19/19 GitHub-Actions-Workflows erfolgreich; 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50477202980](https://github.com/haldoaios-Official/HalDo/actions/runs/50477202980):** 29/29 tatsächliche Sprachansagen über acht Apps im sichtbaren Speech Viewer bestätigt; 30/30 Gesamtprüfungen. Die dynamische Accessibility-Suite bestand 45/45. Das Einstellungen-Profilfeld spricht ausschließlich den synthetischen Testwert `NVDA Testprofil`.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50477202980/artifacts/17305906598), ID `17305906598`, 15.126 Bytes, SHA-256 `0de8b5d66c0f7d6cbb092d60aee63c6422f956f208ca515a3c475e4eb1f4be4b`.
+- **Reader-Fehlerursache und Fix:** Der Lauf auf `5f3c848d` scheiterte beim Emoji-Pro-Max-Passphrase-Feld an einem sporadischen `powershell.exe ETIMEDOUT`, weil die UIA-Desktop-Suche nach schon gefundener nativer Speech-Viewer-Fensterinstanz bei vorübergehend leerem RichEdit-Text wiederholt wurde. `b5a0b38d` begrenzt den UIA-Fallback auf die native Fenstererkennung, wenn diese das Fenster nicht findet; nach erfolgreicher Erkennung wird das RichEdit-Transkript nativ erneut gelesen. Der anschließende Lauf bestätigte alle 29 Ansagen.
+- **Inventory/Anatomie/Experience auf `b5a0b38d`:** Inventory 80/80 Schritte, 320 PASS, 1.009 Branch-Dateien; Anatomie 34/34, 77 zusätzliche PASS und 179/179 GLB-Teile; Experience 40/40, 45/45 dynamische Accessibility, 3/3 Shell-Accessibility und 5/5 Autofill.
+
+### Separater Main-Zwischenrelease PR #293
+
+- [PR #293](https://github.com/haldoaios-Official/HalDo/pull/293) wurde nach 4/4 erfolgreichen PR-Checks per Squash gemergt; Merge-Commit / neuer `main`-Head: `4522bf73cfea33ce69092a8c99cecef511d6310b`.
+- Scope: sechs Dateien für Musikstudio Song Studio, Video Studio, zugehörige Browser-/ZIP-Tests und bytegenau aktualisierten Projektkatalog. Keine `index.html`-, Chat-Pro- oder Emoji-Pro-Max-Änderungen.
+- **Media Studios:** PR [Run 50477669007](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669007), 23/23 Job-Schritte und 61 PASS-markierte Logzeilen. Geprüft: lokaler Text-zu-Instrumental-Entwurf, textabhängige Melodie, PCM-WAV-/MIDI-Export, Audio-IndexedDB, ZIP-Export/Restore, Video-WebM-Export und Abbruch ohne Teil-Download.
+- **Shared Control:** [Run 50477669000](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669000), 10/10 erfolgreich. **Worker-Vertrag:** [Run 50477668989](https://github.com/haldoaios-Official/HalDo/actions/runs/50477668989), 9/9 erfolgreich. **App Inventory PR-Check:** [Run 50477669012](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669012), 78 Job-Schritte erfolgreich; 1.004 Dateien im main-basierten Katalog, alle bytegenau.
+- **GitHub Pages:** [Deployment Run 50478431660](https://github.com/haldoaios-Official/HalDo/actions/runs/50478431660) – Build 7/7, Statusbericht 3/3 und Deploy 3/3 erfolgreich; Pages meldete `Reported success` für `https://haldoaios-official.github.io/HalDo/`.
+- **Main Push-Prüfungen:** Media Studios [Run 50478432587] 23/23 erfolgreich; Shared Control [Run 50478432614] 10/10 erfolgreich. Die breite Main-Inventur läuft nach dem Push unabhängig weiter.
+
+**Produkt-/Release-Grenzen:** KI-Lyrics-/Audio-Aktionen bleiben ohne produktiven Provider gesperrt. Die lokale Skizze ist keine KI-Singstimme. Video-Projektdateien enthalten keine Quelldateien; diese müssen erneut importiert werden. Das Gesamtsystem bleibt bei 0 vollständig akzeptierten Apps, 10 teilweise geprüften Apps und 86 Apps mit offenen Abnahmepunkten; alle neun individuellen Release-Gates bleiben offen.
+
+**Physischer Hörtest:** Der lokale 880-Hz-/700-ms-Testton und acht positive Bestätigungen über echte Lautsprecher/Kopfhörer stehen weiterhin aus.
+
+**Freigabe:** PR #289 bleibt Open · Draft · ungemergt. PR #293 ist separat auf `main` gemergt; GitHub Pages wurde auf `4522bf73` erfolgreich aktualisiert.
