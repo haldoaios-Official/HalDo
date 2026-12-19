@@ -21,6 +21,8 @@
   var encoder = new TextEncoder();
   var decoder = new TextDecoder('utf-8', { fatal: true });
   var sessionKeys = new Map();
+  // Invalidates asynchronous unlocks when a manual, remote or page-lifecycle lock occurs.
+  var lockEpoch = 0;
   var lockChannel = null;
   var dbPromise = null;
   var APP_ID = 'data-vault';
@@ -244,6 +246,7 @@
   function create(passphrase) {
     assertSecureRuntime();
     var normalized = normalizePassphrase(passphrase);
+    var operationEpoch = lockEpoch;
     return getVaultMeta().then(function (existing) {
       if (existing) throw new Error('Ein HalDo DataVault existiert bereits. Bitte entsperren oder das Backup importieren.');
       var salt = randomBytes(16);
@@ -269,6 +272,7 @@
           return idbWrite(['vaults'], function (tx) {
             tx.objectStore('vaults').add(meta);
           }).then(function () {
+            if (lockEpoch !== operationEpoch) return { created: true, unlocked: false };
             sessionKeys.set(VAULT_ID, key);
             dispatchUnlockEvent('create');
             emitAudit('vault-create', 'success', 'encrypted-vault', 0);
@@ -299,6 +303,7 @@
   function unlock(passphrase) {
     assertSecureRuntime();
     var normalized = normalizePassphrase(passphrase);
+    var operationEpoch = lockEpoch;
     return getVaultMeta().then(function (meta) {
       if (!meta) throw new Error('Es wurde noch kein HalDo DataVault angelegt.');
       if (meta.version !== 1 || meta.algorithm !== 'AES-GCM-256' ||
@@ -307,13 +312,17 @@
       }
       return deriveKey(normalized, unbase64(meta.salt, 16)).then(function (key) {
         return verifyKey(meta, key).then(function () {
+          if (lockEpoch !== operationEpoch) {
+            throw new Error('Der Tresor wurde während des Entsperrens gesperrt.');
+          }
           sessionKeys.set(VAULT_ID, key);
           dispatchUnlockEvent('unlock');
           emitAudit('vault-unlock', 'success', 'encrypted-vault', 0);
           return { unlocked: true };
         });
-      }).catch(function () {
-        sessionKeys.delete(VAULT_ID);
+      }).catch(function (error) {
+        if (error && /während des Entsperrens gesperrt/.test(error.message || '')) throw error;
+        // A bad passphrase must not revoke a separate, already-valid session key.
         throw new Error('Entsperren fehlgeschlagen. Prüfe die Passphrase oder die Tresordaten.');
       });
     });
@@ -361,6 +370,7 @@
         var message = event && event.data;
         if (!message || message.type !== 'lock' || message.vaultId !== VAULT_ID) return;
         var count = sessionKeys.size;
+        lockEpoch += 1;
         sessionKeys.clear();
         if (count) emitAudit('vault-lock-received', 'success', 'encrypted-vault', count);
         // Notify this tab's open app windows even when this tab was already locked.
@@ -374,21 +384,21 @@
   setupLockChannel();
 
   function lock() {
+    lockEpoch += 1;
     var removed = sessionKeys.delete(VAULT_ID);
-    if (removed) {
-      emitAudit('vault-lock', 'success', 'encrypted-vault', 0);
-      announceLock('manual');
-    }
+    if (removed) emitAudit('vault-lock', 'success', 'encrypted-vault', 0);
+    // Broadcast even while locally locked: this cancels pending unlocks in other tabs.
+    announceLock('manual');
     return removed;
   }
 
   function lockAll() {
+    lockEpoch += 1;
     var count = sessionKeys.size;
     sessionKeys.clear();
-    if (count) {
-      emitAudit('vault-lock-all', 'success', 'encrypted-vault', count);
-      announceLock('global');
-    }
+    if (count) emitAudit('vault-lock-all', 'success', 'encrypted-vault', count);
+    // A zero-count lock is still authoritative while an asynchronous unlock is pending.
+    announceLock('global');
     return count;
   }
 
@@ -634,6 +644,7 @@
     assertSecureRuntime();
     var normalized = normalizePassphrase(passphrase);
     var validated = validateBackup(input);
+    var operationEpoch = lockEpoch;
     return getVaultMeta().then(function (existing) {
       if (existing) throw new Error('Import abgebrochen: In diesem Browser existiert bereits ein DataVault. Zuerst separat sichern und löschen.');
       return deriveKey(normalized, unbase64(validated.meta.salt, 16)).then(function (key) {
@@ -647,12 +658,14 @@
               });
             });
           }, Promise.resolve()).then(function () {
+            if (lockEpoch !== operationEpoch) throw new Error('Backup-Import wurde durch eine Tresorsperre abgebrochen.');
             return idbWrite(['vaults', 'records'], function (tx) {
               tx.objectStore('vaults').add(validated.meta);
               var store = tx.objectStore('records');
               validated.records.forEach(function (item) { store.add(item); });
             });
           }).then(function () {
+            if (lockEpoch !== operationEpoch) return { imported: true, records: validated.records.length, unlocked: false };
             sessionKeys.set(VAULT_ID, key);
             dispatchUnlockEvent('backup-import');
             emitAudit('backup-import', 'success', 'encrypted-backup', validated.records.length);
@@ -668,10 +681,12 @@
 
   function deleteVault() {
     requireKey();
+    lockEpoch += 1;
     return idbWrite(['vaults', 'records'], function (tx) {
       tx.objectStore('vaults').delete(VAULT_ID);
       tx.objectStore('records').clear();
     }).then(function () {
+      lockEpoch += 1;
       sessionKeys.delete(VAULT_ID);
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
       announceLock('deleted');
@@ -1002,6 +1017,7 @@
   }
 
   function lockForPageHide() {
+    lockEpoch += 1;
     var count = sessionKeys.size;
     sessionKeys.clear();
     if (count) emitAudit('vault-pagehide-lock', 'success', 'encrypted-vault', count);

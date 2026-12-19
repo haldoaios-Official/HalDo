@@ -242,6 +242,79 @@ try{
   assert.deepEqual(recovered,{count:2,client:CLIENT_SECRET,logo:1});
   pass('Wrong-passphrase backup import leaves no vault; a correct passphrase restores all encrypted namespaced records in a clean browser profile.');
 
+  const wrongUnlockPreservesSession=await pageB.evaluate(async wrong=>{
+    let rejected=false;
+    try { await window.HalDo.DataVault.unlock(wrong); } catch (_) { rejected=true; }
+    return {rejected,unlocked:window.HalDo.DataVault.isUnlocked(),lawyerRecords:(await window.HalDo.DataVault.list('anwaelte-pro')).length};
+  },WRONG);
+  assert.deepEqual(wrongUnlockPreservesSession,{rejected:true,unlocked:true,lawyerRecords:1},
+    'A failed second unlock must not clear an already valid memory-only session key.');
+  pass('An incorrect unlock attempt cannot revoke an already unlocked DataVault session.');
+
+  const delayedUnlockSetup=await pageB.evaluate(pass=>{
+    const vault=window.HalDo.DataVault;
+    vault.lockAll();
+    const subtle=window.crypto.subtle;
+    const originalDecrypt=subtle.decrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'decrypt');
+    let intercepted=false;
+    window.__haldoUnlockRaceStarted=false;
+    window.__haldoUnlockRaceRelease=null;
+    window.__haldoUnlockRaceSettled=false;
+    window.__haldoUnlockRaceResult=null;
+    Object.defineProperty(subtle,'decrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoUnlockRaceStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoUnlockRaceRelease=function(){
+              Promise.resolve(originalDecrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalDecrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreUnlockDecrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'decrypt',originalDescriptor);
+      else delete subtle.decrypt;
+    };
+    vault.unlock(pass).then(()=>{
+      window.__haldoUnlockRaceResult={ok:true};
+      window.__haldoUnlockRaceSettled=true;
+    },error=>{
+      window.__haldoUnlockRaceResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoUnlockRaceSettled=true;
+    });
+    return true;
+  },PASS);
+  assert.equal(delayedUnlockSetup,true);
+  try {
+    await pageB.waitForFunction(()=>window.__haldoUnlockRaceStarted===true,null,{timeout:15000});
+    const lockWhileAlreadyLocked=await pageB.evaluate(()=>window.HalDo.DataVault.lockAll());
+    assert.equal(lockWhileAlreadyLocked,0,'The second explicit lock cancels pending unlock even when no session key is installed.');
+    await pageB.evaluate(()=>window.__haldoUnlockRaceRelease());
+    await pageB.waitForFunction(()=>window.__haldoUnlockRaceSettled===true,null,{timeout:15000});
+    const delayedUnlockResult=await pageB.evaluate(()=>({result:window.__haldoUnlockRaceResult,unlocked:window.HalDo.DataVault.isUnlocked()}));
+    assert.equal(delayedUnlockResult.result.ok,false,'An unlock finishing after a lock must not reinstall a session key.');
+    assert.match(delayedUnlockResult.result.message,/während des Entsperrens gesperrt/i);
+    assert.equal(delayedUnlockResult.unlocked,false);
+  } finally {
+    await pageB.evaluate(()=>{
+      if(typeof window.__haldoRestoreUnlockDecrypt==='function') window.__haldoRestoreUnlockDecrypt();
+      delete window.__haldoRestoreUnlockDecrypt;
+      delete window.__haldoUnlockRaceStarted;
+      delete window.__haldoUnlockRaceRelease;
+      delete window.__haldoUnlockRaceSettled;
+      delete window.__haldoUnlockRaceResult;
+    });
+  }
+  pass('A pending AES-GCM unlock cannot reinstall its key after a second manual lock, even when the vault was already locked.');
+
   const lock=await page.evaluate(()=>{window.HalDo.DataVault.lockAll();return !window.HalDo.DataVault.isUnlocked();});
   assert.equal(lock,true);
   const writesBlocked=await page.evaluate(async()=>{try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'blocked'});return false;}catch(_){return true;}});

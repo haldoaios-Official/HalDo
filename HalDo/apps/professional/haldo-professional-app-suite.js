@@ -230,8 +230,15 @@
         button.disabled = true;
         message.textContent = action === 'create' ? 'Tresor wird erstellt …' : 'Tresor wird entsperrt …';
         var task = action === 'create' ? vault.create(pass) : vault.unlock(pass);
-        Promise.resolve(task).then(function () {
+        Promise.resolve(task).then(function (result) {
           form.elements.passphrase.value = '';
+          if (result && result.unlocked === false) {
+            action = 'unlock';
+            button.textContent = 'Tresor entsperren';
+            button.disabled = false;
+            message.textContent = 'Der Tresor wurde währenddessen gesperrt. Bitte erneut entsperren.';
+            return;
+          }
           unlockHandler();
         }).catch(function (error) {
           form.elements.passphrase.value = '';
