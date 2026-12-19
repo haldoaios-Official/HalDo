@@ -57,8 +57,11 @@ jobs:
       - name: Check JavaScript and PowerShell syntax
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           node --check scripts/test-nvda-screenreader.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'NVDA screenreader JavaScript syntax check failed.' }
           node --check scripts/test-dynamic-app-form-accessibility.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Dynamic accessibility JavaScript syntax check failed.' }
           $files = @(
             'scripts/read-nvda-speech-viewer.ps1',
             'scripts/run-nvda-real-device-audio-test.ps1'
