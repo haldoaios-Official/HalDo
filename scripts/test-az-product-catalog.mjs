@@ -88,6 +88,8 @@ assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
 assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,28);
 assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,28);
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,100);
+assert.match(catalog.runtimeRegistry.note,/100 Runtime-Apps.*72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs/);
+assert.doesNotMatch(catalog.runtimeRegistry.note,/96 Runtime-Apps|24 dynamisch/);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
 assert.equal(new Set(registryIds).size,100,'Registry IDs must be unique.');
 assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,100);
