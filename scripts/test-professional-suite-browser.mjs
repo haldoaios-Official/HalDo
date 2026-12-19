@@ -153,6 +153,77 @@ try{
   for(const secret of [CLIENT_SECRET,BRAND_SECRET,'Synthetic matter 001','No real client data'])assert.ok(!JSON.stringify(rows).includes(secret));
   pass('Synthetic client, legal notes and logo data remain encrypted at rest; appId is the only cleartext namespace metadata.');
 
+  const delayedPutSetup=await page.evaluate(async()=>{
+    const vault=window.HalDo.DataVault;
+    const baselineCount=(await vault.getStatus()).recordCount;
+    const subtle=window.crypto.subtle;
+    const originalEncrypt=subtle.encrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'encrypt');
+    let intercepted=false;
+    window.__haldoPutRaceStarted=false;
+    window.__haldoPutRaceRelease=null;
+    window.__haldoPutRaceSettled=false;
+    window.__haldoPutRaceResult=null;
+    Object.defineProperty(subtle,'encrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoPutRaceStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoPutRaceRelease=function(){
+              Promise.resolve(originalEncrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalEncrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestorePutEncrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'encrypt',originalDescriptor);
+      else delete subtle.encrypt;
+    };
+    vault.put({appId:'anwaelte-pro',title:'Synthetic delayed write must stay cancelled',body:'Lock-race regression only'}).then(id=>{
+      window.__haldoPutRaceResult={ok:true,id};
+      window.__haldoPutRaceSettled=true;
+    },error=>{
+      window.__haldoPutRaceResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoPutRaceSettled=true;
+    });
+    return {baselineCount};
+  });
+  try {
+    await page.waitForFunction(()=>window.__haldoPutRaceStarted===true,null,{timeout:15000});
+    const lockCount=await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+    assert.equal(lockCount,1,'The pending write race must start in an unlocked session.');
+    await page.evaluate(()=>window.__haldoPutRaceRelease());
+    await page.waitForFunction(()=>window.__haldoPutRaceSettled===true,null,{timeout:15000});
+    const delayedPutResult=await page.evaluate(async()=>{
+      return {
+        result:window.__haldoPutRaceResult,
+        recordCount:(await window.HalDo.DataVault.getStatus()).recordCount
+      };
+    });
+    assert.equal(delayedPutResult.result.ok,false,'A record write finishing after lock must be rejected.');
+    assert.match(delayedPutResult.result.message,/während des Speicherns gesperrt/i);
+    assert.equal(delayedPutResult.recordCount,delayedPutSetup.baselineCount,
+      'A write cancelled by lock must not persist a ciphertext record.');
+  } finally {
+    await page.evaluate(()=>{
+      if(typeof window.__haldoRestorePutEncrypt==='function') window.__haldoRestorePutEncrypt();
+      if(typeof window.__haldoPutRaceRelease==='function'&&!window.__haldoPutRaceSettled) window.__haldoPutRaceRelease();
+      delete window.__haldoRestorePutEncrypt;
+      delete window.__haldoPutRaceStarted;
+      delete window.__haldoPutRaceRelease;
+      delete window.__haldoPutRaceSettled;
+      delete window.__haldoPutRaceResult;
+    });
+  }
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  pass('A pending AES-GCM record write is cancelled by a vault lock and leaves IndexedDB unchanged.');
+
   await page.evaluate(()=>window.HalDo.DataVault.open());
   const vaultWindow=page.locator('.hdv1-root').last();
   await vaultWindow.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
