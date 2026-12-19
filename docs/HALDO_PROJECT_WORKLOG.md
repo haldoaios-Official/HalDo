@@ -693,3 +693,7 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Erwarteter A–Z-Stand nach Port: 100 Registry-Apps, 139 eindeutige Zuordnungen, 39 offene Plan-IDs, 236 unbenannte Sollplätze. Die vier neuen Apps bleiben bis zur eigenen Chromium-CI-Abnahme `unverified`.
 - DataVault-Schlüssel sind nur im Arbeitsspeicher; die Nutzdaten liegen lokal verschlüsselt in IndexedDB. Same-Origin-Namespace ist keine harte Sandbox, Tenant- oder Autorisierungsgrenze. Kein produktiver Multi-User-Vault wird behauptet.
 - Anwälte-/Gesetze-/Logo-Patent-Apps sind lokale Organisations- und Entwurfswerkzeuge. Keine Rechtsberatung, amtliche Einreichung, Trademark-Clearance oder Markenfreigabe.
+
+### DataVault: tab-lokaler pagehide-Schutz – 19.12.2026
+- `pagehide` entfernt den Arbeitsschlüssel und entschlüsselte Ansichten nur im betroffenen Tab. Die vorherige Weiterleitung auf `lockAll()` hätte durch `BroadcastChannel` auch andere weiterhin aktive Tabs gesperrt; das ist für tab-lokale Schlüssel nicht das beabsichtigte Verhalten.
+- Das ausdrücklich manuelle globale Sperren und das Löschen des Tresors bleiben weiterhin tabübergreifende Ereignisse. Der Professional-Suite-Chromiumvertrag prüft jetzt beide Pfade: pagehide bleibt lokal, manuelles `lockAll()` sperrt andere Tabs.
