@@ -4971,11 +4971,21 @@ HalDo.ApiKeys = {
       { id:'video-generation', name:'Video-Generierung', icon:'🎬', family:'Video und Medien', detail:'Provider/Modell noch auszuwählen und separat zu testen.' }
     ];
     const STORE = 'haldo_api_keys_v1';
-    const loadLegacy = () => {
+    const readLegacy = () => {
+      let raw;
       try {
-        const value = HalDo.Store.get(STORE, {});
-        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-      } catch (_) { return {}; }
+        raw = window.localStorage.getItem('haldo_' + STORE);
+      } catch (_) {
+        return { state:'unavailable', value:{} };
+      }
+      if (raw === null) return { state:'ok', value:{} };
+      try {
+        const value = JSON.parse(raw);
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          return { state:'ok', value };
+        }
+      } catch (_) {}
+      return { state:'unreadable', value:{} };
     };
     const backendStatus = () => {
       try {
@@ -4988,11 +4998,13 @@ HalDo.ApiKeys = {
     };
     const render = (root) => {
       if (!root || !root.isConnected) return;
-      const legacy = loadLegacy();
+      const legacyRead = readLegacy();
+      const legacy = legacyRead.value;
       const legacyIds = Object.keys(legacy).filter(id => {
         const value = legacy[id];
         return typeof value === 'string' ? value.trim().length > 0 : Boolean(value);
       });
+      const legacyNeedsAttention = legacyRead.state !== 'ok' || legacyIds.length > 0;
       const legacyLabels = {
         openai:'OpenAI',gemini:'Google Gemini',anthropic:'Anthropic Claude',groq:'Groq',
         ollama:'Ollama',openweather:'OpenWeather',deepgram:'Deepgram',elevenlabs:'ElevenLabs',
@@ -5032,12 +5044,17 @@ HalDo.ApiKeys = {
               <p style="font-size:11px;opacity:.78;margin:6px 0 0">${provider.detail}</p>
             </article>
           `).join('')}
-          ${legacyIds.length ? `
+${legacyNeedsAttention ? `
             <section data-legacy-key-warning style="padding:12px;border:1px solid rgba(239,68,68,.5);border-radius:12px;background:rgba(239,68,68,.08);margin-top:12px">
-              <strong>⚠️ Alte lokale Schlüsselkopien gefunden: ${legacyIds.length}</strong>
-              <p style="font-size:11px;margin:6px 0">Diese Legacy-Werte liegen unverschlüsselt im Browser-Speicher. Ihre Namen werden angezeigt, nicht die Geheimnisse. Die App verwendet sie nicht. Löschen entfernt nur diese lokale Kopie und widerruft keinen Schlüssel beim jeweiligen Anbieter.</p>
-              <div data-legacy-key-names style="font-size:11px;margin:6px 0"></div>
-              <button type="button" class="chip" data-remove-legacy-keys style="width:100%;padding:10px;margin-top:5px">Lokale Alt-Key-Kopien löschen</button>
+              <strong>⚠️ ${legacyRead.state === 'ok' ? `Alte lokale Schlüsselkopien gefunden: ${legacyIds.length}` : 'Alter lokaler API-Key-Speicher nicht verifizierbar'}</strong>
+              <p style="font-size:11px;margin:6px 0">${legacyRead.state === 'unavailable'
+                ? 'Der Browser-Speicher ließ sich nicht auslesen. Ob alte Klartext-Schlüssel vorhanden sind, ist nicht verifizierbar. HalDo verwendet diese Werte nicht; dies ist keine Entwarnung.'
+                : legacyRead.state === 'unreadable'
+                  ? 'Der alte lokale Provider-Eintrag ist beschädigt oder hat kein gültiges Schlüssel-Listenformat. Sein Inhalt bleibt verborgen und muss als möglicher Secret-Rest behandelt werden.'
+                  : 'Diese Legacy-Werte liegen unverschlüsselt im Browser-Speicher. Ihre Namen werden angezeigt, nicht die Geheimnisse. Die App verwendet sie nicht.'}
+                Löschen bzw. Überschreiben entfernt nur diese lokale Kopie und widerruft keinen Schlüssel beim jeweiligen Anbieter.</p>
+              ${legacyIds.length ? `<div data-legacy-key-names style="font-size:11px;margin:6px 0"></div>` : ''}
+              <button type="button" class="chip" data-remove-legacy-keys style="width:100%;padding:10px;margin-top:5px">${legacyRead.state === 'ok' ? 'Lokale Alt-Key-Kopien löschen' : 'Unlesbaren Alt-Key-Eintrag überschreiben'}</button>
             </section>
           ` : `
             <p data-legacy-key-clean style="font-size:11px;opacity:.65;margin-top:12px">Keine alten lokalen Provider-Key-Einträge gefunden.</p>
@@ -5045,22 +5062,27 @@ HalDo.ApiKeys = {
           <p style="font-size:10px;opacity:.65;margin-top:12px">Hinweis: Provider-Schlüssel werden beim Anbieter erstellt. Sie dürfen später ausschließlich nach Anmeldung, Einwilligung und serverseitiger Verschlüsselung verbunden werden – niemals in öffentlichem JavaScript, localStorage, URLs oder Logs.</p>
         </div>
       `;
-      if (legacyIds.length) {
+      if (legacyNeedsAttention) {
         const names = root.querySelector('[data-legacy-key-names]');
-        legacyIds.forEach(id => {
-          const label = document.createElement('span');
-          label.textContent = (legacyLabels[id] || 'Unbekannter Provider') + (id === legacyIds[legacyIds.length - 1] ? '' : ' · ');
-          names.appendChild(label);
-        });
+        if (names) {
+          legacyIds.forEach(id => {
+            const label = document.createElement('span');
+            label.textContent = (legacyLabels[id] || 'Unbekannter Provider') + (id === legacyIds[legacyIds.length - 1] ? '' : ' · ');
+            names.appendChild(label);
+          });
+        }
         root.querySelector('[data-remove-legacy-keys]').addEventListener('click', () => {
-          if (!window.confirm('Nur die alten Schlüsselkopien aus diesem Browser entfernen? Die Provider-Schlüssel selbst bleiben beim Anbieter aktiv und müssen dort separat widerrufen werden.')) return;
+          const confirmation = legacyRead.state === 'ok'
+            ? 'Nur die alten Schlüsselkopien aus diesem Browser entfernen? Die Provider-Schlüssel selbst bleiben beim Anbieter aktiv und müssen dort separat widerrufen werden.'
+            : 'Der alte lokale Key-Eintrag kann nicht sicher gelesen werden. Den möglichen Secret-Rest in diesem Browser nach Bestätigung überschreiben? Provider-Schlüssel bleiben beim Anbieter aktiv.';
+          if (!window.confirm(confirmation)) return;
           try {
             const saved = HalDo.Store.setOrThrow(STORE, {});
-            if (saved !== true) throw new Error('Der lokale Speicher hat das Löschen nicht bestätigt.');
-            HalDo.Toast.show('Lokale Alt-Key-Kopien wurden entfernt. Prüfe und widerrufe betroffene Schlüssel beim Anbieter.', 4200, 'success');
+            if (saved !== true) throw new Error('Der lokale Speicher hat das Entfernen nicht bestätigt.');
+            HalDo.Toast.show('Lokaler Alt-Key-Eintrag wurde entfernt bzw. überschrieben. Prüfe und widerrufe betroffene Schlüssel beim Anbieter.', 4200, 'success');
             render(root);
           } catch (error) {
-            HalDo.Toast.show('Lokale Alt-Key-Kopien konnten nicht entfernt werden: ' + (error && error.message || error), 3500, 'error');
+            HalDo.Toast.show('Lokaler Alt-Key-Eintrag konnte nicht entfernt werden: ' + (error && error.message || error), 3500, 'error');
           }
         });
       }
