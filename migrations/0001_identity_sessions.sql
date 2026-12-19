@@ -928,5 +928,20 @@ CREATE TABLE IF NOT EXISTS audit_events (
     CHECK(CASE WHEN json_valid(redacted_metadata_json) THEN json_type(redacted_metadata_json) = 'object' ELSE 0 END),
   created_at_ms INTEGER NOT NULL
 );
+-- Audit evidence is append-only. Corrections must be recorded as new events.
+CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_update
+BEFORE UPDATE ON audit_events
+FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'audit_events_are_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_delete
+BEFORE DELETE ON audit_events
+FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'audit_events_are_immutable');
+END;
+
 CREATE INDEX IF NOT EXISTS idx_audit_events_tenant_created
   ON audit_events(tenant_id, created_at_ms);
