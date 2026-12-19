@@ -142,15 +142,24 @@ try {
         return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
       }));
   }, expectedModuleCategories, {timeout:15000});
-  // The legacy AppBrowser API is intentionally redirected to the one canonical AppStore.
+  // The legacy AppBrowser API is redirected to the single canonical Professional AppStore.
   await page.evaluate(() => window.HalDo.AppBrowser.open());
-  const appStoreWindow = page.locator('.hsc').last();
+  const appStoreWindow = page.locator('.hdpro-store').last();
   await appStoreWindow.waitFor({state:'visible',timeout:10000});
-  await appStoreWindow.locator('[data-product-category]').waitFor({state:'visible',timeout:15000});
-  assert.equal(await appStoreWindow.locator('.hsc-product-category').count(),26,
-    'The AppBrowser compatibility entry must open the canonical AppStore with all 26 categories.');
-  assert.equal(await appStoreWindow.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
-    'The canonical AppStore must open on the A-Z product catalog.');
+  await appStoreWindow.locator('[data-store-search]').waitFor({state:'visible',timeout:10000});
+  await appStoreWindow.locator('[data-store-category]').waitFor({state:'visible',timeout:10000});
+  assert.match(await appStoreWindow.locator('h2').innerText(),/HalDo AI AppStore Pro Max/);
+  const storeButtons = appStoreWindow.locator('[data-store-open]');
+  assert.equal(await storeButtons.count(),100,
+    'The canonical AppStore must display each of the 100 live Registry apps exactly once.');
+  const storeIds = await storeButtons.evaluateAll((buttons)=>buttons.map(button=>button.getAttribute('data-store-open')));
+  assert.equal(new Set(storeIds).size,100,'The canonical AppStore must not duplicate Registry IDs.');
+  assert.equal(storeIds.filter(id=>id==='app-registry').length,1,
+    'The existing AppStore Registry ID must remain the only store entry.');
+  assert.equal(storeIds.filter(id=>id==='data-vault').length,1);
+  assert.equal(storeIds.filter(id=>id==='anwaelte-pro').length,1);
+  assert.equal(storeIds.filter(id=>id==='gesetze-pro').length,1);
+  assert.equal(storeIds.filter(id=>id==='logo-patent-pro').length,1);
   const appStoreWindowId = await appStoreWindow.evaluate((root) => {
     const managedWindow = root.closest('.win-pro,.window');
     return managedWindow && managedWindow.id || null;
@@ -158,7 +167,7 @@ try {
   assert.ok(appStoreWindowId, 'The canonical AppStore must be hosted by a managed HalDo window.');
   await page.evaluate((id) => window.HalDo.Win.close(id), appStoreWindowId);
   await page.locator('#' + appStoreWindowId).waitFor({state:'detached',timeout:5000});
-  pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
+  pass('AppBrowser compatibility opens the single Professional AppStore, lists 100 unique live Registry IDs and preserves the single app-registry entry.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
   const center = page.locator('.hsc').last();
@@ -229,7 +238,7 @@ try {
   await center.locator('[data-product-search]').fill('');
   await center.locator('[data-product-category]').selectOption('D');
   assert.equal(await center.locator('.hsc-product-card').count(),12,
-    'Category D must show five registered entries plus six named unresolved plans.');
+    'Category D must show six registered entries plus six named unresolved plans.');
   await center.locator('[data-product-category]').selectOption('all');
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
