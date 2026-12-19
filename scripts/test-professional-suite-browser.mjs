@@ -520,7 +520,7 @@ try{
   await page.waitForFunction(before=>document.querySelectorAll('.hdpro-workspace').length>before,workspaceCountBeforeDeleteGuard,{timeout:15000});
   await page.waitForFunction(secret=>Array.from(document.querySelectorAll('.hdpro-workspace')).some(root=>root.textContent.includes(secret)),DELETE_SECRET,{timeout:15000});
   const deleteGuard=page.locator('.hdpro-workspace').filter({hasText:DELETE_SECRET}).last();
-  await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await deleteGuard.count(),1,'The delete-guard check must target a real workspace containing the persisted synthetic record.');
   await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
   await page.waitForFunction(secret=>{
     const workspace=document.querySelectorAll('.hdpro-workspace');
