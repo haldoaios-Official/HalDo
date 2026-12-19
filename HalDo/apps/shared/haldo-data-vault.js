@@ -25,6 +25,8 @@
   var lockEpoch = 0;
   var lockChannel = null;
   var dbPromise = null;
+  // Read/write transactions tied to the active key are aborted when the vault locks.
+  var guardedWriteTransactions = new Set();
   var APP_ID = 'data-vault';
   var ROOT_PREFIX = 'hdv1-';
 
@@ -204,20 +206,55 @@
     });
   }
 
-  function idbWrite(storeNames, callback) {
+  function guardedWriteIsCurrent(guard) {
+    if (!guard) return true;
+    if (lockEpoch !== guard.epoch) return false;
+    if (guard.requireSessionKey && sessionKeys.get(VAULT_ID) !== guard.key) return false;
+    return true;
+  }
+
+  function abortGuardedWriteTransactions() {
+    Array.from(guardedWriteTransactions).forEach(function (tx) {
+      try { tx.abort(); } catch (_) {}
+    });
+  }
+
+  function idbWrite(storeNames, callback, guard) {
     return openDb().then(function (db) {
       return new Promise(function (resolve, reject) {
+        if (!guardedWriteIsCurrent(guard)) {
+          reject(new Error(guard && guard.errorMessage || 'Der Tresor wurde während des Schreibens gesperrt.'));
+          return;
+        }
         var tx;
         try {
           tx = db.transaction(storeNames, 'readwrite');
-          callback(tx);
         } catch (error) {
           reject(error);
           return;
         }
-        tx.oncomplete = function () { resolve(true); };
-        tx.onerror = function () { reject(tx.error || new Error('IndexedDB-Schreibvorgang fehlgeschlagen.')); };
-        tx.onabort = function () { reject(tx.error || new Error('IndexedDB-Schreibvorgang wurde abgebrochen.')); };
+        if (guard) guardedWriteTransactions.add(tx);
+        tx.oncomplete = function () {
+          if (guard) guardedWriteTransactions.delete(tx);
+          resolve(true);
+        };
+        tx.onerror = function () {
+          if (guard) guardedWriteTransactions.delete(tx);
+          reject(tx.error || new Error('IndexedDB-Schreibvorgang fehlgeschlagen.'));
+        };
+        tx.onabort = function () {
+          if (guard) guardedWriteTransactions.delete(tx);
+          reject(tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
+        };
+        try {
+          callback(tx);
+          if (!guardedWriteIsCurrent(guard)) {
+            try { tx.abort(); } catch (_) {}
+          }
+        } catch (error) {
+          try { tx.abort(); } catch (_) {}
+          reject(error);
+        }
       });
     });
   }
@@ -371,6 +408,7 @@
         if (!message || message.type !== 'lock' || message.vaultId !== VAULT_ID) return;
         var count = sessionKeys.size;
         lockEpoch += 1;
+        abortGuardedWriteTransactions();
         sessionKeys.clear();
         if (count) emitAudit('vault-lock-received', 'success', 'encrypted-vault', count);
         // Notify this tab's open app windows even when this tab was already locked.
@@ -385,6 +423,7 @@
 
   function lock() {
     lockEpoch += 1;
+    abortGuardedWriteTransactions();
     var removed = sessionKeys.delete(VAULT_ID);
     if (removed) emitAudit('vault-lock', 'success', 'encrypted-vault', 0);
     // Broadcast even while locally locked: this cancels pending unlocks in other tabs.
@@ -394,6 +433,7 @@
 
   function lockAll() {
     lockEpoch += 1;
+    abortGuardedWriteTransactions();
     var count = sessionKeys.size;
     sessionKeys.clear();
     if (count) emitAudit('vault-lock-all', 'success', 'encrypted-vault', count);
@@ -417,6 +457,7 @@
 
   function put(value, existingId) {
     var key = requireKey();
+    var operationEpoch = lockEpoch;
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new Error('DataVault-Datensätze müssen JSON-Objekte sein.');
     }
@@ -458,6 +499,11 @@
         };
         return idbWrite(['records'], function (tx) {
           tx.objectStore('records').put(item);
+        }, {
+          epoch: operationEpoch,
+          key: key,
+          requireSessionKey: true,
+          errorMessage: 'Der Tresor wurde während des Speicherns gesperrt.'
         }).then(function () {
           emitAudit(existing ? 'record-update' : 'record-create', 'success', 'encrypted-record', 1);
           return id;
@@ -523,13 +569,19 @@
   }
 
   function deleteRecord(id, expectedAppId) {
-    requireKey();
+    var key = requireKey();
+    var operationEpoch = lockEpoch;
     var storageKey = keyFor(id);
     return idbGet('records', storageKey).then(function (item) {
       if (!item || item.vaultId !== VAULT_ID ||
           (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId))) return false;
       return idbWrite(['records'], function (tx) {
         tx.objectStore('records').delete(storageKey);
+      }, {
+        epoch: operationEpoch,
+        key: key,
+        requireSessionKey: true,
+        errorMessage: 'Der Tresor wurde während des Löschens gesperrt.'
       }).then(function () {
         emitAudit('record-delete', 'success', 'encrypted-record', 1);
         return true;
@@ -663,6 +715,9 @@
               tx.objectStore('vaults').add(validated.meta);
               var store = tx.objectStore('records');
               validated.records.forEach(function (item) { store.add(item); });
+            }, {
+              epoch: operationEpoch,
+              errorMessage: 'Backup-Import wurde durch eine Tresorsperre abgebrochen.'
             });
           }).then(function () {
             if (lockEpoch !== operationEpoch) return { imported: true, records: validated.records.length, unlocked: false };
@@ -672,7 +727,7 @@
             return { imported: true, records: validated.records.length, unlocked: true };
           });
         }).catch(function (error) {
-          if (error && /Import abgebrochen/.test(error.message || '')) throw error;
+          if (error && /Import abgebrochen|durch eine Tresorsperre abgebrochen/.test(error.message || '')) throw error;
           throw new Error('Backup-Import fehlgeschlagen. Prüfe die Passphrase und die Integrität der Datei.');
         });
       });
@@ -682,6 +737,7 @@
   function deleteVault() {
     requireKey();
     lockEpoch += 1;
+    abortGuardedWriteTransactions();
     return idbWrite(['vaults', 'records'], function (tx) {
       tx.objectStore('vaults').delete(VAULT_ID);
       tx.objectStore('records').clear();
@@ -1018,6 +1074,7 @@
 
   function lockForPageHide() {
     lockEpoch += 1;
+    abortGuardedWriteTransactions();
     var count = sessionKeys.size;
     sessionKeys.clear();
     if (count) emitAudit('vault-pagehide-lock', 'success', 'encrypted-vault', count);
