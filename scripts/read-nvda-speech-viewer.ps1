@@ -17,9 +17,13 @@ public static class HalDoWin32TextReader
     private const int MaxTextLength = 1048576;
 
     private delegate bool EnumChildProc(IntPtr hwnd, IntPtr lParam);
+    private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool EnumChildWindows(IntPtr parent, EnumChildProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern int GetClassName(IntPtr hwnd, StringBuilder className, int maxCount);
@@ -96,6 +100,30 @@ public static class HalDoWin32TextReader
         GC.KeepAlive(callback);
         return children.ToArray();
     }
+
+    // Resolve the actual top-level NVDA Speech Viewer HWND independently of
+    // UI Automation's NativeWindowHandle, then inspect its native child controls.
+    public static ChildText[] ReadSpeechViewerWindows()
+    {
+        var controls = new List<ChildText>();
+        EnumWindowsProc callback = delegate(IntPtr hwnd, IntPtr lParam) {
+            var title = new StringBuilder(512);
+            GetWindowText(hwnd, title, title.Capacity);
+            string windowTitle = title.ToString();
+            if (windowTitle.IndexOf("NVDA Speech Viewer", StringComparison.OrdinalIgnoreCase) < 0 &&
+                windowTitle.IndexOf("NVDA-Sprachbetrachter", StringComparison.OrdinalIgnoreCase) < 0 &&
+                windowTitle.IndexOf("NVDA Sprachausgaben-Betrachter", StringComparison.OrdinalIgnoreCase) < 0)
+                return true;
+
+            controls.Add(Describe(hwnd));
+            foreach (var child in ReadChildren(hwnd))
+                controls.Add(child);
+            return true;
+        };
+        EnumWindows(callback, IntPtr.Zero);
+        GC.KeepAlive(callback);
+        return controls.ToArray();
+    }
 }
 '@
 Add-Type -TypeDefinition $interopSource -Language CSharp
@@ -140,6 +168,9 @@ foreach ($element in $descendants) { $elements.Add($element) | Out-Null }
 $parts = New-Object System.Collections.Generic.List[string]
 $diagnostics = New-Object System.Collections.Generic.List[string]
 $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+
+# Only read text-bearing UIA patterns. A panel name or the startup checkbox is
+# metadata, not evidence that the actual Speech Viewer transcript is visible.
 foreach ($element in $elements) {
   $controlType = ''
   $name = ''
@@ -153,37 +184,27 @@ foreach ($element in $elements) {
   try { $nativeHandle = [IntPtr]$element.Current.NativeWindowHandle } catch { }
 
   $elementText = ''
-  $textSource = ''
-  try {
-    $pattern = $element.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
-    $elementText = $pattern.DocumentRange.GetText(-1)
-    if (-not [string]::IsNullOrWhiteSpace($elementText)) { $textSource = 'TextPattern' }
-  } catch { }
-
-  if ([string]::IsNullOrWhiteSpace($elementText)) {
+  $canContainText = $controlType -match '(?i)(Edit|Document|Text|Custom)'
+  if ($canContainText) {
     try {
-      $pattern = $element.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-      $elementText = $pattern.Current.Value
-      if (-not [string]::IsNullOrWhiteSpace($elementText)) { $textSource = 'ValuePattern' }
+      $pattern = $element.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
+      $elementText = $pattern.DocumentRange.GetText(-1)
     } catch { }
-  }
 
-  if ([string]::IsNullOrWhiteSpace($elementText)) {
-    try {
-      $pattern = $element.GetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern)
-      $elementText = $pattern.Current.Value
-      if ([string]::IsNullOrWhiteSpace($elementText)) { $elementText = $pattern.Current.Name }
-      if (-not [string]::IsNullOrWhiteSpace($elementText)) { $textSource = 'LegacyIAccessiblePattern' }
-    } catch { }
-  }
+    if ([string]::IsNullOrWhiteSpace($elementText)) {
+      try {
+        $pattern = $element.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $elementText = $pattern.Current.Value
+      } catch { }
+    }
 
-  # Ignore generic UIA labels such as "RichEdit Control"; they are not speech.
-  $genericName = [string]::IsNullOrWhiteSpace($name) -or
-    ($name -match '^(?i)(RichEdit Control|Edit|Text|Document|NVDA Speech Viewer)$') -or
-    ($name -eq $className)
-  if ([string]::IsNullOrWhiteSpace($elementText) -and -not $genericName) {
-    $elementText = $name
-    $textSource = 'ControlName'
+    if ([string]::IsNullOrWhiteSpace($elementText)) {
+      try {
+        $pattern = $element.GetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern)
+        $elementText = $pattern.Current.Value
+        if ([string]::IsNullOrWhiteSpace($elementText)) { $elementText = $pattern.Current.Name }
+      } catch { }
+    }
   }
 
   if (-not [string]::IsNullOrWhiteSpace($elementText)) {
@@ -191,38 +212,41 @@ foreach ($element in $elements) {
     if ($seen.Add($cleanText)) { $parts.Add($cleanText) }
   } elseif ($diagnostics.Count -lt 30) {
     $diagnostics.Add(
-      'type=' + $controlType + '; class=' + $className +
+      'uiaType=' + $controlType + '; class=' + $className +
       '; automationId=' + $automationId + '; nativeHandle=' + $nativeHandle +
       '; name=' + $name + '; textSource=unavailable'
     )
   }
 }
 
-# RichEdit may not expose TextPattern at all; read its actual HWND text via WM_GETTEXT.
-$windowHandle = [IntPtr]::Zero
-try { $windowHandle = [IntPtr]$window.Current.NativeWindowHandle } catch { }
-$nativeChildren = [HalDoWin32TextReader]::ReadChildren($windowHandle)
+# The NVDA Speech Viewer uses a wx.TextCtrl with TE_RICH2. On Windows this is
+# a native RichEdit child; enumerate the real top-level HWND and read that
+# control directly instead of trusting a UIA label or checkbox name.
+$nativeChildren = [HalDoWin32TextReader]::ReadSpeechViewerWindows()
 foreach ($child in $nativeChildren) {
-  if (-not [string]::IsNullOrWhiteSpace($child.Text)) {
+  $isRichEdit = $child.ClassName -match '(?i)(RichEdit|^Edit$)'
+  if ($isRichEdit -and -not [string]::IsNullOrWhiteSpace($child.Text)) {
     $cleanText = $child.Text.Trim()
     if ($seen.Add($cleanText)) { $parts.Add($cleanText) }
-  } elseif ($diagnostics.Count -lt 60) {
+  }
+
+  if ($diagnostics.Count -lt 80) {
     $diagnostics.Add(
       'nativeClass=' + $child.ClassName + '; nativeHandle=' + $child.Handle +
       '; caption=' + $child.Caption + '; wmGetTextLength=' + $child.TextLength +
-      '; textSource=unavailable'
+      '; richEdit=' + $isRichEdit
     )
   }
 }
 
 [Console]::Write('__WINDOW_FOUND__')
+[Console]::Write([Environment]::NewLine + '__SPEECH_TEXT__')
 if ($parts.Count -gt 0) {
   [Console]::Write([Environment]::NewLine + ($parts -join [Environment]::NewLine))
+}
+[Console]::Write([Environment]::NewLine + '__READER_DIAGNOSTICS__')
+if ($diagnostics.Count -gt 0) {
+  [Console]::Write([Environment]::NewLine + ($diagnostics -join [Environment]::NewLine))
 } else {
-  [Console]::Write([Environment]::NewLine + '__UIA_DIAGNOSTICS__')
-  if ($diagnostics.Count -gt 0) {
-    [Console]::Write([Environment]::NewLine + ($diagnostics -join [Environment]::NewLine))
-  } else {
-    [Console]::Write([Environment]::NewLine + 'The Speech Viewer window had no UIA or Win32 text descendants.')
-  }
+  [Console]::Write([Environment]::NewLine + 'No text-bearing UIA patterns or native Speech Viewer child controls were found.')
 }

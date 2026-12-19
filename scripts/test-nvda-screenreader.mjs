@@ -54,8 +54,18 @@ function readSpeechViewer(){
 function normalize(value){return String(value||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('de-DE');}
 function speechViewerContent(snapshot){
   const text=String(snapshot||'');
-  const marker='__WINDOW_FOUND__';
-  return text.includes(marker)?text.slice(text.indexOf(marker)+marker.length).trim():'';
+  const marker='__SPEECH_TEXT__';
+  const diagnosticsMarker='__READER_DIAGNOSTICS__';
+  if(!text.includes('__WINDOW_FOUND__')||!text.includes(marker))return '';
+  const start=text.indexOf(marker)+marker.length;
+  const end=text.indexOf(diagnosticsMarker,start);
+  return text.slice(start,end<0?undefined:end).trim();
+}
+function speechViewerDiagnostics(snapshot){
+  const text=String(snapshot||'');
+  const marker='__READER_DIAGNOSTICS__';
+  const index=text.indexOf(marker);
+  return index<0?'No reader diagnostics were returned.':text.slice(index+marker.length).trim();
 }
 async function expectSpeechViewerAnnouncement(expected,beforeViewer,description){
   const before=normalize(speechViewerContent(beforeViewer));
@@ -83,7 +93,9 @@ async function expectSpeechViewerAnnouncement(expected,beforeViewer,description)
     }
     await delay(250);
   }
-  throw new Error('NVDA Speech Viewer did not show the newly emitted announcement "'+expected+'" for '+description+'. Latest viewer text: '+current.slice(-1200));
+  throw new Error('NVDA Speech Viewer did not show the newly emitted announcement "'+expected+'" for '+description+
+    '. Latest Speech Viewer text: '+current.slice(-1200)+
+    '. Reader diagnostics: '+speechViewerDiagnostics(latest).slice(-3000));
 }
 async function readNvdaLog(){
   if(!process.env.NVDA_LOG_PATH)throw new Error('NVDA_LOG_PATH is missing; the native screenreader log cannot be read.');
@@ -325,7 +337,12 @@ try{
   assert.match(speechViewerReaderSource,/WM_GETTEXTLENGTH/);
   assert.match(speechViewerReaderSource,/WM_GETTEXT/);
   assert.match(speechViewerReaderSource,/EnumChildWindows/);
+  assert.match(speechViewerReaderSource,/EnumWindows/);
+  assert.match(speechViewerReaderSource,/ReadSpeechViewerWindows/);
+  assert.match(speechViewerReaderSource,/__SPEECH_TEXT__/);
+  assert.match(speechViewerReaderSource,/__READER_DIAGNOSTICS__/);
   assert.match(speechViewerReaderSource,/nativeClass=/);
+  assert.match(speechViewerReaderSource,/RichEdit/);
   assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
   console.log('Real-device NVDA audio checklist contract: a browser Web Audio tone is played first, then all eight announcements require explicit audible confirmation.');
