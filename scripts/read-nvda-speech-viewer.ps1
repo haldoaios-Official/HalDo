@@ -11,7 +11,7 @@ $windowNames = @(
   'NVDA-Sprachausgaben-Betrachter'
 )
 
-# Search only direct desktop children for the Speech Viewer window.
+# Search only direct desktop children for one Speech Viewer window.
 $desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
 $topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
 $window = $null
