@@ -99,7 +99,7 @@ try{
   pass('Professional modules register once, upgrade the existing AppStore ID and extend exactly their D/A/G/L categories.');
 
   // Open two independent windows of the same workspace before the vault exists.
-  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
+  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='anwaelte-pro')));
   await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-vault-gate]').length===1,null,{timeout:15000});
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-vault-gate]').length===2,null,{timeout:15000});
@@ -384,7 +384,7 @@ try{
   pass('DataVault.get() rejects an AES-GCM decrypt that completes after a manual lock; the shared API never returns stale plaintext.');
 
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
-  await page.evaluate(()=>window.HalDo['gesetze-pro'].open());
+  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='gesetze-pro')));
   await acceptAppWelcome(page,'HalDo Gesetze App Pro');
   const laws=page.locator('.hdpro-laws').last();
   await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
@@ -396,7 +396,7 @@ try{
   await laws.getByText('GG wurde verschlüsselt gemerkt',{exact:false}).waitFor({state:'visible',timeout:10000});
   pass('Laws app filters its curated German statute index, links to the official portal and stores saved references encrypted.');
 
-  await page.evaluate(()=>window.HalDo['logo-patent-pro'].open());
+  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='logo-patent-pro')));
   await acceptAppWelcome(page,'HalDo Logo & Patent App Pro');
   const brand=page.locator('.hdpro-brand').last();
   await brand.locator('[data-brand-name]').waitFor({state:'visible',timeout:15000});
