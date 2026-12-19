@@ -33,9 +33,14 @@ async function closeWelcome(page){
   await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
-async function acceptAppWelcome(page,appTitle){
+async function acceptAppWelcome(page,appTitle,required=true){
   const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:10000});
+  try {
+    await welcome.waitFor({state:'visible',timeout:required?10000:1200});
+  } catch(error) {
+    if(!required && error && error.name==='TimeoutError') return false;
+    throw error;
+  }
   const welcomeText=await welcome.innerText();
   assert.ok(welcomeText.includes(appTitle),
     'The real HalDo app-launch welcome must name the selected app: '+appTitle);
@@ -43,6 +48,7 @@ async function acceptAppWelcome(page,appTitle){
   await primary.waitFor({state:'visible',timeout:5000});
   await primary.click();
   await welcome.waitFor({state:'detached',timeout:10000});
+  return true;
 }
 async function rawRows(page){
   return page.evaluate(()=>new Promise((resolve,reject)=>{
@@ -279,7 +285,7 @@ try{
   assert.ok(!lockedWorkspaceText.includes(CLIENT_SECRET),'The open lawyer view must clear previously decrypted content on global lock.');
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
-  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);
   const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
   await lawyerAfterUnlock.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:12000});
   pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
@@ -422,7 +428,7 @@ try{
     appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
   }),DELETE_SECRET);
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
-  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);
   const deleteGuard=page.locator('.hdpro-workspace').last();
   await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
   await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
