@@ -694,6 +694,25 @@ try{
   pass('DataVault.get() rejects an AES-GCM decrypt that completes after a manual lock; the shared API never returns stale plaintext.');
 
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  const pendingListLockCount=await page.evaluate(()=>{
+    window.__haldoListRaceSettled=false;
+    window.__haldoListRaceResult=null;
+    window.HalDo.DataVault.list('anwaelte-pro').then(items=>{
+      window.__haldoListRaceResult={ok:true,count:items.length};
+      window.__haldoListRaceSettled=true;
+    },error=>{
+      window.__haldoListRaceResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoListRaceSettled=true;
+    });
+    return window.HalDo.DataVault.lockAll();
+  });
+  assert.equal(pendingListLockCount,1,'A pending DataVault.list() must start in an unlocked session.');
+  await page.waitForFunction(()=>window.__haldoListRaceSettled===true,null,{timeout:15000});
+  const pendingListResult=await page.evaluate(()=>window.__haldoListRaceResult);
+  assert.equal(pendingListResult.ok,false,'DataVault.list() must reject a metadata result that completes after lock.');
+  assert.match(pendingListResult.message,/während des Lesens gesperrt/i);
+  pass('DataVault.list() rejects pending IndexedDB metadata reads when a lock arrives before the list result is returned.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='gesetze-pro')));
   await acceptAppWelcome(page,'HalDo Gesetze App Pro');
   const laws=page.locator('.hdpro-laws').last();
