@@ -51,7 +51,7 @@ Die fachlichen Anforderungen, Sprachen-/Voice-Matrix, KI-Modellrecherche, Umsetz
 Im Integrationszweig `feat/haldo-chat-emoji-pro-max-20261217` wird die vorhandene DAW um den Tab **„Song erstellen“** ergänzt. Der Entwurf gehört zum bestehenden Projekt `music_studio_pro_v1` und wird gemeinsam mit diesem gespeichert.
 
 - Songidee und eigener Liedtext (editierbar, bis 30.000 Zeichen).
-- Auswahl für Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch, Arabisch, Französisch, Türkisch, Spanisch und Italienisch.
+- Auswahl im gespeicherten Songentwurf für Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch, Arabisch, Französisch, Türkisch, Spanisch, Italienisch, Latein und Russisch. Diese Auswahlwerte sind Sprachwünsche/Metadaten und keine Provider- oder Qualitätsfreigabe.
 - Genre, Stimmung, weibliche/männliche Stimme, Duett, Chor oder Instrumental sowie Instrumentenauswahl (u. a. Tembûr, Daf und Duduk).
 - HalDo-Porträt aus `PersonalPhotoLibrary.getForApp('music-studio')` als lokale Künstlerdarstellung.
 - Ohne Adapter sind beide KI-Schaltflächen deaktiviert. Es wird keine lokale Song- oder KI-Simulation als echte Generierung ausgegeben.

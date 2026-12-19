@@ -141,6 +141,17 @@ try {
   const firstLyrics='[Strophe 1] Heimat klingt im Abendwind, unsere Hoffnung trägt uns weiter. [Refrain] Wir bleiben zusammen.';
   await musicRoot.locator('[data-song-field="lyrics"]').fill(firstLyrics);
   await musicRoot.locator('[data-song-field="bpm"]').fill('103');
+  const songLanguageOptions=await musicRoot.locator('[data-song-field="language"] option').evaluateAll(options=>options.map(option=>({value:option.value,label:option.textContent.trim()})));
+  assert.equal(songLanguageOptions.filter(option=>option.value==='la'&&/Latein/.test(option.label)).length,1,
+    'Latin must appear exactly once as a clearly labelled Song Studio language option.');
+  assert.equal(songLanguageOptions.filter(option=>option.value==='ru'&&/Russisch/.test(option.label)).length,1,
+    'Russian must appear exactly once as a clearly labelled Song Studio language option.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('la');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.language)),'la',
+    'The Latin language choice must survive the normal Song Studio change/save path.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('ru');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.language)),'ru',
+    'The Russian language choice must survive the normal Song Studio change/save path.');
   await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
   await musicRoot.locator('[data-song-instrument="tembur"]').check();
