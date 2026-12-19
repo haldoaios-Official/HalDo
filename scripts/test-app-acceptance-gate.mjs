@@ -365,13 +365,13 @@ const professionalSuiteRecords = evidence.filter((record) => professionalSuiteId
 assert.deepEqual(professionalSuiteRecords.map((record) => record.appId).sort(), [...professionalSuiteIds].sort());
 assert.equal(manifest.mergedPr289CandidateVerification.prNumber, 289);
 assert.equal(manifest.currentPrCandidateVerification.prNumber, 288);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '2f54cc2d21bf1d50dbbe1876161598b8a7f1b263');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '5c13e96d8b47d8fb58c10266b38e4c873acad14f');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
 ], [19, 'success']);
 assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 31);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124');
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50554661218');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,
   manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,
@@ -386,8 +386,8 @@ for (const record of professionalSuiteRecords) {
   assert.equal(suite.testFile, 'scripts/test-professional-suite-browser.mjs');
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
   assert.deepEqual([suite.passedChecks, suite.totalChecks], [31, 31]);
-  assert.equal(suite.lastSuccessfulCommit, '2f54cc2d21bf1d50dbbe1876161598b8a7f1b263');
-  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124');
+  assert.equal(suite.lastSuccessfulCommit, '5c13e96d8b47d8fb58c10266b38e4c873acad14f');
+  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50554661218');
 }
 function isAccepted(record) {
   if (!record || record.maturity !== 'accepted') return false;
