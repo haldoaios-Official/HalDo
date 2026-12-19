@@ -1157,7 +1157,7 @@
     "mediaStudioCoreChecks": 34,
     "mediaStudioMainShellChecks": 15,
     "musicProjectPortabilityChecks": 12,
-    "anatomyAppBrowserChecks": 34,
+    "anatomyAppBrowserChecks": 66,
     "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159",
     "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290",
     "latestFullPrCiTestedOn": "2026-12-19",
