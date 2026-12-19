@@ -33,6 +33,7 @@ let speechAnnouncements=0;
 function pass(message){checks.push(message);console.log('PASS '+message);}
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 let lastSpeechViewerReadError='';
+let lastSpeechViewerSnapshot='';
 function readSpeechViewer(){
   try{
     return execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
@@ -51,6 +52,39 @@ function readSpeechViewer(){
   }
 }
 function normalize(value){return String(value||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('de-DE');}
+function speechViewerContent(snapshot){
+  const text=String(snapshot||'');
+  const marker='__WINDOW_FOUND__';
+  return text.includes(marker)?text.slice(text.indexOf(marker)+marker.length).trim():'';
+}
+async function expectSpeechViewerAnnouncement(expected,beforeViewer,description){
+  const before=normalize(speechViewerContent(beforeViewer));
+  const wanted=normalize(expected);
+  const deadline=Date.now()+7000;
+  let latest='';
+  let current='';
+  let delta='';
+  while(Date.now()<deadline){
+    latest=readSpeechViewer();
+    if(latest.includes('__WINDOW_FOUND__')){
+      current=speechViewerContent(latest);
+      const normalized=normalize(current);
+      if(normalized.startsWith(before)){
+        delta=normalized.slice(before.length);
+      }else{
+        const anchor=before.slice(-Math.min(300,before.length));
+        const anchorIndex=anchor?normalized.lastIndexOf(anchor):-1;
+        delta=anchorIndex>=0?normalized.slice(anchorIndex+anchor.length):normalized.slice(-2000);
+      }
+      if(delta.includes(wanted)){
+        lastSpeechViewerSnapshot=latest;
+        return current.split(/\r?\n/).slice(-6).join(' ').replace(/\s+/g,' ').trim().slice(-1200);
+      }
+    }
+    await delay(250);
+  }
+  throw new Error('NVDA Speech Viewer did not show the newly emitted announcement "'+expected+'" for '+description+'. Latest viewer text: '+current.slice(-1200));
+}
 async function readNvdaLog(){
   if(!process.env.NVDA_LOG_PATH)throw new Error('NVDA_LOG_PATH is missing; the native screenreader log cannot be read.');
   return await fs.readFile(process.env.NVDA_LOG_PATH,'utf8');
@@ -76,6 +110,7 @@ async function waitForSpeechViewer(){
 }
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
+  const beforeViewer=lastSpeechViewerSnapshot;
   const tagName=await locator.evaluate(element=>element.tagName);
   const focusOnly=tagName==='SELECT'||(tagName==='INPUT'&&await locator.getAttribute('type')==='checkbox');
   if(focusOnly)await locator.focus();
@@ -89,16 +124,17 @@ async function expectNvdaAnnouncement(locator,expected,description){
     delta=latest.startsWith(before)?latest.slice(before.length):latest;
     utterances=speechUtterances(delta).join('\n');
     if(normalize(utterances).includes(normalize(expected))){
+      const viewerEvidence=await expectSpeechViewerAnnouncement(expected,beforeViewer,description);
       const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
       speechAnnouncements++;
       await fs.appendFile(output,[
         description,
         'Speech engine: '+evidence,
-        'Speech Viewer window: open',
+        'Speech Viewer text: '+viewerEvidence,
         ''
       ].join(String.fromCharCode(10))+String.fromCharCode(10),'utf8');
-      pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
+      pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" ausgegeben; die Ansage wurde im sichtbaren Speech Viewer bestätigt.');
       console.log('NVDA '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
       return;
@@ -114,6 +150,7 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
     description+': the dynamic message must use a polite live region.');
   const previousStatus=String(await regionLocator.textContent()||'');
   const before=await readNvdaLog();
+  const beforeViewer=lastSpeechViewerSnapshot;
   await triggerLocator.click({timeout:10000});
   const statusDeadline=Date.now()+10000;
   let status='';
@@ -133,6 +170,7 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
     delta=latest.startsWith(before)?latest.slice(before.length):latest;
     utterances=speechUtterances(delta).join('\n');
     if(normalize(utterances).includes(normalize(expected))){
+      const viewerEvidence=await expectSpeechViewerAnnouncement(expected,beforeViewer,description);
       const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
       speechAnnouncements++;
@@ -140,10 +178,10 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
         description,
         'Live region: '+status,
         'Speech engine: '+evidence,
-        'Speech Viewer window: open',
+        'Speech Viewer text: '+viewerEvidence,
         ''
       ].join(String.fromCharCode(10))+String.fromCharCode(10),'utf8');
-      pass('NVDA-Sprachmodul hat die dynamische Statusmeldung "'+expected+'" aus der höflichen Live-Region ausgegeben; das Speech-Viewer-Fenster ist geöffnet.');
+      pass('NVDA-Sprachmodul hat die dynamische Statusmeldung "'+expected+'" aus der höflichen Live-Region ausgegeben; die Ansage wurde im sichtbaren Speech Viewer bestätigt.');
       console.log('NVDA live '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
       return;
@@ -275,10 +313,12 @@ try{
   assert.match(screenreaderSource,/async function playPhysicalDeviceTestTone\(page\)/);
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
+  assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
+  assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
   assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
   console.log('Real-device NVDA audio checklist contract: a browser Web Audio tone is played first, then all eight announcements require explicit audible confirmation.');
-  await waitForSpeechViewer();
+  lastSpeechViewerSnapshot=await waitForSpeechViewer();
 
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   serverStarted=true;
@@ -291,7 +331,7 @@ try{
   await dismissWelcome(page);
   if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await playPhysicalDeviceTestTone(page);
 
-  // Read the actual NVDA speech-engine utterances from its debug log; the real Speech Viewer desktop window is required separately.
+  // Match each new NVDA speech-engine utterance against the visible Speech Viewer text as well.
   const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
   await expectNvdaAnnouncement(arzt.locator('[data-ab-unlock-form] input[name="pass"]'),'Passphrase (mindestens 12 Zeichen)','Arztbuch · Tresor-Passphrase');
   await closeWindow(page,arzt);
