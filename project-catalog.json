@@ -6709,7 +6709,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23634
+      "size": 23708
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
