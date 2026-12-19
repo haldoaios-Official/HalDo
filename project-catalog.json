@@ -801,7 +801,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 72262
+      "size": 72196
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -6303,7 +6303,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 34978
+      "size": 34981
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",

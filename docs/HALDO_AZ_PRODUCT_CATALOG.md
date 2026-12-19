@@ -34,15 +34,15 @@ Prüfbasis: Professional-Suite-Kandidat `6f906804c234914921ce91d86bb2b5667db141f
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **28** (Kandidat) | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
-| Laufzeit-Registry gesamt | **100** (Kandidat) | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
+| Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
-| Modul-eigene zusätzliche Kategorien | **14** (Kandidat) | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
+| Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **139** (Kandidat) | 124 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **100** (Kandidat) | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **139** | 124 + 10 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **236** (Kandidat) | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **236** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
 **Wichtig:** 100 Registry-Apps im Kandidaten sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 236 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
