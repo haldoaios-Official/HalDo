@@ -334,6 +334,14 @@ try{
   assert.match(realDeviceAudioScript,/allEightAnnouncementsConfirmedAudible = \$allAudible/);
   assert.match(realDeviceAudioScript,/systemTestToneHeardByUser = \$toneConfirmed/);
   assert.match(realDeviceAudioScript,/HALDO_REAL_DEVICE_AUDIO = '1'/);
+  assert.ok(realDeviceAudioScript.includes("$environmentNames = @('NVDA_PATH', 'NVDA_CONFIG_PATH', 'NVDA_LOG_PATH', 'HALDO_REAL_DEVICE_AUDIO')"),
+    'The physical-device runner must snapshot every NVDA-related process environment variable before changing it.');
+  assert.ok(realDeviceAudioScript.includes("$previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')"),
+    'The physical-device runner must preserve pre-existing environment values.');
+  assert.ok(realDeviceAudioScript.includes("[Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')"),
+    'The physical-device runner must restore its caller environment after NVDA exits.');
+  assert.doesNotMatch(realDeviceAudioScript,/Remove-Item Env:HALDO_REAL_DEVICE_AUDIO/,
+    'The physical-device runner must restore a pre-existing audio-test flag instead of always deleting it.');
   assert.match(realDeviceAudioScript,/HALDO_PHYSICAL_AUDIO_TEST_TONE_PLAYED/);
   assert.match(realDeviceAudioScript,/Hast du den browserbasierten 880-Hz-Testton/);
   assert.doesNotMatch(realDeviceAudioScript,/PlaySoundW|\[Console\]::Beep|system-test-tone\.wav/);
