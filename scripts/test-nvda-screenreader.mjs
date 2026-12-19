@@ -355,6 +355,10 @@ try{
   assert.match(screenreaderSource,/if\(isFormControl\)await locator\.focus\(\{timeout:10000\}\)/);
   assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
   assert.match(speechViewerReaderSource,/TreeScope\]::Descendants/);
+  assert.match(speechViewerReaderSource,/if \(-not \$windowFound\) \{/,
+    'UI Automation must be reserved for native window discovery failure, not every temporarily empty RichEdit transcript.');
+  assert.doesNotMatch(speechViewerReaderSource,/if \(-not \$windowFound -or \$parts\.Count -eq 0\)/,
+    'A temporarily empty native Speech Viewer transcript must not force a slow UI Automation desktop scan.');
   assert.ok(
     speechViewerReaderSource.indexOf('$nativeChildren = @([HalDoWin32TextReader]::ReadSpeechViewerWindows())') <
     speechViewerReaderSource.indexOf('$root = [System.Windows.Automation.AutomationElement]::RootElement'),

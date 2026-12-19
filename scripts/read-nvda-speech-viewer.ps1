@@ -394,9 +394,11 @@ foreach ($child in $nativeChildren) {
   }
 }
 
-# UI Automation is a fallback for localized/alternate Speech Viewer window
-# names or when the native RichEdit provider temporarily exposes an empty text.
-if (-not $windowFound -or $parts.Count -eq 0) {
+# UI Automation is a fallback only when native enumeration cannot find the viewer window.
+# Once the native window is known, keep polling its RichEdit transcript directly; a
+# briefly empty transcript is normal between NVDA utterances and must not trigger
+# an expensive UIA desktop scan on every poll.
+if (-not $windowFound) {
   $root = [System.Windows.Automation.AutomationElement]::RootElement
   $windowNames = @(
     'NVDA Speech Viewer',
