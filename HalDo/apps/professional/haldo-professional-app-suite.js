@@ -125,7 +125,7 @@
                 '<p style="font-size:12px;opacity:.8;min-height:34px">' + esc(app.description) + '</p>' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px">' +
                   '<span style="font-size:11px;color:' + (app.ready ? '#86efac' : '#fbbf24') + '">' + (app.ready ? 'Startmodul erkannt' : 'Nur Registry-Eintrag') + '</span>' +
-                  '<button type="button" data-store-open="' + esc(app.id) + '"' + (app.ready ? '' : ' disabled') +
+                  '<button type="button" data-store-open="' + esc(app.id) + '" aria-label="' + (app.ready ? 'App ' + esc(app.name) + ' öffnen' : 'App ' + esc(app.name) + ' nicht verfügbar') + '"' + (app.ready ? '' : ' disabled') +
                     ' style="padding:8px 12px;border-radius:9px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.13);color:inherit;cursor:' + (app.ready ? 'pointer' : 'not-allowed') + '">' +
                     (app.ready ? 'Öffnen' : 'Nicht verfügbar') + '</button>' +
                 '</div></article>';
@@ -407,10 +407,10 @@
         });
         root.innerHTML =
           '<header style="padding:16px;border:1px solid rgba(0,229,255,.25);border-radius:15px;margin-bottom:12px"><h2 style="font-size:22px">⚖️ HalDo Gesetze App Pro</h2><p style="opacity:.75">Deutsche Gesetzesportale · Paragraphen- und Gesetzessuche · Quellenprüfung</p></header>' +
-          '<input data-law-search type="search" value="' + esc(query) + '" placeholder="Gesetz oder Rechtsgebiet suchen …" style="width:100%;padding:12px;border-radius:10px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3));margin-bottom:12px">' +
+          '<input data-law-search type="search" aria-label="Gesetzesverzeichnis durchsuchen" value="' + esc(query) + '" placeholder="Gesetz oder Rechtsgebiet suchen …" style="width:100%;padding:12px;border-radius:10px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3));margin-bottom:12px">' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">' +
           matches.map(function (law) {
-            return '<article style="padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:13px"><div style="font-size:12px;opacity:.7">' + esc(law.area) + '</div><h3 style="margin:5px 0">' + esc(law.code) + ' · ' + esc(law.name) + '</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a href="' + esc(law.url) + '" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">Amtlichen Gesetzestext öffnen ↗</a><button type="button" data-law-save="' + esc(law.code) + '" style="padding:6px 9px;border-radius:8px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:inherit">Merken</button></div></article>';
+            return '<article style="padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:13px"><div style="font-size:12px;opacity:.7">' + esc(law.area) + '</div><h3 style="margin:5px 0">' + esc(law.code) + ' · ' + esc(law.name) + '</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a href="' + esc(law.url) + '" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">Amtlichen Gesetzestext öffnen ↗</a><button type="button" data-law-save="' + esc(law.code) + '" aria-label="Gesetz ' + esc(law.code + ' ' + law.name) + ' verschlüsselt merken" style="padding:6px 9px;border-radius:8px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:inherit">Merken</button></div></article>';
           }).join('') +
           '</div><p style="font-size:12px;opacity:.7;margin-top:14px">Die Links führen zum amtlichen Portal „Gesetze im Internet“. Vor rechtlicher Verwendung immer die aktuell geltende Fassung, Übergangsregeln und amtliche Verkündungen prüfen. Die App ersetzt keine anwaltliche Beratung.</p><p data-law-status role="status" aria-live="polite" style="margin-top:8px;min-height:20px"></p>';
         root.querySelector('[data-law-search]').addEventListener('input', function (event) {
