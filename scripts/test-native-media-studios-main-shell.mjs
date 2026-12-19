@@ -453,10 +453,33 @@ try {
   assert.deepEqual(clearedLegacyState,{});
   assert.doesNotMatch(await page.evaluate(key=>localStorage.getItem(key)||'',apiKey),/HALDO_TEST_LEGACY_/);
   assert.equal(await apiRoot.locator('[data-provider]').count(),0);
-  await restoreRawStorage(apiKey,apiBefore);
   await apiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   await apiRoot.waitFor({state:'detached'});
-  pass('API & Provider Center: no plaintext key form/export; backend absence is explicit; legacy local keys are removable only by user action, without claiming external revocation.');
+
+  // Corrupt legacy JSON must not be reported as an empty/clean key store.
+  const corruptLegacyValue = 'HALDO_TEST_CORRUPT_SECRET_DO_NOT_DISPLAY';
+  await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:apiKey,value:corruptLegacyValue});
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const corruptApiRoot = page.locator('#ak-root');
+  await corruptApiRoot.waitFor({state:'visible'});
+  const corruptApiText = await corruptApiRoot.innerText();
+  assert.match(corruptApiText,/API-Key-Speicher nicht verifizierbar/i);
+  assert.doesNotMatch(corruptApiText,/Keine alten lokalen Provider-Key-Einträge gefunden/i);
+  assert.doesNotMatch(corruptApiText,/HALDO_TEST_CORRUPT_SECRET_DO_NOT_DISPLAY/);
+  assert.equal(await corruptApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Corrupt legacy content must be surfaced as an unverified warning.');
+  page.once('dialog',dialog=>dialog.accept());
+  await corruptApiRoot.locator('[data-remove-legacy-keys]').click();
+  await corruptApiRoot.locator('[data-legacy-key-clean]').waitFor();
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    {},
+    'Confirmed overwrite must replace an unreadable legacy value without exposing it.'
+  );
+  await restoreRawStorage(apiKey,apiBefore);
+  await corruptApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await corruptApiRoot.waitFor({state:'detached'});
+  pass('API & Provider Center: no plaintext key form/export; cancelled/failed deletion preserves data; malformed legacy storage is flagged and only overwritten after confirmation.');
 
   // CAMERA — simulate a local camera frame; failed photo writes must not play success or add a gallery item.
   await page.evaluate(() => {
