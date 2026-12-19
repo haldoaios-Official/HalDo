@@ -1003,6 +1003,8 @@ try{
     });
     await receive({id:{unexpected:'object'},text:'must-not-be-stored'});
     await receive({id:'x'.repeat(129),text:'must-not-be-stored'});
+    await receive({id:'x'.repeat(121),text:'overlong-121-must-not-be-stored'});
+    await receive({id:'x'.repeat(120),text:'exact-120-id-accepted'});
     await receive({id:'remote-safe-message-1',text:'duplicate must not replace the first copy'});
     const burst=[1,2,3].map(number=>({
       id:'remote-burst-'+number,
@@ -1063,6 +1065,8 @@ try{
       boundedSummaryLength:bounded&&bounded.scene&&bounded.scene.summary.length,
       boundedTimestampIsFinite:!!(bounded&&Number.isFinite(bounded.at)),
       rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored'),
+      rejectedOverlongBoundaryIdStored:conversation.messages.some(item=>item.text==='overlong-121-must-not-be-stored'),
+      acceptedBoundaryIdStored:conversation.messages.some(item=>item.text==='exact-120-id-accepted'&&item.id.length===120),
       burstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.id),
       burstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.text),
       crossWindowBurstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-cross-window-')).map(item=>item.id),
@@ -1085,6 +1089,10 @@ try{
   assert.equal(remoteMessageAudit.boundedTimestampIsFinite,true);
   assert.equal(remoteMessageAudit.rejectedIdsStored,false,
     'Malformed or overlong remote message IDs must be rejected before persistence.');
+  assert.equal(remoteMessageAudit.rejectedOverlongBoundaryIdStored,false,
+    'An incoming message ID above the encrypted vault 120-character limit must be rejected before persistence.');
+  assert.equal(remoteMessageAudit.acceptedBoundaryIdStored,true,
+    'An incoming message ID at the exact 120-character vault limit must be accepted.');
   assert.deepEqual(remoteMessageAudit.burstIds,['remote-burst-1','remote-burst-2','remote-burst-3'],
     'Concurrent incoming messages must be serialized and all three committed to the encrypted vault.');
   assert.deepEqual(remoteMessageAudit.burstTexts,['Eingang im Burst 1','Eingang im Burst 2','Eingang im Burst 3']);

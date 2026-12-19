@@ -11190,7 +11190,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
         const rawId=typeof raw.id==='string'?raw.id.trim()
           :(typeof raw.id==='number'&&Number.isSafeInteger(raw.id)?String(raw.id):'');
-        if(!rawId||rawId.length>128)return null;
+        if(!rawId||rawId.length>120)return null;
         const text=typeof raw.text==='string'?raw.text.slice(0,10000):'';
         const scene=normalizeIncomingScene(raw.scene);
         if(!text.trim()&&!scene)return null;
