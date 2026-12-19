@@ -1040,6 +1040,160 @@
         }
       ],
       "note": "Begrenzte Browser-Teilevidenz. Szenen werden im lokalen Browser nach Einrichtung bzw. ausdrücklich bestätigter Migration mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und AES-GCM-256 verschlüsselt gespeichert. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Die Passphrase wird nicht übertragen und kann nicht zurückgesetzt werden; ohne gesonderten Recovery-Weg sind verlorene Passphrasen nicht wiederherstellbar. Die Porträts bleiben öffentliche Website-Dateien. Kein produktiver KI-Bildprovider, kein privater Foto-Upload und keine Cloud-/Mehrgeräte-Synchronisierung. Alle neun App-Release-Gates bleiben offen; Emoji Pro Max bleibt partial. Zusätzlicher NVDA-Teilnachweis: Die lokale Szenenstatusmeldung wird nach der Textkomposition über role=status / aria-live=polite tatsächlich gesprochen; dies ist keine KI-Bildgenerierung."
+    },
+    {
+      "appId": "data-vault",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Lokaler IndexedDB-Tresor verwendet AES-GCM-256 / PBKDF2-SHA-256; Arbeitsschlüssel bleibt im Speicher, keine Remote-Synchronisierung.",
+        "Synthetische Inhalte liegen verschlüsselt vor; appId ist das einzige unverschlüsselte Namespace-Metadatum.",
+        "Manuelle Sperre, tabübergreifende Sperrübertragung und pagehide-Verhalten werden getrennt geprüft; pagehide sperrt nicht unbeabsichtigt andere aktive Tabs.",
+        "Passphrase-Fehlversuche, Backup-Export/-Import in einem frischen Browserprofil und verweigerter Import bei vorhandener Tresorinstanz werden geprüft.",
+        "Verzögerte Schreib-, Entschlüsselungs-, Listen- und Backup-Importvorgänge werden bei eintreffender Sperre fail-closed beendet; veraltete Klartext-/Metadatenrückgaben bleiben aus.",
+        "Namespace-Wechsel, manipulierte Namespace-Metadaten und tabübergreifende Klartextbereinigung werden geprüft."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "professional-suite-data-vault-main-shell-chromium",
+          "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
+          "testFile": "scripts/test-professional-suite-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 31,
+          "totalChecks": 31,
+          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "verifiedScopes": [
+            "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
+            "Lock-/pagehide-/Cross-Tab-Verhalten sowie Race-Abbruch für put/get/list/import.",
+            "Verschlüsseltes Backup, falsche Passphrase, Wiederherstellung und gemeinsame Tresorlöschung."
+          ]
+        }
+      ]
+    },
+    {
+      "appId": "anwaelte-pro",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Synthetische Mandanten-/Fallnotizen, Status, Fristnotiz und Notizen werden über den verschlüsselten Namespace anwaelte-pro gespeichert.",
+        "Arbeitsbereichsuche und datensatzbezogene Löschaktion besitzen beschreibende Accessible Names.",
+        "Bestätigtes Löschen entfernt nur den ausgewählten synthetischen Datensatz und erhält den übrigen Fall.",
+        "Globale Sperre löscht bereits geöffnete Klartextansichten; nach Entsperren und bewusstem Neuöffnen sind verschlüsselte Datensätze wieder lesbar.",
+        "Ein verzögerter Entschlüsselungsvorgang kann nach einer Sperre keinen Klartext erneut in den Arbeitsbereich einsetzen."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "professional-suite-anwaelte-pro-main-shell-chromium",
+          "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
+          "testFile": "scripts/test-professional-suite-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 31,
+          "totalChecks": 31,
+          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "verifiedScopes": [
+            "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
+            "Namespace anwaelte-pro sowie zugängliche Such- und Löschaktionen.",
+            "Sperre/Entsperren und Schutz gegen verspätetes Wiederanzeigen entschlüsselter Inhalte."
+          ]
+        }
+      ]
+    },
+    {
+      "appId": "gesetze-pro",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Kuratierter deutscher Gesetzesindex lässt sich filtern; amtliche Verweise führen zum offiziellen Portal Gesetze im Internet.",
+        "Ausgewählte Gesetzesreferenzen werden verschlüsselt im Namespace gesetze-pro gespeichert.",
+        "Suchfeld und gesetzesspezifische Merken-Aktion besitzen beschreibende Accessible Names."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "professional-suite-gesetze-pro-main-shell-chromium",
+          "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
+          "testFile": "scripts/test-professional-suite-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 31,
+          "totalChecks": 31,
+          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "verifiedScopes": [
+            "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
+            "Gesetzesreferenzen verschlüsselt im Namespace gesetze-pro merken."
+          ]
+        }
+      ]
+    },
+    {
+      "appId": "logo-patent-pro",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Logo-Studio erzeugt einen echten SVG-Export aus der Eingabe und bietet eine editierbare lokale Entwurfsansicht.",
+        "Projektentwürfe/Notizen werden verschlüsselt im Namespace logo-patent-pro gespeichert."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "professional-suite-logo-patent-pro-main-shell-chromium",
+          "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
+          "testFile": "scripts/test-professional-suite-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 31,
+          "totalChecks": 31,
+          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "verifiedScopes": [
+            "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
+            "Editierbaren Logo-/Schutzrechtsentwurf im verschlüsselten Namespace logo-patent-pro speichern."
+          ]
+        }
+      ]
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-18",
@@ -1104,6 +1258,84 @@
     "note": "Aktueller veröffentlichter main-Stand nach PR #294. Auf exakt diesem Commit bestanden 13/13 Push-Workflows sowie der separate GitHub-Pages-Build/Deploy (14/14 Commit-gebundene Läufe insgesamt). Runtime: 95/95 sichtbare Registry-Apps in 26 Kategorien; 134 eindeutige konfigurierte Platzierungen, 39 nicht registrierte Planverweise, 0 nicht zugeordnete Registry-Apps. Die konservative Abnahme bleibt 0 vollständig akzeptierte Apps, 8 teilweise browsergeprüfte Apps und 87 Apps mit individuellen Abnahmepunkten offen; je Teilnachweis bleiben neun Freigabe-Gates offen. Main-Anatomie: 34/34 Browserchecks und 179/179 GLB-Teile; das ist keine klinische Validierung."
   },
   "currentPrCandidateVerification": {
+    "prNumber": 288,
+    "sourceBranch": "feat/professional-suite-secure-main-20261217",
+    "baseBranch": "main",
+    "baseCommit": "0c09c34da724648caa12f4c41b8054b560317388",
+    "codeTestedCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+    "testedOn": "2026-12-19",
+    "aheadBy": 140,
+    "behindBy": 0,
+    "mergeable": true,
+    "runtimeCategorySnapshot": {
+      "categories": 26,
+      "plannedSlots": 375,
+      "registryApps": 100,
+      "configuredPlacements": 139,
+      "configuredUniqueIds": 139,
+      "renderedPlacements": 100,
+      "renderedUniqueAppIds": 100,
+      "unresolvedCategoryReferences": 39,
+      "registryAppsWithoutCategory": 0,
+      "unnamedPlanSlots": 236
+    },
+    "acceptanceSnapshot": {
+      "fullyAccepted": 0,
+      "partiallyBrowserTested": 14,
+      "appSpecificAcceptanceOpen": 86,
+      "partialAppsWithOpenReleaseGates": 14,
+      "requiredReleaseGatesPerPartialApp": 9
+    },
+    "latestFullPrCiCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
+    "latestFullPrCiCompletedWorkflows": 19,
+    "latestFullPrCiConclusion": "success",
+    "latestFullPrCiWorkflowRuns": [
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441137",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441130",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441303",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441231",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441162",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441134",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441179",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441219",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441195",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441237",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441228",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441140",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441294",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441161",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441235",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441245"
+    ],
+    "professionalSuiteChecks": 31,
+    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+    "inventoryAuditWorkflowSteps": 82,
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274",
+    "anatomyCurrentRunChecks": 34,
+    "anatomySkeletonParts": 179,
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146",
+    "nvdaSpeechAnnouncements": 29,
+    "nvdaTotalChecks": 30,
+    "nvdaCoveredApps": 8,
+    "anatomyPagesSmokeChecks": 7,
+    "qrStudioPagesSmokeChecks": 9,
+    "qrStickerPagesSmokeChecks": 6,
+    "mainPagesSmokesAreReadOnly": true,
+    "branchHasNotBeenDeployed": true,
+    "appAcceptanceSummary": {
+      "fullyAccepted": 0,
+      "partiallyBrowserTested": 14,
+      "appSpecificAcceptanceOpen": 86,
+      "partialAppsWithOpenReleaseGates": 14,
+      "requiredReleaseGatesPerPartialApp": 9
+    },
+    "note": "Exakter Code-Head 2f54cc2d21bf1d50dbbe1876161598b8a7f1b263: 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv. Der Branch liegt 140 Commits vor und 0 hinter main; GitHub meldet mergeable=true. Die echte Haupt-Shell-/Chromium-Suite für DataVault und Professional Suite besteht 31/31 Assertions; dadurch erhalten data-vault, anwaelte-pro, gesetze-pro und logo-patent-pro jeweils einen begrenzten partial-Teilnachweis. Alle neun individuellen Release-Gates bleiben für jede dieser Apps offen. 3D-Anatomie: 34/34 Browserchecks und 179/179 lokale GLB-Teile im zusammengesetzten Skelett-Viewer; kein klinischer Validierungsnachweis. NVDA: 29/29 echte Sprachansagen, 30/30 Gesamtprüfungen über acht Apps; dies bestätigt die NVDA-Sprachausgabe im CI, nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Read-only GitHub-Pages-Smokes prüfen die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. PR #288 bleibt Draft und ungemergt; der Branch wurde nicht deployed. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 14 partial und 86 Apps mit individuellen Abnahmepunkten offen."
+  },
+  "mergedPr289CandidateVerification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
     "codeTestedCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
