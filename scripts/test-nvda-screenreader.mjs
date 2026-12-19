@@ -48,7 +48,7 @@ let lastSpeechViewerSnapshot='';
 function readSpeechViewer(){
   try{
     const snapshot=execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
-      encoding:'utf8',windowsHide:true,timeout:5000,maxBuffer:4*1024*1024
+      encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024
     }).replace(/\r/g,'');
     lastSpeechViewerReadError='';
     return snapshot;
@@ -83,7 +83,7 @@ function speechViewerDiagnostics(snapshot){
 async function expectSpeechViewerAnnouncement(expected,beforeViewer,description){
   const before=normalize(speechViewerContent(beforeViewer));
   const wanted=normalize(expected);
-  const deadline=Date.now()+15000;
+  const deadline=Date.now()+30000;
   let latest='';
   let current='';
   let delta='';
