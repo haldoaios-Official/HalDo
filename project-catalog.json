@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 90380
+      "size": 90750
     },
     {
       "path": "app-manager.js",
