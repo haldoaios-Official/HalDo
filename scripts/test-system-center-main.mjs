@@ -137,30 +137,14 @@ try {
         return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
       }));
   }, expectedModuleCategories, {timeout:15000});
-  const registryWindowId = await page.evaluate(() => {
-    const H = window.HalDo;
-    const originalOpen = H.Win.open;
-    let appWindowId = null;
-    H.Win.open = function(title, body, options) {
-      const result = originalOpen.call(this, title, body, options);
-      if (String(title).includes('App-Registry Pro')) {
-        // Resolve the real managed window from its inserted root; open() wrappers
-        // are not required to return the underlying window manager ID.
-        const match = String(body).match(/\bid=["']([^"']+)["']/i);
-        const appRoot = match ? document.getElementById(match[1]) : null;
-        const managedWindow = appRoot && appRoot.closest('.window,.win-pro');
-        appWindowId = managedWindow && managedWindow.id || null;
-      }
-      return result;
-    };
-    try {
-      H.AppBrowser.open();
-    } finally {
-      H.Win.open = originalOpen;
-    }
-    return appWindowId;
+  await page.evaluate(() => window.HalDo.AppBrowser.open());
+  const registrySearch = page.locator('[data-registry-search]').last();
+  await registrySearch.waitFor({state:'visible',timeout:10000});
+  const registryWindowId = await registrySearch.evaluate((element) => {
+    const managedWindow = element.closest('.window,.win-pro');
+    return managedWindow && managedWindow.id || null;
   });
-  assert.ok(registryWindowId, 'App Browser must render inside a managed HalDo window.');
+  assert.ok(registryWindowId, 'App Browser category UI must be contained in a managed HalDo window.');
   const registryWindow = page.locator('#' + registryWindowId);
   await registryWindow.waitFor({state:'visible',timeout:10000});
   for (const mapping of expectedModuleCategories) {
