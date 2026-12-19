@@ -98,7 +98,33 @@ try{
   assert.equal(registry.status.liveInstallAndUpdateService,false);
   pass('Professional modules register once, upgrade the existing AppStore ID and extend exactly their D/A/G/L categories.');
 
-  await page.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+  for(let i=0;i<2;i+=1){
+    await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='anwaelte-pro')));
+    await acceptAppWelcome(page,'HalDo Anwälte App Pro');
+  }
+  const simultaneousGateBindings=await page.locator('.hdpro-workspace [data-vault-gate]').evaluateAll(forms=>forms.map(form=>{
+    const label=form.querySelector('label[for]');
+    const input=form.querySelector('input[name="passphrase"]');
+    return {
+      inputId:input&&input.id,
+      labelFor:label&&label.htmlFor,
+      labelTargetsInput:!!label&&label.control===input,
+      matchingIdCount:input?Array.from(document.querySelectorAll('[id]')).filter(node=>node.id===input.id).length:0
+    };
+  }));
+  assert.equal(simultaneousGateBindings.length,2,'Two open lawyer windows must retain two independent vault gates.');
+  assert.notEqual(simultaneousGateBindings[0].inputId,simultaneousGateBindings[1].inputId,
+    'Every open professional workspace must use a unique password-field ID.');
+  assert.ok(simultaneousGateBindings.every(item=>item.inputId&&item.labelFor===item.inputId&&item.labelTargetsInput&&item.matchingIdCount===1),
+    'Each vault password label must point to exactly its own input.');
+  pass('Two simultaneous professional workspace gates use unique, correctly associated passphrase labels.');
+
+  const firstGate=page.locator('.hdpro-workspace [data-vault-gate]').first();
+  await firstGate.locator('input[name="passphrase"]').fill(PASS);
+  await firstGate.locator('button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-workspace-form]').length===2,null,{timeout:15000});
+  pass('Creating the shared DataVault in one open workspace unlocks every already-open gate in the same shell.');
+
   const status=await page.evaluate(()=>window.HalDo.DataVault.getStatus());
   assert.equal(status.storage,'indexeddb-encrypted');assert.equal(status.unlocked,true);
   assert.equal(status.keyPersistence,'memory-only');assert.equal(status.remoteSync,false);
