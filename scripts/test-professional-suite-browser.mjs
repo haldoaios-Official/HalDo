@@ -120,9 +120,11 @@ try{
     'Each vault password label must point to exactly its own input.');
   pass('Two simultaneous professional workspace gates use unique, correctly associated passphrase labels.');
 
-  const firstGate=page.locator('.hdpro-workspace [data-vault-gate]').first();
-  await firstGate.locator('input[name="passphrase"]').fill(PASS);
-  await firstGate.locator('button[type="submit"]').click();
+  // The second window is the active topmost window; interact with it so the
+  // other overlapping window does not intercept the pointer action.
+  const activeGate=page.locator('.hdpro-workspace [data-vault-gate]').last();
+  await activeGate.locator('input[name="passphrase"]').fill(PASS);
+  await activeGate.locator('button[type="submit"]').click();
   await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-workspace-form]').length===2,null,{timeout:15000});
   pass('Creating the shared DataVault in one open workspace unlocks every already-open gate in the same shell.');
 
