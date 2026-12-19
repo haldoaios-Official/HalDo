@@ -47,9 +47,11 @@ let lastSpeechViewerReadError='';
 let lastSpeechViewerSnapshot='';
 function readSpeechViewer(){
   try{
-    return execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
+    const snapshot=execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
       encoding:'utf8',windowsHide:true,timeout:5000,maxBuffer:4*1024*1024
     }).replace(/\r/g,'');
+    lastSpeechViewerReadError='';
+    return snapshot;
   }catch(error){
     const detail=(error.stderr||error.message||String(error)).toString();
     if(error.code==='ETIMEDOUT'){
@@ -81,7 +83,7 @@ function speechViewerDiagnostics(snapshot){
 async function expectSpeechViewerAnnouncement(expected,beforeViewer,description){
   const before=normalize(speechViewerContent(beforeViewer));
   const wanted=normalize(expected);
-  const deadline=Date.now()+7000;
+  const deadline=Date.now()+15000;
   let latest='';
   let current='';
   let delta='';
@@ -106,7 +108,8 @@ async function expectSpeechViewerAnnouncement(expected,beforeViewer,description)
   }
   throw new Error('NVDA Speech Viewer did not show the newly emitted announcement "'+expected+'" for '+description+
     '. Latest Speech Viewer text: '+current.slice(-1200)+
-    '. Reader diagnostics: '+speechViewerDiagnostics(latest).slice(-3000));
+    '. Reader diagnostics: '+speechViewerDiagnostics(latest).slice(-3000)+
+    (lastSpeechViewerReadError?' Last transient PowerShell reader timeout: '+lastSpeechViewerReadError.slice(0,1200):''));
 }
 async function readNvdaLog(){
   if(!process.env.NVDA_LOG_PATH)throw new Error('NVDA_LOG_PATH is missing; the native screenreader log cannot be read.');
@@ -340,6 +343,8 @@ try{
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
+  assert.match(screenreaderSource,/const deadline=Date\.now\(\)\+15000/);
+  assert.match(screenreaderSource,/Last transient PowerShell reader timeout/);
   assert.match(screenreaderSource,/async function activateWithKeyboard\(locator,description\)/);
   assert.match(screenreaderSource,/await locator\.press\(key,\{timeout:10000\}\)/);
   assert.doesNotMatch(screenreaderSource,/\.click\s*\(/,
@@ -348,6 +353,11 @@ try{
   assert.match(screenreaderSource,/if\(isFormControl\)await locator\.focus\(\{timeout:10000\}\)/);
   assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
   assert.match(speechViewerReaderSource,/TreeScope\]::Descendants/);
+  assert.ok(
+    speechViewerReaderSource.indexOf('$nativeChildren = @([HalDoWin32TextReader]::ReadSpeechViewerWindows())') <
+    speechViewerReaderSource.indexOf('$root = [System.Windows.Automation.AutomationElement]::RootElement'),
+    'The native Speech Viewer transcript reader must run before the slower UI Automation fallback.'
+  );
   assert.match(speechViewerReaderSource,/TextPattern/);
   assert.match(speechViewerReaderSource,/ValuePattern/);
   assert.match(speechViewerReaderSource,/LegacyIAccessiblePattern/);

@@ -364,113 +364,27 @@ public static class HalDoWin32TextReader
 '@
 Add-Type -TypeDefinition $interopSource -Language CSharp
 
-$root = [System.Windows.Automation.AutomationElement]::RootElement
-$windowNames = @(
-  'NVDA Speech Viewer',
-  'NVDA Sprachbetrachter',
-  'NVDA-Sprachbetrachter',
-  'NVDA Sprachausgaben-Betrachter',
-  'NVDA-Sprachausgaben-Betrachter'
-)
-
-# Search only direct desktop children for one Speech Viewer window.
-$desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
-$topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
-$window = $null
-$names = New-Object System.Collections.Generic.List[string]
-foreach ($item in $topLevel) {
-  try { $name = $item.Current.Name } catch { continue }
-  if ([string]::IsNullOrWhiteSpace($name)) { continue }
-  $names.Add($name)
-  if (($windowNames -contains $name) -or
-      ($name -match '(?i)(speech viewer|sprachbetrachter|sprachausgaben-betrachter)')) {
-    $window = $item
-    break
-  }
-}
-
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-if ($null -eq $window) {
-  [Console]::Write('__WINDOW_NOT_FOUND__ ' + ($names -join ' | '))
-  exit 0
-}
-
-# First read through UI Automation patterns.
-$elements = New-Object 'System.Collections.Generic.List[System.Windows.Automation.AutomationElement]'
-$elements.Add($window) | Out-Null
-$descendants = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $desktopCondition)
-foreach ($element in $descendants) { $elements.Add($element) | Out-Null }
-
 $parts = New-Object System.Collections.Generic.List[string]
 $diagnostics = New-Object System.Collections.Generic.List[string]
 $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
 
-# Only read text-bearing UIA patterns. A panel name or the startup checkbox is
-# metadata, not evidence that the actual Speech Viewer transcript is visible.
-foreach ($element in $elements) {
-  $controlType = ''
-  $name = ''
-  $className = ''
-  $automationId = ''
-  $nativeHandle = [IntPtr]::Zero
-  try { $controlType = $element.Current.ControlType.ProgrammaticName } catch { }
-  try { $name = $element.Current.Name } catch { }
-  try { $className = $element.Current.ClassName } catch { }
-  try { $automationId = $element.Current.AutomationId } catch { }
-  try { $nativeHandle = [IntPtr]$element.Current.NativeWindowHandle } catch { }
-
-  $elementText = ''
-  $canContainText = $controlType -match '(?i)(Edit|Document|Text|Custom)'
-  if ($canContainText) {
-    try {
-      $pattern = $element.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
-      $elementText = $pattern.DocumentRange.GetText(-1)
-    } catch { }
-
-    if ([string]::IsNullOrWhiteSpace($elementText)) {
-      try {
-        $pattern = $element.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-        $elementText = $pattern.Current.Value
-      } catch { }
-    }
-
-    if ([string]::IsNullOrWhiteSpace($elementText)) {
-      try {
-        $pattern = $element.GetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern)
-        $elementText = $pattern.Current.Value
-        if ([string]::IsNullOrWhiteSpace($elementText)) { $elementText = $pattern.Current.Name }
-      } catch { }
-    }
-  }
-
-  if (-not [string]::IsNullOrWhiteSpace($elementText)) {
-    $cleanText = $elementText.Trim()
-    if ($seen.Add($cleanText)) { $parts.Add($cleanText) }
-  } elseif ($diagnostics.Count -lt 30) {
-    $diagnostics.Add(
-      'uiaType=' + $controlType + '; class=' + $className +
-      '; automationId=' + $automationId + '; nativeHandle=' + $nativeHandle +
-      '; name=' + $name + '; textSource=unavailable'
-    )
-  }
-}
-
-# Keep the OS pointer on the title bar: NVDA deliberately pauses transcript
-# updates while the pointer rests over the RichEdit text control.
+# Prefer the native Speech Viewer/RichEdit route. UI Automation providers on
+# hosted Windows desktops can occasionally stall, while the actual transcript
+# is available directly from the known wx/RichEdit child window.
 $pointerParking = [HalDoWin32TextReader]::ParkPointerOnSpeechViewerTitleBar()
 $diagnostics.Add('pointerParking=' + $pointerParking)
-
-# The NVDA Speech Viewer uses a wx.TextCtrl with TE_RICH2. On Windows this is
-# a native RichEdit child; enumerate the real top-level HWND and read that
-# control directly instead of trusting a UIA label or checkbox name.
-$nativeChildren = [HalDoWin32TextReader]::ReadSpeechViewerWindows()
+$nativeChildren = @([HalDoWin32TextReader]::ReadSpeechViewerWindows())
+$windowFound = $false
 foreach ($child in $nativeChildren) {
+  if ($child.Caption -match '(?i)(speech viewer|sprachbetrachter|sprachausgaben-betrachter)') {
+    $windowFound = $true
+  }
   $isRichEdit = $child.ClassName -match '(?i)(RichEdit|^Edit$)'
   if ($isRichEdit -and -not [string]::IsNullOrWhiteSpace($child.Text)) {
     $cleanText = $child.Text.Trim()
     if ($seen.Add($cleanText)) { $parts.Add($cleanText) }
   }
-
   if ($diagnostics.Count -lt 80) {
     $diagnostics.Add(
       'nativeClass=' + $child.ClassName + '; nativeHandle=' + $child.Handle +
@@ -478,6 +392,98 @@ foreach ($child in $nativeChildren) {
       '; richEdit=' + $isRichEdit + '; readError=' + $child.ReadError
     )
   }
+}
+
+# UI Automation is a fallback for localized/alternate Speech Viewer window
+# names or when the native RichEdit provider temporarily exposes an empty text.
+if (-not $windowFound -or $parts.Count -eq 0) {
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  $windowNames = @(
+    'NVDA Speech Viewer',
+    'NVDA Sprachbetrachter',
+    'NVDA-Sprachbetrachter',
+    'NVDA Sprachausgaben-Betrachter',
+    'NVDA-Sprachausgaben-Betrachter'
+  )
+
+  $desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
+  $topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
+  $window = $null
+  $names = New-Object System.Collections.Generic.List[string]
+  foreach ($item in $topLevel) {
+    try { $name = $item.Current.Name } catch { continue }
+    if ([string]::IsNullOrWhiteSpace($name)) { continue }
+    $names.Add($name)
+    if (($windowNames -contains $name) -or
+        ($name -match '(?i)(speech viewer|sprachbetrachter|sprachausgaben-betrachter)')) {
+      $window = $item
+      break
+    }
+  }
+
+  if ($null -ne $window) {
+    $windowFound = $true
+    $elements = New-Object 'System.Collections.Generic.List[System.Windows.Automation.AutomationElement]'
+    $elements.Add($window) | Out-Null
+    $descendants = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $desktopCondition)
+    foreach ($element in $descendants) { $elements.Add($element) | Out-Null }
+
+    foreach ($element in $elements) {
+      $controlType = ''
+      $name = ''
+      $className = ''
+      $automationId = ''
+      $nativeHandle = [IntPtr]::Zero
+      try { $controlType = $element.Current.ControlType.ProgrammaticName } catch { }
+      try { $name = $element.Current.Name } catch { }
+      try { $className = $element.Current.ClassName } catch { }
+      try { $automationId = $element.Current.AutomationId } catch { }
+      try { $nativeHandle = [IntPtr]$element.Current.NativeWindowHandle } catch { }
+
+      $elementText = ''
+      $canContainText = $controlType -match '(?i)(Edit|Document|Text|Custom)'
+      if ($canContainText) {
+        try {
+          $pattern = $element.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
+          $elementText = $pattern.DocumentRange.GetText(-1)
+        } catch { }
+
+        if ([string]::IsNullOrWhiteSpace($elementText)) {
+          try {
+            $pattern = $element.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+            $elementText = $pattern.Current.Value
+          } catch { }
+        }
+
+        if ([string]::IsNullOrWhiteSpace($elementText)) {
+          try {
+            $pattern = $element.GetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern)
+            $elementText = $pattern.Current.Value
+            if ([string]::IsNullOrWhiteSpace($elementText)) { $elementText = $pattern.Current.Name }
+          } catch { }
+        }
+      }
+
+      if (-not [string]::IsNullOrWhiteSpace($elementText)) {
+        $cleanText = $elementText.Trim()
+        if ($seen.Add($cleanText)) { $parts.Add($cleanText) }
+      } elseif ($diagnostics.Count -lt 80) {
+        $diagnostics.Add(
+          'uiaType=' + $controlType + '; class=' + $className +
+          '; automationId=' + $automationId + '; nativeHandle=' + $nativeHandle +
+          '; name=' + $name + '; textSource=unavailable'
+        )
+      }
+    }
+  } elseif (-not $windowFound) {
+    [Console]::Write('__WINDOW_NOT_FOUND__ ' + ($names -join ' | '))
+    exit 0
+  }
+}
+
+if (-not $windowFound) {
+  [Console]::Write('__WINDOW_NOT_FOUND__')
+  exit 0
 }
 
 [Console]::Write('__WINDOW_FOUND__')
