@@ -39,7 +39,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\run-nvda-real-device-audio-test.ps1
 ```
 
-Der Ablauf prüft zuerst, ob Windows ein aktives Soundgerät erkennt. Anschließend erzeugt das Skript eine kurze 16-Bit-PCM-WAV-Datei und spielt sie synchron über die Windows-Multimedia-Funktion `PlaySoundW` auf dem aktuell konfigurierten Standard-Wiedergabegerät ab. Ein fehlgeschlagener Audioaufruf bricht den Test ab; zusätzlich muss der Bediener bestätigen, dass der Ton tatsächlich hörbar war. Die WAV-Datei bleibt im Nachweispaket erhalten. Danach lädt das Skript bei Bedarf NVDA 2026.3.2 von der offiziellen NV Access Download-Adresse herunter und überprüft die fest hinterlegte SHA-256-Prüfsumme, bevor NVDA gestartet wird.
+Der Ablauf prüft zuerst, ob Windows ein aktives Soundgerät erkennt. Zu Beginn der sichtbaren Chromium-Sitzung spielt der Test über die Web Audio API einen kurzen 880-Hz-Ton mit 700 ms Dauer auf dem Standard-Audioausgang des Browsers ab. Der Browser muss dafür einen laufenden AudioContext melden; zusätzlich muss der Bediener bestätigen, dass der Ton tatsächlich hörbar war. Das Browserprotokoll hält API, Frequenz und Sample-Rate fest. Danach lädt das Skript bei Bedarf NVDA 2026.3.2 von der offiziellen NV Access Download-Adresse herunter und überprüft die fest hinterlegte SHA-256-Prüfsumme, bevor NVDA gestartet wird.
 
 Die anschließende NVDA-Sitzung führt die 29 Sprachansagen aus. Für das tatsächliche Gerätehören verlangt das Skript zusätzlich acht ausdrücklich bestätigte repräsentative Ansagen:
 
@@ -67,9 +67,8 @@ artifacts/haldo-nvda-real-device-audio-evidence.zip
 Die strukturierte Bestätigung liegt hier:
 
 ```text
-artifacts/nvda-real-device-audio/audible-confirmation.json
+artifacts/nvda-real-device-audio/audible-confirmation.json 
 
-artifacts/nvda-real-device-audio/system-test-tone.wav
 ```
 
 Das Paket enthält die Geräte-/Versionsangaben, die NVDA-Prüfsumme, die acht Antworten und die Testprotokolle. Verwende ausschließlich synthetische Testdaten und prüfe die Protokolle vor dem Teilen auf versehentlich enthaltene persönliche Informationen.
