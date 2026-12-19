@@ -79,7 +79,7 @@ CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe
 
 ## Aktueller verifizierter Stand – 19.12.2026
 
-**Tatsächlicher PR-Branch-Head:** `58b27893d03f8a139ea8f96664229a84e569f96d` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.  
+**PR #289:** Open · Draft · ungemergt. Die nachfolgenden automatisierten Funktionsnachweise beziehen sich auf den ausdrücklich genannten Produkt-/Code-Evidenz-Head und den dazugehörigen Workflow-Lauf; reine Dokumentations-/Katalogsynchronisierungen werden davon getrennt ausgewiesen.  
 **Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`; `3c8a108b` und `58b27893` enthalten Test-/Reader-Korrekturen und Dokumentationsnachweise, keine zusätzlichen Produktoberflächen-Änderungen.  
 **Aktueller `main`-Head nach dem separaten Zwischenrelease:** `4522bf73cfea33ce69092a8c99cecef511d6310b`.
 
