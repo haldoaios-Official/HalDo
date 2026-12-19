@@ -310,11 +310,17 @@ try{
   assert.match(realDeviceAudioScript,/Hast du den browserbasierten 880-Hz-Testton/);
   assert.doesNotMatch(realDeviceAudioScript,/PlaySoundW|\[Console\]::Beep|system-test-tone\.wav/);
   const screenreaderSource=await fs.readFile(new URL(import.meta.url),'utf8');
+  const speechViewerReaderSource=await fs.readFile(reader,'utf8');
   assert.match(screenreaderSource,/async function playPhysicalDeviceTestTone\(page\)/);
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
   assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
+  assert.match(speechViewerReaderSource,/TreeScope\]::Descendants/);
+  assert.match(speechViewerReaderSource,/TextPattern/);
+  assert.match(speechViewerReaderSource,/ValuePattern/);
+  assert.match(speechViewerReaderSource,/LegacyIAccessiblePattern/);
+  assert.match(speechViewerReaderSource,/__UIA_DIAGNOSTICS__/);
   assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
   console.log('Real-device NVDA audio checklist contract: a browser Web Audio tone is played first, then all eight announcements require explicit audible confirmation.');
