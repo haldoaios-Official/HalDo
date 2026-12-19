@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 106181
+      "size": 107680
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6142,7 +6142,7 @@
       "type": "PowerShell-Skript",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21319
+      "size": 24072
     },
     {
       "path": "scripts/run-nvda-real-device-audio-test.ps1",
@@ -6639,7 +6639,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33226
+      "size": 33994
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",

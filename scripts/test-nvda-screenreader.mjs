@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 if(process.platform!=='win32')throw new Error('The NVDA speech-session test must run on Windows.');
 const ROOT=process.cwd();
 const reader=path.join(ROOT,'scripts','read-nvda-speech-viewer.ps1');
+const readerSource=await fs.readFile(reader,'utf8');
 const output=path.join(ROOT,'artifacts','nvda-screenreader-speech.log');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
@@ -31,6 +32,15 @@ const errors=[];
 const checks=[];
 let speechAnnouncements=0;
 function pass(message){checks.push(message);console.log('PASS '+message);}
+assert.ok(readerSource.includes('SendMessageTimeoutW'),
+  'Speech Viewer cross-process reads must use the bounded SendMessageTimeout API.');
+assert.ok(readerSource.includes('SMTO_ABORTIFHUNG'),
+  'Speech Viewer cross-process reads must fail fast when the window is hung.');
+assert.match(readerSource,/WindowMessageTimeoutMs\s*=\s*1500/,
+  'Every native Speech Viewer window message must have a 1.5-second upper bound.');
+assert.ok(!/\bSendMessage\s*\(/.test(readerSource),
+  'Unbounded synchronous SendMessage calls are forbidden in the Speech Viewer reader.');
+pass('NVDA Speech Viewer native window messages are bounded to 1500 ms and abort if the target window is hung.');
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function activateWithKeyboard(locator,description){
   await locator.focus({timeout:10000});
@@ -535,7 +545,7 @@ try{
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Fehler während der echten NVDA-Sitzung.');
   assert.equal(speechAnnouncements,29,'The eight-app NVDA session must verify exactly 29 real speech announcements.');
-  assert.equal(checks.length,30,'The NVDA job must pass 30 total checks: 29 speech announcements plus the JavaScript-error assertion.');
+  assert.equal(checks.length,31,'The NVDA job must pass 31 total checks: 29 speech announcements, the Speech Viewer reader-safety guard, and the JavaScript-error assertion.');
   console.log('HalDo NVDA Screenreader: '+speechAnnouncements+'/29 real speech announcements verified; '+checks.length+'/'+checks.length+' total checks passed.');
 }finally{
   if(browser)await browser.close();
