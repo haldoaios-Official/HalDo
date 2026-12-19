@@ -342,6 +342,21 @@ try{
     'The physical-device runner must restore its caller environment after NVDA exits.');
   assert.doesNotMatch(realDeviceAudioScript,/Remove-Item Env:HALDO_REAL_DEVICE_AUDIO/,
     'The physical-device runner must restore a pre-existing audio-test flag instead of always deleting it.');
+  const environmentSnapshotIndex = realDeviceAudioScript.indexOf("$previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')");
+  const outerTryIndex = realDeviceAudioScript.indexOf("\ntry {", environmentSnapshotIndex);
+  const nvdaEnvironmentSetIndex = realDeviceAudioScript.indexOf("$env:NVDA_PATH = $nvda");
+  const cleanupFinallyIndex = realDeviceAudioScript.indexOf("\nfinally {\n  try {", nvdaEnvironmentSetIndex);
+  const processStopIndex = realDeviceAudioScript.indexOf("Stop-Process -Id $nvdaProcess.Id -Force", cleanupFinallyIndex);
+  const restoreFinallyIndex = realDeviceAudioScript.indexOf("  } finally {\n    # Restore the caller's process environment", cleanupFinallyIndex);
+  const environmentRestoreIndex = realDeviceAudioScript.indexOf("[Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')", restoreFinallyIndex);
+  const evidenceWriteIndex = realDeviceAudioScript.indexOf("if (Test-Path $speechLog)", cleanupFinallyIndex);
+  assert.ok(environmentSnapshotIndex >= 0 && outerTryIndex > environmentSnapshotIndex,
+    'Environment values must be captured before the local NVDA test enters its protected try/finally lifecycle.');
+  assert.ok(nvdaEnvironmentSetIndex > outerTryIndex && cleanupFinallyIndex > nvdaEnvironmentSetIndex,
+    'Temporary NVDA environment values must be applied only inside the protected test lifecycle.');
+  assert.ok(processStopIndex > cleanupFinallyIndex && restoreFinallyIndex > processStopIndex &&
+    environmentRestoreIndex > restoreFinallyIndex && evidenceWriteIndex > environmentRestoreIndex,
+    'NVDA must be stopped before a nested finally restores all caller environment values, and evidence packaging must follow cleanup.');
   assert.match(realDeviceAudioScript,/HALDO_PHYSICAL_AUDIO_TEST_TONE_PLAYED/);
   assert.match(realDeviceAudioScript,/Hast du den browserbasierten 880-Hz-Testton/);
   assert.doesNotMatch(realDeviceAudioScript,/PlaySoundW|\[Console\]::Beep|system-test-tone\.wav/);
