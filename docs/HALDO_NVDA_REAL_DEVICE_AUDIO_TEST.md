@@ -16,7 +16,7 @@ Der Windows-CI-Lauf installiert die offizielle NVDA-Version, prüft deren SHA-25
 | Musikstudio | 9 | Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Tembûr |
 | **Gesamt** | **29** | **8 Apps** |
 
-Der aktuelle Windows-CI-Nachweis für den zuletzt geprüften PR-Head ist [Run 50420079641](https://github.com/haldoaios-Official/HalDo/actions/runs/50420079641). Er belegt, dass NVDA die Ansagen an die Sprachausgabe übergibt und der Speech Viewer geöffnet ist. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
+Der aktuelle Windows-CI-Nachweis für den zuletzt geprüften PR-Head ist [Run 50422803355](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355). Er belegt, dass NVDA die Ansagen an die Sprachausgabe übergibt und der Speech Viewer geöffnet ist. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
 
 ## Lokaler Hörtest auf einem echten Windows-PC
 
@@ -81,9 +81,10 @@ CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe
 ## Aktueller verifizierter Stand – 19.12.2026
 
 - **PR:** [#289](https://github.com/haldoaios-Official/HalDo/pull/289), weiterhin Open · Draft · ungemergt.
-- **Exakter geprüfter Branch-Head:** `3c27322ed461189ce76163874a5f978f881be991`.
-- **GitHub Actions auf diesem Head:** 19/19 erfolgreich abgeschlossen, 0 fehlgeschlagen und 0 aktiv.
-- **NVDA-Workflow:** [Run 50420079641](https://github.com/haldoaios-Official/HalDo/actions/runs/50420079641), vollständig erfolgreich. Der Windows-Job meldet 29/29 echte NVDA-Sprachereignisse und 30/30 Gesamtprüfungen. Zusätzlich wurde die dynamische Formular-, Tastatur- und Mobil-Accessibility-Regression im selben Job erfolgreich ausgeführt.
-- **CI-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50420079641/artifacts/17281497460), Artefakt-ID `17281497460`, SHA-256 `2efc6ebe7d2f9e254269f7b12dd011628238c26045fa2d446f5365e2741d676b`.
+- **Exakter geprüfter Branch-Head:** `099fee0c79d6a3da766e9f15403fc9f0953e74eb`.
+- **GitHub Actions auf diesem Head:** **19/19 erfolgreich abgeschlossen**, 0 fehlgeschlagen, 0 aktiv und 0 in Warteschlange.
+- **NVDA-Workflow:** [Run 50422803355](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355), vollständig erfolgreich. Der Windows-Job meldet 29/29 echte NVDA-Sprachereignisse über acht Apps und 30/30 Gesamtprüfungen. Zusätzlich bestanden die dynamische Formular-, Tastatur- und Mobil-Accessibility-Regression.
+- **CI-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355/artifacts/17281613931), Artefakt-ID `17281613931`, SHA-256 `b9192328fbde22d51555b73021cb657339fc93de238647f9da9eab7cd66ec26c`.
+- **Anatomie-Workflow:** [Run 50422803115](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803115), vollständig erfolgreich. Der kanonische Anatomie-Browser bestand **34/34 Checks**; der zusammengesetzte Skelett-Viewer lud **179/179 lokale GLB-Teile**. Vier fix referenzierte Becken-GLBs bleiben in einer separaten Quellgruppe mit ursprünglichen Node-Transforms. 36 regionale Kandidaten sind auf ihre SHA-fixierten GLB-Pfade und Quellrahmen abgebildet; manipulierte Beobachtungsimporte werden abgewiesen. Keine ungefangenen Browserfehler.
 
-Der Artefakt-Fingerabdruck identifiziert das hochgeladene CI-ZIP. Er ist kein Nachweis für eine hörbare Wiedergabe. Die acht physischen Hörbestätigungen wurden durch diesen Cloud-Runner nicht ausgeführt und bleiben auf einem echten Windows-Gerät offen. Der PR wurde durch diesen Prüflauf nicht gemergt; `main` und GitHub Pages wurden dadurch nicht verändert.
+Der NVDA-Artefakt-Fingerabdruck identifiziert das hochgeladene CI-ZIP. Er ist kein Nachweis für eine hörbare Wiedergabe. Die acht physischen Hörbestätigungen wurden durch diesen Cloud-Runner nicht ausgeführt und bleiben auf einem echten Windows-Gerät offen. Der lokale Testton und die acht positiven Geräte-Hörbestätigungen sind weiterhin erforderlich. Der PR wurde durch diese Prüfläufe nicht gemergt; `main` und GitHub Pages wurden dadurch nicht verändert.
