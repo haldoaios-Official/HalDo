@@ -270,6 +270,7 @@
             tx.objectStore('vaults').add(meta);
           }).then(function () {
             sessionKeys.set(VAULT_ID, key);
+            dispatchUnlockEvent('create');
             emitAudit('vault-create', 'success', 'encrypted-vault', 0);
             return { created: true, unlocked: true };
           });
@@ -307,6 +308,7 @@
       return deriveKey(normalized, unbase64(meta.salt, 16)).then(function (key) {
         return verifyKey(meta, key).then(function () {
           sessionKeys.set(VAULT_ID, key);
+          dispatchUnlockEvent('unlock');
           emitAudit('vault-unlock', 'success', 'encrypted-vault', 0);
           return { unlocked: true };
         });
@@ -331,6 +333,14 @@
     try {
       window.dispatchEvent(new CustomEvent('haldo:datavault-locked', {
         detail: { vaultId: VAULT_ID, reason: reason || 'manual' }
+      }));
+    } catch (_) {}
+  }
+
+  function dispatchUnlockEvent(reason) {
+    try {
+      window.dispatchEvent(new CustomEvent('haldo:datavault-unlocked', {
+        detail: { vaultId: VAULT_ID, reason: reason || 'unlock' }
       }));
     } catch (_) {}
   }
@@ -636,6 +646,7 @@
             });
           }).then(function () {
             sessionKeys.set(VAULT_ID, key);
+            dispatchUnlockEvent('backup-import');
             emitAudit('backup-import', 'success', 'encrypted-backup', validated.records.length);
             return { imported: true, records: validated.records.length, unlocked: true };
           });
