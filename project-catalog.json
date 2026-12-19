@@ -6128,7 +6128,7 @@
       "type": "PowerShell-Skript",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6753
+      "size": 7524
     },
     {
       "path": "scripts/solve-anatomy-landmark-registration.mjs",
@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19006
+      "size": 22839
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
