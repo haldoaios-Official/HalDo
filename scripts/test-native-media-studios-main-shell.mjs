@@ -418,6 +418,34 @@ try {
   assert.equal(await apiRoot.locator('#ak-export').count(),0,'Plaintext provider-key export must be absent.');
   assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,'Legacy plaintext entries must be clearly disclosed.');
   assert.match(await apiRoot.locator('[data-legacy-key-warning]').innerText(),/widerruft keinen Schlüssel beim jeweiligen Anbieter/i);
+
+  // Dismissing the confirmation must preserve the local legacy values.
+  page.once('dialog',dialog=>dialog.dismiss());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Cancelling legacy-key cleanup must keep the warning visible.');
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    legacyApiKeys,
+    'Cancelling legacy-key cleanup must not modify stored values.'
+  );
+
+  // A failed storage write must not produce a false cleanup success.
+  await injectQuotaFailure(apiKey,'legacy-key cleanup');
+  page.once('dialog',dialog=>dialog.accept());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'A failed storage write must keep the legacy warning visible.');
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    legacyApiKeys,
+    'A failed storage write must leave the original legacy values intact.'
+  );
+  assert.match(await page.locator('#toasts .toast').last().innerText(),
+    /Lokale Alt-Key-Kopien konnten nicht entfernt werden/i);
+  await restoreQuotaFailure();
+
+  // Only a confirmed, successful write may clear the local copies.
   page.once('dialog',dialog=>dialog.accept());
   await apiRoot.locator('[data-remove-legacy-keys]').click();
   await apiRoot.locator('[data-legacy-key-clean]').waitFor();
