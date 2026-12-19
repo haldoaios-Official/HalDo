@@ -24,61 +24,7 @@ Write-Host ('Windows: ' + (Get-CimInstance Win32_OperatingSystem).Caption)
 Write-Host ('Node.js: ' + $nodeVersion)
 Write-Host 'Erkannte Soundgeräte:'
 $soundDevices | ForEach-Object { Write-Host (' - ' + $_.Name) }
-Write-Host 'Jetzt wird eine kurze WAV-Datei über das Windows-Standard-Wiedergabegerät abgespielt.'
-$tonePath = Join-Path $evidence 'system-test-tone.wav'
-$sampleRate = 44100
-$sampleCount = [int]($sampleRate * 0.7)
-$bytesPerSample = 2
-$dataBytes = $sampleCount * $bytesPerSample
-$waveStream = [System.IO.File]::Open($tonePath, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
-$waveWriter = [System.IO.BinaryWriter]::new($waveStream)
-try {
-  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('RIFF'))
-  $waveWriter.Write([int32](36 + $dataBytes))
-  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('WAVE'))
-  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('fmt '))
-  $waveWriter.Write([int32]16)
-  $waveWriter.Write([int16]1) # PCM
-  $waveWriter.Write([int16]1) # mono
-  $waveWriter.Write([int32]$sampleRate)
-  $waveWriter.Write([int32]($sampleRate * $bytesPerSample))
-  $waveWriter.Write([int16]$bytesPerSample)
-  $waveWriter.Write([int16]16)
-  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('data'))
-  $waveWriter.Write([int32]$dataBytes)
-  $fadeSamples = [double]$sampleRate * 0.03
-  for ($i = 0; $i -lt $sampleCount; $i++) {
-    $time = $i / [double]$sampleRate
-    $fadeIn = [Math]::Min(1.0, $i / $fadeSamples)
-    $fadeOut = [Math]::Min(1.0, ($sampleCount - 1 - $i) / $fadeSamples)
-    $envelope = [Math]::Max(0.0, [Math]::Min($fadeIn, $fadeOut))
-    $sample = [int16]([Math]::Round([Math]::Sin(2 * [Math]::PI * 880 * $time) * 0.18 * 32767 * $envelope))
-    $waveWriter.Write($sample)
-  }
-}
-finally {
-  $waveWriter.Dispose()
-}
-
-if (-not ('HalDoAudioPlayback' -as [type])) {
-  Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class HalDoAudioPlayback {
-    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", SetLastError = true, CharSet = CharSet.Unicode)]
-    public static extern bool PlaySound(string pszSound, IntPtr hmod, uint fdwSound);
-}
-'@
-}
-# SND_FILENAME | SND_NODEFAULT; without SND_ASYNC the playback call is synchronous.
-$playFlags = [uint32]0x00020002
-$played = [HalDoAudioPlayback]::PlaySound($tonePath, [IntPtr]::Zero, $playFlags)
-if (-not $played) {
-  $audioError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
-  throw "Windows konnte den WAV-Testton nicht über das Standard-Wiedergabegerät abspielen (Win32-Fehler $audioError)."
-}
-$beep = (Read-Host 'Hast du den Testton klar über dein aktuell ausgewähltes Windows-Ausgabegerät (Lautsprecher/Kopfhörer) gehört? (j/n)').Trim().ToLowerInvariant()
-if ($beep -notin @('j','ja','y','yes')) { throw 'Audiotest nicht bestätigt. Kein NVDA-Audio-Nachweis.' }
+Write-Host 'Der hörbare Testton wird zu Beginn der folgenden Chromium-Sitzung über die Web Audio API ausgegeben.'
 
 $version = '2026.3.2'
 $expectedHash = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
@@ -132,7 +78,20 @@ try {
     $testCode = $LASTEXITCODE
   } catch { $testError = $_.Exception.Message }
 
-  if ($testCode -eq 0 -and -not $testError) {
+  $toneMarker = $false
+  if (Test-Path $nodeLog) {
+    $toneMarker = [bool](Select-String -Path $nodeLog -Pattern '^HALDO_PHYSICAL_AUDIO_TEST_TONE_PLAYED' -Quiet)
+  }
+  $toneConfirmed = $false
+  if ($toneMarker) {
+    $toneReply = (Read-Host 'Hast du den browserbasierten 880-Hz-Testton über dein aktuell ausgewähltes Windows-Ausgabegerät klar gehört? (j/n)').Trim().ToLowerInvariant()
+    $toneConfirmed = ($toneReply -in @('j','ja','y','yes'))
+    if (-not $toneConfirmed) { $testError = 'Der physische Testton wurde nicht als hörbar bestätigt.' }
+  } elseif (-not $testError) {
+    $testError = 'Chromium hat keinen erfolgreichen physischen Audio-Testton protokolliert.'
+  }
+
+  if ($testCode -eq 0 -and -not $testError -and $toneConfirmed) {
     $expected = @(
       @{App='Arztbuch';Name='Passphrase (mindestens 12 Zeichen)'},
       @{App='E-Mail';Name='E-Mail-Adresse'},
@@ -173,9 +132,10 @@ $result = [ordered]@{
   nvdaVersion = $version
   nvdaInstallerSha256 = $actualHash
   detectedSoundDevices = @($soundDevices | ForEach-Object { $_.Name })
-  systemTestToneHeardByUser = $true
-  systemTestToneFile = 'system-test-tone.wav'
-  systemTestTonePlayback = 'winmm.dll PlaySoundW via Windows default multimedia output'
+  systemTestToneHeardByUser = $toneConfirmed
+  systemTestTonePlayback = 'Chromium Web Audio API via Windows default browser output'
+  systemTestToneFrequencyHz = 880
+  systemTestToneDurationMs = 700
   automatedTestExitCode = $testCode
   automatedTestError = $testError
   audibleAnnouncements = @($answers)
@@ -186,7 +146,7 @@ $result | ConvertTo-Json -Depth 6 | Set-Content -Path $summaryPath -Encoding UTF
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path (Join-Path $evidence '*') -DestinationPath $zipPath -Force
 Write-Host ('Nachweispaket: ' + $zipPath) -ForegroundColor Cyan
-if ($testCode -ne 0 -or $testError -or -not $allAudible) {
+if ($testCode -ne 0 -or $testError -or -not $toneConfirmed -or -not $allAudible) {
   throw 'Hörbarer NVDA-Test NICHT bestanden. PR #289 bleibt Draft.'
 }
 Write-Host 'BESTANDEN: Systemton und alle acht NVDA-Ansagen wurden hörbar bestätigt.' -ForegroundColor Green
