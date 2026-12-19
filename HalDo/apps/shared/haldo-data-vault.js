@@ -554,9 +554,13 @@
   }
 
   function list(appId) {
-    requireKey();
+    var key = requireKey();
+    var operationEpoch = lockEpoch;
     var expectedAppId = appId == null ? null : normalizeAppId(appId);
     return idbGetAll('records').then(function (items) {
+      if (lockEpoch !== operationEpoch || sessionKeys.get(VAULT_ID) !== key) {
+        throw new Error('Der Tresor wurde während des Lesens gesperrt.');
+      }
       return items.filter(function (item) {
         return item.vaultId === VAULT_ID &&
           (expectedAppId == null || normalizeAppId(item.appId) === expectedAppId);
