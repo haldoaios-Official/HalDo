@@ -227,9 +227,11 @@ try{
   await page.evaluate(()=>window.HalDo.DataVault.open());
   const vaultWindow=page.locator('.hdv1-root').last();
   await vaultWindow.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+  await vaultWindow.getByLabel('Titel',{exact:true}).waitFor({state:'visible',timeout:10000});
+  await vaultWindow.getByLabel('Inhalt',{exact:true}).waitFor({state:'visible',timeout:10000});
   await vaultWindow.getByRole('searchbox',{name:'DataVault-Einträge durchsuchen'}).waitFor({state:'visible',timeout:10000});
   await vaultWindow.getByRole('button',{name:'Datensatz Synthetic case file löschen'}).waitFor({state:'visible',timeout:10000});
-  pass('DataVault search and delete actions expose distinct, descriptive accessible names to screen readers.');
+  pass('DataVault record title/body fields are programmatically labelled; search and record deletion expose descriptive accessible names.');
   await page.evaluate(()=>window.HalDo.DataVault.lockAll());
   await page.waitForFunction(()=>{
     const root=document.querySelector('.hdv1-root');
@@ -548,6 +550,7 @@ try{
   await store.waitFor({state:'visible',timeout:15000});
   await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
   await store.getByText('HalDo Anwälte App Pro',{exact:true}).waitFor({state:'visible',timeout:10000});
+  await store.getByRole('button',{name:'App HalDo Anwälte App Pro öffnen'}).waitFor({state:'visible',timeout:10000});
   const categories=await store.locator('[data-store-category] option').allTextContents();
   assert.ok(categories.includes('A'));
   pass('Existing AppStore/Registry launcher displays the real runtime catalogue, supports search and reflects dynamic A-Z categories.');
@@ -697,6 +700,8 @@ try{
   await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
   await laws.locator('[data-law-search]').fill('Grundgesetz');
   await laws.getByText('Grundgesetz',{exact:false}).waitFor({state:'visible',timeout:10000});
+  await laws.getByRole('searchbox',{name:'Gesetzesverzeichnis durchsuchen'}).waitFor({state:'visible',timeout:10000});
+  await laws.getByRole('button',{name:'Gesetz GG Grundgesetz verschlüsselt merken'}).waitFor({state:'visible',timeout:10000});
   assert.equal(await laws.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').count(),1);
   await laws.locator('[data-law-save="GG"]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('gesetze-pro').then(items=>items.length===1),null,{timeout:15000});
