@@ -11,7 +11,7 @@
   var DEFAULT_LANGUAGE = 'de-DE';
   var LANGUAGES = [
     ['de-DE','Deutsch'],['en-US','English (US)'],['en-GB','English (UK)'],
-    ['ku-TR','Kurmancî / Êzîdî'],['ckb-IQ','Kurdî (Soranî)'],['tr-TR','Türkçe'],
+    ['ku-TR','Kurmancî'],['ckb-IQ','Kurdî (Soranî)'],['tr-TR','Türkçe'],
     ['ar-SA','العربية'],['fa-IR','فارسی'],['fr-FR','Français'],['es-ES','Español'],
     ['it-IT','Italiano'],['ru-RU','Русский'],['nl-NL','Nederlands'],['pl-PL','Polski'],
     ['pt-PT','Português'],['sv-SE','Svenska'],['da-DK','Dansk'],['nb-NO','Norsk'],
@@ -258,22 +258,94 @@
     try { var status=H.JarvisProvider.status(); return status&&typeof status.state==='string'?status.state:'error'; }
     catch (_) { return 'error'; }
   }
+  function getBrowserVoices(locale) {
+    var prefix = String(locale || '').split('-')[0].toLowerCase();
+    if (!prefix) return [];
+    try {
+      return global.speechSynthesis && typeof global.speechSynthesis.getVoices === 'function' ?
+        global.speechSynthesis.getVoices().filter(function (voice) {
+          return String(voice.lang || '').toLowerCase().split('-')[0] === prefix;
+        }).map(function (voice) {
+          return { name:String(voice.name || ''), language:String(voice.lang || '') };
+        }) : [];
+    } catch (_) { return []; }
+  }
+  function getLanguageCapabilities(locale) {
+    var selected = localeFromLegacy(locale) || currentLanguage;
+    var language = LANGUAGES.find(function (item) { return item[0] === selected; });
+    var browserVoices = getBrowserVoices(selected);
+    var ttsApiAvailable = !!(global.speechSynthesis && typeof global.speechSynthesis.speak === 'function' &&
+      typeof global.SpeechSynthesisUtterance === 'function');
+    var Recognition = global.SpeechRecognition || global.webkitSpeechRecognition;
+    var sttApiAvailable = typeof Recognition === 'function';
+    var voiceCoreConfig = {};
+    try {
+      if (H.VoiceCore && typeof H.VoiceCore.getConfig === 'function') {
+        voiceCoreConfig = H.VoiceCore.getConfig() || {};
+      }
+    } catch (_) {}
+    var endpointConfigured = voiceCoreConfig.endpointConfigured === true;
+    var i18nCode = selected === 'ckb-IQ' ? 'ckb' : osLanguageCode(selected);
+    var translationDictionaryPresent = false;
+    try {
+      translationDictionaryPresent = !!(H.i18n && typeof H.i18n.listLangs === 'function' &&
+        H.i18n.listLangs().indexOf(i18nCode) >= 0);
+    } catch (_) {}
+    var themeLanguages = ['de','en','tr','ku','ar','fa','fr','es','it','ru'];
+    var rtl = ['ar-SA','fa-IR','he-IL','ur-PK','ckb-IQ'].indexOf(selected) >= 0;
+    return {
+      locale:selected,
+      name:language ? language[1] : selected,
+      selectable:!!language,
+      ui:{
+        documentLocaleAvailable:!!global.document && !!global.document.documentElement,
+        rtl:rtl,
+        themeDictionaryPresent:themeLanguages.indexOf(osLanguageCode(selected)) >= 0,
+        translationDictionaryPresent:translationDictionaryPresent,
+        fullAppTranslationVerified:false
+      },
+      speechToText:{
+        browserApiAvailable:sttApiAvailable,
+        requestedLocale:selected,
+        localeQualityVerified:false,
+        note:'Eine vorhandene Browser-SpeechRecognition-API beweist weder Dialektqualität noch Offline-Verarbeitung.'
+      },
+      textToSpeech:{
+        browserApiAvailable:ttsApiAvailable,
+        matchingBrowserVoices:browserVoices,
+        matchingBrowserVoiceCount:browserVoices.length,
+        localeQualityVerified:false,
+        providerEndpointConfigured:endpointConfigured,
+        providerConnectionTested:false
+      },
+      personalVoiceClone:{
+        status:'not-verified',
+        configuredVoiceIdPresent:!!String(voiceCoreConfig.voiceId || '').trim(),
+        providerEndpointConfigured:endpointConfigured,
+        ownerIdentityVerified:false,
+        localeQualityVerified:false
+      },
+      singingVoice:{
+        status:'separate-provider-required',
+        providerConnected:false,
+        localeQualityVerified:false,
+        note:'Normale TTS-/Sprechstimmen sind kein Nachweis für eine singende Stimme.'
+      },
+      culturalContext:{
+        ezidi:{ isLanguage:false, type:'culture-and-knowledge-context', selectedSeparately:true }
+      }
+    };
+  }
   function getSnapshot() {
     var voiceState = H.VoiceHub && typeof H.VoiceHub.getState === 'function' ? H.VoiceHub.getState() : null;
     var identityStatus = H.IdentityBridge && typeof H.IdentityBridge.getStatus === 'function' ?
       H.IdentityBridge.getStatus() : { installed:false, identityAvailable:!!H.LivingIdentity };
     var device = H.DeviceHub && typeof H.DeviceHub.getSnapshot === 'function' ? H.DeviceHub.getSnapshot() : null;
     var personas = H.LivingAvatar && typeof H.LivingAvatar.getPersonas === 'function' ? H.LivingAvatar.getPersonas() : [];
-    var voices = [];
-    try {
-      voices = global.speechSynthesis && typeof global.speechSynthesis.getVoices === 'function' ?
-        global.speechSynthesis.getVoices().filter(function (voice) {
-          return String(voice.lang || '').toLowerCase().indexOf(currentLanguage.split('-')[0].toLowerCase()) === 0;
-        }).map(function (voice) { return { name:voice.name, language:voice.lang }; }) : [];
-    } catch (_) {}
+    var voices = getBrowserVoices(currentLanguage);
     return {
       version:'1.0.0',
-      language:{ locale:currentLanguage, available:LANGUAGES.length, matchingBrowserVoices:voices, compatibilitySynced:compatibilitySynced },
+      language:{ locale:currentLanguage, available:LANGUAGES.length, matchingBrowserVoices:voices, capabilities:getLanguageCapabilities(currentLanguage), compatibilitySynced:compatibilitySynced },
       integrations:{
         voiceHub:!!(H.VoiceHub && typeof H.VoiceHub.process === 'function' && typeof H.VoiceHub.speak === 'function'),
         jarvis:!!(H.Jarvis && typeof H.Jarvis.execute === 'function' && typeof H.Jarvis.open === 'function'),
@@ -473,6 +545,7 @@
     getLanguage:getLanguage,
     setLanguage:setLanguage,
     getLanguages:getLanguages,
+    getLanguageCapabilities:getLanguageCapabilities,
     getSnapshot:getSnapshot,
     process:process,
     speak:speak,

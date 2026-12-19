@@ -48,7 +48,17 @@ Der Sprach-/Regional-Auswahldialog enthält derzeit 40 Einträge, unter anderem:
 - Niederländisch, Polnisch, Portugiesisch, Schwedisch, Dänisch, Norwegisch, Finnisch, Griechisch
 - Hindi, Urdu, Punjabi, Bengali, Chinesisch, Japanisch, Koreanisch, Vietnamesisch, Indonesisch, Swahili und weitere Sprachen
 
-**Wichtige Grenze:** 40 auswählbare Locales bedeuten nicht 40 vollständig übersetzte Apps und garantieren nicht, dass Browser oder Gerät eine passende Stimme oder Spracherkennung installiert haben. Die vorhandenen zentralen UI-Übersetzungen decken derzeit nur einen kleineren Teil der Sprachliste ab. Kurmancî/Êzîdî und Sorani bleiben ausdrücklich als gewünschte Sprachen sichtbar; echte Sprachqualität muss pro Browser oder angebundenem Anbieter getestet werden.
+**Wichtige Grenze:** 40 auswählbare Locales bedeuten nicht 40 vollständig übersetzte Apps und garantieren nicht, dass Browser oder Gerät eine passende Stimme oder Spracherkennung installiert haben.
+
+Die zentrale API `H.AssistantCore.getLanguageCapabilities(locale)` trennt nun pro Locale:
+- UI-/Theme-/Wörterbuch-Katalogeintrag von einer vollständigen Übersetzung aller Apps;
+- vorhandene Browser-TTS- und SpeechRecognition-APIs von tatsächlich installierten passenden Stimmen bzw. getesteter Dialektqualität;
+- einen nur konfigurierten Voice-Core-Endpunkt von einer getesteten Provider-Verbindung;
+- eine beliebige Voice-ID von einer verifizierten eigenen Stimme;
+- normale TTS-Sprachausgabe von einem separaten KI-Gesangsmodell.
+
+Die Reportfelder `localeQualityVerified`, `ownerIdentityVerified` und `providerConnectionTested` bleiben ausdrücklich `false`, bis echte, sprachspezifische Audio-/Transkriptions-/Einwilligungs- und Providerprüfungen hinterlegt sind. Die API fordert weder Mikrofonberechtigungen an noch sendet sie Test-Audio oder Netzwerkanfragen.
+ Die vorhandenen zentralen UI-Übersetzungen decken derzeit nur einen kleineren Teil der Sprachliste ab. Kurmancî/Êzîdî und Sorani bleiben ausdrücklich als gewünschte Sprachen sichtbar; echte Sprachqualität muss pro Browser oder angebundenem Anbieter getestet werden.
 
 ## KI-Backend und Geräte
 
