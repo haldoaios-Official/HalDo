@@ -16,7 +16,7 @@ Der Windows-CI-Lauf installiert die offizielle NVDA-Version, prüft deren SHA-25
 | Musikstudio | 9 | Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Tembûr |
 | **Gesamt** | **29** | **8 Apps** |
 
-Der aktuelle Windows-CI-Nachweis für den zuletzt geprüften PR-Head ist [Run 50422803355](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355). Er belegt, dass NVDA die Ansagen an die Sprachausgabe übergibt und der Speech Viewer geöffnet ist. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
+Der aktuelle Windows-CI-Nachweis für den vollständig geprüften PR-Head `d54ef83ac3d3cc5e1514084d53ff1eae6b5ed973` ist [Run 50473444567](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567). Er bestätigt 29/29 NVDA-Sprachansagen im sichtbaren Speech Viewer und 30/30 Gesamtprüfungen. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
 
 ## Lokaler Hörtest auf einem echten Windows-PC
 
@@ -75,16 +75,17 @@ Das Paket enthält die Geräte-/Versionsangaben, die NVDA-Prüfsumme, die acht A
 
 ## Freigaberegel
 
-CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe sind drei getrennte Nachweisstufen. Die ersten beiden werden im Windows-CI-Lauf automatisiert geprüft. Die dritte gilt erst nach dem lokalen Testton und den acht positiven Hörbestätigungen auf einem echten Windows-Gerät als bestanden.
+CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe sind drei getrennte Nachweisstufen. Die ersten beiden werden im Windows-CI-Lauf automatisiert geprüft. Die dritte gilt erst nach dem lokalen Testton und den acht positiven Hörbestätigungen auf ein## Aktueller verifizierter Stand – 19.12.2026
 
+**Exakter CI-Head:** `d54ef83ac3d3cc5e1514084d53ff1eae6b5ed973` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.
 
-## Aktueller verifizierter Stand – 19.12.2026
+- **Vollständiger Pull-Request-CI-Lauf:** [19/19 Workflows erfolgreich](https://github.com/haldoaios-Official/HalDo/actions?query=branch%3Afeat%2Fhaldo-chat-emoji-pro-max-20261217), 0 fehlgeschlagen, 0 aktiv, 0 in Warteschlange.
+- **Windows NVDA:** [Run 50473444567](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567) vollständig erfolgreich. NVDA 2026.3.2 hat **29/29 tatsächliche Sprachansagen in acht HalDo-Apps** ausgegeben; jede Ansage wurde mit dem sichtbaren Speech Viewer abgeglichen. Der Job meldet **30/30 Gesamtprüfungen**. Die vorgelagerte dynamische Formular-, Tastatur- und Mobil-Accessibility-Suite bestand **45/45 Checks**.
+- **CI-Nachweisartefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567/artifacts/17303759234), Artefakt-ID `17303759234`, SHA-256 `7af2f48f290b569667a266827101ec8d7da061d271cf9f3c5f528348e50b7c4a`.
+- **App Inventory Audit:** [Run 50473444375](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444375), **80/80 Workflow-Schritte** erfolgreich und **305 PASS-markierte Logzeilen**. Der Project Explorer bestätigt **1.009/1.009 Repositorydateien**, alle Byte-Größen und Statussummen stimmen exakt. Read-only-Smokes gegen die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- **Farbige Anatomie / Skelett-Viewer:** [Run 50473444383](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444383) vollständig erfolgreich: kanonischer Anatomie-Browser **34/34 Checks**, zusätzlich 77 PASS-markierte Anatomie-/Geometrieprüfungen und **179/179 lokale GLB-Teile** im sichtbaren Skelett-Viewer. Die vier Becken-GLBs bleiben in einer getrennten Quellgruppe mit ursprünglichen Node-Transforms. 36 regionale Kandidaten sind SHA-gepinnt; verfälschte Beobachtungsimporte werden abgewiesen. Die Prüfungen sind keine medizinische oder klinische Fachfreigabe.
+- **Weitere erfolgreich geprüfte Bereiche:** Media Studios, Arztbuch-Tresor, Experience System, Shared Control, Router AI, Jarvis, Cloudflare-Worker-Grundlage, Live Wallpapers, persönlicher Avatar, Health-/Budget-Speicher, A–Z-Katalog und Update Center.
 
-- **PR:** [#289](https://github.com/haldoaios-Official/HalDo/pull/289), weiterhin Open · Draft · ungemergt.
-- **Exakter geprüfter Branch-Head:** `099fee0c79d6a3da766e9f15403fc9f0953e74eb`.
-- **GitHub Actions auf diesem Head:** **19/19 erfolgreich abgeschlossen**, 0 fehlgeschlagen, 0 aktiv und 0 in Warteschlange.
-- **NVDA-Workflow:** [Run 50422803355](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355), vollständig erfolgreich. Der Windows-Job meldet 29/29 echte NVDA-Sprachereignisse über acht Apps und 30/30 Gesamtprüfungen. Zusätzlich bestanden die dynamische Formular-, Tastatur- und Mobil-Accessibility-Regression.
-- **CI-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803355/artifacts/17281613931), Artefakt-ID `17281613931`, SHA-256 `b9192328fbde22d51555b73021cb657339fc93de238647f9da9eab7cd66ec26c`.
-- **Anatomie-Workflow:** [Run 50422803115](https://github.com/haldoaios-Official/HalDo/actions/runs/50422803115), vollständig erfolgreich. Der kanonische Anatomie-Browser bestand **34/34 Checks**; der zusammengesetzte Skelett-Viewer lud **179/179 lokale GLB-Teile**. Vier fix referenzierte Becken-GLBs bleiben in einer separaten Quellgruppe mit ursprünglichen Node-Transforms. 36 regionale Kandidaten sind auf ihre SHA-fixierten GLB-Pfade und Quellrahmen abgebildet; manipulierte Beobachtungsimporte werden abgewiesen. Keine ungefangenen Browserfehler.
+Der Windows-CI-Nachweis bestätigt NVDA-Sprachereignisse und deren sichtbare Textausgabe, **nicht** das tatsächliche Hören durch einen Menschen. Der lokale Testton (880 Hz, 700 ms) und die acht positiven Geräte-Hörbestätigungen müssen weiterhin auf einem echten Windows-PC mit Lautsprecher oder Kopfhörer ausgeführt werden. Diese physische Hörprüfung ist offen.
 
-Der NVDA-Artefakt-Fingerabdruck identifiziert das hochgeladene CI-ZIP. Er ist kein Nachweis für eine hörbare Wiedergabe. Die acht physischen Hörbestätigungen wurden durch diesen Cloud-Runner nicht ausgeführt und bleiben auf einem echten Windows-Gerät offen. Der lokale Testton und die acht positiven Geräte-Hörbestätigungen sind weiterhin erforderlich. Der PR wurde durch diese Prüfläufe nicht gemergt; `main` und GitHub Pages wurden dadurch nicht verändert.
+**Unveränderte Freigabegrenze:** PR #289 bleibt Open · Draft · ungemergt. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages wurden nicht geändert. Die erfolgreichen Live-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website und belegen keinen PR-Branch-Deploy.

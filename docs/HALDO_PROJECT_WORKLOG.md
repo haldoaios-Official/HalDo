@@ -550,3 +550,18 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 **Produktabnahme bleibt streng:** 0 Apps vollständig akzeptiert, 10 Apps teilweise browsergeprüft, 86 Apps offen. Chat Pro, Emoji Pro Max und Musikstudio haben weiterhin die dokumentierten Provider-/Backend-Grenzen; alle neun Release-Gates je Teilnachweis bleiben offen.
 
 **Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
+
+
+### PR #289 – NVDA-Speech-Viewer stabilisiert, 19/19 CI-Workflows bestanden – 19.12.2026
+
+**Exakter verifizierter PR-Head:** `d54ef83ac3d3cc5e1514084d53ff1eae6b5ed973` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.
+
+- **Vollständige PR-Validierung:** 19/19 GitHub-Actions-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50473444567](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567):** 29/29 echte Sprachansagen über acht Apps; jede Ansage wurde im sichtbaren Speech Viewer nachgewiesen. 30/30 Gesamtchecks. Die dynamische Formular-/Keyboard-/Mobile-Accessibility-Suite bestand 45/45. Der vorangegangene Test-Head stoppte nach 23 bestätigten Ansagen im Musikstudio an einem zeitweisen leeren/ausbleibenden Speech-Viewer-Snapshot. Die Reader-Reihenfolge ist jetzt native-first mit UI-Automation als Fallback; die Retry-Frist wurde auf 15 Sekunden erweitert, und vorübergehende PowerShell-Lese-Timeouts werden protokolliert.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567/artifacts/17303759234), ID `17303759234`, SHA-256 `7af2f48f290b569667a266827101ec8d7da061d271cf9f3c5f528348e50b7c4a`.
+- **App Inventory – [Run 50473444375](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444375):** 80/80 Workflow-Schritte, 305 PASS-markierte Logzeilen, 1.009/1.009 Dateien mit bytegenau stimmenden Kataloggrößen. Read-only-Smokes auf der bestehenden Main-Website: Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50473444383](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444383):** kanonischer Anatomie-Browser 34/34 Checks, 77 PASS-markierte Anatomie-/Geometrieprüfungen und 179/179 lokale GLB-Teile im sichtbaren Skelett-Viewer. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe; 36 regionale Kandidaten sind SHA-gepinnt, manipulierte Beobachtungsimporte werden fail-closed abgewiesen. Keine medizinische oder klinische Fachfreigabe.
+- Die übrigen 16 Workflows desselben Heads – darunter Media Studios, Arztbuch-Tresor, Experience System, Shared Control, Router AI, Jarvis, Worker, Avatar, Storage, Budget, Wallpapers, Welcome, A–Z und Update Center – sind ebenfalls erfolgreich.
+- **Physischer Hörtest bleibt offen:** Die Cloud-CI belegt NVDA-Sprachereignisse und Speech-Viewer-Text, nicht die tatsächliche Hörbarkeit am persönlichen Windows-Gerät. Der lokale 880-Hz-Testton und acht bestätigte Geräteansagen stehen weiterhin aus.
+- **Produktabnahme bleibt getrennt:** Die CI-Runde ist kein vollständiger App-Release. Offene individuelle App-Release-Gates bleiben offen; Anatomie-Checks sind keine klinische Validierung.
+- **Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
