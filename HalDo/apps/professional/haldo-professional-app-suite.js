@@ -327,12 +327,12 @@
             '<div style="grid-column:1/-1"><button type="submit" style="padding:11px 16px;border-radius:10px;background:rgba(0,229,255,.16);border:1px solid var(--accent,#00e5ff);color:inherit;font-weight:700">Verschlüsselt speichern</button></div>' +
           '</form><p data-workspace-status role="status" aria-live="polite" style="margin-top:8px;min-height:20px;color:#86efac">' + esc(statusText) + '</p>' +
         '</section>' +
-        '<section style="margin-top:14px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px"><h3 style="flex:1">Gespeicherte Einträge</h3><input data-workspace-search type="search" value="' + esc(query) + '" placeholder="Einträge durchsuchen …" style="padding:9px;border-radius:9px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3))"></div>' +
+        '<section style="margin-top:14px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px"><h3 style="flex:1">Gespeicherte Einträge</h3><input data-workspace-search type="search" aria-label="Gespeicherte Einträge durchsuchen" value="' + esc(query) + '" placeholder="Einträge durchsuchen …" style="padding:9px;border-radius:9px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3))"></div>' +
         (visible.length ? visible.map(function (item) {
           var p = item.payload;
           var summary = Object.keys(p).filter(function (key) { return ['appId','createdAt','updatedAt'].indexOf(key) < 0 && p[key]; })
             .map(function (key) { return '<div style="font-size:12px;margin-top:3px"><b>' + esc(key) + ':</b> ' + esc(p[key]) + '</div>'; }).join('');
-          return '<article style="padding:12px;border:1px solid rgba(0,229,255,.16);border-radius:12px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(p.title || p.name || 'Eintrag') + '</b><button type="button" data-workspace-delete="' + esc(item.id) + '" style="padding:6px 9px;border-radius:8px;background:rgba(255,80,80,.12);border:1px solid rgba(255,120,120,.4);color:inherit">Löschen</button></div>' + summary + '</article>';
+          return '<article style="padding:12px;border:1px solid rgba(0,229,255,.16);border-radius:12px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(p.title || p.name || 'Eintrag') + '</b><button type="button" data-workspace-delete="' + esc(item.id) + '" aria-label="Eintrag ' + esc(p.title || p.name || 'Eintrag') + ' löschen" style="padding:6px 9px;border-radius:8px;background:rgba(255,80,80,.12);border:1px solid rgba(255,120,120,.4);color:inherit">Löschen</button></div>' + summary + '</article>';
         }).join('') : '<p style="opacity:.7;padding:12px">Noch keine Einträge in diesem Arbeitsbereich.</p>') +
         '</section>';
       root.querySelector('[data-workspace-form]').addEventListener('submit', function (event) {
