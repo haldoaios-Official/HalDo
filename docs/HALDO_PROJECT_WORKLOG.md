@@ -741,3 +741,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Technische Härtung: Der native Speech-Viewer-Leser verwendete synchrone `SendMessage`-Aufrufe gegen ein Fenster außerhalb des Testprozesses ohne eigenes Abbruchlimit. Diese vier Text-/Längenabfragen verwenden jetzt `SendMessageTimeoutW` mit `SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT` und einer Obergrenze von 1.500 ms. Ein blockierter RichEdit-Thread kann dadurch den NVDA-Leser nicht mehr unbegrenzt festhalten; Fehler werden als Diagnose zurückgegeben, nicht als erfolgreiche Textansage gewertet.
 - Regression: `scripts/test-nvda-screenreader.mjs` prüft statisch, dass der Leser die Timeout-API nutzt, `SMTO_ABORTIFHUNG` setzt, das 1.500-ms-Limit enthält und keine unbeschränkten `SendMessage`-Aufrufe mehr enthält.
 - Diese Änderung ist ein Reader-/Teststabilitäts-Fix. Sie bestätigt noch keine neue NVDA-Ansage; dafür ist ein frischer Windows-NVDA-Lauf auf dem neuen Commit erforderlich. Kein Release-Gate wird dadurch geschlossen.
+
+
+### NVDA-Regression – Testinitialisierung geordnet – 19.12.2026
+- Bei statischer Review der neuen Reader-Sicherheitsassertions erkannt: Der PASS-Helper verwendete die Prüfliste vor deren Initialisierung.
+- Korrektur: Assertions werden erst ausgeführt, nachdem `checks` angelegt und der PASS-Helper verfügbar ist. Die eigentliche Reader-Grenze bleibt unverändert: `SendMessageTimeoutW`, `SMTO_ABORTIFHUNG`, max. 1.500 ms und kein ungebundener `SendMessage`-Aufruf.
+- Die Korrektur muss im frischen NVDA-Lauf auf dem neuen Commit bestätigt werden; ältere 29/29-Sprachansagen gehören zum vorherigen Reader-Head.
