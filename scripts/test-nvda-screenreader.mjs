@@ -339,6 +339,12 @@ try{
   assert.match(speechViewerReaderSource,/EnumChildWindows/);
   assert.match(speechViewerReaderSource,/EnumWindows/);
   assert.match(speechViewerReaderSource,/ReadSpeechViewerWindows/);
+  assert.match(speechViewerReaderSource,/EM_GETTEXTEX/);
+  assert.match(speechViewerReaderSource,/EM_GETTEXTLENGTHEX/);
+  assert.match(speechViewerReaderSource,/ReadRichEditText/);
+  assert.match(speechViewerReaderSource,/VirtualAllocEx/);
+  assert.match(speechViewerReaderSource,/WriteProcessMemory/);
+  assert.match(speechViewerReaderSource,/ReadProcessMemory/);
   assert.match(speechViewerReaderSource,/__SPEECH_TEXT__/);
   assert.match(speechViewerReaderSource,/__READER_DIAGNOSTICS__/);
   assert.match(speechViewerReaderSource,/nativeClass=/);

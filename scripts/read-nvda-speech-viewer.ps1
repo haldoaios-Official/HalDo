@@ -14,7 +14,34 @@ public static class HalDoWin32TextReader
 {
     private const uint WM_GETTEXT = 0x000D;
     private const uint WM_GETTEXTLENGTH = 0x000E;
+    private const uint EM_GETTEXTEX = 0x045E;
+    private const uint EM_GETTEXTLENGTHEX = 0x045F;
+    private const uint GTL_PRECISE_NUMCHARS = 0x000A;
+    private const uint PROCESS_VM_OPERATION = 0x0008;
+    private const uint PROCESS_VM_READ = 0x0010;
+    private const uint PROCESS_VM_WRITE = 0x0020;
+    private const uint PROCESS_QUERY_INFORMATION = 0x0400;
+    private const uint MEM_COMMIT_RESERVE = 0x3000;
+    private const uint MEM_RELEASE = 0x8000;
+    private const uint PAGE_READWRITE = 0x04;
     private const int MaxTextLength = 1048576;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GETTEXTLENGTHEX
+    {
+        public uint Flags;
+        public uint CodePage;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GETTEXTEX
+    {
+        public uint ByteCapacity;
+        public uint Flags;
+        public uint CodePage;
+        public IntPtr DefaultCharacter;
+        public IntPtr UsedDefaultCharacter;
+    }
 
     private delegate bool EnumChildProc(IntPtr hwnd, IntPtr lParam);
     private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
@@ -31,6 +58,27 @@ public static class HalDoWin32TextReader
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int maxCount);
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint desiredAccess, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, UIntPtr size, uint allocationType, uint protect);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool VirtualFreeEx(IntPtr process, IntPtr address, UIntPtr size, uint freeType);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool WriteProcessMemory(IntPtr process, IntPtr address, IntPtr buffer, UIntPtr size, out UIntPtr written);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool ReadProcessMemory(IntPtr process, IntPtr address, [Out] byte[] buffer, UIntPtr size, out UIntPtr read);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 
@@ -44,6 +92,133 @@ public static class HalDoWin32TextReader
         public string Caption { get; set; }
         public string Text { get; set; }
         public int TextLength { get; set; }
+        public string ReadError { get; set; }
+    }
+
+    private static bool WriteRemoteStructure(IntPtr process, IntPtr remoteAddress, object value, out string error)
+    {
+        error = String.Empty;
+        int size = Marshal.SizeOf(value);
+        IntPtr local = Marshal.AllocHGlobal(size);
+        try
+        {
+            Marshal.StructureToPtr(value, local, false);
+            UIntPtr written;
+            if (!WriteProcessMemory(process, remoteAddress, local, new UIntPtr((uint)size), out written) ||
+                written.ToUInt64() != (ulong)size)
+            {
+                error = "WriteProcessMemory failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+                return false;
+            }
+            return true;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(local);
+        }
+    }
+
+    // EM_GETTEXTEX uses pointers in messages above WM_USER. Those pointers
+    // must refer to the target RichEdit process, so marshal the structures and
+    // output buffer into that process and copy the Unicode result back.
+    private static string ReadRichEditText(IntPtr hwnd, out int length, out string error)
+    {
+        length = 0;
+        error = String.Empty;
+        uint processId;
+        if (GetWindowThreadProcessId(hwnd, out processId) == 0 || processId == 0)
+        {
+            error = "Cannot resolve RichEdit process ID (Win32 " + Marshal.GetLastWin32Error() + ").";
+            return String.Empty;
+        }
+
+        uint access = PROCESS_VM_OPERATION | PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_QUERY_INFORMATION;
+        IntPtr process = OpenProcess(access, false, processId);
+        if (process == IntPtr.Zero)
+        {
+            error = "OpenProcess failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+            return String.Empty;
+        }
+
+        IntPtr remoteLengthInfo = IntPtr.Zero;
+        IntPtr remoteTextInfo = IntPtr.Zero;
+        IntPtr remoteBuffer = IntPtr.Zero;
+        try
+        {
+            var lengthInfo = new GETTEXTLENGTHEX {
+                Flags = GTL_PRECISE_NUMCHARS,
+                CodePage = 1200
+            };
+            int lengthInfoSize = Marshal.SizeOf(typeof(GETTEXTLENGTHEX));
+            remoteLengthInfo = VirtualAllocEx(process, IntPtr.Zero, new UIntPtr((uint)lengthInfoSize), MEM_COMMIT_RESERVE, PAGE_READWRITE);
+            if (remoteLengthInfo == IntPtr.Zero)
+            {
+                error = "VirtualAllocEx for GETTEXTLENGTHEX failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+                return String.Empty;
+            }
+            if (!WriteRemoteStructure(process, remoteLengthInfo, lengthInfo, out error)) return String.Empty;
+
+            long reported = SendMessage(hwnd, EM_GETTEXTLENGTHEX, remoteLengthInfo, IntPtr.Zero).ToInt64();
+            if (reported < 0)
+            {
+                error = "EM_GETTEXTLENGTHEX returned " + reported + ".";
+                return String.Empty;
+            }
+            length = (int)Math.Min(reported, MaxTextLength);
+            int capacityChars = Math.Max(2, length + 1);
+            int capacityBytes = checked(capacityChars * 2);
+
+            var textInfo = new GETTEXTEX {
+                ByteCapacity = (uint)capacityBytes,
+                Flags = 0,
+                CodePage = 1200,
+                DefaultCharacter = IntPtr.Zero,
+                UsedDefaultCharacter = IntPtr.Zero
+            };
+            int textInfoSize = Marshal.SizeOf(typeof(GETTEXTEX));
+            remoteTextInfo = VirtualAllocEx(process, IntPtr.Zero, new UIntPtr((uint)textInfoSize), MEM_COMMIT_RESERVE, PAGE_READWRITE);
+            remoteBuffer = VirtualAllocEx(process, IntPtr.Zero, new UIntPtr((uint)capacityBytes), MEM_COMMIT_RESERVE, PAGE_READWRITE);
+            if (remoteTextInfo == IntPtr.Zero || remoteBuffer == IntPtr.Zero)
+            {
+                error = "VirtualAllocEx for GETTEXTEX/buffer failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+                return String.Empty;
+            }
+            if (!WriteRemoteStructure(process, remoteTextInfo, textInfo, out error)) return String.Empty;
+
+            long copied = SendMessage(hwnd, EM_GETTEXTEX, remoteTextInfo, remoteBuffer).ToInt64();
+            if (copied <= 0)
+            {
+                error = "EM_GETTEXTEX returned " + copied + " (reported chars " + length + ").";
+                return String.Empty;
+            }
+
+            int bytesToRead = checked((int)Math.Min((copied + 1) * 2, capacityBytes));
+            byte[] bytes = new byte[bytesToRead];
+            UIntPtr bytesRead;
+            if (!ReadProcessMemory(process, remoteBuffer, bytes, new UIntPtr((uint)bytesToRead), out bytesRead))
+            {
+                error = "ReadProcessMemory for RichEdit text failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+                return String.Empty;
+            }
+
+            int actualBytes = (int)Math.Min(bytesRead.ToUInt64(), (ulong)bytes.Length);
+            if ((actualBytes & 1) != 0) actualBytes--;
+            string value = Encoding.Unicode.GetString(bytes, 0, actualBytes).TrimEnd('\0');
+            length = value.Length;
+            if (String.IsNullOrWhiteSpace(value))
+            {
+                error = "EM_GETTEXTEX returned an empty Unicode buffer.";
+                return String.Empty;
+            }
+            return value;
+        }
+        finally
+        {
+            if (remoteBuffer != IntPtr.Zero) VirtualFreeEx(process, remoteBuffer, UIntPtr.Zero, MEM_RELEASE);
+            if (remoteTextInfo != IntPtr.Zero) VirtualFreeEx(process, remoteTextInfo, UIntPtr.Zero, MEM_RELEASE);
+            if (remoteLengthInfo != IntPtr.Zero) VirtualFreeEx(process, remoteLengthInfo, UIntPtr.Zero, MEM_RELEASE);
+            CloseHandle(process);
+        }
     }
 
     private static string ReadText(IntPtr hwnd, out int length)
@@ -78,12 +253,20 @@ public static class HalDoWin32TextReader
         var caption = new StringBuilder(1024);
         GetWindowText(hwnd, caption, caption.Capacity);
 
+        string readError = String.Empty;
+        if (String.IsNullOrWhiteSpace(text) &&
+            className.ToString().IndexOf("RICHEDIT", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            text = ReadRichEditText(hwnd, out length, out readError);
+        }
+
         return new ChildText {
             Handle = hwnd,
             ClassName = className.ToString(),
             Caption = caption.ToString(),
             Text = text,
-            TextLength = length
+            TextLength = length,
+            ReadError = readError
         };
     }
 
@@ -233,8 +416,8 @@ foreach ($child in $nativeChildren) {
   if ($diagnostics.Count -lt 80) {
     $diagnostics.Add(
       'nativeClass=' + $child.ClassName + '; nativeHandle=' + $child.Handle +
-      '; caption=' + $child.Caption + '; wmGetTextLength=' + $child.TextLength +
-      '; richEdit=' + $isRichEdit
+      '; caption=' + $child.Caption + '; richEditTextLength=' + $child.TextLength +
+      '; richEdit=' + $isRichEdit + '; readError=' + $child.ReadError
     )
   }
 }
