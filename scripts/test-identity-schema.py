@@ -565,6 +565,20 @@ def main():
         "UPDATE tenant_memberships SET membership_status='active' WHERE tenant_id='t1' AND user_id='u1'"
     )
 
+    # Audit evidence is append-only; corrections must be recorded as new events.
+    db.execute(
+        "INSERT INTO audit_events(audit_event_id,tenant_id,actor_user_id,event_type,outcome,redacted_metadata_json,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("audit-append-only", "t1", "u1", "schema.test", "succeeded", "{}", now)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE audit_events SET outcome='failed' WHERE audit_event_id='audit-append-only'"
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM audit_events WHERE audit_event_id='audit-append-only'"
+    )
+
     # Reject malformed JSON payloads and invalid media digest data at the database boundary.
     expect_integrity_error(
         db,
@@ -788,8 +802,9 @@ def main():
     print("PASS personal human portraits, avatar variants and speech/singing voice modes are represented separately.")
     print("PASS private profile defaults are unique per owner and voice mode.")
     print("PASS usage records require tenant membership and idempotency.")
+    print("PASS audit events are append-only and cannot be changed or deleted.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 11/11 assertion groups passed.")
+    print("HalDo identity schema: 12/12 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
