@@ -1,6 +1,6 @@
 # HalDo Musikstudio – sicherer KI-Song-Adaptervertrag
 
-**Stand:** 17.12.2026  
+**Stand:** 19.12.2026  
 **Aktives Modul:** HalDo/apps/music-studio-pro/music-studio-pro.js  
 **Status:** Lokaler Text-zu-Instrumental-Entwurf vorhanden. Ein produktiver KI-Lyrics-/Audio-Provider ist noch nicht verbunden.
 
@@ -117,7 +117,19 @@ Der offizielle API-Server weist ausdrücklich auf eine In-Memory-Queue und In-Me
 - API-Server-Hinweis zur In-Memory-Queue / workers=1: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py
 
 ACE-Step 1.5 bleibt ein Kandidat, kein in HalDo eingebundener oder laufender Dienst. Diese Prüfung ist eine Architekturgrundlage, keine Deployment- oder Qualitätsfreigabe.
-## 5. Freigabegates vor einem echten KI-Provider
+## 5. Vorhandene Worker-Grenze – fail-closed (19.12.2026)
+
+Der Cloudflare-Worker enthält nun die getrennten Routen:
+
+- GET /api/haldo/music/v1/health
+- POST /api/haldo/music/v1/lyrics
+- POST /api/haldo/music/v1/songs
+
+Die Health-Route antwortet absichtlich mit HTTP 503 und backend_not_configured. Lyrics- und Song-POSTs akzeptieren nur einen exakten same-origin Origin-Header; fehlender oder fremder Origin wird mit HTTP 403 abgewiesen. Auch bei same-origin antwortet der Worker weiterhin mit HTTP 503. Die Request-Bodies werden nicht gelesen und es erfolgt kein Provider-Aufruf. Nicht unterstützte Methoden liefern 405, unbekannte API-Pfade 404; API-Anfragen fallen nicht auf statische Assets zurück.
+
+Wichtige Grenze: Diese Routen sind noch keine Authentifizierung und kein produktiver Provider. Der Worker hat weiterhin keine Benutzer-Sitzungen, CSRF-Ausgabe/-Prüfung, Identitätsprüfung, Rate-Limits, Kontingente, persistente Task-Queue, Audio-Download oder Secret-gebundene ACE-Step-/LLM-Anbindung. window.HalDoServices.music wird durch diese Änderung nicht bereitgestellt. Die Song-Studio-KI-Schaltflächen bleiben daher weiterhin deaktiviert; es werden keine Prompts oder Liedtexte übertragen. Es wurde nichts deployed und keine Provider-Zugangsdaten wurden eingerichtet.
+
+## 6. Freigabegates vor einem echten KI-Provider
 
 - [ ] Geschütztes Backend mit Authentifizierung, CORS, Rate-Limits, Kontingenten und Secret-Verwaltung.
 - [ ] Asynchrones Task-Polling, Abbruch, Timeout und Providerfehler nachgewiesen.
