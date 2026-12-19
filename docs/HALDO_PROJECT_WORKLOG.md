@@ -708,3 +708,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Passwort-, Backup-Datei-, Titel- und Inhaltsfelder im DataVault sind jetzt eindeutig über Label/ID verbunden. Die IDs werden je Fenster aus einer eindeutigen Fensterkennung abgeleitet, damit mehrere gleichzeitig geöffnete Tresorfenster keine Label-Kollisionen erzeugen.
 - AppStore-Startknöpfe und Gesetzes-Merkaktionen tragen app-/gesetzesspezifische zugängliche Namen; die Gesetzes-Suche hat einen eigenen Accessible Name.
 - Der Chromium-Vertrag prüft diese Namen/Labels im tatsächlichen Haupt-Shell-Kontext zusätzlich zu den vorherigen DataVault- und Fach-App-Such-/Löschprüfungen.
+
+### DataVault-Metadaten-Leserace – 19.12.2026
+- `list()` bindet eine laufende IndexedDB-Metadatenabfrage an den beim Start aktiven Arbeitsschlüssel und dessen Sperr-Epoch.
+- Trifft eine lokale oder tabübergreifende Sperre vor Rückgabe der Liste ein, wird die Abfrage abgelehnt und liefert keine veralteten Datensatz-Metadaten an den Aufrufer.
+- Der Chromium-Vertrag startet eine echte asynchrone IndexedDB-Listenabfrage und sperrt den Tresor unmittelbar im selben Browser-Task. Die nachfolgende Promise-Auflösung muss die Sperre erkennen und die Liste ablehnen.
