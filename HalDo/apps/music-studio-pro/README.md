@@ -42,6 +42,36 @@ Der bestehende „Vocal Synth“-Kanal ist eine programmierte Synth-Spur, keine 
 
 ## Vollständiger Produktplan
 
-Die fachlichen Anforderungen, Sprachen-/Voice-Matrix, KI-Modellrecherche, Umsetzungsetappen und Release-Kriterien stehen in [HALDO_MUSIC_STUDIO_MASTERPLAN.md](../../../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md) und [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md).
+Die fachlichen Anforderungen, Sprachen-/Voice-Matrix, KI-Modellrecherche, Umsetzungsetappen und Release-Kriterien stehen in [HALDO_MUSIC_STUDIO_MASTERPLAN.md](../../../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md), [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md) und im [sicheren KI-Song-Adaptervertrag](../../../docs/HALDO_MUSIC_AI_ADAPTER.md).
 
 **Regel:** Das Musikstudio darf erst als vollständige professionelle DAW oder KI-Musikstudio bezeichnet werden, wenn Aufnahme, MIDI, Instrumente, KI-Generierung, Voice/Vocal und Export auf echten End-to-End-Abläufen getestet sind. Musik und Videostudio bleiben zwei eigenständige Apps.
+
+## Song Studio – UI und Adaptervertrag (Arbeitsstand 17.12.2026)
+
+Im Integrationszweig `feat/haldo-chat-emoji-pro-max-20261217` wird die vorhandene DAW um den Tab **„Song erstellen“** ergänzt. Der Entwurf gehört zum bestehenden Projekt `music_studio_pro_v1` und wird gemeinsam mit diesem gespeichert.
+
+- Songidee und eigener Liedtext (editierbar, bis 30.000 Zeichen).
+- Auswahl im gespeicherten Songentwurf für Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch, Arabisch, Französisch, Türkisch, Spanisch, Italienisch, Latein und Russisch. Diese Auswahlwerte sind Sprachwünsche/Metadaten und keine Provider- oder Qualitätsfreigabe.
+- Genre, Stimmung, weibliche/männliche Stimme, Duett, Chor oder Instrumental sowie Instrumentenauswahl (u. a. Tembûr, Daf und Duduk).
+- HalDo-Porträt aus `PersonalPhotoLibrary.getForApp('music-studio')` als lokale Künstlerdarstellung.
+- Ohne Adapter sind beide KI-Schaltflächen deaktiviert. Es wird keine lokale Song- oder KI-Simulation als echte Generierung ausgegeben.
+
+### Sicherer Backend-Vertrag
+
+Die öffentliche GitHub-Pages-App enthält keine Zugangsschlüssel. Ein vertrauenswürdiger, separat bereitgestellter Dienst kann `window.HalDoServices.music` bereitstellen:
+
+- `generateLyrics(payload)` → Liedtext als String oder `{ lyrics: string }`.
+- `generateSong(payload)` → `{ audioBlob: Blob, fileName?: string }` oder `{ audioUrl: string, mimeType?: string }`. Eine URL muss denselben Origin wie HalDo verwenden.
+
+Der Adapter erhält die Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform, Dauer, Tempo und Instrumente. Generiertes Audio wird durch dieselbe geprüfte Import-/Decode-Strecke wie normale Audiodateien verarbeitet und – wenn alle Prüfungen erfolgreich sind – als lokales Audio-Asset gespeichert und in das Arrangement eingefügt. Es gelten weiterhin die Importgrenzen von 20 MB, 180 Sekunden und maximal 64 Audio-Clips. Die URL-Variante wird ausschließlich same-origin geladen.
+
+**Wichtig:** Im Arbeitsstand ist noch kein produktiver Lyrics-/Audio-Provider verbunden. ACE-Step 1.5 bleibt ein zu prüfender selbst betriebener Modellkandidat. Ein Testadapter in Chromium ist ausschließlich ein deterministischer Prüfdienst und kein echter KI-Provider. Kurmancî, Soranî, Badînî, Goranî/Hawramî und weitere Zielsprachen gelten erst nach echten Hör- und Muttersprachprüfungen als unterstützt.
+
+### Lokaler Text-zu-Instrumental-Entwurf
+
+Der Button **„Instrumental-Entwurf lokal bauen“** erzeugt aus Songbeschreibung und Lyrics vier editierbare Patterns: Intro, Strophe, Refrain und Bridge. Daraus wird ein Acht-Takt-Arrangement mit Piano-Roll-Noten und Drum-/Synth-Patterns aufgebaut. Tempo, Melodie und rhythmische Muster werden reproduzierbar aus dem Entwurf abgeleitet und können anschließend im vorhandenen Sequencer, Piano Roll, Mixer und WAV-/MIDI-Export bearbeitet werden.
+
+Diese lokale Funktion erzeugt **keinen KI-Gesang** und nutzt keine echten Tembûr-/Daf-/Duduk-Samples. Die ausgewählten Instrumentnamen sind derzeit Produktionswünsche für einen verbundenen Musikprovider; die lokale Skizze nutzt die vorhandenen HalDo Synth-/Drum-Spuren. Vorhandene Patterns und Audio-Clips bleiben im Projekt erhalten; das Ersetzen des aktiven Acht-Takt-Arrangements wird bei vorhandenen Inhalten bestätigt.
+
+Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in [HALDO_MUSIC_AI_ADAPTER.md](../../../docs/HALDO_MUSIC_AI_ADAPTER.md) dokumentiert.
+

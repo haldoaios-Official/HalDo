@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-16",
+  "lastUpdated": "2026-12-17",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -65,17 +65,17 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 23,
-    "runtimeRegistryApps": 95,
-    "staticCategoryIds": 123,
-    "staticCategoryIdsUnique": 123,
+    "dynamicRegistryApps": 24,
+    "runtimeRegistryApps": 96,
+    "staticCategoryIds": 124,
+    "staticCategoryIdsUnique": 124,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 134,
+    "allMappedCategoryIds": 135,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 95,
+    "registeredAppsMapped": 96,
     "unresolvedPlannedIds": 39,
-    "unnamedPlanSlots": 241,
+    "unnamedPlanSlots": 240,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -587,7 +587,9 @@
       "name": "HalDo Keyboard",
       "plannedSlots": 11,
       "productIntent": "HalDo Kalender, Kontakte, KI-Chat, KI-Lerncoach, Küche, Kreativstudio",
-      "staticIds": [],
+      "staticIds": [
+        "emoji-pro"
+      ],
       "moduleOwnedIds": [
         "keyboard-pro"
       ],
@@ -597,10 +599,15 @@
           "id": "keyboard-pro",
           "name": "HalDo Keyboard Pro",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "emoji-pro",
+          "name": "HalDo Emoji Pro Max",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 1
+      "identifiedIds": 2
     },
     {
       "code": "L",
@@ -1778,9 +1785,14 @@
         "id": "packing",
         "name": "HalDo Packliste Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "emoji-pro",
+        "name": "HalDo Emoji Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 95 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 23 dynamisch registrierten IDs. Das ist keine Liste von 95 vollständig freigegebenen Apps."
+    "note": "Die 96 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 24 dynamisch registrierten IDs. Das ist keine Liste von 96 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {

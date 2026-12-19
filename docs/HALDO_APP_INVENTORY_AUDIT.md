@@ -609,3 +609,198 @@ Die Merges PR #248 (Travel/Packliste), #265 (Fitness-Evidenz), #267 (Arztbuch-Ev
 ## PR #271 – zusätzliche QR-vCard-Sicherheitsregression (16.12.2026)
 
 Der QR-Studio-Feature-Branch auf Main-Basis `c5e4130bc5d18ee1dd123b31e99db934b4dac764` normalisiert in vCard-Feldwerten jetzt CRLF, einzelnes CR und LF. Der vollständige Inventarworkflow auf PR-Head `ac0ba451365c836c6320184cb98dec27994e8025` bestand **75/75** Schritte ([Run 49922212790](https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790)); QR Studio **9/9**, QR Sticker **6/6**. Die neue Negativprüfung ruft den produktiven Encoder direkt auf, damit kein Browser-Sanitizing des Eingabefelds das Resultat verfälscht. Dies ist ein technischer Teilnachweis; QR-Apps bleiben `partial` und alle neun Release-Gates je ID bleiben offen.
+
+
+## Aktueller Feature-Branch-Snapshot – Chat Pro / Emoji Pro Max (17.12.2026)
+
+**Branch:** feat/haldo-chat-emoji-pro-max-20261217 · **Draft-PR:** [#289](https://github.com/haldoaios-Official/HalDo/pull/289) · **nicht gemergt**
+
+- 72 Basis-Registry-IDs und 24 dynamische Registry-IDs ergeben **96 eindeutige aktive Registry-Apps**.
+- Die statische A–Z-Karte enthält **124 eindeutige IDs**; elf weitere Kategoriezuordnungen werden weiterhin von ihren Modulen verwaltet. Damit sind **135 eindeutige A–Z-Zuordnungen** konfiguriert.
+- **39** geplante Kategorie-IDs bleiben ohne Live-Registry-Eintrag; 0 vorhandene Registry-Apps bleiben ohne Kategorie.
+- emoji-pro wird als Registry-App in der neuen Emoji-Pro-Max-Datei registriert und genau einmal unter **K** geführt.
+- keyboard-pro bleibt außerhalb der statischen K-Liste und wird weiterhin von v166 dynamisch unter **K** zugeordnet; dadurch entsteht keine doppelte Keyboard-Kachel.
+- Die A–Z-Vertragstests test-app-triage.mjs und test-app-inventory-audit.mjs wurden auf 124 statische IDs / 96 aktive Registry-Apps angepasst.
+
+**Freigabegrenze:** Diese Zahlen beschreiben den PR-Branch. Sie sind kein Nachweis für eine Veröffentlichung in main oder auf GitHub Pages. Der Draft-PR muss die A–Z-, Projektkatalog-, Chromium- und Inventarprüfungen erfolgreich bestehen, bevor die Änderungen freigegeben werden.
+
+## PR-Kandidat #289 – Emoji Pro Max und Kandidatenabgleich (17.12.2026)
+
+Der offene Draft-Branch `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` unter Kategorie K. Der Branch-Teststand enthält dadurch 96 Registry-Apps, 124 statische A–Z-IDs, 11 modulverwaltete Zuordnungen und 135 eindeutige A–Z-Platzierungen. 39 Kategorie-Plan-IDs bleiben offen, 0 Live-Apps sind ohne Kategorie. Diese Werte beschreiben ausschließlich den PR-Kandidaten; der veröffentlichte Main-Stand in der Kopfzusammenfassung bleibt bis zum Merge bei 95 Registry-Apps.
+
+Die A–Z-Triage entfernt die bereits kanonisch als Modul registrierten IDs `fitness`, `trip` und `packing` aus den offenen 39 Plan-IDs. Emoji Pro wird nicht als fertig bewertet: es bietet lokale Szenenerstellung und Stickerexport; Provider-Bildgenerierung bleibt adapterabhängig.
+
+
+
+### AppStore-Katalogabgleich PR #289 (17.12.2026)
+
+Der kanonische `haldo-az-product-catalog.json` führt `emoji-pro` nun ausdrücklich als registrierten Eintrag unter K. Die K-Kategorie enthält damit Emoji Pro Max sowie das weiterhin modulverwaltete Keyboard Studio. Der PR-Kandidat weist 96 registrierte Apps, 135 eindeutige A–Z-Zuordnungen, 39 offene benannte Plan-IDs und 240 unbenannte Sollplätze aus. Die Projekt-/AppStore-Katalogprüfung muss diese Werte gegen die Runtime-Registry und die 26 Kategorien verifizieren. Der Stand bleibt auf PR #289 beschränkt und ist nicht in `main` gemergt.
+
+
+## PR #289 – abschließender Prüfstand nach CI (17.12.2026)
+
+Geprüfter Branch-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19 Actions-Workflows** für diesen Commit endeten erfolgreich. Wesentliche Haupt-Shell-/Chromium-Ergebnisse: Inventar 79/79, Experience 14/14, Musik-/Video-Studio 23/23, Router AI 16/16, Arztbuch 13/13, farbige Anatomie 10/10, A–Z-Katalog 7/7 und NVDA 12/12. Weitere Storage-, Avatar-, Wallpaper-, Welcome-, Update-Center-, Cloudflare-, Jarvis-, Anatomy-GLB- und Shared-Control-Workflows waren ebenfalls erfolgreich.
+
+Der Project-Catalog-Abgleich innerhalb des Inventarlaufs bestätigte die getrackten Dateien, Pfade und Byte-Größen. Der PR-Kandidat enthält 72 Basis- und 24 dynamische Registry-IDs = **96 Apps**, 124 statische, 10 modulverwaltete und 1 System-Center-A–Z-Zuordnung = **135 eindeutige Platzierungen**, 39 offene benannte Plan-IDs, 240 unbenannte Sollplätze und 0 nicht zugeordnete Registry-Apps.
+
+**Unverändert:** PR #289 ist Draft und nicht gemergt; `main` wurde durch diesen Branch nicht verändert. CI-Erfolg ist kein App-Acceptance-Erfolg: 0 vollständig freigegebene Apps, 8 teilweise browsergeprüfte Apps und 88 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates bleiben offen.
+
+
+## PR #289 – Chat Pro und Emoji Pro Max als Teilnachweise erfasst (17.12.2026)
+
+Der Experience-System-Lauf auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` ([Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383)) endete mit 14/14 erfolgreichen GitHub-Actions-Schritten und weist darin **5/5 app-spezifische Chat-Pro-Prüfblöcke** sowie **3/3 Emoji-Pro-Max-Prüfblöcke** nach. Beide IDs sind daher im PR-Kandidaten neu als `partial` in `app-acceptance-evidence.json` aufgenommen. Die neun individuellen Freigabe-Gates bleiben für beide Apps offen. Chat Pro hat noch keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro hat keine produktive KI-Bildgenerierung und speichert Szenen noch unverschlüsselt lokal.
+
+**PR-Kandidatenstand:** 96 Registry-Apps, 135 eindeutige A–Z-Zuordnungen, 0 vollständig freigegeben, **10 teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten**. Der veröffentlichte Main-Stand bleibt davon getrennt bei 95 Registry-Apps / 8 Teilnachweisen / 87 offenen Apps, bis ein Merge und neuer Main-CI-Lauf erfolgt.
+
+
+## PR #289 – aktueller Experience-Lauf Chat Pro / Emoji Pro Max (17.12.2026)
+Der erfolgreiche Code-Test-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` besteht den Experience-System-Workflow **14/14** ([Run #50030049869](https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869)). Darin sind 5/5 Chat-Pro- und 3/3 Emoji-Pro-Max-Prüfblöcke ausdrücklich erfolgreich. Die strukturierte Abnahme verankert beide Teilnachweise nun auf diesem aktuellen Commit. Die Reifegrade bleiben `partial`, alle neun App-Release-Gates bleiben offen; dies ist keine Freigabe des gesamten PR und keine Änderung an `main`.
+
+
+## PR #289 – Musikstudio-Teilnachweis: Liedtext wirkt auf Piano-Roll-Melodie (17.12.2026)
+
+Der Musikstudio-Evidenzeintrag enthält zusätzlich die gezielte Regression `music-studio-lyrics-driven-local-melody`: 1/1 app-spezifischer PASS-Block auf Code-Test-Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` ([Media-Workflow 23/23](https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230)). Zwei unterschiedliche Liedtexte bei gleicher Songidee erzeugen unterschiedliche lokale Piano-Roll-Notenfolgen; vorhandene Song-Patterns bleiben erhalten, und das Ersetzen der aktuellen Anordnung erfordert Bestätigung. Der Nachweis betrifft keine KI-Musik oder menschliche Gesangsstimme; alle neun Musikstudio-Release-Gates bleiben offen.
+
+
+## PR #289 – Provenienz der aktuellen Teilnachweise (17.12.2026)
+
+- Chat Pro / Emoji Pro Max: Experience-Run `50030049869` auf Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist erfolgreich; app-spezifische Browser-PASS-Blöcke 5/5 bzw. 3/3.
+- Music Studio: Media-Run `50030428230` auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` ist erfolgreich (23/23 Workflow-Schritte); der zusätzliche Text-abhängige lokale Melodietest ist 1/1 bestanden.
+- Die unterschiedlichen Test-Commits werden in `currentPrCandidateVerification` getrennt ausgewiesen. Dies ist kein Nachweis, dass der aktuelle PR-Head bereits alle 19 Workflows bestanden hat.
+
+
+## PR #289 – Feldbeschriftungs-Regressionen und vollständiger CI-Nachweis (17.12.2026)
+
+**Geprüfter PR-Kopf:** `fe1e27f62a9600a650b78454b746a765c0051b12` · **GitHub Actions:** 19/19 Pull-Request-Workflows erfolgreich · PR #289 bleibt Draft, offen und ungemergt.
+
+- Experience System [Run #50081077419](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419): **36/36 Chromium-Checks**. Die neu ergänzte Emoji-Pro-Max-Prüfung bestätigt für jedes Textfeld, Auswahlfeld und Textarea ein sichtbares zugeordnetes Label oder einen zugänglichen Namen sowie eindeutige Feld-IDs (**1/1 neuer expliziter Accessibility-PASS-Block**).
+- Media Studios [Run #50081077027](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077027): **27/27 aktive Media-Studio-Chromium-Checks**, **15/15 echte Haupt-Shell-Integrationschecks** und **12/12 Musikprojekt-ZIP-Portabilitätschecks**. Die neue Song-Studio-Prüfung bestätigt Beschriftungen für Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Instrumentwünsche sowie eindeutige Feld-IDs (**1/1 neuer expliziter Accessibility-PASS-Block**).
+- App-Inventar/A–Z [Run #50081077123](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077123): erfolgreich; Projektkatalog, Dateigrößen, Registry, A–Z-Kategorien und die sequenzierten Chromium-Regressionen wurden geprüft.
+- 3D-Anatomie [Run #50081075653](https://github.com/haldoaios-Official/HalDo/actions/runs/50081075653): **34/34 Anatomy-Browserchecks**; der zusammengesetzte Skelett-Viewer lädt **179/179 lokale GLB-Teile**. Dieser Geometrie-/Viewer-Nachweis ist keine klinische Vollständigkeitsfreigabe.
+- NVDA, Arztbuch-Tresor sowie die übrigen 14 Workflows sind für denselben PR-Head ebenfalls erfolgreich abgeschlossen.
+
+Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als getrennte 1/1-Teilsuites und pinnt ihre jeweiligen erfolgreichen Workflows auf den exakten PR-Head. Die bestehenden Reifegrade werden ausdrücklich nicht hochgestuft: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten**. Alle neun Release-Gates pro Teilnachweis bleiben offen. Insbesondere bestehen weiterhin die dokumentierten Grenzen: Emoji-Szenen liegen separat in einem lokalen PBKDF2/AES-GCM-256-Tresor; es gibt keinen Passwort-Reset oder Recovery-Key und keinen produktiven Bildprovider. Das Musikstudio besitzt keinen produktiven KI-Musik-/Gesangsprovider; Chat Pro besitzt keinen produktiven Server-/E2E-Dienst. Ein erfolgreicher CI-Lauf ist weder Produktfreigabe noch Merge oder GitHub-Pages-Deploy. `main` und die veröffentlichte Website wurden durch diesen PR-Lauf nicht verändert.
+
+
+## PR #289 – aktueller bytegenau geprüfter Inventar- und CI-Stand (18.12.2026)
+
+**Branch-Head:** `de5daef6c56027fa9194e958db61b0991b0453ad` · [App Inventory Audit Run #50301940455](https://github.com/haldoaios-Official/HalDo/actions/runs/50301940455) · Workflow erfolgreich. Der aktuelle PR-Kandidat enthält **96 registrierte Apps**, **135 eindeutige A–Z-Platzierungen**, **39 benannte offene Plan-IDs**, **240 unbenannte Sollplätze** und 0 Registry-Apps ohne Kategorie.
+
+- Project Explorer: **1.009/1.009 getrackte Dateien**, Pfade und Git-Blob-Byte-Größen stimmen überein.
+- Haupt-Shell-Dokumentvertrag: 3/3 Strukturprüfungen; genau ein HTML5-DOCTYPE, ein html/head/body-Gerüst, Script-Platzierung vor `</body>` und eindeutige statische IDs.
+- App-Inventory-Workflow: **320 PASS-markierte Logzeilen** und erfolgreich abgeschlossene Registry-, A–Z-, Akzeptanz- und Browserverträge.
+- Read-only-Smokes prüfen die bereits veröffentlichte `main`-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Kein PR-Branch-Deploy wurde ausgelöst.
+
+Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft/unmerged; `main` und GitHub Pages bleiben unverändert.
+
+
+## PR #289 – bytegenauer Inventar- und Browsernachweis (18.12.2026)
+
+**Geprüfter Code-Head:** `7914469590ff0b289088ac7ba192acb49932dc6a` · [Inventory Audit – Run 50305408600](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408600) · Workflow erfolgreich.
+
+- 1.009/1.009 getrackte Dateien sind im Project Explorer genau einmal vorhanden; die Katalog-Byte-Größen stimmen mit den Git-Blobs überein.
+- Haupt-Shell-Vertrag: 3/3 – ein HTML5-DOCTYPE, genau ein Dokumentgerüst, 68 Scripts vor `</body>`, 31 eindeutige statische IDs.
+- App-Inventar, A–Z-Katalog und die app-spezifischen Acceptance-Datensätze bestanden.
+- Read-only Live-Smokes: veröffentlichte Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Diese Prüfungen betreffen ausschließlich die bereits veröffentlichte `main`-Website, nicht den PR-Branch.
+- Separater Anatomy-Workflow [50305409119](https://github.com/haldoaios-Official/HalDo/actions/runs/50305409119) bestätigt 34/34 kanonische Browserprüfungen, 11/11 Skelett-/Quellraumprüfungen und 179/179 geladene lokale GLB-Teile.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 mit individuellen Abnahmepunkten offene Apps**; alle neun Release-Gates je Teilnachweis bleiben offen. Dieser Nachtrag selbst ist eine neue Dokumentations-/Evidenzänderung und muss im nachfolgenden PR-Head erneut durch Inventar- und Gesamt-CI geprüft werden.
+
+
+## PR #289 – aktueller bytegenauer Inventar- und Browsernachweis (18.12.2026)
+
+**Geprüfter Code-Head:** `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` · [Inventory Audit – Run 50309549923](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923) · Workflow erfolgreich.
+
+- 1.009/1.009 getrackte Repository-Dateien sind im Project Explorer genau einmal vorhanden; die Katalog-Byte-Größen stimmen mit den Git-Blobs überein.
+- Haupt-Shell-Vertrag: 3/3 – ein HTML5-DOCTYPE, genau ein Dokumentgerüst, 68 Scripts vor `</body>`, 31 eindeutige statische IDs.
+- App-Inventar, A–Z-Katalog und app-spezifische Acceptance-Datensätze bestanden; 320 PASS-markierte Logzeilen.
+- Read-only Live-Smokes: veröffentlichte Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Diese Prüfungen betreffen ausschließlich die bereits veröffentlichte `main`-Website, nicht den PR-Branch.
+- Separater Anatomy-Workflow [50309550009](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009) bestätigt 34/34 kanonische Browserprüfungen und 179/179 geladene lokale GLB-Teile; vier Beckenmodelle bleiben quellgetrennt.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 mit individuellen Abnahmepunkten offene Apps**; alle neun Release-Gates je Teilnachweis bleiben offen. Dieser Nachtrag selbst ist eine neue Dokumentations-/Evidenzänderung und muss im nachfolgenden PR-Head erneut durch Inventar- und Gesamt-CI geprüft werden.
+
+
+## Neuester Prüfstand PR #289 – 18.12.2026
+
+**Geprüfter Branch-Head:** `78d81067a5377b27235f4ab9f3f60e8fa809d78e` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) bleibt offen, Draft und ungemergt. **19/19 GitHub-Actions-Workflows erfolgreich.** Keine Änderung an `main` oder dem veröffentlichten GitHub-Pages-Stand.
+
+Der aktuelle Kandidat enthält **96 eindeutig registrierte Runtime-Apps**, **135 eindeutige A–Z-Zuordnungen**, **96/96 sichtbare Apps**, **39 benannte Planreferenzen ohne Runtime-Registry-Eintrag**, **240 unbenannte Sollplätze** und **0 registrierte Apps ohne Kategorie**. Die geplante Produktkapazität bleibt 375 Plätze und ist keine Fertigstellungsquote.
+
+Der aktuelle Inventarworkflow [Run 50324964831](https://github.com/haldoaios-Official/HalDo/actions/runs/50324964831) bestand mit 80/80 Workflow-Schritten und prüfte den bytegenauen 1.009-Dateien-Project-Catalog, Registry/A–Z-Vertrag, App-Abnahme-Gates, Anatomie-Asset-Referenzen sowie zahlreiche reale Chromium-Regressionen. Read-only Live-Smokes betrafen ausschließlich den bereits veröffentlichten Main-Stand: Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+
+**Funktionale Teilnachweise:** Experience [50324964766](https://github.com/haldoaios-Official/HalDo/actions/runs/50324964766) 38/38 + dynamische Accessibility 43/43 + Autofill 5/5; Media Studios [50324964667](https://github.com/haldoaios-Official/HalDo/actions/runs/50324964667) 33/33 + Haupt-Shell 15/15 + ZIP 12/12; NVDA [50324965259](https://github.com/haldoaios-Official/HalDo/actions/runs/50324965259) 16/16 echte Sprachausgaben über acht Apps; Colorful Anatomy [50324964801](https://github.com/haldoaios-Official/HalDo/actions/runs/50324964801) 34/34 kanonische Browserprüfungen und 179/179 geladene lokale GLB-Teile. Die zehn teilgeprüften Apps bleiben `partial`; 0 Apps sind vollständig freigegeben und alle neun Freigabe-Gates je Teilnachweis bleiben offen.
+
+**Datenschutz-/Funktionsgrenzen:** Emoji-Motive liegen lokal in einem separaten PBKDF2/AES-GCM-256-Tresor; ohne Passphrase gibt es keinen Reset oder Recovery-Key. Chat Pro besitzt keinen produktiven Server-/E2E-Dienst. Das Musikstudio kann lokale Song-Entwürfe erzeugen, hat aber noch keinen produktiven KI-Lyrics-/Audio-Provider oder KI-Gesang. Diese Grenzen sind nicht durch erfolgreiche Tests aufgehoben.
+
+---
+
+## PR #289 – aktueller Inventar-/Browsernachweis nach Video-Studio-Accessibility-Fix – 18.12.2026
+
+**Exakter PR-Code-Head:** `921aec096c8d1740e2586c4e77a79a5d00519c51` · [Inventory Audit – Run 50375236035](https://github.com/haldoaios-Official/HalDo/actions/runs/50375236035) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80** Workflow-Schritte erfolgreich; **320** eindeutige PASS-markierte Logzeilen.
+- **1.009/1.009** getrackte Dateien vorhanden; alle Katalog-Byte-Größen stimmen mit den Git-Blobs überein.
+- Haupt-Shell-Vertrag 3/3; Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`.
+- Notes 8/8, Habits 8/8, Goals 8/8, Journal 6/6, K.I.T.T., Foto-Galerie, Fitness, Breathing, Travel, QR, Documents Pro und Arztbuch-Regressionen in diesem Lauf bestanden.
+- Read-only-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- Separater Anatomy-Lauf [50375235898](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235898): 34/34 kanonische Browserchecks, 179/179 geladene lokale GLB-Teile, Becken-Quellgruppe getrennt.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+
+## PR #289 – aktueller bytegenauer Inventar- und Browsernachweis – 18.12.2026
+
+**Exakter geprüfter PR-Head:** `b07af61fa9ffa7523f3dacd310424b6c43a1c7af` · [Inventory Audit – Run 50381289674](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289674) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80 Workflow-Schritte** erfolgreich; **320 PASS-markierte Logzeilen**.
+- **1.009/1.009** getrackte Repository-Dateien vorhanden; Projektkatalog-Pfade und Byte-Größen sind exakt.
+- Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`. Der PR-Kandidat enthält **96 Registry-Apps**, **135 eindeutige A–Z-Platzierungen**, **39 offene benannte Planreferenzen** und **240 unbenannte Sollplätze**.
+- Haupt-Shell-Struktur: **3/3**. Reale Chromium-Regressionen umfassen unter anderem System Center 10/10, API Tester 15/15, Jarvis 13/13, Assistant Core 18/18, Fitness 13/13 plus JSON-Restore 11/11, Travel/Packing 17/17, QR Studio 9/9 und QR Sticker 6/6.
+- Arztbuch-Dokumente/Einwilligungen/Überweisungen: **10/10**; Documents Pro IndexedDB Blob/Recovery: **8/8**.
+- Read-only-Smokes betreffen ausschließlich die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**. Kein Beleg für einen PR-Branch-Deploy.
+- Separater Colorful-Anatomy-Workflow [50381289741](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289741): **34/34** kanonische Browserprüfungen; **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer.
+
+Der Produktabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates je Teilnachweis bleiben offen. `main` und GitHub Pages wurden nicht verändert.
+
+---
+
+## PR #289 – aktueller Inventory-/Browsernachweis auf 66de20a (18.12.2026)
+
+**Exakter PR-Head:** `66de20ac1ee376531377d1dee561a4c45a85c662` · [App Inventory Audit – Run 50384026147](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026147) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80 Workflow-Schritte** erfolgreich; **320 PASS-markierte Logzeilen**.
+- **1.009/1.009** getrackte Repository-Dateien vorhanden; Projektkatalog-Pfade und Byte-Größen sind exakt.
+- Haupt-Shell-Struktur **3/3**; Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`.
+- System Center 10/10, API Tester 15/15, Jarvis 13/13, Assistant Core 18/18, Fitness 13/13 plus JSON-Restore 11/11, Travel/Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+- Read-only-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- Separater Colorful-Anatomy-Workflow [50384026092](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026092): **34/34** aktuelle Browserprüfungen, **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer sowie **11/11** Skelett-/Becken-Quellraumchecks.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – aktueller Inventory-/Browsernachweis auf d93a7fe (18.12.2026)
+
+**Exakter PR-Head:** `d93a7fe90708567720bb5efdf8fc680a9aa15822` · [App Inventory Audit – Run 50387989094](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094) · Workflow erfolgreich. PR #289 bleibt Draft und ungemergt.
+
+- **80/80 Workflow-Schritte** erfolgreich; **320 PASS-markierte Logzeilen**.
+- **1.009/1.009** getrackte Repository-Dateien vorhanden; Projektkatalog-Pfade und Byte-Größen sind exakt.
+- Haupt-Shell-Struktur **3/3**; Registry-/A–Z-/Acceptance-Verträge bestanden; Acceptance-Gate `PASS`.
+- System Center 10/10, API Tester 15/15, Jarvis 13/13, Assistant Core 18/18, Fitness 13/13 plus JSON-Restore 11/11, Travel/Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+- Read-only-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- Separater Colorful-Anatomy-Workflow [50387989101](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101): **34/34** aktuelle Browserprüfungen, **179/179** lokale GLB-Teile im sichtbaren 3D-Skelett-Viewer sowie **11/11** Skelett-/Becken-Quellraumchecks.
+
+Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten**; alle neun individuellen Release-Gates bleiben offen. Die Live-Smokes belegen keinen Deploy des PR-Branches; `main` und GitHub Pages blieben unverändert.
+
+
+## PR #289 – aktueller Voll-CI-/Chat-Pro-Auditstand auf 2705a23 (19.12.2026)
+
+**Exakter CI-Head:** `2705a230dde6c6ebd9ac7dff2159173e1ff29b5f` · PR #289 offen, Draft und ungemergt · **19/19 Workflows erfolgreich**.
+
+- Experience [Run 50407592906](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906): 40/40 Haupt-Chromium-, 45/45 dynamische Accessibility-, 3/3 Basis-Accessibility- und 5/5 native Autofillchecks. Chat Pro 3/3 Kernblöcke und 2/2 Adapterverträge.
+- NVDA [Run 50407593005](https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005): 29/29 echte Sprachansagen über acht Apps, 30/30 Gesamtprüfungen.
+- Media Studios [Run 50407592772](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772): 34/34 Core, 15/15 Haupt-Shell, 12/12 ZIP-Portabilität.
+- Colorful Anatomy [Run 50407592961](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961): 34/34 aktuelle Browserchecks, 11/11 Skelett-/Beckenprüfungen, 179/179 lokale GLB-Teile.
+- Inventory [Run 50407592872](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Projektkataloggrößen; Acceptance-Gate PASS. Live-Smokes betreffen nur die bereits veröffentlichte Main-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+
+Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; die zehn Commits bis zum CI-Head ändern nur Regressionstests, Testnachweise, Chat-Dokumentation, Worklog und Katalog. **Produktabnahme:** 0 vollständig akzeptiert, 10 teilweise browsergeprüft, 86 individuelle Abnahmen offen. Alle neun Release-Gates pro Teilnachweis bleiben offen. Kein Merge und kein PR-Branch-Deploy; `main` und Pages unverändert.
