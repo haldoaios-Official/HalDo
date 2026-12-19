@@ -7,6 +7,8 @@ if ($env:OS -ne 'Windows_NT') { throw 'Dieser Test muss auf einem Windows-PC lau
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
+$evidence = Join-Path $root 'artifacts\nvda-real-device-audio'
+New-Item -ItemType Directory -Force -Path $evidence | Out-Null
 $node = Get-Command node -ErrorAction Stop
 $nodeVersion = (& $node.Source --version).Trim()
 & $node.Source -e "require.resolve('playwright')" 2>&1 | Out-Null
@@ -22,9 +24,60 @@ Write-Host ('Windows: ' + (Get-CimInstance Win32_OperatingSystem).Caption)
 Write-Host ('Node.js: ' + $nodeVersion)
 Write-Host 'Erkannte Soundgeräte:'
 $soundDevices | ForEach-Object { Write-Host (' - ' + $_.Name) }
-Write-Host 'Jetzt folgt ein kurzer Systemton. Er muss über dein Ausgabegerät hörbar sein.'
-[Console]::Beep(880, 450)
-$beep = (Read-Host 'Hast du den Testton klar gehört? (j/n)').Trim().ToLowerInvariant()
+Write-Host 'Jetzt wird eine kurze WAV-Datei über das Windows-Standard-Wiedergabegerät abgespielt.'
+$tonePath = Join-Path $evidence 'system-test-tone.wav'
+$sampleRate = 44100
+$sampleCount = [int]($sampleRate * 0.7)
+$bytesPerSample = 2
+$dataBytes = $sampleCount * $bytesPerSample
+$waveStream = [System.IO.File]::Open($tonePath, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+$waveWriter = [System.IO.BinaryWriter]::new($waveStream)
+try {
+  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('RIFF'))
+  $waveWriter.Write([int32](36 + $dataBytes))
+  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('WAVE'))
+  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('fmt '))
+  $waveWriter.Write([int32]16)
+  $waveWriter.Write([int16]1) # PCM
+  $waveWriter.Write([int16]1) # mono
+  $waveWriter.Write([int32]$sampleRate)
+  $waveWriter.Write([int32]($sampleRate * $bytesPerSample))
+  $waveWriter.Write([int16]$bytesPerSample)
+  $waveWriter.Write([int16]16)
+  $waveWriter.Write([System.Text.Encoding]::ASCII.GetBytes('data'))
+  $waveWriter.Write([int32]$dataBytes)
+  $fadeSamples = [double]$sampleRate * 0.03
+  for ($i = 0; $i -lt $sampleCount; $i++) {
+    $time = $i / [double]$sampleRate
+    $fadeIn = [Math]::Min(1.0, $i / $fadeSamples)
+    $fadeOut = [Math]::Min(1.0, ($sampleCount - 1 - $i) / $fadeSamples)
+    $envelope = [Math]::Max(0.0, [Math]::Min($fadeIn, $fadeOut))
+    $sample = [int16]([Math]::Round([Math]::Sin(2 * [Math]::PI * 880 * $time) * 0.18 * 32767 * $envelope))
+    $waveWriter.Write($sample)
+  }
+}
+finally {
+  $waveWriter.Dispose()
+}
+
+if (-not ('HalDoAudioPlayback' -as [type])) {
+  Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class HalDoAudioPlayback {
+    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", SetLastError = true, CharSet = CharSet.Unicode)]
+    public static extern bool PlaySound(string pszSound, IntPtr hmod, uint fdwSound);
+}
+'@
+}
+# SND_FILENAME | SND_NODEFAULT; without SND_ASYNC the playback call is synchronous.
+$playFlags = [uint32]0x00020002
+$played = [HalDoAudioPlayback]::PlaySound($tonePath, [IntPtr]::Zero, $playFlags)
+if (-not $played) {
+  $audioError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+  throw "Windows konnte den WAV-Testton nicht über das Standard-Wiedergabegerät abspielen (Win32-Fehler $audioError)."
+}
+$beep = (Read-Host 'Hast du den Testton klar über dein aktuell ausgewähltes Windows-Ausgabegerät (Lautsprecher/Kopfhörer) gehört? (j/n)').Trim().ToLowerInvariant()
 if ($beep -notin @('j','ja','y','yes')) { throw 'Audiotest nicht bestätigt. Kein NVDA-Audio-Nachweis.' }
 
 $version = '2026.3.2'
@@ -33,8 +86,7 @@ $cache = Join-Path $env:LOCALAPPDATA 'HalDo\NVDA-Real-Device-Test'
 $installer = Join-Path $cache "nvda_$version.exe"
 $portable = Join-Path $cache 'nvda-portable'
 $config = Join-Path $cache 'nvda-config'
-$evidence = Join-Path $root 'artifacts\nvda-real-device-audio'
-New-Item -ItemType Directory -Force -Path $cache,$config,$evidence | Out-Null
+New-Item -ItemType Directory -Force -Path $cache,$config | Out-Null
 
 if (-not (Test-Path $installer)) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -122,6 +174,8 @@ $result = [ordered]@{
   nvdaInstallerSha256 = $actualHash
   detectedSoundDevices = @($soundDevices | ForEach-Object { $_.Name })
   systemTestToneHeardByUser = $true
+  systemTestToneFile = 'system-test-tone.wav'
+  systemTestTonePlayback = 'winmm.dll PlaySoundW via Windows default multimedia output'
   automatedTestExitCode = $testCode
   automatedTestError = $testError
   audibleAnnouncements = @($answers)
