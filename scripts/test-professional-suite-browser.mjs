@@ -33,6 +33,17 @@ async function closeWelcome(page){
   await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
+async function acceptAppWelcome(page,appTitle){
+  const welcome=page.locator('#haldo-v161-welcome');
+  await welcome.waitFor({state:'visible',timeout:10000});
+  const welcomeText=await welcome.innerText();
+  assert.ok(welcomeText.includes(appTitle),
+    'The real HalDo app-launch welcome must name the selected app: '+appTitle);
+  const primary=welcome.locator('.h161-button');
+  await primary.waitFor({state:'visible',timeout:5000});
+  await primary.click();
+  await welcome.waitFor({state:'detached',timeout:10000});
+}
 async function rawRows(page){
   return page.evaluate(()=>new Promise((resolve,reject)=>{
     const req=indexedDB.open('haldo_datavault_v1');
@@ -186,6 +197,7 @@ try{
   pass('Manual shared-vault lock clears the memory key; writes stay blocked until the correct passphrase unlocks it.');
 
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
+  await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
   const store=page.locator('.hdpro-store').last();
   await store.waitFor({state:'visible',timeout:15000});
   await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
@@ -196,6 +208,7 @@ try{
 
   await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
   await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const lawyer=page.locator('.hdpro-workspace').last();
   const form=lawyer.locator('[data-workspace-form]');
   await form.waitFor({state:'visible',timeout:15000});
@@ -223,12 +236,14 @@ try{
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
   await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
   await lawyerAfterUnlock.getByText('Synthetic case file',{exact:false}).waitFor({state:'visible',timeout:12000});
   pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
 
   await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
   await store.locator('[data-store-open="gesetze-pro"]').click();
+  await acceptAppWelcome(page,'HalDo Gesetze App Pro');
   const laws=page.locator('.hdpro-laws').last();
   await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
   await laws.locator('[data-law-search]').fill('Grundgesetz');
@@ -241,6 +256,7 @@ try{
 
   await store.locator('[data-store-search]').fill('HalDo Logo & Patent App Pro');
   await store.locator('[data-store-open="logo-patent-pro"]').click();
+  await acceptAppWelcome(page,'HalDo Logo & Patent App Pro');
   const brand=page.locator('.hdpro-brand').last();
   await brand.locator('[data-brand-name]').waitFor({state:'visible',timeout:15000});
   await brand.locator('[data-brand-name]').fill(BRAND_SECRET);
@@ -266,6 +282,7 @@ try{
   }),DELETE_SECRET);
   await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
   await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const deleteGuard=page.locator('.hdpro-workspace').last();
   await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
   await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
