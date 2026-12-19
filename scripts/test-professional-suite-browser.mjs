@@ -25,7 +25,7 @@ const server=http.createServer(async(req,res)=>{
     createReadStream(file).pipe(res);
   }catch{return res.writeHead(404).end();}
 });
-let browser,contextA,contextB,secondTab;
+let browser,contextA,contextB,contextC,contextD,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function closeWelcome(page){
@@ -315,6 +315,152 @@ try{
   }
   pass('A pending AES-GCM unlock cannot reinstall its key after a second manual lock, even when the vault was already locked.');
 
+  contextC=await browser.newContext();
+  const pageC=await contextC.newPage();
+  pageC.on('pageerror',e=>errors.push(e.message));
+  await pageC.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageC.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageC);
+  const delayedCreateSetup=await pageC.evaluate(pass=>{
+    const vault=window.HalDo.DataVault;
+    const subtle=window.crypto.subtle;
+    const originalEncrypt=subtle.encrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'encrypt');
+    let intercepted=false;
+    window.__haldoCreateRaceStarted=false;
+    window.__haldoCreateRaceRelease=null;
+    window.__haldoCreateRaceSettled=false;
+    window.__haldoCreateRaceResult=null;
+    Object.defineProperty(subtle,'encrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoCreateRaceStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoCreateRaceRelease=function(){
+              Promise.resolve(originalEncrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalEncrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreCreateEncrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'encrypt',originalDescriptor);
+      else delete subtle.encrypt;
+    };
+    vault.create(pass).then(result=>{
+      window.__haldoCreateRaceResult=result;
+      window.__haldoCreateRaceSettled=true;
+    },error=>{
+      window.__haldoCreateRaceResult={error:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoCreateRaceSettled=true;
+    });
+    return true;
+  },PASS);
+  assert.equal(delayedCreateSetup,true);
+  try {
+    await pageC.waitForFunction(()=>window.__haldoCreateRaceStarted===true,null,{timeout:15000});
+    const lockDuringCreate=await pageC.evaluate(()=>window.HalDo.DataVault.lockAll());
+    assert.equal(lockDuringCreate,0,'A manual lock while the first vault is being created must invalidate the pending creation unlock.');
+    await pageC.evaluate(()=>window.__haldoCreateRaceRelease());
+    await pageC.waitForFunction(()=>window.__haldoCreateRaceSettled===true,null,{timeout:15000});
+    const delayedCreateResult=await pageC.evaluate(async()=>{
+      const state=await window.HalDo.DataVault.getStatus();
+      return {result:window.__haldoCreateRaceResult,unlocked:window.HalDo.DataVault.isUnlocked(),vaultExists:state.vaultExists};
+    });
+    assert.equal(delayedCreateResult.result.created,true);
+    assert.equal(delayedCreateResult.result.unlocked,false,'A vault creation completing after a lock must not install a session key.');
+    assert.equal(delayedCreateResult.vaultExists,true,'The encrypted vault metadata may persist, but it must remain locked.');
+    assert.equal(delayedCreateResult.unlocked,false);
+  } finally {
+    await pageC.evaluate(()=>{
+      if(typeof window.__haldoRestoreCreateEncrypt==='function') window.__haldoRestoreCreateEncrypt();
+      delete window.__haldoRestoreCreateEncrypt;
+      delete window.__haldoCreateRaceStarted;
+      delete window.__haldoCreateRaceRelease;
+      delete window.__haldoCreateRaceSettled;
+      delete window.__haldoCreateRaceResult;
+    });
+  }
+  pass('A pending first-time AES-GCM vault creation stays locked when a manual lock arrives before key activation.');
+
+  contextD=await browser.newContext();
+  const pageD=await contextD.newPage();
+  pageD.on('pageerror',e=>errors.push(e.message));
+  await pageD.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageD.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageD);
+  const delayedImportSetup=await pageD.evaluate(({pack,pass})=>{
+    const vault=window.HalDo.DataVault;
+    const subtle=window.crypto.subtle;
+    const originalDecrypt=subtle.decrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'decrypt');
+    let intercepted=false;
+    window.__haldoImportRaceStarted=false;
+    window.__haldoImportRaceRelease=null;
+    window.__haldoImportRaceSettled=false;
+    window.__haldoImportRaceResult=null;
+    Object.defineProperty(subtle,'decrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoImportRaceStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoImportRaceRelease=function(){
+              Promise.resolve(originalDecrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalDecrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreImportDecrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'decrypt',originalDescriptor);
+      else delete subtle.decrypt;
+    };
+    vault.importEncryptedBackup(pack,pass).then(result=>{
+      window.__haldoImportRaceResult={ok:true,result};
+      window.__haldoImportRaceSettled=true;
+    },error=>{
+      window.__haldoImportRaceResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoImportRaceSettled=true;
+    });
+    return true;
+  },{pack:backup,pass:PASS});
+  assert.equal(delayedImportSetup,true);
+  try {
+    await pageD.waitForFunction(()=>window.__haldoImportRaceStarted===true,null,{timeout:15000});
+    const lockDuringImport=await pageD.evaluate(()=>window.HalDo.DataVault.lockAll());
+    assert.equal(lockDuringImport,0,'A lock while a clean-profile backup import is validating must invalidate the pending import.');
+    await pageD.evaluate(()=>window.__haldoImportRaceRelease());
+    await pageD.waitForFunction(()=>window.__haldoImportRaceSettled===true,null,{timeout:15000});
+    const delayedImportResult=await pageD.evaluate(async()=>{
+      const state=await window.HalDo.DataVault.getStatus();
+      return {result:window.__haldoImportRaceResult,vaultExists:state.vaultExists,recordCount:state.recordCount,unlocked:state.unlocked};
+    });
+    assert.equal(delayedImportResult.result.ok,false,'A backup import interrupted by a lock must stop before any persistent write.');
+    assert.equal(delayedImportResult.vaultExists,false);
+    assert.equal(delayedImportResult.recordCount,0);
+    assert.equal(delayedImportResult.unlocked,false);
+  } finally {
+    await pageD.evaluate(()=>{
+      if(typeof window.__haldoRestoreImportDecrypt==='function') window.__haldoRestoreImportDecrypt();
+      delete window.__haldoRestoreImportDecrypt;
+      delete window.__haldoImportRaceStarted;
+      delete window.__haldoImportRaceRelease;
+      delete window.__haldoImportRaceSettled;
+      delete window.__haldoImportRaceResult;
+    });
+  }
+  pass('A backup import delayed during AES-GCM verification is rejected after a manual lock and writes no vault or records.');
+
   const lock=await page.evaluate(()=>{window.HalDo.DataVault.lockAll();return !window.HalDo.DataVault.isUnlocked();});
   assert.equal(lock,true);
   const writesBlocked=await page.evaluate(async()=>{try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'blocked'});return false;}catch(_){return true;}});
@@ -534,6 +680,8 @@ try{
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
 } finally {
+  if(contextD)await contextD.close();
+  if(contextC)await contextC.close();
   if(contextB)await contextB.close();
   if(contextA)await contextA.close();
   if(browser)await browser.close();
