@@ -878,7 +878,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 30544
+      "size": 30826
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -1991,7 +1991,7 @@
       "type": "SQL-Migration",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 38579
+      "size": 38985
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6513,7 +6513,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41502
+      "size": 42182
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
