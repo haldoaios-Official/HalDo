@@ -697,3 +697,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 ### DataVault: tab-lokaler pagehide-Schutz – 19.12.2026
 - `pagehide` entfernt den Arbeitsschlüssel und entschlüsselte Ansichten nur im betroffenen Tab. Die vorherige Weiterleitung auf `lockAll()` hätte durch `BroadcastChannel` auch andere weiterhin aktive Tabs gesperrt; das ist für tab-lokale Schlüssel nicht das beabsichtigte Verhalten.
 - Das ausdrücklich manuelle globale Sperren und das Löschen des Tresors bleiben weiterhin tabübergreifende Ereignisse. Der Professional-Suite-Chromiumvertrag prüft jetzt beide Pfade: pagehide bleibt lokal, manuelles `lockAll()` sperrt andere Tabs.
+
+### DataVault / Fach-App-Screenreader-Beschriftungen – 19.12.2026
+- Die Suchfelder im gemeinsamen DataVault und in den professionellen Arbeitsbereichen haben jetzt explizite, eindeutige zugängliche Namen statt ausschließlich visueller Platzhalter.
+- Löschaktionen nennen im zugänglichen Namen den konkreten Datensatz; die sichtbare Kurzbeschriftung „Löschen“ bleibt kompakt.
+- Der echte Haupt-Shell-/Chromium-Vertrag prüft die Suche als Searchbox und die datensatzbezogenen Löschaktionen über ihre Accessible Names. Es werden ausschließlich synthetische Testdatensätze verwendet.
+- Diese Änderung ist eine Bedienbarkeits-/Screenreader-Verbesserung; sie behauptet keine vollständige WCAG-Konformität oder externe NVDA-Gerätefreigabe.
