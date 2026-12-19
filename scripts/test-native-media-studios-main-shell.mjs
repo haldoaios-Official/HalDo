@@ -442,7 +442,7 @@ try {
     'A failed storage write must leave the original legacy values intact.'
   );
   assert.match(await page.locator('#toasts .toast').last().innerText(),
-    /Lokale Alt-Key-Kopien konnten nicht entfernt werden/i);
+    /Lokaler Alt-Key-Eintrag konnte nicht entfernt werden/i);
   await restoreQuotaFailure();
 
   // Only a confirmed, successful write may clear the local copies.
