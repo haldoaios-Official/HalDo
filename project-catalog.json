@@ -6401,7 +6401,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8633
+      "size": 11465
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -7059,7 +7059,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Jarvis Backend",
       "status": "backend-scaffold",
-      "size": 2850
+      "size": 4364
     },
     {
       "path": "wrangler.jsonc",
