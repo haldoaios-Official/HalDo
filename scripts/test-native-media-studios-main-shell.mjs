@@ -333,22 +333,6 @@ try {
       else localStorage.setItem(key, raw);
     }, {key,raw});
   }
-  async function injectStorageReadFailure(storageKey, label) {
-    await page.evaluate(({storageKey,label}) => {
-      const original = Storage.prototype.getItem;
-      window.__haldoRestoreGetItem = original;
-      Storage.prototype.getItem = function (key) {
-        if (key === storageKey) throw new DOMException('Injected ' + label + ' read failure', 'SecurityError');
-        return original.call(this, key);
-      };
-    }, {storageKey,label});
-  }
-  async function restoreStorageRead() {
-    await page.evaluate(() => {
-      if (window.__haldoRestoreGetItem) Storage.prototype.getItem = window.__haldoRestoreGetItem;
-      delete window.__haldoRestoreGetItem;
-    });
-  }
 
   // NOTES — the editor must remain open with the user's text when quota is exhausted.
   await page.evaluate(() => window.HalDo.Notes.open());
