@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20764
+      "size": 20762
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
