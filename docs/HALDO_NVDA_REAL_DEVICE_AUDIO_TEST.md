@@ -16,7 +16,7 @@ Der Windows-CI-Lauf installiert die offizielle NVDA-Version, prüft deren SHA-25
 | Musikstudio | 9 | Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Tembûr |
 | **Gesamt** | **29** | **8 Apps** |
 
-Der aktuelle Windows-CI-Nachweis ist [Run 50412296376](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296376). Er belegt, dass NVDA die Ansagen an die Sprachausgabe übergibt und der Speech Viewer geöffnet ist. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
+Der aktuelle Windows-CI-Nachweis ist [Run 50412296376](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225033). Er belegt, dass NVDA die Ansagen an die Sprachausgabe übergibt und der Speech Viewer geöffnet ist. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
 
 ## Lokaler Hörtest auf einem echten Windows-PC
 
