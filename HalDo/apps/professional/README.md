@@ -58,7 +58,7 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 ## Kandidatenstatus und Tests
 
 - Branch: `feat/professional-suite-secure-main-20261217`
-- Main-Basis: `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`
+- Main-Basis: `0c09c34da724648caa12f4c41b8054b560317388`
 - Aktueller Kandidatenumfang: 72 Basis-IDs + 28 dynamische IDs = 100 Registry-IDs; 124 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 139 eindeutige A–Z-Zuordnungen.
 - 39 zuvor ungeklärte A–Z-Plan-IDs bleiben offen; es werden keine zusätzlichen Sollplätze erfunden.
 - Die 4 neuen IDs sind `unverified`, bis `scripts/test-professional-suite-browser.mjs` im echten Haupt-Shell-/Chromium-Lauf erfolgreich ist.

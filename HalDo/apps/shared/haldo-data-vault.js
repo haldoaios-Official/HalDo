@@ -483,8 +483,16 @@
     return idbGet('records', storageKey).then(function (item) {
       if (!item || item.vaultId !== VAULT_ID) return null;
       if (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId)) return null;
+      if (sessionKeys.get(VAULT_ID) !== key) {
+        throw new Error('Der Tresor wurde vor Abschluss des Lesens gesperrt.');
+      }
       return decryptRecord(item, key).catch(function () {
         throw new Error('Datensatz konnte nicht authentifiziert oder entschlüsselt werden.');
+      }).then(function (payload) {
+        if (sessionKeys.get(VAULT_ID) !== key) {
+          throw new Error('Der Tresor wurde während des Lesens gesperrt.');
+        }
+        return payload;
       });
     });
   }

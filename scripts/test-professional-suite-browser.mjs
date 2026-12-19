@@ -278,8 +278,7 @@ try{
   assert.match(lockedWorkspaceText,/gesperrt/);
   assert.ok(!lockedWorkspaceText.includes(CLIENT_SECRET),'The open lawyer view must clear previously decrypted content on global lock.');
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
-  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
-  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
   await lawyerAfterUnlock.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:12000});
@@ -320,8 +319,72 @@ try{
   pass('A delayed decrypt finishing after global lock cannot repopulate a professional workspace with plaintext.');
 
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
-  await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
-  await store.locator('[data-store-open="gesetze-pro"]').click();
+  const directVaultRaceSetup=await page.evaluate(async()=>{
+    const vault=window.HalDo.DataVault;
+    const records=await vault.list('anwaelte-pro');
+    if(!records.length) return false;
+    const subtle=window.crypto.subtle;
+    const originalDecrypt=subtle.decrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'decrypt');
+    let intercepted=false;
+    window.__haldoDirectDecryptStarted=false;
+    window.__haldoDirectDecryptRelease=null;
+    window.__haldoDirectVaultGetSettled=false;
+    window.__haldoDirectVaultGetResult=null;
+    Object.defineProperty(subtle,'decrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoDirectDecryptStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoDirectDecryptRelease=function(){
+              Promise.resolve(originalDecrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalDecrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreDirectDecrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'decrypt',originalDescriptor);
+      else delete subtle.decrypt;
+    };
+    vault.get(records[0].id,'anwaelte-pro').then(payload=>{
+      window.__haldoDirectVaultGetResult={ok:true,hasPayload:!!payload};
+      window.__haldoDirectVaultGetSettled=true;
+    },error=>{
+      window.__haldoDirectVaultGetResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoDirectVaultGetSettled=true;
+    });
+    return true;
+  });
+  assert.equal(directVaultRaceSetup,true,'A synthetic lawyer record must exist for the direct DataVault.get() race test.');
+  try {
+    await page.waitForFunction(()=>window.__haldoDirectDecryptStarted===true,null,{timeout:15000});
+    const directLockCount=await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+    assert.equal(directLockCount,1);
+    await page.evaluate(()=>window.__haldoDirectDecryptRelease());
+    await page.waitForFunction(()=>window.__haldoDirectVaultGetSettled===true,null,{timeout:15000});
+    const directVaultResult=await page.evaluate(()=>window.__haldoDirectVaultGetResult);
+    assert.equal(directVaultResult.ok,false,'DataVault.get() must not resolve plaintext after the key is cleared.');
+    assert.match(directVaultResult.message,/während des Lesens gesperrt/i);
+  } finally {
+    await page.evaluate(()=>{
+      if(typeof window.__haldoRestoreDirectDecrypt==='function') window.__haldoRestoreDirectDecrypt();
+      delete window.__haldoRestoreDirectDecrypt;
+      delete window.__haldoDirectDecryptStarted;
+      delete window.__haldoDirectDecryptRelease;
+      delete window.__haldoDirectVaultGetSettled;
+      delete window.__haldoDirectVaultGetResult;
+    });
+  }
+  pass('DataVault.get() rejects an AES-GCM decrypt that completes after a manual lock; the shared API never returns stale plaintext.');
+
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  await page.evaluate(()=>window.HalDo['gesetze-pro'].open());
   await acceptAppWelcome(page,'HalDo Gesetze App Pro');
   const laws=page.locator('.hdpro-laws').last();
   await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
@@ -333,8 +396,7 @@ try{
   await laws.getByText('GG wurde verschlüsselt gemerkt',{exact:false}).waitFor({state:'visible',timeout:10000});
   pass('Laws app filters its curated German statute index, links to the official portal and stores saved references encrypted.');
 
-  await store.locator('[data-store-search]').fill('HalDo Logo & Patent App Pro');
-  await store.locator('[data-store-open="logo-patent-pro"]').click();
+  await page.evaluate(()=>window.HalDo['logo-patent-pro'].open());
   await acceptAppWelcome(page,'HalDo Logo & Patent App Pro');
   const brand=page.locator('.hdpro-brand').last();
   await brand.locator('[data-brand-name]').waitFor({state:'visible',timeout:15000});
@@ -359,8 +421,7 @@ try{
   await page.evaluate(secret=>window.HalDo.DataVault.put({
     appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
   }),DELETE_SECRET);
-  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
-  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const deleteGuard=page.locator('.hdpro-workspace').last();
   await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
