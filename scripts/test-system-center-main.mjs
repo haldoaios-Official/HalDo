@@ -137,12 +137,28 @@ try {
         return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
       }));
   }, expectedModuleCategories, {timeout:15000});
-  await page.evaluate(() => window.HalDo.AppBrowser.open());
-  const registryRoot = page.locator('.hdx-root[id^="registry"]').last();
-  await registryRoot.waitFor({state:'visible',timeout:10000});
+  const registryWindowId = await page.evaluate(() => {
+    const H = window.HalDo;
+    const originalOpen = H.Win.open;
+    let appWindowId = null;
+    H.Win.open = function(title, body, options) {
+      const windowId = originalOpen.call(this, title, body, options);
+      if (String(title).includes('App-Registry Pro')) appWindowId = windowId;
+      return windowId;
+    };
+    try {
+      H.AppBrowser.open();
+    } finally {
+      H.Win.open = originalOpen;
+    }
+    return appWindowId;
+  });
+  assert.ok(registryWindowId, 'App Browser open() must return a managed HalDo window ID.');
+  const registryWindow = page.locator('#' + registryWindowId);
+  await registryWindow.waitFor({state:'visible',timeout:10000});
   for (const mapping of expectedModuleCategories) {
-    await registryRoot.locator('[data-category="' + mapping.category + '"]').click();
-    const renderedIds = await registryRoot.evaluate((root) => {
+    await registryWindow.locator('[data-category="' + mapping.category + '"]').click();
+    const renderedIds = await registryWindow.evaluate((root) => {
       const panel = Array.from(root.querySelectorAll('.hdx-card')).find((card) => card.querySelector('h3'));
       return panel ? Array.from(panel.querySelectorAll('button[data-launch]')).map((button) => button.dataset.launch) : [];
     });
