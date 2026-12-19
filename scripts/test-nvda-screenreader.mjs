@@ -345,7 +345,7 @@ try{
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
   assert.match(screenreaderSource,/element\.value='NVDA Testprofil'/);
   assert.match(screenreaderSource,/The NVDA test must use a synthetic display name/);
-  assert.match(screenreaderSource,/const deadline=Date\.now\(\)\+15000/);
+  assert.match(screenreaderSource,/const deadline=Date\.now\(\)\+30000/);
   assert.match(screenreaderSource,/Last transient PowerShell reader timeout/);
   assert.match(screenreaderSource,/async function activateWithKeyboard\(locator,description\)/);
   assert.match(screenreaderSource,/await locator\.press\(key,\{timeout:10000\}\)/);
