@@ -773,7 +773,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 54799
+      "size": 106373
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -906,14 +906,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 124905
+      "size": 127419
     },
     {
       "path": "docs/HALDO_PROJECT_WORKLOG.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 22283
+      "size": 106181
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1123,7 +1123,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 102039
+      "size": 109023
     },
     {
       "path": "haldo-ai-chat.js",
