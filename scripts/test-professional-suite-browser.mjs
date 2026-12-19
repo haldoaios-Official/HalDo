@@ -219,7 +219,7 @@ try{
   await form.locator('[name="notes"]').fill('Synthetic legal workspace note only.');
   await form.locator('button[type="submit"]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===2),null,{timeout:15000});
-  await lawyer.getByText('Synthetic test client',{exact:false}).waitFor({state:'visible',timeout:10000});
+  await lawyer.getByText('Synthetic test client',{exact:true}).waitFor({state:'visible',timeout:10000});
   pass('Lawyers workspace saves and displays synthetic client/matter records through the encrypted anwaelte-pro namespace.');
 
   page.once('dialog',d=>d.accept());
@@ -238,7 +238,7 @@ try{
   await store.locator('[data-store-open="anwaelte-pro"]').click();
   await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
-  await lawyerAfterUnlock.getByText('Synthetic case file',{exact:false}).waitFor({state:'visible',timeout:12000});
+  await lawyerAfterUnlock.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:12000});
   pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
 
   await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
