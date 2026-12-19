@@ -877,3 +877,50 @@ Die aktuellen Nachweise umfassen:
 - Arztbuch: Tresor 7/7, Sicherheitsrandfälle 4/4, Legacy-V1-Kompatibilität 5/5; Patienten-/Fall- und Dokumentenprüfungen bestanden.
 
 **Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
+
+## 26. HalDo Multi-User-, Account-, API- und Providerplattform (17.12.2026)
+
+### Verbindlicher Nutzerauftrag
+HalDo soll nach Fertigstellung von vielen unabhängigen Menschen genutzt werden können. Ein zentrales HalDo-Konto, eine sichere Sitzung und mandantengetrennte Daten gelten für die gesamte A–Z-App-Familie. Nutzer können später eigene Drittanbieter-Schlüssel verbinden; HalDo kann zusätzlich zentral betriebene Provider bereitstellen. Jede Person erhält eigene private Fotos, Avatar-Profile und – nach ausdrücklicher Einwilligung und Verifizierung – eine eigene Stimme. Halils persönliche Referenzbilder und eine etwaige eigene Stimme bleiben sein privates Profil, nicht der automatische Standard für alle anderen Nutzer.
+
+### Drei getrennte Schlüsselklassen
+1. BYOK: Nutzer-eigene Provider-Schlüssel, im externen Provider-Konto erstellt und danach mit dem eigenen HalDo-Konto verbunden.
+2. Betreiber-Secrets: von HalDo betriebene Provider-Konten, ausschließlich serverseitig im Secret Store.
+3. HalDo-interne API-Tokens: von HalDo ausgegebene Entwickler-/Integrations-Tokens mit Scopes, Ablauf, Quoten, Rotation und Widerruf.
+
+Normale Endnutzer benötigen nicht für jede App einen separaten Schlüssel. Die Apps verwenden einen gemeinsamen authentifizierten Plattformdienst und nur ihre erforderlichen Berechtigungen.
+
+### Identität, Mandanten und Schutz
+Zentrales Auth-Gateway, kurzlebige widerrufbare Sitzungen, sichere Cookies, CSRF-/Origin-Prüfung, MFA/Passkeys und Recovery. Serverzugriffe prüfen User, Tenant, Mitgliedschaft, Rolle, App, Scope und Zweck; Client-IDs gewähren keine Rechte. Private Medien liegen in einem zugriffskontrollierten Speicher mit kurzlebigen signierten URLs. Provider-Geheimnisse werden verschlüsselt, nie in Frontend, LocalStorage, URLs oder Logs abgelegt.
+
+### A–Z-Integration
+Keine App erhält ein eigenes konkurrierendes Login. Jede App nutzt zentral Auth, Permissions, Provider Registry, Secret Vault, API Gateway, Usage/Billing und Privacy/Audit. Ihre Fachlogik und eigenen Daten bleiben getrennt. Musikgesang, TTS, Voice Clone, Video, Bildgenerierung und STT sind eigene Fähigkeiten mit eigenen Provider-/Sprachtests.
+
+### Priorisierte Phasen
+P0 Daten-/Rollen-/Scope-/Threat-Modell; P1 Auth und Sessions; P2 Tenant- und Datenspeicherisolation; P3 BYOK-/Betreiber-Secret-Vault und HalDo-API-Tokens; P4 Plattform-SDK und Account-/Privacy-/Provider-Center; P5 echte Referenz-App mit AI/Jarvis/Voice; P6 A–Z-Migration; P7 Security Review und bewusster Produktionsdeploy.
+
+Ausführlicher Vertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Aktueller Ist-Stand: Login, Mandantentrennung und produktiver Provider-Vault sind nicht vorhanden; der Worker bleibt fail-closed.
+
+### Branch-Fortschritt 17.12.2026 – D1-Identitäts-/Provider-Schema
+Der Feature-Branch `feat/haldo-account-api-platform-20261217` enthält die erste D1-/SQLite-kompatible Entwurfsmigration `migrations/0001_identity_sessions.sql` plus `scripts/test-identity-schema.py`. Der Entwurf umfasst Accounts, Tenants/Memberships, Sessions/CSRF-Hash, Passkeys/Challenges, Consents, BYOK-Ciphertext mit Envelope-Metadaten, Operator-Secret-Referenzen, Hash-only HalDo-API-Tokens, private Media-Metadaten, Usage und Audit. Der Worker-CI-Vertrag testet das Schema. Die Migration bleibt unapplied, Wrangler hat keine D1-Bindung und kein Auth-/Provider-Endpunkt wird dadurch live.
+
+### Persönliche Identity-/Voice-Profile – Schemafortschritt 17.12.2026
+Die Entwurfsmigration enthält jetzt `identity_profiles` für persönliche Porträts und Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-/2D-/3D-Varianten sowie `voice_profiles` für getrennte Sprach-, Gesangs-, Dubbing- und Live-Assistant-Profile. Private Medien, Nutzer-Einwilligungen und optionale Provider-Verbindungen sind über Composite Foreign Keys an denselben User-/Tenant-Besitzer gebunden. Profilfreigaben benötigen eine gesonderte Sharing-Einwilligung. Das ist Schema- und Testgrundlage, keine bereits aktive Medien- oder Voice-Clone-Funktion.
+
+### 27. Identity-/Tenant-Schema – Owner- und Consent-Invarianten (17.12.2026)
+
+Die neue D1-Schemamigration ist im Feature-Branch weiter gehärtet: Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft, Tenant-Owner können nicht stillschweigend transferiert/herabgestuft werden, tenant-gebundene Einwilligungen benötigen echte Mitgliedschaft und Identitäts-/Voice-Sharing verlangt jeweils einen gesonderten Zweck-Consent. Widerruf der Profil-Einwilligung deaktiviert das Profil; Widerruf der Share-Einwilligung entfernt die öffentliche/freigegebene Sichtbarkeit. Bei Kontosperre werden aktive Sessions widerrufen. Der Schema-Vertragstest prüft diese Fälle.
+
+**Statusgrenze:** Nur Migration/SQLite-Testvertrag im Draft-Branch. Keine angewendete D1-Migration, kein echter Login, keine laufende Tenant-Autorisierung, keine private Medien-API und kein Provider-Vault. Worker bleibt fail-closed.
+
+### 28. Irreversible Identitäts- und Sicherheitszustände (17.12.2026)
+
+Die Auth-/Identity-Migration schützt nun auch vor Rückgängigmachung sicherheitskritischer Zustände: Challenge-Einmalverbrauch, Passkey-/Session-Identität, Consent-Zweck, Provider-/API-Token-Identität, private Medienbesitzer und Profilquellen bleiben fest. Widerrufe und Löschmarkierungen können nicht einfach zurückgesetzt werden. Änderungen wie Schlüsselrotation, Kontowiederherstellung oder Profil-Neuanlage müssen als neue auditierte Workflows umgesetzt werden.
+
+**Abgrenzung:** Datenbank-Constraints/Trigger und negative SQLite-Tests sind noch kein produktiver Login, keine D1-Bindung, keine Laufzeit-Autorisierung und kein privater Medienservice.
+
+### 29. D1-Migrationspfad – lokaler Wrangler-Test ohne Produktionsbindung (17.12.2026)
+
+Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der Worker-CI-Workflow wendet sie auch mit Wrangler auf einer kurzlebigen lokalen D1-Testdatenbank an und führt anschließend PRAGMA foreign_key_check aus. Die Workflow-Testkonfiguration benutzt eine synthetische Datenbank-ID und wird nach dem Lauf entfernt. SQL-Dateien sind über .gitattributes auf LF festgelegt.
+
+**Statusgrenze:** Das ist ein lokaler Migrations-/Schema-Nachweis. Es ist weiterhin keine D1-Produktionsdatenbank, keine aktive Worker-Auth, kein Login und kein Deployment.

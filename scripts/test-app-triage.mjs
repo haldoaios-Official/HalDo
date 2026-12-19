@@ -6,12 +6,12 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
-// Source line numbers are checked against the current main checkout, not a stale branch snapshot.
+// Source line numbers are checked against the exact merged API-Center branch snapshot pinned below.
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/haldo-chat-emoji-pro-max-20261217');
-assert.equal(triage.source.commit, '9fc1a95bdee18fce275cda2e7c3ecdbef97ddbf9');
+assert.equal(triage.source.branch, 'feat/haldo-account-api-platform-20261217');
+assert.equal(triage.source.commit, 'c40b988ba13e32b64ac441a2412a0f0a70b64345');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),

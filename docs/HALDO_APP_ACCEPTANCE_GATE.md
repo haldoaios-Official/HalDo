@@ -749,3 +749,18 @@ Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; zehn nachf
 - **Schreibgeschützte Live-Smokes der veröffentlichten main-Website:** Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6. Diese Prüfungen deployen nicht den PR-Branch.
 
 Die Produktabnahme bleibt bewusst unverändert: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten**. Alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat weiterhin keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg. Der PR-Branch wurde nicht deployed; `main` und GitHub Pages blieben unverändert.
+
+## 20. Plattformweite Account-, Tenant- und Provider-Sicherheitsgates
+
+Jede A–Z-App braucht vor der öffentlichen Multi-User-Freigabe zusätzlich zur App-eigenen Abnahme:
+1. Authentifizierung: anonyme Requests können private Daten/Funktionen nicht lesen oder ändern.
+2. Tenant-Isolation: zwei unabhängige Testkonten/-Organisationen sind in sämtlichen CRUD-, Such-, Export- und Medienpfaden gegenseitig isoliert.
+3. Autorisierung: Rollen, Scopes, Apprechte und Ressourceneigentum werden serverseitig geprüft; Manipulation von Client-IDs wird abgewiesen.
+4. Session-/CSRF-Sicherheit: Ablauf, Logout, Rotation, fremde Origin, fehlende/ungültige CSRF-Token und Replay werden abgewiesen.
+5. Provider-Secrets: BYOK und Betreiber-Schlüssel kommen nicht in Browser, Repository, Datenbank-Klartext, URL, Logs oder Fehlerantwort.
+6. Nutzung/Kosten: Limits, Rate-/Budget-Grenzen, Modell-Allowlist, Provider-Ausfall und nachvollziehbare Usage-Einträge.
+7. Privacy: Account-Export, Account-Löschung, Einwilligungs-Widerruf, Provider-Verbindung entfernen und Aufbewahrungs-/Recovery-Regeln.
+8. Private Identität/Medien: Nutzerbilder, Audio, Stimme/Embeddings sind nur für autorisierte Besitzer/Empfänger erreichbar; keine öffentlichen Ableitungen ohne explizite Freigabe.
+9. Ende-zu-Ende: reale Browser-/Mobilgeräte-/Accessibility- und Wiederherstellungstests.
+
+Diese neuen Plattformgates sind zusätzlich zu den neun bestehenden app-spezifischen Release-Gates.

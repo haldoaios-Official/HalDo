@@ -334,6 +334,27 @@ try {
     }, {key,raw});
   }
 
+  async function injectStorageReadFailure(storageKey, label) {
+    await page.evaluate(({storageKey,label}) => {
+      const original = Storage.prototype.getItem;
+      window.__haldoRestoreGetItem = original;
+      Storage.prototype.getItem = function (key) {
+        if (key === storageKey) {
+          throw new DOMException('Injected ' + label + ' read failure', 'SecurityError');
+        }
+        return original.call(this, key);
+      };
+    }, {storageKey,label});
+  }
+  async function restoreStorageRead() {
+    await page.evaluate(() => {
+      if (window.__haldoRestoreGetItem) {
+        Storage.prototype.getItem = window.__haldoRestoreGetItem;
+      }
+      delete window.__haldoRestoreGetItem;
+    });
+  }
+
   // NOTES — the editor must remain open with the user's text when quota is exhausted.
   await page.evaluate(() => window.HalDo.Notes.open());
   const notesRoot = page.locator('#nt-root');
@@ -391,29 +412,126 @@ try {
   await journalRoot.waitFor({state:'detached'});
   pass('Journal: ein privater Entwurf bleibt bei Quota-Fehlern erhalten und wird erst nach bestätigtem Schreiben übernommen.');
 
-  // API KEYS — no false success; explain that browser localStorage is not an encrypted vault.
+  // API KEYS — fail closed until account sessions and a server-side credential vault exist.
+  const apiKey = 'haldo_haldo_api_keys_v1';
+  const apiBefore = await page.evaluate(key => localStorage.getItem(key),apiKey);
+  const legacyApiKeys = {
+    openai:'HALDO_TEST_LEGACY_OPENAI_SECRET_DO_NOT_USE',
+    deepgram:'HALDO_TEST_LEGACY_DEEPGRAM_SECRET_DO_NOT_USE'
+  };
+  await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:apiKey,value:legacyApiKeys});
   await page.evaluate(() => window.HalDo.ApiKeys.open());
   const apiRoot = page.locator('#ak-root');
   await apiRoot.waitFor({state:'visible'});
-  assert.match(await apiRoot.innerText(),/nicht verschlüsselt/);
-  const apiInput = apiRoot.locator('[data-provider="openai"]');
-  await apiInput.fill('haldo-ci-placeholder-key-not-a-real-secret');
-  const apiKey = 'haldo_haldo_api_keys_v1';
-  const apiBefore = await page.evaluate(key => localStorage.getItem(key),apiKey);
-  await injectQuotaFailure(apiKey,'API-Key Manager');
-  await apiRoot.locator('[data-save="openai"]').click();
-  await page.locator('#toasts').getByText(/API-Key konnte nicht gespeichert werden/).waitFor();
-  assert.equal(await apiInput.inputValue(),'haldo-ci-placeholder-key-not-a-real-secret');
-  assert.equal(await page.evaluate(key => localStorage.getItem(key),apiKey),apiBefore);
+  const apiText = await apiRoot.innerText();
+  assert.match(apiText,/sichere Konten- und Schlüsselverwaltung ist noch nicht aktiv/i);
+  assert.match(apiText,/Noch nicht eingerichtet/);
+  assert.match(apiText,/OpenAI/);
+  assert.match(apiText,/Deepgram/);
+  assert.match(apiText,/Kurdish TTS/);
+  assert.match(apiText,/TTS-Key/);
+  assert.match(apiText,/Kurdish STT/);
+  assert.match(apiText,/STT-Key/);
+  assert.match(apiText,/Sorani ist beim Professional Voice Clone nicht verfügbar/);
+  assert.doesNotMatch(apiText,/HALDO_TEST_LEGACY_(?:OPENAI|DEEPGRAM)_SECRET_DO_NOT_USE/);
+  assert.equal(await apiRoot.locator('[data-provider]').count(),0,'The API center must not expose provider key inputs.');
+  assert.equal(await apiRoot.locator('[data-save]').count(),0,'The API center must not offer local provider-key saving.');
+  assert.equal(await apiRoot.locator('#ak-export').count(),0,'Plaintext provider-key export must be absent.');
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,'Legacy plaintext entries must be clearly disclosed.');
+  assert.match(await apiRoot.locator('[data-legacy-key-warning]').innerText(),/widerruft keinen Schlüssel beim jeweiligen Anbieter/i);
+
+  // Dismissing the confirmation must preserve the local legacy values.
+  page.once('dialog',dialog=>dialog.dismiss());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Cancelling legacy-key cleanup must keep the warning visible.');
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    legacyApiKeys,
+    'Cancelling legacy-key cleanup must not modify stored values.'
+  );
+
+  // A failed storage write must not produce a false cleanup success.
+  await injectQuotaFailure(apiKey,'legacy-key cleanup');
+  page.once('dialog',dialog=>dialog.accept());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await apiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'A failed storage write must keep the legacy warning visible.');
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    legacyApiKeys,
+    'A failed storage write must leave the original legacy values intact.'
+  );
+  assert.match(await page.locator('#toasts .toast').last().innerText(),
+    /Lokaler Alt-Key-Eintrag konnte nicht entfernt werden/i);
   await restoreQuotaFailure();
-  await apiRoot.locator('[data-save="openai"]').click();
-  await apiRoot.getByText(/OpenAI/).waitFor();
-  const apiStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey);
-  assert.equal(apiStored.openai,'haldo-ci-placeholder-key-not-a-real-secret');
-  await restoreRawStorage(apiKey,apiBefore);
+
+  // Only a confirmed, successful write may clear the local copies.
+  page.once('dialog',dialog=>dialog.accept());
+  await apiRoot.locator('[data-remove-legacy-keys]').click();
+  await apiRoot.locator('[data-legacy-key-clean]').waitFor();
+  const clearedLegacyState = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey);
+  assert.deepEqual(clearedLegacyState,{});
+  assert.doesNotMatch(await page.evaluate(key=>localStorage.getItem(key)||'',apiKey),/HALDO_TEST_LEGACY_/);
+  assert.equal(await apiRoot.locator('[data-provider]').count(),0);
   await apiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   await apiRoot.waitFor({state:'detached'});
-  pass('API-Key Manager: Speicherfehler werden gemeldet, der Eingabewert bleibt erhalten und der lokale Speicher wird nicht als verschlüsselter Tresor dargestellt.');
+
+  // Corrupt legacy JSON must not be reported as an empty/clean key store.
+  const corruptLegacyValue = 'HALDO_TEST_CORRUPT_SECRET_DO_NOT_DISPLAY';
+  await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:apiKey,value:corruptLegacyValue});
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const corruptApiRoot = page.locator('#ak-root');
+  await corruptApiRoot.waitFor({state:'visible'});
+  const corruptApiText = await corruptApiRoot.innerText();
+  assert.match(corruptApiText,/API-Key-Speicher nicht verifizierbar/i);
+  assert.doesNotMatch(corruptApiText,/Keine alten lokalen Provider-Key-Einträge gefunden/i);
+  assert.doesNotMatch(corruptApiText,/HALDO_TEST_CORRUPT_SECRET_DO_NOT_DISPLAY/);
+  assert.equal(await corruptApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Corrupt legacy content must be surfaced as an unverified warning.');
+  page.once('dialog',dialog=>dialog.accept());
+  await corruptApiRoot.locator('[data-remove-legacy-keys]').click();
+  await corruptApiRoot.locator('[data-legacy-key-clean]').waitFor();
+  assert.deepEqual(
+    await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey),
+    {},
+    'Confirmed overwrite must replace an unreadable legacy value without exposing it.'
+  );
+  await restoreRawStorage(apiKey,apiBefore);
+  await corruptApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await corruptApiRoot.waitFor({state:'detached'});
+
+  // A browser-level storage read denial must never look like an empty/clean key store.
+  await injectStorageReadFailure(apiKey,'legacy-key store');
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const blockedApiRoot = page.locator('#ak-root');
+  await blockedApiRoot.waitFor({state:'visible'});
+  const blockedApiText = await blockedApiRoot.innerText();
+  assert.match(blockedApiText,/API-Key-Speicher nicht verifizierbar/i);
+  assert.match(blockedApiText,/Browser-Speicher ließ sich nicht auslesen/i);
+  assert.doesNotMatch(blockedApiText,/Keine alten lokalen Provider-Key-Einträge gefunden/i);
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await blockedApiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Cancelling an unreadable-storage cleanup must retain the warning.');
+  page.once('dialog',dialog=>dialog.accept());
+  await blockedApiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'The store remains unverified while reads are still blocked.');
+  await restoreStorageRead();
+  await blockedApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await blockedApiRoot.waitFor({state:'detached'});
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const readableApiRoot = page.locator('#ak-root');
+  await readableApiRoot.waitFor({state:'visible'});
+  await readableApiRoot.locator('[data-legacy-key-clean]').waitFor();
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),apiKey),'{}',
+    'After storage reads recover, the confirmed overwrite must be visible as an empty legacy store.');
+  await restoreRawStorage(apiKey,apiBefore);
+  await readableApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await readableApiRoot.waitFor({state:'detached'});
+  pass('API & Provider Center: no plaintext key form/export; cancelled/failed deletion preserves data; malformed and unreadable legacy storage is flagged and only overwritten after confirmation.');
 
   // CAMERA — simulate a local camera frame; failed photo writes must not play success or add a gallery item.
   await page.evaluate(() => {

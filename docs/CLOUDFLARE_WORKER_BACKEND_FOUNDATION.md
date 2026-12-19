@@ -74,3 +74,65 @@ https://developers.cloudflare.com/workers/configuration/secrets/
 7. Deploy only after explicit account-secret setup, reviewed asset manifest, preview validation and deliberate operator approval.
 
 **Release statement:** The Worker remains a fail-closed scaffold. Passing its route and asset tests is not proof of an authenticated Jarvis backend or a live Cloudflare deployment.
+
+## 6. Multi-User-Login, Provider-Vault und API-Gateway – verbindlicher Folgeumfang
+
+Der Worker bleibt bis zum Abschluss der Auth-/Session-/CSRF-/Tenant-/Secret-Vault-Phasen fail-closed. Vor einem echten Providerverkehr zusätzlich erforderlich:
+- Identitäts- und Tenant-Datenmodell mit serverseitig validierten Rollen/Mitgliedschaften;
+- sichere Registrierung, Login, Sessionablauf, Logout/Widerruf, Recovery und MFA/Passkeys;
+- sitzungsgebundener CSRF-Token, Origin-/Replay-Schutz, Rate Limits und Request-Bounds;
+- D1 oder ein gleichwertiger serverseitiger Metadatenspeicher mit durchgängiger Tenant-Prüfung;
+- verschlüsselter BYOK-Vault, Betreiber-Secrets nur in Cloudflare Worker Secrets/Secret Store und HalDo-interne API-Tokens als Hash mit Scopes;
+- Audit-/Usage-/Quota-/Kostenlimits und Provider-/Modell-Allowlist;
+- private Medienablage mit Zugriffskontrolle, keine öffentlichen Rohbilder/Voice-Embeddings;
+- Zwei-Tenant-Negativtests, Secret-Redaktion, Session-/CSRF-/Replay-/Quota-/Recovery-/Deletion-Tests.
+
+Der statische GitHub-Pages-Origin darf nicht stillschweigend auf eine neue Worker-Domain umgestellt werden. Login/Provider-Verkehr darf erst nach geprüftem Origin-/Cookie-/CSRF-Konzept freigeschaltet werden.
+Vollständiger Zielvertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md.
+
+## 7. D1 Identity-/Provider-Schema – erster kontrollierter Entwurf (17.12.2026)
+
+Im Feature-Branch `feat/haldo-account-api-platform-20261217` liegt die erste D1-/SQLite-kompatible Migration unter `migrations/0001_identity_sessions.sql`. Sie beschreibt Nutzerkonten, Passwort-Hash-Metadaten, Passkeys, Einmal-Challenges, Tenants/Memberships, widerrufbare Sessions mit Hashwerten, Consents, verschlüsselte BYOK-Verbindungen, Betreiber-Secret-Referenzen, gehashte interne HalDo-API-Tokens, private Medienmetadaten, Usage-Ledger und Audit-Ereignisse.
+
+Die BYOK-Zeilen verlangen strukturell AES-256-GCM-Ciphertext, einen gewrappten Datenverschlüsselungsschlüssel, einen 12-Byte-Nonce und eine Schlüsselversion. Betreiberzugänge enthalten nur einen Secret-Binding-Verweis. Die Migration enthält kein Feld für einen Klartext-Provider-Key. Interne HalDo-Tokens werden als 32-Byte-Hash gespeichert; der Rohwert soll nur einmal bei der Ausgabe erscheinen.
+
+`scripts/test-identity-schema.py` führt die Migration in einer lokalen In-Memory-SQLite-Datenbank aus und prüft Tabellen, Fremdschlüssel, eindeutige E-Mail-Adressen, Rollen, Session-/API-Token-Hashes, die Verschlüsselungsfelder, Operator-Secret-Referenzen und Usage-Idempotenz. Die Cloudflare-Worker-CI führt diesen Vertragstest zusätzlich zu den bisherigen Fail-Closed- und Assettests aus.
+
+**Wichtig – noch nicht produktiv:** Die Migration wird nicht angewendet. `wrangler.jsonc` enthält weiterhin keine D1-Bindung oder Datenbank-ID; es gibt keine Registrierung, Passwortprüfung, Passkey-Challenge, Sessionausgabe, CSRF-Ausstellung/-Prüfung, Tenant-Autorisierung, R2-Medienablage oder Secret-Vault-Laufzeit. Der Worker bleibt auf HTTP 503 für nicht eingerichtete Auth-/Provider-Routen. Die Schema-Constraints allein sind kein Beweis für Tenant-Isolation oder Verschlüsselung im laufenden Dienst.
+
+## 8. Identity-/Voice-Profile und private Medienbeziehungen
+
+Die aktuelle Schemafassung ergänzt `identity_profiles` und `voice_profiles`:
+- Originalporträts und abgeleitete 2D-/3D-/Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-Varianten bleiben im privaten Medienobjekt desselben Tenant-/User-Paares.
+- Sprach-, Gesangs-, Dubbing- und Live-Assistant-Stimmprofile sind getrennte Datensätze. Eine Sprechstimme ist kein Nachweis für eine singende Stimme.
+- Jede Profilanlage referenziert eine passende Einwilligung. Geteilte Profile benötigen zusätzlich eine eigene Sharing-Einwilligung.
+- Composite Foreign Keys binden Medien, Einwilligung und Provider-Verbindung an denselben Besitzer; weitere Nutzer dürfen nicht auf fremde Foto-/Audio-/Provider-Referenzen verweisen.
+- Der Test prüft doppelte Default-Profile und fremde Medien-/Provider-Beziehungen.
+
+Noch nicht vorhanden sind Upload-/Delete-Endpunkte, R2-Bucket-/Lifecycle-Konfiguration, echte Verifizierung des Stimm-Eigentümers, Profil-UI, signierte Download-URLs oder die tatsächliche Mandantenautorisierung im Worker. Das Schema ist nicht angewendet.
+
+## 9. Schema-Härtung: Owner-Mitgliedschaft und Consent-Lifecycle (17.12.2026)
+
+Die aktuelle Branch-Migration ergänzt über einfache Fremdschlüssel hinaus Datenbanktrigger:
+
+- Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft; der Tenant-Owner muss ein aktives Konto sein.
+- Owner-Wechsel, Löschen, Demotion oder Suspendierung der Owner-Mitgliedschaft werden in diesem Schemaentwurf zurückgewiesen.
+- Tenant-scoped Consents benötigen die passende Tenant-Mitgliedschaft.
+- Identity- und Voice-Profile benötigen je nach Anlage-/Sharing-Zweck eine gültige, benutzer-/tenantgebundene Einwilligung. Revoke der Quell-Einwilligung deaktiviert Profile; Revoke der Sharing-Einwilligung entfernt die Freigabe und setzt das Profil zurück auf privat.
+- Neue Sessions sind auf aktive Nutzer beschränkt. Ein Wechsel zu suspended/deletion_pending/deleted widerruft offene Sessions.
+- `connection_status='verified'` braucht einen `last_tested_at_ms`-Zeitstempel.
+
+Die Python-/SQLite-Prüfung wurde um entsprechende Positiv-/Negativfälle erweitert. Die Prüfung muss auf dem aktuellen PR-Head noch erfolgreich durchlaufen; ein bestandener SQLite-Test würde weiterhin keine Live-Worker-Authentifizierung, D1-Bindung oder Runtime-Tenant-Isolation beweisen.
+
+Die Migration verlangt außerdem gültige JSON-Strukturen (Array-/Objektform je Feld), einen 32-Byte-Hash für optionale Challenge-Ziele und einen syntaktisch gültigen kleingeschriebenen SHA-256-Textwert für private Medien. Der SQLite-Test fügt ungültige JSON- und Hashwerte gezielt ein und erwartet Datenbankablehnung. D1 dokumentiert die Unterstützung seiner SQLite-JSON-Erweiterung; die tatsächliche Worker-/D1-Migration bleibt bis zur Einrichtung einer echten Datenbank unapplied. (Cloudflare D1 SQL API: https://developers.cloudflare.com/d1/sql-api/sql-statements/)
+
+Die Membership-Trigger gelten nun auch beim UPDATE: Reassignment von Tenant/User ist gesperrt und eine Mitgliedschaft kann bei inaktivem Konto nicht wieder auf active gesetzt werden. Der Worker muss die Rolle und den Membership-Status bei jedem Request trotzdem aus der authentifizierten Session serverseitig neu prüfen.
+
+### Unveränderlichkeit und Widerruf
+Challenge-Konsum, Passkey-Identität, Session-Identität, Consent-Zweck, Provider-Verbindungsidentität, API-Token-Identität und private Medienzuordnung sind in der Migration gegen nachträgliche Mutation abgesichert. Widerrufene Sessions, Provider-Verbindungen, API-Tokens, Consents, Profile und gelöschte Medienmetadaten können nicht per UPDATE reaktiviert werden. Profile behalten ihren Nutzer-/Tenant-Bezug und die ursprünglichen Portrait-/Audioquellen. Rotation oder Wiederherstellung brauchen neue, explizite, auditierte Workflows; ein Rücksetzen des alten Datensatzes ist kein zulässiger Weg.
+
+## 10. Wrangler-D1-Migrationstest ohne Remote-Deployment
+
+Der Worker-Workflow führt jetzt nach dem Python-/SQLite-Vertragstest auch einen echten Wrangler-D1-Migrationslauf mit temporärer CI-Konfiguration und explizitem --local aus. Danach wird PRAGMA foreign_key_check ausgeführt. Die Testkonfiguration enthält eine synthetische UUID und wird nach dem Job entfernt. Der existierende Produktiv-Worker erhält weiterhin keine D1-Bindung; es wird keine Cloudflare-Datenbank erstellt oder remote verändert.
+
+SQL-Migrationen erhalten über .gitattributes LF-Zeilenenden. Das ist bei Trigger-Migrationsdateien wichtig, weil Cloudflare-D1s trigger-aware Migration-Splitting von den BEGIN/END-Markern und den Zeilenenden abhängt.
