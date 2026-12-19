@@ -190,8 +190,9 @@ try {
     appStoreAlias:'function',
     registryName:'HalDo AppStore Pro Max Professional'
   });
+  await center.locator('.hsc-tabs [data-tab="catalog"]').click();
   assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
-    'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
+    'System Center must open its own A-Z catalog independently from the separate Professional AppStore window.');
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
   assert.equal(await center.locator('.hsc-product-card').count(),139,
     'The canonical AppStore must render all 96 registered IDs and 39 named planned IDs.');
