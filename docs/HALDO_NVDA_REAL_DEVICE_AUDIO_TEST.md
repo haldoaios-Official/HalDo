@@ -39,6 +39,12 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\run-nvda-real-device-audio-test.ps1
 ```
 
+### Schutz der PowerShell-Umgebung
+
+Der Test sichert vor dem Start die bisherigen Prozess-Umgebungswerte von `NVDA_PATH`, `NVDA_CONFIG_PATH`, `NVDA_LOG_PATH` und `HALDO_REAL_DEVICE_AUDIO`. Während des Laufs setzt er die benötigten Testwerte; nach dem Beenden von NVDA stellt ein verschachtelter `finally`-Block die ursprünglichen Werte wieder her. Das gilt auch dann, wenn das Beenden des NVDA-Prozesses selbst einen Fehler auslöst. Bereits vorhandene Werte werden nicht pauschal gelöscht.
+
+Die Regression prüft die Sicherung und Wiederherstellung statisch mit und stellt sicher, dass der Testlauf keine temporären NVDA-Pfade in der aufrufenden PowerShell-Sitzung zurücklässt.
+
 Der Ablauf prüft zuerst, ob Windows ein aktives Soundgerät erkennt. Zu Beginn der sichtbaren Chromium-Sitzung spielt der Test über die Web Audio API einen kurzen 880-Hz-Ton mit 700 ms Dauer auf dem Standard-Audioausgang des Browsers ab. Der Browser muss dafür einen laufenden AudioContext melden; zusätzlich muss der Bediener bestätigen, dass der Ton tatsächlich hörbar war. Das Browserprotokoll hält API, Frequenz und Sample-Rate fest. Danach lädt das Skript bei Bedarf NVDA 2026.3.2 von der offiziellen NV Access Download-Adresse herunter und überprüft die fest hinterlegte SHA-256-Prüfsumme, bevor NVDA gestartet wird.
 
 Die anschließende NVDA-Sitzung führt die 29 Sprachansagen aus. Für das tatsächliche Gerätehören verlangt das Skript zusätzlich acht ausdrücklich bestätigte repräsentative Ansagen:
