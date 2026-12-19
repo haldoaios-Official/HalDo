@@ -137,49 +137,16 @@ try {
         return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
       }));
   }, expectedModuleCategories, {timeout:15000});
+  // The legacy AppBrowser API is intentionally redirected to the one canonical AppStore.
   await page.evaluate(() => window.HalDo.AppBrowser.open());
-  await page.waitForTimeout(250);
-  const registryDebug = await page.evaluate(() => {
-    const H = window.HalDo;
-    return {
-      appBrowserOpenSource:String(H.AppBrowser && H.AppBrowser.open || '').slice(0,900),
-      appBrowserOwnKeys:Object.keys(H.AppBrowser || {}),
-      masterVersion:H.Master && H.Master.version,
-      masterCategoryAccessor:typeof H.Master?.getCategoryApps,
-      registryCategoryCount:Object.keys(H.Registry?.getCategories?.() || {}).length,
-      windowLayerExists:!!document.getElementById('winLayer'),
-      windows:Array.from(document.querySelectorAll('.window,.win-pro')).map(w=>({
-        id:w.id,
-        title:w.querySelector('.win-title')?.textContent || w.querySelector('.win-header')?.textContent || '',
-        visible:!!(w.getClientRects().length && getComputedStyle(w).display!=='none'),
-        registrySearches:w.querySelectorAll('[data-registry-search]').length,
-        legacyCategoryTiles:w.querySelectorAll('[data-cat]').length
-      }))
-    };
-  });
-  console.log('APPBROWSER RUNTIME DIAGNOSTIC ' + JSON.stringify({
-    ...registryDebug,
-    pageErrors:pageErrors.slice(-20)
-  }));
-  const registrySearch = page.locator('[data-registry-search]').last();
-  await registrySearch.waitFor({state:'visible',timeout:10000});
-  const registryWindowId = await registrySearch.evaluate((element) => {
-    const managedWindow = element.closest('.window,.win-pro');
-    return managedWindow && managedWindow.id || null;
-  });
-  assert.ok(registryWindowId, 'App Browser category UI must be contained in a managed HalDo window.');
-  const registryWindow = page.locator('#' + registryWindowId);
-  await registryWindow.waitFor({state:'visible',timeout:10000});
-  for (const mapping of expectedModuleCategories) {
-    await registryWindow.locator('[data-category="' + mapping.category + '"]').click();
-    const renderedIds = await registryWindow.evaluate((root) => {
-      const panel = Array.from(root.querySelectorAll('.hdx-card')).find((card) => card.querySelector('h3'));
-      return panel ? Array.from(panel.querySelectorAll('button[data-launch]')).map((button) => button.dataset.launch) : [];
-    });
-    assert.equal(renderedIds.filter((id) => id === mapping.id).length, 1,
-      'App Browser must render ' + mapping.id + ' exactly once in category ' + mapping.category + '.');
-  }
-  pass('App Browser shows all 11 module-owned live A-Z entries exactly once through the shared Master accessor.');
+  const appStoreWindow = page.locator('.hsc').last();
+  await appStoreWindow.waitFor({state:'visible',timeout:10000});
+  await appStoreWindow.locator('[data-product-category]').waitFor({state:'visible',timeout:15000});
+  assert.equal(await appStoreWindow.locator('.hsc-product-category').count(),26,
+    'The AppBrowser compatibility entry must open the canonical AppStore with all 26 categories.');
+  assert.equal(await appStoreWindow.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
+    'The canonical AppStore must open on the A-Z product catalog.');
+  pass('AppBrowser compatibility route opens the single canonical AppStore and its 26-category A-Z catalog.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
   const center = page.locator('.hsc').last();
@@ -254,6 +221,19 @@ try {
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
   await center.locator('.hsc-category-detail').filter({ hasText:'HalDo System Center Pro' }).waitFor();
+  const renderedModuleCategories = await center.locator('.hsc-category-detail').evaluateAll((cards) =>
+    cards.map((card) => ({
+      category:(card.querySelector('header strong')?.textContent || '').trim().split(' · ')[0],
+      ids:Array.from(card.querySelectorAll('button[data-launch]')).map((button) => button.dataset.launch)
+    }))
+  );
+  for (const mapping of expectedModuleCategories) {
+    const category = renderedModuleCategories.find((entry) => entry.category === mapping.category);
+    assert.ok(category, 'Canonical AppStore must render category ' + mapping.category + '.');
+    assert.equal(category.ids.filter((id) => id === mapping.id).length, 1,
+      'Canonical AppStore must render module-owned app ' + mapping.id + ' exactly once in category ' + mapping.category + '.');
+  }
+  pass('Canonical AppStore A-Z view renders all 11 module-owned live IDs in their category exactly once.');
   const liveCategoryAudit = await page.evaluate(() => {
     const categories = Object.keys(window.HalDo.Registry.getCategories());
     const placements = categories.flatMap((key) =>
