@@ -124,8 +124,11 @@ async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
   const beforeViewer=lastSpeechViewerSnapshot;
   const tagName=await locator.evaluate(element=>element.tagName);
-  const focusOnly=tagName==='SELECT'||(tagName==='INPUT'&&await locator.getAttribute('type')==='checkbox');
-  if(focusOnly)await locator.focus();
+  const isFormControl=['INPUT','SELECT','TEXTAREA'].includes(tagName);
+  // Keep the OS mouse outside NVDA's topmost Speech Viewer. NVDA deliberately
+  // pauses viewer updates while the pointer rests on its RichEdit text control.
+  // Programmatic focus still triggers the real accessibility announcement.
+  if(isFormControl)await locator.focus({timeout:10000});
   else await locator.click({timeout:10000});
   const deadline=Date.now()+12000;
   let latest='';
@@ -327,6 +330,8 @@ try{
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
+  assert.match(screenreaderSource,/const isFormControl=\['INPUT','SELECT','TEXTAREA'\]\.includes\(tagName\)/);
+  assert.match(screenreaderSource,/if\(isFormControl\)await locator\.focus\(\{timeout:10000\}\)/);
   assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
   assert.match(speechViewerReaderSource,/TreeScope\]::Descendants/);
   assert.match(speechViewerReaderSource,/TextPattern/);
