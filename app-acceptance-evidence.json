@@ -1071,8 +1071,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 31,
           "totalChecks": 31,
-          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "lastSuccessfulCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
           "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
           "verifiedScopes": [
             "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
@@ -1111,8 +1111,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 31,
           "totalChecks": 31,
-          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "lastSuccessfulCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
           "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
           "verifiedScopes": [
             "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
@@ -1149,8 +1149,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 31,
           "totalChecks": 31,
-          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "lastSuccessfulCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
           "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
           "verifiedScopes": [
             "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
@@ -1185,8 +1185,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 31,
           "totalChecks": 31,
-          "lastSuccessfulCommit": "2f54cc2d21bf1d50dbbe1876161598b8a7f1b263",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124",
+          "lastSuccessfulCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
           "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Die 31/31 Assertions belegen nur die unten je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
           "verifiedScopes": [
             "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
@@ -1262,9 +1262,9 @@
     "sourceBranch": "feat/professional-suite-secure-main-20261217",
     "baseBranch": "main",
     "baseCommit": "0c09c34da724648caa12f4c41b8054b560317388",
-    "codeTestedCommit": "5c13e96d8b47d8fb58c10266b38e4c873acad14f",
+    "codeTestedCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
     "testedOn": "2026-12-20",
-    "aheadBy": 158,
+    "aheadBy": 157,
     "behindBy": 0,
     "mergeable": true,
     "runtimeCategorySnapshot": {
@@ -1286,7 +1286,7 @@
       "partialAppsWithOpenReleaseGates": 14,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "latestFullPrCiCommit": "5c13e96d8b47d8fb58c10266b38e4c873acad14f",
+    "latestFullPrCiCommit": "4a89e8ddeeda002fb852aef41f372486fcfec9a3",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
     "latestFullPrCiWorkflowRuns": [
@@ -1311,13 +1311,13 @@
       "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317658"
     ],
     "professionalSuiteChecks": 31,
-    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50554661218",
+    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
     "inventoryAuditWorkflowSteps": 82,
-    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50554661218",
-    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50554661178",
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317658",
     "anatomyCurrentRunChecks": 34,
     "anatomySkeletonParts": 179,
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50554661163",
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50553317675",
     "nvdaSpeechAnnouncements": 29,
     "nvdaTotalChecks": 31,
     "nvdaCoveredApps": 8,
@@ -1333,7 +1333,7 @@
       "partialAppsWithOpenReleaseGates": 14,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Exakter PR-Code-Head 5c13e96d8b47d8fb58c10266b38e4c873acad14f: 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen und 0 aktiv. Der Branch liegt 158 Commits vor und 0 hinter main; GitHub meldet mergeable=true. Die echte Haupt-Shell-/Chromium-Suite für DataVault und Professional Suite besteht 31/31 Assertions. Diese begrenzte gemeinsame Suite belegt nur die je App aufgeführten Scopes; DataVault, Anwälte, Gesetze und Logo/Patent bleiben partial, alle neun individuellen Release-Gates bleiben offen. 3D-Anatomie: 34/34 Browserchecks; der zusammengesetzte Viewer lädt 179/179 lokale GLB-Teile. Dies ist kein klinischer Validierungsnachweis. NVDA: 29/29 echte Sprachansagen und 31/31 Gesamtprüfungen (29 Ansagen, 1 Reader-Sicherheitsprüfung, 1 JavaScript-Fehlercheck) über acht Apps; dies bestätigt die NVDA-Sprachausgabe im CI, nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. PR #288 bleibt Draft und ungemergt; der Branch wurde nicht deployed. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 14 partial und 86 Apps mit individuellen Abnahmepunkten offen; je partial-App bleiben neun Release-Gates offen."
+    "note": "Exakter PR-Code-Head 4a89e8ddeeda002fb852aef41f372486fcfec9a3: 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen und 0 aktiv. Dieser Code-Head liegt 157 Commits vor und 0 hinter main; GitHub meldet mergeable=true. Die echte Haupt-Shell-/Chromium-Suite für DataVault und Professional Suite besteht 31/31 Assertions. Diese begrenzte gemeinsame Suite belegt nur die je App aufgeführten Scopes; DataVault, Anwälte, Gesetze und Logo/Patent bleiben partial, alle neun individuellen Release-Gates bleiben offen. 3D-Anatomie: 34/34 Browserchecks; der zusammengesetzte Viewer lädt 179/179 lokale GLB-Teile. Dies ist kein klinischer Validierungsnachweis. NVDA: 29/29 echte Sprachansagen und 31/31 Gesamtprüfungen (29 Ansagen, 1 Reader-Sicherheitsprüfung, 1 JavaScript-Fehlercheck) über acht Apps; dies bestätigt die NVDA-Sprachausgabe im CI, nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. PR #288 bleibt Draft und ungemergt; der Branch wurde nicht deployed. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 14 partial und 86 Apps mit individuellen Abnahmepunkten offen; je partial-App bleiben neun Release-Gates offen."
   },
   "mergedPr289CandidateVerification": {
     "prNumber": 289,
