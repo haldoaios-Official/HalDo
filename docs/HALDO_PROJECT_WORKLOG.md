@@ -565,3 +565,22 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - **Physischer Hörtest bleibt offen:** Die Cloud-CI belegt NVDA-Sprachereignisse und Speech-Viewer-Text, nicht die tatsächliche Hörbarkeit am persönlichen Windows-Gerät. Der lokale 880-Hz-Testton und acht bestätigte Geräteansagen stehen weiterhin aus.
 - **Produktabnahme bleibt getrennt:** Die CI-Runde ist kein vollständiger App-Release. Offene individuelle App-Release-Gates bleiben offen; Anatomie-Checks sind keine klinische Validierung.
 - **Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
+---
+
+### PR #289 – Datenschutzsicherer NVDA-Nachweis und vollständige CI auf Head 3c8a108b (19.12.2026)
+
+**Exakter PR-Head:** `3c8a108b4745457f47c179b5d972541c84670071` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.  
+**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`. Der Head `3c8a108b` ändert nur Test-/Dokumentationsverhalten, nicht die Produktoberfläche.
+
+- **Vollständige CI:** 19/19 GitHub-Actions-Workflows erfolgreich; 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50474765861](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765861):** 29/29 echte Sprachansagen über acht Apps im sichtbaren Speech Viewer bestätigt; 30/30 Gesamtprüfungen. Das Einstellungen-Profilfeld wird vor dem Fokus mit `NVDA Testprofil` befüllt und löst keine Ausgabe des persönlichen Standardwerts aus.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765861/artifacts/17304926168), ID `17304926168`, 15.058 Bytes, SHA-256 `0f2e2b68d1ec6e4a2edbe2583b61ddf86667354e50e6770337eedf59770cc3f0`.
+- **Dynamische Accessibility:** 45/45 Formular-, Tastatur- und Mobilprüfungen; synthetisches Profil-Autofill 5/5. Keine ungefangenen JavaScript-Fehler im geprüften Ablauf.
+- **App Inventory – [Run 50474765833](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765833):** 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 Dateien und bytegenau stimmende Kataloggrößen. Read-only-Smokes der veröffentlichten Main-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50474765866](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765866):** 34/34 Browserchecks und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe; manipulierte Beobachtungsimporte werden abgewiesen. Keine medizinische oder klinische Fachfreigabe.
+- **Experience System – [Run 50474765862](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765862):** 40/40 Hauptprüfungen, 45/45 dynamische Accessibilitychecks, 3/3 Shell-Accessibilitychecks und 5/5 native Autofillchecks.
+- **Dokumentation:** Der NVDA-Prüfbericht wurde auf Run 50474765861 und das neue Artefakt umgestellt. Die zuvor mit der Freigaberegel zusammengelaufene Überschrift wurde getrennt. Die Größen beider geänderter Markdown-Dateien wurden im Projektkatalog bytegenau aktualisiert.
+
+**Produktabnahme:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates bleiben offen. Der physische 880-Hz-/700-ms-Hörtest und acht positive Bestätigungen über die lokalen Lautsprecher/Kopfhörer stehen weiterhin aus.
+
+**Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
