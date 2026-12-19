@@ -166,16 +166,22 @@
   function vaultGate(root, appConfig, onReady) {
     var vault = H.DataVault;
     var workspaceReady = false;
+    var cleanupWorkspace = null;
+    function cleanupActiveWorkspace() {
+      if (typeof cleanupWorkspace === 'function') cleanupWorkspace();
+      cleanupWorkspace = null;
+    }
     var unlockHandler = function () {
       if (workspaceReady || !root.isConnected || !vault ||
           typeof vault.isUnlocked !== 'function' || !vault.isUnlocked()) return;
       workspaceReady = true;
       window.removeEventListener('haldo:datavault-unlocked', unlockHandler);
-      onReady(root, appConfig);
+      cleanupWorkspace = onReady(root, appConfig) || null;
     };
     window.addEventListener('haldo:datavault-unlocked', unlockHandler);
     var lockHandler = function () {
       if (!root.isConnected) return;
+      cleanupActiveWorkspace();
       root.textContent = appConfig.title + ': Der gemeinsame HalDo DataVault wurde gesperrt. Zum erneuten Öffnen entsperren und die App erneut starten.';
     };
     window.addEventListener('haldo:datavault-locked', lockHandler);
@@ -184,6 +190,7 @@
       lockObserver.disconnect();
       window.removeEventListener('haldo:datavault-locked', lockHandler);
       window.removeEventListener('haldo:datavault-unlocked', unlockHandler);
+      cleanupActiveWorkspace();
     });
     lockObserver.observe(document.body, { childList: true, subtree: true });
     if (!vault || typeof vault.getStatus !== 'function') {
@@ -246,27 +253,51 @@
     var query = '';
     var records = [];
     var statusText = '';
+    var active = true;
+    var loadSequence = 0;
+    var vault = H.DataVault;
+
+    function canRender() {
+      return active && root.isConnected && vault &&
+        typeof vault.isUnlocked === 'function' && vault.isUnlocked();
+    }
+    function discardRecords(items) {
+      (items || records).forEach(function (item) {
+        if (item && typeof item === 'object') item.payload = null;
+      });
+      if (!items) records = [];
+    }
     function load() {
-      var vault = H.DataVault;
-      if (!vault.isUnlocked()) {
-        root.innerHTML = '<h2>' + esc(config.title) + '</h2><p style="color:#fbbf24">Der HalDo DataVault ist gesperrt. Öffne HalDo DataVault Pro und entsperre ihn erneut.</p>';
+      if (!canRender()) {
+        discardRecords();
         return;
       }
+      var sequence = ++loadSequence;
       vault.list(config.id).then(function (items) {
         var latest = items.slice(0, 200);
         return Promise.all(latest.map(function (item) {
           return vault.get(item.id, config.id).then(function (payload) { return { id: item.id, payload: payload }; });
         })).then(function (all) { return { records: all, truncated: items.length > latest.length }; });
       }).then(function (result) {
-        if (!root.isConnected) return;
+        if (!canRender() || sequence !== loadSequence) {
+          discardRecords(result.records);
+          return;
+        }
+        discardRecords();
         records = result.records;
         statusText = result.truncated ? 'Es werden nur die 200 zuletzt geänderten Einträge angezeigt.' : '';
         render();
       }).catch(function (error) {
-        if (root.isConnected) root.innerHTML = '<p style="color:#fca5a5">Verschlüsselte Einträge konnten nicht geladen werden: ' + esc(error.message || error) + '</p>';
+        if (canRender() && sequence === loadSequence) {
+          root.innerHTML = '<p style="color:#fca5a5">Verschlüsselte Einträge konnten nicht geladen werden: ' + esc(error.message || error) + '</p>';
+        }
       });
     }
     function render() {
+      if (!canRender()) {
+        discardRecords();
+        return;
+      }
       var visible = records.filter(function (item) {
         return JSON.stringify(item.payload).toLocaleLowerCase('de-DE').indexOf(query.toLocaleLowerCase('de-DE')) >= 0;
       });
@@ -299,34 +330,43 @@
         '</section>';
       root.querySelector('[data-workspace-form]').addEventListener('submit', function (event) {
         event.preventDefault();
+        if (!canRender()) return;
         var form = event.currentTarget;
         var payload = { appId: config.id, createdAt: new Date().toISOString() };
         config.fields.forEach(function (field) {
           payload[field.name] = String(form.elements[field.name].value || '').trim();
         });
         payload.title = payload.title || payload.name || payload.client || config.title;
-        H.DataVault.put(payload).then(function () {
+        vault.put(payload).then(function () {
+          if (!canRender()) return;
           statusText = 'Eintrag wurde verschlüsselt gespeichert.';
           load();
         }).catch(function (error) {
+          if (!canRender()) return;
           statusText = 'Speichern fehlgeschlagen: ' + (error.message || error);
           var status = root.querySelector('[data-workspace-status]');
           if (status) status.textContent = statusText;
         });
       });
       root.querySelector('[data-workspace-search]').addEventListener('input', function (event) {
+        if (!canRender()) return;
         query = event.target.value;
         var pos = event.target.selectionStart;
         render();
         var input = root.querySelector('[data-workspace-search]');
+        if (!input) return;
         input.focus();
         try { input.setSelectionRange(pos, pos); } catch (_) {}
       });
       root.querySelectorAll('[data-workspace-delete]').forEach(function (button) {
         button.addEventListener('click', function () {
+          if (!canRender()) return;
           var id = button.getAttribute('data-workspace-delete');
           if (!window.confirm('Diesen verschlüsselten Eintrag endgültig löschen?')) return;
-          H.DataVault.deleteRecord(id, config.id).then(load).catch(function (error) {
+          vault.deleteRecord(id, config.id).then(function () {
+            if (canRender()) load();
+          }).catch(function (error) {
+            if (!canRender()) return;
             statusText = 'Löschen fehlgeschlagen: ' + (error.message || error);
             render();
           });
@@ -334,6 +374,13 @@
       });
     }
     load();
+    return function cleanupWorkspaceState() {
+      active = false;
+      loadSequence += 1;
+      discardRecords();
+      query = '';
+      statusText = '';
+    };
   }
 
   /* ----------------------- GERMAN LAW LIBRARY ----------------------- */
