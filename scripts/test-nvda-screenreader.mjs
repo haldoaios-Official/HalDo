@@ -9,6 +9,16 @@ import { chromium } from 'playwright';
 if(process.platform!=='win32')throw new Error('The NVDA speech-session test must run on Windows.');
 const ROOT=process.cwd();
 const reader=path.join(ROOT,'scripts','read-nvda-speech-viewer.ps1');
+const readerSource=await fs.readFile(reader,'utf8');
+assert.ok(readerSource.includes('SendMessageTimeoutW'),
+  'Speech Viewer cross-process reads must use the bounded SendMessageTimeout API.');
+assert.ok(readerSource.includes('SMTO_ABORTIFHUNG'),
+  'Speech Viewer cross-process reads must fail fast when the window is hung.');
+assert.match(readerSource,/WindowMessageTimeoutMs\s*=\s*1500/,
+  'Every native Speech Viewer window message must have a 1.5-second upper bound.');
+assert.ok(!/\bSendMessage\s*\(/.test(readerSource),
+  'Unbounded synchronous SendMessage calls are forbidden in the Speech Viewer reader.');
+pass('NVDA Speech Viewer native window messages are bounded to 1500 ms and abort if the target window is hung.');
 const output=path.join(ROOT,'artifacts','nvda-screenreader-speech.log');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
