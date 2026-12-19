@@ -63,6 +63,11 @@ $testCode = 1
 $testError = $null
 $toneConfirmed = $false
 $answers = @()
+$environmentNames = @('NVDA_PATH', 'NVDA_CONFIG_PATH', 'NVDA_LOG_PATH', 'HALDO_REAL_DEVICE_AUDIO')
+$previousEnvironment = @{}
+foreach ($name in $environmentNames) {
+  $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+}
 
 try {
   $nvdaProcess = Start-Process $nvda -ArgumentList @('-c',$config,'--disable-addons','--debug-logging',"--log-file=$nvdaLog") -PassThru
@@ -116,10 +121,17 @@ try {
   }
 }
 finally {
-  if ($nvdaProcess -and (Get-Process -Id $nvdaProcess.Id -ErrorAction SilentlyContinue)) {
-    Stop-Process -Id $nvdaProcess.Id -Force
+  try {
+    if ($nvdaProcess -and (Get-Process -Id $nvdaProcess.Id -ErrorAction SilentlyContinue)) {
+      Stop-Process -Id $nvdaProcess.Id -Force
+    }
+  } finally {
+    # Restore the caller's process environment, including values that existed
+    # before this test started. A test run must not leak its temporary NVDA paths.
+    foreach ($name in $environmentNames) {
+      [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+    }
   }
-  Remove-Item Env:HALDO_REAL_DEVICE_AUDIO -ErrorAction SilentlyContinue
 }
 
 if (Test-Path $speechLog) { Copy-Item $speechLog (Join-Path $evidence 'nvda-speech-engine-output.log') -Force }
