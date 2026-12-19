@@ -816,3 +816,111 @@ Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
 - Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
 
 **Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
+
+## Arbeitsstand 17.12.2026 – Kommunikation, Emoji und Song Studio
+
+Der folgende Ausbau liegt ausschließlich im Feature-Branch \`feat/haldo-chat-emoji-pro-max-20261217\`; er ist noch kein Bestandteil des öffentlichen \`main\`-/Pages-Stands.
+
+- Chat Pro erweitert die vorhandene Messenger-Shell um separate Unterhaltungsfenster, Unterhaltungssuche, Gesprächsexport und Emoji-Sticker-Einbettung. Ohne Chat-Serveradapter wird lokal gespeichert und ausdrücklich nicht als zugestellt markiert.
+- Emoji Pro Max verwendet die freigegebenen HalDo-Porträts, mehrstufige Handlungsfolgen, Gedankenblasen, lokale Bibliothek und SVG-/PNG-Export mit eingebetteten Fotos. Die natürliche Textzuordnung ist noch kein KI-Bildmodell.
+- Musikstudio erhält eine neue Song-Composer-Ansicht; Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform und Instrumente werden im bestehenden Projektentwurf gespeichert. Ein sicherer Adaptervertrag für Lyrics- und Audioerzeugung ist vorgesehen.
+- Der produktive KI-Musikprovider ist noch nicht angeschlossen. Der aktuelle Chromium-Testadapter beweist ausschließlich die technische Service-zu-DAW-Importkette, keine echte Songgenerierung oder Sängerstimme.
+- Die funktionierende native DAW, Mikrofonaufnahme, Audiodecodierung, lokale IndexedDB-Medienablage, WAV-/MIDI-Export und ZIP-Projektportabilität bleiben die Basis; keine zweite Musik-Engine wird angelegt.
+
+**Release-Regel:** Erst nach bestandenen PR-Workflows und geprüften echten Browserabläufen darf dieser Arbeitsstand nach \`main\` übernommen und auf Pages als verfügbar bezeichnet werden.
+
+### Musikstudio-Nachtrag 17.12.2026 – Text zu lokaler Instrumental-Skizze
+- Der Song-Composer erstellt aus der Beschreibung/Lyrics einen lokalen, editierbaren Acht-Takt-Instrumental-Entwurf aus Intro, Strophe, Refrain und Bridge.
+- Die Noten/Patterns werden im vorhandenen Musikprojekt gespeichert, über die vorhandene Web-Audio-Engine abgespielt und als WAV/MIDI ausgegeben.
+- Der Ablauf produziert keine menschliche oder KI-Gesangsstimme und verwendet noch keine Original-Samples der gewählten traditionellen Instrumente.
+- Ein echter KI-Lyrics-/Audio-Provider bleibt backendseitig offen; ohne Adapter bleiben KI-Tasten gesperrt.
+
+
+
+## PR #289 – aktueller verifizierter Kandidatenstand (18.12.2026)
+
+Der aktuelle Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` wurde auf dem exakten Commit `de5daef6c56027fa9194e958db61b0991b0453ad` geprüft. Alle **19/19 PR-Workflows** sind erfolgreich; 0 fehlgeschlagen. Der Branch liegt 382 Commits vor und 0 hinter `main`.
+
+- Chat Pro: app-spezifische Mehrfenster-/lokale Nachrichtenprüfungen bestehen; Zustellung bleibt lokal, solange kein echter Chat-Serveradapter vorliegt.
+- Emoji Pro Max: persönliche HalDo-Porträts, Handlungssequenz, Gedankenblase, portabler SVG-/PNG-Sticker, lokaler AES-GCM-Szenen-Tresor und Fehler-/Migrationspfade geprüft. Die lokale Wortzuordnung ist keine Bild-KI.
+- Musikstudio: bestehende DAW bleibt erhalten; Songidee/Lyrics erzeugen lokal editierbare Instrumentalpatterns und Piano-Roll-Melodien, WAV/MIDI und ZIP-Projekte wurden geprüft. Keine KI-Singstimme oder produktive Text-to-Music-Engine ohne Backend.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps; darin die neuen Emoji- und Song-Composer-Felder.
+- Anatomie: 34/34 Browserchecks und 179/179 geladene GLB-Teile; die Quellraum-/Viewer-Tests sind keine klinische Freigabe.
+
+**Release-Grenze:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. `main` und GitHub Pages wurden nicht geändert.
+
+
+## PR #289 – aktueller verifizierter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a` alle **19/19 GitHub-Actions-Workflows**. Der PR lag beim Abruf 399 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Browsernachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 11/11 Skelett-/Quellraumprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; kein produktiver KI-Song-/Stimmprovider.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Dateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
+
+
+## PR #289 – aktueller vollständig geprüfter Code- und Abnahmestand (18.12.2026)
+
+Der Feature-Branch `feat/haldo-chat-emoji-pro-max-20261217` bestand auf Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` alle **19/19 GitHub-Actions-Workflows**; 0 fehlgeschlagen, 0 aktiv. Der PR lag beim Abruf 401 Commits vor und 0 hinter `main`; er blieb Open · Draft · ungemergt.
+
+Die aktuellen Nachweise umfassen:
+- Anatomy: 34/34 kanonische Browserprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben separat und quellgetreu; 36 regionale Kandidaten sind SHA-gepinnt und lösen keine unbelegten Landmark-Koordinaten aus.
+- Experience: 38/38 Chromium-, 31/31 dynamische Accessibility-, 3/3 Shell-Accessibility- und 5/5 native Autofill-Prüfungen; Chat Pro und Emoji Pro Max sind als getrennte Teilnachweise erfasst.
+- Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen; der IndexedDB-Fensterschluss-Rollback ist jetzt deterministisch reproduzierbar. Ein produktiver KI-Song-/Stimmprovider ist weiterhin nicht angeschlossen.
+- NVDA: 13/13 echte Sprachausgaben über acht Apps.
+- Inventory: 1.009/1.009 Katalogdateien und Byte-Größen; index.html Strukturprüfung 3/3; Live-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte `main`-Website.
+- Arztbuch: Tresor 7/7, Sicherheitsrandfälle 4/4, Legacy-V1-Kompatibilität 5/5; Patienten-/Fall- und Dokumentenprüfungen bestanden.
+
+**Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates je Teilnachweis bleiben offen. Diese Dokumentations-/Evidenzaktualisierung benötigt einen eigenen frischen 19-Workflow-Lauf. PR #289 bleibt Draft und ungemergt; `main` und GitHub Pages bleiben unverändert.
+
+## 26. HalDo Multi-User-, Account-, API- und Providerplattform (17.12.2026)
+
+### Verbindlicher Nutzerauftrag
+HalDo soll nach Fertigstellung von vielen unabhängigen Menschen genutzt werden können. Ein zentrales HalDo-Konto, eine sichere Sitzung und mandantengetrennte Daten gelten für die gesamte A–Z-App-Familie. Nutzer können später eigene Drittanbieter-Schlüssel verbinden; HalDo kann zusätzlich zentral betriebene Provider bereitstellen. Jede Person erhält eigene private Fotos, Avatar-Profile und – nach ausdrücklicher Einwilligung und Verifizierung – eine eigene Stimme. Halils persönliche Referenzbilder und eine etwaige eigene Stimme bleiben sein privates Profil, nicht der automatische Standard für alle anderen Nutzer.
+
+### Drei getrennte Schlüsselklassen
+1. BYOK: Nutzer-eigene Provider-Schlüssel, im externen Provider-Konto erstellt und danach mit dem eigenen HalDo-Konto verbunden.
+2. Betreiber-Secrets: von HalDo betriebene Provider-Konten, ausschließlich serverseitig im Secret Store.
+3. HalDo-interne API-Tokens: von HalDo ausgegebene Entwickler-/Integrations-Tokens mit Scopes, Ablauf, Quoten, Rotation und Widerruf.
+
+Normale Endnutzer benötigen nicht für jede App einen separaten Schlüssel. Die Apps verwenden einen gemeinsamen authentifizierten Plattformdienst und nur ihre erforderlichen Berechtigungen.
+
+### Identität, Mandanten und Schutz
+Zentrales Auth-Gateway, kurzlebige widerrufbare Sitzungen, sichere Cookies, CSRF-/Origin-Prüfung, MFA/Passkeys und Recovery. Serverzugriffe prüfen User, Tenant, Mitgliedschaft, Rolle, App, Scope und Zweck; Client-IDs gewähren keine Rechte. Private Medien liegen in einem zugriffskontrollierten Speicher mit kurzlebigen signierten URLs. Provider-Geheimnisse werden verschlüsselt, nie in Frontend, LocalStorage, URLs oder Logs abgelegt.
+
+### A–Z-Integration
+Keine App erhält ein eigenes konkurrierendes Login. Jede App nutzt zentral Auth, Permissions, Provider Registry, Secret Vault, API Gateway, Usage/Billing und Privacy/Audit. Ihre Fachlogik und eigenen Daten bleiben getrennt. Musikgesang, TTS, Voice Clone, Video, Bildgenerierung und STT sind eigene Fähigkeiten mit eigenen Provider-/Sprachtests.
+
+### Priorisierte Phasen
+P0 Daten-/Rollen-/Scope-/Threat-Modell; P1 Auth und Sessions; P2 Tenant- und Datenspeicherisolation; P3 BYOK-/Betreiber-Secret-Vault und HalDo-API-Tokens; P4 Plattform-SDK und Account-/Privacy-/Provider-Center; P5 echte Referenz-App mit AI/Jarvis/Voice; P6 A–Z-Migration; P7 Security Review und bewusster Produktionsdeploy.
+
+Ausführlicher Vertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Aktueller Ist-Stand: Login, Mandantentrennung und produktiver Provider-Vault sind nicht vorhanden; der Worker bleibt fail-closed.
+
+### Branch-Fortschritt 17.12.2026 – D1-Identitäts-/Provider-Schema
+Der Feature-Branch `feat/haldo-account-api-platform-20261217` enthält die erste D1-/SQLite-kompatible Entwurfsmigration `migrations/0001_identity_sessions.sql` plus `scripts/test-identity-schema.py`. Der Entwurf umfasst Accounts, Tenants/Memberships, Sessions/CSRF-Hash, Passkeys/Challenges, Consents, BYOK-Ciphertext mit Envelope-Metadaten, Operator-Secret-Referenzen, Hash-only HalDo-API-Tokens, private Media-Metadaten, Usage und Audit. Der Worker-CI-Vertrag testet das Schema. Die Migration bleibt unapplied, Wrangler hat keine D1-Bindung und kein Auth-/Provider-Endpunkt wird dadurch live.
+
+### Persönliche Identity-/Voice-Profile – Schemafortschritt 17.12.2026
+Die Entwurfsmigration enthält jetzt `identity_profiles` für persönliche Porträts und Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-/2D-/3D-Varianten sowie `voice_profiles` für getrennte Sprach-, Gesangs-, Dubbing- und Live-Assistant-Profile. Private Medien, Nutzer-Einwilligungen und optionale Provider-Verbindungen sind über Composite Foreign Keys an denselben User-/Tenant-Besitzer gebunden. Profilfreigaben benötigen eine gesonderte Sharing-Einwilligung. Das ist Schema- und Testgrundlage, keine bereits aktive Medien- oder Voice-Clone-Funktion.
+
+### 27. Identity-/Tenant-Schema – Owner- und Consent-Invarianten (17.12.2026)
+
+Die neue D1-Schemamigration ist im Feature-Branch weiter gehärtet: Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft, Tenant-Owner können nicht stillschweigend transferiert/herabgestuft werden, tenant-gebundene Einwilligungen benötigen echte Mitgliedschaft und Identitäts-/Voice-Sharing verlangt jeweils einen gesonderten Zweck-Consent. Widerruf der Profil-Einwilligung deaktiviert das Profil; Widerruf der Share-Einwilligung entfernt die öffentliche/freigegebene Sichtbarkeit. Bei Kontosperre werden aktive Sessions widerrufen. Der Schema-Vertragstest prüft diese Fälle.
+
+**Statusgrenze:** Nur Migration/SQLite-Testvertrag im Draft-Branch. Keine angewendete D1-Migration, kein echter Login, keine laufende Tenant-Autorisierung, keine private Medien-API und kein Provider-Vault. Worker bleibt fail-closed.
+
+### 28. Irreversible Identitäts- und Sicherheitszustände (17.12.2026)
+
+Die Auth-/Identity-Migration schützt nun auch vor Rückgängigmachung sicherheitskritischer Zustände: Challenge-Einmalverbrauch, Passkey-/Session-Identität, Consent-Zweck, Provider-/API-Token-Identität, private Medienbesitzer und Profilquellen bleiben fest. Widerrufe und Löschmarkierungen können nicht einfach zurückgesetzt werden. Änderungen wie Schlüsselrotation, Kontowiederherstellung oder Profil-Neuanlage müssen als neue auditierte Workflows umgesetzt werden.
+
+**Abgrenzung:** Datenbank-Constraints/Trigger und negative SQLite-Tests sind noch kein produktiver Login, keine D1-Bindung, keine Laufzeit-Autorisierung und kein privater Medienservice.
+
+### 29. D1-Migrationspfad – lokaler Wrangler-Test ohne Produktionsbindung (17.12.2026)
+
+Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der Worker-CI-Workflow wendet sie auch mit Wrangler auf einer kurzlebigen lokalen D1-Testdatenbank an und führt anschließend PRAGMA foreign_key_check aus. Die Workflow-Testkonfiguration benutzt eine synthetische Datenbank-ID und wird nach dem Lauf entfernt. SQL-Dateien sind über .gitattributes auf LF festgelegt.
+
+**Statusgrenze:** Das ist ein lokaler Migrations-/Schema-Nachweis. Es ist weiterhin keine D1-Produktionsdatenbank, keine aktive Worker-Auth, kein Login und kein Deployment.

@@ -276,22 +276,57 @@ try {
   assert.equal(exportCancel.name,'AbortError','Cancelled ZIP export must reject as AbortError.');
   assert.deepEqual(await clearOpfsTemp(source.page),[],'Cancelled ZIP export must remove its request-scoped OPFS directory.');
   pass('Music Studio ZIP: kooperativer Export-Abbruch stoppt den Worker, liefert kein Archiv und bereinigt OPFS vollständig.');
-  // The actual Studio button is tested separately from the service API: it
-  // must be hidden when idle, visible while active, and prevent any download.
+  // Keep the UI export task pending until the cancel click. A tiny real ZIP can
+  // finish between waitFor(visible) and click on a loaded CI runner, making the
+  // correctly hidden idle button look like a flaky UI regression.
   assert.equal(await source.root.locator('#hdms-portable-cancel').isVisible(),false,
     'ZIP cancel button should be hidden while no portability task is active.');
-  const unexpectedUiDownload=source.page.waitForEvent('download',{timeout:1500})
-    .then(()=>true).catch(()=>false);
-  await source.root.locator('#hdms-portable-export').click();
-  await source.root.locator('#hdms-portable-cancel').waitFor({state:'visible'});
-  await source.root.locator('#hdms-portable-cancel').click();
-  await source.root.locator('#hdms-status').filter({hasText:'ZIP-Export abgebrochen.'}).waitFor();
-  assert.equal(await unexpectedUiDownload,false,'Cancelling from the Studio UI must not download a ZIP.');
-  assert.equal(await source.root.locator('#hdms-portable-cancel').isVisible(),false,
-    'ZIP cancel button should be hidden again after cancellation completes.');
-  assert.deepEqual(await clearOpfsTemp(source.page),[],
-    'Studio UI cancellation must leave no OPFS temporary directory.');
-  pass('Music Studio UI: Abbrechen-Knopf wird nur während des Vorgangs gezeigt, stoppt Export und verhindert Download.');
+  const uiCancellationProbe=await source.page.evaluate(()=>{
+    const api=window.HalDoMusicProjectPortability;
+    if(!api||typeof api.exportProject!=='function')throw new Error('The active Music Studio portability API is missing.');
+    const probe={api,original:api.exportProject,started:0,cancelled:0};
+    api.exportProject=function(){
+      probe.started++;
+      let rejectTask;
+      const task=new Promise((resolve,reject)=>{rejectTask=reject;});
+      task.cancel=function(){
+        probe.cancelled++;
+        const error=new Error('Deterministic UI export cancellation.');
+        error.name='AbortError';
+        rejectTask(error);
+      };
+      return task;
+    };
+    window.__haldoPortableUiCancelProbe=probe;
+    return true;
+  });
+  assert.equal(uiCancellationProbe,true,'A controlled pending portability task must be installed for the UI cancellation test.');
+  try{
+    const unexpectedUiDownload=source.page.waitForEvent('download',{timeout:1500})
+      .then(()=>true).catch(()=>false);
+    await source.root.locator('#hdms-portable-export').click();
+    await source.root.locator('#hdms-portable-cancel').waitFor({state:'visible'});
+    await source.root.locator('#hdms-portable-cancel').click();
+    await source.root.locator('#hdms-status').filter({hasText:'ZIP-Export abgebrochen.'}).waitFor();
+    const uiCancelCounts=await source.page.evaluate(()=>{
+      const probe=window.__haldoPortableUiCancelProbe;
+      return {started:probe?.started||0,cancelled:probe?.cancelled||0};
+    });
+    assert.deepEqual(uiCancelCounts,{started:1,cancelled:1},
+      'The visible Studio cancel button must cancel the one active export task exactly once.');
+    assert.equal(await unexpectedUiDownload,false,'Cancelling from the Studio UI must not download a ZIP.');
+    assert.equal(await source.root.locator('#hdms-portable-cancel').isVisible(),false,
+      'ZIP cancel button should be hidden again after cancellation completes.');
+    assert.deepEqual(await clearOpfsTemp(source.page),[],
+      'Studio UI cancellation must leave no OPFS temporary directory.');
+    pass('Music Studio UI: sichtbarer Abbrechen-Knopf ruft task.cancel() genau einmal auf, liefert keinen Download und verschwindet nach dem Abbruch.');
+  }finally{
+    await source.page.evaluate(()=>{
+      const probe=window.__haldoPortableUiCancelProbe;
+      if(probe)probe.api.exportProject=probe.original;
+      delete window.__haldoPortableUiCancelProbe;
+    });
+  }
   const zipDownloadPromise=source.page.waitForEvent('download');
   await source.root.locator('#hdms-portable-export').click();
   const zipDownload=await zipDownloadPromise;

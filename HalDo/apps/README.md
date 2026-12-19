@@ -6,6 +6,7 @@ Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordn
 
 - `arztbuch/` – eigenständiges verschlüsseltes Arztbuchmodul (v154.3.0); bestehender AES-GCM-Tresor und Daten-Key bleiben stabil
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
+- `emoji-pro/` – HalDo Emoji Pro Max mit persönlichen Porträts, mehrstufigen Sticker-Szenen und Chat-Übergabe
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
 - `jarvis/` – eigenständiger Sprach-/Skill-Assistent mit Freigabestufen

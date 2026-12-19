@@ -94,6 +94,54 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   assert.equal(assetRequests.length, 1, 'API-Anfragen dürfen nicht an Static Assets weitergereicht werden.');
 }
 
+// Music provider routes expose an explicit but fail-closed server boundary.
+{
+  const health = await call('/api/haldo/music/v1/health');
+  assert.equal(health.response.status, 503);
+  assert.deepEqual(await health.response.json(), {
+    status: 'not_configured',
+    service: 'haldo-music-provider',
+    apiVersion: 1,
+    code: 'backend_not_configured'
+  });
+  assert.equal(health.response.headers.get('cache-control'), 'no-store');
+  assert.equal(health.response.headers.get('retry-after'), '60');
+
+  const body = JSON.stringify({
+    prompt: 'private music test prompt',
+    lyrics: 'private lyric text',
+    language: 'ku-kmr'
+  });
+  for (const route of ['/lyrics', '/songs']) {
+    const own = await call('/api/haldo/music/v1' + route, 'POST', body, {
+      'Content-Type': 'application/json',
+      Origin: 'https://haldo-test.example'
+    });
+    assert.equal(own.response.status, 503, route + ' must not claim a provider exists.');
+    assert.deepEqual(await own.response.json(), {
+      ok: false,
+      code: 'backend_not_configured'
+    });
+    assert.equal(own.request.bodyUsed, false,
+      route + ' request body must stay unread until authenticated sessions and CSRF exist.');
+
+    const foreign = await call('/api/haldo/music/v1' + route, 'POST', body, {
+      'Content-Type': 'application/json',
+      Origin: 'https://attacker.example'
+    });
+    assert.equal(foreign.response.status, 403);
+    assert.deepEqual(await foreign.response.json(), { ok: false, code: 'origin_rejected' });
+    assert.equal(foreign.request.bodyUsed, false);
+
+    const originless = await call('/api/haldo/music/v1' + route, 'POST', body, {
+      'Content-Type': 'application/json'
+    });
+    assert.equal(originless.response.status, 403);
+    assert.deepEqual(await originless.response.json(), { ok: false, code: 'origin_rejected' });
+    assert.equal(originless.request.bodyUsed, false);
+  }
+  assert.equal(assetRequests.length, 1, 'Music API requests must never fall through to static assets.');
+}
 // Unsupported methods, unknown APIs, and missing assets fail explicitly.
 {
   const healthMethod = await call('/api/haldo/jarvis/v1/health', 'POST', '{}');
@@ -103,6 +151,18 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   const chatMethod = await call('/api/haldo/jarvis/v1/chat', 'GET');
   assert.equal(chatMethod.response.status, 405);
   assert.equal(chatMethod.response.headers.get('allow'), 'POST');
+
+  const musicHealthMethod = await call('/api/haldo/music/v1/health', 'POST', '{}');
+  assert.equal(musicHealthMethod.response.status, 405);
+  assert.equal(musicHealthMethod.response.headers.get('allow'), 'GET');
+
+  const musicLyricsMethod = await call('/api/haldo/music/v1/lyrics', 'GET');
+  assert.equal(musicLyricsMethod.response.status, 405);
+  assert.equal(musicLyricsMethod.response.headers.get('allow'), 'POST');
+
+  const musicSongsMethod = await call('/api/haldo/music/v1/songs', 'GET');
+  assert.equal(musicSongsMethod.response.status, 405);
+  assert.equal(musicSongsMethod.response.headers.get('allow'), 'POST');
 
   const unknown = await call('/api/not-a-route');
   assert.equal(unknown.response.status, 404);
@@ -171,6 +231,8 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   for (const assetPath of publicFixtures) {
     await access(atRoot(assetPath));
   }
+  await access(atRoot('migrations/0001_identity_sessions.sql'));
+  await access(atRoot('scripts/test-identity-schema.py'));
 
   const html = await readFile(atRoot('index.html'), 'utf8');
   assert.match(html, /js\/haldo-jarvis-provider\.js/);
@@ -203,8 +265,10 @@ async function call(pathname, method = 'GET', body, headers = {}) {
 
 console.log('PASS Worker health/chat remain fail-closed; request bodies are never read.');
 console.log('PASS Foreign and origin-less chat requests are rejected before body processing.');
+console.log('PASS Music health, Lyrics and Song routes remain fail-closed; prompts and lyrics are never read.');
+console.log('PASS Foreign and origin-less Music requests are rejected before body processing.');
 console.log('PASS API paths do not fall through to static assets.');
 console.log('PASS .assetsignore excludes SQL, Python, migrations, tests and build internals.');
 console.log('PASS Canonical HalDo Jarvis, Anatomy, Music and Video runtime assets remain public.');
 console.log('PASS Public asset count and per-file size remain within Cloudflare limits.');
-console.log('HalDo Cloudflare Worker: 6/6 contract groups passed.');
+console.log('HalDo Cloudflare Worker: 7/7 contract groups passed.');

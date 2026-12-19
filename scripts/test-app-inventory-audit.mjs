@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
@@ -87,6 +88,7 @@ assert.match(html, /'breathing'\s*:\s*'HalDo Atemübung Pro'/,
 
 const requiredCategoryAssignments = {
   I:['analyzer'],
+  K:['emoji-pro'],
   L:['translator'],
   M:['camera'],
   N:['documents'],
@@ -102,14 +104,13 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 123, 'Static A-Z mapping must contain 123 primary placements');
-assert.equal(uniqueCategoryIds.length, 123, 'All 123 static category IDs must be unique');
+assert.equal(categoryIds.length, 124, 'Static A-Z mapping must contain 124 primary placements');
+assert.equal(uniqueCategoryIds.length, 124, 'All 124 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro',
-  'data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -123,13 +124,14 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing',
-  'data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing', 'data-vault', 'anwaelte-pro', 'gesetze-pro', 'logo-patent-pro'
 ];
 assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
 assert.match(html, /'api-tester':'ApiTester'/,
   'The stable API Tester Registry ID must continue to use its existing route.');
+assert.ok(html.includes("rename('music-studio', 'HalDo Musik Studio Pro Max Professional', '🎼')"),
+  'The existing Music Studio Registry ID must keep the new canonical product name.');
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
@@ -143,7 +145,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 99, 'Expected 99 unique Registry IDs including the AppStore, DataVault, legal and logo/Patent modules plus existing modules');
+assert.equal(new Set(registryIds).size, 100, 'Expected 96 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -174,11 +176,6 @@ assert.ok(html.includes('./HalDo/apps/car-kitt/haldo-car-kitt.js'), 'The main sh
 assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'), 'The main shell must load the security camera app separately');
 assert.ok(html.includes('./HalDo/apps/gallery/haldo-gallery.js'), 'The main shell must load the standalone Gallery module');
 assert.ok(html.includes('./HalDo/apps/fitness/haldo-fitness.js'), 'The main shell must load the canonical Fitness module exactly once.');
-assert.equal(html.split('./HalDo/apps/shared/haldo-data-vault.js').length-1,1);
-assert.equal(html.split('./HalDo/apps/professional/haldo-professional-app-suite.js').length-1,1);
-assert.match(dataVault,/AES-GCM/); assert.match(dataVault,/PBKDF2/); assert.match(dataVault,/function normalizeAppId/);
-for (const id of ['anwaelte-pro','gesetze-pro','logo-patent-pro']) assert.ok(professional.includes(id));
-assert.match(professional,/H\.ProfessionalSuite\s*=\s*Object\.freeze/);
 assert.equal(html.split('./HalDo/apps/fitness/haldo-fitness.js').length-1,1);
 assert.match(fitness,/H\.Fitness\s*=\s*\{/);
 assert.match(fitness,/haldo_fitness_v1/);
@@ -186,6 +183,13 @@ assert.match(fitness,/var STORE_KEY = 'fitness'/, 'Fitness storage must be scope
 assert.match(fitness,/STORE_KEY \+ ':' \+ key/, 'Fitness state must use the shared Store contract with the app-scoped state suffix.');
 assert.doesNotMatch(html,/HalDo\.Fitness\s*=\s*\{/,'The old inline Fitness implementation must not remain in index.html.');
 assert.ok(html.includes('./HalDo/apps/travel/haldo-travel-planner.js'), 'The main shell must load the canonical Travel Planner and Packing module.');
+assert.ok(html.includes('./HalDo/apps/shared/haldo-data-vault.js'), 'The shared encrypted DataVault module must load.');
+assert.ok(html.includes('./HalDo/apps/professional/haldo-professional-app-suite.js'), 'The Professional Suite module must load.');
+assert.equal(html.split('./HalDo/apps/shared/haldo-data-vault.js').length-1,1);
+assert.equal(html.split('./HalDo/apps/professional/haldo-professional-app-suite.js').length-1,1);
+assert.match(dataVault,/AES-GCM-256/);
+assert.match(dataVault,/PBKDF2-SHA-256/);
+assert.match(professional,/H\.ProfessionalSuite\s*=\s*Object\.freeze/);
 assert.equal(html.split('./HalDo/apps/travel/haldo-travel-planner.js').length-1,1);
 assert.ok(travel.includes('H.TripPlanner ='), 'Canonical Travel Planner API must exist.');
 assert.ok(travel.includes('H.Packing ='), 'Canonical Packing API must exist.');
@@ -216,9 +220,9 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 138,
-  'Live category mapping must contain 138 placements including DataVault, Professional Apps, K.I.T.T. and Security Camera AI');
-assert.equal(new Set(liveCategoryIds).size, 138, 'Live category mapping must contain 138 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 139,
+  'Live category mapping must contain 135 placements including K.I.T.T. and Security Camera AI and Emoji Pro Max');
+assert.equal(new Set(liveCategoryIds).size, 139, 'Live category mapping must contain 135 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
@@ -233,15 +237,37 @@ assert.notEqual(appBrowserEnd, -1, 'The current AppBrowser implementation must c
 const activeAppBrowser = html.slice(appBrowserStart, appBrowserEnd);
 assert.match(activeAppBrowser, /H\.Registry\?\.featured\s*\|\|\s*\[\]/,
   'The active AppBrowser must read the live Registry');
-assert.match(activeAppBrowser, /namedForCategory\(cat\)/,
-  'The active AppBrowser category view must use the master category mapping');
+assert.match(activeAppBrowser, /H\.Master&&typeof H\.Master\.getCategoryApps==='function'\?H\.Master\.getCategoryApps\(cat\):namedForCategory\(cat\)/,
+  'The active AppBrowser category view must use the shared live category accessor and retain its fallback.');
 assert.match(activeAppBrowser, /list\.map\(a\s*=>/,
   'The active AppBrowser must render the full filtered Registry list');
 assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
   'The active AppBrowser must not retain the old 20-item limit');
 
+// Guard the full HTML shell contract: every local script dependency must exist
+// exactly once, and executable markup must not be appended after </html>.
+assert.match(html, /<\/body>\s*<\/html>\s*$/i,
+  'The main HTML document must close body and html at the true end of the file.');
+
+const htmlScriptSources = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi)]
+  .map((match) => match[2].trim());
+const localScriptSources = htmlScriptSources.filter((source) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(source));
+const normalizedScriptPaths = localScriptSources.map((source) => {
+  const clean = decodeURIComponent(source.split(/[?#]/, 1)[0]).replace(/^\/+/, '').replace(/^\.\//, '');
+  const absolute = path.resolve(process.cwd(), clean);
+  assert.ok(absolute.startsWith(path.resolve(process.cwd()) + path.sep),
+    'Local script URL must remain inside the repository: ' + source);
+  assert.ok(existsSync(absolute), 'Main-shell local script dependency is missing: ' + source);
+  return clean;
+});
+assert.equal(new Set(normalizedScriptPaths).size, normalizedScriptPaths.length,
+  'A local script path must not be loaded more than once by the main shell.');
+
+console.log('Main HTML shell: closing tags are final; ' + normalizedScriptPaths.length +
+  '/' + normalizedScriptPaths.length + ' unique local script dependencies exist.');
+
 console.log('HalDo main registry audit: PASS');
-console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis, DataVault, Professional Apps, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
+console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
 console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');

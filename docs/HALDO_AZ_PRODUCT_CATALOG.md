@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 17.12.2026 · Professional-Suite-/DataVault-Port auf Main-Basis `f1b9e4c` (Kandidat; CI-Abnahme offen)  
+**Stand:** 19.12.2026 · Professional-Suite-/DataVault-Port auf aktuellem Main (Kandidat; CI-Abnahme offen)  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,24 +27,32 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; Kandidat-Branch `feat/professional-suite-secure-main-20261217`. Der Kandidat erweitert die Registry um `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro`; der bestehende `app-registry`-Eintrag wird auf den aktuellen AppStore-Handler umgestellt. Die CI-Abnahme des Kandidaten ist noch offen.
+Prüfbasis: aktueller `main`-Stand `0c09c34da724648caa12f4c41b8054b560317388`; Professional-Suite-Kandidat aus PR #288 wird auf diesen Stand portiert. Die vier neuen IDs sind Kandidaten und bleiben bis zum erfolgreichen echten Main-Shell-/Chromium-Lauf `unverified`; die bestehenden IDs `app-registry`, `trip` und `packing` bleiben unverändert.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **27** | 25 bisherige dynamische IDs plus DataVault und drei Professional-Module |
-| Laufzeit-Registry gesamt | **99** (Kandidat) | 72 Basis-IDs + 27 dynamische Ergänzungen; keine Aussage über Vollfreigabe |
-| Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
-| Modul-eigene zusätzliche Kategorien | **14** (Kandidat) | 10 bestehende plus DataVault und drei Professional-Module |
+| Dynamische Registry-IDs | **28** (Kandidat) | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
+| Laufzeit-Registry gesamt | **100** (Kandidat) | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Modul-eigene zusätzliche Kategorien | **14** (Kandidat) | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **138** (Kandidat) | 123 + 14 Modul-IDs + 1 System-Center-Zuordnung, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **99** (Kandidat) | Jede neue Runtime-ID erhält genau eine A–Z-Kategorie |
+| Eindeutige Kategorie-Zuordnungen | **139** (Kandidat) | 124 + 10 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **100** (Kandidat) | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **237** | 375 minus 138 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **236** (Kandidat) | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 99 Registry-Apps im Kandidaten sind nicht 99 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die vier neuen Apps bleiben `unverified`, bis ihre eigenen Chromium-Tests erfolgreich gelaufen sind. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 237 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 100 Registry-Apps im Kandidaten sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 236 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+
+
+
+### Professional Suite / DataVault-Kandidat – 19.12.2026
+
+Der Kandidaten-Port ergänzt vier eindeutige Registry-IDs: `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Die vorhandene ID `app-registry` wird auf den AppStore-Handler umgestellt; es wird keine zweite Store-ID angelegt. Daraus ergeben sich 72 Basis-IDs + 28 dynamische IDs = 100 Registry-Apps und 124 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 139 A–Z-Zuordnungen. 39 Plan-IDs bleiben offen, 236 Sollplätze bleiben unbenannt.
+
+**Statusgrenze:** Registrierung in der Laufzeit-Registry ist kein Abnahmenachweis. DataVault und drei Professional-Apps bleiben bis zum eigenen echten Haupt-Shell-/Chromium-Test `unverified`. DataVault ist ein lokaler AES-GCM-verschlüsselter IndexedDB-Dienst; sein Same-Origin-Namespace ist keine Sicherheitsgrenze gegen beliebigen gleich-origin JavaScript-Code und ersetzt weder Serverautorisierung noch Tenant-Isolation. Die Anwälte-App ist eine Organisationshilfe, keine Rechtsberatung; Gesetze verweisen auf amtliche Quellen; Logo/Patent erstellt lokale Entwürfe, keine Markenfreigabe oder Anmeldung.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -60,7 +68,7 @@ Prüfbasis: `main`-Ausgangsstand `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; Kan
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
-| K | HalDo Keyboard | 11 | 1 | 0 |
+| K | HalDo Keyboard | 11 | 2 | 0 |
 | L | HalDo Lernen | 11 | 2 | 0 |
 | M | HalDo Medien | 12 | 6 | 7 |
 | N | HalDo Notizen | 11 | 6 | 0 |
@@ -342,7 +350,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 99 Kandidaten-Apps
+## 4. Aktuelle Runtime-Registry – 100 Apps im Professional-Kandidaten
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
@@ -443,12 +451,6 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
-| `data-vault` | HalDo DataVault Pro | D | neues dynamisches Modul (Kandidat) |
-| `anwaelte-pro` | HalDo Anwälte App Pro | A | neues dynamisches Modul (Kandidat) |
-| `gesetze-pro` | HalDo Gesetze App Pro | G | neues dynamisches Modul (Kandidat) |
-| `logo-patent-pro` | HalDo Logo & Patent App Pro | L | neues dynamisches Modul (Kandidat) |
-
-**Professional-Suite-Kandidat – Funktionsgrenzen:** `app-registry` bleibt eine einzige ID und zeigt die aktuelle Live-Registry-Suche; es gibt keinen Download-/Installationsdienst für entfernte Module. DataVault verschlüsselt lokale Datensätze mit AES-GCM-256 und PBKDF2-SHA-256; App-ID bleibt als sichtbares Metadatum, alle Apps teilen denselben lokalen Master-Schlüssel. Kein Cloud-Sync, keine Schlüsselwiederherstellung, keine Migration aus dem getrennten Arztbuch-Tresor. Anwälte ist eine lokale Akten-/Notizhilfe, keine Rechtsberatung oder Vertretung. Gesetze verlinkt auf fünf kuratierte amtliche Quellen und ist keine Live-Gesetzesdatenbank. Logo/Patent exportiert SVG-Entwürfe und speichert Projektnotizen; es gibt keine Marken-Kollisionsprüfung, Patentierbarkeitsbewertung oder automatische Anmeldung. Diese vier neuen IDs bleiben bis zum erfolgreichen app-spezifischen Browserlauf unverified; alle neun Freigabe-Gates sind offen.
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
@@ -922,7 +924,7 @@ Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte ein
 
 PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
 
-**Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
+**Historischer Kandidaten-Snapshot des damaligen PR #146 (Stand 11.12.2026):** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die aktuellen Kandidatenzahlen stehen in Abschnitt 2 und in der JSON-`verifiedSnapshot`-Prüfung.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
 
@@ -968,3 +970,15 @@ Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständige
 ### Nachtrag PR #271 – Kontakt-vCard-Zeilenumbruchschutz
 
 Die Kontakt-vCard-Funktion wurde zusätzlich gegen CR/LF-Eigenschaftsinjektion gehärtet. Der produktive vCard-Escaper normalisiert CRLF, CR und LF; die Chromium-Regressionssuite prüft die normale Kontaktkarte sowie die drei Zeilenumbruchvarianten direkt. Vollständiger PR-Inventarlauf **75/75**, QR Studio **9/9**, QR Sticker **6/6** ([Run 49920048501](https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501), PR-Head `ed829c94e702f93c1b0e67dbb1f57e298d677fca`). Dieser zusätzliche Sicherheitsnachweis hebt keine der neun Release-Gates auf.
+
+
+## PR #289 – Emoji Pro Max in den kanonischen A–Z-Katalog aufgenommen (17.12.2026)
+
+Der Kandidatenstand des PR-Branches `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` als registrierte App in Kategorie K. Sie steht zusätzlich zur weiterhin modulverwalteten App `keyboard-pro` und wird nicht als offene Plan-ID geführt.
+
+- 72 Basis-Registry-Apps + 24 dynamische Registry-Apps = **96 aktive Registry-Apps**.
+- 124 statische A–Z-IDs + 10 modulverwaltete IDs + 1 System-Center-ID = **135 eindeutige A–Z-Zuordnungen**.
+- **96** registrierte Katalogeinträge, **39** weiterhin offene benannte Plan-IDs und **240** nicht einzeln benannte Sollplätze.
+- Die Gesamtkapazität bleibt **375** über 26 Kategorien.
+
+**Statusgrenze:** Diese Zahlen und der Katalogeintrag gelten für den offenen Draft-PR #289. Sie sind noch keine Änderung an `main` und keine Veröffentlichung auf GitHub Pages. Die App-Aufnahme ist keine vollständige Funktionsfreigabe.

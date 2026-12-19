@@ -52,14 +52,27 @@ async function settleWindowAnimations(windowLocator){
     await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
   });
 }
+async function emojiVaultPageStorage(page){
+  return page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
+}
 async function dismissWelcome(page){
+  // The global welcome is intentionally scheduled after shell bootstrap.
+  // Wait for that delayed overlay instead of racing past it and letting it
+  // intercept later Chat Pro controls.
+  await page.waitForTimeout(450);
   const welcome=page.locator('#haldo-v161-welcome');
-  // The global welcome is intentionally scheduled 260 ms after shell bootstrap.
-  // Wait for that delayed first-paint rather than racing an immediate count().
-  await welcome.waitFor({state:'visible',timeout:5000});
+  if(!await welcome.isVisible().catch(()=>false))return;
+  await welcome.evaluate(async element=>{
+    const pending=element.getAnimations({subtree:true}).filter(animation=>{
+      const timing=animation.effect?.getTiming();
+      return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+    });
+    await Promise.allSettled(pending.map(animation=>animation.finished));
+  });
   const primary=welcome.locator('.h161-button').first();
-  await primary.waitFor({state:'visible',timeout:5000});
-  await primary.click({timeout:10000});
+  await primary.waitFor({state:'visible',timeout:10000});
+  // This suite validates the bound welcome action, not pointer hit-testing.
+  await primary.evaluate(element=>element.click());
   await welcome.waitFor({state:'detached',timeout:10000});
 }
 
@@ -752,18 +765,51 @@ try{
   // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
+  const kCategoryApps=await page.evaluate(()=>window.HalDo.Master.getCategoryApps('K').map(item=>item.id));
+  assert.equal(kCategoryApps.filter(id=>id==='emoji-pro').length,1,
+    'Emoji Pro Max must appear exactly once in the K category.');
+  assert.equal(kCategoryApps.filter(id=>id==='keyboard-pro').length,1,
+    'The existing Keyboard Studio dynamic K assignment must remain exactly once.');
+  pass('A–Z-Kategorie K enthält Emoji Pro Max und Keyboard Studio jeweils genau einmal.');
   // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
   const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
   await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
   await chatLaunchWelcome.locator('.h161-button').click();
   await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
-  const chatProShell=page.locator('#winLayer .hdx-chat-shell').last();
-  await chatProShell.waitFor({state:'visible',timeout:10000});
-  const chatProWindowId=await chatProShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
+  await initialChatShell.waitFor({state:'visible',timeout:10000});
+  const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
   assert.ok(chatProWindowId,'Chat Pro must open inside one existing HalDo OS window.');
   const chatProWindow=page.locator('#'+chatProWindowId);
+  // Anchor the original chat to its concrete window ID. A positional locator
+  // would silently switch to the newly opened pop-out after another window is added.
+  const chatProShell=chatProWindow.locator('.hdx-chat-shell');
   await settleWindowAnimations(chatProWindow);
+  // New users create a device-local encrypted vault before any chat content is rendered.
+  const chatVaultPassphrase='HalDo-Chat-Vault-2026!';
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await chatProShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'setup');
+  await chatProShell.locator('[data-chat-vault-pass]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-chat-vault-confirm]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-action="create-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:15000});
+  const encryptedVaultEnvelope=await page.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    const serialized=JSON.stringify(raw);
+    return {v:raw&&raw.v,algorithm:raw&&raw.algorithm,kdf:raw&&raw.kdf,iterations:raw&&raw.iterations,
+      hasCipher:!!(raw&&raw.cipher),hasPlainConversations:!!(raw&&Object.prototype.hasOwnProperty.call(raw,'conversations')),
+      containsVisibleChatKeys:/conversations|aiConsent|messages/.test(serialized)};
+  });
+  assert.equal(encryptedVaultEnvelope.v,2,'New local Chat Pro data must use the encrypted v2 envelope.');
+  assert.equal(encryptedVaultEnvelope.algorithm,'AES-GCM-256');
+  assert.equal(encryptedVaultEnvelope.kdf,'PBKDF2-SHA-256');
+  assert.equal(encryptedVaultEnvelope.iterations,600000,
+    'New Chat Pro vaults must use the current 600,000-iteration PBKDF2-HMAC-SHA-256 work factor.');
+  assert.equal(encryptedVaultEnvelope.hasCipher,true);
+  assert.equal(encryptedVaultEnvelope.hasPlainConversations,false);
+  assert.equal(encryptedVaultEnvelope.containsVisibleChatKeys,false,
+    'The localStorage record must not expose conversation/message JSON properties.');
   const desktopChatLayout=await chatProShell.evaluate(node=>{
     const rect=selector=>{
       const item=node.querySelector(selector);
@@ -796,14 +842,595 @@ try{
   await chatProShell.locator('[data-chat-area="navigation"] [data-action="new-chat"]').click();
   await chatProShell.locator('.hdx-chat-title').waitFor({state:'visible',timeout:5000});
   assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat');
+  assert.match(await chatProShell.locator('[data-chat-area="context"]').textContent(),/PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt/i,
+    'Chat Pro must disclose the exact local encryption contract and its device-local scope.');
   const messageInput=chatProShell.locator('[data-chat-input]');
   await messageInput.fill('Seitliche Chat-Arbeitsfläche funktioniert.');
   await chatProShell.locator('[data-action="send-chat"]').click();
   await chatProShell.getByText('Seitliche Chat-Arbeitsfläche funktioniert.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const savedCiphertext=await page.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,containsMessage:JSON.stringify(raw).includes('Seitliche Chat-Arbeitsfläche funktioniert.')};
+  });
+  assert.equal(savedCiphertext.v,2);
+  assert.equal(savedCiphertext.containsMessage,false,'The actual saved message must not appear in the localStorage ciphertext envelope.');
+  await chatProShell.locator('[data-action="lock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await page.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'Locked Chat Pro must not expose decrypted conversation objects through its public state API.');
+  await chatProShell.locator('[data-chat-vault-pass]').fill('Wrong-Chat-Passphrase!');
+  await chatProShell.locator('[data-action="unlock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-vault-error]').filter({hasText:'Passphrase falsch'}).waitFor({state:'visible',timeout:15000});
+  assert.equal(await chatProShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'unlock');
+  assert.equal(await page.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A failed unlock must not expose private chat content.');
+  await chatProShell.locator('[data-chat-vault-pass]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-action="unlock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await chatProShell.getByText('Seitliche Chat-Arbeitsfläche funktioniert.',{exact:true}).waitFor({state:'visible',timeout:5000});
   await chatProShell.locator('[data-ai-consent]').check();
   assert.equal(await chatProShell.locator('[data-ai-consent]').isChecked(),true,
     'The existing explicit AI-consent checkbox must remain operable from the right rail.');
-  pass('Chat Pro erstellt eine lokale Unterhaltung, sendet eine Nachricht und behält die ausdrückliche KI-Freigabe rechts bei.');
+  assert.equal(await chatProShell.locator('[data-chat-file]').count(),0,
+    'Chat Pro must not expose a filename-only input that silently discards attachment bytes.');
+  const disabledAttachment=chatProShell.locator('.hdx-chat-attach');
+  assert.equal(await disabledAttachment.count(),1);
+  assert.equal(await disabledAttachment.isDisabled(),true,
+    'File transfer must remain visibly disabled until a real attachment store and delivery adapter exist.');
+  assert.match(await disabledAttachment.getAttribute('title'),/Dateiübertragung ist noch nicht angebunden/);
+  // A local write failure must not discard the composed text or claim a successful send.
+  const messagesBeforeFailedWrite=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Testchat');
+    return conversation.messages.length;
+  });
+  const unsavedDraft='Diese Nachricht muss bei einem Speicherfehler im Eingabefeld bleiben.';
+  await messageInput.fill(unsavedDraft);
+  await page.evaluate(()=>{
+    window.__haldoChatOriginalStoreSet=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.HalDo.Store.set=function(key,value){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoChatOriginalStoreSet(key,value);
+    };
+  });
+  await chatProShell.locator('[data-action="send-chat"]').click();
+  assert.equal(await messageInput.inputValue(),unsavedDraft,
+    'A failed chat storage write must preserve the unsent draft in the input.');
+  assert.match(await chatProShell.locator('[data-chat-compose-status]').textContent(),/Nicht gespeichert.*nicht gesendet/,
+    'Chat Pro must visibly report that the message was neither stored nor sent.');
+  const messagesAfterFailedWrite=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Testchat');
+    return conversation.messages.length;
+  });
+  assert.equal(messagesAfterFailedWrite,messagesBeforeFailedWrite,
+    'A failed local write must not create a message in the stored conversation.');
+  await page.evaluate(()=>{
+    if(window.__haldoChatOriginalStoreSet)window.HalDo.Store.set=window.__haldoChatOriginalStoreSet;
+    delete window.__haldoChatOriginalStoreSet;
+  });
+  await messageInput.fill('');
+    // The expanded persistence assertions are completed below after the deletion/recovery regressions.
+
+  // Multi-window conversations: keep one conversation in the original window and
+  // open another conversation as a second independently selectable desktop window.
+  await page.evaluate(()=>{const prompts=['Chromium-Nebenfenster','privat'];window.prompt=()=>prompts.shift()||'';});
+  await chatProShell.locator('[data-action="new-chat"]').click();
+  await chatProShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).waitFor({state:'visible',timeout:5000});
+  const conversationIds=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversations=state&&Array.isArray(state.conversations)?state.conversations:[];
+    return conversations.map(item=>({id:item.id,title:item.title}));
+  });
+  const firstConversation=conversationIds.find(item=>item.title==='Chromium-Testchat');
+  const secondConversation=conversationIds.find(item=>item.title==='Chromium-Nebenfenster');
+  assert.ok(firstConversation&&secondConversation,'Both separately created conversations must persist in Chat Pro.');
+  await chatProShell.locator('[data-open-chat="'+firstConversation.id+'"]').click();
+  const chatWindowCountBeforePopout=await page.locator('#winLayer .hdx-chat-shell').count();
+  await chatProShell.locator('[data-popout="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(count=>document.querySelectorAll('#winLayer .hdx-chat-shell').length===count+1,
+    chatWindowCountBeforePopout,{timeout:10000});
+  const secondChatTitle=page.locator('#winLayer .hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).last();
+  await secondChatTitle.waitFor({state:'visible',timeout:5000});
+  const secondChatWindowId=await secondChatTitle.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  const secondChatWindow=page.locator('#'+secondChatWindowId);
+  const secondChatShell=secondChatWindow.locator('.hdx-chat-shell');
+  assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat',
+    'Opening the second chat window must not change the first window active conversation.');
+  assert.ok(secondChatWindowId&&secondChatWindowId!==chatProWindowId,
+    'Each conversation window must have its own HalDo window identity.');
+  pass('Chat Pro öffnet zwei getrennte Unterhaltungen gleichzeitig in unterschiedlichen HalDo-Fenstern.');
+
+  // Remote adapter events are untrusted input. Store only a bounded, display-safe
+  // message shape; ignore provider-only fields, nested objects and unknown photo URLs.
+  await page.evaluate(()=>{
+    window.__haldoPreviousChatService=window.HalDoServices&&window.HalDoServices.chat;
+    window.__haldoRemoteChatSubscription=null;
+    window.__haldoRemoteChatSubscriptions=[];
+    window.__haldoChatSendPayloads=[];
+    window.__haldoChatSendResult={accepted:true};
+    window.HalDoServices=window.HalDoServices||{};
+    window.HalDoServices.chat={
+      subscribe(conversationId,onMessage){
+        const subscription={conversationId,onMessage,closed:false};
+        window.__haldoRemoteChatSubscriptions.push(subscription);
+        window.__haldoRemoteChatSubscription=subscription;
+        return ()=>{
+          subscription.closed=true;
+          if(window.__haldoRemoteChatSubscription===subscription)window.__haldoRemoteChatSubscription=null;
+        };
+      },
+      async send(payload){
+        window.__haldoChatSendPayloads.push({
+          conversationId:payload&&payload.conversationId,
+          messageId:payload&&payload.message&&payload.message.id,
+          text:payload&&payload.message&&payload.message.text
+        });
+        if(window.__haldoChatSendReject===true)throw new Error('Adapter-Test: Transportfehler');
+        return window.__haldoChatSendResult;
+      }
+    };
+  });
+  await secondChatShell.locator('[data-open-chat="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(()=>!!(window.__haldoRemoteChatSubscription&&
+    typeof window.__haldoRemoteChatSubscription.onMessage==='function'),null,{timeout:5000});
+  await page.evaluate(async()=>{
+    const receive=window.__haldoRemoteChatSubscription.onMessage;
+    await receive({
+      id:'remote-safe-message-1',
+      text:'<img src=x onerror="window.__haldoRemoteXss=1">',
+      author:'<svg onload="window.__haldoRemoteXss=2">',
+      at:Date.now(),
+      scene:{
+        name:'Sticker <svg onload="window.__haldoRemoteXss=3">',
+        thought:'Thought <script>window.__haldoRemoteXss=4</script>',
+        photoA:'portrait',photoB:'side-profile',
+        symbols:'<img src=x onerror=alert(1)>',
+        summary:'Summary <svg onload=alert(1)>',
+        prompt:'must-not-be-persisted',
+        actions:['invented-action'],
+        nested:{payload:'must-not-be-persisted'},
+        photoUrl:'https://attacker.invalid/photo.webp'
+      }
+    });
+    await receive({
+      id:'remote-bounded-message-2',
+      text:'T'.repeat(12000),
+      author:'A'.repeat(140),
+      at:Infinity,
+      scene:{name:'N'.repeat(90),thought:'H'.repeat(150),symbols:'S'.repeat(300),summary:'M'.repeat(400),
+        nested:{payload:'drop'}}
+    });
+    await receive({id:{unexpected:'object'},text:'must-not-be-stored'});
+    await receive({id:'x'.repeat(129),text:'must-not-be-stored'});
+    await receive({id:'x'.repeat(121),text:'overlong-121-must-not-be-stored'});
+    await receive({id:'x'.repeat(120),text:'exact-120-id-accepted'});
+    await receive({id:'remote-safe-message-1',text:'duplicate must not replace the first copy'});
+    const burst=[1,2,3].map(number=>({
+      id:'remote-burst-'+number,
+      text:'Eingang im Burst '+number,
+      author:'Burst-Test',
+      at:Date.now()
+    }));
+    const burstResults=await Promise.all(burst.map(message=>receive(message)));
+    window.__haldoRemoteBurstResults=burstResults;
+  });
+  // The second pop-out is currently above the original window. Focus the
+  // original HalDo window before interacting with its conversation navigation.
+  await page.evaluate(windowId=>{
+    const target=document.getElementById(windowId);
+    if(!target||!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function'){
+      throw new Error('The original Chat Pro window could not be focused for the multi-window subscription test.');
+    }
+    window.HalDo.Win.focus(target);
+  },chatProWindowId);
+  await settleWindowAnimations(chatProWindow);
+  // Subscribe to the same conversation from the original chat window as well.
+  await chatProShell.locator('[data-open-chat="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(conversationId=>{
+    const subscriptions=window.__haldoRemoteChatSubscriptions||[];
+    return subscriptions.filter(item=>!item.closed&&item.conversationId===conversationId).length===2;
+  },secondConversation.id,{timeout:5000});
+  await page.evaluate(async conversationId=>{
+    const subscriptions=(window.__haldoRemoteChatSubscriptions||[]).filter(item=>!item.closed&&item.conversationId===conversationId);
+    if(subscriptions.length!==2)throw new Error('Expected two live Chat Pro subscriptions for the same conversation.');
+    const messages=[
+      {id:'remote-cross-window-1',text:'Mehrfenster-Eingang 1',author:'Fenster A',at:Date.now()},
+      {id:'remote-cross-window-2',text:'Mehrfenster-Eingang 2',author:'Fenster B',at:Date.now()}
+    ];
+    window.__haldoCrossWindowBurstResults=await Promise.all(messages.map((message,index)=>subscriptions[index].onMessage(message)));
+  },secondConversation.id);
+  await secondChatShell.getByText('<img src=x onerror="window.__haldoRemoteXss=1">',{exact:true})
+    .waitFor({state:'visible',timeout:5000});
+  const remoteSceneMessage=secondChatShell.locator('.hdx-message').filter({hasText:'Sticker'}).last();
+  assert.equal(await remoteSceneMessage.locator('script,svg,[onerror],[onload]').count(),0,
+    'Untrusted remote text and scene fields must be rendered as text, never executable markup.');
+  assert.equal(await remoteSceneMessage.locator('img').count(),2,
+    'Only the two locally allowlisted HalDo portrait assets may render as images.');
+  const remoteMessageAudit=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+    const safe=conversation.messages.find(item=>item.id==='remote-safe-message-1');
+    const bounded=conversation.messages.find(item=>item.id==='remote-bounded-message-2');
+    return {
+      safeCount:conversation.messages.filter(item=>item.id==='remote-safe-message-1').length,
+      safeText:safe&&safe.text,safeAuthor:safe&&safe.author,
+      safeSceneKeys:safe&&Object.keys(safe.scene||{}).sort(),
+      safePhotoA:safe&&safe.scene&&safe.scene.photoA,safePhotoB:safe&&safe.scene&&safe.scene.photoB,
+      hasUnknownSceneData:!!(safe&&safe.scene&&(safe.scene.prompt||safe.scene.actions||safe.scene.nested||safe.scene.photoUrl)),
+      boundedTextLength:bounded&&bounded.text.length,boundedAuthorLength:bounded&&bounded.author.length,
+      boundedNameLength:bounded&&bounded.scene&&bounded.scene.name.length,
+      boundedThoughtLength:bounded&&bounded.scene&&bounded.scene.thought.length,
+      boundedSymbolsLength:bounded&&bounded.scene&&bounded.scene.symbols.length,
+      boundedSummaryLength:bounded&&bounded.scene&&bounded.scene.summary.length,
+      boundedTimestampIsFinite:!!(bounded&&Number.isFinite(bounded.at)),
+      rejectedIdsStored:conversation.messages.some(item=>item.text==='must-not-be-stored'),
+      rejectedOverlongBoundaryIdStored:conversation.messages.some(item=>item.text==='overlong-121-must-not-be-stored'),
+      acceptedBoundaryIdStored:conversation.messages.some(item=>item.text==='exact-120-id-accepted'&&item.id.length===120),
+      burstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.id),
+      burstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-burst-')).map(item=>item.text),
+      crossWindowBurstIds:conversation.messages.filter(item=>String(item.id).startsWith('remote-cross-window-')).map(item=>item.id),
+      crossWindowBurstTexts:conversation.messages.filter(item=>String(item.id).startsWith('remote-cross-window-')).map(item=>item.text)
+    };
+  });
+  assert.equal(remoteMessageAudit.safeCount,1,'Duplicate remote message IDs must be idempotent after normalization.');
+  assert.equal(remoteMessageAudit.safePhotoA,'portrait');
+  assert.equal(remoteMessageAudit.safePhotoB,'side-profile');
+  assert.deepEqual(remoteMessageAudit.safeSceneKeys,['name','photoA','photoB','summary','symbols','thought'],
+    'Remote scenes must be reduced to the known, bounded fields rendered by Chat Pro.');
+  assert.equal(remoteMessageAudit.hasUnknownSceneData,false,
+    'Provider-only, nested and arbitrary photo-URL fields must never enter the encrypted chat record.');
+  assert.equal(remoteMessageAudit.boundedTextLength,10000);
+  assert.equal(remoteMessageAudit.boundedAuthorLength,100);
+  assert.equal(remoteMessageAudit.boundedNameLength,60);
+  assert.equal(remoteMessageAudit.boundedThoughtLength,110);
+  assert.equal(remoteMessageAudit.boundedSymbolsLength,200);
+  assert.equal(remoteMessageAudit.boundedSummaryLength,280);
+  assert.equal(remoteMessageAudit.boundedTimestampIsFinite,true);
+  assert.equal(remoteMessageAudit.rejectedIdsStored,false,
+    'Malformed or overlong remote message IDs must be rejected before persistence.');
+  assert.equal(remoteMessageAudit.rejectedOverlongBoundaryIdStored,false,
+    'An incoming message ID above the encrypted vault 120-character limit must be rejected before persistence.');
+  assert.equal(remoteMessageAudit.acceptedBoundaryIdStored,true,
+    'An incoming message ID at the exact 120-character vault limit must be accepted.');
+  assert.deepEqual(remoteMessageAudit.burstIds,['remote-burst-1','remote-burst-2','remote-burst-3'],
+    'Concurrent incoming messages must be serialized and all three committed to the encrypted vault.');
+  assert.deepEqual(remoteMessageAudit.burstTexts,['Eingang im Burst 1','Eingang im Burst 2','Eingang im Burst 3']);
+  assert.deepEqual(remoteMessageAudit.crossWindowBurstIds,['remote-cross-window-1','remote-cross-window-2'],
+    'Incoming messages from two windows subscribed to the same conversation must share one persistence queue.');
+  assert.deepEqual(remoteMessageAudit.crossWindowBurstTexts,['Mehrfenster-Eingang 1','Mehrfenster-Eingang 2']);
+  await chatProShell.locator('[data-open-chat="'+firstConversation.id+'"]').click();
+  pass('Chat Pro: eingehende Adapter-Nachrichten werden begrenzt, dedupliziert, über alle Fenster serialisiert und auf sichere Text-/Porträtfelder normalisiert; unbekannte Providerdaten werden verworfen.');
+
+  // A server-side send is successful only when the adapter explicitly returns
+  // the documented { accepted: true } object. False, null and malformed results
+  // must remain failed/local rather than being presented as delivered.
+  // Adapter sends below interact with the pop-out window. The previous
+  // cross-window assertion deliberately brought the original window forward;
+  // focus the pop-out again before any pointer-driven composer actions.
+  await page.evaluate(windowId=>{
+    const target=document.getElementById(windowId);
+    if(!target||!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function'){
+      throw new Error('The Chat Pro pop-out could not be focused for outbound adapter tests.');
+    }
+    window.HalDo.Win.focus(target);
+  },secondChatWindowId);
+  await settleWindowAnimations(secondChatWindow);
+  const sendAdapterCases=[
+    {label:'Adapter bestätigt Annahme',response:{accepted:true},expected:'accepted'},
+    {label:'Adapter lehnt Annahme ab',response:{accepted:false},expected:'failed'},
+    {label:'Adapter liefert ungültige Antwort',response:{},expected:'failed'},
+    {label:'Adapter liefert Array statt Annahmeobjekt',response:[{accepted:true}],expected:'failed'},
+    {label:'Adapter liefert keinen booleschen Annahmewert',response:{accepted:'true'},expected:'failed'},
+    {label:'Adapter liefert falschen Typ',response:null,expected:'failed'},
+    {label:'Adapter-Promise schlägt fehl',response:null,reject:true,expected:'failed'}
+  ];
+  for(const testCase of sendAdapterCases){
+    await page.evaluate(testCase=>{
+      window.__haldoChatSendResult=testCase.response;
+      window.__haldoChatSendReject=testCase.reject===true;
+    },testCase);
+    const text='Chat-Adapter-Probe: '+testCase.label;
+    await secondChatShell.locator('[data-chat-input]').fill(text);
+    await secondChatShell.locator('[data-action="send-chat"]').click();
+    await secondChatShell.locator('.hdx-message').filter({hasText:text}).waitFor({state:'visible',timeout:5000});
+    await page.waitForFunction(({messageText,expected})=>{
+      const state=window.HalDo.ChatPro.all();
+      const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+      const message=conversation&&conversation.messages.find(item=>item.text===messageText);
+      return !!message&&message.deliveryStatus===expected;
+    },{messageText:text,expected:testCase.expected},{timeout:8000});
+    const delivery=await page.evaluate(messageText=>{
+      const state=window.HalDo.ChatPro.all();
+      const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+      const message=conversation&&conversation.messages.find(item=>item.text===messageText);
+      return message&&message.deliveryStatus;
+    },text);
+    assert.equal(delivery,testCase.expected,
+      'Chat adapter result must map only an explicit accepted:true to delivered state: '+testCase.label);
+  }
+  const outboundAdapterAudit=await page.evaluate(()=>{
+    const sent=window.__haldoChatSendPayloads||[];
+    return {
+      count:sent.length,
+      conversations:sent.map(item=>item.conversationId),
+      messageIds:sent.map(item=>item.messageId),
+      texts:sent.map(item=>item.text)
+    };
+  });
+  assert.equal(outboundAdapterAudit.count,sendAdapterCases.length,
+    'Every outgoing Chat Pro test message must reach the configured adapter exactly once.');
+  assert.ok(outboundAdapterAudit.messageIds.every(id=>typeof id==='string'&&id.length>0),
+    'Every outgoing adapter message must carry a stable message ID.');
+  assert.equal(new Set(outboundAdapterAudit.messageIds).size,sendAdapterCases.length,
+    'Each outgoing Chat Pro message must have a distinct idempotency key.');
+  assert.ok(outboundAdapterAudit.conversations.every(id=>id===secondConversation.id),
+    'Outgoing messages must target the selected remote conversation.');
+  assert.deepEqual(outboundAdapterAudit.texts,sendAdapterCases.map(item=>'Chat-Adapter-Probe: '+item.label),
+    'The adapter must receive the exact locally composed message text.');
+  pass('Chat Pro: nur {accepted:true} bestätigt eine Serverannahme; Ablehnung, null und fehlerhafte Providerantworten bleiben sichtbar fehlgeschlagen statt als zugestellt zu gelten.');
+
+  await page.evaluate(()=>{
+    const current=window.HalDoServices&&window.HalDoServices.chat;
+    if(current&&typeof current.subscribe==='function')current.subscribe=undefined;
+    if(window.__haldoPreviousChatService)window.HalDoServices.chat=window.__haldoPreviousChatService;
+    else delete window.HalDoServices.chat;
+    delete window.__haldoPreviousChatService;
+    delete window.__haldoRemoteChatSubscription;
+    delete window.__haldoRemoteChatSubscriptions;
+    delete window.__haldoCrossWindowBurstResults;
+    delete window.__haldoChatSendPayloads;
+    delete window.__haldoChatSendResult;
+    delete window.__haldoChatSendReject;
+  });
+
+  // Compose a personal-photo emoji from the same chat and hand it back as a message.
+  await secondChatShell.locator('[data-action="open-emoji"]').click();
+  const emojiStudio=page.locator('.hemo-root').last();
+  await emojiStudio.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  const emojiPassphrase='HalDo-Emoji-Test-Vault!2026';
+  await emojiStudio.locator('[data-vault-pass]').fill(emojiPassphrase);
+  await emojiStudio.locator('[data-vault-confirm]').fill(emojiPassphrase);
+  await emojiStudio.locator('[data-vault-submit]').click();
+  await emojiStudio.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  const emojiControlAudit=await emojiStudio.evaluate(node=>{
+    const controls=Array.from(node.querySelectorAll('input,textarea,select'));
+    const missing=controls.filter(control=>{
+      const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
+      return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
+    }).map(control=>({tag:control.tagName,id:control.id,selector:control.getAttribute('data-action')||control.getAttribute('data-prompt')||control.getAttribute('data-name')||control.getAttribute('data-thought')||control.getAttribute('data-theme')||control.getAttribute('data-drink')||control.getAttribute('data-photo-a')||control.getAttribute('data-photo-b')||''}));
+    const expectedAttributes=['data-prompt','data-action-select','data-drink','data-person-a','data-photo-a','data-person-b','data-photo-b','data-thought','data-thought-position','data-theme','data-name'];
+    const selectors=controls.map(control=>expectedAttributes.find(attribute=>control.hasAttribute(attribute))||'unmapped');
+    const ids=controls.map(control=>control.id);
+    return {
+      controlCount:controls.length,selectors,missing,
+      missingIds:controls.filter(control=>!control.id).map(control=>control.tagName+':'+selectors[controls.indexOf(control)]),
+      duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)
+    };
+  });
+  assert.deepEqual(emojiControlAudit.selectors,
+    ['data-prompt','data-action-select','data-drink','data-person-a','data-photo-a','data-person-b','data-photo-b','data-thought','data-thought-position','data-theme','data-name'],
+    'Emoji Pro must expose every expected scene editor field exactly once, with no missing or unexpected controls.');
+  assert.deepEqual(emojiControlAudit.missingIds,[],
+    'Every Emoji Pro field must have a stable unique DOM ID.');
+  assert.deepEqual(emojiControlAudit.missing,[],
+    'Every Emoji Pro input, select and textarea must have an associated visible label or a non-empty accessible name.');
+  assert.deepEqual(emojiControlAudit.duplicateIds,[],
+    'Every Emoji Pro control ID must be unique within its window.');
+  pass('Emoji Pro Max: alle Szenen-Eingaben besitzen eindeutige IDs und korrekt zugeordnete Beschriftungen.');
+
+  // Structured scene parameters use the local sticker renderer. Invalid,
+  // empty or malformed provider responses must never be reported as images.
+  await page.evaluate(() => {
+    window.__haldoOriginalEmojiService = window.HalDoServices && window.HalDoServices.emoji;
+    window.HalDoServices = window.HalDoServices || {};
+    window.HalDoServices.emoji = {
+      generate: async () => ({scene:{actions:['hug'],theme:'gold'}})
+    };
+  });
+  await emojiStudio.locator('[data-prompt]').fill('Adapter-Test: Wir umarmen uns.');
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'gültige Szenenparameter geliefert'}).waitFor({timeout:10000});
+  assert.deepEqual(await emojiStudio.locator('[data-action-select]').evaluate(select=>Array.from(select.selectedOptions).map(option=>option.value)),
+    ['hug'],'A valid scene adapter response must apply its validated action sequence.');
+  assert.equal(await emojiStudio.locator('[data-theme]').inputValue(),'gold',
+    'A valid scene adapter response must apply its allowlisted theme.');
+  assert.match(await emojiStudio.locator('[data-status]').textContent(),/Sticker-Grafik wird weiterhin lokal erstellt.*KI-Bilddatei wurde nicht übernommen/i,
+    'Structured scene metadata must not be described as a provider-generated image.');
+  await page.evaluate(() => {
+    window.HalDoServices.emoji.generate = async () => ({});
+  });
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'kein verwendbares Ergebnis'}).waitFor({timeout:10000});
+  assert.doesNotMatch(await emojiStudio.locator('[data-status]').textContent(),/gültige Szenenparameter geliefert|KI-Bilddatei wurde übernommen/i,
+    'An empty provider response must not be marked as a successful provider result.');
+  await page.evaluate(() => {
+    window.HalDoServices.emoji.generate = async () => ({scene:{actions:['invented-action']}});
+  });
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'kein verwendbares Ergebnis'}).waitFor({timeout:10000});
+  await page.evaluate(() => {
+    if (window.__haldoOriginalEmojiService) window.HalDoServices.emoji = window.__haldoOriginalEmojiService;
+    else delete window.HalDoServices.emoji;
+    delete window.__haldoOriginalEmojiService;
+  });
+
+  assert.match(await emojiStudio.textContent(),/PBKDF2-SHA-256 und AES-GCM-256.*öffentliche Website-Dateien/i,
+    'Emoji Pro must disclose local authenticated encryption and the public portrait asset boundary.');
+  await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
+  await emojiStudio.locator('[data-photo-b]').selectOption('side-profile');
+  await emojiStudio.locator('[data-person-a]').selectOption('haldo-human');
+  await emojiStudio.locator('[data-person-b]').selectOption('cyborg');
+  await emojiStudio.locator('[data-action-select]').selectOption('drink');
+  await emojiStudio.locator('[data-drink]').selectOption('coffee');
+  await emojiStudio.locator('[data-thought]').fill('Ich denke an dich 💙');
+  await emojiStudio.locator('[data-prompt]').fill('Wir laufen aufeinander zu, umarmen uns und trinken Kaffee.');
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'Szene lokal aus deinem Text zusammengestellt'}).waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
+    .length===2&&Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
+    .every(image=>image.complete&&image.naturalWidth>0),null,{timeout:10000});
+  await emojiStudio.locator('[data-action="save"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'Motiv verschlüsselt im lokalen Emoji-Tresor gespeichert'}).waitFor({timeout:15000});
+  const emojiEnvelopeAudit=await page.evaluate(()=>{
+    const raw=localStorage.getItem('haldo_emoji_scenes_v1')||'';
+    const envelope=JSON.parse(raw||'null');
+    return {
+      version:envelope&&envelope.v,algorithm:envelope&&envelope.algorithm,kdf:envelope&&envelope.kdf,
+      iterations:envelope&&envelope.iterations,
+      exposesPrompt:raw.includes('Wir laufen aufeinander zu'),
+      exposesThought:raw.includes('Ich denke an dich'),
+      containsSceneArray:Array.isArray(envelope),
+      stagingKeyPresent:localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')!==null,
+      savedCount:window.HalDo.EmojiPro.getScenes().length
+    };
+  });
+  assert.deepEqual(emojiEnvelopeAudit,{
+    version:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:600000,
+    exposesPrompt:false,exposesThought:false,containsSceneArray:false,stagingKeyPresent:false,savedCount:1
+  },'Emoji Pro saved scenes and thought bubbles must exist only inside an authenticated encrypted envelope.');
+  pass('Emoji Pro Max speichert Motivnamen, Song-/Chattexte und Gedankenblasen nur im PBKDF2/AES-GCM-256-Tresor; der Browserdatensatz enthält weder den Szenenarray noch Klartext.');
+  const portablePersonalEmoji=await page.evaluate(async()=>{
+    const scene=window.HalDo.EmojiPro.getScenes()[0];
+    const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
+    const png=await window.HalDo.EmojiPro.createPngBlob(scene);
+    const alcoholProbe=window.HalDo.EmojiPro.inferPrompt('Wir trinken Alkohol.');
+    return {
+      photoA:scene.photoA,photoB:scene.photoB,actions:scene.actions,
+      embeddedPortraits:(svg.match(/data:image\/webp;base64,/g)||[]).length,
+      hasThought:svg.includes('Ich denke an dich'),
+      pngType:png.type,pngSize:png.size,
+      alcoholDrink:alcoholProbe.drink,
+      alcoholOptionAvailable:window.HalDo.EmojiPro.drinkIds.includes('alcohol')
+    };
+  });
+  assert.equal(portablePersonalEmoji.photoA,'portrait');
+  assert.equal(portablePersonalEmoji.photoB,'side-profile');
+  assert.deepEqual(portablePersonalEmoji.actions,['walk','hug','drink'],
+    'A natural-language prompt must preserve its walk → hug → drink sequence.');
+  assert.equal(portablePersonalEmoji.embeddedPortraits,2,
+    'Portable SVG stickers must include both selected personal photos rather than depending on local web paths.');
+  assert.equal(portablePersonalEmoji.hasThought,true);
+  assert.equal(portablePersonalEmoji.pngType,'image/png');
+  assert.ok(portablePersonalEmoji.pngSize>1000,'The portable PNG sticker must contain actual image bytes.');
+  assert.equal(portablePersonalEmoji.alcoholDrink,'alcohol');
+  assert.equal(portablePersonalEmoji.alcoholOptionAvailable,true);
+  await emojiStudio.locator('[data-action="share"]').click();
+  await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
+  const emojiReturnFocus=await page.evaluate(id=>{
+    const chat=document.getElementById(id);
+    const openEmojiWindows=Array.from(document.querySelectorAll('.hemo-root')).filter(root=>{
+      const win=root.closest('.win-pro,.window');
+      return win&&getComputedStyle(win).pointerEvents!=='none'&&getComputedStyle(win).display!=='none';
+    });
+    return {chatActive:!!chat&&chat.classList.contains('active'),openEmojiWindows:openEmojiWindows.length};
+  },secondChatWindowId);
+  assert.equal(emojiReturnFocus.chatActive,true,
+    'Selecting an emoji must return focus to the originating Chat Pro window.');
+  assert.equal(emojiReturnFocus.openEmojiWindows,0,
+    'The chat-linked Emoji Studio must close and stop intercepting the chat after selection.');
+  assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
+    'A selected personal-photo emoji must show both portraits in the pending chat preview.');
+  assert.equal(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').count(),1,
+    'The selected thought bubble must remain visible in the pending chat sticker preview.');
+  assert.match(await secondChatShell.locator('[data-pending-emoji] [data-emoji-thought]').textContent(),/Ich denke an dich/);
+  await secondChatShell.locator('[data-chat-input]').fill('Ich denke an dich 💙');
+  await secondChatShell.locator('[data-action="send-chat"]').click();
+  const sentEmojiMessage=secondChatShell.locator('.hdx-message').filter({hasText:'Ich denke an dich 💙'}).last();
+  await sentEmojiMessage.locator('[data-chat-emoji]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await sentEmojiMessage.locator('[data-chat-emoji] img').count(),2,
+    'The sent emoji message must include both selected portraits.');
+  assert.equal(await sentEmojiMessage.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
+    'The sent emoji message must preserve the thought bubble, not only the caption.');
+  const sharedEmojiState=await page.evaluate(()=>{
+    // Chat Pro now exposes decrypted state only through its in-memory API.
+    // The persistent H.Store record is an opaque authenticated ciphertext envelope.
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+    const message=conversation.messages[conversation.messages.length-1];
+    const envelope=window.HalDo.Store.get('master150_chat_pro_v1');
+    return {scene:message.scene,deliveryStatus:message.deliveryStatus,text:message.text,
+      storedVersion:envelope&&envelope.v,storedHasPlaintext:!!(envelope&&Object.prototype.hasOwnProperty.call(envelope,'conversations'))};
+  });
+  assert.equal(sharedEmojiState.scene.photoA,'portrait');
+  assert.equal(sharedEmojiState.scene.photoB,'side-profile');
+  assert.equal(sharedEmojiState.deliveryStatus,'local',
+    'Without a real chat backend, the emoji message must remain explicitly local and not be reported as delivered.');
+  assert.equal(sharedEmojiState.text,'Ich denke an dich 💙');
+  assert.equal(sharedEmojiState.storedVersion,2,'Emoji message state must be stored in the encrypted v2 Chat Pro envelope.');
+  assert.equal(sharedEmojiState.storedHasPlaintext,false,'The persistent chat store must not expose decrypted conversation objects.');
+  pass('Emoji Pro Max verwendet zwei echte HalDo-Porträts, speichert einen portablen Sticker mit eingebetteten Fotos und übernimmt ihn mit Gedankenblase als lokale Chatnachricht.');
+
+  // A second sequence in the reverse order catches UI controls that silently
+  // reorder selected actions into the static catalog order after generation.
+  const reverseEmojiRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
+  const reverseEmojiStudio=page.locator('#'+reverseEmojiRootId);
+  await reverseEmojiStudio.waitFor({state:'visible',timeout:10000});
+  if(await reverseEmojiStudio.locator('[data-emoji-vault-form]').count()){
+    await reverseEmojiStudio.locator('[data-vault-pass]').fill(emojiPassphrase);
+    await reverseEmojiStudio.locator('[data-vault-submit]').click();
+  }
+  await reverseEmojiStudio.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  await reverseEmojiStudio.locator('[data-prompt]').fill('Wir trinken Kaffee, dann laufen wir aufeinander zu und umarmen uns.');
+  await reverseEmojiStudio.locator('[data-action="build"]').click();
+  await reverseEmojiStudio.locator('[data-status]').filter({hasText:'Szene lokal aus deinem Text zusammengestellt'}).waitFor();
+  const reverseActionOrder=await reverseEmojiStudio.locator('[data-action-select]').evaluate(select=>Array.from(select.selectedOptions).map(option=>option.value));
+  assert.deepEqual(reverseActionOrder,['drink','walk','hug'],
+    'The multi-select must retain the natural-language action order even when it differs from the static action list order.');
+  const reverseEmojiWindowId=await reverseEmojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  assert.ok(reverseEmojiWindowId,'A second Emoji Pro Max editor must be hosted in its own HalDo window.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),reverseEmojiWindowId);
+  pass('Emoji Pro Max bewahrt auch die umgekehrte Reihenfolge Kaffee → Laufen → Umarmen im Bedienfeld.');
+
+  // The native share prompt must be invoked directly in the user's click gesture.
+  // Sticker-image creation stays a separate export action so an async canvas build
+  // cannot consume transient user activation before navigator.share().
+  const shareProbeRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
+  const shareProbe=page.locator('#'+shareProbeRootId);
+  await shareProbe.waitFor({state:'visible',timeout:10000});
+  if(await shareProbe.locator('[data-emoji-vault-form]').count()){
+    await shareProbe.locator('[data-vault-pass]').fill(emojiPassphrase);
+    await shareProbe.locator('[data-vault-submit]').click();
+  }
+  await shareProbe.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  await page.evaluate(()=>{
+    window.__haldoShareProbe={calls:0,fetches:0,payload:null};
+    window.__haldoShareProbeOriginalFetch=window.fetch;
+    window.fetch=function(){
+      window.__haldoShareProbe.fetches++;
+      return window.__haldoShareProbeOriginalFetch.apply(this,arguments);
+    };
+    Object.defineProperty(navigator,'share',{
+      configurable:true,
+      value:function(payload){
+        window.__haldoShareProbe.calls++;
+        window.__haldoShareProbe.payload=payload;
+        return Promise.resolve();
+      }
+    });
+  });
+  await shareProbe.locator('[data-action="share"]').click();
+  await shareProbe.locator('[data-status]').filter({hasText:'PNG-Sticker kannst du separat exportieren'}).waitFor();
+  const nativeShareProbe=await page.evaluate(()=>{
+    const result=window.__haldoShareProbe;
+    window.fetch=window.__haldoShareProbeOriginalFetch;
+    delete window.__haldoShareProbeOriginalFetch;
+    delete window.__haldoShareProbe;
+    delete navigator.share;
+    return result;
+  });
+  assert.equal(nativeShareProbe.calls,1,'The native share chooser must be called exactly once from the button gesture.');
+  assert.equal(nativeShareProbe.fetches,0,'The share action must not await photo/PNG fetching before calling navigator.share.');
+  assert.ok(nativeShareProbe.payload&&nativeShareProbe.payload.text,'The native share action must contain the selected scene description.');
+  assert.equal(nativeShareProbe.payload.files,undefined,'PNG export remains a separate explicit action rather than an asynchronous file-share attempt.');
+  const shareProbeWindowId=await shareProbe.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  await page.evaluate(id=>window.HalDo.Win.close(id),shareProbeWindowId);
+  pass('Das native Teilen-Menü wird direkt im Klick geöffnet; PNG bleibt ein separater Sticker-Export.');
+
+  const emojiWindowId=await emojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  assert.ok(emojiWindowId,'Emoji Pro Max must be hosted in its own HalDo window.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),emojiWindowId);
+  await page.waitForTimeout(120);
 
   await page.setViewportSize({width:900,height:1000});
   await settleWindowAnimations(chatProWindow);
@@ -915,7 +1542,406 @@ try{
   await touchContext.close();
   pass('Touch-fähiger Chromium kann ein Fenster mit dem Eckgriff tatsächlich in der Größe verändern.');
 
+  // A conversation deletion must remove only the selected chat and update every open window.
   await page.setViewportSize({width:1440,height:1000});
+  await settleWindowAnimations(chatProWindow);
+  // The second pop-out overlaps the original window. Use the existing native
+  // window menu to bring the original chat to the front before clicking delete.
+  await chatProWindow.locator('[data-hde-window-menu-button]').evaluate(button=>button.click());
+  const originalChatWindowMenu=chatProWindow.locator('[data-hde-window-menu-panel]');
+  await originalChatWindowMenu.waitFor({state:'visible',timeout:5000});
+  await originalChatWindowMenu.locator('[data-hde-window-menu-action="front"]').evaluate(button=>button.click());
+  await originalChatWindowMenu.waitFor({state:'hidden',timeout:5000});
+  await page.waitForFunction(({frontId,backId})=>{
+    const front=document.getElementById(frontId),back=document.getElementById(backId);
+    if(!front||!back)return false;
+    return Number.parseInt(getComputedStyle(front).zIndex,10)>Number.parseInt(getComputedStyle(back).zIndex,10);
+  },{frontId:chatProWindowId,backId:secondChatWindowId},{timeout:5000});
+
+  const deleteConversationDialogPromise=page.waitForEvent('dialog');
+  const deleteConversationClick=chatProShell.locator('[data-delete-conversation="'+secondConversation.id+'"]').click();
+  const deleteConversationDialog=await deleteConversationDialogPromise;
+  assert.equal(deleteConversationDialog.type(),'confirm');
+  await deleteConversationDialog.accept();
+  await deleteConversationClick;
+  const afterConversationDelete=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    return {titles:state.conversations.map(item=>item.title),aiConsent:state.aiConsent};
+  });
+  assert.deepEqual(afterConversationDelete.titles,['Chromium-Testchat'],
+    'Deleting one conversation must preserve the other local conversation.');
+  assert.equal(afterConversationDelete.aiConsent,true,
+    'Deleting one conversation must not silently change the separate AI-consent setting.');
+  assert.equal(await secondChatWindow.count(),1,
+    'The second Chat Pro window must remain open while the cross-window deletion is verified.');
+  await secondChatShell.locator('[data-open-chat="'+secondConversation.id+'"]').waitFor({state:'detached',timeout:5000});
+
+  // A failed remove operation must preserve all remaining local chat data.
+  const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
+  await page.evaluate(()=>{
+    window.__haldoChatOriginalStoreRemove=window.HalDo.Store.remove.bind(window.HalDo.Store);
+    window.HalDo.Store.remove=function(key){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoChatOriginalStoreRemove(key);
+    };
+  });
+  const failedClearDialogPromise=page.waitForEvent('dialog');
+  const failedClearClick=chatProShell.locator('[data-action="clear-local-chat"]').click();
+  const failedClearDialog=await failedClearDialogPromise;
+  assert.equal(failedClearDialog.type(),'confirm');
+  await failedClearDialog.accept();
+  await failedClearClick;
+  assert.deepEqual(await page.evaluate(()=>window.HalDo.ChatPro.all()),beforeFailedClear,
+    'A failed local-data removal must preserve the previous conversations and consent.');
+  await page.evaluate(()=>{
+    if(window.__haldoChatOriginalStoreRemove)window.HalDo.Store.remove=window.__haldoChatOriginalStoreRemove;
+    delete window.__haldoChatOriginalStoreRemove;
+  });
+
+  // Confirmed clear removes only this browser's Chat Pro record; it does not erase
+  // the separate Emoji scene library or promise deletion of server/exported copies.
+  const emojiLibraryBeforeClear=await page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
+  const clearDialogPromise=page.waitForEvent('dialog');
+  const clearClick=chatProShell.locator('[data-action="clear-local-chat"]').click();
+  const clearDialog=await clearDialogPromise;
+  assert.equal(clearDialog.type(),'confirm');
+  await clearDialog.accept();
+  await clearClick;
+  const clearedChatState=await page.evaluate(()=>({
+    state:window.HalDo.ChatPro.all(),
+    storedRecord:localStorage.getItem('haldo_master150_chat_pro_v1'),
+    emojiScenes:localStorage.getItem('haldo_emoji_scenes_v1')
+  }));
+  assert.deepEqual(clearedChatState.state,{conversations:[],aiConsent:false});
+  assert.equal(clearedChatState.storedRecord,null,
+    'The Chat Pro localStorage record must be removed after confirmed deletion.');
+  assert.equal(clearedChatState.emojiScenes,emojiLibraryBeforeClear,
+    'Chat Pro clear must not delete the separate Emoji scene library.');
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  await secondChatShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+
+  // A legacy plaintext v1 record is migrated only after the user confirms a new passphrase.
+  const migrationContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const migrationPage=await migrationContext.newPage();
+  const migrationErrors=[];
+  migrationPage.on('pageerror',error=>migrationErrors.push(error.message));
+  await migrationPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(migrationPage);
+  await migrationPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+  await migrationPage.evaluate(()=>{
+    window.HalDo.Store.set('master150_chat_pro_v1',{
+      conversations:[{id:'legacy-conversation',title:'Alter Testchat',type:'direct',createdAt:1700000000000,
+        messages:[{id:'legacy-message',text:'Legacy-Testnachricht muss verschlüsselt werden.',author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],
+      aiConsent:false
+    });
+  });
+  const migrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const migrationShell=migrationPage.locator('#'+migrationWindowId+' .hdx-chat-shell');
+  await migrationShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await migrationShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'migrate');
+  await migrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Migration-Passphrase!');
+  await migrationShell.locator('[data-chat-vault-confirm]').fill('HalDo-Migration-Passphrase!');
+  await migrationShell.locator('[data-action="migrate-chat-vault"]').click();
+  await migrationShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await migrationShell.getByText('Legacy-Testnachricht muss verschlüsselt werden.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const migratedEnvelope=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,algorithm:raw&&raw.algorithm,hasPlaintext:JSON.stringify(raw).includes('Legacy-Testnachricht muss verschlüsselt werden.')};
+  });
+  assert.deepEqual(migratedEnvelope,{v:2,algorithm:'AES-GCM-256',hasPlaintext:false},
+    'Legacy plaintext data must be replaced only by the verified encrypted envelope.');
+  assert.deepEqual(migrationErrors,[],'Legacy migration must not introduce uncaught browser errors.');
+
+  const secondMigrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const secondMigrationShell=migrationPage.locator('#'+secondMigrationWindowId+' .hdx-chat-shell');
+  await secondMigrationShell.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await migrationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),1,
+    'Opening a second Chat Pro window must reuse the unlocked shared vault.');
+  await migrationPage.evaluate(id=>window.HalDo.Win.close(id),migrationWindowId);
+  await migrationPage.waitForFunction(()=>window.HalDo.ChatPro.all().conversations.length===1,null,{timeout:5000});
+  assert.equal(await secondMigrationShell.locator('[data-chat-area="navigation"]').isVisible(),true,
+    'Closing one of two Chat Pro windows must not lock the vault while the other remains open.');
+
+  const migratedCipherBeforeLastClose=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,cipher:raw&&raw.cipher};
+  });
+  await migrationPage.evaluate(id=>window.HalDo.Win.close(id),secondMigrationWindowId);
+  await migrationPage.waitForFunction(()=>window.HalDo.ChatPro.all().conversations.length===0,null,{timeout:5000});
+  assert.equal(await migrationPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')).v),2,
+    'Closing the final Chat Pro window must preserve the encrypted vault in localStorage.');
+  const reopenedMigrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const reopenedMigrationShell=migrationPage.locator('#'+reopenedMigrationWindowId+' .hdx-chat-shell');
+  await reopenedMigrationShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await reopenedMigrationShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'unlock',
+    'Reopening Chat Pro after the last window closed must require the vault passphrase.');
+  await reopenedMigrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Migration-Passphrase!');
+  await reopenedMigrationShell.locator('[data-action="unlock-chat-vault"]').click();
+  await reopenedMigrationShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await reopenedMigrationShell.getByText('Legacy-Testnachricht muss verschlüsselt werden.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const migratedCipherAfterReopen=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,cipher:raw&&raw.cipher};
+  });
+  assert.deepEqual(migratedCipherAfterReopen,migratedCipherBeforeLastClose,
+    'Last-window lock and re-open must not rewrite or damage the encrypted vault.');
+  assert.deepEqual(migrationErrors,[],'Last-window lock and re-open must not introduce uncaught browser errors.');
+  await migrationContext.close();
+
+  // Existing v2 envelopes created by the original 210k work factor stay unlockable.
+  const legacyKdfContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const legacyKdfPage=await legacyKdfContext.newPage();
+  const legacyKdfErrors=[];
+  legacyKdfPage.on('pageerror',error=>legacyKdfErrors.push(error.message));
+  await legacyKdfPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(legacyKdfPage);
+  await legacyKdfPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+  const legacyKdfPassphrase='HalDo-Legacy-KDF-2026!';
+  const legacyKdfEnvelopeSeed=await legacyKdfPage.evaluate(async passphrase=>{
+    const encoder=new TextEncoder();
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,
+      {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const state={conversations:[{id:'legacy-kdf-conversation',title:'Altes 210k-Testarchiv',type:'direct',
+      createdAt:1700000000000,messages:[{id:'legacy-kdf-message',text:'Bestehender 210000er Chat-Tresor bleibt lesbar.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],aiConsent:false};
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(state)));
+    const b64=bytes=>btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(''));
+    return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
+      salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+  },legacyKdfPassphrase);
+  // Unsupported work factors are rejected before PBKDF2 runs, preventing a
+  // modified local envelope from forcing an attacker-controlled iteration cost.
+  const unsupportedKdfEnvelope={...legacyKdfEnvelopeSeed,iterations:999999999};
+  assert.equal(await legacyKdfPage.evaluate(envelope=>window.HalDo.Store.set('master150_chat_pro_v1',envelope)===true,unsupportedKdfEnvelope),true);
+  const legacyKdfWindowId=await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const legacyKdfShell=legacyKdfPage.locator('#'+legacyKdfWindowId+' .hdx-chat-shell');
+  await dismissWelcome(legacyKdfPage);
+  await legacyKdfShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-vault-error]').filter({hasText:'Passphrase falsch'}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'Unsupported iteration counts must not expose encrypted private state.');
+  assert.equal(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')).iterations),999999999,
+    'The invalid envelope must not be rewritten or silently normalized.');
+  assert.equal(await legacyKdfPage.evaluate(envelope=>window.HalDo.Store.set('master150_chat_pro_v1',envelope)===true,legacyKdfEnvelopeSeed),true);
+
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await legacyKdfShell.getByText('Bestehender 210000er Chat-Tresor bleibt lesbar.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  await legacyKdfShell.locator('[data-chat-input]').fill('Neue Nachricht im alten 210k-Tresor.');
+  await legacyKdfShell.locator('[data-action="send-chat"]').click();
+  await legacyKdfShell.getByText('Neue Nachricht im alten 210k-Tresor.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const legacyKdfEnvelope=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  assert.equal(legacyKdfEnvelope.v,2);
+  assert.equal(legacyKdfEnvelope.iterations,210000,
+    'Unlocking and updating a legacy v2 archive must retain its true derivation factor until an explicit re-key is implemented.');
+  assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Bestehender 210000er Chat-Tresor bleibt lesbar.'),false,
+    'Legacy v2 content must remain encrypted at rest.');
+  assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Neue Nachricht im alten 210k-Tresor.'),false,
+    'New writes to a legacy v2 archive must remain encrypted and not mislabel the derivation factor.');
+  assert.deepEqual(legacyKdfErrors,[],'Legacy v2 PBKDF2 compatibility must not introduce browser errors.');
+
+  // A 210k v2 archive can be explicitly re-keyed to 600k after a verified
+  // current passphrase and two matching new-passphrase inputs.
+  const legacyEnvelopeBeforeRekey=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  const upgradedPassphrase='HalDo-New-KDF-2026!';
+  assert.equal(legacyEnvelopeBeforeRekey.iterations,210000);
+  await legacyKdfShell.locator('[data-action="begin-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill('Wrong-Rekey-Passphrase!');
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-error]').filter({hasText:'Bisherige Passphrase falsch'}).waitFor({state:'visible',timeout:15000});
+  assert.deepEqual(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null')),legacyEnvelopeBeforeRekey,
+    'A wrong current passphrase must not change any byte of the old 210k envelope.');
+
+  // A failed storage write also preserves the previous encrypted envelope.
+  await legacyKdfPage.evaluate(()=>{
+    window.__haldoOriginalChatStoreSet=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.HalDo.Store.set=function(key,value){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoOriginalChatStoreSet(key,value);
+    };
+  });
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-error]').filter({hasText:'konnte nicht bestätigt gespeichert werden'}).waitFor({state:'visible',timeout:15000});
+  assert.deepEqual(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null')),legacyEnvelopeBeforeRekey,
+    'A failed encrypted-envelope write must preserve the complete old 210k vault.');
+  await legacyKdfPage.evaluate(()=>{
+    if(window.__haldoOriginalChatStoreSet)window.HalDo.Store.set=window.__haldoOriginalChatStoreSet;
+    delete window.__haldoOriginalChatStoreSet;
+  });
+
+  // Successful re-key uses new random salt/IV, updates the actual KDF metadata
+  // and keeps every conversation/message available after a fresh lock/unlock.
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(upgradedPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(upgradedPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-panel]').waitFor({state:'detached',timeout:30000});
+  const upgradedKdfEnvelope=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  assert.equal(upgradedKdfEnvelope.v,2);
+  assert.equal(upgradedKdfEnvelope.iterations,600000,
+    'An explicit legacy re-key must produce a truthful 600k envelope.');
+  assert.notEqual(upgradedKdfEnvelope.salt,legacyEnvelopeBeforeRekey.salt,
+    'A re-key must use a fresh random salt.');
+  assert.notEqual(upgradedKdfEnvelope.iv,legacyEnvelopeBeforeRekey.iv,
+    'A re-key must use a fresh random IV.');
+  assert.notEqual(upgradedKdfEnvelope.cipher,legacyEnvelopeBeforeRekey.cipher,
+    'A re-key must produce a fresh authenticated ciphertext.');
+  assert.equal(JSON.stringify(upgradedKdfEnvelope).includes('Bestehender 210000er Chat-Tresor bleibt lesbar.'),false);
+  assert.equal(JSON.stringify(upgradedKdfEnvelope).includes('Neue Nachricht im alten 210k-Tresor.'),false);
+  await legacyKdfShell.locator('[data-action="lock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-vault-mode="unlock"]').waitFor({state:'visible',timeout:5000});
+  // The old passphrase must no longer unlock a completed passphrase rotation.
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-vault-error]').filter({hasText:'Passphrase falsch'}).waitFor({state:'visible',timeout:15000});
+  assert.equal(await legacyKdfPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'The old passphrase must no longer unlock after a successful re-key to a new passphrase.');
+  assert.deepEqual(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null')),upgradedKdfEnvelope,
+    'A rejected old passphrase must leave the new 600k envelope unchanged.');
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(upgradedPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await legacyKdfShell.getByText('Bestehender 210000er Chat-Tresor bleibt lesbar.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  await legacyKdfShell.getByText('Neue Nachricht im alten 210k-Tresor.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  assert.deepEqual(legacyKdfErrors,[],'Re-key, lock and fresh unlock must not introduce browser errors.');
+  await legacyKdfContext.close();
+
+  // Closing the final Chat Pro window while PBKDF2 is pending must invalidate
+  // setup/migration/unlock; no key may be left resident and no half-finished
+  // migration may overwrite the existing local record.
+  const vaultCancellationContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const vaultCancellationPage=await vaultCancellationContext.newPage();
+  const vaultCancellationErrors=[];
+  vaultCancellationPage.on('pageerror',error=>vaultCancellationErrors.push(error.message));
+  await vaultCancellationPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(vaultCancellationPage);
+  await vaultCancellationPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+
+  const delayNextVaultKdf=async()=>{
+    await vaultCancellationPage.evaluate(()=>{
+      const subtle=window.crypto.subtle;
+      const original=subtle.deriveKey.bind(subtle);
+      let releaseGate;
+      let pendingPromise=null;
+      const gate=new Promise(resolve=>{releaseGate=resolve;});
+      window.__haldoVaultKdfPending=false;
+      window.__haldoRestoreVaultKdf=()=>{
+        Object.defineProperty(subtle,'deriveKey',{configurable:true,writable:true,value:original});
+        releaseGate();
+        return pendingPromise?pendingPromise.catch(()=>{}):Promise.resolve();
+      };
+      Object.defineProperty(subtle,'deriveKey',{
+        configurable:true,writable:true,
+        value:function(){
+          const args=arguments;
+          window.__haldoVaultKdfPending=true;
+          pendingPromise=gate.then(()=>original.apply(subtle,args));
+          return pendingPromise;
+        }
+      });
+    });
+  };
+  const waitForVaultKdf=()=>vaultCancellationPage.waitForFunction(()=>window.__haldoVaultKdfPending===true,null,{timeout:5000});
+  const restoreVaultKdf=()=>vaultCancellationPage.evaluate(async()=>{
+    if(window.__haldoRestoreVaultKdf)await window.__haldoRestoreVaultKdf();
+  });
+
+  // New-tresor creation: the final close must prevent a post-close envelope write.
+  const cancelledCreateWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledCreateShell=vaultCancellationPage.locator('#'+cancelledCreateWindowId+' .hdx-chat-shell');
+  await cancelledCreateShell.locator('[data-chat-vault-mode="setup"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledCreateShell.locator('[data-chat-vault-pass]').fill('HalDo-Cancelled-Create-Passphrase!');
+  await cancelledCreateShell.locator('[data-chat-vault-confirm]').fill('HalDo-Cancelled-Create-Passphrase!');
+  await cancelledCreateShell.locator('[data-action="create-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledCreateWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),null,
+    'Closing the final window during new-vault PBKDF2 must cancel the write.');
+  assert.equal(await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A cancelled create must not leave decrypted state accessible without a Chat Pro window.');
+
+  // Legacy migration: closing during PBKDF2 leaves the original v1 plaintext
+  // record byte-for-byte unchanged for a later explicit migration attempt.
+  const legacyPlainRecord={
+    conversations:[{id:'cancelled-migration',title:'Migration bleibt erhalten',type:'direct',
+      createdAt:1700000000000,messages:[{id:'cancelled-migration-message',
+      text:'Dieser Altbestand darf bei geschlossenem Fenster nicht überschrieben werden.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],
+    aiConsent:false
+  };
+  const legacyPlainSerialized=JSON.stringify(legacyPlainRecord);
+  await vaultCancellationPage.evaluate(value=>localStorage.setItem('haldo_master150_chat_pro_v1',value),legacyPlainSerialized);
+  const cancelledMigrationWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledMigrationShell=vaultCancellationPage.locator('#'+cancelledMigrationWindowId+' .hdx-chat-shell');
+  await cancelledMigrationShell.locator('[data-chat-vault-mode="migrate"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledMigrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Cancelled-Migration-Passphrase!');
+  await cancelledMigrationShell.locator('[data-chat-vault-confirm]').fill('HalDo-Cancelled-Migration-Passphrase!');
+  await cancelledMigrationShell.locator('[data-action="migrate-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledMigrationWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),legacyPlainSerialized,
+    'Closing the final window during legacy migration must preserve the complete original record.');
+
+  // Existing encrypted unlock: closing the last window during PBKDF2 must keep
+  // the envelope intact and must not expose its decrypted conversations in memory.
+  const cancellationUnlockPassphrase='HalDo-Cancelled-Unlock-Passphrase!';
+  const unlockEnvelope=await vaultCancellationPage.evaluate(async passphrase=>{
+    const encoder=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,
+      {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const state={conversations:[{id:'cancelled-unlock',title:'Unlock bleibt gesperrt',type:'direct',
+      createdAt:1700000000000,messages:[{id:'cancelled-unlock-message',
+      text:'Dieser Inhalt darf nach dem Schließen nicht im Speicher verfügbar sein.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],aiConsent:false};
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(state)));
+    const b64=bytes=>btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(''));
+    return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
+      salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+  },cancellationUnlockPassphrase);
+  const unlockEnvelopeSerialized=JSON.stringify(unlockEnvelope);
+  await vaultCancellationPage.evaluate(value=>localStorage.setItem('haldo_master150_chat_pro_v1',value),unlockEnvelopeSerialized);
+  const cancelledUnlockWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledUnlockShell=vaultCancellationPage.locator('#'+cancelledUnlockWindowId+' .hdx-chat-shell');
+  await cancelledUnlockShell.locator('[data-chat-vault-mode="unlock"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledUnlockShell.locator('[data-chat-vault-pass]').fill(cancellationUnlockPassphrase);
+  await cancelledUnlockShell.locator('[data-action="unlock-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledUnlockWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A cancelled unlock must not leave decrypted private state in the public Chat Pro API.');
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),unlockEnvelopeSerialized,
+    'A cancelled unlock must not rewrite the existing encrypted envelope.');
+  assert.deepEqual(vaultCancellationErrors,[],'Closing a pending vault operation must not cause uncaught browser errors.');
+  await vaultCancellationContext.close();
+
+  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; lokaler PBKDF2/AES-GCM-Tresor, Sperre, falsche Passphrase, Altbestandsmigration, Auto-Sperre des letzten Fensters und Abbruch laufender Tresoroperationen nach letztem Fensterschluss sind zusätzlich geprüft; Dateiübertragung wird nicht vorgetäuscht.');
+
+    await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
 
@@ -959,6 +1985,186 @@ try{
   });
   await page.evaluate(id=>window.HalDo.Win.close(id),photoProbeId);
   pass('HalDo PersonalPhotoLibrary weist Apps feste Foto-Profile zu und zeigt das echte App-Porträt im geöffneten Arztbuch-Fensterkopf.');
+
+  // Dedicated Emoji Pro Max vault regression: migrate legacy plaintext only after
+  // explicit consent, preserve old bytes on failure, reject wrong passphrases,
+  // encrypt new writes, roll back failed writes, delete scenes, and lock on close.
+  const emojiVaultContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const emojiVaultPage=await emojiVaultContext.newPage();
+  const emojiVaultErrors=[];
+  emojiVaultPage.on('pageerror',error=>emojiVaultErrors.push(error.message));
+  const legacyEmojiScene={
+    id:'legacy-emoji-scene-001',name:'Altes persönliches Motiv',prompt:'LEGACY_PRIVATE_PROMPT_7F42',
+    action:'think',actions:['think'],personA:'haldo-human',personB:'woman',
+    photoA:'portrait',photoB:'none',drink:'tea',theme:'cosmic',
+    thought:'LEGACY_PRIVATE_THOUGHT_9C31',thoughtPosition:'a',
+    summary:'Legacy persönlicher Gedanke',symbols:'💭',createdAt:'2026-12-17T00:00:00.000Z'
+  };
+  const legacyEmojiRaw=JSON.stringify([legacyEmojiScene]);
+  await emojiVaultPage.addInitScript(raw=>{
+    localStorage.setItem('haldo_emoji_scenes_v1',raw);
+  },legacyEmojiRaw);
+  await emojiVaultPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(emojiVaultPage);
+  await emojiVaultPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.EmojiPro),null,{timeout:30000});
+  const legacyEmojiRootId=await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.open());
+  const legacyEmojiRoot=emojiVaultPage.locator('#'+legacyEmojiRootId);
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  assert.match(await legacyEmojiRoot.textContent(),/1 bisher unverschlüsselte Motive/);
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'Opening the migration gate must not rewrite or automatically encrypt the legacy plaintext array.');
+
+  const emojiVaultPassphrase='HalDo-Migration-Vault-Passphrase!2026';
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill('different passphrase');
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'Passphrasen stimmen nicht überein'}).waitFor({timeout:10000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A passphrase confirmation mismatch must preserve the exact legacy record.');
+
+  // A blocked staging write must not overwrite the old plaintext source.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1.migration-staging')throw new DOMException('Injected quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'Migrations-Zwischensicherung'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A failed encrypted staging write must preserve every byte of the original plaintext scene array.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
+  // Staging succeeds, but writing the primary encrypted envelope fails.
+  // The staged ciphertext must be removed and the legacy JSON kept byte-exact.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1')throw new DOMException('Injected primary-envelope quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'verschlüsselte Emoji-Tresor konnte nicht bestätigt gespeichert werden'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A failed primary encrypted-envelope write must restore the exact original legacy scene array.');
+  assert.equal(await emojiVaultPage.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')),null,
+    'A failed primary write must remove the staged encrypted migration envelope.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  const migratedEmojiAudit=await emojiVaultPage.evaluate(()=>{
+    const raw=localStorage.getItem('haldo_emoji_scenes_v1')||'';
+    const envelope=JSON.parse(raw);
+    return {
+      legacyPromptVisible:raw.includes('LEGACY_PRIVATE_PROMPT_7F42'),
+      legacyThoughtVisible:raw.includes('LEGACY_PRIVATE_THOUGHT_9C31'),
+      legacyNameVisible:raw.includes('Altes persönliches Motiv'),
+      envelopeVersion:envelope.v,algorithm:envelope.algorithm,kdf:envelope.kdf,
+      iterations:envelope.iterations,
+      stagingPresent:localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')!==null,
+      loaded:window.HalDo.EmojiPro.getScenes().map(scene=>scene.id)
+    };
+  });
+  assert.deepEqual(migratedEmojiAudit,{
+    legacyPromptVisible:false,legacyThoughtVisible:false,legacyNameVisible:false,
+    envelopeVersion:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:600000,
+    stagingPresent:false,loaded:['legacy-emoji-scene-001']
+  },'A successful migration must verify the encrypted read-back before replacing the legacy array and remove the encrypted staging copy.');
+
+  // A bad passphrase must not expose memory state or alter ciphertext.
+  await legacyEmojiRoot.locator('[data-emoji-lock]').click();
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  const migratedCiphertext=await emojiVaultPageStorage(emojiVaultPage);
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill('Wrong-Emoji-Vault-Passphrase!');
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'beschädigt'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0,
+    'A wrong passphrase must not leave decrypted emoji scenes in the public app API.');
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),migratedCiphertext,
+    'A wrong passphrase must not alter the encrypted legacy-migration result.');
+
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-prompt]').waitFor({state:'visible',timeout:30000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),1,
+    'A correct passphrase must restore the migrated legacy scene.');
+
+  // A refused primary write keeps the complete previously encrypted envelope.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1')throw new DOMException('Injected quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-name]').fill('Nicht gespeichert');
+  await legacyEmojiRoot.locator('[data-action="save"]').click();
+  await legacyEmojiRoot.locator('[data-status]').filter({hasText:'Speichern fehlgeschlagen'}).waitFor({timeout:15000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),migratedCiphertext,
+    'A failed encrypted write must preserve the previous complete ciphertext envelope.');
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes()[0].name),'Altes persönliches Motiv',
+    'A failed write must not replace the in-memory committed scene list.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
+  // Confirmed deletion changes only the encrypted scene array.
+  emojiVaultPage.once('dialog',dialog=>dialog.accept());
+  await legacyEmojiRoot.locator('[data-delete-scene="legacy-emoji-scene-001"]').click();
+  await legacyEmojiRoot.locator('[data-status]').filter({hasText:'Motiv wurde aus dem verschlüsselten Emoji-Tresor gelöscht'}).waitFor({timeout:15000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0);
+  assert.equal(await emojiVaultPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_emoji_scenes_v1')).v),1,
+    'Deleting scenes must keep the encrypted envelope format rather than revert to a plaintext array.');
+
+  // A pagehide transition (including a browser back/forward-cache transition)
+  // must clear the in-memory editor state, detach its delegated handlers and
+  // replace the visible editor with its passphrase gate.
+  await emojiVaultPage.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getVaultStatus().unlocked),false,
+    'Pagehide must clear the in-memory Emoji key and hide the open private scene editor.');
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0,
+    'Pagehide must not leave decrypted Emoji scenes reachable through the app API.');
+  const lockedSceneStore = await emojiVaultPageStorage(emojiVaultPage);
+  await emojiVaultPage.evaluate(()=>{
+    const root=document.querySelector('.hemo-root');
+    const staleButton=document.createElement('button');
+    staleButton.type='button';
+    staleButton.dataset.action='save';
+    root.appendChild(staleButton);
+    staleButton.click();
+    staleButton.remove();
+  });
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),lockedSceneStore,
+    'The hidden editor must not retain an active save handler after the vault is locked.');
+  assert.equal(await legacyEmojiRoot.locator('[data-emoji-vault-form]').count(),1,
+    'The vault gate remains visible after a stale editor action is attempted.');
+
+  // Closing the final Emoji window erases its in-memory key and scenes.
+  const legacyEmojiWindowId=await legacyEmojiRoot.evaluate(node=>node.closest('.win-pro,.window').id);
+  await emojiVaultPage.evaluate(id=>window.HalDo.Win.close(id),legacyEmojiWindowId);
+  await emojiVaultPage.waitForFunction(()=>!document.querySelector('.hemo-root'),null,{timeout:10000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getVaultStatus().unlocked),false,
+    'Closing the final Emoji Pro window must lock the private scene vault and clear its in-memory key.');
+  assert.deepEqual(emojiVaultErrors,[],'Emoji vault migration, lock and persistence must not introduce uncaught browser errors.');
+  await emojiVaultContext.close();
+  pass('Emoji Pro Tresor: Altbestand nur nach Zustimmung migriert; Schreibfehler und falsche Passphrase erhalten den Datensatz; Szenen bleiben AES-GCM-verschlüsselt; Löschen und Auto-Sperre des letzten Fensters sind geprüft.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');

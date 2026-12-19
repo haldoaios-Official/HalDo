@@ -11,25 +11,71 @@
     "fullyReleased": "Alle neun Abnahme-Gates sind commitgenau nachgewiesen; Live-Deployment ebenfalls geprüft."
   },
   "sourceSnapshot": {
-    "branch": "feat/professional-suite-secure-main-20261217",
-    "commit": "42a1b70d6e48a51cdda9a27e29c644218d33d9ad",
-    "indexBlobSha": "cbbc7291e15d0cb47cc298e205f2783b5ad0b15a"
+    "branch": "feat/travel-planner-packing-current-main-20261216",
+    "commit": "06266f4b1e97f238e889552e13a9e8ee9f207c5d",
+    "indexBlobSha": "4abc0de6cdf58fb5fc032f8346a789cd33911439",
+    "sourceDocuments": {
+      "masterplan": {
+        "path": "HALDO_MASTERPLAN.md",
+        "blobSha": "e3be0351205f975ac600b8c07d795654fe3118cd"
+      },
+      "roadmap": {
+        "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+        "blobSha": "d45620d69c045d6656fbda2d1849ed2e7ede52c8"
+      },
+      "inventory": {
+        "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
+        "blobSha": "fbe2bdb92c5cba79846f11a68c86b98e9cceb2ac"
+      },
+      "acceptance": {
+        "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
+        "blobSha": "5ba53a67f1faa3ac7d1399eeb32efdac0129560c"
+      },
+      "triage": {
+        "path": "haldo-az-id-triage.json",
+        "blobSha": "27db886efd7e2795be5d93aa322fbe69efa823cd"
+      },
+      "triageDetails": {
+        "path": "docs/HALDO_AZ_ID_TRIAGE.md",
+        "blobSha": "6def864adb304af95c88e2ea3161258b6edd9b52"
+      },
+      "anatomyProfileCatalog": {
+        "path": "models/catalog.js",
+        "blobSha": "32f69800ae5f6538acb0747be715bb10f305d1ed"
+      },
+      "anatomySkeletonCatalog": {
+        "path": "models/skeleton-catalog.json",
+        "blobSha": "567356ed396400abc12e508b932804608aae773f"
+      },
+      "anatomySourceSpaceAudit": {
+        "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
+        "blobSha": "6e038a5bbf5615f4eef890ade3029fdb69d2336f"
+      },
+      "welcomeIdentity": {
+        "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
+        "blobSha": "bf7742eee5538202e8548a0bbbc3f173b070a425"
+      },
+      "catalogMarkdown": {
+        "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
+        "blobSha": "91df0fccee3e968837e2daed0ff95f8e22790001"
+      }
+    }
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 27,
-    "runtimeRegistryApps": 99,
-    "staticCategoryIds": 123,
-    "staticCategoryIdsUnique": 123,
+    "dynamicRegistryApps": 28,
+    "runtimeRegistryApps": 100,
+    "staticCategoryIds": 124,
+    "staticCategoryIdsUnique": 124,
     "moduleOwnedCategoryIds": 14,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 138,
+    "allMappedCategoryIds": 139,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 99,
+    "registeredAppsMapped": 100,
     "unresolvedPlannedIds": 39,
-    "unnamedPlanSlots": 237,
+    "unnamedPlanSlots": 236,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -560,7 +606,9 @@
       "name": "HalDo Keyboard",
       "plannedSlots": 11,
       "productIntent": "HalDo Kalender, Kontakte, KI-Chat, KI-Lerncoach, Küche, Kreativstudio",
-      "staticIds": [],
+      "staticIds": [
+        "emoji-pro"
+      ],
       "moduleOwnedIds": [
         "keyboard-pro"
       ],
@@ -570,10 +618,15 @@
           "id": "keyboard-pro",
           "name": "HalDo Keyboard Pro",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "emoji-pro",
+          "name": "HalDo Emoji Pro Max",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 1
+      "identifiedIds": 2
     },
     {
       "code": "L",
@@ -1760,9 +1813,14 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
+        "id": "emoji-pro",
+        "name": "HalDo Emoji Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
         "id": "data-vault",
         "name": "HalDo DataVault Pro",
-        "source": "eigenständiges, verschlüsseltes IndexedDB-Modul / dynamische Registry-Registrierung"
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
         "id": "anwaelte-pro",
@@ -1780,7 +1838,7 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 95 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 23 dynamisch registrierten IDs. Das ist keine Liste von 95 vollständig freigegebenen Apps."
+    "note": "Die 96 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 24 dynamisch registrierten IDs. Das ist keine Liste von 96 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2203,30 +2261,30 @@
     {
       "name": "HalDo AppStore App Pro",
       "kind": "eigenständige App / Ausbau vorhandener Store-Funktion",
-      "status": "Teilweise umgesetzt – vorhandene app-registry-ID wird erweitert",
+      "status": "Geplant",
       "priority": "P1",
-      "note": "Die vorhandene app-registry-ID und der aktive AppBrowser werden auf die Live-Registry-Suche mit Kategorien und Startstatus erweitert; kein zweiter Store-Kern und keine behauptete Live-Installation/Download-Funktion."
+      "note": "Bestehende App-Registry, Store und Update Center prüfen und erweitern; keinen zweiten Store-/Installationskern aufbauen."
     },
     {
       "name": "HalDo Anwälte App Pro",
       "kind": "eigenständige Fach-App",
-      "status": "In Umsetzung – Modul und verschlüsselter Namespace vorhanden; fachliche Freigabe offen",
+      "status": "Geplant, nicht registriert",
       "priority": "P2",
-      "note": "Lokale Mandanten-/Aktenorganisation mit Wiedervorlage und Notizen im gemeinsamen verschlüsselten DataVault; keine Rechtsberatung, Vertretung, Fristenberechnung oder zertifizierte Kanzleisoftware. Gemeinsamer Master-Schlüssel, zusätzliche Datenschutz-/Berufsrechtsprüfung und Abnahme bleiben offen."
+      "note": "Mandate, Fristen, Akten, Dokumente, Recherche und nachvollziehbare Quellen; keine unlizenzierte Rechtsberatung oder Vertretung vortäuschen."
     },
     {
       "name": "HalDo Gesetze App Pro",
       "kind": "eigenständige Fach-App",
-      "status": "In Umsetzung – kuratierter Quellenindex und Browsernachweis im Aufbau",
+      "status": "Geplant, nicht registriert",
       "priority": "P2",
-      "note": "Kuratierter Einstieg zu fünf deutschen Gesetzen mit Links zum amtlichen Portal Gesetze im Internet und verschlüsselten Merklisten; keine Volltext-/Live-Fassungsdatenbank, keine Änderungsverlaufssynchronisierung und keine Rechtsberatung."
+      "note": "Gesetzesquellen, Fassungen, Geltungsbereich, Änderungsverlauf, Querverweise und belastbare Zitierquellen."
     },
     {
       "name": "HalDo Logo und Patent App Pro",
       "kind": "eigenständige Kreativ-/Schutzrechts-App",
-      "status": "In Umsetzung – SVG-Entwurf und verschlüsselte Projektablage im Aufbau",
+      "status": "Geplant, nicht registriert",
       "priority": "P2",
-      "note": "Lokale SVG-Logoentwürfe, Marken-/Schutzrechtsprojekt-Notizen und Links zu DPMA/EUIPO/WIPO; keine Markenrecherche mit Kollisionsprüfung, keine Patentierbarkeitsbewertung und keine automatische Anmeldung oder Rechtsgarantie."
+      "note": "Logo-/Marken-/Patententwürfe, Recherche, Asset-/Versionsregister; keine Schutzfähigkeit oder Patentierbarkeit garantieren."
     }
   ],
   "additionalPlannedApps": [
@@ -2346,11 +2404,6 @@
       "name": "HalDo AppStore / Update Center",
       "role": "Eine zentrale App-Entdeckung, Launch-, Versions- und Update-Ansicht.",
       "status": "Registry und Update Center bleiben die gemeinsame Plattformbasis. Der A–Z-AppStore mit 26 Kategorien, 91 Registry-Apps, 43 benannten offenen Plan-IDs und 241 aggregierten unbenannten Sollplätzen ist in Draft-PR #113 umgesetzt; Haupt-Shell-Chromium-Regressionsschritt bestanden, restliche A–Z-CI noch offen. Noch nicht auf main/live."
-    },
-    {
-      "name": "HalDo Shared DataVault",
-      "role": "Gemeinsamer lokaler AES-GCM-256 IndexedDB-Tresor für ausgewählte Fach-Apps mit verschlüsselten Nutzdaten und app-scoped Lese-/Schreibfiltern.",
-      "status": "Technischer Teilaufbau auf aktuellem Main-Port. PBKDF2-SHA-256, zufälliger Salt/IV, Schlüssel nur im Arbeitsspeicher, verschlüsselte Backup-Wiederherstellung und App-Namespace-Metadaten. App-ID bleibt als einziges Datensatz-Metadatum sichtbar; alle Apps teilen denselben lokalen Master-Schlüssel, keine getrennten App-Schlüssel und keine Cloud-/Recovery-Funktion. Arztbuch-Tresor ist ausdrücklich getrennt. Noch keine Freigabe für echte Mandanten-, Rechts- oder Patientendaten; Datenschutz-/Berufsrechts- und Sicherheitsreview offen."
     }
   ],
   "priorityPlan": [
@@ -2642,5 +2695,5 @@
       ]
     }
   ],
-  "candidateNotes": "Registry-Kandidat aktualisiert am 17.12.2026 auf Feature-Branch-Port von current main. DataVault, Anwälte, Gesetze und Logo/Patent sind als eigenständige dynamische Module in Umsetzung; AppStore aktualisiert die vorhandene app-registry-ID. Die vier neuen IDs erhöhen die dynamischen Registry-IDs von 23 auf 27, die Laufzeit-Appzahl von 95 auf 99 und die eindeutigen A–Z-Zuordnungen von 134 auf 138. Die 39 ungeklärten Plan-IDs bleiben offen. Alle neuen Apps benötigen eigene Browsernachweise und neun individuelle Release-Gates; Registry-Präsenz ist keine Freigabe."
+  "candidateNotes": "Registry-Kandidat aktualisiert am 16.12.2026 auf dem aktuellen-main-Port. Fitness (bestehende A–Z-ID fitness, Kategorie D) ist jetzt als eigenständiges dynamisches Modul registriert. Die neun app-spezifischen Release-Gates bleiben offen; Registry-Präsenz ist keine Freigabe. Frühere PRs #171/#173/#177 sind nicht als Ganzes übernommen worden."
 }

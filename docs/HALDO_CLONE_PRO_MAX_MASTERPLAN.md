@@ -308,3 +308,22 @@ Die zugehörigen Prüfungen sind:
 - `scripts/test-clone-cloud-safety-browser.mjs`: Chromium-Prüfung von Legacy-Datenbereinigung, lokalem Chat, fehlenden Cloud-Aufrufen, nicht persistierten Provider-Schlüsseln und Hoch-/Querformat.
 
 **Wichtige Grenze:** Der früher öffentlich veröffentlichte Cloud-Zugangswert bleibt in der Git-Historie vorhanden. Er muss beim Anbieter widerrufen/rotiert werden; dieser Code-Patch kann das nicht erledigen. Direkte Groq-Aufrufe und der alte ElevenLabs-Worker-Key-Vertrag sind weiterhin keine produktionssichere Backend-Anbindung. Die Clone-Seite bleibt eine Legacy-/Standalone-Oberfläche und erhält durch diese Korrektur keine vollständige App-Freigabe.
+
+
+## 12.2 Sicherheitskorrektur der Legacy-Seite – 17.12.2026
+
+Der Legacy-Einstieg wurde weiter fail-closed gesetzt, ohne seine lokale Foto-/Canvas-Oberfläche und seine lokalen Chatnotizen zu entfernen:
+
+- Die direkten Browser-Aufrufe an Groq, der alte ElevenLabs-Worker-Aufruf mit API-Key im URL-Query-String und der Worker-Testknopf sind entfernt.
+- Die Eingabefelder für Groq-/ElevenLabs-Schlüssel und die fest codierte Voice-ID/Worker-Adresse sind entfernt. Alte gespeicherte `groqKey`-/`elKey`-Felder werden beim Start ignoriert und aus dem lokalen Legacy-State ausgesondert.
+- Der Chat ist nun ausdrücklich ein lokales Notizfeld. Er speichert die Nutzernachricht, gibt aber keine KI-Antwort vor und sendet nichts an einen KI-Anbieter.
+- Die Sprachausgabe bleibt als klar gekennzeichnete Browser-/Gerätestimme erhalten. Sie ist kein persönlicher Voice-Clone und verwendet keine feste externe Voice-ID.
+- Die Spracheingabe bleibt nur nach bewusstem Klick über die Browser-SpeechRecognition verfügbar und ist in diesem Legacy-Bildschirm auf Deutsch gesetzt. Je nach Browser kann die Erkennung außerhalb des Geräts verarbeitet werden.
+- Stimmenprofile sind nur lokale Merkeinträge; sie aktivieren keine Providerstimme. Importierte Profilnamen und Schnellantworten werden als Text gerendert, nicht als HTML.
+- Der Mund wird nur bewegt, wenn ein realer Audiopegel vorhanden ist. Bei Browser-TTS ohne Audio-Rückkanal wird keine zufällige Sprechbewegung vorgetäuscht.
+
+**Weiterhin offen:** Chatverlauf, Persona-Notizen und Einstellungen liegen in diesem Legacy-Einstieg unverschlüsselt in localStorage; das Avatarfoto liegt lokal in IndexedDB. Die UI weist darauf hin, keine vertraulichen Inhalte einzutragen. Es gibt weiterhin keinen produktiven HalDo-KI-Server, keinen persönlichen Voice-Clone und keine echte 3D-/phonembasierte Avatarfreigabe. Die Datei bleibt ein Standalone-Legacy-Einstieg, keine abgenommene Registry-App.
+
+**Historische Zugangsdaten:** Dieser Code entfernt die alten Laufzeitpfade, widerruft aber keine früher verwendeten Anbieter- oder Cloud-Schlüssel und entfernt keine Werte aus der Git-Historie. Solche Schlüssel müssen beim jeweiligen Anbieter separat widerrufen/rotiert werden, falls sie jemals produktiv verwendet oder öffentlich sichtbar waren.
+
+Die aktualisierten Prüfungen bleiben `scripts/test-clone-cloud-safety.mjs` und `scripts/test-clone-cloud-safety-browser.mjs`. Sie decken lokale Foto-/Chatpersistenz, automatische Bereinigung alter Provider-Schlüsselfelder, fehlende externe Provider-Aufrufe und sichere Textausgabe importierter Profil-/Schnellantwortdaten ab.

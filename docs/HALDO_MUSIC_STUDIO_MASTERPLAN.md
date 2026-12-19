@@ -3,7 +3,7 @@
 **Produkt-ID:** \`music-studio\`  
 **Codepfad:** \`HalDo/apps/music-studio-pro/\`  
 **Haupt-Shell:** \`index.html\`  
-**Stand:** 04.12.2026  
+**Stand:** 17.12.2026  
 **Status:** Browser-DAW-Grundlage mit 8 Synth-/Drum-Spuren, Piano Roll, 8-Takt-Arrangement, Mixer, Audioimport und geprüfter Projektportabilität. Keine vollständige professionelle DAW und keine angeschlossene KI-Musikgenerierungs-Engine.
 
 ## 1. Nutzerziel – verbindlich
@@ -42,13 +42,20 @@ Die aktive Implementierung ist \`HalDo/apps/music-studio-pro/music-studio-pro.js
 - Projekt-JSON- und ZIP-Portabilität mit separaten Audio-Binärdateien, SHA-256, Importvalidierung und Rollback. Die Portabilitäts- und Regressionstests sind in den verlinkten CI-Berichten dokumentiert.
 - WAV- und MIDI-Export. MIDI ist derzeit ein Exportweg für die Sequencer-/Piano-Roll-Daten.
 
-### Nachweislich noch nicht im aktiven Musikstudio-Code
+### Noch offen im aktiven Musikstudio-Code auf main
 
-Die aktive Datei enthält derzeit keine \`getUserMedia\`-/\`MediaRecorder\`-Mikrofonaufnahme und keine \`navigator.requestMIDIAccess\`-Hardware-MIDI-Anbindung. Ein MIDI-Import wurde nicht gefunden; es gibt einen MIDI-Export. Die acht Instrumentenspuren erzeugen mit Web-Audio-Oszillatoren/Noise grundlegende Klänge; es existiert keine umfassende gesampelte Instrumentenbibliothek. Die Stimme-/Vocal-Spur ist ein Synth-Track, keine echte oder KI-generierte Gesangsstimme. Ein Musikgenerierungs-Provider/Modell wird vom aktiven Modul nicht aufgerufen.
+Die Mikrofonaufnahme ist inzwischen im kanonischen Audio-Dateien-Tab vorhanden: getUserMedia/MediaRecorder, ausdrückliche Nutzerfreigabe, Start/Stop/Verwerfen und lokale Übernahme nach IndexedDB. Es gelten weiterhin 20 MiB und maximal 180 Sekunden. Die Regression auf PR #264 hat den Browser-MediaRecorder-Ablauf geprüft.
 
-Daher ist die aktuelle App noch kein vollständiges Song-/Vocal-/AI-Produktionstudio. Die Grundlage darf weiterverwendet werden, aber fehlende Funktionen müssen wirklich implementiert werden.
+Weiterhin nicht vorhanden sind:
+- Hardware-MIDI über navigator.requestMIDIAccess und MIDI-Dateiimport; aktuell ist MIDI-Export vorhanden.
+- Eine umfassende gesampelte Instrumentenbibliothek und echte Original-Samples für Tembûr, Daf und Duduk.
+- Eine menschliche oder KI-generierte Singstimme, echtes Mehrspur-Vocal-Comping oder eine fertige Vocal-Engine. „Vocal Synth“ ist eine Synthesizer-Spur.
+- Ein produktiv verbundener KI-Lyrics-/Text-to-Music-Provider. Der neue Song-Composer liegt im Integrationszweig, ist noch kein Bestandteil von main.
+- Vollständige DAW-Funktionen wie unbegrenzte Timeline, Automation, Undo/Redo, Geräte-/Latenzverwaltung und umfassende Sample-/Plugin-Unterstützung.
 
-## 3. Zielumfang eines professionellen Musikstudios
+Die vorhandene Audio-Engine, Mikrofonaufnahme, IndexedDB-Ablage, WAV-/MIDI-Export und ZIP-Portabilität bleiben die Basis. Fehlende Funktionen dürfen nicht durch UI-Auswahlfelder oder Testadapter als fertig ausgegeben werden.
+
+## 3. Zielumfang eines professionellen Musikstudios## 3. Zielumfang eines professionellen Musikstudios
 
 ### 3.1 Produktion und Arrangement
 - Mehrspur-Timeline ohne starres 8-Takt-Limit, Takte/Timecode, Marker, Loops, Snap, Tempo- und Taktwechsel.
@@ -80,18 +87,16 @@ Genre- und Stilbibliothek soll u. a. Pop, Rock, Rap/Hip-Hop, Trap, EDM, House, T
 
 ### 3.4 KI-Musikgenerierung – recherchierter Modellkandidat
 
-**ACE-Step 1.5** ist am 04.12.2026 als Open-Source-Kandidat recherchiert:
-- Hugging Face Model Card nennt MIT-Lizenz, Text-to-Music, 50+ Sprachen und Funktionen wie Cover/Remix/Repaint/Vocal-to-BGM.
-- Die Hugging Face Diffusers-Dokumentation beschreibt 48-kHz-Stereo-Generierung, variable Längen von 10 Sekunden bis 10 Minuten und Lyrics-Unterstützung. Genannte Sprachbeispiele umfassen Englisch, Chinesisch, Japanisch, Koreanisch, Französisch, Deutsch, Spanisch, Italienisch, Portugiesisch und Russisch.
-- Das Modell ist eine Backend-/GPU-Inferenzkomponente, kein Browser-JavaScript-Plugin. Es muss über einen separaten lokalen Dienst oder abgesicherten HalDo-Backend-Adapter betrieben werden; keine Modellgewichte in die öffentliche GitHub-Pages-Shell laden.
-- Die Modelllizenz allein ersetzt keine Prüfung von Providerbetrieb, Trainingsdatenhinweisen, Ausgabe-/Nutzungsbedingungen, Urheberrecht, Voice-Consent und Datenschutz.
+ACE-Step 1.5 ist ein möglicher selbst gehosteter Text-to-Music-Dienst, aber kein mit HalDo verbundener Provider. Die aktuelle offizielle REST-API dokumentiert Prompt, Lyrics, vocal_language, Audioformat, BPM und audio_duration. Der Ablauf ist asynchron (Task starten, Status abfragen, fertige Audiodatei herunterladen); das Modell muss serverseitig betrieben werden.
 
-Quellen:
-- Modellkarte und MIT-Lizenz: https://huggingface.co/ACE-Music/Ace-Step1.5
-- Diffusers-Integration, Audioformat, Songlänge und Sprachliste: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
-- Originalprojekt: https://github.com/ace-step/ACE-Step-1.5
+Wichtige Grenzen der Recherche:
+- Eine allgemeine Marketingangabe zu vielen Sprachen ist kein Nachweis für Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch oder Latein. Jede Sprache und Gesangsform braucht reale Hör- und Muttersprachtests.
+- Die dokumentierte Route format_input verbessert/formatiert übergebene Lyrics und Prompts; sie ist kein eindeutig dokumentierter allgemeiner Lyrics-Writer. HalDos generateLyrics benötigt daher einen separaten LLM-Dienst oder einen klar geprüften Generierungsablauf.
+- Die offiziellen Installationsunterlagen nennen konkrete VRAM-/RAM-/Speicher- und Python-Anforderungen. Der passende Checkpoint darf erst nach Messung des tatsächlich verfügbaren GPU-/RAM-/Speicherbudgets gewählt werden.
+- Die Jobqueue des offiziellen API-Servers liegt im Speicher; für den dokumentierten Einzelserverbetrieb wird ein Worker empfohlen. Ein skalierter Mehr-Worker-Betrieb braucht eine separate persistente Queue.
+- Repository-Lizenzhinweise ersetzen keine Prüfung der tatsächlich eingesetzten Modellgewichte und Drittanbieterkomponenten.
 
-ACE-Step 1.5 ist ein **Kandidat**, kein bereits ausgewählter oder verbundener HalDo-Provider. Vor einer Entscheidung sind lokaler Inferenz-Build, Speicher-/GPU-Anforderungen, mehrere reale Musikproben, getrennte Gesangsspuren, Mehrsprachigkeit und Latenz/Kosten zu testen. Speziell Kurmanji, Sorani, Badini, Hebräisch und Latein müssen mit echten Lyrics geprüft werden; die allgemeine Angabe „50+ languages“ ersetzt keinen Sprachtest.
+Der vollständige Parameterabgleich, die asynchrone Task-/Audio-Pipeline, die Sicherheitsanforderungen und die Deployment-Gates stehen in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md). ACE-Step 1.5 bleibt ein Kandidat; es wurde weder installiert noch in HalDo eingebunden.
 
 ## 4. Sprachen, Dialekte, Stimmen und persönliche HalDo-Identität
 
@@ -167,33 +172,26 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 - Ressourcen, Workers, AudioContexts und MediaStreams werden nach Stop/Schließen freigegeben;
 - keine API-Schlüssel oder private Voice-Referenzen im Repository/Frontend.
 
-**Aktueller Abnahmestatus:** teilweise funktionsfähiger browserbasierter Produktionskern mit Audioimport und Projektportabilität. Professionelle DAW, KI-Songgenerierung, echte Gesangs-/Mikrofonaufnahme, MIDI-Import und breite Instrumentenbibliothek sind noch offen.
+**Aktueller Abnahmestatus auf main:** browserbasierter Produktionskern mit Audioimport, echter lokaler Mikrofonaufnahme, Projekt-/Audio-ZIP-Portabilität sowie WAV-/MIDI-Export. Ein neuer Song-Composer mit lokalem Vier-Abschnitts-Instrumental-Entwurf liegt im PR #289 und ist noch nicht nach main übernommen. Produktive KI-Lyrics-/Songgenerierung, echte Gesangsstimmen, Hardware-MIDI/MIDI-Import, Original-Samplebibliothek, unbegrenzte Timeline, Automation und Undo/Redo bleiben offen.
 
 
-## 8. Vertiefte Prüfung ACE-Step 1.5 – 04.12.2026
+## 8. Vertiefte Prüfung ACE-Step 1.5 – 17.12.2026
 
-Die offizielle Hugging Face Modellkarte bestätigt:
-- \`License: MIT\`;
-- \`Text-to-Audio\`/Text-to-Music und 50+ unterstützte Lyrics-Sprachen laut Modellprojekt;
-- Modellkarte nennt kommerzielle Nutzung der generierten Musik und behauptet eine lokale Ausführung mit weniger als 4 GB VRAM (Modell-/Projektangabe, noch nicht von HalDo reproduziert);
-- Die Modellkarte zeigt derzeit, dass das Modell bei Hugging Face Inference Providers **nicht deployed** ist. HalDo kann daher nicht einfach einen bereits verfügbaren HF-Inference-Provider aufrufen; es wäre ein eigener lokaler oder selbst gehosteter Inferenzdienst nötig.
+Die aktuellen offiziellen ACE-Step-1.5-Unterlagen wurden erneut geprüft. Die REST-API ist asynchron: POST /release_task gibt eine task_id zurück, POST /query_result meldet 0=queued/running, 1=succeeded und 2=failed, und erst bei Erfolg wird die Datei über GET /v1/audio geladen.
 
-Die offizielle Diffusers-Dokumentation konkretisiert:
-- variable Länge 10 Sekunden bis 10 Minuten;
-- 48-kHz Stereo-Audio;
-- Lyrics-Parameter und \`vocal_language\`;
-- Beispiele für Englisch, Chinesisch, Japanisch, Koreanisch, Französisch, Deutsch, Spanisch, Italienisch, Portugiesisch und Russisch;
-- Aufgaben \`text2music\`, \`cover\`, \`repaint\`, \`extract\`, \`lego\` und \`complete\` (u. a. Vocals/Drums extrahieren, vorhandene Abschnitte neu generieren und zusätzliche Spuren vervollständigen);
-- für Referenz-Audio wird Timbre-Conditioning dokumentiert. Das ist noch kein Nachweis eines präzisen, stabilen und consent-gerechten Klonens der persönlichen HalDo-Stimme.
+Dokumentierte Parameter umfassen prompt, lyrics, thinking, vocal_language, audio_format, bpm und audio_duration. HalDos Browserparameter müssen im sicheren Backend übersetzt werden: language → vocal_language und durationSeconds → audio_duration. ACE-Step unterstützt laut API-Auskunft mehrere Audioformate, darunter MP3; HalDos aktueller Importweg bleibt dennoch auf 20 MiB und 180 Sekunden begrenzt.
 
-Offizielle technische Quellen:
-- Modellkarte: https://huggingface.co/ACE-Music/Ace-Step1.5
-- Diffusers Pipeline: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
+Die Installation nennt Python 3.11–3.12, mindestens 4 GB VRAM für DiT-only bzw. 6 GB für LLM+DiT sowie ungefähr 10 GB Speicher für Kernmodelle. Das XL-4B-DiT-Modell nennt mindestens 12 GB VRAM mit Offloading und 20 GB Empfehlung. Vor einer Modellwahl müssen die tatsächliche GPU, der nutzbare VRAM, RAM und freie Speicherkapazität des Zielsystems gemessen werden.
 
-**HalDo-Abnahmepunkt:** Vor der Providerentscheidung einen minimalen lokalen/selbst gehosteten Probelauf mit deutschem und englischem Text sowie Kurmanji, Sorani, Hebräisch und Latein durchführen; Lyrics-Aussprache, Gesang, Segmentierung, Vocal-/Drum-Extraktion, Dauer, Klang und Wiederholbarkeit dokumentieren. Eine allgemeine 50+-Sprachen-Angabe ist kein Dialekt-/Vocalnachweis.
+Die API-Route format_input formatiert/verbessert vorhandene Prompts und Lyrics. Sie ist kein eindeutig dokumentierter allgemeiner Lyrics-Writer. Ein eigener Lyrics-Dienst oder ein geprüfter LLM-Schritt bleibt daher erforderlich. Die Basis-API garantiert zudem nicht automatisch weibliche/männliche Stimmen, Duett, Chor oder die Qualität kurdischer Dialekte. Diese Fähigkeiten müssen mit realen Outputs separat geprüft werden.
 
+Die offizielle API-Server-Implementierung verwendet eine In-Memory-Queue und In-Memory-Jobverwaltung und empfiehlt dafür einen Worker. Ein produktiver HalDo-Backendadapter benötigt daher serverseitiges Task-Polling, Timeouts/Abbruch, Queue-Limits, Nutzerkontingente, Secret-Verwaltung und einen kontrollierten Audio-Download. Die aktuelle Cloudflare-Worker-Basis von HalDo ist bewusst fail-closed und besitzt noch keine produktive Auth-/CSRF-/Provideranbindung.
 
-## 9. Bestehende Media-Studio-CI (04.12.2026)
+Referenzen und genaue Prüfdetails: [sicherer HalDo-Musik-KI-Adaptervertrag](./HALDO_MUSIC_AI_ADAPTER.md), [ACE-Step API](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md), [Installation](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) und [API-Server](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py).
+
+**Freigabestatus:** ACE-Step ist nicht installiert, nicht deployed und nicht mit HalDo verbunden. Die Browser-Testadapter prüfen nur den Servicevertrag und die lokale Audio-Importstrecke, nicht die Qualität oder Existenz echter KI-Songgenerierung.
+
+## 9. Bestehende Media-Studio-CI (04.12.2026)## 9. Bestehende Media-Studio-CI (04.12.2026)
 
 Der vorherige erfolgreiche Media-Studio-Hauptlauf [#47261532865](https://github.com/haldoaios-Official/HalDo/actions/runs/47261532865) prüft den bestehenden Musik-/Videostudio-Browserumfang sowie den Projekt-/Audio-ZIP-Portabilitätsweg. Der Nachweis bezieht sich nur auf die vorhandenen und getesteten Abläufe. Der KI-Musik-Kandidat ACE-Step 1.5 ist nicht Teil dieses Runs und wird dadurch nicht als verbunden/funktionsfähig gewertet.
 
@@ -250,49 +248,56 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 
 ---
 
-## 10. Nutzerpräzisierung 04.12.2026 – vom geschriebenen Text zum fertigen KI-Song
+## Integrationscheckpoint 17.12.2026 – Song Studio, Chat Pro und Emoji Pro Max
 
-Der zentrale Nutzerablauf soll ohne technisches Vorwissen funktionieren: Text eingeben, Musikrichtung festlegen und daraus eine tatsächlich hörbare Songversion erzeugen. Das Studio muss dafür einen geführten Assistenten und anschließend eine vollwertige Bearbeitungsoberfläche bieten.
+**Arbeitszweig:** \`feat/haldo-chat-emoji-pro-max-20261217\`  
+**Freigabe:** noch nicht nach \`main\` übernommen; die vorhandene native DAW bleibt der einzige kanonische Musikstudio-Einstieg.
 
-### 10.1 Song-Erstellungsassistent
+### Musikstudio – neu sichtbarer Song-Composer
 
-Pflichtfelder und bearbeitbare Optionen:
+Die vorhandene Musikstudio-App bekommt einen zusätzlichen Tab „Song erstellen“. Der Formularentwurf wird im vorhandenen Projekt gespeichert und umfasst:
+- Songidee und bearbeitbaren Liedtext;
+- Sprache (u. a. Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch und Arabisch);
+- Genre, Stimmung, Gesangsform (weiblich/männlich, Duett, Chor, instrumental), Dauer und Instrumentauswahl;
+- lokale HalDo-Porträtansicht als Künstlerdarstellung.
 
-- **Ausgangspunkt:** eigene Lyrics, Thema, Gedicht, Geschichte oder kurze Songidee; HalDo AI darf einen Entwurf erzeugen, überschreibt vorhandenen Text aber nie ohne Bestätigung.
-- **Sprache:** Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein, Französisch, Italienisch, Spanisch, Türkisch, Russisch und weitere.
-- **Genre/Subgenre:** Pop, Rock, Rap/Hip-Hop, Trap, EDM, House, Techno, Trance, Ambient, Klassik, Jazz, Blues, Folk, Country, Film-/Orchestermusik, Chor-/Kirchenmusik, traditionelle kurdische/Êzîdî-/mesopotamische Musik, türkische, arabische, persische, hebräische, lateinische, europäische und asiatische Einflüsse sowie Mischstile.
-- **Musikalische Eigenschaften:** Stimmung, Energie, Tempo/BPM, Tonart, Takt, Dauer, Songstruktur, Dynamik und Instrumentierung.
-- **Klangbesetzung:** Instrumental, akustische Band, Orchester, elektronische Instrumente, regionale Instrumente, männliche/weibliche Leadstimme, Duett, Gruppe/Chor, instrumentale Antwortstellen und Backing Vocals.
-- **Lyrics-Struktur:** Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Breakdown, Outro und instrumentale Abschnitte.
-- **Generierung:** mindestens zwei vergleichbare Entwürfe/Varianten, nachvollziehbare Warte-/Fehlerzustände, Abspielen, Bewerten, Regenerieren und Import in ein editierbares Projekt.
+Der UI-Bereich ruft nur einen bewusst verbundenen \`window.HalDoServices.music\`-Adapter auf. Der Vertrag lautet \`generateLyrics(payload)\` und \`generateSong(payload)\`. Das Audio-Ergebnis muss als Blob oder same-origin URL zurückkommen; danach durchläuft es die vorhandene Audio-Decodierung, IndexedDB-Speicherung und Arrangement-Clip-Pipeline. Die bereits bestehenden Größen-/Dauergrenzen bleiben in Kraft.
 
-Die Auswahl muss sich in hörbaren Unterschieden niederschlagen. Eine Genre-Auswahl, die nur einen Textwert ändert, ist keine funktionierende Musikgenerierung.
+**Nicht behaupten:** Auf diesem Stand ist noch kein produktiver KI-Lyrics- oder Text-to-Music-Provider angeschlossen. ACE-Step 1.5 bleibt ein Kandidat für einen selbst betriebenen Backendtest. Ein deterministischer Chromium-Testadapter beweist ausschließlich den Übergabevertrag und die lokale Audio-Importstrecke, nicht echte Modellgenerierung, Gesang oder Sprachqualität.
 
-### 10.2 KI-Engine und DAW als getrennte, verbundene Komponenten
+### Chat Pro und Emoji Pro Max
 
-ACE-Step 1.5 bleibt ein aussichtsreicher Kandidat für einen selbst gehosteten Musikgenerierungsdienst. Die aktuelle offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+- Chat Pro: getrennte Unterhaltungsleiste, aktive Unterhaltung, Datenschutz-/Kontextleiste, mehrere Gespräche gleichzeitig in separaten HalDo-Fenstern, Suchfeld, Antworten/Reaktionen, Gesprächsexport und Sticker-Übergabe.
+- Emoji Pro Max: mehrere Handlungen in einer natürlichen Textbeschreibung, Gedankenblase, zwei Figuren, HalDo-Identitäten, ausgewählte Originalporträts, Speichern sowie portable SVG-/PNG-Sticker.
+- Chat-Nachrichten bleiben lokal, solange kein vertrauenswürdiger \`HalDoServices.chat\`-Serveradapter verbunden ist. „Lokal“ wird nicht als zugestellt angezeigt.
+- Persönliche Fotos bleiben im Browser und werden für portable Sticker beim Export eingebettet. Eine Bild-KI wird nur bei explizit verbundenem Dienst angesprochen.
 
-Die HalDo-Architektur soll einen neutralen `HalDo.MusicAIProvider`-Adapter nutzen, sodass ein lokaler ACE-Step-Dienst später gegen einen anderen geprüften Anbieter austauschbar ist. Kein API-Key im Browser oder öffentlichen Repository. Keine Modellgewichte in die GitHub-Pages-Shell. Vor Anschluss: genaue Modell-/Checkpoint-Lizenz, lokale Inferenz, GPU-/RAM-Bedarf, Kosten, Audioformat, Sicherheit und reale Ausgaben prüfen.
+### Release-Gates
 
-Die KI-Engine liefert Audio und Metadaten; die vorhandene HalDo-DAW importiert und bearbeitet die Ergebnisse als echte Audio-/MIDI-/Vocal-Spuren. Erzeugte Musik muss danach normal arrangiert, geschnitten, gemischt, gemastert und als Projekt exportiert werden können.
+Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisregressionen. Keine Übernahme nach \`main\`, solange JavaScript-Syntax, Desktop-/Tablet-/Phone-Layouts, Chat-Mehrfenster, Stickerfoto-Export, Audio-Decode/IndexedDB und die bestehenden WAV-/MIDI-/ZIP-/Mikrofonabläufe nicht erfolgreich geprüft sind.
 
-### 10.3 Sprache, Kultur und Gesang
+### Nachtrag – lokale Songskizze und WAV-Abnahme
 
-Die Angabe „50+ Lyrics-Sprachen“ eines Modells reicht nicht für eine Freigabe. Für jede Sprache sind Textverständlichkeit, Aussprache, Gesang, Stimmtrennung, Untertitel und Export einzeln zu testen. Besonders Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch und Latein brauchen echte Hörproben und fachliche Sprachprüfung.
+- Der Song-Composer enthält nun einen ausdrücklich lokalen Button „Instrumental-Entwurf lokal bauen“.
+- Aus Songidee/Lyrics entstehen die vier editierbaren Abschnitte Intro, Strophe, Refrain und Bridge; jeder Abschnitt enthält echte Piano-Roll-Noten und passende Drum-/Synth-Patterns.
+- Die acht Takte werden in der vorhandenen Arrangementstruktur angeordnet und lassen sich über die bestehende Web-Audio-Engine wiedergeben und als WAV/MIDI exportieren.
+- Vorhandene Patterns und importierte Medien bleiben im Projekt erhalten. Bei bereits vorhandenen Inhalten fragt der Composer vor dem Ersetzen der aktiven Acht-Takt-Anordnung nach.
+- Die lokale Skizze ist keine KI-Generierung und kein KI-Gesang. Original-Samples für Tembûr, Daf und Duduk sind noch nicht Teil des lokalen Instrumentsystems.
+- Die Native-Media-Chromium-Suite prüft nun Songparameter, vier Pattern, acht Arrangement-Takte und einen nichtleeren PCM-WAV-Export aus der lokalen Skizze. Der Testadapter für KI-Lyrics-/Audio ist eine deterministische Schnittstellen-Fixture und kein produktiver Provider.
 
-Êzîdî-Musik-/Kulturkontext ist eine eigene kuratierte Kategorie und kein vereinfachter Sprachcode. Instrumente, Modi, Rhythmen und Texte sollen fachlich und respektvoll beschrieben werden. Geschützte Künstlerstimmen oder konkrete geschützte Aufnahmen dürfen nicht als frei nutzbare Klangvorlagen behandelt werden.
 
-Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identity-Dienst bereitgestellt. Normale TTS-Stimme, persönliche Voice-Clone-Stimme und KI-Gesang sind drei getrennte Dinge. Eine TTS-Stimme darf nicht als eigene Gesangsstimme ausgegeben werden.
 
-### 10.4 Vertikale Abnahmetests
+### Nachtrag – textabhängige lokale Melodie-Regressionsprüfung – 17.12.2026
 
-- Eine eigene deutsche Lyrics-Eingabe erzeugt einen hörbaren Song mit gewähltem Genre.
-- Dasselbe Projekt kann mit englischen Lyrics erzeugt und wieder geöffnet werden.
-- Kurmanji, Sorani, Badini, Hebräisch, Chinesisch, Japanisch und Latein werden separat mit Muttersprach-/Fachprüfung bewertet; nicht bestandene Sprachen bleiben als offen markiert.
-- Instrumentalmodus, Solo-Vocal, Duett/Chor und eigene Aufnahme haben jeweils einen echten Daten-/Audioablauf oder sind klar als nicht verfügbar markiert.
-- BPM/Key/Time/Dauer werden in der resultierenden Audiodatei bzw. Projektmetadaten geprüft.
-- Repaint/Extract/Stem-Funktionen liefern tatsächliche Audiosegmente, nicht nur UI-Status.
-- KI-Ergebnisse lassen sich als importierbare Tracks bearbeiten, exportieren und nach ZIP-Restore wieder öffnen.
-- Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
+- Der lokale Song-Composer verwendet nun nachweisbar den tatsächlich eingegebenen Liedtext (oder ersatzweise die Songidee), Genre und Stimmung als Eingaben für die deterministische Piano-Roll-Skizze.
+- Die Native-Media-Chromium-Suite setzt zwei unterschiedliche Liedtexte bei gleicher Songidee, vergleicht die vier erzeugten Piano-Roll-Patterns und verlangt, dass die Notenfolgen sich unterscheiden.
+- Beim Ersetzen einer vorhandenen Acht-Takt-Anordnung muss die App ausdrücklich nachfragen; die zuvor vorhandenen vier Song-Patterns bleiben als bearbeitbare Projekt-Patterns erhalten.
+- Der Nachweis betrifft eine lokale, regelbasierte Instrumental-/Melodieskizze, keine KI-Generierung, keinen realistischen Gesang und keine automatische Sprach-/Aussprache- oder Silbenanalyse. Der produktive KI-Lyrics-/Audio-Provider bleibt getrennt und nicht angeschlossen.
+- Der neue Test ist in `scripts/test-native-media-studios.mjs` ergänzt; CI-Abnahme auf dem neuen Commit steht noch aus.
 
-**Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
+
+### CI-Nachweis – textabhängige lokale Melodie-Regressionsprüfung – 17.12.2026
+
+- Der Test in `scripts/test-native-media-studios.mjs` wurde auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` erfolgreich ausgeführt: Der Media-Workflow bestand 23/23 Schritte, die aktive Media-Studio-Chromium-Suite 26/26 Checks; der neue Textabhängigkeitsfall meldete seinen eigenen PASS-Block.
+- Run: https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
+- Der Nachweis bleibt eine lokale, regelbasierte Instrumental-/Melodieskizze; KI-Gesang, echte Vocals und ein produktiver Text-to-Music-Provider sind damit nicht nachgewiesen.

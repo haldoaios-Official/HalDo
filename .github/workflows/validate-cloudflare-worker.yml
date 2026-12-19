@@ -8,6 +8,8 @@ on:
       - 'wrangler.jsonc'
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
+      - 'scripts/test-identity-schema.py'
+      - 'migrations/**'
       - 'index.html'
       - 'project-catalog.json'
       - 'HalDo/apps/jarvis/**'
@@ -40,5 +42,29 @@ jobs:
         run: node --check worker/index.js
       - name: Test fail-closed API and public asset contract
         run: node scripts/test-cloudflare-worker.mjs
+      - name: Test D1 identity and provider schema constraints
+        run: python3 scripts/test-identity-schema.py
+      - name: Apply identity migration through Wrangler local D1 (no remote database)
+        shell: bash
+        run: |
+          config=".wrangler-d1-schema-test.jsonc"
+          cat > "$config" <<'JSON'
+          {
+            "$schema": "node_modules/wrangler/config-schema.json",
+            "name": "haldo-d1-schema-test",
+            "compatibility_date": "2026-12-17",
+            "d1_databases": [
+              {
+                "binding": "DB",
+                "database_name": "haldo-d1-schema-test",
+                "database_id": "00000000-0000-4000-8000-000000000001",
+                "migrations_dir": "migrations"
+              }
+            ]
+          }
+          JSON
+          trap 'rm -f "$config"' EXIT
+          npx --yes wrangler@4 d1 migrations apply haldo-d1-schema-test --local --config "$config"
+          npx --yes wrangler@4 d1 execute haldo-d1-schema-test --local --config "$config" --command "PRAGMA foreign_key_check;"
       - name: Validate Wrangler configuration and bundle without deploying
         run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
