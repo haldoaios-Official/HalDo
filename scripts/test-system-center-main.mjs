@@ -146,7 +146,15 @@ try {
     'The AppBrowser compatibility entry must open the canonical AppStore with all 26 categories.');
   assert.equal(await appStoreWindow.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
     'The canonical AppStore must open on the A-Z product catalog.');
-  pass('AppBrowser compatibility route opens the single canonical AppStore and its 26-category A-Z catalog.');
+  const appStoreWindowId = await appStoreWindow.evaluate((root) => {
+    const managedWindow = root.closest('.win-pro,.window');
+    return managedWindow && managedWindow.id || null;
+  });
+  assert.ok(appStoreWindowId, 'The canonical AppStore must be hosted by a managed HalDo window.');
+  assert.equal(await page.evaluate((id) => window.HalDo.Win.close(id), appStoreWindowId), true,
+    'The AppStore window used for the compatibility check must close cleanly.');
+  await page.locator('#' + appStoreWindowId).waitFor({state:'detached',timeout:5000});
+  pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
   const center = page.locator('.hsc').last();
@@ -169,7 +177,8 @@ try {
     appStoreAlias:'function',
     registryName:'HalDo AppStore Pro Max Professional'
   });
-  await center.locator('.hsc-tabs [data-tab="catalog"]').click();
+  assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
+    'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
   assert.equal(await center.locator('.hsc-product-card').count(),134,
     'The canonical AppStore must render all 95 registered IDs and 39 named planned IDs.');
