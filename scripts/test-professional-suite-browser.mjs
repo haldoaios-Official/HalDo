@@ -98,10 +98,11 @@ try{
   assert.equal(registry.status.liveInstallAndUpdateService,false);
   pass('Professional modules register once, upgrade the existing AppStore ID and extend exactly their D/A/G/L categories.');
 
-  for(let i=0;i<2;i+=1){
-    await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='anwaelte-pro')));
-    await acceptAppWelcome(page,'HalDo Anwälte App Pro');
-  }
+  // Open two independent windows of the same workspace before the vault exists.
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
+  await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-vault-gate]').length===1,null,{timeout:15000});
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
+  await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-vault-gate]').length===2,null,{timeout:15000});
   const simultaneousGateBindings=await page.locator('.hdpro-workspace [data-vault-gate]').evaluateAll(forms=>forms.map(form=>{
     const label=form.querySelector('label[for]');
     const input=form.querySelector('input[name="passphrase"]');
