@@ -747,3 +747,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Bei statischer Review der neuen Reader-Sicherheitsassertions erkannt: Der PASS-Helper verwendete die Prüfliste vor deren Initialisierung.
 - Korrektur: Assertions werden erst ausgeführt, nachdem `checks` angelegt und der PASS-Helper verfügbar ist. Die eigentliche Reader-Grenze bleibt unverändert: `SendMessageTimeoutW`, `SMTO_ABORTIFHUNG`, max. 1.500 ms und kein ungebundener `SendMessage`-Aufruf.
 - Die Korrektur muss im frischen NVDA-Lauf auf dem neuen Commit bestätigt werden; ältere 29/29-Sprachansagen gehören zum vorherigen Reader-Head.
+
+### NVDA-Regression – Gesamtprüfzahl nach echter Windows-Ausführung korrigiert – 20.12.2026
+- Frischer Windows-Lauf für PR-Head `e1d47135fa952a3dd1e3dfc548c1ffd9360ee85b` (Run `50550292535`): 18 von 19 Workflows waren erfolgreich. Der Inventar-Audit-Workflow (`50550292582`) und der Anatomie-Workflow (`50550292484`) bestanden.
+- Die echte NVDA-Sitzung bestätigte alle **29/29 Sprachansagen** im NVDA-Sprachmodul und im sichtbaren Speech Viewer; auch der JavaScript-Fehlercheck bestand. Der Workflow schlug ausschließlich an der abschließenden Zähl-Assertion fehl: `checks.length` war 31, die Assertion erwartete noch 30.
+- Ursache: Seit dem Reader-Fix zählt zusätzlich ein eigener PASS-Eintrag für die statische Absicherung gegen blockierende Speech-Viewer-Nachrichten. Die korrekte Gesamtzahl lautet damit 29 Sprachansagen + 1 Reader-Sicherheitsprüfung + 1 JavaScript-Fehlerprüfung = **31 Checks**.
+- Korrektur: Die Schluss-Assertion und ihre Fehlermeldung verlangen jetzt ausdrücklich 31 Checks und erklären die drei Bestandteile. Die Erwartung von exakt 29 tatsächlichen Sprachansagen bleibt unverändert.
+- Der Windows-Lauf hat keine Produktfunktionen verändert und schließt kein App-Abnahme- oder Release-Gate. Die Korrektur benötigt einen neuen vollständigen CI-Lauf auf dem folgenden PR-Head; bis dahin gilt der NVDA-Workflow nicht als grün.

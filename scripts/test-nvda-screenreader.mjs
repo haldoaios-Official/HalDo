@@ -545,7 +545,7 @@ try{
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Fehler während der echten NVDA-Sitzung.');
   assert.equal(speechAnnouncements,29,'The eight-app NVDA session must verify exactly 29 real speech announcements.');
-  assert.equal(checks.length,30,'The NVDA job must pass 30 total checks: 29 speech announcements plus the JavaScript-error assertion.');
+  assert.equal(checks.length,31,'The NVDA job must pass 31 total checks: 29 speech announcements, the Speech Viewer reader-safety guard, and the JavaScript-error assertion.');
   console.log('HalDo NVDA Screenreader: '+speechAnnouncements+'/29 real speech announcements verified; '+checks.length+'/'+checks.length+' total checks passed.');
 }finally{
   if(browser)await browser.close();
