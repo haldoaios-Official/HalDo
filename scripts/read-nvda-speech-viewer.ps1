@@ -94,11 +94,56 @@ public static class HalDoWin32TextReader
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool ReadProcessMemory(IntPtr process, IntPtr address, [Out] byte[] buffer, UIntPtr size, out UIntPtr read);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+    private const uint SMTO_ABORTIFHUNG = 0x0002;
+    private const uint SMTO_ERRORONEXIT = 0x0020;
+    private const uint WindowMessageTimeoutMs = 1500;
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, StringBuilder lParam);
+    // Cross-process window messages must never wait indefinitely for the
+    // Speech Viewer UI thread. A stalled RichEdit reader is a transient
+    // diagnostic failure, not a reason to block the NVDA test process.
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(
+        IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam,
+        uint flags, uint timeout, out UIntPtr result);
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeoutText(
+        IntPtr hwnd, uint message, IntPtr wParam, StringBuilder lParam,
+        uint flags, uint timeout, out UIntPtr result);
+
+    private static long SendMessageWithTimeout(
+        IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, out string error)
+    {
+        UIntPtr result;
+        IntPtr completed = SendMessageTimeout(
+            hwnd, message, wParam, lParam,
+            SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, WindowMessageTimeoutMs, out result);
+        if (completed == IntPtr.Zero)
+        {
+            error = "SendMessageTimeout for message 0x" + message.ToString("X4") +
+                " failed or timed out (Win32 " + Marshal.GetLastWin32Error() + ").";
+            return -1;
+        }
+        error = String.Empty;
+        return unchecked((long)result.ToUInt64());
+    }
+
+    private static long SendMessageTextWithTimeout(
+        IntPtr hwnd, uint message, IntPtr wParam, StringBuilder lParam, out string error)
+    {
+        UIntPtr result;
+        IntPtr completed = SendMessageTimeoutText(
+            hwnd, message, wParam, lParam,
+            SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, WindowMessageTimeoutMs, out result);
+        if (completed == IntPtr.Zero)
+        {
+            error = "SendMessageTimeout for message 0x" + message.ToString("X4") +
+                " failed or timed out (Win32 " + Marshal.GetLastWin32Error() + ").";
+            return -1;
+        }
+        error = String.Empty;
+        return unchecked((long)result.ToUInt64());
+    }
 
     public sealed class ChildText
     {
@@ -173,10 +218,10 @@ public static class HalDoWin32TextReader
             }
             if (!WriteRemoteStructure(process, remoteLengthInfo, lengthInfo, out error)) return String.Empty;
 
-            long reported = SendMessage(hwnd, EM_GETTEXTLENGTHEX, remoteLengthInfo, IntPtr.Zero).ToInt64();
+            long reported = SendMessageWithTimeout(hwnd, EM_GETTEXTLENGTHEX, remoteLengthInfo, IntPtr.Zero, out error);
             if (reported < 0)
             {
-                error = "EM_GETTEXTLENGTHEX returned " + reported + ".";
+                if (String.IsNullOrEmpty(error)) error = "EM_GETTEXTLENGTHEX returned " + reported + ".";
                 return String.Empty;
             }
             length = (int)Math.Min(reported, MaxTextLength);
@@ -200,10 +245,15 @@ public static class HalDoWin32TextReader
             }
             if (!WriteRemoteStructure(process, remoteTextInfo, textInfo, out error)) return String.Empty;
 
-            long copied = SendMessage(hwnd, EM_GETTEXTEX, remoteTextInfo, remoteBuffer).ToInt64();
-            if (copied <= 0)
+            long copied = SendMessageWithTimeout(hwnd, EM_GETTEXTEX, remoteTextInfo, remoteBuffer, out error);
+            if (copied < 0)
             {
-                error = "EM_GETTEXTEX returned " + copied + " (reported chars " + length + ").";
+                if (String.IsNullOrEmpty(error)) error = "EM_GETTEXTEX returned " + copied + ".";
+                return String.Empty;
+            }
+            if (copied == 0)
+            {
+                error = "EM_GETTEXTEX returned no text (reported chars " + length + ").";
                 return String.Empty;
             }
 
@@ -236,19 +286,34 @@ public static class HalDoWin32TextReader
         }
     }
 
-    private static string ReadText(IntPtr hwnd, out int length)
+    private static string ReadText(IntPtr hwnd, out int length, out string error)
     {
         length = 0;
+        error = String.Empty;
         if (hwnd == IntPtr.Zero) return String.Empty;
 
-        long reportedLength = SendMessage(hwnd, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero).ToInt64();
+        long reportedLength = SendMessageWithTimeout(
+            hwnd, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero, out error);
         if (reportedLength > 0)
         {
             length = (int)Math.Min(reportedLength, MaxTextLength);
             var buffer = new StringBuilder(length + 1);
-            SendMessage(hwnd, WM_GETTEXT, new IntPtr(buffer.Capacity), buffer);
-            string value = buffer.ToString();
-            if (!String.IsNullOrWhiteSpace(value)) return value;
+            string textError;
+            long copied = SendMessageTextWithTimeout(
+                hwnd, WM_GETTEXT, new IntPtr(buffer.Capacity), buffer, out textError);
+            if (copied >= 0)
+            {
+                string value = buffer.ToString();
+                if (!String.IsNullOrWhiteSpace(value))
+                {
+                    error = String.Empty;
+                    return value;
+                }
+            }
+            else if (String.IsNullOrEmpty(error))
+            {
+                error = textError;
+            }
         }
 
         var caption = new StringBuilder(4096);
@@ -263,16 +328,18 @@ public static class HalDoWin32TextReader
         var className = new StringBuilder(256);
         GetClassName(hwnd, className, className.Capacity);
         int length;
-        string text = ReadText(hwnd, out length);
+        string readError;
+        string text = ReadText(hwnd, out length, out readError);
 
         var caption = new StringBuilder(1024);
         GetWindowText(hwnd, caption, caption.Capacity);
 
-        string readError = String.Empty;
         if (String.IsNullOrWhiteSpace(text) &&
             className.ToString().IndexOf("RICHEDIT", StringComparison.OrdinalIgnoreCase) >= 0)
         {
-            text = ReadRichEditText(hwnd, out length, out readError);
+            string richEditError;
+            text = ReadRichEditText(hwnd, out length, out richEditError);
+            if (!String.IsNullOrEmpty(richEditError)) readError = richEditError;
         }
 
         return new ChildText {
