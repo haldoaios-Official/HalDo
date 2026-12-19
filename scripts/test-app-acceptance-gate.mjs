@@ -221,7 +221,7 @@ assert.match(emojiEvidence.note,/lost|verlor/i);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'1824611a8bc5c39806a354ed576ec43abaa03706');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'099fee0c79d6a3da766e9f15403fc9f0953e74eb');
 assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50422803183');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'099fee0c79d6a3da766e9f15403fc9f0953e74eb');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
