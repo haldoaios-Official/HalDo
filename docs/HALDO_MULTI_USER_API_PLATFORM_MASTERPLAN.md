@@ -288,3 +288,12 @@ Ein späterer Nutzer-Neuanschluss benötigt eine neue Einwilligung und eine neue
 
 Diese Prüfungen belegen Datenbankinvarianten im lokalen SQLite-/D1-kompatiblen Test, keine produktive Registrierung, Consent-UI, Authentifizierung oder Providerverbindung.
 
+## 15. Browserseitige Legacy-Provider-Schlüssel: fail-closed Übergang – 19.12.2026
+
+Der API-Key-Manager der Haupt-Shell bleibt bis zu einer echten zentralen Anmeldung und einem serverseitigen, verschlüsselten Provider-Vault im Nur-Hinweis-Modus:
+- Neue Provider-Schlüssel können nicht im Browser eingegeben oder in `localStorage` gespeichert werden; ein Klartext-JSON-Export wird nicht angeboten.
+- Der frühere Speicher `haldo_api_keys_v1` wird separat und ohne Ausgabe der Werte geprüft. Ein fehlender/leer interpretierter Datensatz, beschädigtes JSON und ein vom Browser verweigerter Lesezugriff werden unterschieden. Beschädigte oder nicht lesbare Inhalte gelten ausdrücklich nicht als sauberer/leer bestätigter Zustand.
+- Das Überschreiben des Legacy-Eintrags verlangt eine ausdrückliche Bestätigung. Abbruch und Speicherfehler lassen den bisherigen Wert bestehen. Die lokale Bereinigung widerruft keinen Provider-Schlüssel beim Drittanbieter.
+- Der echte Haupt-Shell-/Chromium-Vertrag prüft jetzt zusätzlich Löschabbruch, `QuotaExceededError`, beschädigtes Legacy-JSON und einen verweigerten `localStorage.getItem`-Aufruf. Die neuen Fälle müssen auf dem jeweiligen aktuellen PR-Head in GitHub Actions laufen; ein grüner Vorgänger-Head wird nicht auf spätere Änderungen übertragen.
+
+**Statusgrenze:** Diese UI-/Browserhärtung ist keine Benutzerkonto-, Sitzungs-, Tenant- oder Provider-Backend-Implementierung. Der Worker bleibt fail-closed; keine Live-Provideranfrage und keine produktive Schlüsselverwaltung werden behauptet.
