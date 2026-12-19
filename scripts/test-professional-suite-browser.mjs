@@ -276,9 +276,11 @@ try{
   pass('Lawyers workspace saves and displays synthetic client/matter records through the encrypted anwaelte-pro namespace.');
 
   page.once('dialog',d=>d.accept());
-  await lawyer.locator('[data-workspace-delete]').last().click();
+  const syntheticClientRecord=lawyer.locator('article').filter({hasText:'Synthetic test client'});
+  await syntheticClientRecord.locator('[data-workspace-delete]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===1),null,{timeout:15000});
-  pass('Lawyers workspace deletes a selected app-scoped record only after explicit confirmation.');
+  await lawyer.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:10000});
+  pass('Lawyers workspace deletes only the selected synthetic client record after confirmation and preserves the earlier encrypted case record.');
 
   const lockedCount=await page.evaluate(()=>window.HalDo.DataVault.lockAll());
   assert.equal(lockedCount,1);
