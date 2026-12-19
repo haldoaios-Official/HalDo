@@ -162,6 +162,62 @@ async function dismissWelcome(page){
     await page.waitForTimeout(500);
   }
 }
+async function playPhysicalDeviceTestTone(page){
+  await page.evaluate(()=>{
+    const button=document.createElement('button');
+    button.id='haldo-real-device-audio-tone';
+    button.type='button';
+    button.textContent='HalDo Audio-Ausgabetest';
+    button.setAttribute('aria-label','HalDo Audio-Ausgabetest starten');
+    button.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483647;padding:12px;background:#fff;color:#111;border:2px solid #111;';
+    button.addEventListener('click',async()=>{
+      try{
+        const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextCtor)throw new Error('Web Audio API is not supported by this browser.');
+        const context=new AudioContextCtor();
+        try{
+          await context.resume();
+          if(context.state!=='running')throw new Error('Browser audio context did not enter the running state.');
+          const oscillator=context.createOscillator();
+          const gain=context.createGain();
+          const start=context.currentTime;
+          oscillator.type='sine';
+          oscillator.frequency.setValueAtTime(880,start);
+          gain.gain.setValueAtTime(0.0001,start);
+          gain.gain.linearRampToValueAtTime(0.18,start+0.03);
+          gain.gain.setValueAtTime(0.18,start+0.60);
+          gain.gain.linearRampToValueAtTime(0.0001,start+0.70);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          const ended=new Promise(resolve=>oscillator.addEventListener('ended',resolve,{once:true}));
+          oscillator.start(start);
+          oscillator.stop(start+0.70);
+          await ended;
+          button.dataset.sampleRate=String(context.sampleRate);
+        }finally{
+          await context.close();
+        }
+        button.dataset.result='played';
+      }catch(error){
+        button.dataset.result='error';
+        button.dataset.error=String(error&&error.message||error).slice(0,500);
+      }
+    });
+    document.body.appendChild(button);
+  });
+  const button=page.locator('#haldo-real-device-audio-tone');
+  await button.click({timeout:10000});
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-real-device-audio-tone');
+    return node&&['played','error'].includes(node.dataset.result);
+  },null,{timeout:10000});
+  const result=await button.evaluate(node=>({result:node.dataset.result,error:node.dataset.error||'',sampleRate:node.dataset.sampleRate||''}));
+  await button.evaluate(node=>node.remove());
+  if(result.result!=='played')throw new Error('Physical browser audio tone failed: '+result.error);
+  const evidence='Physical output test tone: Chromium Web Audio API, 880 Hz, 700 ms, AudioContext sample rate '+result.sampleRate+' Hz. Operator confirmation is still required.\n';
+  await fs.appendFile(output,evidence,'utf8');
+  console.log('HALDO_PHYSICAL_AUDIO_TEST_TONE_PLAYED frequencyHz=880 durationMs=700 sampleRate='+result.sampleRate);
+}
 async function launch(page,appId,selector,options={}){
   await page.evaluate(id=>{
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
@@ -210,15 +266,18 @@ try{
   assert.match(realDeviceAudioScript,/\$allAudible = \(\$answers\.Count -eq 8\)/,
     'The physical-device test must require eight positive audible confirmations.');
   assert.match(realDeviceAudioScript,/allEightAnnouncementsConfirmedAudible = \$allAudible/);
-  assert.match(realDeviceAudioScript,/system-test-tone\.wav/);
-  assert.match(realDeviceAudioScript,/HalDoAudioPlayback/);
-  assert.match(realDeviceAudioScript,/PlaySoundW/);
-  assert.match(realDeviceAudioScript,/0x00020002/);
-  assert.match(realDeviceAudioScript,/Hast du den Testton klar über dein aktuell ausgewähltes Windows-Ausgabegerät/);
-  assert.doesNotMatch(realDeviceAudioScript,/\[Console\]::Beep/);
+  assert.match(realDeviceAudioScript,/systemTestToneHeardByUser = \$toneConfirmed/);
+  assert.match(realDeviceAudioScript,/HALDO_REAL_DEVICE_AUDIO = '1'/);
+  assert.match(realDeviceAudioScript,/HALDO_PHYSICAL_AUDIO_TEST_TONE_PLAYED/);
+  assert.match(realDeviceAudioScript,/Hast du den browserbasierten 880-Hz-Testton/);
+  assert.doesNotMatch(realDeviceAudioScript,/PlaySoundW|\[Console\]::Beep|system-test-tone\.wav/);
+  const screenreaderSource=await fs.readFile(new URL(import.meta.url),'utf8');
+  assert.match(screenreaderSource,/async function playPhysicalDeviceTestTone\(page\)/);
+  assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
+  assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(realDeviceAudioScript,/PR #289 bleibt Draft/);
   assert.doesNotMatch(realDeviceAudioScript,/PR #116|allSixAnnouncementsConfirmedAudible|alle sechs NVDA-Ansagen/);
-  console.log('Real-device NVDA audio checklist contract: WAV tone uses Windows default playback, then all eight announcements require explicit audible confirmation.');
+  console.log('Real-device NVDA audio checklist contract: a browser Web Audio tone is played first, then all eight announcements require explicit audible confirmation.');
   await waitForSpeechViewer();
 
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -230,6 +289,7 @@ try{
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.MasterSettings),null,{timeout:30000});
   await dismissWelcome(page);
+  if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await playPhysicalDeviceTestTone(page);
 
   // Read the actual NVDA speech-engine utterances from its debug log; the real Speech Viewer desktop window is required separately.
   const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
