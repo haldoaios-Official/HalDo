@@ -1,7 +1,7 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
 Prüfstand: 19.12.2026 · A–Z-Abgleich auf der aktuellen HalDo-Haupt-Shell  
-Geprüfte Basis: `feat/haldo-account-api-platform-20261217` · `c40b988ba13e32b64ac441a2412a0f0a70b64345`  
+Geprüfte Basis: `feat/professional-suite-secure-main-20261217` · `6f906804c234914921ce91d86bb2b5667db141fd`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
@@ -13,7 +13,7 @@ Die 39 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber k
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 39 Einträge.
 
-**A–Z-Quellstand:** Der A–Z-Vertrag basiert auf dem nach PR #289 integrierten 96-App-/124-ID-Snapshot. Die API-Center-Härtung ändert keine Registry-ID; sie verlängert nur den betroffenen Inline-Block, weshalb die Quellzeilen neu gepinnt wurden. Die Haupt-Shell enthält 72 Basis-IDs und 28 dynamische Registry-IDs (100 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 124 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 15 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der PR-Kandidatenlauf bestätigt 100 Laufzeit-Platzierungen für 100 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Kandidatenzahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
+**A–Z-Quellstand:** Der A–Z-Vertrag basiert auf dem nach PR #292/#291 aktualisierten Main und dem Professional-Suite-Kandidaten. Die vier neuen dynamischen IDs fügen keine statischen A–Z-Duplikate hinzu; alle 39 Marker bleiben gegen die gemeinsame Shell geprüft. Die Haupt-Shell enthält 72 Basis-IDs und 28 dynamische Registry-IDs (100 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 124 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 15 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der PR-Kandidatenlauf bestätigt 100 Laufzeit-Platzierungen für 100 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Kandidatenzahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|

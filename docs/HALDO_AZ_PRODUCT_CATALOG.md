@@ -27,7 +27,7 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: aktueller `main`-Stand `0c09c34da724648caa12f4c41b8054b560317388`; Professional-Suite-Kandidat aus PR #288 wird auf diesen Stand portiert. Die vier neuen IDs sind Kandidaten und bleiben bis zum erfolgreichen echten Main-Shell-/Chromium-Lauf `unverified`; die bestehenden IDs `app-registry`, `trip` und `packing` bleiben unverändert.
+Prüfbasis: Professional-Suite-Kandidat `6f906804c234914921ce91d86bb2b5667db141fd` auf aktuellem Main `0c09c34da724648caa12f4c41b8054b560317388` (PR #288-Port; CI-Abnahme noch offen). Die vier neuen IDs sind Kandidaten und bleiben bis zum erfolgreichen echten Main-Shell-/Chromium-Lauf `unverified`; die bestehenden IDs `app-registry`, `trip` und `packing` bleiben unverändert.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|

@@ -11,7 +11,7 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'feat/professional-suite-secure-main-20261217');
-assert.equal(triage.source.commit, 'c40b988ba13e32b64ac441a2412a0f0a70b64345');
+assert.equal(triage.source.commit, '6f906804c234914921ce91d86bb2b5667db141fd');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
