@@ -164,6 +164,16 @@
 
   /* ---------------- ENCRYPTED PROFESSIONAL WORKSPACES ---------------- */
   function vaultGate(root, appConfig, onReady) {
+    var vault = H.DataVault;
+    var workspaceReady = false;
+    var unlockHandler = function () {
+      if (workspaceReady || !root.isConnected || !vault ||
+          typeof vault.isUnlocked !== 'function' || !vault.isUnlocked()) return;
+      workspaceReady = true;
+      window.removeEventListener('haldo:datavault-unlocked', unlockHandler);
+      onReady(root, appConfig);
+    };
+    window.addEventListener('haldo:datavault-unlocked', unlockHandler);
     var lockHandler = function () {
       if (!root.isConnected) return;
       root.textContent = appConfig.title + ': Der gemeinsame HalDo DataVault wurde gesperrt. Zum erneuten Öffnen entsperren und die App erneut starten.';
@@ -173,22 +183,23 @@
       if (root.isConnected) return;
       lockObserver.disconnect();
       window.removeEventListener('haldo:datavault-locked', lockHandler);
+      window.removeEventListener('haldo:datavault-unlocked', unlockHandler);
     });
     lockObserver.observe(document.body, { childList: true, subtree: true });
-    var vault = H.DataVault;
     if (!vault || typeof vault.getStatus !== 'function') {
       root.textContent = appConfig.title + ': Der gemeinsame DataVault ist nicht verfügbar. Es wird nichts gespeichert.';
       return;
     }
     vault.getStatus().then(function (state) {
-      if (!root.isConnected) return;
+      if (!root.isConnected || workspaceReady) return;
       if (!state.storageAvailable) {
         root.innerHTML = '<h2>' + esc(appConfig.icon + ' ' + appConfig.title) + '</h2>' +
           '<p role="alert">Sichere Verschlüsselung ist in diesem Browser nicht verfügbar. Bitte HTTPS/localhost, IndexedDB und Web Crypto prüfen. Es werden keine vertraulichen Daten gespeichert.</p>';
         return;
       }
-      if (state.unlocked && vault.isUnlocked()) { onReady(root, appConfig); return; }
+      if (state.unlocked && vault.isUnlocked()) { unlockHandler(); return; }
       var action = state.vaultExists ? 'unlock' : 'create';
+      var passphraseId = uid('hdpro-vault-pass');
       root.innerHTML =
         '<header style="padding:16px;border:1px solid rgba(0,229,255,.25);border-radius:15px;margin-bottom:14px">' +
           '<h2 style="font-size:21px">' + esc(appConfig.icon + ' ' + appConfig.title) + '</h2>' +
@@ -196,8 +207,8 @@
           '<p style="font-size:12px;color:#fbbf24;margin-top:8px">Gemeinsamer lokaler Tresor für HalDo-Fach-Apps · Namespace-Filter pro App · Schlüssel nur im Arbeitsspeicher · keine Cloud-Synchronisierung.</p>' +
         '</header>' +
         '<form data-vault-gate style="display:grid;gap:10px;max-width:520px">' +
-          '<label for="haldo-shared-vault-pass">Tresor-Passphrase ' + (action === 'create' ? '(mindestens 12 Zeichen)' : '') + '</label>' +
-          '<input id="haldo-shared-vault-pass" name="passphrase" type="password" minlength="12" maxlength="200" autocomplete="current-password" required style="padding:12px;border-radius:10px;background:rgba(0,0,0,.22);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3))">' +
+          '<label for="' + esc(passphraseId) + '">Tresor-Passphrase ' + (action === 'create' ? '(mindestens 12 Zeichen)' : '') + '</label>' +
+          '<input id="' + esc(passphraseId) + '" name="passphrase" type="password" minlength="12" maxlength="200" autocomplete="current-password" required style="padding:12px;border-radius:10px;background:rgba(0,0,0,.22);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3))">' +
           '<button type="submit" style="padding:12px;border-radius:10px;background:rgba(0,229,255,.18);border:1px solid var(--accent,#00e5ff);color:inherit;font-weight:700">' +
             (action === 'create' ? 'Verschlüsselten Tresor erstellen' : 'Tresor entsperren') + '</button>' +
           '<p data-vault-message role="status" aria-live="polite" style="min-height:22px"></p>' +
@@ -214,7 +225,7 @@
         var task = action === 'create' ? vault.create(pass) : vault.unlock(pass);
         Promise.resolve(task).then(function () {
           form.elements.passphrase.value = '';
-          if (root.isConnected) onReady(root, appConfig);
+          unlockHandler();
         }).catch(function (error) {
           form.elements.passphrase.value = '';
           message.textContent = error && error.message ? error.message : 'Tresorvorgang fehlgeschlagen.';
