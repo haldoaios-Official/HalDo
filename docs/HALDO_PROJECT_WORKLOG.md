@@ -109,6 +109,509 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Ein isolierter Node-Smoke-Test mit „Was bedeutet Xwedê?“ liefert jetzt den Xwedê-Artikel und die Erklärung mit Quellen. Der Browser-Test prüft zusätzlich die unakzentierte Eingabe „Was bedeutet Xwede?“ als gleichwertigen Suchweg.
 - Vollständige Chromium-Abnahme steht noch aus; die korrigierten Läufe müssen den öffentlichen Direktaufruf und die gerenderte Frageantwort bestehen.
 
+### Chat Pro, Emoji Pro Max und Song Studio – 17.12.2026
+- Integrationszweig \`feat/haldo-chat-emoji-pro-max-20261217\` als Arbeitsbereich angelegt; \`main\` blieb während der Änderungen unverändert.
+- Chat Pro: separate Chat-Fenster pro Unterhaltung, Suchfeld, Export-/Teilen-Aktion und Emoji-Sticker-Übergabe. Ohne Backend bleibt Zustellung lokal gekennzeichnet.
+- Emoji Pro Max: Porträtauswahl aus der lokalen PersonalPhotoLibrary für beide Figuren, mehrstufige Szenen aus natürlich formulierter Beschreibung, Gedankenblasen und portable SVG-/PNG-Exporte mit eingebetteten Fotos.
+- Musikstudio: bestehende Oberfläche optisch erneuert und Song-Composer-Tab mit gespeicherten Draft-Daten sowie Adaptervertrag für Lyrics-/Audioerzeugung ergänzt.
+- Echte KI-Text-/Audio-/Bildprovider sind noch nicht angeschlossen. Testadapter sind nur Regression-Fixtures und keine produktiven KI-Dienste.
+- Nächste technische Prüfung: native Media-Chromium-Regressionssuite um Offline-Zustand, Songentwurf, Sprache/Instrumente, Provider-Payload, Lyrics-Antwort, Audio-Decode, IndexedDB und Arrangement-Clip erweitern; parallel Experience-System-/Chat-/Emoji-Tests und den kanonischen Projektkatalog aktualisieren.
+
+### Musikstudio – lokale Text-zu-Instrumental-Komposition – 17.12.2026
+- Auf dem bereits laufenden Song-Composer wurde der separate lokale Kompositionsweg ergänzt.
+- Vier editierbare Patterns (Intro/Strophe/Refrain/Bridge), Piano-Roll-Noten und ein Acht-Takt-Arrangement werden aus Songbeschreibung/Lyrics abgeleitet und im existierenden Projekt gespeichert.
+- Vorhandene Patterns und Audio-Clips werden nicht still überschrieben; bei bestehendem Inhalt erscheint eine Bestätigungsabfrage.
+- Song-spezifisches BPM wird gespeichert und für die lokale Komposition sowie den späteren Provider übergeben.
+- Die Media-Chromium-Regression prüft nun die vier Patterns, acht Takte, Piano-Roll-Noten und einen nichtleeren PCM-WAV-Export.
+- Der lokale Weg ist keine KI-Songgenerierung und keine menschliche/AI-Singstimme. KI-Lyrics-/Audio bleibt adapterabhängig.
+
+### KI-Musikprovider-Recherche – ACE-Step 1.5 – 17.12.2026
+- Offizielle API-Dokumentation geprüft: asynchroner Ablauf POST /release_task → POST /query_result (0=queued/running, 1=succeeded, 2=failed) → GET /v1/audio nach erfolgreicher Task.
+- API-Request-Mapping dokumentiert: prompt, lyrics, vocal_language, audio_format, bpm und audio_duration. HalDos UI-Werte müssen serverseitig übersetzt und innerhalb der HalDo-Importgrenze von 180 Sekunden / 20 MiB gehalten werden.
+- /format_input ist als Formatierungs-/Verbesserungsendpunkt für vorhandene Lyrics/Beschreibung dokumentiert; kein eindeutiger allgemeiner Lyrics-Writer-Endpunkt. Ein separater, abgesicherter Lyrics-Dienst bzw. validierter Workflow bleibt erforderlich.
+- Serverhinweis geprüft: In-Memory-Queue und Jobstore, deshalb zunächst ein API-Worker (workers=1). Mehrworker-Skalierung benötigt separate persistente Queue/Jobverwaltung.
+- Installationshinweise geprüft: stabile Python-Versionen 3.11–3.12, mindestens 4 GB VRAM für DiT-only bzw. 6 GB für LLM+DiT, ungefähr 10 GB Kernmodell-Speicher; die eigene Geräte-/Server-GPU muss vor einer Auswahl gemessen werden.
+- ACE-Step bleibt ein Kandidat und ist nicht installiert oder mit HalDo verbunden. Die dokumentierte Repository-Lizenz ersetzt keine separate Prüfung der eingesetzten Modellgewichte und Abhängigkeiten.
+### Technische Korrekturen und isolierte Prüfungen – 17.12.2026
+
+- **Music Studio:** Die doppelte HTML-ID der KI-Lyrics-Schaltfläche wurde entfernt. Der Media-Chromium-Test prüft jetzt im Offline- und Provider-Testmodus genau ein eindeutiges Bedienelement.
+- **Speicherstatus:** Der lokale Instrumental-Composer und der Lyrics-Adapter melden einen fehlgeschlagenen Projektschreibvorgang nun ausdrücklich als „nicht dauerhaft gespeichert“. Der offene Editorinhalt bleibt sichtbar; ein nicht gespeicherter Entwurf wird nicht als dauerhaft gesichert ausgegeben.
+- **Emoji Pro Max:** Die Funktionen `createPortableSvg()` und `createPngBlob()` waren versehentlich innerhalb des Fenster-Mounts definiert, wurden aber schon beim Modulstart aus der öffentlichen API referenziert. Beide Helfer wurden auf Modulebene verschoben. Damit kann `H.EmojiPro` initialisiert werden, bevor ein Emoji-Fenster geöffnet wird.
+- **Isolierte JavaScript-Prüfung:** Modulinitialisierung, Aktionsreihenfolge (Laufen → Umarmen → Trinken sowie die umgekehrte Reihenfolge), Einbettung beider ausgewählter HalDo-Porträts, Gedankenblase, portable SVG-Daten und PNG-Blob-Erzeugung wurden mit kontrollierten Browser-API-Testdoubles geprüft.
+- **Haupt-Shell:** 28 Inline-Skripte ließen sich statisch parsen. Die kanonischen Script-URLs für Music Studio, Emoji Pro Max, Keyboard Studio und Personal Photo Library sind jeweils genau einmal vorhanden.
+- **Projektkatalog:** Die Byte-Größen der geänderten Musik-/Emoji-Module und Browserregressionen wurden synchronisiert; der Snapshot enthält 1.008 Einträge und bleibt auf den aktuellen Main-Basis-Commit `f1b9e4c587e439e84b0830f22794b9ec5e5abd20` bezogen.
+- **Freigabestatus:** PR #289 bleibt Draft und ungemergt. Die zugehörigen GitHub-Actions-Läufe des aktuellen PR-Stands wurden zuletzt als `queued` gemeldet. Die isolierten Prüfungen oben ersetzen weder die echte Chromium-Regressionssuite noch den CI-Nachweis. `main` und die veröffentlichte GitHub-Pages-Seite wurden durch diese Branch-Arbeiten nicht verändert.
+### Chat-Anhangsgrenze – 17.12.2026
+
+- Der bisherige Büroklammer-Platzhalter speicherte nur den Dateinamen und verwarf die eigentlichen Datei-Bytes. Dieser irreführende Eingabepfad wurde entfernt.
+- Die Chat-Oberfläche zeigt den Dateitransfer jetzt ausdrücklich deaktiviert („Datei folgt“), bis lokaler Binärspeicher, Größen-/Typprüfung, Download und authentifizierte Serverübertragung umgesetzt und browsergeprüft sind.
+- Eine Regression prüft, dass kein aktives Datei-Input-Feld vorhanden ist und die deaktivierte Schaltfläche den offenen Backend-/Speicherumfang erklärt.
+### Emoji-Sticker-Teilen – Browser-Gesture abgesichert – 17.12.2026
+
+- Der native Teilen-Dialog wird jetzt unmittelbar aus der echten Schaltflächenaktion aufgerufen. Vor `navigator.share()` wird kein asynchrones Foto-/PNG-Rendering mehr abgewartet.
+- Das Teilen-Menü übergibt die Szenenbeschreibung; SVG/PNG mit eingebetteten Porträts bleibt ein eigener Export-Schritt.
+- Die Experience-System-Chromium-Suite enthält eine Regression mit kontrolliertem `navigator.share`: genau ein Aufruf aus dem Klick, keine vorherigen Foto-Fetches und kein stiller Datei-Share-Versuch.
+
+
+### CI-Abschluss und nächste Freigabegrenze – PR #289 – 17.12.2026
+- Der aktuelle PR-Head `9bf580aa447b808d1fee798a283c5efd82ad1efe` wurde gegen alle 19 zugehörigen GitHub-Actions-Workflows geprüft: **19/19 erfolgreich**, keine fehlgeschlagenen oder laufenden Prüfungen zum Abschluss dieses Abrufs.
+- Hauptnachweise: App-Inventar 79/79, Experience 14/14 (einschließlich Chat-/Emoji-Übergabe, getrennter Chatfenster, Keyboard, Êzîdî und Form-Barrierefreiheit), Musik-/Video-Studio 23/23 (einschließlich großer ZIP-Projekte und echter Haupt-Shell), Router AI 16/16, Arztbuch 13/13, Anatomie-App 10/10, Anatomie-GLB-Audit 10/10 und NVDA 12/12.
+- Weitere erfolgreiche Workflows: A–Z-Katalog 7/7, persönlicher Foto-Avatar 9/9, Live-Wallpapers 9/9, Shared-Control 10/10, Cloudflare Worker 9/9, Jarvis-Provider 11/11, Update Center 7/7, Welcome 7/7 sowie Budget-, Health- und aktive Storage-Prüfungen jeweils 9/9.
+- Der Inventarlauf verifiziert zugleich die Projektkatalog-Pfade und Byte-Größen. PR-Kandidatenstand: 96 Registry-Apps, 135 A–Z-Zuordnungen, 39 nicht registrierte benannte Plan-IDs, 240 unbenannte Sollplätze; keine Registry-App ohne Kategorie.
+- **Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 8 mit begrenzten Teilnachweisen, 88 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen.
+- Der PR bleibt Draft; 157 Commits ahead / 0 behind, ungemergt. Der veröffentlichte Main-Stand bleibt unverändert. Chat-Server, produktive KI-Lyrics-/Text-to-Music- und KI-Bildprovider sind weiterhin nicht angeschlossen.
+- Nächste Arbeit: Die neun app-spezifischen Release-Gates einzeln mit echter Laufzeit-, Datenlebenszyklus-, Sicherheits-, Barrierefreiheits-, Mobil-/Offline- und fachlicher Evidenz schließen. Keine Versionsnummer, Registry-Kachel oder erfolgreiche CI-Suite ersetzt diese Nachweise.
+
+
+### App-Acceptance-Teilnachweise für Chat Pro und Emoji Pro Max – 17.12.2026
+- Der Experience-System-Lauf auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` endete mit **14/14 erfolgreichen GitHub-Actions-Schritten** ([Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383)). Innerhalb des Browser-Skripts sind **5/5 Chat-Pro-Prüfblöcke** und **3/3 Emoji-Pro-Max-Prüfblöcke** ausdrücklich als PASS markiert: Chat-Mehrfenster, lokale Zustellung/Consent-Grenzen, Sticker-Übergabe und mobile Layouts sowie Emoji-Szenen mit zwei persönlichen Porträts, Handlungsreihenfolge, Gedankenblase und portablen SVG-/PNG-Daten.
+- `app-acceptance-evidence.json` führt `chat-pro` und `emoji-pro` deshalb zusätzlich als `partial` mit dem konkreten Suite-Commit und Run-Link. Die bestehenden neun offenen Gates werden für beide IDs unverändert übernommen.
+- PR-Kandidaten-Abnahme aktualisiert: 0 vollständig freigegeben, 10 teilweise browsergeprüft, 86 Apps mit offenen individuellen Abnahmepunkten. Main-Snapshot bleibt unverändert bei 95 Apps / 8 teilweise / 87 offen.
+- Chat Pro bleibt ohne produktiven Server, Konten-/Mehrbenutzerbetrieb, Ende-zu-Ende-/lokale Verschlüsselung und Dateiübertragung. Emoji Pro bleibt ohne KI-Bildprovider; Szenen werden lokal regelbasiert gebaut, und der aktuelle lokale Szenenspeicher ist unverschlüsselt. Diese Grenzen sind ausdrücklich Teil der Teilnachweis-Notiz.
+
+
+### Song Composer – Textabhängigkeit des lokalen Melodieentwurfs – 17.12.2026
+- Die Media-Chromium-Suite prüft zusätzlich die echte Textabhängigkeit des lokalen Song-Composers: gleiche Songidee, zwei unterschiedliche Liedtexte, vier Piano-Roll-Patterns je Entwurf; die erzeugten Notenfolgen müssen sich unterscheiden.
+- Das Ersetzen der vorhandenen Acht-Takt-Anordnung muss vom Nutzer bestätigt werden; frühere Patterns bleiben im Projekt erhalten.
+- Die Funktion bleibt ein deterministischer, lokaler Instrumental-/Melodieentwurf. Sie ist keine KI-Singstimme und kein produktiver Text-to-Music-Provider. Der neue Textabhängigkeits-Test bestand auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` mit eigenem PASS-Block; der vollständige Media-Workflow bestand 23/23 Schritte (Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230).
+
+
+### Aktueller Experience-Nachweis für Chat Pro und Emoji Pro Max – 17.12.2026
+- Der erfolgreiche Code-Test-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` besteht den vollständigen Experience-System-Workflow **14/14** ([Run #50030049869](https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869)). Das Protokoll weist die Chat-Pro-Funktionen mit 5/5 und Emoji-Pro-Max mit 3/3 expliziten PASS-Blöcken nach.
+- `app-acceptance-evidence.json` und der Acceptance-Gate-Test sind auf diesen neuesten erfolgreichen Commit/Run aktualisiert. Der Reifegrad bleibt für beide Apps `partial`; die neun Release-Gates sind nicht geschlossen.
+- Die aktuelle Prüfung ist kein Gesamt-PR-Freigabezeichen: App-Inventar, Anatomie und alle übrigen PR-Workflows bleiben eigenständige Gates.
+
+
+### Nachweisprovenienz Chat / Emoji / Musikstudio – 17.12.2026
+- Chat Pro (5/5) und Emoji Pro Max (3/3) sind mit Experience-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869, nachgewiesen.
+- Music Studio (1/1 Liedtext-zu-Melodie-PASS-Block) ist mit Media-Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230, nachgewiesen; der Gesamtworkflow endete mit 23/23 Schritten.
+- Diese Einzelnachweise haben ihre eigenen Commits/Run-IDs. Die Freigabe des jeweils aktuellen Head-Commits bleibt ein separates Release-/CI-Gate.
+
+
+### Chat Pro – lokaler Datenlebenszyklus und Fehlerbehandlung – 17.12.2026
+
+- Der Code-Audit bestätigte: Chat Pro speichert Unterhaltungen und die KI-Freigabe derzeit unverschlüsselt im namespaced H.Store/localStorage-Datensatz. Diese Sicherheitsgrenze bleibt ausdrücklich sichtbar.
+- Neue lokale Datenschutzaktionen erlauben bestätigtes Löschen einzelner Unterhaltungen und bestätigtes Entfernen des vollständigen Chat-Datensatzes dieses Browsers. Die KI-Freigabe wird bei der Gesamtlöschung ebenfalls entfernt; die getrennte Emoji-Szenenbibliothek bleibt unangetastet.
+- Schreib- und Löschpfade prüfen Speicherbestätigungen. Bei fehlgeschlagenem Schreiben bleibt der Nachrichtentext als Entwurf im Eingabefeld und wird nicht gesendet; bei fehlgeschlagenem Löschen bleibt der zuvor gespeicherte Datenstand erhalten und die Oberfläche meldet den Fehler.
+- Offene Chatfenster reagieren auf Löschereignisse, verlassen gelöschte Unterhaltungen und beenden die zugehörige lokale Subscription-Ansicht.
+- Chromium-Regressionen wurden um absichtlich provozierte Schreib-/Löschfehler, Bestätigungsdialoge, Einzellöschung, Gesamtlöschung und die Abgrenzung zur Emoji-Bibliothek ergänzt. **Der neue Branch-Head benötigt noch einen frischen erfolgreichen GitHub-Actions-Lauf; daraus wird vor dessen Abschluss kein neuer Freigabestatus abgeleitet.**
+- Nicht erledigt: Verschlüsselung im Ruhezustand, Schlüssel-/Passphrase-Lebenszyklus, sichere Mehrbenutzerzustellung und Ende-zu-Ende-Verschlüsselung. Chat Pro bleibt partial; alle neun Release-Gates bleiben offen.
+
+
+
+
+- **Korrektur des Chat-Pro-Cross-Window-Tests:** Der Chromium-Test hatte das zweite Chatfenster in einer früheren Emoji-Aufräumphase geschlossen und danach trotzdem dessen Aktualisierung geprüft. Dadurch war die Timeout-Aussage kein Beleg für einen Produktionsfehler. Die Testreihenfolge hält das zweite Fenster jetzt bis nach der Gesprächslöschung offen und prüft direkt, dass dessen Gesprächszeile verschwindet. Die bestehende same-document-Event-Aktualisierung bleibt bestehen; unnötige zusätzliche Renderer-Verwaltung wurde entfernt. Der korrigierte Test benötigt einen neuen erfolgreichen Experience-Lauf.
+
+
+### Chat Pro – lokaler PBKDF2/AES-GCM-Tresor – 17.12.2026
+
+- Der bisherige Klartext-Store-Key master150_chat_pro_v1 wird für neue Daten durch einen v2-Umschlag ersetzt: PBKDF2-SHA-256 (210.000 Iterationen), zufälliges 16-Byte-Salt, nicht exportierbarer AES-GCM-256-Schlüssel und neuer 12-Byte-IV je Schreibvorgang.
+- Die Passphrase wird nicht persistiert. Der Schlüssel und entschlüsselte Zustand leben nur in der entsperrten Sitzung. Sperren leert den In-Memory-Zustand und beendet Chat-Subscriptions; falsche Passphrase öffnet den Tresor nicht.
+- Vorhandene v1-Klartextdaten werden erst nach ausdrücklicher Passphrase-Bestätigung und erfolgreicher Read-back-Prüfung in place migriert. Ein fehlgeschlagener Schreibvorgang darf den Altbestand nicht als migriert markieren.
+- initial() gibt bei gesperrtem Tresor nur einen leeren Zustand zurück. Schreibvorgänge sind asynchron, verschlüsselt, serialisiert und gegen veraltete State-Revisionen geschützt.
+- Chromium-Regressionen prüfen: Erstaufbau, v2-Envelope ohne conversations-/Nachrichten-Klartextfelder, gesperrten API-Zugriff, falsche Passphrase, erneutes korrektes Entsperren, erhaltene Nachrichten nach Entsperren und Migration eines v1-Altbestands ohne Klartext in localStorage. Die bestehenden Failure-Injection-Tests für Speichern/Löschen bleiben bestehen.
+- **Keine Produktfreigabe:** lokale Verschlüsselung ist nicht Ende-zu-Ende. Serveradapter-Zustellung, Konto-/Geräteverwaltung, Wiederherstellungsschlüssel, E2E-Schlüsselaustausch und Dateiübertragung bleiben offen. Bestehende neun Release-Gates werden nicht automatisch geschlossen.
+
+
+- **CI-Nachbesserung des Chat-Tresors:** Der erste Experience-Chromium-Lauf stoppte im absichtlich injizierten Speicherfehlerfall an einer zu engen Textassertion: Die Oberfläche meldete „Nicht verschlüsselt gespeichert“, während der Regressionstest die allgemeinere Formulierung „Nicht gespeichert“ verlangte. Die Meldung wird nun explizit mit „Nicht gespeichert“ beginnen; das Fehlerverhalten und die Daten-Rollback-Prüfung bleiben unverändert. Zugleich wurden die älteren Datenschutzabschnitte dieses Dokuments auf den neuen v2-Verschlüsselungsstand und den noch offenen v1-Migrationszustand aktualisiert. Der neue Commit benötigt einen vollständigen frischen CI-Lauf.
+
+
+- **CI-Anpassung nach Tresor-Einführung:** Der Emoji-Browsernachweis las eine gespeicherte Nachricht noch direkt über H.Store aus dem alten Klartextschema. Das widerspricht dem neuen Tresorvertrag. Der Test liest den entschlüsselten Inhalt jetzt ausschließlich über ChatPro.all() und prüft parallel, dass H.Store nur den v2-Ciphertext-Umschlag ohne conversations-Klartextfeld enthält. Der Produktionscode wurde für diese Korrektur nicht verändert; ein neuer Experience-Lauf ist erforderlich.
+
+
+- **Test-Runner-Integration nach Chat-Tresor:** Der dynamische Formular-Accessibility-Test und der echte NVDA-Sprachtest starteten Chat Pro noch über den alten sofort sichtbaren „Neue Unterhaltung“-Button. Seit dem lokalen Tresor ist davor die Passphrase-Gate-Seite sichtbar. Beide Test-Launcher schließen jetzt im isolierten Browserprofil den regulären Setup-/Migrations-/Unlock-Schritt ab; der NVDA-Test liest zusätzlich den zugänglichen Namen des Tresor-Passphrase-Feldes über den echten Speech Viewer, bevor er den Test-Tresor öffnet. Keine Produkt-Sicherheitsprüfung wird übersprungen. Der nächste CI-Lauf muss beide Korrekturen bestätigen.
+
+
+- **Wiederverwendung des Chat-Tresors in Accessibility-Läufen:** Der dynamische Formular-Test startet Chat Pro mehrfach in derselben Browserseite (Desktop-Formularprüfung und späteres 390px-Mobile-Layout). Nach dem ersten Setup bleibt der Tresor im Arbeitsspeicher entsperrt; spätere Fenster zeigen deshalb direkt die Navigation statt erneut die Passphrase-Gate-Seite. Der Launcher unterscheidet jetzt explizit: Gate sichtbar → Testpassphrase verarbeiten; Navigation bereits aktiv → bestehenden entsperrten Tresor wiederverwenden. So wartet der zweite mobile Lauf nicht auf ein absichtlich nicht gerendertes Gate.
+
+
+- **NVDA-Chat-Fixture:** Der NVDA-Test beantwortet jetzt nach dem Tresor-Setup auch den echten Dialog zur Benennung der Test-Unterhaltung mit einem kontrollierten Prompt-Fixture. Playwright verwirft nicht mehr versehentlich den nativen Dialog, bevor das Nachrichtenfeld für die NVDA-Sprachausgabe geöffnet wird.
+
+
+### Chat Pro – Auto-Sperre beim Schließen des letzten Fensters – 17.12.2026
+
+- Schließt der Nutzer eines von mehreren geöffneten Chat-Pro-Fenstern, bleibt die gemeinsame entschlüsselte Sitzung für die verbleibenden Fenster verfügbar.
+- Entfernt der Fenster-Manager das letzte gemountete Chat-Pro-Fenster, werden Event-Listener/Subscriptions bereinigt, der CryptoKey und der entschlüsselte In-Memory-Zustand verworfen und der Vault-Status auf erneutes Entsperren gesetzt. Der v2-Ciphertext wird nicht gelöscht oder neu geschrieben.
+- Der Refresh-Pfad stellt nach erfolgreichem Entsperren die aktive (oder erste vorhandene) Unterhaltung und ihre Subscription wieder her.
+- Chromium-Regression: Einzelfenster schließen bei zwei offenen Fenstern lässt den Tresor entsperrt; letztes Fenster schließen sperrt den Tresor; erneutes Öffnen verlangt Passphrase und entschlüsselt den gespeicherten Altbestand erneut ohne Änderung des Ciphertexts.
+- **Grenze:** Keine zeitgesteuerte Inaktivitätssperre, kein E2E und kein Recovery-Key. Der neue Head benötigt den vollständigen 19-Workflow-Lauf.
+
+
+### Chat Pro – stärkerer PBKDF2-Work-Factor und Legacy-v2-Kompatibilität – 17.12.2026
+
+- Neue v2-Tresore verwenden PBKDF2-HMAC-SHA-256 mit 600.000 Iterationen, zufälligem 16-Byte-Salt und AES-GCM-256. Der bisherige 210.000er v2-Work-Factor bleibt explizit allowlisted und kann weiterhin entschlüsselt werden.
+- Ein geöffneter Alt-Tresor behält seinen tatsächlichen Iterationswert im Arbeitsspeicher. Schreibvorgänge kennzeichnen den Ciphertext nicht fälschlich als 600.000er, wenn der Schlüssel mit 210.000 Iterationen abgeleitet wurde. Eine ausdrückliche Re-Key-Migration für solche Altarchive bleibt offen.
+- Chromium-Regression: neu erstellter Tresor enthält 600.000 im Envelope; ein separat mit echter 210.000er-PBKDF2-Ableitung verschlüsselter v2-Altbestand wird erfolgreich entschlüsselt und bleibt verschlüsselt gespeichert.
+- Begründung: OWASP nennt 600.000 PBKDF2-HMAC-SHA-256-Iterationen als aktuellen empfohlenen Passwort-Work-Factor; NIST SP 800-132 verlangt mindestens 128 Bit zufälligen Salt-Anteil und fordert eine praktisch möglichst hohe Iterationszahl. Das ist eine sicherheitstechnische Orientierung, keine Behauptung einer E2E-/FIPS-Zertifizierung.
+- Der A–Z-Markdown-Kopf wurde mit dem bereits im JSON/CI geprüften Kandidaten-Snapshot synchronisiert: 72 Basis + 24 dynamische = 96 Registry-Apps; 124 statische + 10 Modul- + 1 System-ID = 135 eindeutige Zuordnungen; 39 offene benannte Pläne; 240 unbenannte Sollplätze. Die dated Main-Historie blieb unverändert.
+
+
+- **KDF-Regression – Testdialog und Altbestand-Write-Back:** Der erste Experience-Lauf erreichte den Legacy-v2-Test, aber das HalDo-Willkommensdialogfenster lag beim direkten Öffnen per ChatPro.open() über dem Tresorknopf. Der Test schließt das Modal jetzt unmittelbar nach dem Öffnen des Fensters. Der Legacy-Test prüft zusätzlich, dass nicht erlaubte Iterationswerte vor dem teuren PBKDF2-Schritt abgewiesen werden und dass neue Nachrichten in einem bestehenden 210.000er v2-Archiv mit unverändert korrekten 210.000er-Metadaten verschlüsselt gespeichert werden.
+
+
+### A–Z-Dokumentationsabgleich – 17.12.2026
+
+- Der PR-Kopf `6c35c00253ba199e87bbfc48c2cd69a5f67ce088` bestand zuvor alle 19/19 PR-Workflows. Die Experience-Suite prüfte Chat-Pro-Tresor, 600.000er-Neutresor, 210.000er-Altbestand, Fenster-Auto-Sperre und Sticker-/Shell-Regressionsprüfungen; die separate Anatomy-Suite bestand 10/10 und der App-Inventar-Audit endete erfolgreich mit 77/79 Arbeitsschritten.
+- In der zusätzlichen Markdown-Kontrolle wurde ein einzelner Zahlendrift gefunden: Kategorie K listete eine registrierte App statt der zwei JSON-Einträge (Emoji Pro Max + Keyboard Studio). Die Zeile ist korrigiert.
+- Der 92-App-/134-Mapping-Snapshot aus dem damaligen PR #146 vom 11.12.2026 ist nun ausdrücklich als historisch gekennzeichnet. Die Einleitung enthält keinen veralteten Branch-Head-Hash mehr.
+- `scripts/test-az-product-catalog.mjs` vergleicht jetzt jede der 26 Markdown-Kategoriezeilen und alle zwölf sichtbaren Zusammenfassungskennzahlen direkt mit der JSON-Quelle. Ein künftiger Drift zwischen Dokument und Registry schlägt fehl statt unbemerkt zu bleiben.
+
+
+### Chat Pro – Abbruch laufender Tresoroperationen – 17.12.2026
+
+- Sicherheitsreview des aktuellen v2-Tresors fand eine Lifecycle-Lücke: `lockVault()` kehrte zurück, solange `vaultReady=false`. Wenn das letzte Fenster während PBKDF2 für Setup, v1-Migration oder Unlock geschlossen wurde, konnte die bereits laufende Promise danach weiterlaufen und einen Schlüssel im Arbeitsspeicher hinterlassen bzw. einen Umschlag schreiben.
+- `vaultOperationGeneration` invalidiert nun jede laufende Setup-/Migrations-/Unlock-Operation beim Sperren, beim Entfernen des letzten Chat-Pro-Fensters und vor der Gesamtlöschung. Die asynchrone Operation prüft die Generation nach jedem WebCrypto-Schritt und unmittelbar vor dem Storage-Write. Ein verspäteter Abschluss darf einen bereits abgebrochenen Tresor nicht wieder entsperren.
+- Wird nur ein Fenster geschlossen und ein anderes Chat-Pro-Fenster bleibt offen, wird die gemeinsame Tresoroperation nicht abgebrochen.
+- Der Chromium-Test verzögert PBKDF2 deterministisch und schließt danach das letzte Fenster während Neuaufbau, v1-Migration und v2-Unlock. Er prüft, dass kein neuer Envelope nachträglich gespeichert wird, der v1-Altbestand bytegleich bleibt, der v2-Ciphertext unverändert ist und kein entschlüsselter Zustand über `ChatPro.all()` verfügbar bleibt.
+- Der neue Head benötigt einen vollständigen frischen CI-Lauf einschließlich Experience-System, NVDA, Accessibility, App-Inventar, Anatomie, Tresor und Media Studios. PR bleibt Draft; kein Merge/Pages-Deploy aus diesem Teilfix.
+
+### Chat Pro – ausdrückliches Re-Key alter 210k-v2-Archive auf 600k – 17.12.2026
+
+- Die zuvor dokumentierte KDF-Kompatibilitätsgrenze wurde durch einen eigenen, ausdrücklichen Re-Key-Schritt geschlossen: Bei geöffnetem 210k-Archiv erscheint eine Datenschutzaktion mit Eingabe der aktuellen sowie zweimal der neuen Passphrase. Dieselbe Passphrase kann beibehalten oder durch eine neue Passphrase ersetzt werden.
+- Re-Key verifiziert zunächst die alte Passphrase durch Entschlüsselung des gespeicherten Alt-Envelopes und vergleicht den entschlüsselten Datensatz mit dem aktuellen In-Memory-Zustand. Es wird ein neues 16-Byte-Salt, ein nicht exportierbarer AES-GCM-256-Schlüssel aus PBKDF2-HMAC-SHA-256/600.000 Iterationen und ein frischer 12-Byte-IV erzeugt.
+- Der neue Ciphertext wird vor dem Überschreiben des Alt-Envelopes wieder entschlüsselt und auf inhaltliche Gleichheit geprüft. Revision und serialisierter Altumschlag werden unmittelbar vor dem Storage-Write erneut verglichen; fehlgeschlagene Writes/Falschangaben sollen den alten 210k-Stand erhalten.
+- Chromium-Regression: falsche aktuelle Passphrase → Envelope bytegleich; absichtlich abgelehnter Store-Write → Envelope bytegleich; erfolgreiche Migration → Iterationsmetadaten 600k, neues Salt/IV/Ciphertext, Nachrichten lesbar nach explizitem Sperren und frischem Entsperren.
+- Der neue Head benötigt einen vollständigen frischen 19-Workflow-Lauf. PR #289 bleibt Draft, kein Merge/Pages-Deploy; Chat Pro bleibt ohne E2E, sichere Konten-/Mehrgeräte-Zustellung, Wiederherstellungsschlüssel und Dateiübertragung.
+
+## PR #289 – Feldbeschriftungs-Regressionen und vollständiger CI-Nachweis (17.12.2026)
+
+**Geprüfter PR-Kopf:** `fe1e27f62a9600a650b78454b746a765c0051b12` · **GitHub Actions:** 19/19 Pull-Request-Workflows erfolgreich · PR #289 bleibt Draft, offen und ungemergt.
+
+- Experience System [Run #50081077419](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077419): **36/36 Chromium-Checks**. Die neu ergänzte Emoji-Pro-Max-Prüfung bestätigt für jedes Textfeld, Auswahlfeld und Textarea ein sichtbares zugeordnetes Label oder einen zugänglichen Namen sowie eindeutige Feld-IDs (**1/1 neuer expliziter Accessibility-PASS-Block**).
+- Media Studios [Run #50081077027](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077027): **27/27 aktive Media-Studio-Chromium-Checks**, **15/15 echte Haupt-Shell-Integrationschecks** und **12/12 Musikprojekt-ZIP-Portabilitätschecks**. Die neue Song-Studio-Prüfung bestätigt Beschriftungen für Songidee, Lyrics, Sprache, Genre, Stimmung, Gesang, Dauer, Tempo und Instrumentwünsche sowie eindeutige Feld-IDs (**1/1 neuer expliziter Accessibility-PASS-Block**).
+- App-Inventar/A–Z [Run #50081077123](https://github.com/haldoaios-Official/HalDo/actions/runs/50081077123): erfolgreich; Projektkatalog, Dateigrößen, Registry, A–Z-Kategorien und die sequenzierten Chromium-Regressionen wurden geprüft.
+- 3D-Anatomie [Run #50081075653](https://github.com/haldoaios-Official/HalDo/actions/runs/50081075653): **34/34 Anatomy-Browserchecks**; der zusammengesetzte Skelett-Viewer lädt **179/179 lokale GLB-Teile**. Dieser Geometrie-/Viewer-Nachweis ist keine klinische Vollständigkeitsfreigabe.
+- NVDA, Arztbuch-Tresor sowie die übrigen 14 Workflows sind für denselben PR-Head ebenfalls erfolgreich abgeschlossen.
+
+Die strukturierte Evidenz führt die zwei neuen Feldbeschriftungsprüfungen als getrennte 1/1-Teilsuites und pinnt ihre jeweiligen erfolgreichen Workflows auf den exakten PR-Head. Die bestehenden Reifegrade werden ausdrücklich nicht hochgestuft: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten**. Alle neun Release-Gates pro Teilnachweis bleiben offen. Insbesondere bestehen weiterhin die dokumentierten Grenzen: Emoji-Szenen liegen separat unverschlüsselt im Browser-Speicher; es gibt keinen produktiven Bildprovider; das Musikstudio besitzt keinen produktiven KI-Musik-/Gesangsprovider; Chat Pro besitzt keinen produktiven Server-/E2E-Dienst. Ein erfolgreicher CI-Lauf ist weder Produktfreigabe noch Merge oder GitHub-Pages-Deploy. `main` und die veröffentlichte Website wurden durch diesen PR-Lauf nicht verändert.
+
+### Emoji Pro Max – lokaler verschlüsselter Szenen-Tresor und Migrations-Rollback – 17.12.2026
+
+- Die zuvor dokumentierte Klartext-Speichergrenze wurde durch einen eigenständigen lokalen Szenen-Tresor ersetzt. Neue und bestätigte migrierte Szenen werden mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen), zufälligem 16-Byte-Salt und AES-GCM-256 gespeichert; pro Write wird ein frischer 12-Byte-IV erzeugt.
+- Der vorhandene Klartextarray wird erst nach expliziter Passphrase-Eingabe und zweimaliger Bestätigung migriert. Der Code erstellt eine verschlüsselte Staging-Kopie, prüft den Hauptumschlag durch Read-back/Entschlüsselung und entfernt danach das Staging. Die Chromium-Regression injiziert Quota-Fehler für Staging und Hauptumschlag und prüft, dass der gesamte ursprüngliche Klartextbestand bytegleich erhalten bleibt.
+- Der dedizierte Tresor-Test verifiziert außerdem: falsche Passphrase exponiert keine Szenen über HalDo.EmojiPro.getScenes(); fehlgeschlagene verschlüsselte Updates ändern weder Ciphertext noch bestätigte In-Memory-Szenen; bestätigtes Löschen bleibt im v1-Ciphertext-Format; pagehide und Schließen des letzten Emoji-Fensters sperren den Tresor, räumen Event-Handler auf und geben keine entschlüsselten Szenen mehr über die API zurück.
+- **Nachweis:** Experience-System-Run [#50105804916](https://github.com/haldoaios-Official/HalDo/actions/runs/50105804916), PR-Code-Commit d6ae0538a8f7614017b640d6b2103fb04015603b: **38/38 Chromium-Checks**, einschließlich 1/1 eigenem Emoji-Pro-Tresor-PASS-Block. Das ist ein Teilnachweis für den lokalen Browser-Datenlebenszyklus, keine Produkt-/App-Vollfreigabe.
+- **Offene Grenze:** Passphrase wird nicht gespeichert/übertragen; kein Passwort-Reset, Recovery-Key oder Cloud-/Mehrgeräte-Weg. Die Porträts bleiben öffentliche statische Website-Dateien. Im entsperrten Zustand ist die Szene für JavaScript derselben Website erreichbar. Kein E2E und weiterhin kein produktiver KI-Bildprovider oder privater Foto-Upload. Emoji Pro Max bleibt partial; alle neun individuellen Abnahme-Gates bleiben offen. PR #289 bleibt Draft und ungemergt; main und Pages werden nicht verändert.
+
+
+
+### Musikstudio – verspätete Lyrics-Antwort nach Fensterschluss verwerfen – 18.12.2026
+- Die erneute vollständige CI-Runde auf Commit `e66134850f36a1f422e624c1336a68522fda501d` endete mit **19/19 erfolgreichen Workflows**; keine fehlgeschlagenen oder wartenden Läufe.
+- Im Lifecycle-Audit wurde eine konkrete Race-Condition gefunden: Ein verbundener Lyrics-Provider kann nach dem Schließen des zugehörigen Musikstudio-Fensters noch antworten. Ohne Lebenszyklusprüfung wurde das Ergebnis anschließend in den Projektentwurf übernommen und gespeichert, obwohl das Fenster bereits geschlossen war.
+- Produktionskorrektur: Lyrics- und Audio-Provider-Ergebnisse werden nach jedem relevanten asynchronen Übergang gegen den Fensterstatus geprüft. Verspätete Ergebnisse werden verworfen; ein später Audio-Download wird bei Fensterschluss abgebrochen, bevor weitere Daten gelesen oder importiert werden. Fehler- und Button-Aufräumcode verändert keine geschlossene Fensterinstanz mehr.
+- Browserregressionen: Kontrollierte, verzögerte Lyrics- und Audio-Adapter halten ihre Antworten zurück, während das Fenster geschlossen wird. Zusätzlich wird der Fensterschluss nach einem bereits committed IndexedDB-Binärschreibvorgang, aber vor Rückkehr des asynchronen Commit-Callbacks simuliert. In allen Fällen müssen Projekt-Snapshot und Medienbestand unverändert bleiben.
+- **Prüfstatus dieser neuen Korrektur:** Code und Regression sind auf dem neuen PR-Branch committed; der neue Head benötigt seinen eigenen vollständigen CI-Lauf. Der vorherige 19/19-Nachweis gilt ausschließlich für `e661348`, nicht automatisch für den neueren Commit.
+- Produktgrenze unverändert: Es ist ein Lifecycle-/Datenintegritätsfix. Kein produktiver KI-Lyrics-, Gesangs- oder Text-to-Music-Provider wird dadurch bereitgestellt. PR #289 bleibt Draft; `main` und GitHub Pages bleiben unverändert.
+
+
+### PR #289 – vollständiger Head-Nachweis und NVDA-Erweiterung – 18.12.2026
+
+- Exakter PR-Head `de5daef6c56027fa9194e958db61b0991b0453ad`: **19/19 Actions-Workflows erfolgreich**, 0 fehlgeschlagen. Vergleich: 382 Commits ahead, 0 behind `main`.
+- Die NVDA-Suite wurde auf acht HalDo-Apps erweitert. Der reale Screenreader-/Speech-Viewer-Test meldete **13/13 tatsächliche Sprachausgaben**; neu geprüft werden Emoji Pro Max (Tresor-Passphrase, Szenenbeschreibung) und Musikstudio Song Studio (Songidee, Lyrics, Sprache). Die dynamische Accessibility-Suite bestand mit 31/31, die Haupt-Shell-Accessibility mit 3/3 und native Autofill mit 5/5.
+- Experience System: 38/38 Chromium-Checks. Media Studios: 33/33 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätschecks. App Inventory: 320 PASS-markierte Logzeilen, 1.009/1.009 bytegenaue Projektkatalogeinträge. Farbige Anatomie: 34/34 Browserchecks und 179/179 geladene lokale GLB-Teile.
+- Live-Smokes im App-Inventar prüfen ausschließlich die schon veröffentlichte `main`-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Dies ist kein PR-Branch-Deployment.
+- Strukturierte Testmetadaten wurden in `app-acceptance-evidence.json` auf diesen exakten Head und die zugehörigen Run-URLs aktualisiert. Der Katalog wird nach der Dokumentationsänderung bytegenau synchronisiert.
+- Abnahmegrenze unverändert: 0 vollständig akzeptierte Apps, 10 partial, 86 individuell offen; alle neun Release-Gates bleiben offen. PR bleibt Draft; kein Merge, kein Pages-Deploy und keine Änderung an `main`.
+
+
+## PR #289 – vollständiger CI- und Browsernachweis (18.12.2026)
+
+**Exakter vollständig geprüfter Code-Head:** `7914469590ff0b289088ac7ba192acb49932dc6a` · **PR #289:** offen, Draft, nicht gemergt · **GitHub Actions:** 19/19 erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+
+- [Colorful Anatomy App – Run 50305409119](https://github.com/haldoaios-Official/HalDo/actions/runs/50305409119): kanonischer Anatomie-Browser 34/34, Skelett-/Quellraumphase 11/11 und 179/179 GLB-Teile im sichtbaren Viewer. Vier Becken-GLBs bleiben quellgetrennt; 36 regionale Kandidaten verweisen auf SHA-geprüfte Quellen. Keine klinische Freigabe.
+- [Experience System – Run 50305408502](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408502): 38/38 Chromium-Checks, 31/31 dynamische Accessibility-Checks, 3/3 Haupt-Shell-Accessibility-Checks und 5/5 native Autofill-Checks; 96 PASS-markierte Protokollzeilen. Chat Pro 5/5, Emoji Pro Max 3/3 app-spezifische Erfahrungsblöcke.
+- [Media Studios – Run 50305408477](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408477): 33/33 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Geprüft sind u. a. textabhängige lokale Melodieentwürfe, echter WAV-/MIDI-Export, Audio-Binärspeicherung und -Rollback, Video-WebM-Export sowie Abbruch bei Fensterschluss.
+- [NVDA – Run 50305408408](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408408): 13/13 echte Sprachausgaben über acht Apps; darin Emoji Pro Max (2) und Musikstudio Song Studio (3).
+- [App Inventory Audit – Run 50305408600](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408600): 320 PASS-markierte Logzeilen; 1.009/1.009 getrackte Dateien, Pfade und Byte-Größen; Haupt-Shell-Struktur 3/3; read-only Live-Smokes für Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- [Arztbuch Encrypted Vault – Run 50305408562](https://github.com/haldoaios-Official/HalDo/actions/runs/50305408562): alle Workflow- und Browserjobs erfolgreich; die vorhandenen Vault-/Legacy-/Fallmanagement-Teilnachweise bleiben partiell.
+
+Die drei Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `main`-Website**. Sie beweisen keinen Deploy dieses PR-Branches. Der PR-Branch ist nicht veröffentlicht; `main` und GitHub Pages wurden nicht verändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
+
+**Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `7914469590ff0b289088ac7ba192acb49932dc6a`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.
+
+
+## PR #289 – vollständiger CI- und Browsernachweis (18.12.2026, aktualisiert)
+
+**Exakter vollständig geprüfter Code-Head:** `6ada7fd41cb368fabc1f3e45f68219b94e11ae96` · **PR #289:** offen, Draft, nicht gemergt · **GitHub Actions:** **19/19 erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- [Colorful Anatomy App – Run 50309550009](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550009): kanonischer Anatomie-Browser 34/34. Im sichtbaren WebGL-Skelett wurden **179/179 lokale GLB-Teile** geladen. Vier Becken-GLBs bleiben in einem separaten Quellraum; die Quelltransformationen bleiben bei Kameraänderungen erhalten. Alle 36 regionalen Kandidaten verweisen auf exakte SHA-geprüfte GLB-Pfade und Quellräume; Solver-Felder sind weiterhin null. Keine klinische Fachabnahme.
+- [Experience System – Run 50309550284](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550284): 38/38 Chromium-Checks, 31/31 dynamische Accessibility-Checks, 3/3 Haupt-Shell-Accessibility-Checks und 5/5 native Autofill-Checks; 96 PASS-markierte Protokollzeilen. Chat Pro 5/5 und Emoji Pro Max 3/3 app-spezifische Erfahrungsblöcke.
+- [Media Studios – Run 50309549883](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549883): 33/33 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen. Der deterministische Fensterschluss-Test bestätigt nach abgeschlossenem IndexedDB-Binärcommit den Rollback, ohne das Projekt zu verändern. Außerdem geprüft: WAV-/MIDI-Export, Audio-Decodierung, Mikrofonaufnahme, WebM-Export und Abbruch laufender Videoexporte.
+- [NVDA – Run 50309550041](https://github.com/haldoaios-Official/HalDo/actions/runs/50309550041): 13/13 echte Sprachausgaben über acht Apps; darin Emoji Pro Max (2) und Musikstudio Song Studio (3).
+- [App Inventory Audit – Run 50309549923](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549923): 320 PASS-markierte Logzeilen; 1.009/1.009 Katalogdateien mit korrekten Pfaden und Byte-Größen; Haupt-Shell-Struktur 3/3; read-only Live-Smokes für Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- [Arztbuch Encrypted Vault – Run 50309549978](https://github.com/haldoaios-Official/HalDo/actions/runs/50309549978): Tresor-Kern 7/7, Sicherheitsrandfälle 4/4 und Legacy-V1-Kompatibilität 5/5; auch Patienten-/Fallverwaltung sowie verschlüsselte Dokumente, Einwilligungen und Überweisungen bestanden ihre Browserprüfungen.
+
+Die Live-Pages-Smokes prüfen ausschließlich die **bereits veröffentlichte `main`-Website**. Sie beweisen keinen Deploy dieses PR-Branches. Der PR-Branch wurde nicht veröffentlicht; `main` und GitHub Pages wurden nicht verändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig freigegebene Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro besitzt keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji-Szenenverarbeitung ist keine KI-Bildgenerierung; Music Studio hat keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Nachweise sind keine medizinische Fachabnahme.
+
+**Nachweisgrenze:** Dieser Snapshot bezieht sich auf den vollständig getesteten Code-Head `6ada7fd41cb368fabc1f3e45f68219b94e11ae96`. Der anschließende Evidenz-/Dokumentationscommit erhält einen eigenen vollständigen CI-Lauf; er gilt erst nach dessen Abschluss als geprüft.
+
+
+### PR #289 – NVDA-/Accessibility-Nachweis und Evidenzsynchronisierung – 18.12.2026
+- Auf dem exakten Code-Head `fc891a77c927881f7538bed4b0bda843c377699b` sind **19/19 Pull-Request-Workflows erfolgreich** abgeschlossen.
+- NVDA: **29/29 echte Sprachausgaben** über acht Apps. Die beiden Emoji-Porträtfelder werden getrennt als „Persönliches Foto für Person A“ und „Persönliches Foto für Person B“ angesagt; Musikstudio-Song-Studio-Felder sind ebenfalls enthalten.
+- Dynamische Formular-/Keyboard-/Mobile-Accessibility: **45/45**; Experience Chromium **38/38**; Haupt-Shell-Accessibility **3/3**; natives Autofill **5/5**.
+- Media Studios: **33/33** Core-, **15/15** echte Haupt-Shell- und **12/12** ZIP-Portabilitätsprüfungen.
+- Colorful Anatomy: **34/34** kanonische Browserprüfungen und **179/179** lokale GLB-Teile im sichtbaren Skelett-Viewer; keine klinische Freigabe.
+- Inventur: **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Project-Catalog-Größen; A–Z-/Shell-Verträge sowie read-only Main-Pages-Smokes Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6 bestanden.
+- Die Acceptance-Metadaten und der Acceptance-Testvertrag wurden auf diesen nachgewiesenen Code-Head synchronisiert. Die Produktreife bleibt unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
+- PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. Der neue Evidenz-/Dokumentationscommit muss seinen eigenen vollständigen PR-CI-Lauf bestehen.
+
+
+### PR #289 – NVDA-Live-Region und vollständiger 19/19-Nachweis – 18.12.2026
+- Exakter vollständig geprüfter Code-Head: `c7d89c411a30b28f0d289a550a1eb26034eb30a9`; alle **19/19** Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+- NVDA: **29 echte Sprachansagen** über acht Apps: 28 Feldansagen plus eine neue Emoji-Pro-Max-Live-Region-Ansage. Zusammen mit dem getrennten JavaScript-Fehlercheck sind **30/30 Gesamtprüfungen** erfolgreich.
+- Die neue Emoji-Statusprüfung verifiziert `role=status`, `aria-live=polite`, die sichtbare Statusänderung und die tatsächliche Ausgabe durch die NVDA-Sprach-Engine. Der Aktionsbutton heißt korrekt „Szene aus Text erstellen“ und behauptet keine verfügbare KI-Bildgenerierung.
+- Dynamische Formular-/Keyboard-/Mobile-Accessibility: **45/45**; Experience Chromium **38/38**; Haupt-Shell-Accessibility **3/3**; natives Autofill **5/5**.
+- Inventur: **80/80 Schritte**, **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Project-Catalog-Größen; Pages-Smokes auf dem bereits veröffentlichten Main: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- Media Studios: **33/33**, **15/15**, **12/12**; Colorful Anatomy **34/34** und **179/179** GLB-Teile. Keine KI-/Medizin-/Produktvollfreigabe daraus ableiten.
+- Die strukturierte Acceptance-Evidenz führt den neuen Live-Region-Nachweis separat mit 1/1. Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis offen.
+- PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy. Der neue Dokumentations-/Evidenzcommit benötigt seinen eigenen frischen vollständigen CI-Lauf.
+
+
+### PR #289 – Abnahme-Evidenz auf den vollständigen 19/19-Head synchronisiert – 18.12.2026
+
+- Exakter PR-Code-Head `3603b9c47adb69635de954ef114e1aaf6e2c6dc1`: **19/19 GitHub-Actions erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+- Experience: **38/38** Chromium, **45/45** dynamische Accessibility, **3/3** Haupt-Shell-Accessibility, **5/5** native Autofill.
+- NVDA: **29/29 echte Sprachansagen** über acht Apps; die Emoji-Live-Region wird wirklich gesprochen; **30/30** Gesamtprüfungen.
+- Media Studios: **33/33** Kern-, **15/15** Haupt-Shell- und **12/12** ZIP-Portabilitätsprüfungen.
+- Anatomie: **34/34** kanonische Chromium-Prüfungen und **179/179** geladene lokale GLB-Teile; Becken-Quellgruppe bleibt isoliert; keine medizinische Fachfreigabe.
+- Inventur: **80/80** Workflow-Schritte, **321 PASS-markierte Logzeilen**, **1.009** getrackte Dateien mit bytegenauen Kataloggrößen.
+- `app-acceptance-evidence.json` und `scripts/test-app-acceptance-gate.mjs` sind auf denselben exakten Head und die neuen Run-URLs synchronisiert; die neue Anatomie-Regression und die NVDA-Live-Region werden commitgenau geprüft. Der Projektkatalog wurde auf die geänderten Byte-Größen aktualisiert.
+- Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Server/E2E-Dienst, Emoji Pro Max keinen produktiven KI-Bildprovider/Recovery-Weg, Music Studio keinen produktiven KI-Song-/Gesangsprovider.
+- PR #289 bleibt Draft und ungemergt; kein PR-Branch-Deploy. `main` und GitHub Pages bleiben unverändert. Dieser Dokumentations-/Evidenzcommit benötigt seinen eigenen vollständigen PR-CI-Lauf.
+
+
+### Video Studio – Screenreader-Namen und Tastatur-Sortierung – 18.12.2026
+
+- Die Clip-Sortierknöpfe tragen jetzt sprechende, dateibezogene Namen („Clip … nach oben/unten verschieben“) statt nur der sichtbaren Pfeilzeichen.
+- Die Videovorschau hat einen zugänglichen Namen; die dynamische Meldung nutzt `role=status` / `aria-live=polite`; die Exportfortschrittsanzeige erhält `role=progressbar`, Min/Max/Current-Werte und aktualisiert den ARIA-Wert synchron zur sichtbaren Füllbreite.
+- Die Media-Studio-Chromium-Regressionssuite prüft die Semantik, die eindeutigen Clipnamen, Disabled-Zustände an den Listenrändern sowie die Sortierung mit fokussiertem Button und Enter-Taste. Der Zusatzclip wird anschließend entfernt, damit die bestehenden Exporttests denselben Einzelclip-Testaufbau behalten.
+- Status: implementiert auf dem PR-Branch; der neue Media-/Accessibility-CI-Lauf muss diese Änderung noch auf dem exakten Commit bestätigen. Keine Freigabe von Video Studio allein durch diesen Code-Nachtrag.
+
+
+### Video Studio – Chromium-Testreihenfolge korrigiert – 18.12.2026
+
+- Der erste CI-Lauf bestätigte die neuen Video-Studio-Accessibility-Assertions und die Enter-Sortierung. Er deckte danach einen Fehler in der Testreihenfolge auf: Der hinzugefügte Zusatzclip wurde vor der bestehenden Import-Statusassertion entfernt.
+- Der Testblock ist nun hinter die erfolgreiche Import-Statusprüfung verschoben. Danach entfernt er den Zusatzclip wieder; die nachfolgenden Vorschau-/Exportregressionen behalten den ursprünglichen Einzelclip-Aufbau.
+- Der App-Code bleibt unverändert. Die geänderte Testsequenz benötigt einen neuen vollständigen Media-/PR-CI-Lauf.
+
+### PR #289 – Video-Studio-Accessibility bestanden und Evidenz synchronisiert – 18.12.2026
+
+- Exakter PR-Code-Head `921aec096c8d1740e2586c4e77a79a5d00519c51`: **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+- Video Studio hat jetzt zugängliche Namen für Videovorschau und Clip-Sortierung, eine höfliche Status-Live-Region sowie eine beschriftete ARIA-Fortschrittsanzeige mit synchronisiertem Wert. Die Clip-Sortierung wurde mit Fokus und Enter-Taste tatsächlich ausgeführt.
+- Der korrigierte Media-Lauf [50375235935](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235935) besteht **34/34** aktive Chromium-Checks, **15/15** Haupt-Shell-Checks und **12/12** ZIP-Portabilitätschecks. Dazu gehören realer WebM-Export und beide Fenster-Schließen-/Abbruchtests.
+- NVDA [50375235961](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235961): **29/29 echte Sprachansagen**, **30/30** Gesamtprüfungen. Experience [50375235975](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235975): 38/38, dynamische Accessibility 45/45, Basis-Accessibility 3/3, Autofill 5/5.
+- Anatomie [50375235898](https://github.com/haldoaios-Official/HalDo/actions/runs/50375235898): 34/34 und 179/179 lokale GLB-Teile; keine medizinische Fachfreigabe.
+- Inventur [50375236035](https://github.com/haldoaios-Official/HalDo/actions/runs/50375236035): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009 Dateien bytegenau im Katalog; Acceptance-Gate PASS. Live-Smokes testen Main, nicht den PR-Branch.
+- `app-acceptance-evidence.json`, `scripts/test-app-acceptance-gate.mjs` und die drei Nachweisdokumente sind auf diesen exakten Head und die zugehörigen Run-URLs synchronisiert. Die Katalog-Byte-Größen der geänderten Dateien wurden aktualisiert.
+- Reifegrade unverändert: **0 accepted, 10 partial, 86 offen**; alle neun Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft/unmerged; kein PR-Branch-Deploy; `main` und GitHub Pages unverändert. Der nachfolgende reine Evidenz-/Dokumentationscommit benötigt seinen eigenen frischen 19/19-CI-Lauf.
+
+### Acceptance-Gate-Pin korrigiert – Video-Studio-Evidenzabgleich – 18.12.2026
+
+- Der erste vollständige CI-Lauf des Evidenz-Commits `ffcd66d1c0117669fa0c30c7919cec86dec87f1a` stoppte im Acceptance-Gate bei `music-studio-lyrics-driven-local-melody`: Die strukturierten Datensätze waren bereits auf den aktuellen Medien-/Experience-/NVDA-Lauf `921aec0` gesetzt, aber einige zugehörige Assertions hielten noch an historischen Commit-/Run-IDs fest.
+- Der Fehler war damit ein uneinheitlicher Nachweis-Pin, kein Fehler in der Song-Komposition oder im Video-Studio-Code. Die betroffenen Chat-/Emoji-Experience-, Emoji-Vault-, Musik-Lyrics-/Feld- und NVDA-Suiten sind jetzt paarweise auf die tatsächlich erfolgreichen aktuellen Workflow-Runs gesetzt.
+- Das Acceptance-Gate prüft die exakten Commit-/Run-Paare und hält zugleich alle neun Release-Gates pro Teilnachweis offen. Der korrigierte Evidenz-/Testcommit benötigt einen neuen vollständigen 19-Workflow-Lauf.
+- Der zuvor vollständig bestandene Produkt-Code-Head `921aec0` bleibt unverändert getestet; `main` und GitHub Pages werden nicht verändert. PR #289 bleibt Draft und ungemergt.
+
+
+### PR #289 – NVDA-Hörtest-Korrektur, Evidenzabgleich und vollständiger 19/19-Nachweis – 18.12.2026
+
+**Exakter vollständig geprüfter PR-Head:** `b07af61fa9ffa7523f3dacd310424b6c43a1c7af` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) offen, Draft, nicht gemergt · **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- **Fehlerursache und Korrektur:** Auf dem vorherigen Test-Head `a4ca5849a60e5cef23f9faa86230b5c2427e094b` stoppte der NVDA-Workflow `50380775427` an einer statischen JavaScript-Assertion: Der Test suchte den englischen Wortlaut „PR #289 remains Draft“, während das PowerShell-Skript korrekt den deutschen Text „PR #289 bleibt Draft“ enthält. Der Guard lief vor dem Start der NVDA-Sprachausgabe; dies war ein Fehler im Testvertrag, kein Fehler in den App-Feldern oder in NVDA. Die Assertion wurde auf den tatsächlich verwendeten deutschen Wortlaut korrigiert und mit einer frischen vollständigen Workflow-Runde erneut geprüft.
+- **NVDA:** [Run 50381289651](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289651) bestätigt **29/29 echte Sprachansagen** über acht Apps und **30/30 Gesamtprüfungen**. Die Emoji-Pro-Max-Statusmeldung aus der höflichen Live-Region wird gesprochen; beide persönlichen Porträtfelder von Person A und Person B und die Musikstudio-Songfelder werden mit ihren zugänglichen Namen ausgegeben. Die zusätzliche manuelle Hörbestätigung auf einem persönlichen Windows-Gerät ist damit nicht ersetzt.
+- **Experience System:** [Run 50381289586](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289586) besteht **38/38** Experience-Chromium-, **45/45** dynamische Formular-/Keyboard-/Mobile-Accessibility-, **3/3** Haupt-Shell-Accessibility- und **5/5** native Autofill-Checks; 110 PASS-markierte Logzeilen.
+- **Media Studios:** [Run 50381289705](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289705) besteht **34/34** Media-Core-, **15/15** Haupt-Shell- und **12/12** ZIP-Portabilitätsprüfungen. Video-Vorschau, Live-Status, ARIA-Fortschritt und Tastatur-Sortierung sowie echter WebM-Export und Abbruchpfade sind enthalten.
+- **Colorful Anatomy:** [Run 50381289741](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289741) besteht **34/34** kanonische Browserprüfungen und lädt **179/179** lokale GLB-Teile im sichtbaren WebGL-Skelett. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe; dies ist keine medizinische oder klinische Fachfreigabe.
+- **App Inventory:** [Run 50381289674](https://github.com/haldoaios-Official/HalDo/actions/runs/50381289674) besteht **80/80 Workflow-Schritte** mit **320 PASS-markierten Logzeilen** und **1.009/1.009** getrackten Dateien samt bytegenauen Kataloggrößen; Acceptance-Gate `PASS`. Read-only-Smokes auf der bereits veröffentlichten Main-Website: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- Die Acceptance-Evidenz wurde auf den vollständigen 19-Workflow-Snapshot dieses Heads synchronisiert; 31 betroffene Teilnachweis-Suiten sind an die tatsächlich erfolgreichen Run-IDs gebunden. Der separate Produkt-Code-Head bleibt `921aec096c8d1740e2586c4e77a79a5d00519c51`: Der Vergleich zum neuen CI-Head umfasst sieben Commits und acht geänderte Dateien, ausschließlich Tests, Evidenz, Katalog und Dokumentation; keine Produktmodule wurden geändert.
+
+**Produktabnahme bleibt unverändert:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Chat Pro hat keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider, keine Passwortwiederherstellung und keine private Fotoablage; Music Studio keinen produktiven KI-Song-/Stimmprovider. Die Anatomie-Prüfungen sind keine medizinische Fachabnahme.
+
+**Freigabegrenze:** PR #289 bleibt Open · Draft · ungemergt. Kein PR-Branch-Deploy; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – vollständige Neuprüfung auf Branch-Head 66de20a (18.12.2026)
+
+**Exakter geprüfter Head:** `66de20ac1ee376531377d1dee561a4c45a85c662` · **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #289 ist weiterhin Open · Draft · ungemergt.
+
+- **App Inventory Audit – [Run 50384026147](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026147):** 80/80 Workflow-Schritte erfolgreich, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien und bytegenau bestätigte Projektkatalog-Größen. Haupt-Shell-Struktur 3/3; read-only Live-Smokes auf der bestehenden Main-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50384026092](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026092):** 34/34 aktuelle Chromium-Checks und 179/179 lokale GLB-Teile im sichtbaren Skelett-Viewer. Die vier Becken-GLBs bleiben in einer getrennten Quellgruppe; dies ist keine medizinische oder klinische Fachfreigabe.
+- **Windows NVDA – [Run 50384026195](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026195):** 29/29 echte Sprachansagen über acht Apps und 30/30 Gesamtprüfungen. Emoji-Live-Status und Formularbeschriftungen werden gesprochen. Eine manuelle Hörbestätigung auf dem persönlichen Windows-Gerät bleibt separat erforderlich.
+- **Experience System – [Run 50384026097](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026097):** 38/38 Experience-Chromium-, 45/45 dynamische Accessibility-, 3/3 Haupt-Shell-Accessibility- und 5/5 native Autofill-Checks.
+- **Media Studios – [Run 50384026209](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026209):** 34/34 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätschecks. Echter WebM-Export und beide Fensterschluss-Abbruchfälle bestanden.
+- **Arztbuch – [Run 50384026093](https://github.com/haldoaios-Official/HalDo/actions/runs/50384026093):** Tresor-, Sicherheitsrandfall-, Legacy-Kompatibilitäts- und Patienten-/Fallverwaltungsprüfungen erfolgreich.
+- Die übrigen 13 Workflows desselben Heads – darunter Welcome, A–Z-Katalog, GLB-Asset-Audit, Shared Control, Router AI, Jarvis, Worker, Avatar, Storage, Budget, Wallpaper und Update Center – sind ebenfalls erfolgreich.
+
+Der Vergleich des Produkt-Code-Heads `921aec096c8d1740e2586c4e77a79a5d00519c51` mit `66de20ac1ee376531377d1dee561a4c45a85c662` zeigt 13 Commits und acht geänderte Dateien: ausschließlich Acceptance-Evidenz, Dokumentation, Projektkatalog und NVDA-/Acceptance-Testskripte. Die Produktmodule wurden in dieser Strecke nicht geändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen. Chat Pro hat keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Wiederherstellungsweg; Music Studio keinen produktiven KI-Song-/Stimmprovider.
+
+**Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. Die Live-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website; `main` und GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – vollständige Neuprüfung auf Branch-Head d93a7fe (18.12.2026)
+
+**Exakter geprüfter Head:** `d93a7fe90708567720bb5efdf8fc680a9aa15822` · **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #289 ist weiterhin Open · Draft · ungemergt.
+
+- **App Inventory Audit – [Run 50387989094](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989094):** 80/80 Workflow-Schritte erfolgreich, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien und bytegenau bestätigte Projektkatalog-Größen. Haupt-Shell-Struktur 3/3; read-only Live-Smokes auf der bestehenden Main-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50387989101](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989101):** 34/34 aktuelle Chromium-Checks, 11/11 Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren Skelett-Viewer. Die vier Becken-GLBs bleiben in einer getrennten Quellgruppe; dies ist keine medizinische oder klinische Fachfreigabe.
+- **Windows NVDA – [Run 50387989147](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989147):** 29/29 echte Sprachansagen über acht Apps und 30/30 Gesamtprüfungen. Emoji-Live-Status und Formularbeschriftungen werden gesprochen. Eine manuelle Hörbestätigung auf dem persönlichen Windows-Gerät bleibt separat erforderlich.
+- **Experience System – [Run 50387989156](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989156):** 38/38 Experience-Chromium-, 45/45 dynamische Accessibility-, 3/3 Haupt-Shell-Accessibility- und 5/5 native Autofill-Checks.
+- **Media Studios – [Run 50387989074](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989074):** 34/34 Media-Core-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätschecks. Echter WebM-Export und beide Fensterschluss-Abbruchfälle bestanden.
+- **Arztbuch – [Run 50387989204](https://github.com/haldoaios-Official/HalDo/actions/runs/50387989204):** Tresor-, Sicherheitsrandfall-, Legacy-Kompatibilitäts- und Patienten-/Fallverwaltungsprüfungen erfolgreich.
+- Die übrigen 13 Workflows desselben Heads – darunter Welcome, A–Z-Katalog, GLB-Asset-Audit, Shared Control, Router AI, Jarvis, Worker, Avatar, Storage, Budget, Wallpaper und Update Center – sind ebenfalls erfolgreich.
+
+Der Vergleich des Produkt-Code-Heads `921aec096c8d1740e2586c4e77a79a5d00519c51` mit `d93a7fe90708567720bb5efdf8fc680a9aa15822` zeigt 20 Commits und acht geänderte Dateien: ausschließlich Acceptance-Evidenz, Dokumentation, Projektkatalog und NVDA-/Acceptance-Testskripte. Die Produktmodule wurden in dieser Strecke nicht geändert.
+
+**Produktabnahme bleibt unverändert:** 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen. Chat Pro hat keinen produktiven Chat-Server und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Wiederherstellungsweg; Music Studio keinen produktiven KI-Song-/Stimmprovider.
+
+**Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. Die Live-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website; `main` und GitHub Pages blieben unverändert.
+
+### Chat Pro – Adapterannahme, Transportfehler und Idempotenzvertrag – 18.12.2026
+
+- Die ausgehende Chromium-Regression prüft nun sieben Antwortpfade: explizite Annahme, Ablehnung, leeres Objekt, Array-Antwort, falsch typisiertes `accepted`-Feld, `null` und ein abgelehntes Adapter-Promise.
+- Nur `{ accepted: true }` wird als serverseitig angenommen gewertet. Ein verworfenes Promise bleibt ein lokaler Fehlstatus; der Test kontrolliert zusätzlich, dass jede ausgehende Nachricht eine eigene, stabile Nachrichten-ID an den Adapter übergibt.
+- Der Adaptervertrag dokumentiert diese ID ausdrücklich als Idempotenzkennung: ein späterer echter Server muss Wiederholungen derselben Nachricht innerhalb derselben Unterhaltung deduplizieren und Gesprächsmitgliedschaft serverseitig autorisieren.
+- Dies ist weiterhin eine Adapter-/Chromium-Regression, kein produktiver Chatserver, keine Ende-zu-Ende-Verschlüsselung und keine bestätigte Mehrbenutzerzustellung. PR #289 bleibt Draft, bis der neue Commit die vollständige CI besteht.
+
+### Chat Pro – eingehende Nachrichten-Bursts verlustfrei serialisieren – 18.12.2026
+
+- Die Prüfung der revisionsgeschützten Tresor-Persistenz zeigte eine Parallelitätslücke: zeitgleiche Provider-Callbacks konnten denselben Ausgangsstand lesen; nach dem ersten erfolgreichen verschlüsselten Write wurden spätere Snapshots mit alter Revision korrekt abgewiesen, aber die eingehenden Nachrichten gingen dadurch verloren.
+- Alle aktiven Chat-Subscriptions teilen jetzt eine gemeinsame Promise-Warteschlange auf Modulebene. Der nächste Eintrag liest den aktuellen Tresorstand erst nach Abschluss des vorherigen Writes – auch dann, wenn zwei Chat-Fenster dieselbe Unterhaltung abonnieren. Beim Wechsel/Schließen der Subscription werden noch wartende Callback-Ereignisse verworfen; ein vorhandener Provider-Cleanup-Callback wird weiterhin ausgeführt.
+- Die Chromium-Regression sendet drei Nachrichten gleichzeitig über ein Abonnement und zwei weitere Nachrichten gleichzeitig über zwei getrennte Fenster, die dieselbe Unterhaltung abonnieren. Alle fünf müssen in der jeweiligen Reihenfolge in den verschlüsselten Chat-Zustand übernommen werden. Der gleiche Test deckt weiterhin XSS-Escaping, Deduplizierung, Eingabelimits und verworfene Providerfelder ab.
+- Zusätzlich wurde die neue ausgehende Adapterprüfung korrigiert und synchronisiert: Sie übergibt den vollständigen Testfall, wartet explizit auf den finalen Zustellstatus und prüft Promise-Ablehnung sowie ungültige Antworttypen.
+
+### Chat Pro – Experience-Test: Originalfenster vor zweiter Subscription fokussieren – 19.12.2026
+
+- Die vollständige CI-Runde auf dem vorherigen Head bestand 18/19 Workflows. Der einzige Fehler war ein Playwright-Timeout im Experience-Browser-Test: Beim Öffnen der zweiten Subscription lag das separate Chat-Fenster über dem ursprünglichen Fenster und fing dessen Klick ab.
+- Der Test bringt jetzt das ursprüngliche Chat-Pro-Fenster explizit mit `HalDo.Win.focus(...)` nach vorn und wartet auf das Ende der Fensteranimation, bevor die zweite Subscription für dieselbe Unterhaltung geöffnet wird.
+- Der Fehler war ein überlagerter Testklick, kein fehlgeschlagener Storage- oder Inbox-Assertion-Beleg. Die gemeinsame eingehende Persistenzwarteschlange bleibt unverändert; die Korrektur benötigt einen neuen vollständigen 19-Workflow-Lauf.
+
+### Chat Pro – Experience-Test: Pop-out vor ausgehenden Adaptertests fokussieren – 19.12.2026
+
+- Die vollständige Experience-Suite arbeitet absichtlich abwechselnd im ursprünglichen Chat-Fenster und im separaten Pop-out. Nach dem Inbox-Test wird das Originalfenster nach vorn geholt; die nachfolgenden ausgehenden Adaptertests und der Emoji-Übergabepfad arbeiten jedoch mit dem Pop-out.
+- Vor den ausgehenden Adapterfällen fokussiert der Test deshalb ausdrücklich das zweite Chat-Fenster und wartet die Fensteranimation ab. So wird ein zweiter pointer-interception-Timeout verhindert, statt nur den zuerst sichtbaren Klickfehler zu korrigieren.
+- Es werden ausschließlich Testfokus und Testsequenz angepasst; Chat-Pro-Funktionalität, Hauptfensterverwaltung und die gemeinsame Inbox-Persistenzwarteschlange bleiben unverändert.
+
+
+### PR #289 – exakter 19/19-CI-Nachweis, Chat-Pro-Adapter und NVDA – 19.12.2026
+
+**Vollständig geprüfter PR-Head:** `2705a230dde6c6ebd9ac7dff2159173e1ff29b5f` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) bleibt Open · Draft · ungemergt. **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- **Chat Pro / Experience – [Run 50407592906](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592906):** 40/40 Haupt-Chromiumchecks, 45/45 dynamische Formular-/Keyboard-/Mobile-Accessibility, 3/3 Haupt-Shell-Accessibility und 5/5 Autofill. Chat Pro selbst: drei Kern-PASS-Blöcke plus zwei getrennte Adaptervertrags-PASS-Blöcke. Drei eingehende Nachrichten werden serialisiert gespeichert; zwei parallele Chatfenster teilen dieselbe Queue. Nur ein Objekt mit `accepted: true` bestätigt den Ausgangsadapter. Ablehnung, leere/fehlerhafte Antwort, falscher Typ, `null` und Promise-Fehler bleiben fehlgeschlagen.
+- **Windows NVDA – [Run 50407593005](https://github.com/haldoaios-Official/HalDo/actions/runs/50407593005):** 29/29 tatsächliche Sprachansagen über acht Apps und 30/30 Gesamtprüfungen. Beide Chat-Pro-Tresor-Passphrasefelder, beide Emoji-Porträtfelder, die Emoji-Live-Region und neun Song-Composer-Felder werden vom NVDA-Sprachmodul ausgegeben. Ein persönlicher Lautsprecher-/Kopfhörer-Hörtest ist damit nicht ersetzt.
+- **Media Studios – [Run 50407592772](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592772):** 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 Projekt-ZIP-Portabilitätsprüfungen. Enthalten sind Songidee/Lyrics-gestützte lokale Piano-Roll-Skizzen, echter WAV-/MIDI-Export, Audioaufnahme/Import und echter WebM-Export sowie Abbruch-/Rollback-Pfade. Kein produktiver KI-Song-/Stimmprovider.
+- **Colorful Anatomy – [Run 50407592961](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592961):** 34/34 aktuelle Chromiumprüfungen, 11/11 zusätzliche Skelett-/Becken-Quellraumprüfungen und 179/179 lokale GLB-Teile im sichtbaren WebGL-Viewer. Keine medizinische oder klinische Freigabe.
+- **App Inventory – [Run 50407592872](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872):** 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Repositorydateien und bytegenaue Projektkataloggrößen; Acceptance-Gate PASS. Read-only-Smokes prüfen ausschließlich die bereits veröffentlichte Main-Website: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+
+Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Vergleich bis zum vollständig geprüften Head `2705a230dde6c6ebd9ac7dff2159173e1ff29b5f` umfasst zehn nachfolgende Commits und vier geänderte Dateien – Tests, Chat-Dokumentation, Worklog und Projektkatalog; keine weiteren Produktmodule wurden darin geändert. Der aktuelle Voll-CI-Lauf testete den exakten PR-Head.
+
+**Produktabnahme bleibt streng:** 0 Apps vollständig akzeptiert, 10 Apps teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten. Alle neun App-Release-Gates bleiben offen. Chat Pro hat keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro Max keinen produktiven KI-Bildprovider oder Passwortwiederherstellungsweg; Musikstudio keinen produktiven KI-Song-/Stimmprovider.
+
+**Freigabegrenze:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – NVDA-Hörtest-Dokumentation und exakter CI-Head ce35d63 (19.12.2026)
+
+**Geprüfter Head:** `ce35d63db0e81dac0c7f46178a7634ca58190b73` · **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #289 bleibt Open · Draft · ungemergt.
+
+- **Windows NVDA – [Run 50412296376](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296376):** 29/29 tatsächliche NVDA-Sprachansagen in acht Apps und 30/30 Gesamtchecks; die Logs zeigen auch Chat-Pro-Tresor, Emoji-Porträtfelder und Live-Region sowie alle neun Song-Composer-Felder.
+- **Colorful Anatomy – [Run 50412296420](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296420):** 34/34 kanonische Browserchecks erfolgreich. Der separate Skelett-/Becken-Schritt bestätigt die 179 sichtbaren lokalen GLB-Teile, die getrennte Vier-GLB-Becken-Quellgruppe und die sicheren Beobachtungs-/Importpfade.
+- **App Inventory – [Run 50412296416](https://github.com/haldoaios-Official/HalDo/actions/runs/50412296416):** vollständiger Workflow erfolgreich; der PR-Katalog- und Abnahmevertrag wurde geprüft.
+
+Bei der Nachprüfung wurde ein Dokumentationsfehler gefunden: Das NVDA-Handbuch beschrieb noch sechs Apps/Ansagen, während der aktuelle lokale Hörtest acht repräsentative Geräte-Hörbestätigungen verlangt und die CI 29 Sprachansagen über acht Apps nachweist. Handbuch und Projektkatalog wurden synchronisiert. Die acht lokalen Bestätigungen sind nicht mit den 29 automatisierten Sprachansagen gleichzusetzen.
+
+**Offen bleibt:** Der persönliche Windows-Lautsprecher-/Kopfhörer-Test kann nicht durch Cloud-CI ersetzt werden. Das Produkt bleibt mit 0 vollständig abgenommenen Apps und 10 teilweise browsergeprüften Apps im fail-closed Zustand.
+
+**Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
+
+---
+
+## PR #289 – endgültiger 19/19-CI-Nachweis auf Head 7feee8e (19.12.2026)
+
+**Exakter CI-Head:** `7feee8e479dde2c3468b1d9a53873dd92f2305eb` · **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #289 ist Open · Draft · ungemergt.
+
+- **Windows NVDA – [Run 50414225033](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225033):** 29/29 echte Sprachansagen in acht Apps und 30/30 Gesamtchecks. Der persönliche Lautsprecher-/Kopfhörer-Hörtest bleibt als eigener lokaler Nachweis offen.
+- **Colorful Anatomy – [Run 50414225071](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225071):** 34/34 Browserchecks, 11/11 Skelett-/Beckenprüfungen und 179/179 lokale GLB-Teile erfolgreich. Kein medizinischer oder klinischer Freigabestatus.
+- **App Inventory – [Run 50414225082](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225082):** 80/80 Workflow-Schritte und 1.009/1.009 Dateien mit bytegenauem Projektkatalog; Anatomie/QR Studio/QR Sticker Live-Main-Smokes 7/7, 9/9 und 6/6.
+- **Media Studios – [Run 50414225097](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225097):** 34/34 Kern-, 15/15 Haupt-Shell- und 12/12 ZIP-Portabilitätsprüfungen.
+- **Experience System – [Run 50414225091](https://github.com/haldoaios-Official/HalDo/actions/runs/50414225091):** 40/40 Haupt-Chromiumchecks, 45/45 dynamische Accessibility-Checks, 3/3 Haupt-Shell- und 5/5 Autofillchecks.
+
+Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Vergleich zum geprüften Head `7feee8e479dde2c3468b1d9a53873dd92f2305eb` umfasst 13 Commits und neun Dateien ausschließlich aus Evidenz, Dokumentation, Katalog und Testskripten – keine Produktmodule wurden geändert.
+
+**Produktabnahme bleibt streng:** 0 Apps vollständig akzeptiert, 10 Apps teilweise browsergeprüft, 86 Apps offen. Chat Pro, Emoji Pro Max und Musikstudio haben weiterhin die dokumentierten Provider-/Backend-Grenzen; alle neun Release-Gates je Teilnachweis bleiben offen.
+
+**Freigabegrenze:** kein Merge und kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages blieben unverändert.
+
+
+### PR #289 – NVDA-Speech-Viewer stabilisiert, 19/19 CI-Workflows bestanden – 19.12.2026
+
+**Exakter verifizierter PR-Head:** `d54ef83ac3d3cc5e1514084d53ff1eae6b5ed973` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.
+
+- **Vollständige PR-Validierung:** 19/19 GitHub-Actions-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50473444567](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567):** 29/29 echte Sprachansagen über acht Apps; jede Ansage wurde im sichtbaren Speech Viewer nachgewiesen. 30/30 Gesamtchecks. Die dynamische Formular-/Keyboard-/Mobile-Accessibility-Suite bestand 45/45. Der vorangegangene Test-Head stoppte nach 23 bestätigten Ansagen im Musikstudio an einem zeitweisen leeren/ausbleibenden Speech-Viewer-Snapshot. Die Reader-Reihenfolge ist jetzt native-first mit UI-Automation als Fallback; die Retry-Frist wurde auf 15 Sekunden erweitert, und vorübergehende PowerShell-Lese-Timeouts werden protokolliert.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444567/artifacts/17303759234), ID `17303759234`, SHA-256 `7af2f48f290b569667a266827101ec8d7da061d271cf9f3c5f528348e50b7c4a`.
+- **App Inventory – [Run 50473444375](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444375):** 80/80 Workflow-Schritte, 305 PASS-markierte Logzeilen, 1.009/1.009 Dateien mit bytegenau stimmenden Kataloggrößen. Read-only-Smokes auf der bestehenden Main-Website: Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50473444383](https://github.com/haldoaios-Official/HalDo/actions/runs/50473444383):** kanonischer Anatomie-Browser 34/34 Checks, 77 PASS-markierte Anatomie-/Geometrieprüfungen und 179/179 lokale GLB-Teile im sichtbaren Skelett-Viewer. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe; 36 regionale Kandidaten sind SHA-gepinnt, manipulierte Beobachtungsimporte werden fail-closed abgewiesen. Keine medizinische oder klinische Fachfreigabe.
+- Die übrigen 16 Workflows desselben Heads – darunter Media Studios, Arztbuch-Tresor, Experience System, Shared Control, Router AI, Jarvis, Worker, Avatar, Storage, Budget, Wallpapers, Welcome, A–Z und Update Center – sind ebenfalls erfolgreich.
+- **Physischer Hörtest bleibt offen:** Die Cloud-CI belegt NVDA-Sprachereignisse und Speech-Viewer-Text, nicht die tatsächliche Hörbarkeit am persönlichen Windows-Gerät. Der lokale 880-Hz-Testton und acht bestätigte Geräteansagen stehen weiterhin aus.
+- **Produktabnahme bleibt getrennt:** Die CI-Runde ist kein vollständiger App-Release. Offene individuelle App-Release-Gates bleiben offen; Anatomie-Checks sind keine klinische Validierung.
+- **Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
+---
+
+### PR #289 – Datenschutzsicherer NVDA-Nachweis und vollständige CI auf Head 3c8a108b (19.12.2026)
+
+**Exakter PR-Head:** `3c8a108b4745457f47c179b5d972541c84670071` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.  
+**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`. Der Head `3c8a108b` ändert nur Test-/Dokumentationsverhalten, nicht die Produktoberfläche.
+
+- **Vollständige CI:** 19/19 GitHub-Actions-Workflows erfolgreich; 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50474765861](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765861):** 29/29 echte Sprachansagen über acht Apps im sichtbaren Speech Viewer bestätigt; 30/30 Gesamtprüfungen. Das Einstellungen-Profilfeld wird vor dem Fokus mit `NVDA Testprofil` befüllt und löst keine Ausgabe des persönlichen Standardwerts aus.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765861/artifacts/17304926168), ID `17304926168`, 15.058 Bytes, SHA-256 `0f2e2b68d1ec6e4a2edbe2583b61ddf86667354e50e6770337eedf59770cc3f0`.
+- **Dynamische Accessibility:** 45/45 Formular-, Tastatur- und Mobilprüfungen; synthetisches Profil-Autofill 5/5. Keine ungefangenen JavaScript-Fehler im geprüften Ablauf.
+- **App Inventory – [Run 50474765833](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765833):** 80/80 Workflow-Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 Dateien und bytegenau stimmende Kataloggrößen. Read-only-Smokes der veröffentlichten Main-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
+- **Colorful Anatomy – [Run 50474765866](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765866):** 34/34 Browserchecks und 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett. Vier Becken-GLBs bleiben in einer getrennten Quellgruppe; manipulierte Beobachtungsimporte werden abgewiesen. Keine medizinische oder klinische Fachfreigabe.
+- **Experience System – [Run 50474765862](https://github.com/haldoaios-Official/HalDo/actions/runs/50474765862):** 40/40 Hauptprüfungen, 45/45 dynamische Accessibilitychecks, 3/3 Shell-Accessibilitychecks und 5/5 native Autofillchecks.
+- **Dokumentation:** Der NVDA-Prüfbericht wurde auf Run 50474765861 und das neue Artefakt umgestellt. Die zuvor mit der Freigaberegel zusammengelaufene Überschrift wurde getrennt. Die Größen beider geänderter Markdown-Dateien wurden im Projektkatalog bytegenau aktualisiert.
+
+**Produktabnahme:** 0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft, 86 mit offenen individuellen Abnahmepunkten; alle neun individuellen Release-Gates bleiben offen. Der physische 880-Hz-/700-ms-Hörtest und acht positive Bestätigungen über die lokalen Lautsprecher/Kopfhörer stehen weiterhin aus.
+
+**Freigabe:** kein Merge, kein PR-Branch-Deploy. `main` blieb auf `f1b9e4c587e439e84b0830f22794b9ec5e5abd20`; GitHub Pages unverändert.
+---
+
+### PR #289 – NVDA Reader timeout korrigiert, 29/29 Ansagen; Media-Zwischenrelease auf main (19.12.2026)
+
+**Exakter PR-Head:** `b5a0b38d5da74f3e5665d89e1951e8e2f3048acd` · [PR #289](https://github.com/haldoaios-Official/HalDo/pull/289) Open · Draft · ungemergt.  
+**Produkt-/Code-Evidenz-Head:** `dae294a8e38be0e9312ed41247a807ce6c5b6515`. `b5a0b38d` enthält nur Reader-/Testkorrekturen und Nachweisdokumentation.
+
+- **Vollständige PR-CI:** 19/19 GitHub-Actions-Workflows erfolgreich; 0 fehlgeschlagen, 0 aktiv.
+- **NVDA – [Run 50477202980](https://github.com/haldoaios-Official/HalDo/actions/runs/50477202980):** 29/29 tatsächliche Sprachansagen über acht Apps im sichtbaren Speech Viewer bestätigt; 30/30 Gesamtprüfungen. Die dynamische Accessibility-Suite bestand 45/45. Das Einstellungen-Profilfeld spricht ausschließlich den synthetischen Testwert `NVDA Testprofil`.
+- **NVDA-Artefakt:** [haldo-nvda-screenreader-speech](https://github.com/haldoaios-Official/HalDo/actions/runs/50477202980/artifacts/17305906598), ID `17305906598`, 15.126 Bytes, SHA-256 `0de8b5d66c0f7d6cbb092d60aee63c6422f956f208ca515a3c475e4eb1f4be4b`.
+- **Reader-Fehlerursache und Fix:** Der Lauf auf `5f3c848d` scheiterte beim Emoji-Pro-Max-Passphrase-Feld an einem sporadischen `powershell.exe ETIMEDOUT`, weil die UIA-Desktop-Suche nach schon gefundener nativer Speech-Viewer-Fensterinstanz bei vorübergehend leerem RichEdit-Text wiederholt wurde. `b5a0b38d` begrenzt den UIA-Fallback auf die native Fenstererkennung, wenn diese das Fenster nicht findet; nach erfolgreicher Erkennung wird das RichEdit-Transkript nativ erneut gelesen. Der anschließende Lauf bestätigte alle 29 Ansagen.
+- **Inventory/Anatomie/Experience auf `b5a0b38d`:** Inventory 80/80 Schritte, 320 PASS, 1.009 Branch-Dateien; Anatomie 34/34, 77 zusätzliche PASS und 179/179 GLB-Teile; Experience 40/40, 45/45 dynamische Accessibility, 3/3 Shell-Accessibility und 5/5 Autofill.
+
+### Separater Main-Zwischenrelease PR #293
+
+- [PR #293](https://github.com/haldoaios-Official/HalDo/pull/293) wurde nach 4/4 erfolgreichen PR-Checks per Squash gemergt; Merge-Commit / neuer `main`-Head: `4522bf73cfea33ce69092a8c99cecef511d6310b`.
+- Scope: sechs Dateien für Musikstudio Song Studio, Video Studio, zugehörige Browser-/ZIP-Tests und bytegenau aktualisierten Projektkatalog. Keine `index.html`-, Chat-Pro- oder Emoji-Pro-Max-Änderungen.
+- **Media Studios:** PR [Run 50477669007](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669007), 23/23 Job-Schritte und 61 PASS-markierte Logzeilen. Geprüft: lokaler Text-zu-Instrumental-Entwurf, textabhängige Melodie, PCM-WAV-/MIDI-Export, Audio-IndexedDB, ZIP-Export/Restore, Video-WebM-Export und Abbruch ohne Teil-Download.
+- **Shared Control:** [Run 50477669000](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669000), 10/10 erfolgreich. **Worker-Vertrag:** [Run 50477668989](https://github.com/haldoaios-Official/HalDo/actions/runs/50477668989), 9/9 erfolgreich. **App Inventory PR-Check:** [Run 50477669012](https://github.com/haldoaios-Official/HalDo/actions/runs/50477669012), 78 Job-Schritte erfolgreich; 1.004 Dateien im main-basierten Katalog, alle bytegenau.
+- **GitHub Pages:** [Deployment Run 50478431660](https://github.com/haldoaios-Official/HalDo/actions/runs/50478431660) – Build 7/7, Statusbericht 3/3 und Deploy 3/3 erfolgreich; Pages meldete `Reported success` für `https://haldoaios-official.github.io/HalDo/`.
+- **Main Push-Prüfungen:** Media Studios [Run 50478432587] 23/23 erfolgreich; Shared Control [Run 50478432614] 10/10 erfolgreich. Die breite Main-Inventur läuft nach dem Push unabhängig weiter.
+
+**Produkt-/Release-Grenzen:** KI-Lyrics-/Audio-Aktionen bleiben ohne produktiven Provider gesperrt. Die lokale Skizze ist keine KI-Singstimme. Video-Projektdateien enthalten keine Quelldateien; diese müssen erneut importiert werden. Das Gesamtsystem bleibt bei 0 vollständig akzeptierten Apps, 10 teilweise geprüften Apps und 86 Apps mit offenen Abnahmepunkten; alle neun individuellen Release-Gates bleiben offen.
+
+**Physischer Hörtest:** Der lokale 880-Hz-/700-ms-Testton und acht positive Bestätigungen über echte Lautsprecher/Kopfhörer stehen weiterhin aus.
+
+**Freigabe:** PR #289 bleibt Open · Draft · ungemergt. PR #293 ist separat auf `main` gemergt; GitHub Pages wurde auf `4522bf73` erfolgreich aktualisiert.
+
 ## 2026-12-17 – API & Provider Center und Multi-User-Plattform
 
 ### Tatsächlich vorgenommene Änderungen im Arbeitsbranch
@@ -183,4 +686,3 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Ein falscher Consent oder fehlende BYOK-Verschlüsselungsfelder werden abgelehnt; Consent-Widerruf markiert Provider-Connectors irreversibel als `revoked`.
 - Der Schema-Test enthält nun zusätzlich Fälle für E-Mail-Verifizierung, Provider-Consent und Verbindungswiderruf.
 - Statusgrenze: noch keine produktive Auth-/Consent-/Provider-API, keine D1-Bindung und kein Deployment.
-
