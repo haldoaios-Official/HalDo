@@ -115,6 +115,41 @@ try {
   assert.equal(registration.registryEntry, true);
   assert.equal(registration.categoryEntry, true);
   pass('System Center besitzt Registry-, Launcher- und S-Kategorie-Eintrag.');
+  const expectedModuleCategories = [
+    {category:'A',id:'jarvis'},
+    {category:'B',id:'bibliothek'},
+    {category:'C',id:'car-kitt-ai-pro'},
+    {category:'G',id:'haushalt'},
+    {category:'I',id:'inventar'},
+    {category:'K',id:'keyboard-pro'},
+    {category:'M',id:'mindmap'},
+    {category:'N',id:'router-ai-pro'},
+    {category:'R',id:'security-camera-ai-pro'},
+    {category:'S',id:'system-center'},
+    {category:'X',id:'datei-konverter'}
+  ];
+  await page.waitForFunction((expected) => {
+    const H = window.HalDo;
+    return !!(H && H.AppBrowser && typeof H.AppBrowser.open === 'function' &&
+      H.Master && typeof H.Master.getCategoryApps === 'function' &&
+      expected.every((mapping) => {
+        const entries = H.Master.getCategoryApps(mapping.category);
+        return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
+      }));
+  }, expectedModuleCategories, {timeout:15000});
+  await page.evaluate(() => window.HalDo.AppBrowser.open());
+  const registryRoot = page.locator('.hdx-root[id^="registry"]').last();
+  await registryRoot.waitFor({state:'visible',timeout:10000});
+  for (const mapping of expectedModuleCategories) {
+    await registryRoot.locator('[data-category="' + mapping.category + '"]').click();
+    const renderedIds = await registryRoot.evaluate((root) => {
+      const panel = Array.from(root.querySelectorAll('.hdx-card')).find((card) => card.querySelector('h3'));
+      return panel ? Array.from(panel.querySelectorAll('button[data-launch]')).map((button) => button.dataset.launch) : [];
+    });
+    assert.equal(renderedIds.filter((id) => id === mapping.id).length, 1,
+      'App Browser must render ' + mapping.id + ' exactly once in category ' + mapping.category + '.');
+  }
+  pass('App Browser shows all 11 module-owned live A-Z entries exactly once through the shared Master accessor.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
   const center = page.locator('.hsc').last();
