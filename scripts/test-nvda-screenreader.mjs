@@ -32,6 +32,17 @@ const checks=[];
 let speechAnnouncements=0;
 function pass(message){checks.push(message);console.log('PASS '+message);}
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function activateWithKeyboard(locator,description){
+  await locator.focus({timeout:10000});
+  const metadata=await locator.evaluate(element=>({
+    tagName:element.tagName,
+    type:String(element.getAttribute('type')||'').toLowerCase(),
+    disabled:!!element.disabled
+  }));
+  if(metadata.disabled)throw new Error((description||'Control')+' is disabled and cannot be activated.');
+  const key=metadata.tagName==='INPUT'&&['checkbox','radio'].includes(metadata.type)?'Space':'Enter';
+  await locator.press(key,{timeout:10000});
+}
 let lastSpeechViewerReadError='';
 let lastSpeechViewerSnapshot='';
 function readSpeechViewer(){
@@ -125,11 +136,10 @@ async function expectNvdaAnnouncement(locator,expected,description){
   const beforeViewer=lastSpeechViewerSnapshot;
   const tagName=await locator.evaluate(element=>element.tagName);
   const isFormControl=['INPUT','SELECT','TEXTAREA'].includes(tagName);
-  // Keep the OS mouse outside NVDA's topmost Speech Viewer. NVDA deliberately
-  // pauses viewer updates while the pointer rests on its RichEdit text control.
-  // Programmatic focus still triggers the real accessibility announcement.
+  // Keep interaction keyboard-only after NVDA starts. Its Speech Viewer is
+  // always-on-top and pauses transcript updates when the mouse rests on RichEdit.
   if(isFormControl)await locator.focus({timeout:10000});
-  else await locator.click({timeout:10000});
+  else await activateWithKeyboard(locator,description);
   const deadline=Date.now()+12000;
   let latest='';
   let delta='';
@@ -166,7 +176,7 @@ async function expectNvdaLiveRegionAnnouncement(triggerLocator,regionLocator,exp
   const previousStatus=String(await regionLocator.textContent()||'');
   const before=await readNvdaLog();
   const beforeViewer=lastSpeechViewerSnapshot;
-  await triggerLocator.click({timeout:10000});
+  await activateWithKeyboard(triggerLocator,description);
   const statusDeadline=Date.now()+10000;
   let status='';
   while(Date.now()<statusDeadline){
@@ -210,7 +220,7 @@ async function dismissWelcome(page){
   if(await welcome.count()){
     const primary=welcome.locator('.h161-button').first();
     await primary.waitFor({state:'visible',timeout:10000});
-    await primary.click();
+    await activateWithKeyboard(primary,'Willkommensdialog schließen');
     await welcome.waitFor({state:'detached',timeout:10000});
     await page.waitForTimeout(500);
   }
@@ -259,7 +269,7 @@ async function playPhysicalDeviceTestTone(page){
     document.body.appendChild(button);
   });
   const button=page.locator('#haldo-real-device-audio-tone');
-  await button.click({timeout:10000});
+  await activateWithKeyboard(button,'Audio-Ausgabetestton starten');
   await page.waitForFunction(()=>{
     const node=document.getElementById('haldo-real-device-audio-tone');
     return node&&['played','error'].includes(node.dataset.result);
@@ -285,10 +295,10 @@ async function launch(page,appId,selector,options={}){
     if(mode==='setup'||mode==='migrate'){
       await gate.locator('[data-chat-vault-pass]').fill(passphrase);
       await gate.locator('[data-chat-vault-confirm]').fill(passphrase);
-      await gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]').click();
+      await activateWithKeyboard(gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]'),'Chat-Tresor einrichten');
     }else if(mode==='unlock'){
       await gate.locator('[data-chat-vault-pass]').fill(passphrase);
-      await gate.locator('[data-action="unlock-chat-vault"]').click();
+      await activateWithKeyboard(gate.locator('[data-action="unlock-chat-vault"]'),'Chat-Tresor entsperren');
     }else{
       throw new Error('Chat Pro vault is in an invalid NVDA test state: '+mode);
     }
@@ -330,6 +340,10 @@ try{
   assert.match(screenreaderSource,/new AudioContextCtor\(\)/);
   assert.match(screenreaderSource,/oscillator\.frequency\.setValueAtTime\(880,start\)/);
   assert.match(screenreaderSource,/async function expectSpeechViewerAnnouncement\(expected,beforeViewer,description\)/);
+  assert.match(screenreaderSource,/async function activateWithKeyboard\(locator,description\)/);
+  assert.match(screenreaderSource,/await locator\.press\(key,\{timeout:10000\}\)/);
+  assert.doesNotMatch(screenreaderSource,/\.click\s*\(/,
+    'The NVDA session must not move the OS pointer with Playwright mouse clicks.');
   assert.match(screenreaderSource,/const isFormControl=\['INPUT','SELECT','TEXTAREA'\]\.includes\(tagName\)/);
   assert.match(screenreaderSource,/if\(isFormControl\)await locator\.focus\(\{timeout:10000\}\)/);
   assert.match(screenreaderSource,/Speech Viewer text: '\+viewerEvidence/);
@@ -339,6 +353,9 @@ try{
   assert.match(speechViewerReaderSource,/LegacyIAccessiblePattern/);
   assert.match(speechViewerReaderSource,/__READER_DIAGNOSTICS__/);
   assert.match(speechViewerReaderSource,/HalDoWin32TextReader/);
+  assert.match(speechViewerReaderSource,/ParkPointerOnSpeechViewerTitleBar/);
+  assert.match(speechViewerReaderSource,/GetWindowRect/);
+  assert.match(speechViewerReaderSource,/SetCursorPos/);
   assert.match(speechViewerReaderSource,/WM_GETTEXTLENGTH/);
   assert.match(speechViewerReaderSource,/WM_GETTEXT/);
   assert.match(speechViewerReaderSource,/EnumChildWindows/);
@@ -376,7 +393,7 @@ try{
   await closeWindow(page,arzt);
 
   const email=await launch(page,'email','[data-tab="accounts"]');
-  await email.locator('[data-tab="accounts"]').click();
+  await activateWithKeyboard(email.locator('[data-tab="accounts"]'),'E-Mail-Konten öffnen');
   await email.locator('[data-acc-email]').waitFor({state:'visible',timeout:10000});
   await expectNvdaAnnouncement(email.locator('[data-acc-email]'),'E-Mail-Adresse','E-Mail · Kontoadresse');
   await closeWindow(page,email);
@@ -390,13 +407,13 @@ try{
   await expectNvdaAnnouncement(chat.locator('[data-chat-vault-confirm]'),'Passphrase bestätigen','Chat Pro · Tresor-Passphrase bestätigen');
   await chat.locator('[data-chat-vault-pass]').fill('HalDo-NVDA-Test-2026!');
   await chat.locator('[data-chat-vault-confirm]').fill('HalDo-NVDA-Test-2026!');
-  await chat.locator('[data-action="create-chat-vault"]').click();
+  await activateWithKeyboard(chat.locator('[data-action="create-chat-vault"]'),'Chat-Tresor erstellen');
   await chat.locator('[data-action="new-chat"]').waitFor({state:'visible',timeout:15000});
   await page.evaluate(()=>{
     window.__haldoPromptFixture=['NVDA Screenreader Testchat','privat'];
     window.prompt=()=>window.__haldoPromptFixture.shift()||'';
   });
-  await chat.locator('[data-action="new-chat"]').click();
+  await activateWithKeyboard(chat.locator('[data-action="new-chat"]'),'Neuen Chat starten');
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
   await expectNvdaAnnouncement(chat.locator('[data-chat-input]'),'Nachricht schreiben','Chat · Nachrichtenfeld');
   await expectNvdaAnnouncement(chat.locator('[data-chat-search]'),'Unterhaltungen suchen','Chat · Unterhaltungen durchsuchen');
@@ -423,7 +440,7 @@ try{
   const emojiPassphrase='HalDo-NVDA-Emoji-2026!';
   await emoji.locator('[data-vault-pass]').fill(emojiPassphrase);
   await emoji.locator('[data-vault-confirm]').fill(emojiPassphrase);
-  await emoji.locator('[data-vault-submit]').click();
+  await activateWithKeyboard(emoji.locator('[data-vault-submit]'),'Emoji-Tresor entsperren');
   await emoji.locator('[data-prompt]').waitFor({state:'visible',timeout:20000});
   await expectNvdaAnnouncement(emoji.locator('[data-prompt]'),'Beschreibe dein Emoji wie in einem Chat','Emoji Pro · Szenenbeschreibung');
   await expectNvdaAnnouncement(emoji.locator('[data-action-select]'),'Szene / Reihenfolge – mehrere Handlungen auswählen','Emoji Pro · Handlungsreihenfolge');
@@ -450,7 +467,7 @@ try{
 
   // Music Studio: verify the text-to-song composer fields in its real desktop window.
   const music=await launch(page,'music-studio','[data-tab="song"]');
-  await music.locator('[data-tab="song"]').click();
+  await activateWithKeyboard(music.locator('[data-tab="song"]'),'Song Composer öffnen');
   await music.locator('[data-song-field="prompt"]').waitFor({state:'visible',timeout:10000});
   await expectNvdaAnnouncement(music.locator('[data-song-field="prompt"]'),'Beschreibe deinen Song','Musikstudio · Songidee');
   await expectNvdaAnnouncement(music.locator('[data-song-field="lyrics"]'),'Liedtext / Lyrics','Musikstudio · Liedtext');

@@ -34,6 +34,15 @@ public static class HalDoWin32TextReader
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct GETTEXTEX
     {
         public uint ByteCapacity;
@@ -57,6 +66,12 @@ public static class HalDoWin32TextReader
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int maxCount);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetCursorPos(int x, int y);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
@@ -284,6 +299,44 @@ public static class HalDoWin32TextReader
         return children.ToArray();
     }
 
+    // NVDA intentionally stops appending Speech Viewer text while the mouse
+    // pointer is over the RichEdit transcript. Park the system pointer on the
+    // title bar before the browser test starts using keyboard-only activation.
+    public static string ParkPointerOnSpeechViewerTitleBar()
+    {
+        IntPtr viewer = IntPtr.Zero;
+        EnumWindowsProc callback = delegate(IntPtr hwnd, IntPtr lParam) {
+            var title = new StringBuilder(512);
+            GetWindowText(hwnd, title, title.Capacity);
+            string windowTitle = title.ToString();
+            if (windowTitle.IndexOf("NVDA Speech Viewer", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                windowTitle.IndexOf("NVDA-Sprachbetrachter", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                windowTitle.IndexOf("NVDA Sprachausgaben-Betrachter", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                viewer = hwnd;
+                return false;
+            }
+            return true;
+        };
+        EnumWindows(callback, IntPtr.Zero);
+        GC.KeepAlive(callback);
+        if (viewer == IntPtr.Zero) return "Speech Viewer HWND not found; cursor position unchanged.";
+
+        NativeRect rect;
+        if (!GetWindowRect(viewer, out rect))
+            return "GetWindowRect failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+        int width = rect.Right - rect.Left;
+        int height = rect.Bottom - rect.Top;
+        if (width < 100 || height < 50)
+            return "Speech Viewer title-bar geometry is invalid; cursor position unchanged.";
+        int x = rect.Left + Math.Min(40, Math.Max(12, width / 4));
+        int y = rect.Top + 10;
+        if (!SetCursorPos(x, y))
+            return "SetCursorPos failed (Win32 " + Marshal.GetLastWin32Error() + ").";
+        return "parked on Speech Viewer title bar at (" + x + "," + y +
+            "); window bounds=(" + rect.Left + "," + rect.Top + "," + rect.Right + "," + rect.Bottom + ").";
+    }
+
     // Resolve the actual top-level NVDA Speech Viewer HWND independently of
     // UI Automation's NativeWindowHandle, then inspect its native child controls.
     public static ChildText[] ReadSpeechViewerWindows()
@@ -401,6 +454,11 @@ foreach ($element in $elements) {
     )
   }
 }
+
+# Keep the OS pointer on the title bar: NVDA deliberately pauses transcript
+# updates while the pointer rests over the RichEdit text control.
+$pointerParking = [HalDoWin32TextReader]::ParkPointerOnSpeechViewerTitleBar()
+$diagnostics.Add('pointerParking=' + $pointerParking)
 
 # The NVDA Speech Viewer uses a wx.TextCtrl with TE_RICH2. On Windows this is
 # a native RichEdit child; enumerate the real top-level HWND and read that
