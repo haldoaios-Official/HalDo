@@ -982,6 +982,16 @@
     }
   }
 
-  window.addEventListener('pagehide', lockAll);
+  function lockForPageHide() {
+    var count = sessionKeys.size;
+    sessionKeys.clear();
+    if (count) emitAudit('vault-pagehide-lock', 'success', 'encrypted-vault', count);
+    // Page lifecycle cleanup is local to this tab; explicit manual lock/delete
+    // remains the cross-tab operation announced through BroadcastChannel.
+    dispatchLockEvent('pagehide');
+    return count;
+  }
+
+  window.addEventListener('pagehide', lockForPageHide);
   console.info('[HalDo DataVault] Lokaler AES-GCM-256 IndexedDB-Tresor bereit:', secureCryptoAvailable());
 })(window, document);
