@@ -196,6 +196,16 @@ try{
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   pass('Manual shared-vault lock clears the memory key; writes stay blocked until the correct passphrase unlocks it.');
 
+  const pagehideLock=await page.evaluate(()=>{
+    const before=window.HalDo.DataVault.isUnlocked();
+    window.dispatchEvent(new Event('pagehide'));
+    return {before,after:window.HalDo.DataVault.isUnlocked()};
+  });
+  assert.deepEqual(pagehideLock,{before:true,after:false},
+    'The DataVault must clear its memory-only key when the document enters pagehide.');
+  pass('Page lifecycle regression: pagehide removes the tab memory key and locks the local DataVault.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
   const store=page.locator('.hdpro-store').last();
