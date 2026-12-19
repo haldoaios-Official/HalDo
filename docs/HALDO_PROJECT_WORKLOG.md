@@ -703,3 +703,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Löschaktionen nennen im zugänglichen Namen den konkreten Datensatz; die sichtbare Kurzbeschriftung „Löschen“ bleibt kompakt.
 - Der echte Haupt-Shell-/Chromium-Vertrag prüft die Suche als Searchbox und die datensatzbezogenen Löschaktionen über ihre Accessible Names. Es werden ausschließlich synthetische Testdatensätze verwendet.
 - Diese Änderung ist eine Bedienbarkeits-/Screenreader-Verbesserung; sie behauptet keine vollständige WCAG-Konformität oder externe NVDA-Gerätefreigabe.
+
+### DataVault-Formulare und App-Aktionen – 19.12.2026
+- Passwort-, Backup-Datei-, Titel- und Inhaltsfelder im DataVault sind jetzt eindeutig über Label/ID verbunden. Die IDs werden je Fenster aus einer eindeutigen Fensterkennung abgeleitet, damit mehrere gleichzeitig geöffnete Tresorfenster keine Label-Kollisionen erzeugen.
+- AppStore-Startknöpfe und Gesetzes-Merkaktionen tragen app-/gesetzesspezifische zugängliche Namen; die Gesetzes-Suche hat einen eigenen Accessible Name.
+- Der Chromium-Vertrag prüft diese Namen/Labels im tatsächlichen Haupt-Shell-Kontext zusätzlich zu den vorherigen DataVault- und Fach-App-Such-/Löschprüfungen.
