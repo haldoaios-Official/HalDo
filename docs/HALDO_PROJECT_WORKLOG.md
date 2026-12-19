@@ -713,3 +713,24 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `list()` bindet eine laufende IndexedDB-Metadatenabfrage an den beim Start aktiven Arbeitsschlüssel und dessen Sperr-Epoch.
 - Trifft eine lokale oder tabübergreifende Sperre vor Rückgabe der Liste ein, wird die Abfrage abgelehnt und liefert keine veralteten Datensatz-Metadaten an den Aufrufer.
 - Der Chromium-Vertrag startet eine echte asynchrone IndexedDB-Listenabfrage und sperrt den Tresor unmittelbar im selben Browser-Task. Die nachfolgende Promise-Auflösung muss die Sperre erkennen und die Liste ablehnen.
+
+
+## PR #288 – Professional Suite/DataVault: CI-Abschluss und Teilnachweise – 19.12.2026
+
+### Vollständiger Lauf auf dem Code-Head
+- Exakter Code-Head `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263`: alle **19/19** Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv. PR #288 bleibt Open · Draft · ungemergt; `main` ist durch diese PR-Arbeit unverändert.
+- Echter Haupt-Shell-/Chromium-Vertrag für DataVault und Professional Suite: **31/31** Assertions ([Run #50546441124](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124)).
+- 3D-Anatomie: **34/34** Browserchecks; zusammengesetzter Skelett-Viewer **179/179 GLB-Teile** ([Run #50546441274](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274)).
+- NVDA: **29/29 echte Sprachansagen**, **30/30 Gesamtprüfungen** über acht Apps ([Run #50546441146](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146)). Das ist kein physischer Hörtest über private Lautsprecher/Kopfhörer.
+- Pages-Smokes Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6 sind Read-only-Prüfungen der veröffentlichten `main`-Website und kein PR-Branch-Deploy.
+
+### Zentrale App-Abnahme synchronisiert
+- Vier neue, app-spezifische `partial`-Einträge in `app-acceptance-evidence.json`: `data-vault`, `anwaelte-pro`, `gesetze-pro`, `logo-patent-pro`. Jeder Eintrag referenziert den gemeinsamen 31/31-Testlauf, nennt aber nur die für diese App belegten Scopes.
+- Gesamtstand des PR-Kandidaten: **0 vollständig akzeptierte Apps, 14 partial, 86 Apps mit individuellen Abnahmepunkten offen**. Alle neun Release-Gates bleiben für jede der 14 Teilnachweis-Apps offen.
+- Der vorherige PR-#289-Kandidatennachweis wurde unter `mergedPr289CandidateVerification` als historischer Snapshot erhalten; der neue `currentPrCandidateVerification` bezieht sich auf PR #288.
+- DataVault bleibt ein lokaler Same-Origin-Dienst ohne harte Plugin-/Tenant-Isolation, Cloud-Sync oder Schlüssel-Recovery. Anwälte und Gesetze sind keine Rechtsberatung; Logo/Patent führt keine Kollisionsprüfung oder Anmeldung aus.
+- Der erfolgreiche CI- und Browserlauf ist ein begrenzter technischer Teilnachweis, keine Produktfreigabe, kein Merge und kein Deployment.
+
+### Nächste Freigabegrenze
+- Die neuen vier Apps bleiben `partial`; kein einzelnes Release-Gate wird aufgrund des 31/31-Laufs geschlossen.
+- Nach Evidenz-/Dokumentationsänderungen müssen Projektkatalog und vollständige CI erneut auf dem neuen Head geprüft werden.
