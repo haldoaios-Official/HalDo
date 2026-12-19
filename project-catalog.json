@@ -1746,7 +1746,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1059201
+      "size": 1060712
     },
     {
       "path": "init.js",
@@ -6583,7 +6583,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33722
+      "size": 35149
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
