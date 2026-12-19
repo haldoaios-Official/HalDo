@@ -505,10 +505,22 @@ try{
   await page.evaluate(secret=>window.HalDo.DataVault.put({
     appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
   }),DELETE_SECRET);
+  const deleteGuardReadback=await page.evaluate(async secret=>{
+    const records=await window.HalDo.DataVault.list('anwaelte-pro');
+    for(const record of records){
+      const payload=await window.HalDo.DataVault.get(record.id,'anwaelte-pro');
+      if(payload&&payload.client===secret)return true;
+    }
+    return false;
+  },DELETE_SECRET);
+  assert.equal(deleteGuardReadback,true,'The delete-guard record must be persisted and readable before checking its app view.');
+  const workspaceCountBeforeDeleteGuard=await page.locator('.hdpro-workspace').count();
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);
-  const deleteGuard=page.locator('.hdpro-workspace').last();
-  await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(before=>document.querySelectorAll('.hdpro-workspace').length>before,workspaceCountBeforeDeleteGuard,{timeout:15000});
+  await page.waitForFunction(secret=>Array.from(document.querySelectorAll('.hdpro-workspace')).some(root=>root.textContent.includes(secret)),DELETE_SECRET,{timeout:15000});
+  const deleteGuard=page.locator('.hdpro-workspace').filter({hasText:DELETE_SECRET}).last();
+  await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:10000});
   await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
   await page.waitForFunction(secret=>{
     const workspace=document.querySelectorAll('.hdpro-workspace');
