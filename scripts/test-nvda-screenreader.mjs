@@ -342,14 +342,17 @@ try{
     'The physical-device runner must restore its caller environment after NVDA exits.');
   assert.doesNotMatch(realDeviceAudioScript,/Remove-Item Env:HALDO_REAL_DEVICE_AUDIO/,
     'The physical-device runner must restore a pre-existing audio-test flag instead of always deleting it.');
-  const environmentSnapshotIndex = realDeviceAudioScript.indexOf("$previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')");
-  const outerTryIndex = realDeviceAudioScript.indexOf("\ntry {", environmentSnapshotIndex);
-  const nvdaEnvironmentSetIndex = realDeviceAudioScript.indexOf("$env:NVDA_PATH = $nvda");
-  const cleanupFinallyIndex = realDeviceAudioScript.indexOf("\nfinally {\n  try {", nvdaEnvironmentSetIndex);
-  const processStopIndex = realDeviceAudioScript.indexOf("Stop-Process -Id $nvdaProcess.Id -Force", cleanupFinallyIndex);
-  const restoreFinallyIndex = realDeviceAudioScript.indexOf("  } finally {\n    # Restore the caller's process environment", cleanupFinallyIndex);
-  const environmentRestoreIndex = realDeviceAudioScript.indexOf("[Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')", restoreFinallyIndex);
-  const evidenceWriteIndex = realDeviceAudioScript.indexOf("if (Test-Path $speechLog)", cleanupFinallyIndex);
+  // Git checkout on Windows may materialize CRLF even when GitHub stores LF.
+  // Normalize line endings before asserting structural ordering across the script.
+  const normalizedRealDeviceAudioScript = realDeviceAudioScript.replace(/\r\n?/g, '\n');
+  const environmentSnapshotIndex = normalizedRealDeviceAudioScript.indexOf("$previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')");
+  const outerTryIndex = normalizedRealDeviceAudioScript.indexOf("\ntry {", environmentSnapshotIndex);
+  const nvdaEnvironmentSetIndex = normalizedRealDeviceAudioScript.indexOf("$env:NVDA_PATH = $nvda");
+  const cleanupFinallyIndex = normalizedRealDeviceAudioScript.indexOf("\nfinally {\n  try {", nvdaEnvironmentSetIndex);
+  const processStopIndex = normalizedRealDeviceAudioScript.indexOf("Stop-Process -Id $nvdaProcess.Id -Force", cleanupFinallyIndex);
+  const restoreFinallyIndex = normalizedRealDeviceAudioScript.indexOf("  } finally {\n    # Restore the caller's process environment", cleanupFinallyIndex);
+  const environmentRestoreIndex = normalizedRealDeviceAudioScript.indexOf("[Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')", restoreFinallyIndex);
+  const evidenceWriteIndex = normalizedRealDeviceAudioScript.indexOf("if (Test-Path $speechLog)", cleanupFinallyIndex);
   assert.ok(environmentSnapshotIndex >= 0 && outerTryIndex > environmentSnapshotIndex,
     'Environment values must be captured before the local NVDA test enters its protected try/finally lifecycle.');
   assert.ok(nvdaEnvironmentSetIndex > outerTryIndex && cleanupFinallyIndex > nvdaEnvironmentSetIndex,
