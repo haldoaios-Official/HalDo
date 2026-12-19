@@ -11,7 +11,7 @@ Die neuen Fach-IDs sind:
 - `gesetze-pro` – kuratierter Gesetzesindex mit Verweisen auf amtliche Quellen.
 - `logo-patent-pro` – lokale SVG-Entwürfe und Schutzrechtsprojekt-Notizen.
 
-Registry- und Kategorieeintrag bedeuten nur Sichtbarkeit und einen Startweg. Sie sind keine vollständige Funktions- oder Produktfreigabe. Die vier neuen IDs bleiben bis zum erfolgreichen echten Haupt-Shell-/Chromium-Nachweis `unverified`; alle neun individuellen Release-Gates sind offen.
+Registry- und Kategorieeintrag bedeuten nur Sichtbarkeit und einen Startweg. Sie sind keine vollständige Funktions- oder Produktfreigabe. Der echte Haupt-Shell-/Chromium-Vertrag bestand auf PR-Head `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263` mit 31/31 Assertions. Die vier neuen IDs haben deshalb jeweils einen begrenzten `partial`-Evidenzeintrag; alle neun individuellen Release-Gates bleiben offen.
 
 ## Gemeinsamer DataVault
 
@@ -61,7 +61,7 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 - Main-Basis: `0c09c34da724648caa12f4c41b8054b560317388`
 - Aktueller Kandidatenumfang: 72 Basis-IDs + 28 dynamische IDs = 100 Registry-IDs; 124 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 139 eindeutige A–Z-Zuordnungen.
 - 39 zuvor ungeklärte A–Z-Plan-IDs bleiben offen; es werden keine zusätzlichen Sollplätze erfunden.
-- Die 4 neuen IDs sind `unverified`, bis `scripts/test-professional-suite-browser.mjs` im echten Haupt-Shell-/Chromium-Lauf erfolgreich ist.
+- Die 4 neuen IDs sind nach dem erfolgreichen 31/31-Haupt-Shell-/Chromium-Lauf jeweils `partial` erfasst. Der gemeinsame Test deckt die ausgewiesenen Scopes ab; er ist keine vollständige Einzelabnahme und ersetzt keines der neun offenen Release-Gates.
 - Nach bestandener Prüfung werden eigene `partial`-Evidenzeinträge ergänzt. Alle neun Freigabe-Gates bleiben dabei offen.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
