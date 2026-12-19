@@ -332,7 +332,7 @@ try{
   assert.match(speechViewerReaderSource,/TextPattern/);
   assert.match(speechViewerReaderSource,/ValuePattern/);
   assert.match(speechViewerReaderSource,/LegacyIAccessiblePattern/);
-  assert.match(speechViewerReaderSource,/__UIA_DIAGNOSTICS__/);
+  assert.match(speechViewerReaderSource,/__READER_DIAGNOSTICS__/);
   assert.match(speechViewerReaderSource,/HalDoWin32TextReader/);
   assert.match(speechViewerReaderSource,/WM_GETTEXTLENGTH/);
   assert.match(speechViewerReaderSource,/WM_GETTEXT/);
