@@ -59,7 +59,7 @@
       duration:Math.max(10,Math.min(180,Number(raw.duration)||120)),
       bpm:Math.max(40,Math.min(240,Number(raw.bpm)||110)),
       instruments:selected.slice(0,SONG_INSTRUMENTS.length),
-      lastMode:['local-instrumental','ai-audio'].indexOf(raw.lastMode)>=0?raw.lastMode:'',
+      lastMode:['local-instrumental','ai-lyrics','ai-audio'].indexOf(raw.lastMode)>=0?raw.lastMode:'',
       lastGeneratedAt:String(raw.lastGeneratedAt||'').slice(0,40),
       lastGeneratedAudioAssetId:String(raw.lastGeneratedAudioAssetId||'').slice(0,100)
     };

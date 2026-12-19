@@ -510,6 +510,9 @@ try {
   await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
   const generatedLyrics=await reopenedWithAudio.locator('[data-song-field="lyrics"]').inputValue();
   assert.match(generatedLyrics,/Heimat klingt im Abendwind/);
+  const generatedLyricsDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
+  assert.equal(generatedLyricsDraft.lastMode,'ai-lyrics',
+    'A successfully generated Lyrics draft must retain ai-lyrics after cleanSongDraft validation and persistence.');
   const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
   assert.equal(lyricPayload.language,'ku-kmr');
   assert.equal(lyricPayload.genre,'ezidi');
