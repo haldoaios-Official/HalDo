@@ -137,6 +137,21 @@ try{
   await secondTab.evaluate(()=>window.HalDo.DataVault.open());
   const secondVault=secondTab.locator('.hdv1-root').last();
   await secondVault.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
+
+  const pagehideLock=await page.evaluate(()=>{
+    const before=window.HalDo.DataVault.isUnlocked();
+    window.dispatchEvent(new Event('pagehide'));
+    return {before,after:window.HalDo.DataVault.isUnlocked()};
+  });
+  assert.deepEqual(pagehideLock,{before:true,after:false},
+    'pagehide must clear only the leaving tab memory key.');
+  await vaultWindow.waitForFunction(node=>node.textContent.includes('Gesperrt')&&!node.textContent.includes('Synthetic case file'),null,{timeout:10000});
+  const otherTabAfterPagehide=await secondTab.evaluate(()=>window.HalDo.DataVault.isUnlocked());
+  assert.equal(otherTabAfterPagehide,true,
+    'pagehide in one tab must not unexpectedly lock a different tab.');
+  pass('Page lifecycle regression: pagehide clears the leaving tab key and decrypted view without locking another active tab.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+
   await page.evaluate(()=>window.HalDo.DataVault.lockAll());
   await page.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:5000});
   await secondTab.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:10000});
@@ -195,16 +210,6 @@ try{
   assert.equal(writesBlocked,true);
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   pass('Manual shared-vault lock clears the memory key; writes stay blocked until the correct passphrase unlocks it.');
-
-  const pagehideLock=await page.evaluate(()=>{
-    const before=window.HalDo.DataVault.isUnlocked();
-    window.dispatchEvent(new Event('pagehide'));
-    return {before,after:window.HalDo.DataVault.isUnlocked()};
-  });
-  assert.deepEqual(pagehideLock,{before:true,after:false},
-    'The DataVault must clear its memory-only key when the document enters pagehide.');
-  pass('Page lifecycle regression: pagehide removes the tab memory key and locks the local DataVault.');
-  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
 
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
