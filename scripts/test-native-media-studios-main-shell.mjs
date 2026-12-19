@@ -333,6 +333,22 @@ try {
       else localStorage.setItem(key, raw);
     }, {key,raw});
   }
+  async function injectStorageReadFailure(storageKey, label) {
+    await page.evaluate(({storageKey,label}) => {
+      const original = Storage.prototype.getItem;
+      window.__haldoRestoreGetItem = original;
+      Storage.prototype.getItem = function (key) {
+        if (key === storageKey) throw new DOMException('Injected ' + label + ' read failure', 'SecurityError');
+        return original.call(this, key);
+      };
+    }, {storageKey,label});
+  }
+  async function restoreStorageRead() {
+    await page.evaluate(() => {
+      if (window.__haldoRestoreGetItem) Storage.prototype.getItem = window.__haldoRestoreGetItem;
+      delete window.__haldoRestoreGetItem;
+    });
+  }
 
   // NOTES — the editor must remain open with the user's text when quota is exhausted.
   await page.evaluate(() => window.HalDo.Notes.open());
@@ -479,7 +495,38 @@ try {
   await restoreRawStorage(apiKey,apiBefore);
   await corruptApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   await corruptApiRoot.waitFor({state:'detached'});
-  pass('API & Provider Center: no plaintext key form/export; cancelled/failed deletion preserves data; malformed legacy storage is flagged and only overwritten after confirmation.');
+
+  // A browser-level storage read denial must never look like an empty/clean key store.
+  await injectStorageReadFailure(apiKey,'legacy-key store');
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const blockedApiRoot = page.locator('#ak-root');
+  await blockedApiRoot.waitFor({state:'visible'});
+  const blockedApiText = await blockedApiRoot.innerText();
+  assert.match(blockedApiText,/API-Key-Speicher nicht verifizierbar/i);
+  assert.match(blockedApiText,/Browser-Speicher ließ sich nicht auslesen/i);
+  assert.doesNotMatch(blockedApiText,/Keine alten lokalen Provider-Key-Einträge gefunden/i);
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await blockedApiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'Cancelling an unreadable-storage cleanup must retain the warning.');
+  page.once('dialog',dialog=>dialog.accept());
+  await blockedApiRoot.locator('[data-remove-legacy-keys]').click();
+  assert.equal(await blockedApiRoot.locator('[data-legacy-key-warning]').count(),1,
+    'The store remains unverified while reads are still blocked.');
+  await restoreStorageRead();
+  await blockedApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await blockedApiRoot.waitFor({state:'detached'});
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const readableApiRoot = page.locator('#ak-root');
+  await readableApiRoot.waitFor({state:'visible'});
+  await readableApiRoot.locator('[data-legacy-key-clean]').waitFor();
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),apiKey),'{}',
+    'After storage reads recover, the confirmed overwrite must be visible as an empty legacy store.');
+  await restoreRawStorage(apiKey,apiBefore);
+  await readableApiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await readableApiRoot.waitFor({state:'detached'});
+  pass('API & Provider Center: no plaintext key form/export; cancelled/failed deletion preserves data; malformed and unreadable legacy storage is flagged and only overwritten after confirmation.');
 
   // CAMERA — simulate a local camera frame; failed photo writes must not play success or add a gallery item.
   await page.evaluate(() => {
