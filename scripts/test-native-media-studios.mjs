@@ -53,6 +53,14 @@ try {
         set(key, value) {
           store.set(key, structuredClone(value));
           return true;
+        },
+        remove(key) {
+          return store.delete(key);
+        },
+        setOrThrow(key, value) {
+          const stored = this.set(key, value);
+          if (stored === false) throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+          return true;
         }
       },
       Win: {
@@ -81,7 +89,7 @@ try {
   assert.deepEqual(registered, {music:true, video:true});
   pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
 
-  // MUSIC STUDIO — actual sequencer, arrangement, audio playback and file exports.
+  // MUSIC STUDIO — actual sequencer, arrangement, song-composer contract and media exports.
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
@@ -89,6 +97,141 @@ try {
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('[data-tab="song"]').click();
+  const songControlAudit=await musicRoot.evaluate(node=>{
+    const controls=Array.from(node.querySelectorAll('[data-song-field],[data-song-instrument]'));
+    const missing=controls.filter(control=>{
+      const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
+      return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
+    }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
+    const selectors=controls.map(control=>{
+      if(control.hasAttribute('data-song-field'))return 'data-song-field='+control.getAttribute('data-song-field');
+      if(control.hasAttribute('data-song-instrument'))return 'data-song-instrument='+control.getAttribute('data-song-instrument');
+      return 'unmapped';
+    });
+    const ids=controls.map(control=>control.id);
+    return {
+      controlCount:controls.length,selectors,missing,
+      missingIds:controls.filter(control=>!control.id).map(control=>selectors[controls.indexOf(control)]),
+      duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)
+    };
+  });
+  assert.deepEqual(songControlAudit.selectors,
+    ['data-song-field=prompt','data-song-field=lyrics','data-song-field=language','data-song-field=genre',
+     'data-song-field=mood','data-song-field=voice','data-song-field=duration','data-song-field=bpm',
+     'data-song-instrument=tembur','data-song-instrument=daf','data-song-instrument=duduk',
+     'data-song-instrument=saz','data-song-instrument=piano','data-song-instrument=strings',
+     'data-song-instrument=guitar','data-song-instrument=synth','data-song-instrument=drums'],
+    'The Song Studio must expose every expected metadata field and instrument control exactly once.');
+  assert.deepEqual(songControlAudit.missingIds,[],
+    'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
+  assert.deepEqual(songControlAudit.missing,[],
+    'Every Song Studio input, select and textarea must have an associated visible label or a non-empty accessible name.');
+  assert.deepEqual(songControlAudit.duplicateIds,[],
+    'Song Studio field IDs must be unique within the active studio window.');
+  pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').count(),1,
+    'The Song Studio must expose exactly one unique lyrics-generation control.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'AI lyrics generation must stay disabled when there is no music backend adapter.');
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'AI audio generation must stay disabled when there is no music backend adapter.');
+  assert.match(await musicRoot.locator('#hdms-song-status').textContent(),/kein KI-Audio-Backend verbunden/i);
+  await musicRoot.locator('[data-song-field="prompt"]').fill('Ein Lied über Heimat, Liebe und Hoffnung.');
+  const firstLyrics='[Strophe 1] Heimat klingt im Abendwind, unsere Hoffnung trägt uns weiter. [Refrain] Wir bleiben zusammen.';
+  await musicRoot.locator('[data-song-field="lyrics"]').fill(firstLyrics);
+  await musicRoot.locator('[data-song-field="bpm"]').fill('103');
+  const songLanguageOptions=await musicRoot.locator('[data-song-field="language"] option').evaluateAll(options=>options.map(option=>({value:option.value,label:option.textContent.trim()})));
+  assert.equal(songLanguageOptions.filter(option=>option.value==='la'&&/Latein/.test(option.label)).length,1,
+    'Latin must appear exactly once as a clearly labelled Song Studio language option.');
+  assert.equal(songLanguageOptions.filter(option=>option.value==='ru'&&/Russisch/.test(option.label)).length,1,
+    'Russian must appear exactly once as a clearly labelled Song Studio language option.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('la');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.language)),'la',
+    'The Latin language choice must survive the normal Song Studio change/save path.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('ru');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.language)),'ru',
+    'The Russian language choice must survive the normal Song Studio change/save path.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
+  await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
+  await musicRoot.locator('[data-song-instrument="tembur"]').check();
+  const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
+  assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
+  assert.equal(savedSongDraft.lyrics,firstLyrics,'The editable lyric text must be persisted with the song draft.');
+  assert.equal(savedSongDraft.bpm,103);
+  assert.equal(savedSongDraft.language,'ku-kmr');
+  assert.equal(savedSongDraft.genre,'ezidi');
+  assert.ok(savedSongDraft.instruments.includes('tembur'));
+  pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
+  await musicRoot.locator('#hdms-song-local').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const localInstrumental=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const byId=new Map(project.patterns.map(pattern=>[pattern.id,pattern.name]));
+    return {
+      bpm:project.bpm,
+      bars:project.bars,
+      patternNames:project.patterns.map(pattern=>pattern.name),
+      arrangement:project.arrangement.map(id=>byId.get(id)||null),
+      songNotes:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).map(note=>({step:note.step,note:note.note,velocity:note.velocity,duration:note.duration}))),
+      noteCounts:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).length),
+      generatedMode:project.songDraft.lastMode,
+      audioClipCount:project.audioClips.length
+    };
+  });
+  assert.equal(localInstrumental.bpm,103);
+  assert.equal(localInstrumental.bars,8);
+  assert.deepEqual(localInstrumental.patternNames.filter(name=>/^Song · /.test(name)),[
+    'Song · Intro','Song · Strophe','Song · Refrain','Song · Bridge'
+  ]);
+  assert.deepEqual(localInstrumental.arrangement,[
+    'Song · Intro','Song · Strophe','Song · Refrain','Song · Strophe',
+    'Song · Refrain','Song · Bridge','Song · Refrain','Song · Refrain'
+  ]);
+  assert.ok(localInstrumental.noteCounts.length===4&&localInstrumental.noteCounts.every(count=>count>0),
+    'Each local section must contain actual Piano-Roll note data.');
+  assert.equal(localInstrumental.generatedMode,'local-instrumental');
+  assert.equal(localInstrumental.audioClipCount,0,'The local MIDI instrument sketch must not invent a rendered audio file.');
+  pass('Music Studio: Songidee und Lyrics bauen vier echte editierbare Patterns und einen 8-Takt-Entwurf mit Piano-Roll-Noten; es wird kein KI-Audio vorgetäuscht.');
+  // A different lyric must yield a different deterministic local melody, rather than a fixed demo pattern.
+  await musicRoot.locator('[data-tab="song"]').click();
+  const secondLyrics='[Strophe 1] Die Sonne steigt am Morgen auf, unser Lied zieht durch die Berge. [Refrain] Die Freiheit leuchtet hell.';
+  await musicRoot.locator('[data-song-field="lyrics"]').fill(secondLyrics);
+  const replaceDialogPromise=page.waitForEvent('dialog');
+  const rebuildSongClick=musicRoot.locator('#hdms-song-local').click();
+  const replaceDialog=await replaceDialogPromise;
+  const replaceDialogType=replaceDialog.type();
+  await replaceDialog.accept();
+  await rebuildSongClick;
+  assert.equal(replaceDialogType,'confirm',
+    'Replacing the current eight-bar composition must require explicit user confirmation.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const lyricMelody=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const songPatterns=project.patterns.filter(pattern=>/^Song · /.test(pattern.name));
+    return {
+      lyrics:project.songDraft.lyrics,
+      songCount:songPatterns.length,
+      melody:songPatterns.slice(-4).map(pattern=>(pattern.pianoNotes||[]).map(note=>({step:note.step,note:note.note,velocity:note.velocity,duration:note.duration})))
+    };
+  });
+  assert.equal(lyricMelody.lyrics,secondLyrics);
+  assert.equal(lyricMelody.songCount,8,'The previous editable patterns must remain in the project when the new sketch is generated.');
+  assert.deepEqual(lyricMelody.melody.map(notes=>notes.length),[8,8,8,8]);
+  assert.notDeepEqual(lyricMelody.melody,localInstrumental.songNotes,
+    'Changing the lyrics must change the locally generated Piano-Roll melody.');
+  pass('Music Studio: unterschiedliche Liedtexte erzeugen unterschiedliche lokale Melodieentwürfe; bestehende Patterns bleiben erhalten und das Ersetzen wird bestätigt.');
+  await musicRoot.locator('[data-tab="master"]').click();
+  const localWavPromise=page.waitForEvent('download');
+  await musicRoot.locator('#hdms-export').click();
+  const localWavDownload=await localWavPromise;
+  const localWav=await fs.readFile(await localWavDownload.path());
+  assert.equal(localWav.toString('ascii',0,4),'RIFF');
+  assert.equal(localWav.toString('ascii',8,12),'WAVE');
+  assert.ok(localWav.readUInt32LE(40)>0,'Locally composed text-to-instrumental WAV must contain actual PCM data.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
+  pass('Music Studio: lokaler Text-zu-Instrumental-Entwurf wird mit hörbaren Synth-/Drum-Noten als PCM-WAV exportiert.');
+  await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
   await musicRoot.locator('[data-tab="arrangement"]').click();
@@ -334,6 +477,437 @@ try {
   const allStreamsEnded=await page.evaluate(()=>window.__haldoMicStreams.length===2&&window.__haldoMicStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended')));
   assert.equal(allStreamsEnded,true,'Both stopped and discarded microphone streams must be released.');
   pass('Music Studio: Aufnahme verwerfen speichert keine Datei und beendet alle Mikrofon-Tracks.');
+
+  // A deterministic test-only service adapter proves the real provider contract,
+  // then routes its generated WAV through the same IndexedDB/Arrangement pipeline.
+  const generatedFixtureBase64=(await fs.readFile(await wavDownload.path())).toString('base64');
+  await page.evaluate(base64=>{
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoSongServiceCalls=[];
+    window.HalDoServices=Object.assign({},window.HalDoServices||{},{music:{
+      async generateLyrics(payload){
+        window.__haldoSongServiceCalls.push({kind:'lyrics',payload});
+        return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
+      },
+      async generateSong(payload){
+        window.__haldoSongServiceCalls.push({kind:'audio',payload});
+        return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
+      }
+    }});
+  },generatedFixtureBase64);
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').count(),1,
+    'The Song Studio must expose exactly one unique lyrics-generation control when a provider is present.');
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true);
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true);
+  await reopenedWithAudio.locator('[data-song-field="prompt"]').fill('Ein traditioneller kurdischer Song über Heimat und Zusammenhalt.');
+  await reopenedWithAudio.locator('[data-song-field="language"]').selectOption('ku-kmr');
+  await reopenedWithAudio.locator('[data-song-field="genre"]').selectOption('ezidi');
+  await reopenedWithAudio.locator('[data-song-field="voice"]').selectOption('duet');
+  await reopenedWithAudio.locator('[data-song-instrument="tembur"]').check();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  const generatedLyrics=await reopenedWithAudio.locator('[data-song-field="lyrics"]').inputValue();
+  assert.match(generatedLyrics,/Heimat klingt im Abendwind/);
+  const generatedLyricsDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
+  assert.equal(generatedLyricsDraft.lastMode,'ai-lyrics',
+    'A successfully generated Lyrics draft must retain ai-lyrics after cleanSongDraft validation and persistence.');
+  const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
+  assert.equal(lyricPayload.language,'ku-kmr');
+  assert.equal(lyricPayload.genre,'ezidi');
+  assert.equal(lyricPayload.voice,'duet');
+  assert.ok(lyricPayload.instruments.includes('tembur'));
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  await reopenedWithAudio.locator('#hdms-panel').filter({hasText:'HalDo-Backend-TestSong.wav'}).waitFor();
+  const generatedSongState=await page.evaluate(()=>({
+    calls:window.__haldoSongServiceCalls.map(call=>call.kind),
+    draft:window.__haldoTestStore.get('music_studio_pro_v1').songDraft,
+    assets:window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.map(asset=>asset.name),
+    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
+  }));
+  assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  assert.ok(generatedSongState.assets.includes('HalDo-Backend-TestSong.wav'));
+  assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
+  assert.equal(generatedSongState.draft.language,'ku-kmr');
+  assert.equal(generatedSongState.draft.genre,'ezidi');
+  pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+  // A delayed provider response must not persist a song draft after the owning
+  // Music Studio window has been closed.
+  await page.evaluate(() => {
+    window.__haldoOriginalGenerateLyrics = window.HalDoServices.music.generateLyrics;
+    window.__haldoDeferredLyricsStarted = false;
+    window.__haldoResolveDeferredLyrics = null;
+    window.HalDoServices.music.generateLyrics = () => new Promise(resolve => {
+      window.__haldoDeferredLyricsStarted = true;
+      window.__haldoResolveDeferredLyrics = resolve;
+    });
+  });
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingLyricsRoot = page.locator('.hdms-root').last();
+  await closingLyricsRoot.waitFor({state:'visible'});
+  await closingLyricsRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingLyricsRoot.locator('[data-tab="song"]').click();
+  await closingLyricsRoot.locator('[data-song-field="prompt"]').fill('Dieser verspätete Text darf nach Fensterschluss nicht gespeichert werden.');
+  const projectBeforeLateLyrics = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  await closingLyricsRoot.locator('#hdms-song-lyrics-generate').click();
+  await page.waitForFunction(() => window.__haldoDeferredLyricsStarted === true, null, {timeout:10000});
+  await closingLyricsRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Lifecycle-Test.');
+    owner.remove();
+    window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
+  });
+  await page.waitForTimeout(30);
+  await page.evaluate(() => {
+    if (typeof window.__haldoResolveDeferredLyrics !== 'function') {
+      throw new Error('Der verzögerte Lyrics-Testadapter wurde nicht gestartet.');
+    }
+    window.__haldoResolveDeferredLyrics({lyrics:'VERSCHLOSSENER_LYRICS_SPÄTRESULTAT'});
+  });
+  await page.waitForTimeout(80);
+  const projectAfterLateLyrics = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  assert.equal(projectAfterLateLyrics, projectBeforeLateLyrics,
+    'A provider result arriving after the Music Studio window closes must not change or persist the project draft.');
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateLyrics = window.__haldoOriginalGenerateLyrics;
+    delete window.__haldoOriginalGenerateLyrics;
+    delete window.__haldoDeferredLyricsStarted;
+    delete window.__haldoResolveDeferredLyrics;
+  });
+  pass('Music Studio: ein verspätetes KI-Lyrics-Ergebnis wird nach Fensterschluss verworfen und verändert den gespeicherten Projektentwurf nicht.');
+  // A delayed generated-audio response must be discarded before decode/IndexedDB
+  // import if the owning Studio window was closed while the provider was pending.
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoOriginalGenerateSong = window.HalDoServices.music.generateSong;
+    window.__haldoDeferredAudioBlob=new Blob([bytes],{type:'audio/wav'});
+    window.__haldoDeferredAudioStarted=false;
+    window.__haldoResolveDeferredAudio=null;
+    window.HalDoServices.music.generateSong=() => new Promise(resolve => {
+      window.__haldoDeferredAudioStarted=true;
+      window.__haldoResolveDeferredAudio=resolve;
+    });
+  }, generatedFixtureBase64);
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingAudioRoot = page.locator('.hdms-root').last();
+  await closingAudioRoot.waitFor({state:'visible'});
+  // Reopened studios preserve the last selected tab; wait for the Song control rather than assuming Sequencer is active.
+  await closingAudioRoot.locator('#hdms-song-generate').waitFor({state:'attached'});
+  await closingAudioRoot.locator('[data-tab="song"]').click();
+  const projectBeforeLateAudio = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountBeforeLateAudio = await page.evaluate(async() => {
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  await closingAudioRoot.locator('#hdms-song-generate').click();
+  await page.waitForFunction(() => window.__haldoDeferredAudioStarted === true, null, {timeout:10000});
+  await closingAudioRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('Das Besitzerfenster des Musikstudios fehlt beim Audio-Lifecycle-Test.');
+    owner.remove();
+    window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
+  });
+  await page.waitForTimeout(30);
+  await page.evaluate(() => {
+    if(typeof window.__haldoResolveDeferredAudio!=='function')throw new Error('Der verzögerte Audio-Testadapter wurde nicht gestartet.');
+    window.__haldoResolveDeferredAudio({
+      audioBlob:window.__haldoDeferredAudioBlob,
+      fileName:'HalDo-Late-Closed-Window.wav'
+    });
+  });
+  await page.waitForTimeout(120);
+  const projectAfterLateAudio = await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountAfterLateAudio = await page.evaluate(async() => {
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  assert.equal(projectAfterLateAudio,projectBeforeLateAudio,
+    'A generated audio response arriving after window close must not change the stored project.');
+  assert.equal(mediaCountAfterLateAudio,mediaCountBeforeLateAudio,
+    'A generated audio response arriving after window close must not create an IndexedDB media asset.');
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = window.__haldoOriginalGenerateSong;
+    delete window.__haldoOriginalGenerateSong;
+    delete window.__haldoDeferredAudioBlob;
+    delete window.__haldoDeferredAudioStarted;
+    delete window.__haldoResolveDeferredAudio;
+  });
+  pass('Music Studio: verspätetes KI-Audio wird nach Fensterschluss vor Decodierung und IndexedDB-Import verworfen; Projekt und Medienbestand bleiben unverändert.');
+  // Closing after the IndexedDB write commits but before its completion callback
+  // resumes importAudioFile must roll the binary back and never save stale project state.
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoOriginalGenerateSong = window.HalDoServices.music.generateSong;
+    window.__haldoNativeDbTransaction = IDBDatabase.prototype.transaction;
+    window.__haldoHoldNextAudioAssetWrite = true;
+    window.__haldoAudioAssetWriteCommitted = false;
+    IDBDatabase.prototype.transaction = function(stores,mode,options) {
+      const tx=window.__haldoNativeDbTransaction.call(this,stores,mode,options);
+      const names=Array.isArray(stores)?stores:[stores];
+      if(window.__haldoHoldNextAudioAssetWrite&&mode==='readwrite'&&names.includes('assets')){
+        window.__haldoHoldNextAudioAssetWrite=false;
+        const nativeAdd=tx.addEventListener.bind(tx);
+        Object.defineProperty(tx,'oncomplete',{
+          configurable:true,
+          get(){return null;},
+          set(handler){
+            nativeAdd('complete',event=>{
+              window.__haldoAudioAssetWriteCommitted=true;
+              // Hold the completion callback until the test has removed the owning
+              // window. A fixed delay is flaky when CI scheduling exceeds the delay.
+              window.__haldoReleaseAudioAssetWrite=function(){
+                window.__haldoReleaseAudioAssetWrite=null;
+                handler.call(tx,event);
+              };
+            },{once:true});
+          }
+        });
+      }
+      return tx;
+    };
+    window.HalDoServices.music.generateSong = async () => ({
+      audioBlob:new Blob([bytes],{type:'audio/wav'}),
+      fileName:'HalDo-Close-During-IndexedDB-Commit.wav'
+    });
+  },generatedFixtureBase64);
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const closingCommittedAudioRoot=page.locator('.hdms-root').last();
+  await closingCommittedAudioRoot.waitFor({state:'visible'});
+  // Wait for the async window initializer to render and bind the restored Song Studio tab before switching.
+  await closingCommittedAudioRoot.locator('#hdms-song-local').waitFor({state:'attached'});
+  await closingCommittedAudioRoot.locator('[data-tab="sequencer"]').click();
+  await closingCommittedAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await closingCommittedAudioRoot.locator('[data-tab="song"]').click();
+  await closingCommittedAudioRoot.locator('#hdms-song-generate').waitFor({state:'attached'});
+  const projectBeforeCommittedAudioClose=await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountBeforeCommittedAudioClose=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  await closingCommittedAudioRoot.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>window.__haldoAudioAssetWriteCommitted===true,null,{timeout:15000});
+  await closingCommittedAudioRoot.evaluate(root=>{
+    const owner=root.closest('.win-pro,.window,.window-pro');
+    if(!owner)throw new Error('Das Besitzerfenster fehlt beim verzögerten IndexedDB-Abschluss.');
+    owner.remove();
+    window.__haldoTestWindows=window.__haldoTestWindows.filter(win=>win.isConnected);
+    if(owner.isConnected||root.isConnected)throw new Error('Das Musikstudiofenster wurde im IndexedDB-Race-Test nicht vollständig entfernt.');
+  });
+  // Release the transaction callback only after DOM disconnection is guaranteed.
+  await page.evaluate(()=>{
+    const release=window.__haldoReleaseAudioAssetWrite;
+    if(typeof release!=='function')throw new Error('Der gehaltene IndexedDB-Abschluss kann nicht freigegeben werden.');
+    release();
+  });
+  await page.waitForFunction(async expected=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count===expected;
+  },mediaCountBeforeCommittedAudioClose,{timeout:10000});
+  const projectAfterCommittedAudioClose=await page.evaluate(() =>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  assert.equal(projectAfterCommittedAudioClose,projectBeforeCommittedAudioClose,
+    'Closing after the IndexedDB binary commit must not persist a stale project snapshot.');
+  await page.evaluate(()=>{
+    IDBDatabase.prototype.transaction=window.__haldoNativeDbTransaction;
+    window.HalDoServices.music.generateSong=window.__haldoOriginalGenerateSong;
+    delete window.__haldoNativeDbTransaction;
+    delete window.__haldoOriginalGenerateSong;
+    delete window.__haldoHoldNextAudioAssetWrite;
+    delete window.__haldoAudioAssetWriteCommitted;
+    delete window.__haldoReleaseAudioAssetWrite;
+  });
+  pass('Music Studio: Fensterschluss nach abgeschlossenem IndexedDB-Binärschreibvorgang führt zum Audio-Rollback; Projekt und Medienbestand bleiben unverändert.');
+
+
+
+  // Removing an arrangement clip must roll back in-memory state when the
+  // persistent project store rejects the write.
+  await reopenedWithAudio.locator('[data-tab="arrangement"]').click();
+  const clipsBeforeRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
+  assert.ok(clipsBeforeRejectedRemoval.length>0);
+  await page.evaluate(()=>{
+    window.__haldoOriginalSetOrThrowForRemoval=window.HalDo.Store.setOrThrow;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1')throw new Error('Injected project write rejection');
+      return window.__haldoOriginalSetOrThrowForRemoval.call(window.HalDo.Store,key,value);
+    };
+  });
+  try {
+    await reopenedWithAudio.locator('[data-clip-remove]').first().click();
+    await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Speichern fehlgeschlagen: Injected project write rejection'}).waitFor();
+    assert.match(await reopenedWithAudio.locator('#hdms-save').innerText(),/Nicht gespeichert/);
+    const clipsAfterRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
+    assert.deepEqual(clipsAfterRejectedRemoval,clipsBeforeRejectedRemoval,
+      'A rejected removal must leave the persisted arrangement unchanged.');
+    assert.equal(await reopenedWithAudio.locator('[data-clip-remove]').count(),clipsBeforeRejectedRemoval.length,
+      'A rejected removal must rerender the original clip controls.');
+  } finally {
+    await page.evaluate(()=>{
+      if(window.__haldoOriginalSetOrThrowForRemoval)window.HalDo.Store.setOrThrow=window.__haldoOriginalSetOrThrowForRemoval;
+      delete window.__haldoOriginalSetOrThrowForRemoval;
+    });
+  }
+  pass('Music Studio: abgewiesenes Speichern beim Entfernen stellt den vorherigen Audio-Clip-Zustand wieder her; Arrangement und Clip-Steuerung bleiben erhalten.');
+
+  // A same-origin audio URL must not be allowed to redirect the browser to an
+  // unrelated host. The remote route below records whether the redirect was followed.
+  let externalRedirectRequested = false;
+  await page.route('**/haldo-audio-redirect-test', route => route.fulfill({
+    status:302,
+    headers:{location:'https://outside.invalid/redirected-song.wav'}
+  }));
+  await page.route('https://outside.invalid/**', route => {
+    externalRedirectRequested = true;
+    return route.fulfill({status:200,contentType:'audio/wav',body:Buffer.from('redirect-target-should-never-be-requested')});
+  });
+  const beforeRedirectAttempt = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = async () => ({
+      audioUrl:new URL('/haldo-audio-redirect-test',window.location.href).href,
+      mimeType:'audio/wav'
+    });
+  });
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
+  const afterRedirectAttempt = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.equal(externalRedirectRequested,false,
+    'The music import must reject redirects before requesting a foreign origin.');
+  assert.deepEqual(afterRedirectAttempt,beforeRedirectAttempt,
+    'A rejected audio redirect must not create an asset or arrangement clip.');
+  await page.unroute('**/haldo-audio-redirect-test');
+  await page.unroute('https://outside.invalid/**');
+  pass('Music Studio: gleich-origin Audio-URLs folgen keinen Weiterleitungen zu fremden Origins und erzeugen bei Ablehnung keine Audio-Assets/Clips.');
+
+  // A large provider response is rejected at the HTTP boundary before the
+  // complete body can be materialized as a Blob or imported into IndexedDB.
+  const oversizedAudioBytes=Buffer.alloc(20*1024*1024+1);
+  await page.route('**/haldo-audio-oversize-test', route => route.fulfill({
+    status:200,
+    headers:{'content-type':'audio/wav'},
+    body:oversizedAudioBytes
+  }));
+  const beforeOversizedResponse = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = async () => ({
+      audioUrl:new URL('/haldo-audio-oversize-test',window.location.href).href,
+      mimeType:'audio/wav'
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
+  const afterOversizedResponse = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.deepEqual(afterOversizedResponse,beforeOversizedResponse,
+    'An oversized provider response must not create an asset or arrangement clip.');
+  await page.unroute('**/haldo-audio-oversize-test');
+  pass('Music Studio: Provider-Audio über 20 MiB wird bereits beim Download abgewiesen, bevor es als Blob oder Projekt-Asset gespeichert wird.');
+
+  // A failed HalDo project write must roll back both the IndexedDB binary and
+  // the in-memory asset/arrangement references; no orphan generated track is allowed.
+  const beforeFailedImport=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const mediaCount=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {mediaCount,assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(()=>{
+    const original=window.HalDo.Store.setOrThrow.bind(window.HalDo.Store);
+    window.__haldoOriginalStoreSetOrThrow=original;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1')throw new Error('Injected generated-audio project write rejection');
+      return original(key,value);
+    };
+  });
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  const afterFailedImport=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const mediaCount=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {mediaCount,assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.deepEqual(afterFailedImport,beforeFailedImport,
+    'A failed project write must delete the imported binary and must not persist a dangling asset or clip.');
+  await page.evaluate(()=>{
+    if(window.__haldoOriginalStoreSetOrThrow)window.HalDo.Store.setOrThrow=window.__haldoOriginalStoreSetOrThrow;
+    delete window.__haldoOriginalStoreSetOrThrow;
+  });
+  const strictStoreWriterUsable=await page.evaluate(()=>{
+    const key='media-studio-store-restoration-probe';
+    try {
+      const result=window.HalDo.Store.setOrThrow(key,{verified:true});
+      const value=window.HalDo.Store.get(key,null);
+      window.HalDo.Store.remove(key);
+      return result===true&&!!value&&value.verified===true;
+    } catch (error) {
+      return false;
+    }
+  });
+  assert.equal(strictStoreWriterUsable,true,'Media failure injections must leave a usable HalDo.Store.setOrThrow function.');
+  pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück; der Store-Schreibvertrag bleibt danach nutzbar.');
+
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
 
@@ -397,12 +971,84 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
-  await page.waitForFunction(() => {
-    const status = document.querySelector('.hdvs-root #hdvs-status');
-    return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
-  }, null, {timeout:20000});
+
+
+  try {
+    await videoRoot.locator('#hdvs-status').waitFor({state:'visible', timeout:5000});
+    await page.waitForFunction(() => {
+      const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+      const status = roots.length ? roots[roots.length - 1].querySelector('#hdvs-status') : null;
+      return status && /Video importiert|kann dieser Browser nicht decodieren|Projektinformationen konnten nicht dauerhaft gespeichert werden/.test(status.textContent);
+    }, null, {timeout:20000});
+  } catch (error) {
+    const diagnostic = await videoRoot.evaluate(root => ({
+      status:root.querySelector('#hdvs-status')?.textContent || null,
+      clips:Array.from(root.querySelectorAll('.hdvs-clipname')).map(node=>node.textContent),
+      preview:{readyState:root.querySelector('#hdvs-preview')?.readyState, error:root.querySelector('#hdvs-preview')?.error?.message || null},
+      persisted:window.HalDo?.Store?.get?.('haldo_video_studio_pro_v1', null) || null
+    }));
+    throw new Error('Video import did not settle into a known state: '+JSON.stringify(diagnostic)+'; '+error.message);
+  }
   const importStatus = await videoRoot.locator('#hdvs-status').innerText();
   assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
+  // Video Studio controls must expose accessible names and progress semantics.
+  // Reorder must remain keyboard-operable rather than being a pointer-only action.
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-second.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-second.webm'}).waitFor();
+  const videoAccessibility=await videoRoot.evaluate(root=>{
+    const preview=root.querySelector('#hdvs-preview');
+    const status=root.querySelector('#hdvs-status');
+    const progress=root.querySelector('#hdvs-progress');
+    const moveButtons=Array.from(root.querySelectorAll('button[data-action="up"],button[data-action="down"]'));
+    return {
+      previewLabel:preview?.getAttribute('aria-label')||'',
+      statusRole:status?.getAttribute('role')||'',
+      statusLive:status?.getAttribute('aria-live')||'',
+      progressRole:progress?.getAttribute('role')||'',
+      progressLabel:progress?.getAttribute('aria-label')||'',
+      progressMin:progress?.getAttribute('aria-valuemin'),
+      progressMax:progress?.getAttribute('aria-valuemax'),
+      progressNow:progress?.getAttribute('aria-valuenow'),
+      moveButtons:moveButtons.map(button=>({
+        action:button.dataset.action,
+        name:button.getAttribute('aria-label')||'',
+        disabled:button.disabled
+      }))
+    };
+  });
+  assert.equal(videoAccessibility.previewLabel,'Videovorschau');
+  assert.equal(videoAccessibility.statusRole,'status');
+  assert.equal(videoAccessibility.statusLive,'polite');
+  assert.equal(videoAccessibility.progressRole,'progressbar');
+  assert.equal(videoAccessibility.progressLabel,'Videoexport-Fortschritt');
+  assert.deepEqual([videoAccessibility.progressMin,videoAccessibility.progressMax,videoAccessibility.progressNow],['0','100','0']);
+  assert.deepEqual(videoAccessibility.moveButtons.map(button=>button.name),[
+    'Clip haldo-source.webm nach oben verschieben',
+    'Clip haldo-source.webm nach unten verschieben',
+    'Clip haldo-second.webm nach oben verschieben',
+    'Clip haldo-second.webm nach unten verschieben'
+  ]);
+  assert.equal(videoAccessibility.moveButtons[0].disabled,true);
+  assert.equal(videoAccessibility.moveButtons[1].disabled,false);
+  assert.equal(videoAccessibility.moveButtons[2].disabled,false);
+  assert.equal(videoAccessibility.moveButtons[3].disabled,true);
+  const keyboardMoveDown=videoRoot.locator('.hdvs-clip').first().locator('[data-action="down"]');
+  await keyboardMoveDown.focus();
+  assert.equal(await keyboardMoveDown.evaluate(button=>document.activeElement===button),true,
+    'Clip reorder control must be keyboard focusable.');
+  await keyboardMoveDown.press('Enter');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hdvs-root .hdvs-clipname'))
+    .map(node=>node.textContent).join('|').includes('haldo-second.webm') &&
+    Array.from(document.querySelectorAll('.hdvs-root .hdvs-clipname'))[0]?.textContent.startsWith('1. haldo-second.webm'));
+  const reorderedNames=await videoRoot.locator('.hdvs-clipname').allTextContents();
+  assert.ok(reorderedNames[0].includes('haldo-second.webm')&&reorderedNames[1].includes('haldo-source.webm'),
+    'Enter must move the focused clip down into the next timeline position.');
+  await videoRoot.locator('.hdvs-clip').first().locator('[data-action="remove"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.hdvs-root .hdvs-clip').length===1);
+  assert.match(await videoRoot.locator('.hdvs-clipname').first().innerText(),/haldo-source\.webm/);
+  pass('Video Studio: Videovorschau, Live-Status und Exportfortschritt haben Screenreader-Semantik; Clip-Sortierung ist benannt und per Enter-Taste bedienbar.');
   // Import probes metadata in a detached media element; the visible preview loads
   // only when the user selects the clip, matching the actual editor workflow.
   await videoRoot.locator('.hdvs-clip').first().click();
@@ -520,6 +1166,145 @@ try {
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
+
+  // Closing the owning OS window while MediaRecorder is finishing must not
+  // turn the recorder's cleanup onstop event into a downloadable partial movie.
+  await page.evaluate(() => window.HalDo.VideoStudio.open());
+  const closingVideoRoot = page.locator('.hdvs-root').last();
+  await closingVideoRoot.waitFor({state:'visible'});
+  await page.waitForTimeout(140);
+  await closingVideoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-close-during-export.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const status = roots[roots.length - 1]?.querySelector('#hdvs-status');
+    return status && /Video importiert/.test(status.textContent);
+  }, null, {timeout:20000});
+  await closingVideoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const preview = roots[roots.length - 1]?.querySelector('#hdvs-preview');
+    return preview && preview.readyState >= 1 && preview.videoWidth > 0;
+  }, null, {timeout:15000});
+  await page.evaluate(() => {
+    window.__haldoNativeMediaRecorderForClose = window.MediaRecorder;
+    window.__haldoDeferredRecorderStarted = false;
+    window.__haldoDeferredRecorderCompleted = false;
+    class DeferredMediaRecorder {
+      constructor(stream, options) {
+        this.stream = stream;
+        this.mimeType = options && options.mimeType || 'video/webm';
+        this.state = 'inactive';
+        this.ondataavailable = null;
+        this.onerror = null;
+        this.onstop = null;
+      }
+      static isTypeSupported() { return true; }
+      start() { this.state = 'recording'; }
+      requestData() {
+        if (this.state !== 'inactive' && typeof this.ondataavailable === 'function') {
+          this.ondataavailable({data:new Blob(['haldo-test-webm-segment'], {type:this.mimeType})});
+        }
+      }
+      stop() {
+        if (this.state === 'inactive') return;
+        this.state = 'inactive';
+        window.__haldoDeferredRecorderStarted = true;
+        window.setTimeout(() => {
+          if (typeof this.ondataavailable === 'function') {
+            this.ondataavailable({data:new Blob(['haldo-test-webm-segment'], {type:this.mimeType})});
+          }
+          window.__haldoDeferredRecorderCompleted = true;
+          if (typeof this.onstop === 'function') this.onstop(new Event('stop'));
+        }, 900);
+      }
+    }
+    window.MediaRecorder = DeferredMediaRecorder;
+  });
+  const unexpectedCloseDownload = page.waitForEvent('download', {timeout:2500})
+    .then(download => download.suggestedFilename())
+    .catch(() => null);
+  await closingVideoRoot.locator('#hdvs-export').click();
+  await page.waitForFunction(() => window.__haldoDeferredRecorderStarted === true, null, {timeout:20000});
+  await closingVideoRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('The active Video Studio owner window is missing.');
+    owner.remove();
+  });
+  await page.waitForFunction(() => window.__haldoDeferredRecorderCompleted === true, null, {timeout:5000});
+  const closeDownloadName = await unexpectedCloseDownload;
+  assert.equal(closeDownloadName, null,
+    'Closing Video Studio while MediaRecorder is finishing must not download a partial WebM file: ' + String(closeDownloadName));
+  await page.evaluate(() => {
+    if (window.__haldoNativeMediaRecorderForClose) window.MediaRecorder = window.__haldoNativeMediaRecorderForClose;
+    delete window.__haldoNativeMediaRecorderForClose;
+    delete window.__haldoDeferredRecorderStarted;
+    delete window.__haldoDeferredRecorderCompleted;
+  });
+  pass('Video Studio: closing the owning OS window during MediaRecorder onstop suppresses partial WebM download.');
+
+  // Closing during a stalled preview play() must abort the export immediately,
+  // release its capture tracks and avoid leaving an async render promise hanging.
+  await page.evaluate(() => window.HalDo.VideoStudio.open());
+  const stalledVideoRoot = page.locator('.hdvs-root').last();
+  await stalledVideoRoot.waitFor({state:'visible'});
+  await page.waitForTimeout(140);
+  await stalledVideoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-close-during-play.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await page.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+    const status = roots[roots.length - 1]?.querySelector('#hdvs-status');
+    return status && /Video importiert/.test(status.textContent);
+  }, null, {timeout:20000});
+  await stalledVideoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const preview = document.querySelectorAll('.hdvs-root');
+    const video = preview[preview.length - 1]?.querySelector('#hdvs-preview');
+    return video && video.readyState >= 1 && video.videoWidth > 0;
+  }, null, {timeout:15000});
+  await stalledVideoRoot.locator('#hdvs-stop').click();
+  await page.evaluate(() => {
+    const root = Array.from(document.querySelectorAll('.hdvs-root')).pop();
+    const video = root?.querySelector('#hdvs-preview');
+    if (!video) throw new Error('The active preview video is missing before the stalled-play cancellation test.');
+    window.__haldoNativeVideoPlay = video.play.bind(video);
+    window.__haldoVideoPlayPending = false;
+    video.play = function () {
+      window.__haldoVideoPlayPending = true;
+      return new Promise(function () {});
+    };
+    window.__haldoNativeCanvasCaptureStream = HTMLCanvasElement.prototype.captureStream;
+    window.__haldoVideoExportCanvasTrack = null;
+    HTMLCanvasElement.prototype.captureStream = function () {
+      const stream = window.__haldoNativeCanvasCaptureStream.apply(this, arguments);
+      window.__haldoVideoExportCanvasTrack = stream.getVideoTracks()[0] || null;
+      return stream;
+    };
+  });
+  const stalledExportDownload = page.waitForEvent('download', {timeout:1800})
+    .then(download => download.suggestedFilename())
+    .catch(() => null);
+  await stalledVideoRoot.locator('#hdvs-export').click();
+  await page.waitForFunction(() => window.__haldoVideoPlayPending === true, null, {timeout:15000});
+  await stalledVideoRoot.evaluate(root => {
+    const owner = root.closest('.win-pro, .window, .window-pro');
+    if (!owner) throw new Error('The active Video Studio owner window is missing during stalled playback.');
+    owner.remove();
+  });
+  await page.waitForFunction(() => window.__haldoVideoExportCanvasTrack?.readyState === 'ended', null, {timeout:3000});
+  const stalledDownloadName = await stalledExportDownload;
+  assert.equal(stalledDownloadName, null,
+    'Closing Video Studio while the source video play() promise is pending must abort the render and suppress a partial WebM download.');
+  await page.evaluate(() => {
+    if (window.__haldoNativeCanvasCaptureStream) HTMLCanvasElement.prototype.captureStream = window.__haldoNativeCanvasCaptureStream;
+    delete window.__haldoNativeCanvasCaptureStream;
+    delete window.__haldoVideoExportCanvasTrack;
+    delete window.__haldoVideoPlayPending;
+    delete window.__haldoNativeVideoPlay;
+  });
+  pass('Video Studio: closing during a pending source-video play() aborts the render promise, releases the canvas capture track and prevents a partial WebM download.');
 
   assert.deepEqual(errors, [], 'Ungefangene JavaScript-Laufzeitfehler: ' + errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Music-/Video-Kernabläufe.');

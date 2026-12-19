@@ -1123,3 +1123,40 @@ Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-
 - Reale Mikrofon-/Lautsprecherprüfung sowie iOS/Safari-, Android- und Huawei-Geräteprüfungen stehen aus.
 - Die Tastatur ist eine In-App-Eingabehilfe und ersetzt keine systemweite Windows-/iOS-/Android-Tastatur.
 - Die App wird erst nach frischem Chromium-/CI-Lauf auf dem aktuellen `main` und dokumentierter Inhaltsprüfung als abgenommen geführt.
+
+## Integrationscheckpoint 17.12.2026 – Chat, Emoji und Musikstudio
+
+Arbeitszweig: \`feat/haldo-chat-emoji-pro-max-20261217\` – noch nicht in \`main\`.
+
+- **Chat Pro:** Mehrfenster-Unterhaltungen, Suchfeld, Antworten/Reaktionen, Gesprächsexport und direkte Emoji-Sticker-Übergabe sind in die vorhandene Messenger-Ansicht integriert. Ohne \`HalDoServices.chat\` bleiben Nachrichten lokal; ein Serverzustellstatus wird nicht vorgetäuscht.
+- **Emoji Pro Max:** Mehrfachaktionen aus natürlicher Sprache, Gedankenblasen, zwei Personen/Identitäten, HalDo-Porträts aus der lokalen PersonalPhotoLibrary und portable SVG-/PNG-Sticker sind ergänzt. Die Szenen-Zuordnung bleibt lokale Regelverarbeitung; echte Bild-KI benötigt einen explizit verbundenen Dienst.
+- **Musikstudio:** Die vorhandene DAW erhält einen Song-Composer mit Songidee, Liedtext, Sprache, Genre, Stimmung, Gesangsform und Instrumenten. Der Projektentwurf wird in der vorhandenen Musikprojektdatei gespeichert.
+- **Musik-KI bleibt offen:** Die UI stellt den Vertrag \`HalDoServices.music.generateLyrics\` und \`generateSong\` bereit. Ein produktiver Modell-/Backenddienst ist nicht verbunden. ACE-Step 1.5 bleibt zu prüfender selbst betriebener Kandidat; die Chromium-Testimplementierung ist nur ein deterministischer Adaptertest.
+- **Persönliche Fotos:** Die bereits freigegebenen HalDo-Bilder werden für Emoji-Szenen und Musikerprofil lokal referenziert. Für portable Sticker werden ausgewählte Fotos im SVG/PNG eingebettet.
+
+Die Änderungen werden nicht als Live-/Main-Fertigstellung gezählt, bevor die bestehenden Chromium-, Inventar-, Musik-/Video- und Shell-Tests auf dem PR-Head erfolgreich sind.
+
+### Update zu Abschnitt 22 – lokale Instrumental-Komposition
+
+- Lokaler Text-zu-Instrumental-Button ist im Arbeitszweig ergänzt: Intro, Strophe, Refrain und Bridge als vier eigenständige Patterns mit Piano-Roll-Noten und Drum-/Synth-Sequenzen.
+- Der lokale Ablauf füllt acht Takte und verwendet den vorhandenen Audio-/WAV-/MIDI-Motor. Bereits vorhandene Patterns/Audio bleiben im Projekt; das aktive Arrangement wird nur nach Rückfrage ersetzt.
+- Die Instrumentauswahl beschreibt derzeit Providerwünsche. Es gibt noch keine originalen Tembûr-/Daf-/Duduk-Samplebibliothek und keine KI-Singstimme.
+- Die erweiterte Chromium-Regressionssuite prüft die lokalen Pattern-/Noten-/Takt-Daten sowie einen nichtleeren WAV-Export. Ein Testadapter prüft separat die Lyrics-/Audio-Übergabekette, nicht die Qualität eines KI-Modells.
+
+## HalDo Plattform P0–P7 – Mehrbenutzerkonten, API-Keys und persönliche Identität (17.12.2026)
+
+### Zielarchitektur
+- Ein zentraler HalDo-Account statt Login je App; zentrale Session, Rollen, Scopes und Berechtigungen.
+- Mandantentrennung muss serverseitig anhand authentifizierter User-/Tenant-Mitgliedschaft durchgesetzt werden. Browser-ID, LocalStorage-Namespace und DataVault-App-Namespace sind keine Tenant-Sicherheitsgrenze.
+- Drei Schlüsseltypen: BYOK-Provider-Schlüssel je Nutzer; vom HalDo-Betreiber verwaltete Server-Secrets; von HalDo ausgestellte interne API-Tokens mit engen Scopes, Ablauf, Quota, Rotation und Widerruf.
+- API & Provider Center zeigt Anbieter, Fähigkeiten, Status, Kosten-/Quotenhinweise und Einwilligung; der vollständige Schlüssel ist nach der Eingabe nie erneut sichtbar.
+- Eigene Fotos, Avatarableitungen und Stimmprofile je Konto; private Originale/Embeddings nicht in öffentliche Assetpfade oder Repository-Dateien schreiben.
+- TTS, STT, persönlicher Voice-Clone, Musikgesang, Bildgenerierung und Video sind getrennte Fähigkeiten und werden je Sprache/Provider getestet.
+
+### Umsetzungsreihenfolge
+P0 Datenmodell/Threat Model; P1 Registrierung/Login/Sessions/CSRF/Recovery/MFA; P2 Tenant-/Objektisolation; P3 verschlüsselter Secret-Vault und API-Tokens; P4 SDK/Account-/Privacy-Center; P5 AI/Jarvis/Voice-Referenz-App; P6 A–Z-Migration; P7 Security Review und bewusster Release.
+
+Der verbindliche Masterplan liegt in docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Keine dieser Backend-Funktionen ist durch die reine Planung bereits verfügbar.
+
+### Private HalDo Identity Library – Schemaentwurf 17.12.2026
+Der gemeinsame Account-/Provider-Entwurf enthält nun `identity_profiles` und `voice_profiles`. Originalbilder und gerenderte Varianten werden getrennt vom öffentlichen Website-Assetbestand einem Benutzer/Mandanten zugeordnet. Die Profiltypen decken menschliches Porträt, Android, Cyborg, Roboter, Hologramm, Golden Angel sowie 2D-/3D-Avatar ab. Voice-Profile unterscheiden Sprechen, Gesang, Dubbing und Live-Assistent. Cross-Owner-Medien-/Provider-Referenzen, doppelte Standardprofile und fehlende Consent-Verknüpfungen werden durch die SQLite-Schema-Prüfung abgewiesen. Die Laufzeit (private Uploads, Verifizierung, Generierung, Sync und Provider-Anbindung) bleibt offen.

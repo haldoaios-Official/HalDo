@@ -55,3 +55,12 @@ No adapter, standalone page, old version snapshot or data key should be removed 
 5. Do not clear the form, replace current in-memory state, or show success until the write succeeds.
 6. Inject quota/serialization failures in the real main shell and verify rollback/retry.
 7. Update the acceptance evidence only for the tested scope. A passing storage regression is not full app acceptance.
+
+## 6. API-Key-Manager – sicherer Zielpfad und Legacy-Abgrenzung
+
+| Bereich | Aktueller Befund | Ziel / nächster Nachweis |
+|---|---|---|
+| API-Key Manager | Bisherige lokale Provider-Schlüssel liegen unverschlüsselt in Browser-LocalStorage; JSON-Export gibt Klartext aus. | Der Branch feat/haldo-account-api-platform-20261217 ersetzt das Eingabe-/Exportformular durch einen fail-closed Providerkatalog. Alt-Key-Namen werden angezeigt, geheime Werte nicht. Löschen nur nach Bestätigung. |
+| Multi-User-/Tenant-Auth | In main nicht implementiert; Worker gibt für Login-/Chat-Provider-Grundlage 503 aus. | Serverseitige Auth-/Tenant-Prüfung ist nötig; Browser-LocalStorage und DataVault-Namespaces sind keine Mandantengrenze. |
+
+Die lokalen Key-Einträge werden nicht automatisch gelöscht oder beim externen Anbieter widerrufen. Neue Schlüssel dürfen erst nach dem Auth-/Vault-Backend verbunden werden.

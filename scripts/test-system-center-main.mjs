@@ -116,6 +116,46 @@ try {
   assert.equal(registration.categoryEntry, true);
   pass('System Center besitzt Registry-, Launcher- und S-Kategorie-Eintrag.');
 
+  const expectedModuleCategories = [
+    {category:'A',id:'jarvis'},
+    {category:'B',id:'bibliothek'},
+    {category:'C',id:'car-kitt-ai-pro'},
+    {category:'G',id:'haushalt'},
+    {category:'I',id:'inventar'},
+    {category:'K',id:'keyboard-pro'},
+    {category:'M',id:'mindmap'},
+    {category:'N',id:'router-ai-pro'},
+    {category:'R',id:'security-camera-ai-pro'},
+    {category:'S',id:'system-center'},
+    {category:'X',id:'datei-konverter'}
+  ];
+  await page.waitForFunction((expected) => {
+    const H = window.HalDo;
+    return !!(H && H.AppBrowser && typeof H.AppBrowser.open === 'function' &&
+      H.Master && typeof H.Master.getCategoryApps === 'function' &&
+      expected.every((mapping) => {
+        const entries = H.Master.getCategoryApps(mapping.category);
+        return Array.isArray(entries) && entries.some((entry) => entry && entry.id === mapping.id);
+      }));
+  }, expectedModuleCategories, {timeout:15000});
+  // The legacy AppBrowser API is intentionally redirected to the one canonical AppStore.
+  await page.evaluate(() => window.HalDo.AppBrowser.open());
+  const appStoreWindow = page.locator('.hsc').last();
+  await appStoreWindow.waitFor({state:'visible',timeout:10000});
+  await appStoreWindow.locator('[data-product-category]').waitFor({state:'visible',timeout:15000});
+  assert.equal(await appStoreWindow.locator('.hsc-product-category').count(),26,
+    'The AppBrowser compatibility entry must open the canonical AppStore with all 26 categories.');
+  assert.equal(await appStoreWindow.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
+    'The canonical AppStore must open on the A-Z product catalog.');
+  const appStoreWindowId = await appStoreWindow.evaluate((root) => {
+    const managedWindow = root.closest('.win-pro,.window');
+    return managedWindow && managedWindow.id || null;
+  });
+  assert.ok(appStoreWindowId, 'The canonical AppStore must be hosted by a managed HalDo window.');
+  await page.evaluate((id) => window.HalDo.Win.close(id), appStoreWindowId);
+  await page.locator('#' + appStoreWindowId).waitFor({state:'detached',timeout:5000});
+  pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
+
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
   const center = page.locator('.hsc').last();
   await center.waitFor({ state:'visible', timeout:10000 });
@@ -137,19 +177,20 @@ try {
     appStoreAlias:'function',
     registryName:'HalDo AppStore Pro Max Professional'
   });
-  await center.locator('.hsc-tabs [data-tab="catalog"]').click();
+  assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
+    'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
-  assert.equal(await center.locator('.hsc-product-card').count(),134,
-    'The canonical AppStore must render all 95 registered IDs and 39 named planned IDs.');
-  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),95);
+  assert.equal(await center.locator('.hsc-product-card').count(),135,
+    'The canonical AppStore must render all 96 registered IDs and 39 named planned IDs.');
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),96);
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),39);
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
-  assert.ok(appStoreMetrics[1].includes('95'));
+  assert.ok(appStoreMetrics[1].includes('96'));
   assert.ok(appStoreMetrics[2].includes('39'));
-  assert.ok(appStoreMetrics[3].includes('241'));
+  assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
@@ -166,7 +207,7 @@ try {
   assert.equal(await center.locator('.hsc-product-card').count(),39);
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
-  assert.ok(startableCount>0&&startableCount<=95,
+  assert.ok(startableCount>0&&startableCount<=96,
     'The startable filter must show only registered apps with an evidenced route.');
   const fitnessCard=center.locator('.hsc-product-card[data-product-id="fitness"]');
   assert.equal(await fitnessCard.count(),1,'Fitness must appear exactly once as a registered Health category app.');
@@ -189,6 +230,19 @@ try {
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
   await center.locator('.hsc-category-detail').filter({ hasText:'HalDo System Center Pro' }).waitFor();
+  const renderedModuleCategories = await center.locator('.hsc-category-detail').evaluateAll((cards) =>
+    cards.map((card) => ({
+      category:(card.querySelector('header strong')?.textContent || '').trim().split(' · ')[0],
+      ids:Array.from(card.querySelectorAll('button[data-launch]')).map((button) => button.dataset.launch)
+    }))
+  );
+  for (const mapping of expectedModuleCategories) {
+    const category = renderedModuleCategories.find((entry) => entry.category === mapping.category);
+    assert.ok(category, 'Canonical AppStore must render category ' + mapping.category + '.');
+    assert.equal(category.ids.filter((id) => id === mapping.id).length, 1,
+      'Canonical AppStore must render module-owned app ' + mapping.id + ' exactly once in category ' + mapping.category + '.');
+  }
+  pass('Canonical AppStore A-Z view renders all 11 module-owned live IDs in their category exactly once.');
   const liveCategoryAudit = await page.evaluate(() => {
     const categories = Object.keys(window.HalDo.Registry.getCategories());
     const placements = categories.flatMap((key) =>
@@ -210,12 +264,12 @@ try {
   });
   assert.deepEqual(liveCategoryAudit, {
     categories:26,
-    renderedPlacements:95,
-    renderedUniqueApps:95,
+    renderedPlacements:96,
+    renderedUniqueApps:96,
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 95 sichtbare Platzierungen / 95 Apps / 0 unzugeordnete Registry-Apps; 39 geplante/verwaiste Rohverweise werden nicht angezeigt.');
+  pass('A–Z-Ansicht: 96 sichtbare Platzierungen / 96 Apps / 0 unzugeordnete Registry-Apps; 39 geplante/verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
@@ -250,7 +304,7 @@ try {
       'The UI must use the derived acceptance status for ' + appId);
   }
   const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
-  for (const value of ['39','0','95']) {
+  for (const value of ['39','0','96']) {
     assert.ok(categorySummaryText.includes(value),
       'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
   }

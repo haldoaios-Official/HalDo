@@ -38,6 +38,7 @@ on:
       - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
       - 'scripts/test-az-product-catalog.mjs'
       - 'scripts/test-project-catalog-snapshot.mjs'
+      - 'scripts/test-index-shell-structure.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-profile-catalog.mjs'
@@ -97,6 +98,7 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'docs/HALDO_CORE_APPS_GAP_ANALYSIS.md'
       - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-index-shell-structure.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-safe-math-engine.mjs'
       - 'scripts/test-code-editor-sandbox.mjs'
@@ -165,6 +167,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Validate index.html document structure, unique static IDs and script placement
+        run: node scripts/test-index-shell-structure.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright draco3dgltf@1.5.9
@@ -312,11 +316,14 @@ jobs:
         run: node scripts/test-arztbuch-documents-consents-referrals-browser.mjs
       - name: Check Anatomy Pages smoke test syntax
         run: node --check scripts/test-anatomy-pages.mjs
-      - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
-        if: github.event_name == 'push'
+      # On pull_request, these are read-only smoke tests of the currently published main-site.
+      # They do not prove that the pull-request candidate has been deployed. On push they
+      # verify the official published site after the Pages deployment has completed.
+      - name: Smoke-test currently published HalDo Anatomy on GitHub Pages
+        env:
+          HALDO_PAGES_URL: https://haldoaios-official.github.io/HalDo/
         run: node scripts/test-anatomy-pages.mjs
-      - name: Smoke-test published HalDo QR Studio and Sticker on GitHub Pages
-        if: github.event_name == 'push'
+      - name: Smoke-test currently published QR Studio and Sticker on GitHub Pages
         env:
           HALDO_PAGES_URL: https://haldoaios-official.github.io/HalDo/
         run: node scripts/test-qr-apps-browser.mjs

@@ -3,6 +3,7 @@
  * API routes fail closed until real auth/session/CSRF and provider services exist.
  */
 const API_ROOT = "/api/haldo/jarvis/v1";
+const MUSIC_API_ROOT = "/api/haldo/music/v1";
 
 const JSON_HEADERS = Object.freeze({
   "Content-Type": "application/json; charset=utf-8",
@@ -60,6 +61,41 @@ function handleJarvisApi(request, url) {
   return json(404, { ok: false, code: "not_found" });
 }
 
+function handleMusicApi(request, url) {
+  const route = url.pathname.slice(MUSIC_API_ROOT.length);
+
+  if (route === "/health") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    // This route advertises the real boundary, not a fictional provider connection.
+    // It must remain unavailable until identity, sessions, CSRF, quotas and a
+    // server-side provider implementation have all been reviewed and deployed.
+    return json(503, {
+      status: "not_configured",
+      service: "haldo-music-provider",
+      apiVersion: 1,
+      code: "backend_not_configured"
+    }, { "Retry-After": "60" });
+  }
+
+  if (route === "/lyrics" || route === "/songs") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+
+    // Reject foreign and origin-less browser requests before any future auth handler.
+    // Do not consume the body or forward prompts/lyrics until session and CSRF
+    // validation, request limits, quotas and provider policy exist.
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+
+    return json(503, {
+      ok: false,
+      code: "backend_not_configured"
+    }, { "Retry-After": "60" });
+  }
+
+  return json(404, { ok: false, code: "not_found" });
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -69,6 +105,9 @@ export default {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       if (url.pathname === API_ROOT || url.pathname.startsWith(API_ROOT + "/")) {
         return handleJarvisApi(request, url);
+      }
+      if (url.pathname === MUSIC_API_ROOT || url.pathname.startsWith(MUSIC_API_ROOT + "/")) {
+        return handleMusicApi(request, url);
       }
       return json(404, { ok: false, code: "not_found" });
     }

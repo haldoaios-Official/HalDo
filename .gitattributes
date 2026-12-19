@@ -1,0 +1,2 @@
+# D1 migration trigger parsing must retain LF and uppercase BEGIN/END.
+*.sql text eol=lf
