@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
+    "commit": "500712bff68e0f47c5f0761ab76857290c547270",
     "ref": "main"
   },
-  "fileCount": 1004,
+  "fileCount": 1013,
   "statusCounts": {
     "deployment-config": 2,
-    "quality-tooling": 126,
-    "documentation": 83,
-    "loaded-in-shell": 34,
+    "repository-file": 7,
+    "quality-tooling": 128,
     "repository-source": 174,
-    "asset-unverified": 554,
     "standalone-entry": 23,
-    "repository-file": 6,
+    "documentation": 87,
+    "asset-unverified": 554,
+    "loaded-in-shell": 35,
     "main-entry": 1,
-    "backend-scaffold": 1
+    "backend-scaffold": 2
   },
   "entries": [
     {
@@ -25,6 +25,13 @@
       "area": "Cloudflare Workers",
       "status": "deployment-config",
       "size": 663
+    },
+    {
+      "path": ".gitattributes",
+      "type": "Git-Konfiguration",
+      "area": "Repository und Konfiguration",
+      "status": "repository-file",
+      "size": 89
     },
     {
       "path": ".github/workflows/audit-anatomy-assets.yml",
@@ -797,6 +804,13 @@
       "size": 69814
     },
     {
+      "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
+      "type": "Markdown",
+      "area": "HalDo Produktplanung und Dokumentation",
+      "status": "documentation",
+      "size": 21630
+    },
+    {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
@@ -865,6 +879,20 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3261
+    },
+    {
+      "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 32387
+    },
+    {
+      "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
+      "type": "Markdown",
+      "area": "Musikstudio KI-Adaptervertrag",
+      "status": "documentation",
+      "size": 12695
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -1292,6 +1320,20 @@
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
       "size": 4885
+    },
+    {
+      "path": "HalDo/apps/emoji-pro/haldo-emoji-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 64634
+    },
+    {
+      "path": "HalDo/apps/emoji-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo Emoji Pro Max",
+      "status": "documentation",
+      "size": 2805
     },
     {
       "path": "HalDo/apps/ezidi/assets/haldo-ezidi-emblem.svg",
@@ -1971,6 +2013,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 961
+    },
+    {
+      "path": "migrations/0001_identity_sessions.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 38985
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6486,6 +6535,20 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 4927
+    },
+    {
+      "path": "scripts/test-identity-schema.py",
+      "type": "Python-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 42182
+    },
+    {
+      "path": "scripts/test-index-shell-structure.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 3572
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
