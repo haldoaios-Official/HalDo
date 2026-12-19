@@ -851,7 +851,7 @@
             var body = String(payload.body || '').slice(0, 240);
             return '<article class="hdv1-record"><div><strong>' + esc(title) + '</strong><p>' +
               esc(body || 'Kein Zusatztext') + '</p><small>' + esc(item.meta.updatedAt) + '</small></div>' +
-              '<button type="button" data-delete-record="' + esc(item.meta.id) + '">Löschen</button></article>';
+              '<button type="button" data-delete-record="' + esc(item.meta.id) + '" aria-label="Datensatz ' + esc(title) + ' löschen">Löschen</button></article>';
           }).join('') || '<p class="hdv1-muted">Noch keine passenden Datensätze gespeichert.</p>';
         }).catch(function (error) {
           if (root.isConnected && sequence === renderSequence) host.textContent = error.message || 'Datensätze konnten nicht geladen werden.';
@@ -887,7 +887,7 @@
           var workspace = '';
           if (status.unlocked) {
             workspace = '<section class="hdv1-card"><h3 style="margin-top:0">＋ Verschlüsselten Datensatz speichern</h3><form data-vault-record-form><label>Titel</label><input name="title" maxlength="180" required placeholder="z. B. Persönliche Notiz"><label>Inhalt</label><textarea name="body" maxlength="2000000" placeholder="Inhalt wird vor dem Speichern lokal verschlüsselt."></textarea><button class="primary" type="submit">Verschlüsselt speichern</button></form></section>' +
-              '<section class="hdv1-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Tresor-Inhalt</h3><input data-vault-search placeholder="Entschlüsselt suchen …" style="max-width:230px"></div><div data-vault-records></div></section>' +
+              '<section class="hdv1-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Tresor-Inhalt</h3><input data-vault-search type="search" aria-label="DataVault-Einträge durchsuchen" placeholder="Entschlüsselt suchen …" style="max-width:230px"></div><div data-vault-records></div></section>' +
               '<section class="hdv1-card"><h3 style="margin-top:0">Sicherung und Verwaltung</h3><button type="button" data-vault-export>🔒 Verschlüsseltes Backup exportieren</button><button type="button" data-vault-lock>🔐 Jetzt sperren</button><button type="button" class="danger" data-vault-delete>Gesamten Tresor löschen</button></section>';
           }
           root.innerHTML = styles + header + auth + importMarkup + workspace +
