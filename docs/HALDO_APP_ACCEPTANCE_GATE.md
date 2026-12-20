@@ -1,4 +1,22 @@
-## Aktueller verifizierter Stand – 20.12.2026
+## Aktueller PR-#288-Nachweis – 20.12.2026
+
+**Exakter CI-geprüfter PR-Head:** `c8b7a1897136839b5840962bb8ab48a40131947e` auf `feat/professional-suite-secure-main-20261217`. **21/21 Workflows und 21/21 Check-Runs erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/c8b7a1897136839b5840962bb8ab48a40131947e/checks).
+
+- **Inventar-/A–Z-Audit:** **82/82 Schritte**, inklusive bestandenem Acceptance-Gate und bytegenauem Project-Catalog-Abgleich. [Run 50672431703](https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703).
+- **System Center:** **12/12 PASS-Blöcke** auf der echten HalDo-Haupt-Shell, auf genau diesem Commit und im Inventarlauf 50672431703. Geprüft wurden 100 eindeutige Live-Registry-IDs im kanonischen AppStore, sieben System-Center-Bereiche, 26 A–Z-Kategorien mit 139 eindeutigen konfigurierten Zuordnungen (100 registrierte Apps, 39 benannte Planreferenzen, 236 unbenannte Sollplätze), Such-/Filterpfade der A–Z- und Abnahmematrix, Funktionsaudit, neun technische Diagnosen, Geo-Quiz-Fragefortschritt und die start-/stoppbare 4-7-8-Atemübung.
+- **DataVault / Professional Suite:** **66/66** echte Haupt-Shell-/Chromiumchecks; sichtbarer Manager-Speicher-/Lese-/Löschpfad im Namespace `data-vault`, IndexedDB-Klartextfreiheit und Fixture-Cleanup. Der Tresor bleibt ein gemeinsamer Same-Origin-Dienst mit gemeinsamem Master-Schlüssel, keine Sandbox und keine Mandantentrennung.
+- **Farbige Anatomie:** **34/34** kanonische Browserprüfungen; sichtbarer WebGL-Skelett-Viewer lädt **179/179 GLB-Teile**. [Run 50672431804](https://github.com/haldoaios-Official/HalDo/actions/runs/50672431804). Der separate Anatomy Source-Space-Workflow war ebenfalls erfolgreich: [Run 50672431820](https://github.com/haldoaios-Official/HalDo/actions/runs/50672431820).
+- Weitere erfolgreiche Inventar-Regressionen: Atemtrainer 8/8, Reiseplaner/Packliste 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+
+Der System-Center-Nachweis ist ein begrenzter technischer Teilnachweis. Das Re-Testing schließt keines der neun individuellen Release-Gates. Produktabnahme bleibt **0 vollständig akzeptierte Apps, 18 partial und 82 app-spezifische Abnahmen offen**. Nicht aktualisierte Einzel-App-Belege behalten ihre jeweiligen historischen Commit-Pins.
+
+`main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; der PR-Branch liegt **292 Commits voraus, 0 dahinter**. PR #288 bleibt Open / Draft / ungemergt. Der PR-Branch wurde nicht deployed. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+Der darunter folgende historische Prüfbericht bleibt zur Nachvollziehbarkeit erhalten; seine älteren Commit- und Zahlenangaben sind keine aktuellen PR-Nachweise.
+
+---
+
+## Historischer Main-/PR-Vergleich – 20.12.2026
 
 **Main:** `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Der veröffentlichte Main-Stand bleibt bei **95/95 sichtbaren Registry-Apps**, **134 eindeutigen A–Z-Zuordnungen**, **39 nicht registrierten Planverweisen** und **0 Apps ohne Kategoriezuordnung**. Die Main-Abnahme beträgt **0 vollständig akzeptierte, 8 teilweise browsergeprüfte und 87 Apps mit individuellen Abnahmepunkten offene** Apps. Die Main-Checks und GitHub-Pages-Smokes beziehen sich ausschließlich auf den veröffentlichten Main-Stand.
 

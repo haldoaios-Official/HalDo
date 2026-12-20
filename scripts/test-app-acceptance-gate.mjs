@@ -336,8 +336,8 @@ const anatomyCurrentHeadSuite = anatomyEvidence.testSuites.find((suite) => suite
 assert.ok(anatomyCurrentHeadSuite,'The exact current PR head must keep its dedicated canonical Anatomy browser evidence.');
 assert.deepEqual([anatomyCurrentHeadSuite.passedChecks,anatomyCurrentHeadSuite.totalChecks],[34,34]);
 assert.equal(anatomyCurrentHeadSuite.verifiedAssets,179);
-assert.equal(anatomyCurrentHeadSuite.lastSuccessfulCommit,'8753f3860ed9bd4563f4558ed479a04fa74675af');
-assert.equal(anatomyCurrentHeadSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50670534691');
+assert.equal(anatomyCurrentHeadSuite.lastSuccessfulCommit,'c8b7a1897136839b5840962bb8ab48a40131947e');
+assert.equal(anatomyCurrentHeadSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431804');
 
 assert.deepEqual([anatomyCanonicalSuite.passedChecks,anatomyCanonicalSuite.totalChecks],[66,66]);
 assert.deepEqual([anatomySkeletonSuite.passedChecks,anatomySkeletonSuite.totalChecks],[11,11]);
@@ -381,6 +381,23 @@ assert.deepEqual(evidence.find((entry) => entry.appId === 'emoji-pro').openGates
 
 const professionalSuiteIds = ['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'];
 const professionalSuiteRecords = evidence.filter((record) => professionalSuiteIds.includes(record.appId));
+const systemCenterCandidateRecord = evidence.find((record) => record.appId === 'system-center');
+assert.ok(systemCenterCandidateRecord, 'System Center must keep its own partial acceptance entry.');
+assert.equal(systemCenterCandidateRecord.maturity, 'partial');
+assert.deepEqual(systemCenterCandidateRecord.openGates, gates.map((gate) => gate.id));
+const systemCenterCandidateSuite = systemCenterCandidateRecord.testSuites.find((suite) => suite.id === 'system-center-main-browser');
+assert.ok(systemCenterCandidateSuite, 'System Center needs its dedicated main-shell browser evidence.');
+assert.equal(systemCenterCandidateSuite.testFile, 'scripts/test-system-center-main.mjs');
+assert.equal(systemCenterCandidateSuite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
+assert.deepEqual([systemCenterCandidateSuite.passedChecks, systemCenterCandidateSuite.totalChecks], [12, 12]);
+assert.equal(systemCenterCandidateSuite.lastSuccessfulCommit, 'c8b7a1897136839b5840962bb8ab48a40131947e');
+assert.equal(systemCenterCandidateSuite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703');
+assert.ok(systemCenterCandidateRecord.verifiedScopes.some((scope) => /100 registrierte Apps/.test(scope) && /139/.test(scope) && /39/.test(scope) && /236/.test(scope)));
+assert.ok(systemCenterCandidateRecord.verifiedScopes.some((scope) => /sieben Bereiche/.test(scope)));
+assert.equal(manifest.currentPrCandidateVerification.systemCenterChecks, 12);
+assert.equal(manifest.currentPrCandidateVerification.systemCenterRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703');
+assert.equal(manifest.currentPrCandidateVerification.aheadBy, 292);
+
 assert.deepEqual(professionalSuiteRecords.map((record) => record.appId).sort(), [...professionalSuiteIds].sort());
 assert.equal(manifest.mergedPr289CandidateVerification.prNumber, 289);
 assert.equal(manifest.currentPrCandidateVerification.prNumber, 288);
@@ -390,7 +407,7 @@ assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
 ], [21, 'success']);
 assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 66);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50670534636');
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703');
 assert.deepEqual(manifest.currentPrCandidateVerification.professionalSuiteMobileEvidence, {
   viewports:[{width:390,height:844},{width:360,height:844},{width:320,height:844}],
   apps:['anwaelte-pro','gesetze-pro','logo-patent-pro'],
@@ -419,8 +436,8 @@ for (const record of professionalSuiteRecords) {
   assert.equal(suite.testFile, 'scripts/test-professional-suite-browser.mjs');
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
   assert.deepEqual([suite.passedChecks, suite.totalChecks], [66, 66]);
-  assert.equal(suite.lastSuccessfulCommit, '8753f3860ed9bd4563f4558ed479a04fa74675af');
-  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50670534636');
+  assert.equal(suite.lastSuccessfulCommit, 'c8b7a1897136839b5840962bb8ab48a40131947e');
+  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703');
 }
 
 const addedPartialApps = [
@@ -442,15 +459,20 @@ for (const [appId, suiteId, expectedChecks, testFile] of addedPartialApps) {
   assert.equal(suite.lastSuccessfulCommit, '79a78d6d0232ced7138def774c7d279b73bde88d');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221');
 }
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '8753f3860ed9bd4563f4558ed479a04fa74675af');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, 'c8b7a1897136839b5840962bb8ab48a40131947e');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn, '2026-12-20');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length, 21);
+assert.deepEqual(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds, [50672431621, 50672431727, 50672431638, 50672431684, 50672431876, 50672431634, 50672431625, 50672431777, 50672431754, 50672431645, 50672431685, 50672431672, 50672431635, 50672431649, 50672431640, 50672431825, 50672431788, 50672431746, 50672431804, 50672431820, 50672431703]);
+assert.deepEqual([manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows, manifest.currentPrCandidateVerification.latestFullPrCiConclusion], [21, 'success']);
+
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiBranchAheadBy,
   manifest.currentPrCandidateVerification.latestFullPrCiBranchBehindBy,
   manifest.currentPrCandidateVerification.latestFullPrCiBaseCommit
-], [290, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
+], [292, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
 assert.deepEqual(
   manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.map((url) => Number(url.split('/').pop())),
-  [50670534691, 50670534648, 50670534636, 50670534637, 50670534640, 50670534652, 50670534622, 50670534624, 50670534693, 50670534616, 50670534655, 50670534668, 50670534657, 50670534633, 50670534620, 50670534684, 50670534667, 50670534615, 50670534642, 50670534629, 50670534664]
+  [50672431621, 50672431727, 50672431638, 50672431684, 50672431876, 50672431634, 50672431625, 50672431777, 50672431754, 50672431645, 50672431685, 50672431672, 50672431635, 50672431649, 50672431640, 50672431825, 50672431788, 50672431746, 50672431804, 50672431820, 50672431703]
 );
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiFailedWorkflows,
@@ -462,11 +484,11 @@ assert.deepEqual(manifest.currentPrCandidateVerification.dataVaultVisibleMetadat
 assert.equal(manifest.currentPrCandidateVerification.dataVaultMetadataFieldCount, 8);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerNamespaceRoundTripChecks, 1);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerCodeCommit, '1703800d5374378d1fef4b64040257508ccfaf88');
-assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerTestedCommit, '8753f3860ed9bd4563f4558ed479a04fa74675af');
-assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50670534636');
+assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerTestedCommit, 'c8b7a1897136839b5840962bb8ab48a40131947e');
+assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50672431703');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn, '2026-12-20');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds.length, 21);
-assert.deepEqual(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds, [50670534691, 50670534648, 50670534636, 50670534637, 50670534640, 50670534652, 50670534622, 50670534624, 50670534693, 50670534616, 50670534655, 50670534668, 50670534657, 50670534633, 50670534620, 50670534684, 50670534667, 50670534615, 50670534642, 50670534629, 50670534664]);
+assert.deepEqual(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds, [50672431621, 50672431727, 50672431638, 50672431684, 50672431876, 50672431634, 50672431625, 50672431777, 50672431754, 50672431645, 50672431685, 50672431672, 50672431635, 50672431649, 50672431640, 50672431825, 50672431788, 50672431746, 50672431804, 50672431820, 50672431703]);
 assert.ok(manifest.evidence.find(entry => entry.appId === 'data-vault').verifiedScopes.some(scope => /sichtbare DataVault-Managerformular.*data-vault-Namespace/.test(scope)));
 
 assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '8753f3860ed9bd4563f4558ed479a04fa74675af');
