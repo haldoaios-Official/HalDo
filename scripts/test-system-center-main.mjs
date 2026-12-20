@@ -290,8 +290,37 @@ try {
   assert.ok(appCount >= 80, 'System Center should show the full current Registry, found ' + appCount);
   await center.locator('.hsc-app').filter({ hasText:'HalDo System Center Pro' }).waitFor();
 
+  let acceptanceEvidenceRequests = 0;
+  const acceptanceEvidenceRoute = '**/app-acceptance-evidence.json';
+  await page.route(acceptanceEvidenceRoute, async (route) => {
+    acceptanceEvidenceRequests += 1;
+    if (acceptanceEvidenceRequests === 1) {
+      await route.fulfill({
+        status:503,
+        contentType:'application/json; charset=utf-8',
+        body:JSON.stringify({error:'Simulierter Abnahme-Evidenz-Ausfall'})
+      });
+      return;
+    }
+    await route.continue();
+  });
   await center.locator('.hsc-tabs [data-tab="acceptance"]').click();
-  await center.locator('.hsc-acceptance-card').first().waitFor({ state:'visible', timeout:15000 });
+  const acceptanceError = center.locator('.hsc-project-error');
+  await acceptanceError.waitFor({state:'visible',timeout:10000});
+  assert.match(await acceptanceError.innerText(),/HTTP 503/,
+    'The failed evidence request must be exposed as a visible HTTP 503 error.');
+  const retryAcceptance = center.locator('[data-retry-acceptance]');
+  assert.equal(await retryAcceptance.count(),1,
+    'The failed evidence panel must expose one actionable retry button.');
+  assert.match(await retryAcceptance.innerText(),/Erneut laden/);
+  await retryAcceptance.click();
+  await center.locator('.hsc-acceptance-card').first().waitFor({state:'visible',timeout:15000});
+  assert.equal(acceptanceEvidenceRequests,2,
+    'The retry must issue exactly one second request to the evidence manifest.');
+  assert.equal(await center.locator('.hsc-project-error').count(),0,
+    'A successful retry must clear the visible evidence error.');
+  await page.unroute(acceptanceEvidenceRoute);
+  pass('System Center shows an actionable HTTP 503 evidence error and restores the acceptance matrix through a successful retry.');
   assert.equal(await center.locator('.hsc-acceptance-card').count(), appCount,
     'Acceptance matrix must render every registered application.');
   acceptanceManifest.evidence.forEach((record) => {

@@ -1322,3 +1322,12 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Der Job wurde einmal erneut gestartet; derselbe Setup-Schritt blieb der Engpass. Der erfolgreiche 82-Schritte-Inventarlauf installiert Chromium auf demselben `ubuntu-latest`-Runner bereits mit `npx playwright install chromium` ohne zusätzlichen apt-Quellenaufruf.
 - `.github/workflows/validate-active-storage-callers.yml` verwendet nun denselben bewährten Chromium-Installationsweg. Die tatsächliche Storage-Fehler-/Retry-/Rollback-Browserregression bleibt unverändert und muss auf dem neuen Commit vollständig laufen.
 - Diese Änderung ist ausschließlich CI-Setup; keine Storage-Runtime, App-Logik oder Produktabnahme wurde verändert. Die neue vollständige PR-CI muss die Acceptance-/Katalog-/System-Center-/DataVault- und Storage-Checks erneut bestehen. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+
+## 2026-12-20 – System Center: Fehler-/Retry-Browserprüfung ergänzt (CI ausstehend)
+
+- Im bestehenden System-Center-Modul sind bereits ein sichtbarer Fehlerzustand für fehlgeschlagene Evidenzabrufe und die Schaltfläche „Erneut laden“ implementiert. Der bisherige Haupt-Shell-Test hatte diesen Fehlerpfad jedoch noch nicht ausdrücklich provoziert.
+- `scripts/test-system-center-main.mjs` erzwingt nun vor dem Öffnen der Qualitätsfreigabe genau einen simulierten HTTP-503-Antwortfall. Der Test prüft die sichtbare Fehlermeldung, den vorhandenen Retry-Button, genau einen zweiten Abruf gegen die echte lokale `app-acceptance-evidence.json`, die wiederhergestellte Abnahmematrix und das Verschwinden der Fehlermeldung.
+- Der Test enthält damit einen zusätzlichen expliziten PASS-Block (Zielumfang 13/13). **Der neue Nachweis ist noch nicht erbracht:** Erst der vollständige CI-Lauf auf dem neuen Commit darf ihn als bestanden ausweisen. Die zuvor gepinnte 12/12-Evidenz bleibt bis dahin unverändert.
+- System Center bleibt `partial`; alle neun individuellen Release-Gates bleiben offen. Es wird keine Produktabnahme vorweggenommen.
+- Geändert werden ausschließlich Browser-Test, Projektjournal und die dazugehörige Bytegröße im Projektkatalog. Keine Runtime-Datei, `main` oder GitHub-Pages-Veröffentlichung wird geändert. PR #288 bleibt Draft und ungemergt; der neue Commit benötigt seine eigene vollständige PR-CI.
