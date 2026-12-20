@@ -851,7 +851,14 @@ try{
   await page.waitForFunction(secret=>Array.from(document.querySelectorAll('.hdpro-workspace')).some(root=>root.textContent.includes(secret)),DELETE_SECRET,{timeout:15000});
   const deleteGuard=page.locator('.hdpro-workspace').filter({hasText:DELETE_SECRET}).last();
   assert.equal(await deleteGuard.count(),1,'The delete-guard check must target a real workspace containing the persisted synthetic record.');
-  await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
+  const immediateDeleteLock=await page.evaluate(()=>{
+    window.__haldoDeleteVaultPromise=window.HalDo.DataVault.deleteVault();
+    return !window.HalDo.DataVault.isUnlocked();
+  });
+  assert.equal(immediateDeleteLock,true,
+    'Deleting the shared vault must clear the in-memory key synchronously before IndexedDB deletion completes.');
+  await page.evaluate(()=>window.__haldoDeleteVaultPromise);
+  await page.evaluate(()=>{delete window.__haldoDeleteVaultPromise;});
   await page.waitForFunction(secret=>{
     const workspace=document.querySelectorAll('.hdpro-workspace');
     const vault=document.querySelector('.hdv1-root');
@@ -859,7 +866,7 @@ try{
       root.textContent.includes('gemeinsame HalDo DataVault wurde gesperrt')&&!root.textContent.includes(secret)
     )&&!!vault&&vault.textContent.includes('Noch kein Tresor')&&!vault.textContent.includes('Synthetic case file');
   },DELETE_SECRET,{timeout:15000});
-  pass('Deleting the shared vault atomically removes its records and clears decrypted content from every open DataVault/Professional window.');
+  pass('Deleting the shared vault locks the key immediately, removes all records atomically and clears plaintext from every open DataVault/Professional window.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
