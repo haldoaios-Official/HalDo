@@ -365,13 +365,13 @@ const professionalSuiteRecords = evidence.filter((record) => professionalSuiteId
 assert.deepEqual(professionalSuiteRecords.map((record) => record.appId).sort(), [...professionalSuiteIds].sort());
 assert.equal(manifest.mergedPr289CandidateVerification.prNumber, 289);
 assert.equal(manifest.currentPrCandidateVerification.prNumber, 288);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '4a89e8ddeeda002fb852aef41f372486fcfec9a3');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '07b2564c0622b5505ed4663ab8284d457bd9ebc3');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
 ], [19, 'success']);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 31);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721');
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 40);
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,
   manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,
@@ -381,13 +381,13 @@ assert.equal(manifest.currentPrCandidateVerification.branchHasNotBeenDeployed, t
 for (const record of professionalSuiteRecords) {
   assert.equal(record.maturity, 'partial');
   assert.deepEqual(record.openGates, gates.map((gate) => gate.id));
-  const suite = record.testSuites.find((candidate) => candidate.passedChecks === 31);
+  const suite = record.testSuites.find((candidate) => candidate.passedChecks === 40);
   assert.ok(suite, 'Each Professional Suite app needs the exact shared Chromium evidence.');
   assert.equal(suite.testFile, 'scripts/test-professional-suite-browser.mjs');
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
-  assert.deepEqual([suite.passedChecks, suite.totalChecks], [31, 31]);
-  assert.equal(suite.lastSuccessfulCommit, '4a89e8ddeeda002fb852aef41f372486fcfec9a3');
-  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50553317721');
+  assert.deepEqual([suite.passedChecks, suite.totalChecks], [40, 40]);
+  assert.equal(suite.lastSuccessfulCommit, '07b2564c0622b5505ed4663ab8284d457bd9ebc3');
+  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715');
 }
 function isAccepted(record) {
   if (!record || record.maturity !== 'accepted') return false;
