@@ -25,6 +25,9 @@
   var lockEpoch = 0;
   // Blocks a new local unlock while the atomic vault deletion is in flight.
   var vaultDeletionInProgress = false;
+  // Tracks concurrent same-origin deletion operations independently. A failed operation
+  // must not release the gate while another tab is still deleting the same vault.
+  var activeDeletionIds = new Set();
   // Identifies this tab so deletion-state handshakes can target late-opening tabs.
   var lockClientId = 'tab-' + (window.crypto && window.crypto.randomUUID
     ? window.crypto.randomUUID()
@@ -411,7 +414,7 @@
     } catch (_) {}
   }
 
-  function announceDeletionState(state, targetId, requestId) {
+  function announceDeletionState(state, operationId, targetId, requestId) {
     if (!lockChannel) return;
     try {
       lockChannel.postMessage({
@@ -419,10 +422,42 @@
         vaultId: VAULT_ID,
         state: state,
         senderId: lockClientId,
+        operationId: operationId || null,
         targetId: targetId || null,
         requestId: requestId || null
       });
     } catch (_) {}
+  }
+
+  function deletionOperationId(message) {
+    if (message && typeof message.operationId === 'string' && message.operationId) {
+      return message.operationId;
+    }
+    // Older open tabs did not send operationId. Keep their messages interoperable
+    // by deriving one stable operation identity from the legacy sender tab.
+    if (message && typeof message.senderId === 'string' && message.senderId) {
+      return 'legacy:' + message.senderId;
+    }
+    return '';
+  }
+
+  function activateDeletionOperation(operationId) {
+    if (!operationId) return false;
+    var alreadyActive = activeDeletionIds.has(operationId);
+    activeDeletionIds.add(operationId);
+    vaultDeletionInProgress = activeDeletionIds.size > 0;
+    return !alreadyActive;
+  }
+
+  function completeDeletionOperation(operationId) {
+    if (operationId) activeDeletionIds.delete(operationId);
+    vaultDeletionInProgress = activeDeletionIds.size > 0;
+    return vaultDeletionInProgress;
+  }
+
+  function createDeletionOperationId() {
+    return 'delete-' + lockClientId + '-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2, 10);
   }
 
   function setupLockChannel() {
@@ -436,12 +471,17 @@
           if (message.targetId && message.targetId !== lockClientId) return;
           if (message.state === 'query') {
             if (vaultDeletionInProgress && message.senderId && message.senderId !== lockClientId) {
-              announceDeletionState('starting', message.senderId, message.requestId);
+              var activeIds = Array.from(activeDeletionIds);
+              if (!activeIds.length) activeIds.push('legacy:' + lockClientId);
+              activeIds.forEach(function (operationId) {
+                announceDeletionState('starting', operationId, message.senderId, message.requestId);
+              });
             }
             return;
           }
           if (message.state === 'starting') {
-            vaultDeletionInProgress = true;
+            var incomingOperationId = deletionOperationId(message);
+            if (!activateDeletionOperation(incomingOperationId)) return;
             lockEpoch += 1;
             abortGuardedWriteTransactions();
             var activeKeys = sessionKeys.size;
@@ -451,12 +491,16 @@
             return;
           }
           if (message.state === 'finished' || message.state === 'failed') {
+            var completedOperationId = deletionOperationId(message);
+            if (!completedOperationId || !activeDeletionIds.has(completedOperationId)) return;
+            var anotherDeletionActive = completeDeletionOperation(completedOperationId);
             lockEpoch += 1;
             abortGuardedWriteTransactions();
             sessionKeys.clear();
-            vaultDeletionInProgress = false;
             emitAudit('vault-delete-' + message.state + '-received', 'success', 'encrypted-vault', 0);
-            dispatchLockEvent(message.state === 'finished' ? 'deleted' : 'delete-failed');
+            dispatchLockEvent(anotherDeletionActive
+              ? 'deleting'
+              : (message.state === 'finished' ? 'deleted' : 'delete-failed'));
             return;
           }
         }
@@ -808,16 +852,17 @@
       return Promise.reject(new Error('Eine HalDo DataVault-Löschung läuft bereits.'));
     }
     // Fail closed immediately: clear the tab-local key and every open plaintext
-    // view before the persistent delete begins. The in-flight flag prevents a
-    // local unlock from reinstalling a key before IndexedDB has committed.
-    vaultDeletionInProgress = true;
+    // view before the persistent delete begins. Each operation has its own ID so
+    // an overlapping tab cannot prematurely release another deletion's gate.
+    var operationId = createDeletionOperationId();
+    activateDeletionOperation(operationId);
     lockEpoch += 1;
     var operationEpoch = lockEpoch;
     abortGuardedWriteTransactions();
     var removed = sessionKeys.delete(VAULT_ID);
     if (removed) emitAudit('vault-delete-lock', 'success', 'encrypted-vault', 0);
     announceLock('deleting');
-    announceDeletionState('starting');
+    announceDeletionState('starting', operationId);
 
     return idbWrite(['vaults', 'records'], function (tx) {
       tx.objectStore('vaults').delete(VAULT_ID);
@@ -830,28 +875,28 @@
         throw new Error('Tresorlöschung wurde durch eine Tresorsperre abgebrochen.');
       }
       // Invalidate any unlock that was already awaiting PBKDF2/AES-GCM. Keep
-      // the vault locked before reopening the operation gate.
+      // the vault locked before removing only this operation from the gate.
       lockEpoch += 1;
       sessionKeys.delete(VAULT_ID);
       abortGuardedWriteTransactions();
-      vaultDeletionInProgress = false;
+      var anotherDeletionActive = completeDeletionOperation(operationId);
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
-      // Refresh status panels and invalidate pending unlocks in other tabs.
-      dispatchLockEvent('deleted');
-      announceDeletionState('finished');
-      announceLock('deleted');
+      // Refresh status panels and preserve the gate if another tab is still deleting.
+      dispatchLockEvent(anotherDeletionActive ? 'deleting' : 'deleted');
+      announceDeletionState('finished', operationId);
+      announceLock(anotherDeletionActive ? 'deleting' : 'deleted');
       return true;
     }).catch(function (error) {
       // A failed/aborted deletion is fail-closed too: keep the previous vault
-      // intact, clear any key, and require an explicit later unlock.
+      // intact, clear any key, and remove only this operation from the shared gate.
       lockEpoch += 1;
       sessionKeys.delete(VAULT_ID);
       abortGuardedWriteTransactions();
-      vaultDeletionInProgress = false;
+      var anotherDeletionActive = completeDeletionOperation(operationId);
       emitAudit('vault-delete', 'failure', 'encrypted-vault', 0);
-      dispatchLockEvent('delete-failed');
-      announceDeletionState('failed');
-      announceLock('delete-failed');
+      dispatchLockEvent(anotherDeletionActive ? 'deleting' : 'delete-failed');
+      announceDeletionState('failed', operationId);
+      announceLock(anotherDeletionActive ? 'deleting' : 'delete-failed');
       throw error;
     });
   }

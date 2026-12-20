@@ -262,12 +262,18 @@ try{
   const secondVault=secondTab.locator('.hdv1-root').last();
   await secondVault.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
 
-  // Simulate an in-flight deletion notification from another same-origin tab.
-  // The receiving tab must clear its key and reject unlock until the sender
-  // announces either successful completion or a failed, rolled-back delete.
+  // Simulate two overlapping in-flight deletion operations from same-origin tabs.
+  // A failure from one operation must not release the gate while the other is active.
   await page.evaluate(()=>{
     const channel=new BroadcastChannel('haldo-datavault-lock-v1');
-    channel.postMessage({type:'delete-state',vaultId:'primary',state:'starting',senderId:'synthetic-delete-sender'});
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'starting',
+      senderId:'synthetic-delete-sender-a',operationId:'synthetic-delete-operation-a'
+    });
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'starting',
+      senderId:'synthetic-delete-sender-b',operationId:'synthetic-delete-operation-b'
+    });
     channel.close();
   });
   await secondTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>status.deletionInProgress&&!status.unlocked),null,{timeout:10000});
@@ -294,18 +300,33 @@ try{
   assert.equal(lateTabUnlock.accepted,false,'A newly opened tab must discover and honor an active deletion gate.');
   assert.match(lateTabUnlock.error,/wird gerade gelöscht/);
 
-  const remoteDeleteGateCleared=await page.evaluate(()=>{
+  const firstRemoteDeleteSettled=await page.evaluate(()=>{
     const channel=new BroadcastChannel('haldo-datavault-lock-v1');
-    channel.postMessage({type:'delete-state',vaultId:'primary',state:'failed',senderId:'synthetic-delete-sender'});
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'failed',
+      senderId:'synthetic-delete-sender-a',operationId:'synthetic-delete-operation-a'
+    });
     channel.close();
     return true;
   });
-  assert.equal(remoteDeleteGateCleared,true);
+  assert.equal(firstRemoteDeleteSettled,true);
+  await secondTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>status.deletionInProgress),null,{timeout:10000});
+  await lateTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>status.deletionInProgress),null,{timeout:10000});
+  const finalRemoteDeleteSettled=await page.evaluate(()=>{
+    const channel=new BroadcastChannel('haldo-datavault-lock-v1');
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'failed',
+      senderId:'synthetic-delete-sender-b',operationId:'synthetic-delete-operation-b'
+    });
+    channel.close();
+    return true;
+  });
+  assert.equal(finalRemoteDeleteSettled,true);
   await secondTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
   await lateTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
   await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await lateTab.close();
-  pass('Cross-tab delete-state broadcasts lock existing tabs and startup handshakes lock tabs opened mid-delete; deliberate re-unlock is available only after rollback/failure is announced.');
+  pass('Cross-tab deletion operations are tracked independently: one failed rollback keeps the gate active until every overlapping operation settles, including for a tab opened mid-delete.');
 
   const pagehideLock=await page.evaluate(()=>{
     const before=window.HalDo.DataVault.isUnlocked();
