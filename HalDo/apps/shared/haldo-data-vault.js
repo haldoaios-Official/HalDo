@@ -853,7 +853,7 @@
 
   function requireRecordNamespace(appId) {
     if (typeof appId !== 'string' || !appId.trim()) {
-      throw new Error('Ein App-Namespace muss für Lese-, Listen- und Löschvorgänge angegeben werden.');
+      throw new Error('Ein App-Namespace muss für Speicher-, Lese-, Listen- und Löschvorgänge angegeben werden.');
     }
     return normalizeAppId(appId);
   }
