@@ -407,13 +407,42 @@
     } catch (_) {}
   }
 
+  function announceDeletionState(state) {
+    if (!lockChannel) return;
+    try {
+      lockChannel.postMessage({ type: 'delete-state', vaultId: VAULT_ID, state: state });
+    } catch (_) {}
+  }
+
   function setupLockChannel() {
     if (typeof window.BroadcastChannel !== 'function') return;
     try {
       lockChannel = new window.BroadcastChannel('haldo-datavault-lock-v1');
       lockChannel.onmessage = function (event) {
         var message = event && event.data;
-        if (!message || message.type !== 'lock' || message.vaultId !== VAULT_ID) return;
+        if (!message || message.vaultId !== VAULT_ID) return;
+        if (message.type === 'delete-state') {
+          if (message.state === 'starting') {
+            vaultDeletionInProgress = true;
+            lockEpoch += 1;
+            abortGuardedWriteTransactions();
+            var activeKeys = sessionKeys.size;
+            sessionKeys.clear();
+            if (activeKeys) emitAudit('vault-delete-lock-received', 'success', 'encrypted-vault', activeKeys);
+            dispatchLockEvent('deleting');
+            return;
+          }
+          if (message.state === 'finished' || message.state === 'failed') {
+            lockEpoch += 1;
+            abortGuardedWriteTransactions();
+            sessionKeys.clear();
+            vaultDeletionInProgress = false;
+            emitAudit('vault-delete-' + message.state + '-received', 'success', 'encrypted-vault', 0);
+            dispatchLockEvent(message.state === 'finished' ? 'deleted' : 'delete-failed');
+            return;
+          }
+        }
+        if (message.type !== 'lock') return;
         var count = sessionKeys.size;
         lockEpoch += 1;
         abortGuardedWriteTransactions();
@@ -761,6 +790,7 @@
     var removed = sessionKeys.delete(VAULT_ID);
     if (removed) emitAudit('vault-delete-lock', 'success', 'encrypted-vault', 0);
     announceLock('deleting');
+    announceDeletionState('starting');
 
     return idbWrite(['vaults', 'records'], function (tx) {
       tx.objectStore('vaults').delete(VAULT_ID);
@@ -779,7 +809,9 @@
       abortGuardedWriteTransactions();
       vaultDeletionInProgress = false;
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
-      // Refresh status panels and invalidate other tabs after the commit.
+      // Refresh status panels and invalidate pending unlocks in other tabs.
+      dispatchLockEvent('deleted');
+      announceDeletionState('finished');
       announceLock('deleted');
       return true;
     }).catch(function (error) {
@@ -790,6 +822,8 @@
       abortGuardedWriteTransactions();
       vaultDeletionInProgress = false;
       emitAudit('vault-delete', 'failure', 'encrypted-vault', 0);
+      dispatchLockEvent('delete-failed');
+      announceDeletionState('failed');
       announceLock('delete-failed');
       throw error;
     });
