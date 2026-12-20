@@ -438,6 +438,33 @@ try{
     'Rejected unscoped access must not mutate either encrypted record.');
   pass('App namespace isolation prevents cross-app reads/deletes and prevents stored record access without an explicit app namespace.');
 
+  const serializedNamespaceGuard=await page.evaluate(async()=>{
+    async function rejected(value){
+      try{await window.HalDo.DataVault.put(value);return false;}
+      catch(error){return /App-Namespace/.test(error.message);}
+    }
+    const inherited=Object.create({appId:'anwaelte-pro'});
+    inherited.title='Inherited namespace must not be stored';
+    const hidden={title:'Non-enumerable namespace must not be stored'};
+    Object.defineProperty(hidden,'appId',{value:'anwaelte-pro',enumerable:false});
+    let reads=0;
+    const changing={title:'Changing getter namespace must not be stored'};
+    Object.defineProperty(changing,'appId',{enumerable:true,get(){
+      reads+=1;
+      return reads===1?'anwaelte-pro':'logo-patent-pro';
+    }});
+    return {
+      inherited:await rejected(inherited),
+      nonEnumerable:await rejected(hidden),
+      changingGetter:await rejected(changing),
+      recordCount:(await window.HalDo.DataVault.getStatus()).recordCount
+    };
+  });
+  assert.deepEqual(serializedNamespaceGuard,{
+    inherited:true,nonEnumerable:true,changingGetter:true,recordCount:2
+  },'A public namespace must survive JSON serialization unchanged; invalid namespace objects must not create unreadable records.');
+  pass('Public writes reject inherited, non-enumerable and changing-getter app namespaces before storage; no unreadable record is created.');
+
   await setNamespace(page,ids.clientId,'logo-patent-pro');
   const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'logo-patent-pro');return false;}catch(_){return true;}},ids.clientId);
   assert.equal(tamper,true);
