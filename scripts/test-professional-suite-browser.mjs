@@ -908,14 +908,29 @@ try{
   await page.waitForFunction(secret=>Array.from(document.querySelectorAll('.hdpro-workspace')).some(root=>root.textContent.includes(secret)),DELETE_SECRET,{timeout:15000});
   const deleteGuard=page.locator('.hdpro-workspace').filter({hasText:DELETE_SECRET}).last();
   assert.equal(await deleteGuard.count(),1,'The delete-guard check must target a real workspace containing the persisted synthetic record.');
-  const immediateDeleteLock=await page.evaluate(()=>{
-    window.__haldoDeleteVaultPromise=window.HalDo.DataVault.deleteVault();
-    return !window.HalDo.DataVault.isUnlocked();
-  });
-  assert.equal(immediateDeleteLock,true,
+  const immediateDeleteLock=await page.evaluate(async pass=>{
+    const deletion=window.HalDo.DataVault.deleteVault();
+    const lockedImmediately=!window.HalDo.DataVault.isUnlocked();
+    let concurrentUnlockError='';
+    try{await window.HalDo.DataVault.unlock(pass);}
+    catch(error){concurrentUnlockError=error&&error.message||String(error);}
+    const remainsLockedAfterConcurrentUnlock=!window.HalDo.DataVault.isUnlocked();
+    await deletion;
+    return {
+      lockedImmediately,
+      concurrentUnlockError,
+      remainsLockedAfterConcurrentUnlock,
+      remainsLockedAfterDelete:!window.HalDo.DataVault.isUnlocked()
+    };
+  },PASS);
+  assert.equal(immediateDeleteLock.lockedImmediately,true,
     'Deleting the shared vault must clear the in-memory key synchronously before IndexedDB deletion completes.');
-  await page.evaluate(()=>window.__haldoDeleteVaultPromise);
-  await page.evaluate(()=>{delete window.__haldoDeleteVaultPromise;});
+  assert.match(immediateDeleteLock.concurrentUnlockError,/wird gerade gelöscht/,
+    'A concurrent unlock must be rejected while the persistent delete is in flight.');
+  assert.equal(immediateDeleteLock.remainsLockedAfterConcurrentUnlock,true,
+    'A concurrent unlock must not reinstall the key during deletion.');
+  assert.equal(immediateDeleteLock.remainsLockedAfterDelete,true,
+    'The successful persistent delete must finish with no active memory key.');
   await page.waitForFunction(secret=>{
     const workspace=document.querySelectorAll('.hdpro-workspace');
     const vault=document.querySelector('.hdv1-root');
