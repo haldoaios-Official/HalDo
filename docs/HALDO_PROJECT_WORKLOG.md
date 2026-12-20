@@ -998,3 +998,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Sicherheitsgrenze unverändert: gemeinsamer Same-Origin-Dienst und Master-Schlüssel, keine Sandbox oder echte Mandantentrennung. Keine echten Mandanten-, Rechts- oder Gesundheitsdaten ohne unabhängige Sicherheitsarchitektur, Autorisierung, Datenschutz- und Berufsrechtsprüfung.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+### PR #288 – serialisierten DataVault-Namespace vor Schreibzugriff verifizieren – 20.12.2026
+
+- Beim erneuten Review der öffentlichen `put()`-Härtung wurde ein JSON-Randfall gefunden: Ein Objekt kann eine gültige `appId` geerbt, nicht aufzählbar oder über einen Getter nur vorübergehend liefern. Die bisherige Vorprüfung las zwar einen gültigen Wert, `JSON.stringify()` konnte ihn anschließend aber auslassen oder mit einem anderen Wert serialisieren. Der äußere IndexedDB-Namespace hätte dann nicht zum entschlüsselten Payload gepasst und einen nicht mehr lesbaren Datensatz hinterlassen.
+- `putForApp()` reicht die geprüfte Namespace-ID jetzt als Pflichtwert an den internen Schreibpfad weiter. Der tatsächliche serialisierte JSON-Payload wird vor jedem IndexedDB-Schreiben geparst und geprüft: `appId` muss ein eigenes Feld sein und exakt mit der geprüften ID übereinstimmen. Ein zwischenzeitlich geänderter Getter-Wert wird ebenfalls abgewiesen.
+- Die interne Tresorverwaltung verwendet weiterhin den privaten Schreibpfad und behält ihre bestehende `general`-Standardfunktion; die öffentliche API erzwingt dagegen weiterhin explizite Namespaces.
+- Der echte Professional-Suite-/DataVault-Browservertrag enthält neue Negativfälle für geerbte, nicht aufzählbare und wechselnde Getter-Namespaces. Alle drei Schreibversuche müssen vor der Speicherung scheitern; die vorherige synthetische Datensatzanzahl muss unverändert bleiben.
+- Neue Änderung im PR-Branch: Runtime-Code und Browservertrag wurden angepasst. **Für den neuen Head ist der vollständige Chromium-/CI-Nachweis noch ausstehend**; frühere 19/19- und 40/40-Ergebnisse gelten nicht als Nachweis für diese neue Codeänderung.
+- `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze besteht unverändert; diese Änderung verbessert Datenkonsistenz, sie schafft keine Sandbox oder Mandantentrennung.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
