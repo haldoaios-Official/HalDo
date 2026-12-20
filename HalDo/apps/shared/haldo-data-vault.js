@@ -740,16 +740,27 @@
 
   function deleteVault() {
     requireKey();
+    // Fail closed immediately: clear the tab-local key and every open plaintext
+    // view before the persistent delete begins. If IndexedDB fails, the vault
+    // remains intact but locked and must be explicitly unlocked again.
     lockEpoch += 1;
+    var operationEpoch = lockEpoch;
     abortGuardedWriteTransactions();
+    var removed = sessionKeys.delete(VAULT_ID);
+    if (removed) emitAudit('vault-delete-lock', 'success', 'encrypted-vault', 0);
+    announceLock('deleting');
+
     return idbWrite(['vaults', 'records'], function (tx) {
       tx.objectStore('vaults').delete(VAULT_ID);
       tx.objectStore('records').clear();
+    }, {
+      epoch: operationEpoch,
+      errorMessage: 'Tresorlöschung wurde durch eine Tresorsperre abgebrochen.'
     }).then(function () {
-      lockEpoch += 1;
-      sessionKeys.delete(VAULT_ID);
+      if (lockEpoch !== operationEpoch) {
+        throw new Error('Tresorlöschung wurde durch eine Tresorsperre abgebrochen.');
+      }
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
-      announceLock('deleted');
       return true;
     });
   }
