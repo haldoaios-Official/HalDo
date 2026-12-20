@@ -749,7 +749,7 @@
     return count;
   }
 
-  function normalizePayload(value) {
+  function normalizePayload(value, expectedAppId) {
     var serialized;
     try { serialized = JSON.stringify(value); } catch (_) {
       throw new Error('Der Datensatz enthält nicht serialisierbare Werte.');
@@ -757,12 +757,24 @@
     if (typeof serialized !== 'string' || serialized === 'undefined') {
       throw new Error('Der Datensatz muss gültige JSON-Daten enthalten.');
     }
+    if (expectedAppId != null) {
+      var serializedPayload;
+      try { serializedPayload = JSON.parse(serialized); } catch (_) {
+        throw new Error('Der DataVault-Datensatz enthält keinen gültigen JSON-Payload.');
+      }
+      if (!serializedPayload || typeof serializedPayload !== 'object' ||
+          Array.isArray(serializedPayload) ||
+          !Object.prototype.hasOwnProperty.call(serializedPayload, 'appId') ||
+          serializedPayload.appId !== expectedAppId) {
+        throw new Error('Der App-Namespace muss als eigenes JSON-Feld im Datensatz enthalten sein.');
+      }
+    }
     var bytes = encoder.encode(serialized);
     if (bytes.length > MAX_RECORD_BYTES) throw new Error('Ein Datensatz darf höchstens 2 MB groß sein.');
     return { serialized: serialized, bytes: bytes };
   }
 
-  function put(value, existingId) {
+  function put(value, existingId, requiredAppId) {
     var key = requireKey();
     var sessionGeneration = sessionGenerationFor(key);
     var operationEpoch = lockEpoch;
@@ -771,7 +783,10 @@
       throw new Error('DataVault-Datensätze müssen JSON-Objekte sein.');
     }
     var appId = normalizeAppId(value.appId);
-    var payload = normalizePayload(value);
+    if (requiredAppId != null && appId !== requiredAppId) {
+      throw new Error('Der App-Namespace hat sich während des Speicherns geändert.');
+    }
+    var payload = normalizePayload(value, requiredAppId);
     var id = existingId ? validateRecordId(existingId) : randomId();
     var storageKey = keyFor(id);
     return assertSessionGeneration(key, sessionGeneration).then(function () {
@@ -864,8 +879,8 @@
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new TypeError('DataVault-Datensätze müssen JSON-Objekte sein.');
     }
-    requireRecordNamespace(value.appId);
-    return put(value, existingId);
+    var appId = requireRecordNamespace(value.appId);
+    return put(value, existingId, appId);
   }
   function getForApp(id, appId) {
     return get(id, requireRecordNamespace(appId));
