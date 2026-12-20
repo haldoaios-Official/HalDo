@@ -12,6 +12,7 @@
   var DB_NAME = 'haldo_datavault_v1';
   var DB_VERSION = 1;
   var VAULT_ID = 'primary';
+  var DELETION_GENERATION_ID = '__haldo_datavault_deletion_generation_v1__';
   var CHECK_ID = '__haldo_datavault_key_check_v1__';
   var BACKUP_FORMAT = 'HalDoDataVaultEncryptedBackup';
   var ITERATIONS = 310000;
@@ -259,7 +260,7 @@
         };
         tx.onabort = function () {
           if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
-          reject(tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
+          reject(tx.__haldoAbortError || tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
         };
         try {
           callback(tx);
@@ -295,6 +296,49 @@
     return idbGet('vaults', VAULT_ID);
   }
 
+  function readDeletionGeneration(record) {
+    if (!record) return 0;
+    var generation = record.generation;
+    if (typeof generation !== 'number' || !isFinite(generation) ||
+        generation < 0 || Math.floor(generation) !== generation || generation > 9007199254740990) {
+      throw new Error('Der persistente DataVault-Löschzähler ist ungültig. Der Tresor bleibt gesperrt.');
+    }
+    return generation;
+  }
+
+  function getVaultDeletionGeneration() {
+    return idbGet('vaults', DELETION_GENERATION_ID).then(readDeletionGeneration);
+  }
+
+  // This read/write transaction check is the durable cross-tab guard. IndexedDB
+  // serializes overlapping write transactions on the same vault store, so a
+  // create/import that starts after a committed deletion must see its new generation.
+  function writeVaultIfGenerationCurrent(tx, expectedGeneration, write, errorMessage) {
+    var store = tx.objectStore('vaults');
+    var request = store.get(DELETION_GENERATION_ID);
+    request.onsuccess = function () {
+      var currentGeneration;
+      try {
+        currentGeneration = readDeletionGeneration(request.result);
+      } catch (error) {
+        tx.__haldoAbortError = error;
+        try { tx.abort(); } catch (_) {}
+        return;
+      }
+      if (currentGeneration !== expectedGeneration) {
+        tx.__haldoAbortError = new Error(errorMessage || 'Der Tresor wurde zwischenzeitlich gelöscht. Bitte erneut versuchen.');
+        try { tx.abort(); } catch (_) {}
+        return;
+      }
+      try {
+        write(store);
+      } catch (error) {
+        tx.__haldoAbortError = error;
+        try { tx.abort(); } catch (_) {}
+      }
+    };
+  }
+
   function create(passphrase) {
     assertSecureRuntime();
     if (vaultDeletionInProgress) {
@@ -303,50 +347,57 @@
     var normalized = normalizePassphrase(passphrase);
     var operationEpoch = lockEpoch;
     var operationDeletionEpoch = vaultDeletionEpoch;
-    return getVaultMeta().then(function (existing) {
+    return getVaultDeletionGeneration().then(function (persistentGeneration) {
       if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
         throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
       }
-      if (existing) throw new Error('Ein HalDo DataVault existiert bereits. Bitte entsperren oder das Backup importieren.');
-      var salt = randomBytes(16);
-      return deriveKey(normalized, salt).then(function (key) {
-        var checkIv = randomBytes(12);
-        var checkAad = aadFor(CHECK_ID);
-        return window.crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv: checkIv, additionalData: checkAad },
-          key,
-          encoder.encode('HALDO-DATAVAULT-V1-KEY-CHECK')
-        ).then(function (cipher) {
-          if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
-            throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
-          }
-          var meta = {
-            id: VAULT_ID,
-            version: 1,
-            algorithm: 'AES-GCM-256',
-            kdf: 'PBKDF2-SHA-256',
-            iterations: ITERATIONS,
-            salt: base64(salt),
-            checkIv: base64(checkIv),
-            checkCiphertext: base64(new Uint8Array(cipher)),
-            createdAt: new Date().toISOString()
-          };
-          return idbWrite(['vaults'], function (tx) {
-            tx.objectStore('vaults').add(meta);
-          }, {
-            deletionEpoch: operationDeletionEpoch,
-            trackForLock: false,
-            errorMessage: 'Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.'
-          }).then(function () {
-            if (lockEpoch !== operationEpoch ||
-                vaultDeletionInProgress ||
-                vaultDeletionEpoch !== operationDeletionEpoch) {
-              return { created: true, unlocked: false };
+      return getVaultMeta().then(function (existing) {
+        if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+          throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
+        }
+        if (existing) throw new Error('Ein HalDo DataVault existiert bereits. Bitte entsperren oder das Backup importieren.');
+        var salt = randomBytes(16);
+        return deriveKey(normalized, salt).then(function (key) {
+          var checkIv = randomBytes(12);
+          var checkAad = aadFor(CHECK_ID);
+          return window.crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv: checkIv, additionalData: checkAad },
+            key,
+            encoder.encode('HALDO-DATAVAULT-V1-KEY-CHECK')
+          ).then(function (cipher) {
+            if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+              throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
             }
-            sessionKeys.set(VAULT_ID, key);
-            dispatchUnlockEvent('create');
-            emitAudit('vault-create', 'success', 'encrypted-vault', 0);
-            return { created: true, unlocked: true };
+            var meta = {
+              id: VAULT_ID,
+              version: 1,
+              algorithm: 'AES-GCM-256',
+              kdf: 'PBKDF2-SHA-256',
+              iterations: ITERATIONS,
+              salt: base64(salt),
+              checkIv: base64(checkIv),
+              checkCiphertext: base64(new Uint8Array(cipher)),
+              createdAt: new Date().toISOString()
+            };
+            return idbWrite(['vaults'], function (tx) {
+              writeVaultIfGenerationCurrent(tx, persistentGeneration, function (store) {
+                store.add(meta);
+              }, 'Tresorerstellung wurde durch eine zwischenzeitliche Tresorlöschung abgebrochen.');
+            }, {
+              deletionEpoch: operationDeletionEpoch,
+              trackForLock: false,
+              errorMessage: 'Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.'
+            }).then(function () {
+              if (lockEpoch !== operationEpoch ||
+                  vaultDeletionInProgress ||
+                  vaultDeletionEpoch !== operationDeletionEpoch) {
+                return { created: true, unlocked: false };
+              }
+              sessionKeys.set(VAULT_ID, key);
+              dispatchUnlockEvent('create');
+              emitAudit('vault-create', 'success', 'encrypted-vault', 0);
+              return { created: true, unlocked: true };
+            });
           });
         });
       });
@@ -855,7 +906,15 @@
     var normalized = normalizePassphrase(passphrase);
     var validated = validateBackup(input);
     var operationEpoch = lockEpoch;
-    return getVaultMeta().then(function (existing) {
+    var operationDeletionEpoch = vaultDeletionEpoch;
+    if (vaultDeletionInProgress) {
+      return Promise.reject(new Error('Der Tresor wird gerade gelöscht. Backup-Import ist vorübergehend gesperrt.'));
+    }
+    return getVaultDeletionGeneration().then(function (persistentGeneration) {
+      if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+        throw new Error('Backup-Import wurde durch eine Tresorlöschung abgebrochen.');
+      }
+      return getVaultMeta().then(function (existing) {
       if (existing) throw new Error('Import abgebrochen: In diesem Browser existiert bereits ein DataVault. Zuerst separat sichern und löschen.');
       return deriveKey(normalized, unbase64(validated.meta.salt, 16)).then(function (key) {
         return verifyKey(validated.meta, key).then(function () {
@@ -868,14 +927,20 @@
               });
             });
           }, Promise.resolve()).then(function () {
-            if (lockEpoch !== operationEpoch) throw new Error('Backup-Import wurde durch eine Tresorsperre abgebrochen.');
+            if (lockEpoch !== operationEpoch || vaultDeletionInProgress ||
+                vaultDeletionEpoch !== operationDeletionEpoch) {
+              throw new Error('Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.');
+            }
             return idbWrite(['vaults', 'records'], function (tx) {
-              tx.objectStore('vaults').add(validated.meta);
-              var store = tx.objectStore('records');
-              validated.records.forEach(function (item) { store.add(item); });
+              writeVaultIfGenerationCurrent(tx, persistentGeneration, function (vaultStore) {
+                vaultStore.add(validated.meta);
+                var store = tx.objectStore('records');
+                validated.records.forEach(function (item) { store.add(item); });
+              }, 'Backup-Import wurde durch eine zwischenzeitliche Tresorlöschung abgebrochen.');
             }, {
               epoch: operationEpoch,
-              errorMessage: 'Backup-Import wurde durch eine Tresorsperre abgebrochen.'
+              deletionEpoch: operationDeletionEpoch,
+              errorMessage: 'Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.'
             });
           }).then(function () {
             if (lockEpoch !== operationEpoch) return { imported: true, records: validated.records.length, unlocked: false };
@@ -888,6 +953,7 @@
           if (error && /Import abgebrochen|durch eine Tresorsperre abgebrochen/.test(error.message || '')) throw error;
           throw new Error('Backup-Import fehlgeschlagen. Prüfe die Passphrase und die Integrität der Datei.');
         });
+      });
       });
     });
   }
@@ -911,7 +977,29 @@
     announceDeletionState('starting', operationId);
 
     return idbWrite(['vaults', 'records'], function (tx) {
-      tx.objectStore('vaults').delete(VAULT_ID);
+      var vaultStore = tx.objectStore('vaults');
+      var generationRequest = vaultStore.get(DELETION_GENERATION_ID);
+      generationRequest.onsuccess = function () {
+        var currentGeneration;
+        try {
+          currentGeneration = readDeletionGeneration(generationRequest.result);
+        } catch (error) {
+          tx.__haldoAbortError = error;
+          try { tx.abort(); } catch (_) {}
+          return;
+        }
+        if (currentGeneration >= 9007199254740990) {
+          tx.__haldoAbortError = new Error('Der DataVault-Löschzähler hat sein sicheres Limit erreicht.');
+          try { tx.abort(); } catch (_) {}
+          return;
+        }
+        vaultStore.put({
+          id: DELETION_GENERATION_ID,
+          generation: currentGeneration + 1,
+          updatedAt: new Date().toISOString()
+        });
+      };
+      vaultStore.delete(VAULT_ID);
       tx.objectStore('records').clear();
     }, {
       epoch: operationEpoch,

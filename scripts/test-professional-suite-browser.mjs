@@ -696,6 +696,96 @@ try{
   }
   pass('A create paused before its metadata write cannot resurrect the vault after another tab completes an actual IndexedDB deletion.');
 
+  // A second regression deliberately removes BroadcastChannel from the creating
+  // tab. The durable IndexedDB generation must still prevent stale metadata from
+  // being written after another tab has finished deleting the vault.
+  const contextE=await browser.newContext();
+  await contextE.addInitScript(()=>{
+    Object.defineProperty(window,'BroadcastChannel',{value:undefined,configurable:true});
+  });
+  const pageE=await contextE.newPage();
+  pageE.on('pageerror',e=>errors.push(e.message));
+  await pageE.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageE.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageE);
+  const channelSupport=await pageE.evaluate(()=>window.HalDo.DataVault.getStatus().then(status=>status.crossTabLockAvailable));
+  assert.equal(channelSupport,false,'The stale-create test must run without BroadcastChannel support.');
+  const pageE2=await contextE.newPage();
+  pageE2.on('pageerror',e=>errors.push(e.message));
+  await pageE2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageE2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageE2);
+  const noChannelCreateSetup=await pageE.evaluate(pass=>{
+    const subtle=window.crypto.subtle,originalEncrypt=subtle.encrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'encrypt');
+    let intercepted=false;
+    window.__haldoNoChannelCreateStarted=false;
+    window.__haldoNoChannelCreateRelease=null;
+    window.__haldoNoChannelCreateSettled=false;
+    window.__haldoNoChannelCreateResult=null;
+    Object.defineProperty(subtle,'encrypt',{
+      configurable:true,writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoNoChannelCreateStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoNoChannelCreateRelease=()=>Promise.resolve(originalEncrypt.apply(subtle,args)).then(resolve,reject);
+          });
+        }
+        return originalEncrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreNoChannelCreate=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'encrypt',originalDescriptor);
+      else delete subtle.encrypt;
+    };
+    window.HalDo.DataVault.create(pass).then(result=>{
+      window.__haldoNoChannelCreateResult={ok:true,result};window.__haldoNoChannelCreateSettled=true;
+    },error=>{
+      window.__haldoNoChannelCreateResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};window.__haldoNoChannelCreateSettled=true;
+    });
+    return true;
+  },PASS);
+  assert.equal(noChannelCreateSetup,true);
+  try {
+    await pageE.waitForFunction(()=>window.__haldoNoChannelCreateStarted===true,null,{timeout:15000});
+    const independentCreate=await pageE2.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+    assert.deepEqual(independentCreate,{created:true,unlocked:true});
+    await pageE2.evaluate(()=>window.HalDo.DataVault.deleteVault());
+    const deletionStatus=await pageE2.evaluate(()=>window.HalDo.DataVault.getStatus());
+    assert.equal(deletionStatus.vaultExists,false);
+    await pageE.evaluate(()=>window.__haldoNoChannelCreateRelease());
+    await pageE.waitForFunction(()=>window.__haldoNoChannelCreateSettled===true,null,{timeout:15000});
+    const blockedCreate=await pageE.evaluate(async()=>{
+      const status=await window.HalDo.DataVault.getStatus();
+      const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('haldo_datavault_v1');request.onerror=()=>reject(request.error);request.onsuccess=()=>resolve(request.result);});
+      const generation=await new Promise((resolve,reject)=>{
+        const tx=db.transaction(['vaults'],'readonly'),request=tx.objectStore('vaults').get('__haldo_datavault_deletion_generation_v1__');
+        request.onsuccess=()=>resolve(request.result&&request.result.generation);
+        request.onerror=()=>reject(request.error);
+      });
+      db.close();
+      return {result:window.__haldoNoChannelCreateResult,status,generation};
+    });
+    assert.equal(blockedCreate.result.ok,false,'A stale create must fail even though this tab cannot receive deletion broadcasts.');
+    assert.match(blockedCreate.result.message,/Tresorlöschung abgebrochen/);
+    assert.equal(blockedCreate.status.vaultExists,false,'The persistent generation guard must prevent metadata resurrection.');
+    assert.equal(blockedCreate.status.recordCount,0);
+    assert.equal(blockedCreate.status.unlocked,false);
+    assert.equal(blockedCreate.generation,1,'The delete transaction must persist the new generation atomically.');
+  } finally {
+    await pageE.evaluate(()=>{
+      if(typeof window.__haldoRestoreNoChannelCreate==='function') window.__haldoRestoreNoChannelCreate();
+      if(typeof window.__haldoNoChannelCreateRelease==='function'&&!window.__haldoNoChannelCreateSettled) window.__haldoNoChannelCreateRelease();
+      delete window.__haldoRestoreNoChannelCreate;delete window.__haldoNoChannelCreateStarted;
+      delete window.__haldoNoChannelCreateRelease;delete window.__haldoNoChannelCreateSettled;delete window.__haldoNoChannelCreateResult;
+    });
+    await contextE.close();
+  }
+  pass('Persistent IndexedDB deletion generation rejects a stale create even when BroadcastChannel is unavailable.');
+
   contextD=await browser.newContext();
   const pageD=await contextD.newPage();
   pageD.on('pageerror',e=>errors.push(e.message));
