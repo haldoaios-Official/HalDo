@@ -1064,3 +1064,14 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Die read-only Pages-Smokes sind kein Deployment des PR-Branches.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+### PR #288 – Reload-Bereitschaft des Atemtrainer-Tests fail-closed prüfen – 20.12.2026
+
+- Der frische Lauf auf `be630d04cec1b60c8daf9c89f580564f6047ead4` bestand den echten DataVault-/Professional-Suite-Haupt-Shell-Test erneut mit **41/41**. Die Backup-Import-Korrektur bestand den zusätzlichen UI-Regressionsfall: falsche Passphrase leert das Passwortfeld, der Import-Button wird für einen bewussten Retry reaktiviert und ein korrekter Import stellt die zwei synthetischen Namespaces wieder her.
+- Der anschließende Atemtrainerlauf bestand Registry/Launcher, lokale Präferenzen, Start/Pause/Resume/Stop, Verlauf und 390-px-Layout. Er scheiterte erst nach dem Reload, weil der Test nur auf das Vorhandensein der älteren `Breathing.getStatus`-API wartete. Diese API kann bereits vorhanden sein, bevor das nachgeladene Workspace-Modul seine `multi-pattern`-Implementierung registriert.
+- Der Test wartet jetzt vor dem zweiten Launcher-Aufruf ausdrücklich auf `getStatus().implementation === 'multi-pattern'`. Keine fachliche Assertion wurde entfernt, kein Timeout verlängert und kein Release-Gate geschlossen. Der Reload-/Persistenznachweis gilt erst nach einem erfolgreichen frischen CI-Lauf für den neuen Commit.
+- Die nachfolgenden Reise-/Packlisten-, QR-, Documents-Pro-, Arztbuch- und Pages-Smokes waren wegen des vorherigen Atemtrainerfehlers übersprungen; sie müssen in einem vollständigen frischen Inventar-Workflow erneut laufen.
+- PR #288 bleibt Draft und ungemergt. `main` bleibt unverändert. Die Atemtrainer-Evidenz bleibt bis zum frischen erfolgreichen Lauf auf dem bisherigen Nachweisstand; keine Produktfreigabe.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**

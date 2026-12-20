@@ -110,7 +110,7 @@ try{
   pass('Breathing controls and history remain inside the available workspace at 390 px.');
 
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Breathing&&window.HalDo.Breathing.getStatus),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Breathing&&typeof window.HalDo.Breathing.getStatus==='function'&&window.HalDo.Breathing.getStatus().implementation==='multi-pattern'),null,{timeout:30000});
   await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
   await dismissWelcome(page);
   root=page.locator('[data-breathing-root]').last();
