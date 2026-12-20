@@ -700,10 +700,10 @@ try{
   // tab. The durable IndexedDB generation must still prevent stale metadata from
   // being written after another tab has finished deleting the vault.
   const contextE=await browser.newContext();
-  await contextE.addInitScript(()=>{
+  const pageE=await contextE.newPage();
+  await pageE.addInitScript(()=>{
     Object.defineProperty(window,'BroadcastChannel',{value:undefined,configurable:true});
   });
-  const pageE=await contextE.newPage();
   pageE.on('pageerror',e=>errors.push(e.message));
   await pageE.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await pageE.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
@@ -715,6 +715,8 @@ try{
   await pageE2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await pageE2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
   await closeWelcome(pageE2);
+  const peerChannelSupport=await pageE2.evaluate(()=>window.HalDo.DataVault.getStatus().then(status=>status.crossTabLockAvailable));
+  assert.equal(peerChannelSupport,true,'The competing tab must retain normal BroadcastChannel support.');
   const noChannelCreateSetup=await pageE.evaluate(pass=>{
     const subtle=window.crypto.subtle,originalEncrypt=subtle.encrypt;
     const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'encrypt');

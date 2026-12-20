@@ -880,3 +880,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Nach dem atomaren Metadatenschreiben wird die persistente Löschgeneration jetzt ein zweites Mal gelesen, bevor `create()` oder `importEncryptedBackup()` den neu abgeleiteten Arbeitsschlüssel aktiviert. Dadurch kann eine bereits serialisierte Löschung, die zwischen Schreib-Commit und Promise-Fortsetzung abgeschlossen wurde, keine veraltete Sitzung mehr aktivieren.
 - Der Backup-Import propagiert jetzt auch die konkreten Lösch-/Sperrfehler, statt sie in eine allgemeine Importfehlermeldung umzuwandeln.
 - Diese Nachprüfung ist eine zusätzliche Schranke; der dauerhafte Schutz vor Metadaten-/Datensatz-Wiederherstellung bleibt die Generationprüfung innerhalb derselben IndexedDB-Read/Write-Transaktion.
+
+
+### PR #288 – BroadcastChannel-Regressionsaufbau auf getrennte Tabs begrenzen – 20.12.2026
+- Der persistente Löschgenerationstest schaltet BroadcastChannel nun gezielt nur im erstellenden ersten Tab ab. Der zweite Tab behält den nativen Kanal und muss dessen Verfügbarkeit explizit bestätigen.
+- Damit testet die Regression getrennt: Tab A kann die Löschmeldung nicht empfangen; Tab B führt die echte Tresorerstellung und -löschung mit normaler Browserkommunikation aus. Die persistente IndexedDB-Generation bleibt der entscheidende Schutz gegen den verzögerten Schreibvorgang in Tab A.
+- Korrektur betrifft Testisolation und Worklog; kein Laufzeitskript wurde geändert. Der aktuelle neue Commit benötigt weiterhin einen vollständigen Chromium-Lauf.
