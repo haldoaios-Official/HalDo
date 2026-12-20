@@ -1,8 +1,24 @@
+## Aktueller verifizierter Stand – 20.12.2026
+
+**Main:** `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Der Commit besitzt **7/7 erfolgreiche Check-Runs**, einschließlich GitHub-Pages-Build und Deployment ([Main-Deployment #50558887854](https://github.com/haldoaios-Official/HalDo/actions/runs/50558887854), [Inventar-Audit #50558888974](https://github.com/haldoaios-Official/HalDo/actions/runs/50558888974)). Der veröffentlichte Main-Stand bleibt bei **95/95 sichtbaren Registry-Apps**, **134 eindeutigen A–Z-Zuordnungen**, **39 nicht registrierten Planverweisen** und **0 Apps ohne Kategoriezuordnung**. Die konservative Abnahme beträgt **0 vollständig akzeptierte**, **8 teilweise browsergeprüfte** und **87 Apps mit individuellen Abnahmepunkten offene** Apps. Die read-only Live-Pages-Smokes auf Main sind Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6.
+
+**PR #288 – aktueller exakter Test-Head:** `07b2564c0622b5505ed4663ab8284d457bd9ebc3` auf `feat/professional-suite-secure-main-20261217`. Der Branch liegt im Vergleich zum aktuellen Main **207 Commits voraus und 0 dahinter**. Alle **19/19 PR-Workflows** sind erfolgreich, ohne fehlgeschlagene oder aktive Läufe. Der echte Haupt-Shell-/Chromium-Vertrag für DataVault und Professional Suite bestand **40/40 Checks**; der vollständige Inventar-Workflow bestand **82/82 Schritte** ([Inventar-/DataVault-Lauf #50577624715](https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715)).
+
+Begleitprüfungen auf demselben PR-Head: Farbige Anatomie **34/34 Browserchecks** und **179/179 lokale GLB-Teile** ([#50577624783](https://github.com/haldoaios-Official/HalDo/actions/runs/50577624783)); Windows-NVDA **29/29 tatsächliche Sprachansagen und 31/31 Gesamtprüfungen über acht Apps** ([#50577624939](https://github.com/haldoaios-Official/HalDo/actions/runs/50577624939)). Die im Inventar-Lauf enthaltenen Anatomie-/QR-Smokes sind read-only gegen die bereits veröffentlichte Main-Seite; **der PR-Branch wurde nicht deployed**.
+
+**PR-Kandidateninventar:** 26 Kategorien, 375 geplante Plätze, 100 Registry-Apps, 139 eindeutige A–Z-Zuordnungen, 39 ungeklärte Planverweise und 236 unbenannte Sollplätze. Produktabnahme: **0 vollständig akzeptiert, 14 partial, 86 mit individueller Abnahme offen**. Die vier neuen IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` sind begrenzte Teilnachweise, keine Produktfreigaben. Für alle 14 teilweise geprüften Apps bleiben die neun individuellen Release-Gates offen.
+
+**Verbindliche Sicherheitsgrenze:** DataVault ist weiterhin ein gemeinsamer Same-Origin-Dienst mit gemeinsamem lokalen Master-Schlüssel. Namespace-Filter sind keine Sandbox, Mandantentrennung oder Autorisierung gegen anderes JavaScript desselben Origins. Es gibt keine getrennten App-Schlüssel, keinen produktiven Mehrbenutzer-/Cloud-Vault und keinen Sicherheitsreview, der eine Verarbeitung echter Mandanten-, Rechts- oder Gesundheitsdaten freigibt. Nicht vertrauenswürdige Plugins oder unabhängige Mandanten benötigen getrennte Origins bzw. einen authentifizierten Server mit eigener Autorisierung. Kein Merge und kein PR-Branch-Deployment sind erfolgt.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+---
+
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
 
 
-## Professional Suite / DataVault – Kandidatenstand 19.12.2026
+## Historischer Professional-Suite-/DataVault-Snapshot – 19.12.2026
 
 Der Port aus PR #288 wird auf den nach PR #292 und #291 aktuellen Main-Stand `0c09c34da724648caa12f4c41b8054b560317388` integriert. Die bestehende `app-registry`-ID bleibt erhalten und öffnet den aktualisierten AppStore; es gibt keine zweite Store-ID. Vier neue IDs sind vorgesehen: `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro`.
 
@@ -10,7 +26,7 @@ Kandidatenzahlen auf PR #288: 100 Registry-Apps (72 Basis + 28 dynamisch), 139 e
 
 DataVault verwendet AES-GCM-256 / PBKDF2-SHA-256 und lokalen IndexedDB-Speicher; Schlüssel verbleiben im Arbeitsspeicher. Der Namespace ist nur ein organisatorischer Filter innerhalb desselben Browser-Origins, keine Autorisierungs- oder Mandantengrenze. Die Professional-Apps sind lokale Organisations-/Entwurfswerkzeuge, keine Rechtsberatung, amtliche Einreichung, Markenfreigabe oder Produktiv-Kanzleisoftware. Alle neun Freigabe-Gates bleiben offen.
 
-## PR #288 – Professional Suite / DataVault: erster Teilnachweis (19.12.2026)
+## Historischer PR-#288-Teildnachweis – 19.12.2026
 
 **Exakter geprüfter Code-Head:** `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263` · [PR #288](https://github.com/haldoaios-Official/HalDo/pull/288) bleibt Open · Draft · ungemergt. **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
 
@@ -27,7 +43,7 @@ DataVault verwendet AES-GCM-256 / PBKDF2-SHA-256 und lokalen IndexedDB-Speicher;
 
 Der erfolgreiche CI- und Browserlauf ist ein begrenzter technischer Teilnachweis, keine Produktfreigabe, kein Merge und kein Pages-Deploy.
 
-## Aktueller Main-Prüfstand – 17.12.2026
+## Historischer Main-Prüfstand – 17.12.2026
 
 **Geprüfter Main-Stand:** `3871ce5485600397a3512a0022b386666274152d` (Squash-Merge PR #283: aktuelle Abnahmeevidenz und Main-Prüfberichte). PR #283 änderte keine Registry-IDs, A–Z-Zuordnungen oder Laufzeitmodule.
 
