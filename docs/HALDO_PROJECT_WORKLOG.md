@@ -1222,3 +1222,16 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die PR-Kandidatenabnahme bleibt **0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen**; alle neun individuellen Release-Gates je partial-App bleiben offen. Der DataVault ist weiterhin ein gemeinsamer Same-Origin-Dienst mit gemeinsamem Master-Schlüssel, keine Sandbox oder Mandantentrennung.
 - `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. PR #288 bleibt Open/Draft/ungemergt; der Branch liegt 267 Commits voraus und 0 dahinter. Kein Merge, kein Deployment und keine Produktfreigabe.
 - Die nachfolgende Snapshot-Aktualisierung ändert ausschließlich Evidenz-/Dokumentation und Projektkatalog; sie benötigt ihren eigenen vollständigen CI-Lauf.
+
+
+## Nachfolgende CI-Korrektur – 20.12.2026
+
+Der Dokumentations-Snapshot auf `fe5dd17dd28a1701e34eb135486809ce953edb03` wurde mit 16/19 erfolgreichen Workflows geprüft. Die drei roten Läufe hatten zwei klar identifizierte Ursachen: Inventory und Router AI stoppten am Acceptance-Gate wegen eines inkonsistenten Evidenz-Pins (die App-Testnachweise zeigten noch auf `b9aa414`, während der Snapshot `79a78d6` als geprüften Commit auswies); Media Studios lief in ein hartes 300-Sekunden-APT-Kommando-Timeout beim FFmpeg-Abhängigkeitsdownload.
+
+Korrektur auf dem PR-Branch:
+- Die App-spezifischen Evidence-Einträge und die Acceptance-Testassertions werden jetzt gemeinsam auf den bereits vollständig verifizierten Test-Head `79a78d6d0232ced7138def774c7d279b73bde88d` und seine tatsächlich erfolgreichen CI-Läufe `50654145221` (Inventar/Professional Suite) sowie `50654145247` (Anatomie) gepinnt. Keine Assertion wird entfernt oder abgeschwächt; Commit, Testdatei, Resultatanzahl und Run-URL müssen weiterhin exakt übereinstimmen.
+- Die FFmpeg-Installation behält FFmpeg und den libvpx-Encoder als zwingende Voraussetzungen. Das Zeitlimit eines einzelnen APT-Kommandos steigt von 300 auf 900 Sekunden; das harte Schrittlimit bleibt 20 Minuten.
+- Keine App-Runtime, Datenformate, Registry-IDs, Produktreifegrade oder Release-Gates werden dadurch geändert.
+
+Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Abschluss gilt der letzte nachweislich grüne Stand `79a78d6`; der neue Branch-Head wird nicht als freigegeben behandelt. PR #288 bleibt Draft und ungemergt; `main` bleibt unverändert.
+
