@@ -424,10 +424,21 @@ try{
   },ids);
   assert.deepEqual(isolation.lawyer,['anwaelte-pro']);assert.deepEqual(isolation.brand,['logo-patent-pro']);
   assert.equal(isolation.foreignGet,null);assert.equal(isolation.foreignDelete,false);assert.equal(isolation.switchRejected,true);
-  pass('App namespace isolation prevents cross-app reads/deletes and prevents stored records from changing app ownership.');
+  const unscopedRecordAccess=await page.evaluate(async id=>{
+    const results={get:false,list:false,deleteRecord:false};
+    try{await window.HalDo.DataVault.get(id);}catch(error){results.get=/Namespace/.test(error.message);}
+    try{await window.HalDo.DataVault.list();}catch(error){results.list=/Namespace/.test(error.message);}
+    try{await window.HalDo.DataVault.deleteRecord(id);}catch(error){results.deleteRecord=/Namespace/.test(error.message);}
+    return results;
+  },ids.clientId);
+  assert.deepEqual(unscopedRecordAccess,{get:true,list:true,deleteRecord:true},
+    'Public record reads, listings and deletes must fail closed when no app namespace is supplied.');
+  assert.equal((await page.evaluate(()=>window.HalDo.DataVault.getStatus())).recordCount,2,
+    'Rejected unscoped access must not mutate either encrypted record.');
+  pass('App namespace isolation prevents cross-app reads/deletes and prevents stored record access without an explicit app namespace.');
 
   await setNamespace(page,ids.clientId,'logo-patent-pro');
-  const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id);return false;}catch(_){return true;}},ids.clientId);
+  const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'anwaelte-pro');return false;}catch(_){return true;}},ids.clientId);
   assert.equal(tamper,true);
   await setNamespace(page,ids.clientId,'anwaelte-pro');
   assert.equal((await page.evaluate(id=>window.HalDo.DataVault.get(id,'anwaelte-pro'),ids.clientId)).client,CLIENT_SECRET);
@@ -453,7 +464,7 @@ try{
   const recovered=await pageB.evaluate(async()=>{
     const l=(await window.HalDo.DataVault.list('anwaelte-pro'))[0];
     const record=await window.HalDo.DataVault.get(l.id,'anwaelte-pro');
-    return {count:(await window.HalDo.DataVault.list()).length,client:record.client,logo:(await window.HalDo.DataVault.list('logo-patent-pro')).length};
+    return {count:(await window.HalDo.DataVault.getStatus()).recordCount,client:record.client,logo:(await window.HalDo.DataVault.list('logo-patent-pro')).length};
   });
   assert.deepEqual(recovered,{count:2,client:CLIENT_SECRET,logo:1});
   pass('Wrong-passphrase backup import leaves no vault; a correct passphrase restores all encrypted namespaced records in a clean browser profile.');
@@ -787,8 +798,8 @@ try{
     await pageE.waitForFunction(()=>window.__haldoNoChannelCreateSettled===true,null,{timeout:15000});
     const staleSessionAccess=await pageE3.evaluate(async id=>{
       let readError='',listError='',writeError='',deleteError='';
-      try{await window.HalDo.DataVault.get(id);}catch(error){readError=error&&error.message||String(error);}
-      try{await window.HalDo.DataVault.list();}catch(error){listError=error&&error.message||String(error);}
+      try{await window.HalDo.DataVault.get(id,'anwaelte-pro');}catch(error){readError=error&&error.message||String(error);}
+      try{await window.HalDo.DataVault.list('anwaelte-pro');}catch(error){listError=error&&error.message||String(error);}
       try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Stale session write must fail'});}catch(error){writeError=error&&error.message||String(error);}
       // The local key is revoked by the first stale access; a separate later
       // regression below validates that an old session cannot delete a new vault.
