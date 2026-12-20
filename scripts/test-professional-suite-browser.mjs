@@ -438,7 +438,7 @@ try{
   pass('App namespace isolation prevents cross-app reads/deletes and prevents stored record access without an explicit app namespace.');
 
   await setNamespace(page,ids.clientId,'logo-patent-pro');
-  const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'anwaelte-pro');return false;}catch(_){return true;}},ids.clientId);
+  const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'logo-patent-pro');return false;}catch(_){return true;}},ids.clientId);
   assert.equal(tamper,true);
   await setNamespace(page,ids.clientId,'anwaelte-pro');
   assert.equal((await page.evaluate(id=>window.HalDo.DataVault.get(id,'anwaelte-pro'),ids.clientId)).client,CLIENT_SECRET);
