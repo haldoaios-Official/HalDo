@@ -1035,3 +1035,17 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+### PR #288 – vollständige 19/19-CI und aktuelle DataVault-/Accessibility-Nachweise – 20.12.2026
+
+- Geprüfter Runtime-/Test-Code-Head: `aaa14e010aacc542382e298f74c899d980f76bf2`. Der frische PR-Lauf `50613933311` bis `50613933410` schloss **19/19 Workflows erfolgreich** ab; kein Workflow schlug fehl.
+- Inventar-/A–Z-Audit `50613933410`, Job `156176308056`: **81/81 Schritte abgeschlossen**, darunter der echte Main-Shell-/Chromium-Test für DataVault und Professional Suite. Der Project Explorer bestätigte alle **1.017** Repository-Dateien exakt einmal und die bytegenauen Kataloggrößen.
+- DataVault-/Professional-Suite-Chromiumvertrag: **41/41 Checks bestanden**. Explizite App-Namespace-Isolation sowie geerbte, nicht aufzählbare, wechselnde Getter- und `toJSON()`-manipulierte `appId`-Werte wurden geprüft. Jeder manipulierte Schreibversuch wurde vor IndexedDB abgewiesen; sämtliche nachfolgenden Mehrtab-, Backup-, Lock-/Delete-Race- und Fach-App-Szenarien liefen bis zum Ende durch. Der vorherige `pageE4.goto()`-Timeout trat nach dem Schließen der zwei nicht mehr benötigten Tabs nicht erneut auf.
+- Windows-NVDA-Lauf `50613933335`, Job `156176307236`: **29/29 echte Sprachansagen** im sichtbaren NVDA Speech Viewer bestätigt; **31/31 Gesamtprüfungen** bestanden.
+- Farbige 3D-Anatomie `50613933364`, Job `156176307704`: **34/34 Browserchecks** bestanden. Anatomie-Prüfung deckte außerdem 15 männliche Quellsysteme / 2.234 Teile, 18 weibliche Provenienzgruppen / 1.220 Teile, Human-Atlas-Layer, FMA-Mapping, persönliche Porträtintegration, responsiven Viewer und den getrennten Becken-Quellraum ab. Das separate Asset-Audit bestätigte **179/179** gepinnte GLB-Dateien anhand von Git-Blob-SHAs; Meter-Einheiten sind Formatbeleg, keine klinische Kalibrierung.
+- Experience-System-Lauf `50613933314`, Job `156176307253`: **40/40 Chromiumchecks** bestanden; Keyboard Studio zusätzlich vollständig durchlaufen. Alle 13 Layouts wechselten die Schreibrichtung korrekt. Die gemeinsame Navigation und der Fensteradapter blieben in der Haupt-Shell integriert.
+- Die vorherige Korrektur war ausschließlich Test-Stabilität: Nach vollständig beendeten Race-Fixtures werden `pageE` und `pageE3` geschlossen; `pageE2` bleibt als Peer aktiv. Keine DataVault-Assertion wurde entfernt oder abgeschwächt.
+- Produktstatus bleibt bewusst konservativ: **0 vollständig akzeptierte Apps, 10 partial, 86 mit offener app-spezifischer Abnahme**; alle neun individuellen Release-Gates bleiben offen. Die CI-Ergebnisse sind keine Produkt- oder Sicherheitsfreigabe.
+- `main` blieb unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 blieb Open/Draft/ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen: Namespaces sind keine Sandbox und keine Autorisierung.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
