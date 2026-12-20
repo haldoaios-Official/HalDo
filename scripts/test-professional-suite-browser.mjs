@@ -1120,8 +1120,9 @@ try{
   await page.waitForFunction(()=>window.__haldoListRaceSettled===true,null,{timeout:15000});
   const pendingListResult=await page.evaluate(()=>window.__haldoListRaceResult);
   assert.equal(pendingListResult.ok,false,'DataVault.list() must reject a metadata result that completes after lock.');
-  assert.match(pendingListResult.message,/während des Lesens gesperrt/i);
-  pass('DataVault.list() rejects pending IndexedDB metadata reads when a lock arrives before the list result is returned.');
+  assert.match(pendingListResult.message,/(?:während des Lesens|während des Zugriffs) gesperrt/i,
+    'DataVault.list() must reject after lock at either the list-read guard or the earlier session-generation guard.');
+  pass('DataVault.list() rejects a pending result when lock arrives at either its list-read or session-generation guard.');
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='gesetze-pro')));
   await acceptAppWelcome(page,'HalDo Gesetze App Pro');

@@ -952,3 +952,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Beim Gegenlesen der neuen direkten `get()`-Race-Assertion wurde bestätigt, dass `DataVault.getStatus()` ein Promise zurückgibt. Die Statusaufnahme im Browser-Test muss deshalb innerhalb des `page.evaluate`-Callbacks ausdrücklich mit `await` aufgelöst werden.
 - Die Assertion prüft weiterhin, dass `get()` nach dem manuellen Sperren keinen Payload liefert, eine Sperrfehlermeldung ausgibt und der anschließend gelesene Status `unlocked === false` meldet. Geändert wird nur das Warten auf den asynchronen Statuswert; Runtime und Sicherheitslogik bleiben unberührt.
 - Die aktuelle CI auf dem vorigen Head kann noch den unawaited Teststand ausführen. Für einen belastbaren Nachweis ist der vollständige Chromium-/CI-Lauf auf dem korrigierten neuen Head maßgeblich. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – DataVault.list(): beide legitimen Sperrpfade im Race-Test abdecken – 20.12.2026
+
+- Der echte Haupt-Shell-/Chromiumlauf auf Head `2ec9718` bestand in DataVault bereits das AES-GCM-Speichern, die Sperre während Schreib-/Entschlüsselungsrennen, tabübergreifende Löschungen, Pagehide, Namespace-Prüfungen, Backup-Restore, die persistente Löschgeneration einschließlich No-BroadcastChannel-Delete/Re-create sowie den direkten `get()`-Sperrtest.
+- Der nächste Testfall startete `list()` und sperrte unmittelbar danach den Tresor. Der Lauf wurde korrekt abgewiesen, aber die konkrete Meldung war `Der Tresor wurde während des Zugriffs gesperrt.` statt `Der Tresor wurde während des Lesens gesperrt.`.
+- Ursache: `list()` hat zwei unabhängige Schutzpunkte. Wenn die asynchrone persistente Sitzungs-/Generationsprüfung zuerst auf den manuellen Lock trifft, liefert sie die allgemeine Zugriffs-Sperrmeldung. Erreicht der Ablauf zuerst die List-Metadatenprüfung, liefert diese die spezifische Lese-Sperrmeldung. Beide Pfade verwerfen die ausstehende Listenoperation; kein Klartext wird freigegeben.
+- Die Testassertion akzeptiert deshalb jetzt explizit nur diese beiden dokumentierten Meldungen. Die strengere Bedingung `pendingListResult.ok === false` bleibt unverändert. Die Laufzeitlogik wurde nicht geändert und kein Sicherheitscheck entfernt.
+- Ein vollständiger neuer echter Chromium-Lauf muss anschließend die weiteren Gesetze-/Logo-/Patent- und Abschlussprüfungen sowie den gesamten DataVault-Test erneut bestätigen. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
