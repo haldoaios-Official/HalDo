@@ -388,7 +388,7 @@ assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '8753f386
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
-], [19, 'success']);
+], [21, 'success']);
 assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 66);
 assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50670534636');
 assert.deepEqual(manifest.currentPrCandidateVerification.professionalSuiteMobileEvidence, {

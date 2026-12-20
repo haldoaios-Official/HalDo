@@ -1297,3 +1297,10 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Die Acceptance-Evidenz und der Acceptance-Test pinnen jetzt den aktuellen Voll-CI-Satz mit 21 konkreten Workflow-Run-IDs. Die vier Professional-Suite-Einträge führen die gemeinsame **66/66**-Suite auf dem exakten Head `8753f3860ed9bd4563f4558ed479a04fa74675af`; der aktuelle Anatomie-Eintrag führt **34/34** auf demselben Head. Nicht aktualisierte Einzelbelege bleiben an ihren eigenen `lastSuccessfulCommit`-Werten gebunden.
 - Die Produktabnahme wird **nicht** hochgestuft: 0 vollständig akzeptierte Apps, 18 partial, 82 mit offener App-Abnahme; alle neun individuellen Gates je partial-App bleiben offen. Der DataVault ist weiterhin ein gemeinsamer Same-Origin-Dienst mit gemeinsamem Master-Schlüssel, keine Sandbox und keine Mandantentrennung.
 - Dieser Nachtrag ändert nur Acceptance-Evidenz, Validierungstest, Gate-Dokumentation, Worklog und die dazugehörigen Katalog-Bytegrößen. Für den neuen Nachtrags-Commit muss die vollständige PR-CI erneut laufen. `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+
+## 2026-12-20 – Korrektur des 21-Workflow-Acceptance-Assertions
+
+- Die erste CI auf dem Evidenz-Nachtrags-Head `1e74b4333dfc3605cd5134cf7d3e1c0f4ba92858` hat den Acceptance-Test vor den Inventar- und App-Regressionen gestoppt: In einer mehrzeiligen Assertion erwartete der Test noch `[19, 'success']`, während der aktuelle maschinenlesbare Snapshot korrekt `[21, 'success']` ausweist.
+- Die übrigen neuen Assertions für den exakten 21-Run-Satz, den Parent-Commit, DataVault 66/66, Anatomie 34/34 sowie 179/179 GLB-Teile wurden nicht abgeschwächt. Die Korrektur ändert ausschließlich den veralteten erwarteten Workflow-Zähler auf 21.
+- Dieser Testkorrektur-Commit benötigt eine neue vollständige PR-CI. Bis dahin gilt `8753f3860ed9bd4563f4558ed479a04fa74675af` als letzter vollständig grüner Head; der Evidenz-Nachtrag `1e74b433` ist noch nicht freigegeben. Kein Merge, kein Deployment, keine Produktabnahme.
