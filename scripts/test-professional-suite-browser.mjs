@@ -160,8 +160,15 @@ try{
   assert.equal(rows.length,2);
   assert.ok(rows.every(r=>typeof r.ciphertext==='string'&&r.ciphertext.length>16));
   assert.ok(rows.some(r=>r.appId==='anwaelte-pro')&&rows.some(r=>r.appId==='logo-patent-pro'));
+  const visibleRowKeys=['appId','ciphertext','createdAt','id','iv','key','updatedAt','vaultId'];
+  for(const row of rows){
+    assert.deepEqual(Object.keys(row).sort(),visibleRowKeys,
+      'IndexedDB rows may expose only the declared storage metadata and ciphertext.');
+    assert.ok(Number.isFinite(Date.parse(row.createdAt)),'Record creation timestamp must remain a parseable metadata field.');
+    assert.ok(Number.isFinite(Date.parse(row.updatedAt)),'Record update timestamp must remain a parseable metadata field.');
+  }
   for(const secret of [CLIENT_SECRET,BRAND_SECRET,'Synthetic matter 001','No real client data'])assert.ok(!JSON.stringify(rows).includes(secret));
-  pass('Synthetic client, legal notes and logo data remain encrypted at rest; appId is the only cleartext namespace metadata.');
+  pass('Sensitive client/legal payloads stay encrypted; the exact visible IndexedDB metadata allowlist and timestamps are verified.');
 
   const delayedPutSetup=await page.evaluate(async()=>{
     const vault=window.HalDo.DataVault;

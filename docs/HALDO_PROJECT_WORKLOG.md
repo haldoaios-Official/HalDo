@@ -1096,3 +1096,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - 3D-Anatomie **34/34**, sichtbarer lokaler Skelett-Viewer **179/179 GLB-Teile**. NVDA: **29/29 echte Sprachansagen**, **31/31 Gesamtchecks** über acht Apps. Experience System **40/40**, dynamische App-Barrierefreiheit **45/45**, Basisprüfungen **3/3**, natives Chromium-Autofill **5/5**. Media Studios: **34/34 aktive Chromium-Checks**, **15/15 Haupt-Shell-Integrationschecks**, **12/12 ZIP-Portabilitätschecks**.
 - Pages-Smokes Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6** lesen nur die veröffentlichte `main`-Version; kein Deployment des PR-Branches. Der physische Lautsprecher-/Kopfhörer-Hörtest und klinische Anatomievalidierung sind nicht belegt.
 - Produktabnahme: **0 accepted, 18 partial, 82 offen**; alle neun individuellen Release-Gates der 18 partial-Apps bleiben offen. `main` bleibt `b5e6d7bb…`; PR #288 bleibt Draft und ungemergt. DataVault-Namespace ist keine Same-Origin-Sandbox oder Autorisierung.
+
+
+## 2026-12-20 – DataVault-Metadaten offengelegt und explizit geprüft
+
+- Architektur-Review der unveränderten DataVault-Datenstruktur: Neben AES-GCM-Chiffretext bleiben die Datenbankschlüssel, Vault-ID, zufällige Datensatz-ID, App-Namespace, IV sowie `createdAt`/`updatedAt` außerhalb des verschlüsselten Payloads sichtbar.
+- Korrektur eines zu weit gefassten Quellkommentars; README und DataVault-Oberfläche nennen die unverschlüsselten technischen Metadaten jetzt ausdrücklich. Die Datensatzinhalte (Titel, Mandanten-/Aktenangaben, Notizen usw.) bleiben im AES-GCM-Chiffretext.
+- Der echte Main-Shell-/Chromium-Test prüft jetzt die vollständige IndexedDB-Feld-Allowlist und parsebare Erstellungs-/Änderungszeitstempel zusätzlich zum bisherigen Nachweis, dass synthetische vertrauliche Payload-Werte nicht im Klartext gespeichert sind. Der bestehende PASS-Block bleibt derselbe; es wird kein Checkcount künstlich erhöht.
+- Keine Änderung am Verschlüsselungsschema, Schlüsselableitung, API-Vertrag, Registry oder Datensatzformat. Dies ist eine Korrektur der Sicherheitsdokumentation plus engerer Metadaten-Regressionstest. Der neue PR-Head benötigt seinen eigenen vollständigen CI-Lauf; bisherige Evidenz bleibt auf dem zuvor geprüften Commit gepinnt.

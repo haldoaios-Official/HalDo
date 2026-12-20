@@ -115,8 +115,9 @@
     return VAULT_ID + ':' + validateRecordId(id);
   }
 
-  // App IDs are the only unencrypted record metadata. No names, case details,
-  // titles or note content are stored outside the AES-GCM payload.
+  // Storage metadata (database key, vault ID, random record ID, app namespace,
+  // AES-GCM IV and timestamps) remains visible for lookup and listing.
+  // Names, case details, titles and note content stay inside the AES-GCM payload.
   function normalizeAppId(value) {
     if (value == null || value === '') return 'general';
     if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value)) {
@@ -1380,7 +1381,7 @@
           }
           root.innerHTML = styles + header + auth + importMarkup + workspace +
             '<p class="hdv1-muted" data-vault-notice role="status" aria-live="polite"></p>' +
-            '<p class="hdv1-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Fach-Apps verwenden denselben lokalen Tresor-Schlüssel. Der Namespace ist ein logischer Filter für vertrauenswürdige HalDo-Module, keine Sicherheitsgrenze gegen beliebigen JavaScript-Code im selben Origin. Nicht vertrauenswürdige Plugins oder unabhängige Mandanten benötigen eine getrennte Origin-/Server-Isolation. Tabübergreifende Sperrbenachrichtigung: ' + (status.crossTabLockAvailable ? 'verfügbar' : 'in diesem Browser nicht verfügbar') + '. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
+            '<p class="hdv1-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Unverschlüsselt bleiben technische Metadaten wie Datenbankschlüssel, zufällige Datensatz-ID, App-Namespace, IV sowie Erstellungs- und Änderungszeitpunkt sichtbar; dadurch bleiben Anzahl und zeitliche Aktivität ableitbar. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Fach-Apps verwenden denselben lokalen Tresor-Schlüssel. Der Namespace ist ein logischer Filter für vertrauenswürdige HalDo-Module, keine Sicherheitsgrenze gegen beliebigen JavaScript-Code im selben Origin. Nicht vertrauenswürdige Plugins oder unabhängige Mandanten benötigen eine getrennte Origin-/Server-Isolation. Tabübergreifende Sperrbenachrichtigung: ' + (status.crossTabLockAvailable ? 'verfügbar' : 'in diesem Browser nicht verfügbar') + '. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
 
           var authForm = root.querySelector('[data-vault-auth]');
           if (authForm) authForm.addEventListener('submit', function (event) {
