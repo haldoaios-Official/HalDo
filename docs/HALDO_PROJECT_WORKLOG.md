@@ -900,3 +900,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Generation ist jetzt auch die Berechtigungsgrenze für `deleteVault()`: Der Löschvorgang muss in seiner atomaren IndexedDB-Transaktion dieselbe Generation lesen, an die der lokale Arbeitsschlüssel gebunden ist. Eine alte Registerkarte kann dadurch nicht versehentlich einen nach zwischenzeitlicher Löschung neu erstellten Tresor entfernen.
 - Ein fehlerhafter oder nicht lesbarer persistenter Generationswert führt beim Session-Check ebenfalls zum lokalen Schlüsselentzug.
 - Eine zusätzliche Chromium-Regression erstellt eine neue Tresorversion nach einer erfolgreichen Löschung und lässt eine Registerkarte mit altem, nicht benachrichtigtem Schlüssel eine Löschung versuchen. Erwartet wird eine gezielte Ablehnung und der unveränderte neue Tresor samt synthetischem Datensatz.
+
+
+### PR #288 – Testkontext erst nach dem Wiedererstellungs-Race schließen – 20.12.2026
+- Beim Gegenlesen des erweiterten Regressionstests wurde die Kontextbereinigung korrigiert: Der No-BroadcastChannel-Kontext bleibt jetzt bis zum Ende des zusätzlichen Delete/Re-create-Falls geöffnet, damit der vierte Tab tatsächlich angelegt werden kann. Die Bereinigung erfolgt erst nach der letzten Assertion.
+- Der vorherige Commit `6ed9644` enthielt diese Testreihenfolge noch fehlerhaft; sein Actions-Lauf ist deshalb nicht als Nachweis für den erweiterten Fall zu verwenden. Der korrigierte Test wird auf einem neuen Head erneut gestartet.

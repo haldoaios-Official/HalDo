@@ -818,7 +818,6 @@ try{
       delete window.__haldoRestoreNoChannelCreate;delete window.__haldoNoChannelCreateStarted;
       delete window.__haldoNoChannelCreateRelease;delete window.__haldoNoChannelCreateSettled;delete window.__haldoNoChannelCreateResult;
     });
-    await contextE.close();
   }
   pass('Persistent IndexedDB deletion generation rejects stale creates and revokes an already-unlocked tab session even when BroadcastChannel is unavailable.');
 
@@ -858,6 +857,7 @@ try{
   assert.equal(survivingVault.status.recordCount,1);
   assert.equal(survivingVault.record.title,'Synthetic newest vault marker');
   pass('A stale no-channel session cannot delete a newer vault after a delete/re-create cycle.');
+  await contextE.close();
 
   contextD=await browser.newContext();
   const pageD=await contextD.newPage();
