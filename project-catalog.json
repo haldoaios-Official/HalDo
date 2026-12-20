@@ -1494,7 +1494,7 @@
       "type": "Markdown",
       "area": "HalDo Professional Apps",
       "status": "documentation",
-      "size": 7991
+      "size": 8432
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -1585,7 +1585,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Shared DataVault",
       "status": "loaded-in-shell",
-      "size": 71569
+      "size": 71580
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
