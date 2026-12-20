@@ -860,6 +860,13 @@
 
   // Public record access is always namespace-scoped. The vault manager keeps
   // its all-record view inside this module and does not use these public wrappers.
+  function putForApp(value, existingId) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new TypeError('DataVault-Datensätze müssen JSON-Objekte sein.');
+    }
+    requireRecordNamespace(value.appId);
+    return put(value, existingId);
+  }
   function getForApp(id, appId) {
     return get(id, requireRecordNamespace(appId));
   }
@@ -1466,7 +1473,7 @@
     lock: lock,
     lockAll: lockAll,
     isUnlocked: isUnlocked,
-    put: put,
+    put: putForApp,
     get: getForApp,
     list: listForApp,
     deleteRecord: deleteRecordForApp,
@@ -1511,7 +1518,7 @@
       unlock: unlock,
       lock: lock,
       isUnlocked: isUnlocked,
-      put: put,
+      put: putForApp,
       get: getForApp,
       list: listForApp,
       deleteRecord: deleteRecordForApp,
