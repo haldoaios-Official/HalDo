@@ -300,6 +300,67 @@ try{
   assert.equal(lateTabUnlock.accepted,false,'A newly opened tab must discover and honor an active deletion gate.');
   assert.match(lateTabUnlock.error,/wird gerade gelöscht/);
 
+  // Reproduce a startup snapshot that arrives before a terminal event which the
+  // new tab did not receive. The responding tab must relay the terminal state.
+  const handshakeRequest=await page.evaluate(()=>{
+    const requestId='synthetic-late-request-1';
+    const targetId='synthetic-late-requester';
+    window.__haldoDeletionHandshakeMessages=[];
+    window.__haldoDeletionHandshakeObserver=new BroadcastChannel('haldo-datavault-lock-v1');
+    window.__haldoDeletionHandshakeObserver.onmessage=event=>{
+      const message=event&&event.data;
+      if(message&&message.targetId===targetId&&message.requestId===requestId){
+        window.__haldoDeletionHandshakeMessages.push(message);
+      }
+    };
+    const channel=new BroadcastChannel('haldo-datavault-lock-v1');
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'query',
+      senderId:targetId,requestId
+    });
+    channel.close();
+    return {requestId,targetId};
+  });
+  await page.waitForFunction(({requestId,targetId})=>
+    (window.__haldoDeletionHandshakeMessages||[]).some(message=>
+      message.requestId===requestId&&message.targetId===targetId&&
+      message.state==='starting'&&message.operationId==='synthetic-delete-operation-a'
+    ),handshakeRequest,{timeout:10000});
+  const handshakeResponder=await page.evaluate(({requestId,targetId})=>{
+    const message=window.__haldoDeletionHandshakeMessages.find(item=>
+      item.requestId===requestId&&item.targetId===targetId&&
+      item.state==='starting'&&item.operationId==='synthetic-delete-operation-a'
+    );
+    return {senderId:message.senderId,operationId:message.operationId};
+  },handshakeRequest);
+  assert.ok(handshakeResponder.senderId,'An active tab must answer the late startup query.');
+  await page.evaluate(({responderId,operationId})=>{
+    const channel=new BroadcastChannel('haldo-datavault-lock-v1');
+    channel.postMessage({
+      type:'delete-state',vaultId:'primary',state:'failed',
+      senderId:'synthetic-delete-sender-a',operationId,targetId:responderId
+    });
+    channel.close();
+  },{responderId:handshakeResponder.senderId,operationId:handshakeResponder.operationId});
+  await page.waitForFunction(({requestId,targetId,operationId})=>
+    (window.__haldoDeletionHandshakeMessages||[]).some(message=>
+      message.requestId===requestId&&message.targetId===targetId&&
+      message.state==='failed'&&message.operationId===operationId
+    ),{...handshakeRequest,operationId:handshakeResponder.operationId},{timeout:10000});
+  const relayedTerminal=await page.evaluate(({requestId,targetId,operationId})=>
+    window.__haldoDeletionHandshakeMessages.find(message=>
+      message.requestId===requestId&&message.targetId===targetId&&
+      message.state==='failed'&&message.operationId===operationId
+    ),{...handshakeRequest,operationId:handshakeResponder.operationId});
+  assert.equal(relayedTerminal.targetId,handshakeRequest.targetId);
+  assert.equal(relayedTerminal.requestId,handshakeRequest.requestId);
+  await page.evaluate(()=>{
+    if(window.__haldoDeletionHandshakeObserver) window.__haldoDeletionHandshakeObserver.close();
+    delete window.__haldoDeletionHandshakeObserver;
+    delete window.__haldoDeletionHandshakeMessages;
+  });
+  pass('Late-tab handshake relays a terminal delete-state when the original completion broadcast predates the requester and is not delivered to it.');
+
   const firstRemoteDeleteSettled=await page.evaluate(()=>{
     const channel=new BroadcastChannel('haldo-datavault-lock-v1');
     channel.postMessage({
@@ -326,6 +387,9 @@ try{
   await lateTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
   await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   await lateTab.close();
+  // This page also received the synthetic broadcasts through its DataVault listener.
+  // Explicit re-unlock is required after the failed remote deletion, before testing pagehide.
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   pass('Cross-tab deletion operations are tracked independently: one failed rollback keeps the gate active until every overlapping operation settles, including for a tab opened mid-delete.');
 
   const pagehideLock=await page.evaluate(()=>{

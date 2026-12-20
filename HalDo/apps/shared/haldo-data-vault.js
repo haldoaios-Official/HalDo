@@ -28,6 +28,8 @@
   // Tracks concurrent same-origin deletion operations independently. A failed operation
   // must not release the gate while another tab is still deleting the same vault.
   var activeDeletionIds = new Set();
+  // Startup-query requesters need a terminal relay if the original broadcast predates their tab.
+  var deletionQueryWaiters = new Map();
   // Identifies this tab so deletion-state handshakes can target late-opening tabs.
   var lockClientId = 'tab-' + (window.crypto && window.crypto.randomUUID
     ? window.crypto.randomUUID()
@@ -460,6 +462,25 @@
       Math.random().toString(36).slice(2, 10);
   }
 
+  function rememberDeletionQueryWaiter(operationId, targetId, requestId) {
+    if (!operationId || !targetId) return;
+    var waiters = deletionQueryWaiters.get(operationId);
+    if (!waiters) {
+      waiters = new Map();
+      deletionQueryWaiters.set(operationId, waiters);
+    }
+    waiters.set(targetId, requestId || null);
+  }
+
+  function relayDeletionStateToQueryWaiters(operationId, state) {
+    var waiters = deletionQueryWaiters.get(operationId);
+    if (!waiters) return;
+    deletionQueryWaiters.delete(operationId);
+    waiters.forEach(function (requestId, targetId) {
+      announceDeletionState(state, operationId, targetId, requestId);
+    });
+  }
+
   function setupLockChannel() {
     if (typeof window.BroadcastChannel !== 'function') return;
     try {
@@ -474,6 +495,7 @@
               var activeIds = Array.from(activeDeletionIds);
               if (!activeIds.length) activeIds.push('legacy:' + lockClientId);
               activeIds.forEach(function (operationId) {
+                rememberDeletionQueryWaiter(operationId, message.senderId, message.requestId);
                 announceDeletionState('starting', operationId, message.senderId, message.requestId);
               });
             }
@@ -494,6 +516,7 @@
             var completedOperationId = deletionOperationId(message);
             if (!completedOperationId || !activeDeletionIds.has(completedOperationId)) return;
             var anotherDeletionActive = completeDeletionOperation(completedOperationId);
+            relayDeletionStateToQueryWaiters(completedOperationId, message.state);
             lockEpoch += 1;
             abortGuardedWriteTransactions();
             sessionKeys.clear();
@@ -880,6 +903,7 @@
       sessionKeys.delete(VAULT_ID);
       abortGuardedWriteTransactions();
       var anotherDeletionActive = completeDeletionOperation(operationId);
+      relayDeletionStateToQueryWaiters(operationId, 'finished');
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
       // Refresh status panels and preserve the gate if another tab is still deleting.
       dispatchLockEvent(anotherDeletionActive ? 'deleting' : 'deleted');
@@ -893,6 +917,7 @@
       sessionKeys.delete(VAULT_ID);
       abortGuardedWriteTransactions();
       var anotherDeletionActive = completeDeletionOperation(operationId);
+      relayDeletionStateToQueryWaiters(operationId, 'failed');
       emitAudit('vault-delete', 'failure', 'encrypted-vault', 0);
       dispatchLockEvent(anotherDeletionActive ? 'deleting' : 'delete-failed');
       announceDeletionState('failed', operationId);
