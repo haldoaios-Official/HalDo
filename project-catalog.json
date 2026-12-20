@@ -87,7 +87,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1323
+      "size": 1311
     },
     {
       "path": ".github/workflows/validate-anatomy-source-space.yml",
@@ -773,7 +773,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 121918
+      "size": 122360
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 219725
+      "size": 221092
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",

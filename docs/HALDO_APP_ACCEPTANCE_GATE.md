@@ -14,6 +14,9 @@ Der System-Center-Nachweis ist ein begrenzter technischer Teilnachweis. Das Re-T
 
 Der darunter folgende historische Prüfbericht bleibt zur Nachvollziehbarkeit erhalten; seine älteren Commit- und Zahlenangaben sind keine aktuellen PR-Nachweise.
 
+
+**CI-Umgebungsnotiz:** Im nachfolgenden Test-/Dokumentationscommit `ac42846f` erhielt der separate Storage-Caller-Workflow beim Paket-Setup HTTP 403 von `packages.microsoft.com`, bevor seine Browserregression startete. Der Workflow ist nun auf den in der Inventar-CI bereits erfolgreichen Befehl `npx playwright install chromium` ohne `--with-deps` angepasst. Diese Workflow-Korrektur benötigt ihren eigenen vollständigen PR-CI-Nachweis.
+
 ---
 
 ## Historischer Main-/PR-Vergleich – 20.12.2026
