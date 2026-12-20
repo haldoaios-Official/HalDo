@@ -262,6 +262,32 @@ try{
   const secondVault=secondTab.locator('.hdv1-root').last();
   await secondVault.getByText('Synthetic case file',{exact:true}).waitFor({state:'visible',timeout:15000});
 
+  // Simulate an in-flight deletion notification from another same-origin tab.
+  // The receiving tab must clear its key and reject unlock until the sender
+  // announces either successful completion or a failed, rolled-back delete.
+  await page.evaluate(()=>{
+    const channel=new BroadcastChannel('haldo-datavault-lock-v1');
+    channel.postMessage({type:'delete-state',vaultId:'primary',state:'starting'});
+    channel.close();
+  });
+  await secondTab.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:10000});
+  const remoteDeleteUnlock=await secondTab.evaluate(async pass=>{
+    try{await window.HalDo.DataVault.unlock(pass);return {accepted:true,error:''};}
+    catch(error){return {accepted:false,error:error&&error.message||String(error)};}
+  },PASS);
+  assert.equal(remoteDeleteUnlock.accepted,false,
+    'A second tab must not unlock while another tab is deleting the shared vault.');
+  assert.match(remoteDeleteUnlock.error,/wird gerade gelöscht/);
+  const remoteDeleteGateCleared=await page.evaluate(()=>{
+    const channel=new BroadcastChannel('haldo-datavault-lock-v1');
+    channel.postMessage({type:'delete-state',vaultId:'primary',state:'failed'});
+    channel.close();
+    return true;
+  });
+  assert.equal(remoteDeleteGateCleared,true);
+  await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  pass('Cross-tab delete-state broadcasts lock a second tab during deletion and allow deliberate re-unlock only after rollback/failure is announced.');
+
   const pagehideLock=await page.evaluate(()=>{
     const before=window.HalDo.DataVault.isUnlocked();
     window.dispatchEvent(new Event('pagehide'));
