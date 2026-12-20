@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 5861
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
