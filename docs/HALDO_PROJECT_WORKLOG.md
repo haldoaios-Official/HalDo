@@ -831,3 +831,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - DataVault- und Testdatei bestanden die JavaScript-Syntaxprüfung; die Projektkatalog-Größen wurden neu berechnet. Vollständige GitHub-Actions-/Chromium-Bestätigung auf dem aktuellen Commit steht noch aus.
 - PR #288 bleibt Open/Draft/ungemergt; `main` wurde nicht verändert und es gab kein Pages-/Worker-Deployment. Die Same-Origin-Vertrauensgrenze bleibt bestehen; das Gate schützt vertrauenswürdige HalDo-Tabs gegen parallele Lebenszyklus-Rennen, ist aber keine Sandbox gegen beliebigen JavaScript-Code desselben Origins.
 - Die App-Abnahme bleibt unverändert bei 0 accepted / 14 partial / 86 offen; alle neun individuellen Release-Gates bleiben für sämtliche 14 Teilnachweis-Apps offen.
+
+
+### PR #288 – Neue Tabs erkennen bereits laufende Tresorlöschungen – 20.12.2026
+- Die BroadcastChannel-Löschsynchronisierung deckt jetzt auch Tabs ab, die erst nach der ursprünglichen `starting`-Nachricht geöffnet werden. Beim Einrichten des Kanals fragt jeder neue Tab mit einer eindeutigen Tab-ID nach einem aktiven Löschvorgang.
+- Ein Tab mit laufender Löschung antwortet ausschließlich an die anfragende Tab-ID. Dadurch wird der Löschstatus nur an den verspätet geöffneten Tab übertragen und nicht unnötig an alle übrigen Sitzungen neu gebroadcastet.
+- Der neue Tab übernimmt die Sperr-Epoch, leert seinen Arbeitsschlüssel und setzt `deletionInProgress=true`; Entsperrversuche werden bis zur Abschluss-/Fehlernachricht abgelehnt. Nach Fehler/Rollback bleibt der vorhandene Tresor gesperrt und kann danach bewusst entsperrt werden.
+- `DataVault.getStatus()` enthält nun das nicht-sensitive boolesche Feld `deletionInProgress`, damit Oberfläche und Browserregressionen den Lebenszykluszustand nachvollziehbar prüfen können.
+- Der Haupt-Shell-/Chromium-Vertrag öffnet während einer simulierten laufenden Löschung einen zusätzlichen dritten Tab. Er prüft, dass der Startup-Handshake die laufende Löschung erkennt und die Passphrase-Annahme verweigert, bis die Fehler-/Rollback-Nachricht angekommen ist.
+- Diese Änderung ist eine Same-Origin-Lebenszyklus-Koordination zwischen vertrauenswürdigen HalDo-Tabs, keine Sandbox und keine Autorisierung gegen fremden JavaScript-Code desselben Origins. Browser ohne BroadcastChannel erhalten keine tabübergreifende Gate-Koordination; ihr Status meldet diese Grenze weiterhin.
+- Vollständige JavaScript- und Chromium-CI-Prüfung auf einem aktuellen Head erforderlich; keine Produktfreigabe wird dadurch automatisch erteilt.
