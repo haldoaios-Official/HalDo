@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 164956
+      "size": 166619
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1494,7 +1494,7 @@
       "type": "Markdown",
       "area": "HalDo Professional Apps",
       "status": "documentation",
-      "size": 8432
+      "size": 8786
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -1585,7 +1585,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Shared DataVault",
       "status": "loaded-in-shell",
-      "size": 72399
+      "size": 72533
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 81538
+      "size": 81683
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
