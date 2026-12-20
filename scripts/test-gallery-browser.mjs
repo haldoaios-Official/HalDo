@@ -164,19 +164,29 @@ try{
   assert.equal(await root.locator('[data-hgal-open]').count(),1);
   const mobileLayout=await root.locator('[data-hgal-workspace]').evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};};
+    // The shared window manager may scale a window. Compare rendered rectangles
+    // with the rendered workspace, not with its unscaled clientWidth.
     const workspace=node.getBoundingClientRect();
-    return {nav:rect('[data-hgal-area="navigation"]'),library:rect('[data-hgal-area="library"]'),details:rect('[data-hgal-area="details"]'),workspace:{left:workspace.left,right:workspace.right,width:node.clientWidth},workspaceWidth:node.clientWidth,workspaceScrollWidth:node.scrollWidth};
+    return {
+      nav:rect('[data-hgal-area="navigation"]'),
+      library:rect('[data-hgal-area="library"]'),
+      details:rect('[data-hgal-area="details"]'),
+      workspace:{left:workspace.left,right:workspace.right,width:workspace.width},
+      workspaceWidth:workspace.width,
+      workspaceLayoutWidth:node.clientWidth,
+      workspaceScrollWidth:node.scrollWidth
+    };
   });
   const minimumMobileAreaWidth=Math.max(1,mobileLayout.workspaceWidth-2);
   assert.ok(mobileLayout.nav.width>=minimumMobileAreaWidth&&mobileLayout.library.width>=minimumMobileAreaWidth&&mobileLayout.details.width>=minimumMobileAreaWidth,
-    'At 390 px, Gallery zones must fill the actual app content width remaining beside the shared mobile window rail: '+JSON.stringify({...mobileLayout,minimumMobileAreaWidth})
+    'At 390 px, Gallery zones must fill the actual rendered app content width remaining beside the shared mobile window rail: '+JSON.stringify({...mobileLayout,minimumMobileAreaWidth})
   );
   for(const [name,area] of Object.entries({navigation:mobileLayout.nav,library:mobileLayout.library,details:mobileLayout.details})){
     assert.ok(area.left>=mobileLayout.workspace.left-1&&area.right<=mobileLayout.workspace.right+1,
       'Gallery '+name+' must stay inside the available app workspace: '+JSON.stringify({...mobileLayout,area}));
   }
   assert.ok(mobileLayout.nav.bottom<=mobileLayout.library.top+3&&mobileLayout.library.bottom<=mobileLayout.details.top+3,'On mobile, Gallery navigation, image library and detail panel must stack vertically in order: '+JSON.stringify(mobileLayout));
-  assert.ok(mobileLayout.workspaceScrollWidth<=mobileLayout.workspaceWidth+1,'Gallery mobile layout must not create horizontal overflow inside the three-zone workspace: '+JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.workspaceScrollWidth<=mobileLayout.workspaceLayoutWidth+1,'Gallery mobile layout must not create horizontal overflow inside the three-zone workspace: '+JSON.stringify(mobileLayout));
   pass('At 390 px the Gallery zones stack cleanly with no horizontal overflow while retaining the image preview area.');
   pass('The remaining gallery image persists across a full page reload and a fresh app launch.');
 
