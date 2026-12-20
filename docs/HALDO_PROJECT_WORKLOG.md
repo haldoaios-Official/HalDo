@@ -1189,3 +1189,14 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Anwälte: Shift+Tab kehrt vom nächsten nativen Eingabefeld zum ersten Feld zurück. Gesetze: Shift+Tab läuft von der verschlüsselten Merken-Aktion über den amtlichen Quellenlink zurück zur Suche. Logo/Patent: Shift+Tab läuft von der Formauswahl über Farbe und Untertitel zurück zum Namen.
 - Sechs zusätzliche PASS-Blöcke (drei Arbeitsbereiche × zwei Viewports) sollen verhindern, dass nur die Vorwärtsnavigation funktioniert. Die vorherigen 390/360/320-Fenster- und Vorwärts-Tab-Prüfungen bleiben unverändert.
 - Nur Browser-Test und Dokumentation geändert; keine Runtime-Logik, Datenformate, Freigabe-Gates oder `main`-Änderung. Die vollständige PR-CI muss den neuen Test-Head prüfen.
+
+
+## 2026-12-20 – Professional Suite 65/65: Shift+Tab-Rückwärtsnavigation
+
+- Exakter Code-/Test-Head: `b9aa414f5f4c987bf36af09f45923163fa5df4ee`. Frische vollständige PR-CI: **19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**; Inventory-Audit **82/82 Schritte**. [Inventory-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512).
+- Der echte DataVault-/Professional-Suite-Chromiumlauf besteht **65/65**. Alle sechs neuen Rückwärtsnavigationen sind im Protokoll explizit bestanden: Anwälte, Gesetze und Logo/Patent jeweils bei 360 und 320 px.
+- Anwälte: Shift+Tab zum ersten nativen Feld. Gesetze: von der verschlüsselten Merken-Aktion über den amtlichen Quellenlink zurück zur Suche. Logo/Patent: von der Formauswahl über Farbe und Untertitel zurück zum Namen.
+- Die app-spezifischen Evidence-Einträge führen jetzt neun responsive, neun Vorwärts-Tab- und sechs Shift+Tab-PASS-Blöcke. Der Abnahmevertrag verlangt zusätzlich den dokumentierten Shift+Tab-Nachweis je Fach-App.
+- Im selben Inventarlauf bestanden: Atemtrainer 8/8, Reiseplaner/Packliste 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8, Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10, Fitness 13/13 und JSON-Wiederherstellung 11/11.
+- Separater Anatomie-Workflow: **10/10 Job-Schritte erfolgreich**, 34/34 Browserchecks und 179/179 lokale GLB-Teile im sichtbaren Viewer. [Anatomie-Workflow](https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543). Das ist ein Browser-/Geometrie-Nachweis, keine klinische Freigabe.
+- Release-Status unverändert: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen; neun Gates je partial-App offen. `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft/ungemergt. Kein Merge, kein Deployment.

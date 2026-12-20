@@ -96,7 +96,9 @@
         "PR-Head 83aa327: aktueller vollständiger Chromium-Lauf bestätigt 15/15 männliche Human-Atlas-Systeme mit 2.234 Meshes sowie 17/17 weibliche provenance-getrennte Referenzgruppen mit 1.212 Meshes; optionale Schwangerschaftsreferenzen bleiben getrennt.",
         "179 lokale GLB-Teile werden im sichtbaren WebGL-Skelett aufgeführt und geladen; vier Becken-GLBs bleiben in einer separaten Quellgruppe mit unveränderten Quelltransformationen.",
         "36 regionale Kandidaten sind an exakte SHA-gepinnte GLB-Pfade und Quellräume gebunden; manipulierte Beobachtungs-JSON-Importe werden ohne Überschreiben des bisherigen Zustands abgewiesen.",
-        "Vier Knochenrand-Komponenten sind SHA-gepinnt und gegen 123 Laufzeit-POSITION-Indizes/Koordinaten geprüft; sie bleiben ausdrücklich anatomisch unklassifizierte Geometrie."
+        "Vier Knochenrand-Komponenten sind SHA-gepinnt und gegen 123 Laufzeit-POSITION-Indizes/Koordinaten geprüft; sie bleiben ausdrücklich anatomisch unklassifizierte Geometrie.",
+        "PR-Head b9aa414: 34/34 kanonische Chromiumprüfungen bestanden; freigegebenes persönliches Porträt dekodiert.",
+        "PR-Head b9aa414: alle 179 lokalen GLB-Teile im sichtbaren WebGL-Skelett-Viewer geladen."
       ],
       "openGates": [
         "registry",
@@ -235,10 +237,12 @@
             "Der sichtbare zusammengesetzte WebGL-Skelett-Viewer lädt alle 179 lokalen GLB-Teile.",
             "Vier Becken-GLBs bleiben in einer getrennten Quellgruppe und werden nicht mit dem Körperrahmen vermischt.",
             "Manipulierte regionale Beobachtungsimporte werden fail-closed abgewiesen und überschreiben keine vorherigen Beobachtungen.",
-            "Keine ungefangenen Browserfehler in den beiden Anatomie-Testphasen."
+            "Keine ungefangenen Browserfehler in den beiden Anatomie-Testphasen.",
+            "Aktueller PR-Head: 34/34 kanonische Anatomie-Chromiumprüfungen; persönliches 240×320-Porträt wurde dekodiert.",
+            "Sichtbarer zusammengesetzter WebGL-Skelett-Viewer lädt 179/179 lokale GLB-Teile; Becken-GLBs bleiben in getrennter Quellgruppe."
           ],
-          "lastSuccessfulCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543",
           "note": "34/34 kanonische Chromium-Prüfungen im aktuellen PR-Lauf; die Skelett-Regression bestätigt zusätzlich alle 179/179 lokalen GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben quellgetrennt; manipulierte Imports fail-closed. Dies ist keine medizinische oder klinische Fachfreigabe."
         }
       ],
@@ -365,8 +369,8 @@
             "Fehlgeschlagene Speicherzugriffe erhalten den zuletzt gültigen verschlüsselten Tresorzustand.",
             "Medizinische Metadaten und Anhanginhalte liegen im Testzustand nicht als Klartext im Speicher."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693"
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512"
         }
       ],
       "note": "Begrenzte, erfolgreiche Chromium-Regressionen mit ausschließlich synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Nachgewiesen sind die erste Patienten-/Fallverwaltung sowie Dokumentanhänge, Einwilligungen mit nachvollziehbarem Widerruf und klar als Entwurf gekennzeichnete Überweisungen. Dies weist weder Mehrbenutzerfähigkeit, Rollen-/Backendbetrieb, Praxis-/Krankenkassen-Authentifizierung noch medizinische oder rechtliche Produktfreigabe nach. Alle neun vollständigen Release-Gates bleiben offen; echte Patientendaten sind damit nicht freigegeben."
@@ -415,8 +419,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 13,
           "totalChecks": 13,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "verifiedScopes": [
             "Separates Haupt-Shell-Modul und echter Registry-/Launcher-Start",
             "Eindeutige Registry-ID und Kategorie-D-Platzierung",
@@ -439,8 +443,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 11,
           "totalChecks": 11,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "verifiedScopes": [
             "Registry-/Launcher-Start der Fitness-App in der echten Haupt-Shell",
             "Versionierter JSON-Export mit Formatkennung und Version 1",
@@ -494,8 +498,8 @@
             "Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung.",
             "Kontakt/vCard: Name, Telefon und E-Mail werden korrekt codiert; der produktive Escape-Helper wurde separat mit einzelnem CR, CRLF und LF getestet und gibt in keinem Fall ein rohes Zeilenende aus."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         },
         {
@@ -551,8 +555,8 @@
           "verifiedScopes": [
             "Mehrfach-Rendering, XSS-sichere Titel, 12-Sticker-Grenze, Ablehnung fehlerhafter Zeilen, Druckaufruf erst nach gültiger Erstellung, 390-px-Einspaltenlayout ohne horizontalen Überlauf und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3b4c0c14e513f0f034560b1ae2e477a09755c1bc erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         },
         {
@@ -1073,18 +1077,19 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 59,
-          "totalChecks": 59,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
-          "note": "59/59 Checks im echten Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflow-Prüfungen bei 390/360/320 px und neun Tastatur-Tab-Prüfungen (drei Arbeitsbereiche × drei Viewports).",
+          "passedChecks": 65,
+          "totalChecks": 65,
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
             "Lock-/pagehide-/Cross-Tab-Verhalten sowie Race-Abbruch für put/get/list/import.",
             "Verschlüsseltes Backup, falsche Passphrase, Wiederherstellung und gemeinsame Tresorlöschung.",
             "Gemeinsame Professional-Suite-Regressionsprüfung 47/47; enthalten sind drei responsive 390×844-px-Fensterprüfungen und drei Tastatur-Tab-Reihenfolgen.",
             "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen und horizontalen Überlauf bei 390 px, 360 px und 320 px; die Tastatur-Tab-Reihenfolgen sind für alle drei Arbeitsbereiche bestätigt.",
-            "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen, horizontalen Inhaltsüberlauf und Tastaturbedienung bei 390 px, 360 px und 320 px."
+            "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen, horizontalen Inhaltsüberlauf und Tastaturbedienung bei 390 px, 360 px und 320 px.",
+            "Professional Suite: Shift+Tab-Rückwärtsnavigation ist bei 360 px und 320 px für Anwälte, Gesetze und Logo/Patent explizit geprüft."
           ]
         }
       ]
@@ -1102,7 +1107,8 @@
         "Tastaturprüfung: Tab erreicht das nächste native Eingabefeld und der Fokus verbleibt im Anwälte-Arbeitsbereich.",
         "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
         "Bei 390 px, 360 px und 320 px bleiben Anwälte-Fenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab bewegt den Fokus im Arbeitsbereich zum nächsten nativen Eingabefeld."
+        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab bewegt den Fokus im Arbeitsbereich zum nächsten nativen Eingabefeld.",
+        "Bei 360 px und 320 px: Shift+Tab kehrt vom nächsten nativen Eingabefeld zum ersten Feld zurück; der Fokus bleibt im Anwälte-Arbeitsbereich."
       ],
       "openGates": [
         "registry",
@@ -1121,11 +1127,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 59,
-          "totalChecks": 59,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
-          "note": "59/59 Checks im echten Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflow-Prüfungen bei 390/360/320 px und neun Tastatur-Tab-Prüfungen (drei Arbeitsbereiche × drei Viewports).",
+          "passedChecks": 65,
+          "totalChecks": 65,
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
             "Namespace anwaelte-pro sowie zugängliche Such- und Löschaktionen.",
@@ -1137,7 +1143,9 @@
             "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
             "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen, horizontalen Inhaltsüberlauf und Tastaturbedienung bei 390 px, 360 px und 320 px.",
             "Bei 390 px, 360 px und 320 px bleiben Anwälte-Fenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab bewegt den Fokus im Arbeitsbereich zum nächsten nativen Eingabefeld."
+            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab bewegt den Fokus im Arbeitsbereich zum nächsten nativen Eingabefeld.",
+            "Professional Suite: Shift+Tab-Rückwärtsnavigation ist bei 360 px und 320 px für Anwälte, Gesetze und Logo/Patent explizit geprüft.",
+            "Bei 360 px und 320 px: Shift+Tab kehrt vom nächsten nativen Eingabefeld zum ersten Feld zurück; der Fokus bleibt im Anwälte-Arbeitsbereich."
           ]
         }
       ]
@@ -1153,7 +1161,8 @@
         "Tastaturprüfung: Tab erreicht den amtlichen Grundgesetz-Quellenlink und anschließend die verschlüsselte Merken-Aktion.",
         "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
         "Bei 390 px, 360 px und 320 px bleiben Gesetzesfenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht den amtlichen Grundgesetz-Quellenlink und anschließend die verschlüsselte Merken-Aktion."
+        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht den amtlichen Grundgesetz-Quellenlink und anschließend die verschlüsselte Merken-Aktion.",
+        "Bei 360 px und 320 px: Shift+Tab läuft von der verschlüsselten Merken-Aktion über den amtlichen Quellenlink zurück zur Suche."
       ],
       "openGates": [
         "registry",
@@ -1172,11 +1181,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 59,
-          "totalChecks": 59,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
-          "note": "59/59 Checks im echten Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflow-Prüfungen bei 390/360/320 px und neun Tastatur-Tab-Prüfungen (drei Arbeitsbereiche × drei Viewports).",
+          "passedChecks": 65,
+          "totalChecks": 65,
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
             "Gesetzesreferenzen verschlüsselt im Namespace gesetze-pro merken.",
@@ -1187,7 +1196,9 @@
             "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
             "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen, horizontalen Inhaltsüberlauf und Tastaturbedienung bei 390 px, 360 px und 320 px.",
             "Bei 390 px, 360 px und 320 px bleiben Gesetzesfenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht den amtlichen Grundgesetz-Quellenlink und anschließend die verschlüsselte Merken-Aktion."
+            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht den amtlichen Grundgesetz-Quellenlink und anschließend die verschlüsselte Merken-Aktion.",
+            "Professional Suite: Shift+Tab-Rückwärtsnavigation ist bei 360 px und 320 px für Anwälte, Gesetze und Logo/Patent explizit geprüft.",
+            "Bei 360 px und 320 px: Shift+Tab läuft von der verschlüsselten Merken-Aktion über den amtlichen Quellenlink zurück zur Suche."
           ]
         }
       ]
@@ -1202,7 +1213,8 @@
         "Tastaturprüfung: Tab erreicht Name, Untertitel, Farbwahl und Formauswahl in nachvollziehbarer Reihenfolge.",
         "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
         "Bei 390 px, 360 px und 320 px bleiben Logo-/Patent-Fenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht Untertitel, Farbwahl und Formauswahl in nachvollziehbarer Reihenfolge."
+        "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht Untertitel, Farbwahl und Formauswahl in nachvollziehbarer Reihenfolge.",
+        "Bei 360 px und 320 px: Shift+Tab läuft von der Formauswahl über Farbe und Untertitel zurück zum Namen."
       ],
       "openGates": [
         "registry",
@@ -1221,11 +1233,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 59,
-          "totalChecks": 59,
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
-          "note": "59/59 Checks im echten Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflow-Prüfungen bei 390/360/320 px und neun Tastatur-Tab-Prüfungen (drei Arbeitsbereiche × drei Viewports).",
+          "passedChecks": 65,
+          "totalChecks": 65,
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
             "Editierbaren Logo-/Schutzrechtsentwurf im verschlüsselten Namespace logo-patent-pro speichern.",
@@ -1236,7 +1248,9 @@
             "Bei 360 px und 320 px bleiben Fenster und Inhalt innerhalb des Viewports; es entsteht kein horizontaler Inhaltsüberlauf.",
             "Professional Suite: drei Arbeitsbereiche bestehen Fenstergrenzen, horizontalen Inhaltsüberlauf und Tastaturbedienung bei 390 px, 360 px und 320 px.",
             "Bei 390 px, 360 px und 320 px bleiben Logo-/Patent-Fenster und Inhalt vollständig im Viewport; es entsteht kein horizontaler Inhaltsüberlauf.",
-            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht Untertitel, Farbwahl und Formauswahl in nachvollziehbarer Reihenfolge."
+            "Tastaturprüfung bei 390 px, 360 px und 320 px: Tab erreicht Untertitel, Farbwahl und Formauswahl in nachvollziehbarer Reihenfolge.",
+            "Professional Suite: Shift+Tab-Rückwärtsnavigation ist bei 360 px und 320 px für Anwälte, Gesetze und Logo/Patent explizit geprüft.",
+            "Bei 360 px und 320 px: Shift+Tab läuft von der Formauswahl über Farbe und Untertitel zurück zum Namen."
           ]
         }
       ]
@@ -1282,8 +1296,8 @@
             "390-px-Bedienbarkeit und Reload-Persistenz.",
             "Keine ungefangenen Browserfehler beim Schließen."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "8 explizite PASS-Blöcke im Inventar-Workflow, Schritt 68."
         }
       ],
@@ -1333,8 +1347,8 @@
             "Sichere Flug-/Hotel-Verweislisten.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "13 app-relevante PASS-Blöcke für Reiseplaner, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1379,8 +1393,8 @@
             "Packlisten-JSON-Export.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "9 app-relevante PASS-Blöcke für Packliste, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1428,8 +1442,8 @@
             "Delete-Rollback und expliziter Retry.",
             "Reload-Persistenz und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
           "note": "8/8 Szenarien, Schritt 73 des Inventar-Workflows."
         }
       ],
@@ -1491,9 +1505,9 @@
     "sourceBranch": "feat/professional-suite-secure-main-20261217",
     "baseBranch": "main",
     "baseCommit": "b5e6d7bbf926f7dbc67239cb516439445d20937c",
-    "codeTestedCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
+    "codeTestedCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
     "testedOn": "2026-12-20",
-    "aheadBy": 258,
+    "aheadBy": 260,
     "behindBy": 0,
     "mergeable": true,
     "runtimeCategorySnapshot": {
@@ -1515,38 +1529,38 @@
       "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "latestFullPrCiCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
+    "latestFullPrCiCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
     "latestFullPrCiWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953722",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953744",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953773",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953874",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953921",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953884",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953709",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953730",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953774",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953899",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953702",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953665",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953771",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953865",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953659",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953916",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953696",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953725",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469571",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469630",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469530",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469551",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469642",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469605",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469596",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469552",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469503",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469623",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469499",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469567",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469509",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469516",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469590",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469581",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469532",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512"
     ],
-    "professionalSuiteChecks": 59,
-    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
+    "professionalSuiteChecks": 65,
+    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
     "inventoryAuditWorkflowSteps": 82,
-    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693",
-    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953725",
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543",
     "anatomyCurrentRunChecks": 34,
     "anatomySkeletonParts": 179,
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953696",
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469551",
     "nvdaSpeechAnnouncements": 29,
     "nvdaTotalChecks": 31,
     "nvdaCoveredApps": 8,
@@ -1562,8 +1576,8 @@
       "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Geprüfter Produkt-/Test-Head: a52eb6a44703a41f50cd0852a5260af24350a960. Frische PR-CI: 19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv; Inventory-Audit 82/82 Schritte. DataVault/Professional Suite 59/59 im echten HalDo-Haupt-Shell-/Chromiumlauf. Anwälte, Gesetze und Logo/Patent bestehen je Fenster-/Overflow-Prüfungen bei 390 px, 360 px und 320 px sowie Tastatur-Tab-Prüfungen bei allen drei Viewports; im Browserprotokoll stehen 18 entsprechende PASS-Blöcke (neun responsive, neun Tastatur). Weitere exakt protokollierte Main-Shell-Regressionen: Atemtrainer 8/8, Reiseplaner/Packliste gemeinsam 17/17, Documents Pro 8/8, Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10, Fitness 13/13 plus JSON-Wiederherstellung 11/11 und QR Studio 9/9 sowie QR Sticker 6/6. Weitere Browser-, Storage-, NVDA-, Media- und A-Z-Workflows waren ebenfalls erfolgreich. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite, nicht den PR-Branch. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 18 partial und 82 mit individueller Abnahme offen; bei allen 18 partial-Apps bleiben neun Release-Gates offen. DataVault-Namespaces sind keine Same-Origin-Sandbox oder Autorisierung; der Dienst bleibt Same-Origin mit gemeinsamem Master-Schlüssel. main bleibt b5e6d7bbf926f7dbc67239cb516439445d20937c; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment, keine Produktfreigabe.",
-    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953916",
+    "note": "Geprüfter Produkt-/Test-Head: b9aa414f5f4c987bf36af09f45923163fa5df4ee. Frische PR-CI: 19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv; Inventory-Audit 82/82 Schritte. DataVault/Professional Suite 65/65 im echten HalDo-Haupt-Shell-/Chromiumlauf. Anwälte, Gesetze und Logo/Patent bestehen je Fenster-/Overflow-Prüfungen bei 390/360/320 px sowie Vorwärts-Tab-Prüfungen bei allen drei Viewports; sechs zusätzliche Shift+Tab-Rückwärtsnavigationen bei 360 und 320 px sind explizit als PASS protokolliert. Im selben Inventory-Lauf: Atemtrainer 8/8, Reiseplaner/Packliste 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8, Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10, Fitness 13/13 und JSON-Wiederherstellung 11/11. Der separate Anatomie-Workflow bestand 10/10 Job-Schritte, darunter 34/34 Browserchecks und 179/179 geladene lokale GLB-Teile im sichtbaren Viewer. Read-only GitHub-Pages-Smokes betreffen ausschließlich die bereits veröffentlichte main-Seite. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 18 partial und 82 mit individueller Abnahme offen; bei allen 18 partial-Apps bleiben neun Release-Gates offen. DataVault-Namespaces sind keine Same-Origin-Sandbox oder Autorisierung; der Dienst bleibt Same-Origin mit gemeinsamem Master-Schlüssel. main bleibt b5e6d7bbf926f7dbc67239cb516439445d20937c; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment, keine Produktfreigabe.",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469571",
     "experienceSystemChecks": 40,
     "fitnessChecks": 13,
     "fitnessBackupChecks": 11,
@@ -1575,11 +1589,11 @@
     "arztbuchDocumentsChecks": 10,
     "qrStudioChecks": 9,
     "qrStickerChecks": 6,
-    "mediaStudiosRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953865",
-    "arztbuchVaultRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953659",
-    "aZProductCatalogRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50645953722",
-    "metadataRefreshParentCommit": "a52eb6a44703a41f50cd0852a5260af24350a960",
-    "metadataRefreshNote": "Dieser Evidenz-/Testvertragsnachfolger dokumentiert den vollständig erfolgreichen 19/19-CI-Lauf auf dem PR-Code-/Test-Head a52eb6a44703a41f50cd0852a5260af24350a960. Inventory-Audit 82/82; Professional Suite/DataVault 59/59. Alle drei Facharbeitsbereiche wurden bei 390, 360 und 320 px responsiv und per Tastatur geprüft; neun responsive und neun Tastatur-PASS-Blöcke sind belegt. Der Nachfolger ändert nur app-spezifische Evidenz, Acceptance-Gate-Pins, Professional-README, Arbeitsjournal und Projektkataloggrößen; kein Runtime-Code. Für diesen Snapshot-Nachfolger wird erneut die vollständige Pull-Request-CI verlangt.",
+    "mediaStudiosRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469630",
+    "arztbuchVaultRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469532",
+    "aZProductCatalogRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469642",
+    "metadataRefreshParentCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
+    "metadataRefreshNote": "Dieser Evidenz-/Testvertragsnachfolger dokumentiert den vollständig erfolgreichen 19/19-CI-Lauf auf dem PR-Code-/Test-Head b9aa414f5f4c987bf36af09f45923163fa5df4ee. Inventory-Audit 82/82; Professional Suite/DataVault 65/65. Zusätzlich zu den neun Responsive- und neun Vorwärts-Keyboard-PASS-Blöcken sind sechs Shift+Tab-Rückwärts-PASS-Blöcke für die drei Facharbeitsbereiche bei 360 und 320 px belegt. Anatomie: 34/34 Chromiumchecks und 179/179 lokale GLB-Teile. Der Nachfolger ändert nur app-spezifische Evidenz, Acceptance-Gate-Assertions, Professional-README, Arbeitsjournal und Projektkataloggrößen; kein Runtime-Code. Für diesen Snapshot-Nachfolger wird erneut die vollständige Pull-Request-CI verlangt.",
     "dynamicAccessibilityChecks": 45,
     "baseAccessibilityChecks": 3,
     "nativeAutofillChecks": 5,
@@ -1620,7 +1634,8 @@
       ],
       "responsivePassBlocks": 9,
       "keyboardNavigationPassBlocks": 9,
-      "totalPassBlocks": 18
+      "reverseKeyboardNavigationPassBlocks": 6,
+      "totalPassBlocks": 24
     }
   },
   "mergedPr289CandidateVerification": {
