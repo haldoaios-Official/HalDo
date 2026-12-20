@@ -1244,3 +1244,9 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Der vorliegende Nachtragscommit aktualisiert ausschließlich die Abnahmeevidenz, Gate-Dokumentation, Professional-README, Worklog, Acceptance-Testvertrag und die dazugehörigen Katalog-Bytegrößen. Für diesen neuen Commit muss die vollständige PR-CI erneut laufen; der Parent `03f811e380cf4e39a1c5c83e6ec7beecbd43b539` bleibt der letzte vollständig grüne Branch-Head.
 - Produktstatus unverändert: **0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen**; alle neun individuellen Release-Gates je Teilnachweis bleiben offen. Der DataVault ist weiterhin ein lokaler Same-Origin-Dienst mit gemeinsamem Master-Schlüssel, keine Sandbox oder Mandantentrennung. Kein Merge, kein Deployment, keine Produktfreigabe.
 
+## 2026-12-20 – Korrektur der Run-ID-Auswertung im Acceptance-Gate
+
+- Die neue Assertion liest die 19 GitHub-Run-IDs jetzt direkt aus dem letzten URL-Pfadsegment statt über eine komplex escapte Regex. Damit wird derselbe konkrete Run-Satz geprüft, ohne URL-Escaping als zusätzliche Fehlerquelle.
+- Die Assertion für 19 exakte Run-IDs, 19/19 erfolgreiche Workflows, 0 Fehler, 0 aktive Läufe, die Branch-Distanz und die getrennten Code-/CI-Commits bleibt vollständig erhalten.
+- Der vorherige Nachtragscommit `6154b54090709e39bf7b1eb7edb4f39fa440294b` wird wegen dieser Testcodekorrektur nicht als Freigabestand behandelt. Dieser Korrekturcommit benötigt seine eigene vollständige PR-CI.
+

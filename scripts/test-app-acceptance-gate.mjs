@@ -430,7 +430,7 @@ assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiBaseCommit
 ], [281, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
 assert.deepEqual(
-  manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.map((url) => Number(url.match(/\\/runs\\/(\\d+)$/)?.[1])),
+  manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.map((url) => Number(url.split('/').pop())),
   [50658428714, 50658428680, 50658428689, 50658428712, 50658428816, 50658428904, 50658428696, 50658428722, 50658428686, 50658428700, 50658428718, 50658428749, 50658428877, 50658428697, 50658428821, 50658428720, 50658428688, 50658428872, 50658428851]
 );
 assert.deepEqual([
