@@ -745,6 +745,10 @@ try{
     vault.put = () => new Promise(resolve => { window.__haldoReleaseLawClosePut = resolve; });
   });
   try {
+    // The previous law-search assertion filters the list to Grundgesetz.
+    // Clear that filter before exercising the separate BGB save callback.
+    await laws.locator('[data-law-search]').fill('');
+    await laws.locator('[data-law-save="BGB"]').waitFor({state:'visible',timeout:5000});
     await laws.locator('[data-law-save="BGB"]').click();
     await page.waitForFunction(() => typeof window.__haldoReleaseLawClosePut === 'function', null, {timeout:5000});
     await closeManagedWindow(page, laws);
