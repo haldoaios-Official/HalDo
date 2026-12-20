@@ -1487,7 +1487,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Professional Apps",
       "status": "loaded-in-shell",
-      "size": 40814
+      "size": 41245
     },
     {
       "path": "HalDo/apps/professional/README.md",
@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 46700
+      "size": 50969
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
