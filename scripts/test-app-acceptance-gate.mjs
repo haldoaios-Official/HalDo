@@ -317,8 +317,8 @@ const anatomyCurrentHeadSuite = anatomyEvidence.testSuites.find((suite) => suite
 assert.ok(anatomyCurrentHeadSuite,'The exact current PR head must keep its dedicated canonical Anatomy browser evidence.');
 assert.deepEqual([anatomyCurrentHeadSuite.passedChecks,anatomyCurrentHeadSuite.totalChecks],[34,34]);
 assert.equal(anatomyCurrentHeadSuite.verifiedAssets,179);
-assert.equal(anatomyCurrentHeadSuite.lastSuccessfulCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
-assert.equal(anatomyCurrentHeadSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290');
+assert.equal(anatomyCurrentHeadSuite.lastSuccessfulCommit,'b9aa414f5f4c987bf36af09f45923163fa5df4ee');
+assert.equal(anatomyCurrentHeadSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543');
 
 assert.deepEqual([anatomyCanonicalSuite.passedChecks,anatomyCanonicalSuite.totalChecks],[66,66]);
 assert.deepEqual([anatomySkeletonSuite.passedChecks,anatomySkeletonSuite.totalChecks],[11,11]);
