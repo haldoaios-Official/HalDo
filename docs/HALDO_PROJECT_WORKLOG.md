@@ -1267,3 +1267,9 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Die Suite wurde in `.github/workflows/validate-jarvis-provider.yml` aufgenommen (Syntaxprüfung plus echter Browserlauf) und im Multi-User-Masterplan dokumentiert. Der Projektkatalog wurde um die neue Testdatei ergänzt; Bytegrößen der geänderten Einträge sind synchronisiert.
 - Dieser Testnachtrag muss auf seinem eigenen neuen PR-Head durch den vollständigen 19-Workflow-Lauf bestehen. Bis dahin bleibt `b2b6420091dc29956577b156cd46bdbe7198a8bc` der letzte vollständig grüne Head. Kein Merge, kein Deployment und keine Produktfreigabe.
 
+## 2026-12-20 – Korrektur der Projektkatalog-Statuszählung
+
+- Die neue Provider-Center-Browserregression wurde im Katalog korrekt als zusätzliche Datei mit Status `quality-tooling` aufgenommen (1018 Einträge); die erste frische PR-Inventarprüfung fand anschließend eine nicht mitgezählte Statuskategorie.
+- `project-catalog.json.statusCounts` wurde direkt aus allen 1018 Einträgen neu berechnet. `quality-tooling` beträgt jetzt 130; die Summe aller Statuszahlen stimmt wieder exakt mit `fileCount` überein. Keine App-Runtime, Registry-ID oder Abnahmegrenze wurde geändert.
+- Die neue Provider-Center-Regressionssuite und der Jarvis-/Worker-Vertrag liefen im Workflow `50665720206` bereits erfolgreich; nach dieser Katalogkorrektur benötigt der neue Commit erneut den vollständigen 19-Workflow-Lauf.
+
