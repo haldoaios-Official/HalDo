@@ -1172,3 +1172,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die responsive Prüfungen der Professional Suite werden um Tastatur-Sequenzen bei 360 px und 320 px ergänzt. Für Anwälte muss Tab im Arbeitsbereich zum nächsten nativen Feld wechseln; in Gesetze werden amtlicher Quellenlink und verschlüsselte Merken-Aktion erreicht; im Logo-Studio folgen Untertitel, Farbwahl und Formauswahl.
 - Je App und Breite entsteht ein eigener PASS-Block: sechs neue Tastaturprüfungen (drei Arbeitsbereiche × zwei schmale Viewports). Die bisherigen 390-px-Keyboardtests sowie Fenster-/Overflowtests bei 390/360/320 bleiben bestehen.
 - Reiner Test-/Dokumentationscommit; keine neue Runtime- oder Releasefreigabe. Der exakte Commit benötigt vollständige frische PR-CI.
+
+
+## 2026-12-20 – Professional Suite 59/59: Tastatur bei 360 px und 320 px
+
+- Exakter Code-/Test-Head: `a52eb6a44703a41f50cd0852a5260af24350a960`. Frische vollständige PR-CI: **19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**; Inventory-Audit **82/82 Schritte**. [Inventory-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50645953693).
+- DataVault/Professional Suite besteht **59/59**. Die drei Arbeitsbereiche bestehen Fenster-/Overflowprüfungen bei 390, 360 und 320 px sowie Tastatur-Tab-Sequenzen bei allen drei Breiten: Anwälte zum nächsten Feld; Gesetze zum amtlichen Quellenlink und verschlüsselten Merken; Logo/Patent zu Untertitel, Farbe und Form.
+- Die sechs zusätzlichen Keyboard-PASS-Blöcke bei 360/320 px (drei Apps × zwei Viewports) sind im echten Chromiumprotokoll bestätigt. Neun responsive und neun Tastatur-PASS-Blöcke bilden die 18 mobilen Prüfblöcke.
+- Der Abnahmevertrag und die App-Evidenz werden im nachfolgenden Snapshot auf 59/59 aktualisiert. Die Fach-Apps bleiben `partial`; alle neun Release-Gates je App bleiben offen. Gesamtstatus: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen.
+- `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Kein Merge und kein Deployment. Der Evidenzsnapshot benötigt seinen eigenen vollständigen CI-Lauf.
