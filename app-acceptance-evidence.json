@@ -1072,11 +1072,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 40,
-          "totalChecks": 40,
-          "lastSuccessfulCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Auf dem exakten PR-Head 07b2564 bestanden 40/40 Haupt-Shell-/Chromium-Checks; 82/82 Inventar-Workflow-Schritte waren erfolgreich. Die Assertions belegen nur die je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "passedChecks": 41,
+          "totalChecks": 41,
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
             "Lock-/pagehide-/Cross-Tab-Verhalten sowie Race-Abbruch für put/get/list/import.",
@@ -1112,11 +1112,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 40,
-          "totalChecks": 40,
-          "lastSuccessfulCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Auf dem exakten PR-Head 07b2564 bestanden 40/40 Haupt-Shell-/Chromium-Checks; 82/82 Inventar-Workflow-Schritte waren erfolgreich. Die Assertions belegen nur die je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "passedChecks": 41,
+          "totalChecks": 41,
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
             "Namespace anwaelte-pro sowie zugängliche Such- und Löschaktionen.",
@@ -1150,11 +1150,11 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 40,
-          "totalChecks": 40,
-          "lastSuccessfulCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Auf dem exakten PR-Head 07b2564 bestanden 40/40 Haupt-Shell-/Chromium-Checks; 82/82 Inventar-Workflow-Schritte waren erfolgreich. Die Assertions belegen nur die je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "passedChecks": 41,
+          "totalChecks": 41,
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
             "Gesetzesreferenzen verschlüsselt im Namespace gesetze-pro merken."
@@ -1186,17 +1186,211 @@
           "name": "DataVault und Professional Suite – echter Haupt-Shell-/Chromium-Vertrag",
           "testFile": "scripts/test-professional-suite-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 40,
-          "totalChecks": 40,
-          "lastSuccessfulCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-          "note": "Gemeinsame Integrationstest-Suite für DataVault, bestehenden AppStore, Anwälte, Gesetze und Logo/Patent. Auf dem exakten PR-Head 07b2564 bestanden 40/40 Haupt-Shell-/Chromium-Checks; 82/82 Inventar-Workflow-Schritte waren erfolgreich. Die Assertions belegen nur die je App aufgeführten Scopes; alle neun individuellen Produkt-/Release-Gates bleiben offen.",
+          "passedChecks": 41,
+          "totalChecks": 41,
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
             "Editierbaren Logo-/Schutzrechtsentwurf im verschlüsselten Namespace logo-patent-pro speichern."
           ]
         }
       ]
+    },
+    {
+      "appId": "breathing",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Die bestehende Registry-ID `breathing` und Dispatcher-Route bleiben erhalten; die reichere Arbeitsfläche nutzt weiterhin genau eine Runtime-Identität.",
+        "Der echte HalDo-Launcher öffnet den Atemtrainer unter seiner vorhandenen Produktidentität.",
+        "Box-Breathing-Profil und Rundenzahl werden im gemeinsamen lokalen HalDo Store gespeichert.",
+        "Starten, Pausieren ohne Zeitdrift, Fortsetzen und Stoppen funktionieren; eine nicht abgeschlossene Sitzung wird nicht fälschlich als abgeschlossen gespeichert.",
+        "Eine abgeschlossene zweiphasige Atemsitzung wird im lokalen Verlauf gespeichert.",
+        "Bedienelemente und Verlauf bleiben im 390-px-Layout innerhalb der Arbeitsfläche.",
+        "Ausgewählter Rhythmus, Rundenzahl und abgeschlossene Sitzungen überstehen einen vollständigen Reload.",
+        "Das Schließen des Atemtrainer-Fensters erzeugt keine ungefangenen Browserfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "breathing-workspace-main-shell-browser",
+          "name": "Atemtrainer auf der echten HalDo-Haupt-Shell: Registry, Launcher, Sitzungssteuerung, Verlauf, Persistenz und 390-px-Layout",
+          "testFile": "scripts/test-breathing-workspace-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 8,
+          "totalChecks": 8,
+          "verifiedScopes": [
+            "Bestehende breathing-Registry-ID und Dispatcher-Route unverändert; eine Runtime-Identität.",
+            "Start über den echten HalDo-Launcher.",
+            "Rhythmus/Rundenzahl im gemeinsamen lokalen Store.",
+            "Start/Pause/Resume/Stop ohne falschen Abschluss.",
+            "Abgeschlossene Sitzung im lokalen Verlauf.",
+            "390-px-Bedienbarkeit und Reload-Persistenz.",
+            "Keine ungefangenen Browserfehler beim Schließen."
+          ],
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "8 explizite PASS-Blöcke im Inventar-Workflow, Schritt 68."
+        }
+      ],
+      "note": "Teilnachweis für lokale Atemsitzungen und ihre Persistenz. Keine medizinische oder therapeutische Eignungsbewertung; alle neun Release-Gates bleiben offen."
+    },
+    {
+      "appId": "trip",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Der gemeinsame Reiseplaner lädt beide vorhandenen APIs; die Registry-IDs trip und packing besitzen je genau einen Live-Eintrag und eine T-Kategorie-Zuordnung.",
+        "Legacy-Reisedatensätze bleiben sichtbar; nicht vertrauenswürdiger Zieltext wird escaped statt ausgeführt.",
+        "Reise-Erstellung unterstützt Datum, Budget und Notizen und erhält vorhandene Legacy-Reisen.",
+        "Reisestopps speichern Datum, Zeit, Notiz und optionale Kosten.",
+        "Reisebearbeitung funktioniert; ein Enddatum vor dem Startdatum wird abgewiesen.",
+        "Fehlgeschlagene Reisespeicherung meldet keinen falschen Erfolg und hinterlässt keinen ungespeicherten Eintrag in der Live-Liste.",
+        "Reise-JSON-Export erzeugt eine Datei mit dem erwarteten Namen.",
+        "Flug- und Hotelanbieter-Verzeichnisse bleiben als sichere externe Verweislisten verfügbar.",
+        "Reisen, Stopps und Packlisten bleiben nach vollständigem Reload und frischem App-Start erhalten.",
+        "Reise- und Packlisten-Arbeitsbereiche bleiben bei 390, 360 und 320 px horizontal bedienbar; keine ungefangenen Browserfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "trip-planner-main-shell-browser",
+          "name": "Reiseplaner auf der echten HalDo-Haupt-Shell: Legacy-Daten, Reiseabläufe, Validierung, Fehler-Retry, Export und Persistenz",
+          "testFile": "scripts/test-travel-planner-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 13,
+          "totalChecks": 13,
+          "verifiedScopes": [
+            "Gemeinsame Modul- und Registry-Integration für trip/packing.",
+            "Legacy-Reisedatensätze und sichere Zieltextausgabe.",
+            "Reiseerstellung mit Datum/Budget/Notizen; Reisestopps mit Datum/Zeit/Notiz/Kosten.",
+            "Bearbeitung mit ungültigem Datumsbereich fail-closed.",
+            "Fehlgeschlagene Speicherung und erneuter Versuch.",
+            "Reise-JSON-Export.",
+            "Sichere Flug-/Hotel-Verweislisten.",
+            "Reload-Persistenz, responsive Layout und keine Browserfehler."
+          ],
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "13 app-relevante PASS-Blöcke für Reiseplaner, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
+        }
+      ],
+      "note": "Teilnachweis der Reiseplaner-Flows; die 17 gemeinsamen Testblöcke werden zwischen Reiseplaner (13) und Packliste (9) anhand der jeweils relevanten PASS-Blöcke aufgeteilt. Die Anbieterlisten sind keine Buchungsintegration; alle neun Release-Gates bleiben offen."
+    },
+    {
+      "appId": "packing",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Der gemeinsame Reiseplaner lädt beide vorhandenen APIs; die Registry-IDs trip und packing besitzen je genau einen Live-Eintrag und eine T-Kategorie-Zuordnung.",
+        "Legacy-Packlistenobjekte werden im Speicher migriert; abgehakte und offene Elemente bleiben erhalten.",
+        "Packlisten unterstützen mehrere Listen, optionale Reiseverknüpfungen, Vorlagen, eigene Elemente, Mengen und Erledigt-Status.",
+        "Fehlgeschlagene Packlisten-Schreibvorgänge erhalten die vorherige Liste und zeigen einen sichtbaren Fehler.",
+        "Packlisten-JSON-Export erzeugt eine Datei mit dem erwarteten Namen.",
+        "Reisen, Stopps und Packlisten bleiben nach vollständigem Reload und frischem App-Start erhalten.",
+        "Reise- und Packlisten-Arbeitsbereiche bleiben bei 390, 360 und 320 px horizontal bedienbar; keine ungefangenen Browserfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "packing-list-main-shell-browser",
+          "name": "Packliste auf der echten HalDo-Haupt-Shell: Legacy-Migration, mehrere Listen, Reiseverknüpfung, Mengen, Fehler-Retry, Export und Persistenz",
+          "testFile": "scripts/test-travel-planner-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 9,
+          "totalChecks": 9,
+          "verifiedScopes": [
+            "Gemeinsame Modul- und Registry-Integration für trip/packing.",
+            "Migration von Legacy-Packlistenobjekten mit Erhalt abgehakter/offener Elemente.",
+            "Mehrere Packlisten, optionale Reiseverknüpfung, Vorlagen, Elemente, Mengen und Erledigt-Status.",
+            "Fehlgeschlagene Packlisten-Schreibvorgänge, Rollback und Retry.",
+            "Packlisten-JSON-Export.",
+            "Reload-Persistenz, responsive Layout und keine Browserfehler."
+          ],
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "9 app-relevante PASS-Blöcke für Packliste, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
+        }
+      ],
+      "note": "Teilnachweis der Packlisten-Flows. Der gemeinsame Browserlauf hat insgesamt 17 PASS-Blöcke; die hier zugeordneten 9 umfassen vier packlistenbezogene plus fünf gemeinsame Integrationsblöcke. Alle neun Release-Gates bleiben offen."
+    },
+    {
+      "appId": "documents",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Der echte HalDo-Launcher öffnet Documents Pro und liest einen vorhandenen v156-IndexedDB-Blob-Datensatz.",
+        "Text-Blob-Vorschau zeigt echten Inhalt und bleibt nach einer suchbedingten UI-Neuzeichnung erhalten.",
+        "Original-Download liefert den bytegenauen gespeicherten Blob unter seinem ursprünglichen Dateinamen.",
+        "Ein abgebrochener erster Upload wird gemeldet, ohne nachfolgende Dateien zu blockieren; erfolgreiche Blobs bleiben gespeichert und lesbar.",
+        "Fehlgeschlagene Favoriten-Speicherung verändert weder gespeicherten Zustand noch UI; ein Retry speichert korrekt.",
+        "Fehlgeschlagene Umbenennung rollt auf den gespeicherten Namen zurück; ein Retry aktualisiert nur Metadaten und erhält den ursprünglichen Blob.",
+        "Fehlgeschlagene Löschung erhält den Datensatz; expliziter Retry löscht ihn.",
+        "Vollständiger Reload und frischer App-Start erhalten den verbleibenden Original-Blob ohne ungefangene Browserfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "documents-pro-indexeddb-main-shell-browser",
+          "name": "Documents Pro auf der echten HalDo-Haupt-Shell: IndexedDB-Blob, Vorschau, bytegenauer Download, Upload-Abbruch, Retry, Rename/Delete-Rollback und Reload",
+          "testFile": "scripts/test-documents-pro-indexeddb.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 8,
+          "totalChecks": 8,
+          "verifiedScopes": [
+            "Echter Registry-/Launcher-Pfad und Lesen eines bestehenden v156-Blob-Datensatzes.",
+            "Text-Blob-Vorschau und UI-Neuzeichnung.",
+            "Bytegenauer Original-Download und Originaldateiname.",
+            "Upload-Abbruch mit anschließender erfolgreicher Speicherung.",
+            "Favoriten-Schreibfehler und Retry.",
+            "Rename-Rollback und Metadaten-Retry.",
+            "Delete-Rollback und expliziter Retry.",
+            "Reload-Persistenz und keine Browserfehler."
+          ],
+          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "note": "8/8 Szenarien, Schritt 73 des Inventar-Workflows."
+        }
+      ],
+      "note": "Teilnachweis für lokale IndexedDB-Blob-Verarbeitung und Fehlerwiederherstellung. Keine Aussage über Cloud-Synchronisierung, externe Rechte-/DLP-Systeme oder vollständige Office-Kompatibilität; alle neun Release-Gates bleiben offen."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-18",
@@ -1254,9 +1448,9 @@
     "sourceBranch": "feat/professional-suite-secure-main-20261217",
     "baseBranch": "main",
     "baseCommit": "b5e6d7bbf926f7dbc67239cb516439445d20937c",
-    "codeTestedCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
+    "codeTestedCommit": "aaa14e010aacc542382e298f74c899d980f76bf2",
     "testedOn": "2026-12-20",
-    "aheadBy": 207,
+    "aheadBy": 243,
     "behindBy": 0,
     "mergeable": true,
     "runtimeCategorySnapshot": {
@@ -1273,43 +1467,43 @@
     },
     "acceptanceSnapshot": {
       "fullyAccepted": 0,
-      "partiallyBrowserTested": 14,
-      "appSpecificAcceptanceOpen": 86,
-      "partialAppsWithOpenReleaseGates": 14,
+      "partiallyBrowserTested": 18,
+      "appSpecificAcceptanceOpen": 82,
+      "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "latestFullPrCiCommit": "07b2564c0622b5505ed4663ab8284d457bd9ebc3",
+    "latestFullPrCiCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
     "latestFullPrCiWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624783",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624775",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624858",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624854",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624730",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624751",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624939",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624695",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624789",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624709",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624776",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624827",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624757",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624787",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624813",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624785",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624744",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624742"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703153",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703036",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702957",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703088",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703163",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703081",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702896",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702878",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703042",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702900",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702883",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702895",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702928",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702890",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702888",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702897",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703162",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702936"
     ],
-    "professionalSuiteChecks": 40,
-    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
+    "professionalSuiteChecks": 41,
+    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
     "inventoryAuditWorkflowSteps": 82,
-    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715",
-    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624783",
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703153",
     "anatomyCurrentRunChecks": 34,
     "anatomySkeletonParts": 179,
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50577624939",
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703036",
     "nvdaSpeechAnnouncements": 29,
     "nvdaTotalChecks": 31,
     "nvdaCoveredApps": 8,
@@ -1320,12 +1514,27 @@
     "branchHasNotBeenDeployed": true,
     "appAcceptanceSummary": {
       "fullyAccepted": 0,
-      "partiallyBrowserTested": 14,
-      "appSpecificAcceptanceOpen": 86,
-      "partialAppsWithOpenReleaseGates": 14,
+      "partiallyBrowserTested": 18,
+      "appSpecificAcceptanceOpen": 82,
+      "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Exakter PR-Code-Head 07b2564c0622b5505ed4663ab8284d457bd9ebc3: 19/19 Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen und 0 aktiv. Verglichen mit dem aktuellen main b5e6d7bbf926f7dbc67239cb516439445d20937c liegt der Branch 207 Commits voraus und 0 dahinter; GitHub meldet mergeable=true. Die echte Haupt-Shell-/Chromium-Suite für DataVault und Professional Suite besteht 40/40 Checks im Inventar-Workflow (82/82 Workflow-Schritte insgesamt). Enthalten sind AES-GCM-Speicherung, tabübergreifende Sperren, verzögerte Create-/Read-/List-/Import-Races, persistente IndexedDB-Löschgeneration, No-BroadcastChannel-Sitzungswiderruf, Delete/Re-create-Schutz und atomarer Lösch-Rollback. Die vier neuen IDs data-vault, anwaelte-pro, gesetze-pro und logo-patent-pro bleiben partial; alle neun individuellen Release-Gates bleiben offen. 3D-Anatomie: 34/34 Browserchecks und 179/179 GLB-Teile; kein klinischer Validierungsnachweis. NVDA: 29/29 echte Sprachansagen und 31/31 Gesamtprüfungen über acht Apps; dies bestätigt die NVDA-Sprachausgabe im CI, nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. Der PR-Branch wurde nicht deployed. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 14 partial und 86 Apps mit individuellen Abnahmepunkten offen; je partial-App bleiben neun Release-Gates offen. DataVault bleibt ein gemeinsamer Same-Origin-Dienst ohne harte Sandbox-/Mandantentrennung; keine echten sensiblen Mandanten- oder Gesundheitsdaten damit verarbeiten."
+    "note": "Exakter PR-Code-Teststand: aaa14e010aacc542382e298f74c899d980f76bf2. Der aktuelle PR-Head 2d6be684a0375fd160c41d9f1b697d0d5fce1cab ist sein Dokumentations-/Evidenz-Nachfolger; der frische Pull-Request-Lauf auf exakt diesem Head bestand 19/19 Workflows (0 Fehler, 0 aktiv). Der Branch liegt 243 Commits vor und 0 hinter main b5e6d7bbf926f7dbc67239cb516439445d20937c; GitHub meldet mergeable=true. Der echte Main-Shell-/Chromium-Vertrag bestand DataVault/Professional Suite mit 41/41 Checks und der Inventar-Workflow mit 82/82 Schritten. Vier weitere Registry-Apps erhalten jetzt ausschließlich partielle Testevidenz: Atemtrainer 8/8, Reiseplaner 13 zugeordnete PASS-Blöcke, Packliste 9 zugeordnete PASS-Blöcke (beide aus einem gemeinsamen Reise-/Packlistenlauf mit 17 PASS-Blöcken), Documents Pro 8/8. Die gesamte Abnahme bleibt 0 vollständig akzeptierte, 18 partial und 82 ohne individuelle Abnahmeevidenz; bei allen 18 partial-Apps bleiben alle neun Release-Gates offen. Fitness 13/13 plus Backup 11/11; Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10; QR Studio 9/9; QR Sticker 6/6. 3D-Anatomie 34/34 Browserchecks und 179/179 GLB-Teile; kein klinischer Validierungsnachweis. NVDA 29/29 echte Sprachansagen und 31/31 Gesamtprüfungen; dies ersetzt nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Experience System 40/40. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. Der PR-Branch wurde nicht deployed. DataVault bleibt ein gemeinsamer Same-Origin-Dienst ohne harte Sandbox-/Mandantentrennung.",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702936",
+    "experienceSystemChecks": 40,
+    "fitnessChecks": 13,
+    "fitnessBackupChecks": 11,
+    "breathingChecks": 8,
+    "travelPlannerCombinedChecks": 17,
+    "tripPlannerEvidenceChecks": 13,
+    "packingEvidenceChecks": 9,
+    "documentsProChecks": 8,
+    "arztbuchDocumentsChecks": 10,
+    "qrStudioChecks": 9,
+    "qrStickerChecks": 6,
+    "mediaStudiosRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702897",
+    "arztbuchVaultRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703162",
+    "aZProductCatalogRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703081"
   },
   "mergedPr289CandidateVerification": {
     "prNumber": 289,

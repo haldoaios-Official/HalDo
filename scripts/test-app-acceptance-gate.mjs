@@ -133,7 +133,7 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','anwaelte-pro','arztbuch','chat-pro','data-vault','emoji-pro','fitness','gesetze-pro','logo-patent-pro','music-studio','qr','qr-sticker','system-center','video-studio']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','anwaelte-pro','arztbuch','breathing','chat-pro','data-vault','documents','emoji-pro','fitness','gesetze-pro','logo-patent-pro','music-studio','packing','qr','qr-sticker','system-center','trip','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '892e923126c6198c89b621cf176bfa9cd1febdd3');
@@ -365,30 +365,64 @@ const professionalSuiteRecords = evidence.filter((record) => professionalSuiteId
 assert.deepEqual(professionalSuiteRecords.map((record) => record.appId).sort(), [...professionalSuiteIds].sort());
 assert.equal(manifest.mergedPr289CandidateVerification.prNumber, 289);
 assert.equal(manifest.currentPrCandidateVerification.prNumber, 288);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '07b2564c0622b5505ed4663ab8284d457bd9ebc3');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, 'aaa14e010aacc542382e298f74c899d980f76bf2');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
 ], [19, 'success']);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 40);
-assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715');
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteChecks, 41);
+assert.equal(manifest.currentPrCandidateVerification.professionalSuiteRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,
   manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,
   manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen
-], [0, 14, 86]);
+], [0, 18, 82]);
 assert.equal(manifest.currentPrCandidateVerification.branchHasNotBeenDeployed, true);
 for (const record of professionalSuiteRecords) {
   assert.equal(record.maturity, 'partial');
   assert.deepEqual(record.openGates, gates.map((gate) => gate.id));
-  const suite = record.testSuites.find((candidate) => candidate.passedChecks === 40);
+  const suite = record.testSuites.find((candidate) => candidate.passedChecks === 41);
   assert.ok(suite, 'Each Professional Suite app needs the exact shared Chromium evidence.');
   assert.equal(suite.testFile, 'scripts/test-professional-suite-browser.mjs');
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
-  assert.deepEqual([suite.passedChecks, suite.totalChecks], [40, 40]);
-  assert.equal(suite.lastSuccessfulCommit, '07b2564c0622b5505ed4663ab8284d457bd9ebc3');
-  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50577624715');
+  assert.deepEqual([suite.passedChecks, suite.totalChecks], [41, 41]);
+  assert.equal(suite.lastSuccessfulCommit, '2d6be684a0375fd160c41d9f1b697d0d5fce1cab');
+  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046');
 }
+
+const addedPartialApps = [
+  ['breathing', 'breathing-workspace-main-shell-browser', 8, 'scripts/test-breathing-workspace-browser.mjs'],
+  ['trip', 'trip-planner-main-shell-browser', 13, 'scripts/test-travel-planner-browser.mjs'],
+  ['packing', 'packing-list-main-shell-browser', 9, 'scripts/test-travel-planner-browser.mjs'],
+  ['documents', 'documents-pro-indexeddb-main-shell-browser', 8, 'scripts/test-documents-pro-indexeddb.mjs']
+];
+for (const [appId, suiteId, expectedChecks, testFile] of addedPartialApps) {
+  const record = evidence.find((entry) => entry.appId === appId);
+  assert.ok(record, 'New partial app evidence is missing: ' + appId);
+  assert.equal(record.maturity, 'partial');
+  assert.deepEqual(record.openGates, gates.map((gate) => gate.id));
+  const suite = record.testSuites.find((candidate) => candidate.id === suiteId);
+  assert.ok(suite, 'Missing app-specific suite: ' + suiteId);
+  assert.deepEqual([suite.passedChecks, suite.totalChecks], [expectedChecks, expectedChecks]);
+  assert.equal(suite.testFile, testFile);
+  assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
+  assert.equal(suite.lastSuccessfulCommit, '2d6be684a0375fd160c41d9f1b697d0d5fce1cab');
+  assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046');
+}
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '2d6be684a0375fd160c41d9f1b697d0d5fce1cab');
+assert.deepEqual([manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows, manifest.currentPrCandidateVerification.latestFullPrCiConclusion], [19, 'success']);
+assert.equal(manifest.currentPrCandidateVerification.inventoryAuditWorkflowSteps, 82);
+assert.equal(manifest.currentPrCandidateVerification.breathingChecks, 8);
+assert.equal(manifest.currentPrCandidateVerification.travelPlannerCombinedChecks, 17);
+assert.equal(manifest.currentPrCandidateVerification.tripPlannerEvidenceChecks, 13);
+assert.equal(manifest.currentPrCandidateVerification.packingEvidenceChecks, 9);
+assert.equal(manifest.currentPrCandidateVerification.documentsProChecks, 8);
+assert.deepEqual([
+  manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,
+  manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,
+  manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen
+], [0, 18, 82]);
+
 function isAccepted(record) {
   if (!record || record.maturity !== 'accepted') return false;
   const completeGates = gates.every((gate) => {
@@ -430,8 +464,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 14);
-assert.equal(registryIds.length - partial, 86);
+assert.equal(partial, 18);
+assert.equal(registryIds.length - partial, 82);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -469,6 +503,6 @@ assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 console.log('HalDo app acceptance gate: PASS');
 console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 139/139; visible: 100/100; main remains 96 until merge.');
 console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
-console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 86 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
+console.log('Acceptance candidate: 0 fully accepted; 18 partially browser-tested; 82 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
 console.log('Current PR #289 product-code evidence is pinned to '+manifest.mergedPr289CandidateVerification.codeTestedCommit+': Experience '+manifest.mergedPr289CandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.mergedPr289CandidateVerification.mediaStudioCoreChecks+'/'+manifest.mergedPr289CandidateVerification.mediaStudioMainShellChecks+'/'+manifest.mergedPr289CandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.mergedPr289CandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.mergedPr289CandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.mergedPr289CandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.mergedPr289CandidateVerification.anatomySkeletonParts+'/'+manifest.mergedPr289CandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.mergedPr289CandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.mergedPr289CandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.mergedPr289CandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.mergedPr289CandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.mergedPr289CandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.mergedPr289CandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 86 open; all release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');

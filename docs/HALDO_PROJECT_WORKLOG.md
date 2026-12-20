@@ -1049,3 +1049,18 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` blieb unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 blieb Open/Draft/ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen: Namespaces sind keine Sandbox und keine Autorisierung.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+### PR #288 – vier zusätzliche App-Teilnachweise im zentralen Abnahmeregister – 20.12.2026
+
+- Der vollständige Pull-Request-Lauf auf dem vorherigen PR-Head `2d6be684a0375fd160c41d9f1b697d0d5fce1cab` bestand **19/19 Workflows**, 0 fehlgeschlagen. Der Inventar-Workflow `50616703046` bestand **82/82 Schritte**; sein echter Main-Shell-/Chromium-Vertrag prüfte DataVault/Professional Suite mit **41/41**.
+- Vier bereits vorhandene Registry-Apps hatten einen vollständigen, app-spezifischen Browserlauf, waren aber noch nicht im maschinenlesbaren App-Abnahmeregister als Teilnachweise eingetragen. Ergänzt wurden:
+  - `breathing`: **8/8** PASS-Blöcke für Registry/Launcher, lokales Rhythmus-/Rundenspeichern, Start/Pause/Resume/Stop, Verlauf, Reload, 390-px-Layout und Fehlerfreiheit.
+  - `trip`: **13** app-relevante PASS-Blöcke aus dem kombinierten Reise-/Packlistenlauf.
+  - `packing`: **9** app-relevante PASS-Blöcke aus demselben kombinierten Lauf. Der Gesamttest enthält 17 PASS-Blöcke; fünf gemeinsame Integrations-/Reload-/Responsive-/Fehlerblöcke werden in beiden App-Einträgen als gemeinsamer Integrationsnachweis referenziert. Das bedeutet nicht 22 unabhängige Gesamtprüfungen.
+  - `documents`: **8/8** IndexedDB-/Blob-Szenarien mit Launcher, bytegenauem Download, Upload-Abbruch, Favoriten-/Rename-/Delete-Rollback, Retry und Reload.
+- Die vier IDs waren bereits vorhanden; es wurden keine doppelten Registry-Einträge oder neuen Apps erzeugt. Alle vier Einträge bleiben `maturity: partial` und führen weiterhin alle **neun Release-Gates** als offen.
+- Aktualisierter Kandidatenstand: **0 vollständig akzeptierte, 18 partial, 82 Apps mit individueller Abnahme offen**. Die vorherigen 14 Teilnachweise bleiben unverändert. Kein Gate wurde allein durch erfolgreiche Teiltests geschlossen.
+- Diese Änderung aktualisiert ausschließlich Evidenz, Abnahme-Validator, Projekt-Worklog, Abnahmedokument und bytegenaue Projektkataloggrößen; keine Runtime-Funktion und keine Registry-ID wurde verändert. Eine frische CI-Matrix wird für den resultierenden Dokumentations-/Testvertrag ausgeführt.
+- `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Die read-only Pages-Smokes sind kein Deployment des PR-Branches.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
