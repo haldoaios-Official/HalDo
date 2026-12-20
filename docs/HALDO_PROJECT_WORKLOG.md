@@ -686,3 +686,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Ein falscher Consent oder fehlende BYOK-Verschlüsselungsfelder werden abgelehnt; Consent-Widerruf markiert Provider-Connectors irreversibel als `revoked`.
 - Der Schema-Test enthält nun zusätzlich Fälle für E-Mail-Verifizierung, Provider-Consent und Verbindungswiderruf.
 - Statusgrenze: noch keine produktive Auth-/Consent-/Provider-API, keine D1-Bindung und kein Deployment.
+
+### Isolierter Main-Port – NVDA Speech Viewer Timeout-Schutz – 20.12.2026
+- Aus PR #288 wurde ausschließlich die Windows-Speech-Viewer-Reader-Härtung auf einem neuen Branch direkt von `main` (`0c09c34da724648caa12f4c41b8054b560317388`) übernommen: `scripts/read-nvda-speech-viewer.ps1` und `scripts/test-nvda-screenreader.mjs`.
+- Der Reader ersetzt vier blockierende Cross-Process-`SendMessage`-Aufrufe durch `SendMessageTimeoutW`, `SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT` und 1.500-ms-Obergrenze. Ein Timeout ist ein Diagnosefehler, kein erfolgreich gelesener Speech-Viewer-Text.
+- Der NVDA-Test erzwingt diese Grenzen statisch und verlangt 31 Gesamtprüfungen: 29 echte Sprachansagen, eine Reader-Sicherheitsprüfung und einen JavaScript-Fehlercheck. Auf dem Quellcode-Head `4a89e8ddeeda002fb852aef41f372486fcfec9a3` bestand der vollständige PR-CI-Lauf 19/19; der NVDA-Job bestätigte 29/29 Ansagen und 31/31 Gesamtprüfungen.
+- Die Änderung wird bewusst isoliert gegen `main` geprüft; es werden keine der 160 PR-#288-Commits, App-Funktionen, Registry-Änderungen oder UI-Änderungen mitportiert. Der Projektkatalog wurde für die geänderten Dateigrößen synchronisiert.
+- Dieser Branch benötigt einen eigenen vollständigen CI-Lauf gegen `main`, bevor ein Merge in Frage kommt. Das CI belegt die NVDA-Sprachausgabe, ersetzt aber nicht die manuelle Bestätigung des physischen Lautsprecher-/Kopfhörer-Hörtests. Keine App-Freigabe oder Produktabnahme wird dadurch automatisch erteilt.
