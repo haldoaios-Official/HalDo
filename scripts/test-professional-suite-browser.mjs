@@ -844,6 +844,59 @@ try{
     return false;
   },DELETE_SECRET);
   assert.equal(deleteGuardReadback,true,'The delete-guard record must be persisted and readable before checking its app view.');
+
+  // A failed persistent deletion must still leave the vault locked, while its
+  // IndexedDB transaction rolls back without losing the existing encrypted records.
+  const failedDeleteState=await page.evaluate(async()=>{
+    const proto=IDBObjectStore.prototype;
+    const original=Object.getOwnPropertyDescriptor(proto,'clear');
+    let intercepted=false;
+    Object.defineProperty(proto,'clear',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        if(this.name==='records'){
+          intercepted=true;
+          throw new Error('Synthetic IndexedDB deletion failure');
+        }
+        return original.value.apply(this,arguments);
+      }
+    });
+    let error='';
+    const deletion=window.HalDo.DataVault.deleteVault();
+    const lockedImmediately=!window.HalDo.DataVault.isUnlocked();
+    try{await deletion;}catch(reason){error=reason&&reason.message||String(reason);}
+    finally{
+      if(original)Object.defineProperty(proto,'clear',original);
+      else delete proto.clear;
+    }
+    const status=await window.HalDo.DataVault.getStatus();
+    return {
+      intercepted,error,lockedImmediately,
+      vaultExists:status.vaultExists,
+      recordCount:status.recordCount,
+      unlocked:status.unlocked
+    };
+  });
+  assert.equal(failedDeleteState.intercepted,true,'The synthetic records.clear failure must be reached.');
+  assert.equal(failedDeleteState.lockedImmediately,true,'A failed delete must clear the in-memory key immediately.');
+  assert.match(failedDeleteState.error,/Synthetic IndexedDB deletion failure/);
+  assert.equal(failedDeleteState.vaultExists,true,'The aborted transaction must preserve the vault metadata.');
+  assert.ok(failedDeleteState.recordCount>0,'The aborted transaction must preserve existing encrypted records.');
+  assert.equal(failedDeleteState.unlocked,false,'A failed delete must never reactivate the previous key.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  const preservedAfterFailedDelete=await page.evaluate(async secret=>{
+    const records=await window.HalDo.DataVault.list('anwaelte-pro');
+    for(const record of records){
+      const payload=await window.HalDo.DataVault.get(record.id,'anwaelte-pro');
+      if(payload&&payload.client===secret)return true;
+    }
+    return false;
+  },DELETE_SECRET);
+  assert.equal(preservedAfterFailedDelete,true,
+    'An IndexedDB delete failure must leave the pre-existing encrypted record readable after deliberate re-unlock.');
+  pass('A failed vault delete rolls back atomically, remains locked and preserves encrypted records until explicit re-unlock.');
+
   const workspaceCountBeforeDeleteGuard=await page.locator('.hdpro-workspace').count();
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);
