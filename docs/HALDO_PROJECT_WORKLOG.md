@@ -985,3 +985,16 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - JavaScript-/Abnahme-Test sowie vollständige CI müssen auf dem neuen Head erneut bestehen, bevor der Metadatenstand als frisch bestätigt gilt. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+### PR #288 – vollständige 19/19-CI nach Namespace-Härtung und PR-Statusbereinigung – 20.12.2026
+
+- Exakter geprüfter Branch-Head: `cdac1e11ef505f7b49450869ec0c58f705b2433b`. Alle **19/19 PR-Workflows** wurden auf diesem Commit erfolgreich abgeschlossen; kein Workflow ist fehlgeschlagen.
+- Der Inventar-Workflow `50608854185` bestand die Prüfung des Projektkatalogs mit **1.017 Dateien** und führte den echten DataVault-/Professional-Suite-Haupt-Shell-/Chromiumvertrag erfolgreich aus: **40/40 Checks**. Der Namespace-Vertrag weist öffentliche Datensatzoperationen ohne explizite App-ID ab; Lese-/Schreib-/Listen-/Lösch- und Backup-/Race-Regressionsprüfungen liefen durch.
+- Der Windows-NVDA-Lauf `50608854224` bestätigte **29/29 echte Sprachansagen und 31/31 Gesamtprüfungen** über acht Apps; die Ausgabe wurde mit dem NVDA-Speech-Viewer belegt.
+- Farbige 3D-Anatomie bestand **34/34 Browserprüfungen**; der zusammengesetzte Skelett-Viewer verifizierte **179/179 GLB-Dateien**. Arztbuch-Vault, Sicherheitsrandfälle, Legacy-Kompatibilität, Fallverwaltung und Dokumente/Einwilligungen/Überweisungen bestanden ihre jeweiligen Browserläufe; Letztere mit **10/10 Checks**.
+- Der Project Explorer bestätigte 26 verschachtelte HalDo-App-Module und einen synchronen Katalog. Die A–Z-Abnahme bleibt bewusst begrenzt: **0 vollständig akzeptierte Apps, 10 partial, 86 mit offener app-spezifischer Abnahme**; alle neun individuellen Release-Gates bleiben offen.
+- Die öffentliche DataVault-Namespace-Fehlermeldung wurde präzisiert, damit sie Speicher-, Lese-, Listen- und Löschvorgänge nennt. Die Professional-README kennzeichnet frühere erfolgreiche CI-Werte ausdrücklich als commitgebundene historische Baseline, nicht als Nachweis späterer Heads.
+- Die PR-Beschreibung wurde bereinigt und auf den damals geprüften Commit `cdac1e1` aktualisiert; historische Zwischenstände wurden entfernt, die tatsächlichen Testergebnisse und fortbestehenden Sicherheitsgrenzen dokumentiert.
+- `main` blieb unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 blieb Open/Draft/ungemergt. Keine Produktfreigabe und kein Deployment.
+- Sicherheitsgrenze unverändert: gemeinsamer Same-Origin-Dienst und Master-Schlüssel, keine Sandbox oder echte Mandantentrennung. Keine echten Mandanten-, Rechts- oder Gesundheitsdaten ohne unabhängige Sicherheitsarchitektur, Autorisierung, Datenschutz- und Berufsrechtsprüfung.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
