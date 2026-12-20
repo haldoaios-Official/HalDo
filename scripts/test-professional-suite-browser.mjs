@@ -50,6 +50,16 @@ async function acceptAppWelcome(page,appTitle,required=true){
   await welcome.waitFor({state:'detached',timeout:10000});
   return true;
 }
+async function closeManagedWindow(page, root) {
+  const windowId = await root.evaluate(element => {
+    const managedWindow = element.closest('.win-pro,.window');
+    return managedWindow && managedWindow.id || null;
+  });
+  assert.ok(windowId, 'The app root must belong to a managed HalDo window.');
+  await page.evaluate(id => window.HalDo.Win.close(id), windowId);
+  await page.locator('#' + windowId).waitFor({state:'detached',timeout:10000});
+  return windowId;
+}
 async function rawRows(page){
   return page.evaluate(()=>new Promise((resolve,reject)=>{
     const req=indexedDB.open('haldo_datavault_v1');
@@ -727,6 +737,29 @@ try{
   await laws.getByText('GG wurde verschlüsselt gemerkt',{exact:false}).waitFor({state:'visible',timeout:10000});
   pass('Laws app filters its curated German statute index, links to the official portal and stores saved references encrypted.');
 
+  // A save callback must not touch the DOM after its managed app window closes.
+  await page.evaluate(() => {
+    const vault = window.HalDo.DataVault;
+    window.__haldoOriginalPutForLawClose = vault.put;
+    window.__haldoReleaseLawClosePut = null;
+    vault.put = () => new Promise(resolve => { window.__haldoReleaseLawClosePut = resolve; });
+  });
+  try {
+    await laws.locator('[data-law-save="BGB"]').click();
+    await page.waitForFunction(() => typeof window.__haldoReleaseLawClosePut === 'function', null, {timeout:5000});
+    await closeManagedWindow(page, laws);
+    await page.evaluate(() => window.__haldoReleaseLawClosePut('synthetic-close-test'));
+    await page.waitForTimeout(100);
+  } finally {
+    await page.evaluate(() => {
+      window.HalDo.DataVault.put = window.__haldoOriginalPutForLawClose;
+      delete window.__haldoOriginalPutForLawClose;
+      delete window.__haldoReleaseLawClosePut;
+    });
+  }
+  assert.deepEqual(errors, [], 'A delayed law-save callback must not throw after its window is closed.');
+  pass('A pending law-library save settles safely after its managed window is closed.');
+
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='logo-patent-pro')));
   await acceptAppWelcome(page,'HalDo Logo & Patent App Pro');
   const brand=page.locator('.hdpro-brand').last();
@@ -748,6 +781,56 @@ try{
   await brand.locator('[data-brand-save]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('logo-patent-pro').then(items=>items.length===2),null,{timeout:15000});
   pass('Logo studio creates a genuine SVG file and saves editable drafts in the encrypted logo-patent-pro namespace.');
+
+  // Exercise the rejection callback after closing the Logo Studio window.
+  await page.evaluate(() => {
+    const vault = window.HalDo.DataVault;
+    window.__haldoOriginalPutForBrandClose = vault.put;
+    window.__haldoRejectBrandClosePut = null;
+    vault.put = () => new Promise((resolve, reject) => { window.__haldoRejectBrandClosePut = reject; });
+  });
+  try {
+    await brand.locator('[data-brand-save]').click();
+    await page.waitForFunction(() => typeof window.__haldoRejectBrandClosePut === 'function', null, {timeout:5000});
+    await closeManagedWindow(page, brand);
+    await page.evaluate(() => window.__haldoRejectBrandClosePut(new Error('synthetic closed-window failure')));
+    await page.waitForTimeout(100);
+  } finally {
+    await page.evaluate(() => {
+      window.HalDo.DataVault.put = window.__haldoOriginalPutForBrandClose;
+      delete window.__haldoOriginalPutForBrandClose;
+      delete window.__haldoRejectBrandClosePut;
+    });
+  }
+  assert.deepEqual(errors, [], 'A delayed Logo Studio error callback must not throw after its window is closed.');
+  pass('Logo Studio handles a rejected save after its managed window has been closed.');
+
+  // Reopen the brand module and exercise its project-form success callback too.
+  await page.evaluate(() => window.HalDo['logo-patent-pro'].open());
+  const brandFormWindow = page.locator('.hdpro-brand').last();
+  await brandFormWindow.locator('[data-ip-form]').waitFor({state:'visible',timeout:10000});
+  await page.evaluate(() => {
+    const vault = window.HalDo.DataVault;
+    window.__haldoOriginalPutForIpClose = vault.put;
+    window.__haldoReleaseIpClosePut = null;
+    vault.put = () => new Promise(resolve => { window.__haldoReleaseIpClosePut = resolve; });
+  });
+  try {
+    await brandFormWindow.locator('[data-ip-form] input[name="title"]').fill('Synthetic closed-window IP project');
+    await brandFormWindow.locator('[data-ip-form] button[type="submit"]').click();
+    await page.waitForFunction(() => typeof window.__haldoReleaseIpClosePut === 'function', null, {timeout:5000});
+    await closeManagedWindow(page, brandFormWindow);
+    await page.evaluate(() => window.__haldoReleaseIpClosePut('synthetic-close-test'));
+    await page.waitForTimeout(100);
+  } finally {
+    await page.evaluate(() => {
+      window.HalDo.DataVault.put = window.__haldoOriginalPutForIpClose;
+      delete window.__haldoOriginalPutForIpClose;
+      delete window.__haldoReleaseIpClosePut;
+    });
+  }
+  assert.deepEqual(errors, [], 'A delayed IP project form callback must not throw after its window is closed.');
+  pass('Logo/Patent project-form save settles safely after its managed window is closed.');
 
   await page.evaluate(secret=>window.HalDo.DataVault.put({
     appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
