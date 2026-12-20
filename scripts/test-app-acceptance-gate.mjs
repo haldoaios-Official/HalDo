@@ -311,6 +311,25 @@ assert.equal(manifest.mergedPr289CandidateVerification.musicStudioLyricsRunUrl,'
 assert.equal(manifest.mergedPr289CandidateVerification.nvdaRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745376');
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
+assert.deepEqual(anatomyEvidence.assetProvenanceAudit, {
+  workflowRunUrl: 'https://github.com/haldoaios-Official/HalDo/actions/runs/50661762767',
+  auditedInInventoryRun: true,
+  structurallyCheckedGlbFiles: 537,
+  femaleNamedBoneGlbs: 179,
+  femaleNamedGlbsAdaptedFromAdultMale: 179,
+  femaleNamedIndependentSpecimenClaim: false,
+  babyNeonateBoneGlbs: 178,
+  babyNeonateGlbsMatchingAdultMaleLocalGeometry: 178,
+  babyNeonateGlbsAdaptedFromAdultMale: 178,
+  independentlyValidatedNeonatalSpecimen: false,
+  infantNeonateWholeBodyGeometryAvailable: false,
+  infantNeonateGeometryFailClosed: true,
+  note: 'Female-/Neonate-Namens- und Profilmetadaten sind keine Validierung eines unabhängigen biologischen Spezimens. Die weiblichen Human-Atlas-Referenzgruppen werden separat mit Quellenprovenienz geführt.'
+});
+assert.equal(anatomyEvidence.maturity, 'partial');
+assert.ok(anatomyEvidence.knownLimitations.some((limitation) => /179\/179.*adult_male/i.test(limitation)));
+assert.ok(anatomyEvidence.knownLimitations.some((limitation) => /178.*adult_male/i.test(limitation)));
+assert.ok(anatomyEvidence.knownLimitations.some((limitation) => /fail-closed/i.test(limitation)));
 const anatomyCanonicalSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-canonical-viewer-personal-portrait-chromium');
 const anatomySkeletonSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-assembled-skeleton-browser');
 const anatomyCurrentHeadSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-pr-current-head-canonical-browser');
@@ -423,15 +442,15 @@ for (const [appId, suiteId, expectedChecks, testFile] of addedPartialApps) {
   assert.equal(suite.lastSuccessfulCommit, '79a78d6d0232ced7138def774c7d279b73bde88d');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221');
 }
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '03f811e380cf4e39a1c5c83e6ec7beecbd43b539');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, 'bcaccb900451234dbc837d0bc496f85703e4469e');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiBranchAheadBy,
   manifest.currentPrCandidateVerification.latestFullPrCiBranchBehindBy,
   manifest.currentPrCandidateVerification.latestFullPrCiBaseCommit
-], [281, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
+], [283, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
 assert.deepEqual(
   manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.map((url) => Number(url.split('/').pop())),
-  [50658428714, 50658428680, 50658428689, 50658428712, 50658428816, 50658428904, 50658428696, 50658428722, 50658428686, 50658428700, 50658428718, 50658428749, 50658428877, 50658428697, 50658428821, 50658428720, 50658428688, 50658428872, 50658428851]
+  [50661762939, 50661762797, 50661762827, 50661762763, 50661762835, 50661762787, 50661763303, 50661762756, 50661762799, 50661762784, 50661762868, 50661762836, 50661762833, 50661762947, 50661762916, 50661762789, 50661762837, 50661762733, 50661762767]
 );
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiFailedWorkflows,
