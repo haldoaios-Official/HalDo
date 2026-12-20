@@ -67,3 +67,13 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 - Nach bestandener Prüfung werden eigene `partial`-Evidenzeinträge ergänzt. Alle neun Freigabe-Gates bleiben dabei offen.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## Aktueller PR-288-Testnachweis – 20.12.2026
+
+- Exakter Produkt-/Test-Head: `3110006c1061cfa84572f7ec81db949358bc06ac`.
+- Vollständige frische PR-CI: **19/19 Workflows erfolgreich**, **0 fehlgeschlagen**, **0 aktiv**; Inventar-Audit **82/82 Schritte**.
+- DataVault und Professional Suite: **47/47 echte Haupt-Shell-/Chromium-Checks**. Die sechs neuen Prüfungen bestätigen bei **390 × 844 px** die Fenstergrenzen und den Verzicht auf horizontalen Inhaltsüberlauf in Anwälte, Gesetze und Logo/Patent sowie die jeweilige Tastatur-Tab-Reihenfolge.
+- Die drei Fach-Apps bleiben **partial**. Alle neun Abnahme-Gates je App bleiben offen. Die Tests belegen keine externe Rechtsberatung, Markenfreigabe, Patentierbarkeit oder Online-Anmeldung.
+- [GitHub Actions – vollständiger Inventar-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50638916452)
+- PR #288 bleibt Draft und ungemergt; der PR-Branch wurde nicht auf GitHub Pages veröffentlicht. `main` wurde nicht verändert.

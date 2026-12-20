@@ -1131,3 +1131,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der erste frische Chromium-Lauf auf `300c6c5` erreichte die neuen Mobilprüfungen, brach jedoch beim Auslesen des umgebenden Fensters ab: Der Test verwendete nur `.closest('.window')`, während der HalDo-Fenstermanager im betroffenen Pfad `.win-pro` bereitstellt. Der Fehler war damit im Test-Harness, nicht in der Fenstergrößenbegrenzung selbst.
 - Alle drei Messungen (Anwälte, Gesetze, Logo/Patent) erkennen jetzt beide gültigen Wrapper-Klassen `.win-pro,.window`, analog zum bestehenden Helfer zum Schließen verwalteter Fenster.
 - Keine Änderung am Runtime-Code in diesem Korrekturcommit. Der vollständige PR-CI-Lauf muss auf dem neuen Commit erneut erfolgreich sein; Mobil-/Tastaturabnahme bleibt bis dahin unbestätigt.
+
+
+## 2026-12-20 – Professional Suite 47/47 und vollständige CI auf `3110006`
+
+- Der erste Lauf auf `300c6c5` scheiterte ausschließlich im Mess-Harness, weil der Test nur `.window` statt beider vorhandener HalDo-Wrapper `.win-pro,.window` auflöste. Nach der Korrektur bestand der echte Browserlauf auf `3110006c1061cfa84572f7ec81db949358bc06ac`.
+- Exakte CI-Evidenz auf diesem Head: **19/19 PR-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**; Inventory-Audit **82/82 Job-Schritte**. [Inventory-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50638916452).
+- DataVault/Professional Suite bestand **47/47 Checks**. Das Protokoll enthält explizit sechs neue PASS-Blöcke: 390 × 844 px ohne Fenster-/Inhaltsüberlauf in Anwälte, Gesetze und Logo/Patent; außerdem je eine geprüfte Tab-Reihenfolge für die drei Arbeitsbereiche.
+- Die app-spezifischen Evidence-Einträge `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` dokumentieren nun diese responsive-/Tastatur-Scopes. DataVault-Metadaten sind präzise beschrieben: acht sichtbare technische IndexedDB-Felder bleiben außerhalb des Chiffretexts; sensible Payload-Inhalte bleiben AES-GCM-verschlüsselt.
+- Kein Runtime-Code wurde im vorliegenden Evidenznachfolger geändert. Die drei Fach-Apps bleiben `partial`; **alle neun Freigabe-Gates je App bleiben offen**. Gesamtstatus unverändert: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen.
+- `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Open/Draft/ungemergt. Kein Merge und kein Deployment. Der Evidenz-/Gate-/README-Nachfolger benötigt seinen eigenen vollständigen CI-Lauf.
