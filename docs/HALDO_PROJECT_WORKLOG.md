@@ -1017,3 +1017,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` bleibt unverändert. PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen: Diese Prüfung stellt Datenkonsistenz sicher, ersetzt keine Berechtigungs- oder Mandantentrennung.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+### PR #288 – `toJSON()` darf den DataVault-App-Namespace nicht umschreiben – 20.12.2026
+
+- Ergänzender adversarial Browserfall: Ein Datensatzobjekt kann mit einer eigenen `toJSON()`-Methode bei der JSON-Serialisierung einen anderen `appId`-Wert zurückgeben als den zuvor öffentlich geprüften. Der Runtime-Guard vergleicht den vollständig serialisierten JSON-Payload bereits mit dem erwarteten Namespace und muss diesen Schreibversuch deshalb vor IndexedDB abweisen.
+- Der Professional-Suite-/DataVault-Browservertrag prüft nun zusätzlich diesen `toJSON()`-Override. Die vorhandenen Fälle für geerbte, nicht aufzählbare und bei der zweiten Getter-Auswertung veränderte Namespaces bleiben erhalten. Alle abgelehnten Fälle müssen die Zahl der synthetischen Datensätze unverändert lassen.
+- Für den neuen Test-Head steht ein vollständiger CI-/Chromium-Nachweis noch aus. Frühere erfolgreiche CI-Läufe auf älteren Commits sind kein Nachweis für diese Ergänzung.
+- `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
