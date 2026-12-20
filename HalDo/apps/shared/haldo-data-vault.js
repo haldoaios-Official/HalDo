@@ -256,12 +256,14 @@
           resolve(true);
         };
         tx.onerror = function () {
-          if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
-          reject(tx.error || new Error('IndexedDB-Schreibvorgang fehlgeschlagen.'));
+          // IndexedDB emits the transaction error before its abort event. Do not
+          // reject here: a domain-specific abort reason may be attached by the
+          // request handler and is only final once the transaction has aborted.
+          tx.__haldoRequestError = tx.error || new Error('IndexedDB-Schreibvorgang fehlgeschlagen.');
         };
         tx.onabort = function () {
           if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
-          reject(tx.__haldoAbortError || tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
+          reject(tx.__haldoAbortError || tx.__haldoRequestError || tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
         };
         try {
           callback(tx);

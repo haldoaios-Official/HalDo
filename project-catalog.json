@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 146998
+      "size": 148818
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1585,7 +1585,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Shared DataVault",
       "status": "loaded-in-shell",
-      "size": 70335
+      "size": 70551
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
