@@ -1404,18 +1404,33 @@
           var importButton = root.querySelector('[data-vault-import]');
           if (importButton) importButton.addEventListener('click', function () {
             var fileInput = root.querySelector('[data-vault-import-file]');
+            var passInput = root.querySelector('[data-vault-auth] input[name="passphrase"]');
             var file = fileInput && fileInput.files && fileInput.files[0];
-            var pass = root.querySelector('[data-vault-auth] input[name="passphrase"]').value;
             if (!file) { notice('Bitte zuerst eine Backup-Datei auswählen.', 'error'); return; }
             if (file.size > MAX_BACKUP_BYTES) { notice('Backup-Datei überschreitet 25 MB.', 'error'); return; }
+            var passphrase = passInput ? passInput.value : '';
+            if (passInput) passInput.value = '';
+            importButton.disabled = true;
+            importButton.setAttribute('aria-busy', 'true');
+            if (fileInput) fileInput.disabled = true;
             file.text().then(function (text) {
-              return importEncryptedBackup(text, pass);
+              return importEncryptedBackup(text, passphrase);
             }).then(function (result) {
-              root.querySelector('[data-vault-auth] input[name="passphrase"]').value = '';
+              if (!root.isConnected) return;
+              if (fileInput) fileInput.value = '';
               notice('Backup importiert: ' + result.records + ' Datensätze.', 'success');
               render();
             }).catch(function (error) {
+              if (!root.isConnected) return;
               notice(error.message || 'Backup-Import fehlgeschlagen.', 'error');
+            }).finally(function () {
+              // Drop the captured passphrase and re-enable a failed import for an explicit retry.
+              passphrase = '';
+              if (importButton.isConnected) {
+                importButton.disabled = false;
+                importButton.removeAttribute('aria-busy');
+              }
+              if (fileInput && fileInput.isConnected) fileInput.disabled = false;
             });
           });
 

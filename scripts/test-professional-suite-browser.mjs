@@ -495,17 +495,44 @@ try{
   await pageB.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await pageB.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
   await closeWelcome(pageB);
-  const wrongPass=await pageB.evaluate(async({pack,pass})=>{try{await window.HalDo.DataVault.importEncryptedBackup(pack,pass);return false;}catch(_){return !(await window.HalDo.DataVault.getStatus()).vaultExists;}},{pack:backup,pass:WRONG});
-  assert.equal(wrongPass,true);
-  const restored=await pageB.evaluate(({pack,pass})=>window.HalDo.DataVault.importEncryptedBackup(pack,pass),{pack:backup,pass:PASS});
-  assert.equal(restored.imported,true);assert.equal(restored.records,2);
+  await pageB.evaluate(()=>window.HalDo.DataVault.open());
+  const importWindow=pageB.locator('.hdv1-root').last();
+  const importFile=importWindow.locator('[data-vault-import-file]');
+  const importPass=importWindow.locator('[data-vault-auth] input[name="passphrase"]');
+  const importButton=importWindow.locator('[data-vault-import]');
+  await importFile.waitFor({state:'visible',timeout:15000});
+  await importFile.setInputFiles({
+    name:'synthetic-datavault-backup.hdvault',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(backup),'utf8')
+  });
+  await importPass.fill(WRONG);
+  const retainedPassInput=await importPass.elementHandle();
+  await importButton.click();
+  await pageB.waitForFunction(()=>{
+    const roots=document.querySelectorAll('.hdv1-root');
+    const notice=roots.length&&roots[roots.length-1].querySelector('[data-vault-notice]');
+    return !!notice&&notice.textContent.includes('Backup-Import fehlgeschlagen.');
+  },null,{timeout:30000});
+  assert.equal(await importPass.inputValue(),'','A rejected backup import must clear the password input.');
+  assert.equal(await importButton.isEnabled(),true,'A failed import must permit an explicit retry.');
+  const rejectedImportState=await pageB.evaluate(async()=>{
+    const status=await window.HalDo.DataVault.getStatus();
+    return {vaultExists:status.vaultExists,recordCount:status.recordCount};
+  });
+  assert.deepEqual(rejectedImportState,{vaultExists:false,recordCount:0});
+  await importPass.fill(PASS);
+  await importButton.click();
+  await importWindow.locator('.hdv1-record').filter({hasText:'Synthetic case file'}).waitFor({state:'visible',timeout:30000});
+  assert.equal(await retainedPassInput.evaluate(node=>node.value),'','A successful backup import must leave the detached password input empty.');
   const recovered=await pageB.evaluate(async()=>{
     const l=(await window.HalDo.DataVault.list('anwaelte-pro'))[0];
     const record=await window.HalDo.DataVault.get(l.id,'anwaelte-pro');
-    return {count:(await window.HalDo.DataVault.getStatus()).recordCount,client:record.client,logo:(await window.HalDo.DataVault.list('logo-patent-pro')).length};
+    const status=await window.HalDo.DataVault.getStatus();
+    return {count:status.recordCount,client:record.client,logo:(await window.HalDo.DataVault.list('logo-patent-pro')).length,unlocked:status.unlocked};
   });
-  assert.deepEqual(recovered,{count:2,client:CLIENT_SECRET,logo:1});
-  pass('Wrong-passphrase backup import leaves no vault; a correct passphrase restores all encrypted namespaced records in a clean browser profile.');
+  assert.deepEqual(recovered,{count:2,client:CLIENT_SECRET,logo:1,unlocked:true});
+  pass('The vault manager clears the passphrase after a rejected import, re-enables explicit retry, and restores namespaced records on correct input.');
 
   const wrongUnlockPreservesSession=await pageB.evaluate(async wrong=>{
     let rejected=false;
