@@ -975,3 +975,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - **Sicherheitsgrenze unverändert:** DataVault ist ein gemeinsamer Same-Origin-Dienst mit gemeinsamem Master-Schlüssel, keine Sandbox und keine Mandantentrennung. Keine echten Mandanten-, Rechts- oder Gesundheitsdaten verarbeiten, bevor unabhängige Sicherheitsarchitektur, Autorisierung, Datenschutz- und Berufsrechtsprüfung erfolgt sind.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+### PR #288 – Abnahme-Testvertrag auf den aktualisierten 40/40-Nachweis gepinnt – 20.12.2026
+
+- Der erneute CI-Lauf auf Dokumentations-Head `f8ff6652a279f72e48232eea6114019e311ef466` meldete einen Fehler ausschließlich im nachgelagerten Test `scripts/test-app-acceptance-gate.mjs`.
+- Der Router-AI-/Hauptfenster-Workflow hatte zuvor seine Router-AI-Dokumentations-, K.I.T.T.-Sicherheits-, JavaScript-, Chromium-, GitHub-Pages-Smoke- und statischen Registry-Schritte erfolgreich abgeschlossen. Gescheitert war nur die Evidenzassertion: Sie erwartete noch den früheren PR-#288-Code-Head `4a89e8ddeeda002fb852aef41f372486fcfec9a3` und die frühere Professional-Suite mit 31/31 statt des aktualisierten Nachweises `07b2564c0622b5505ed4663ab8284d457bd9ebc3` mit 40/40.
+- Der Testvertrag wurde präzise auf den neuen Commit, den neuen 40/40-Wert und den tatsächlichen Actions-Lauf `50577624715` aktualisiert. Die Assertion bleibt weiterhin exakt: vier Professional-App-Teilnachweise, je offene neun Release-Gates, gemeinsame Suite 40/40, unveränderte Akzeptanzrechnung und nicht deployter PR-Branch. Es wurde keine Bedingung entfernt oder abgeschwächt.
+- JavaScript-/Abnahme-Test sowie vollständige CI müssen auf dem neuen Head erneut bestehen, bevor der Metadatenstand als frisch bestätigt gilt. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
