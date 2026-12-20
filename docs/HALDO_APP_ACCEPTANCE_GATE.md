@@ -820,3 +820,18 @@ Jede A–Z-App braucht vor der öffentlichen Multi-User-Freigabe zusätzlich zur
 9. Ende-zu-Ende: reale Browser-/Mobilgeräte-/Accessibility- und Wiederherstellungstests.
 
 Diese neuen Plattformgates sind zusätzlich zu den neun bestehenden app-spezifischen Release-Gates.
+
+
+## PR #288 – aktueller exakter Voll-CI-Nachweis auf 8753f386 (20.12.2026)
+
+**Exakter geprüfter PR-Head:** `8753f3860ed9bd4563f4558ed479a04fa74675af` · **21/21 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/8753f3860ed9bd4563f4558ed479a04fa74675af/checks).
+
+- **Inventar-/A–Z-Audit** [Run 50670534636](https://github.com/haldoaios-Official/HalDo/actions/runs/50670534636): 82/82 Schritte; Acceptance-Gates und Bytegrößen-Abgleich bestanden. Im selben Haupt-Shell-Workflow: **DataVault / Professional Suite 66/66**. Die neue Manager-Regression speichert, liest und löscht einen synthetischen Datensatz im eigenen `data-vault`-Namespace, prüft den verschlüsselten IndexedDB-Datensatzkörper und stellt die Zwei-Datensatz-Test-Fixture wieder her.
+- **Farbige Anatomie** [Run 50670534691](https://github.com/haldoaios-Official/HalDo/actions/runs/50670534691): 34/34 kanonische Browserprüfungen; 179/179 lokale GLB-Teile im sichtbaren WebGL-Skelett-Viewer.
+- **Anatomy Source-Space Inspector** [Run 50670534668](https://github.com/haldoaios-Official/HalDo/actions/runs/50670534668): eigener Workflow erfolgreich.
+- Weitere Inventar-Regressionsläufe: Atemtrainer 8/8, Reiseplaner/Packliste 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+- GitHub-Pages-Smokes für Anatomie und QR Studio/Sticker sind ausschließlich read-only und prüfen die bereits veröffentlichte Main-Seite. Der PR-Branch wurde nicht deployed.
+
+Die strukturierte Acceptance-Evidenz wurde auf diese aktuellen technischen Nachweise synchronisiert. Die Produktabnahme bleibt **0 vollständig akzeptierte Apps, 18 partial und 82 App-spezifische Abnahmen offen**; bei allen 18 Teilnachweisen bleiben alle neun Release-Gates offen. Grünes CI ist keine pauschale Produkt-, Sicherheits-, medizinische oder Release-Freigabe. Bereits vorhandene Einzelbelege, deren Test-Commit nicht neu geprüft wurde, behalten ausdrücklich ihren jeweiligen eigenen Commit-Pin.
+
+`main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; der Branch liegt 290 Commits voraus und 0 dahinter. PR #288 bleibt Open / Draft / ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
