@@ -1494,7 +1494,7 @@
       "type": "Markdown",
       "area": "HalDo Professional Apps",
       "status": "documentation",
-      "size": 7982
+      "size": 7991
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -1585,7 +1585,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Shared DataVault",
       "status": "loaded-in-shell",
-      "size": 71279
+      "size": 71569
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 80012
+      "size": 80160
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
