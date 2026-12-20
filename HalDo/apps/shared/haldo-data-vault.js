@@ -388,15 +388,20 @@
               trackForLock: false,
               errorMessage: 'Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.'
             }).then(function () {
-              if (lockEpoch !== operationEpoch ||
-                  vaultDeletionInProgress ||
-                  vaultDeletionEpoch !== operationDeletionEpoch) {
-                return { created: true, unlocked: false };
-              }
-              sessionKeys.set(VAULT_ID, key);
-              dispatchUnlockEvent('create');
-              emitAudit('vault-create', 'success', 'encrypted-vault', 0);
-              return { created: true, unlocked: true };
+              // Re-read after the commit as well: a deletion can serialize after
+              // this create transaction but before its promise continuation runs.
+              return getVaultDeletionGeneration().then(function (currentGeneration) {
+                if (lockEpoch !== operationEpoch ||
+                    vaultDeletionInProgress ||
+                    vaultDeletionEpoch !== operationDeletionEpoch ||
+                    currentGeneration !== persistentGeneration) {
+                  return { created: true, unlocked: false };
+                }
+                sessionKeys.set(VAULT_ID, key);
+                dispatchUnlockEvent('create');
+                emitAudit('vault-create', 'success', 'encrypted-vault', 0);
+                return { created: true, unlocked: true };
+              });
             });
           });
         });
@@ -903,57 +908,65 @@
 
   function importEncryptedBackup(input, passphrase) {
     assertSecureRuntime();
+    if (vaultDeletionInProgress) {
+      return Promise.reject(new Error('Der Tresor wird gerade gelöscht. Backup-Import ist vorübergehend gesperrt.'));
+    }
     var normalized = normalizePassphrase(passphrase);
     var validated = validateBackup(input);
     var operationEpoch = lockEpoch;
     var operationDeletionEpoch = vaultDeletionEpoch;
-    if (vaultDeletionInProgress) {
-      return Promise.reject(new Error('Der Tresor wird gerade gelöscht. Backup-Import ist vorübergehend gesperrt.'));
-    }
     return getVaultDeletionGeneration().then(function (persistentGeneration) {
       if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
         throw new Error('Backup-Import wurde durch eine Tresorlöschung abgebrochen.');
       }
       return getVaultMeta().then(function (existing) {
-      if (existing) throw new Error('Import abgebrochen: In diesem Browser existiert bereits ein DataVault. Zuerst separat sichern und löschen.');
-      return deriveKey(normalized, unbase64(validated.meta.salt, 16)).then(function (key) {
-        return verifyKey(validated.meta, key).then(function () {
-          return validated.records.reduce(function (chain, item) {
-            return chain.then(function () {
-              return decryptRecord(item, key).then(function (payload) {
-                normalizePayload(payload);
-              }).catch(function () {
-                throw new Error('Backup-Prüfung fehlgeschlagen. Passphrase oder Datensatz ist ungültig.');
+        if (existing) {
+          throw new Error('Import abgebrochen: In diesem Browser existiert bereits ein DataVault. Zuerst separat sichern und löschen.');
+        }
+        return deriveKey(normalized, unbase64(validated.meta.salt, 16)).then(function (key) {
+          return verifyKey(validated.meta, key).then(function () {
+            return validated.records.reduce(function (chain, item) {
+              return chain.then(function () {
+                return decryptRecord(item, key).then(function (payload) {
+                  normalizePayload(payload);
+                }).catch(function () {
+                  throw new Error('Backup-Prüfung fehlgeschlagen. Passphrase oder Datensatz ist ungültig.');
+                });
+              });
+            }, Promise.resolve()).then(function () {
+              if (lockEpoch !== operationEpoch || vaultDeletionInProgress ||
+                  vaultDeletionEpoch !== operationDeletionEpoch) {
+                throw new Error('Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.');
+              }
+              return idbWrite(['vaults', 'records'], function (tx) {
+                writeVaultIfGenerationCurrent(tx, persistentGeneration, function (vaultStore) {
+                  vaultStore.add(validated.meta);
+                  var store = tx.objectStore('records');
+                  validated.records.forEach(function (item) { store.add(item); });
+                }, 'Backup-Import wurde durch eine zwischenzeitliche Tresorlöschung abgebrochen.');
+              }, {
+                epoch: operationEpoch,
+                deletionEpoch: operationDeletionEpoch,
+                errorMessage: 'Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.'
+              });
+            }).then(function () {
+              return getVaultDeletionGeneration().then(function (currentGeneration) {
+                if (lockEpoch !== operationEpoch || vaultDeletionInProgress ||
+                    vaultDeletionEpoch !== operationDeletionEpoch ||
+                    currentGeneration !== persistentGeneration) {
+                  return { imported: true, records: validated.records.length, unlocked: false };
+                }
+                sessionKeys.set(VAULT_ID, key);
+                dispatchUnlockEvent('backup-import');
+                emitAudit('backup-import', 'success', 'encrypted-backup', validated.records.length);
+                return { imported: true, records: validated.records.length, unlocked: true };
               });
             });
-          }, Promise.resolve()).then(function () {
-            if (lockEpoch !== operationEpoch || vaultDeletionInProgress ||
-                vaultDeletionEpoch !== operationDeletionEpoch) {
-              throw new Error('Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.');
-            }
-            return idbWrite(['vaults', 'records'], function (tx) {
-              writeVaultIfGenerationCurrent(tx, persistentGeneration, function (vaultStore) {
-                vaultStore.add(validated.meta);
-                var store = tx.objectStore('records');
-                validated.records.forEach(function (item) { store.add(item); });
-              }, 'Backup-Import wurde durch eine zwischenzeitliche Tresorlöschung abgebrochen.');
-            }, {
-              epoch: operationEpoch,
-              deletionEpoch: operationDeletionEpoch,
-              errorMessage: 'Backup-Import wurde durch eine Tresorsperre oder Tresorlöschung abgebrochen.'
-            });
-          }).then(function () {
-            if (lockEpoch !== operationEpoch) return { imported: true, records: validated.records.length, unlocked: false };
-            sessionKeys.set(VAULT_ID, key);
-            dispatchUnlockEvent('backup-import');
-            emitAudit('backup-import', 'success', 'encrypted-backup', validated.records.length);
-            return { imported: true, records: validated.records.length, unlocked: true };
+          }).catch(function (error) {
+            if (error && /Import abgebrochen|durch eine Tresorsperre|durch eine Tresorlöschung|zwischenzeitliche Tresorlöschung/.test(error.message || '')) throw error;
+            throw new Error('Backup-Import fehlgeschlagen. Prüfe die Passphrase und die Integrität der Datei.');
           });
-        }).catch(function (error) {
-          if (error && /Import abgebrochen|durch eine Tresorsperre abgebrochen/.test(error.message || '')) throw error;
-          throw new Error('Backup-Import fehlgeschlagen. Prüfe die Passphrase und die Integrität der Datei.');
         });
-      });
       });
     });
   }

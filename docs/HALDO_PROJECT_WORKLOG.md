@@ -874,3 +874,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Das bestehende Live-Sperr-Epoch-Verhalten bleibt als schnelle zusätzliche Schutzschicht erhalten. Gewöhnliche manuelle Sperren verändern den persistenten Löschzähler nicht und behalten damit ihren bisherigen Erstellungsvertrag.
 - Neuer Chromium-Test deaktiviert BroadcastChannel bewusst nur in Tab A. Tab A hält eine Tresorerstellung vor dem Metadatenschreiben an; Tab B erstellt und löscht den Vault real. Tab A darf danach weder Metadaten noch Datensätze wiederherstellen und muss den persistenten Generationswert 1 lesen. Die Regression bestätigt zusätzlich, dass die Sperre nicht von tabübergreifenden Nachrichten abhängt.
 - Diese Änderung ist statisch geprüft und benötigt den neuen vollständigen GitHub-Actions-/Chromium-Lauf. Der vorherige CI-Stand auf dem älteren Head ersetzt diesen Nachweis nicht. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – Arbeitsschlüssel nach Erstellung und Backup-Import gegen neue Löschgeneration prüfen – 20.12.2026
+- Nach dem atomaren Metadatenschreiben wird die persistente Löschgeneration jetzt ein zweites Mal gelesen, bevor `create()` oder `importEncryptedBackup()` den neu abgeleiteten Arbeitsschlüssel aktiviert. Dadurch kann eine bereits serialisierte Löschung, die zwischen Schreib-Commit und Promise-Fortsetzung abgeschlossen wurde, keine veraltete Sitzung mehr aktivieren.
+- Der Backup-Import propagiert jetzt auch die konkreten Lösch-/Sperrfehler, statt sie in eine allgemeine Importfehlermeldung umzuwandeln.
+- Diese Nachprüfung ist eine zusätzliche Schranke; der dauerhafte Schutz vor Metadaten-/Datensatz-Wiederherstellung bleibt die Generationprüfung innerhalb derselben IndexedDB-Read/Write-Transaktion.
