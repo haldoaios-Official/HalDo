@@ -1124,3 +1124,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der lokale Professional-Suite-Öffner begrenzt seine Fensterbreite auf Viewportbreite minus 60 px und die Höhe auf Viewporthöhe minus 120 px. Der gemeinsame globale Fenster-Manager und andere Apps bleiben unverändert.
 - Der echte Chromium-Test ergänzt 390 × 844 px Prüfungen für Anwälte, Gesetze und Logo/Patent: Fenstergrenzen, kein horizontaler Inhaltsoverflow sowie Tastatur-Tab-Reihenfolge der nativen Eingabefelder, amtlichen Quellenlinks, Speicheraktionen und Auswahlfelder.
 - Die drei neuen Browserprüfungen sind Teil des Professional-Suite-Vertrags. Der commitgebundene vollständige PR-CI-Lauf steht für diesen neuen Quell-/Teststand noch aus; bis dahin wird kein zusätzlicher Abnahmestatus beansprucht.
+
+
+## 2026-12-20 – Korrektur des Professional-Suite-Mobile-Test-Harness
+
+- Der erste frische Chromium-Lauf auf `300c6c5` erreichte die neuen Mobilprüfungen, brach jedoch beim Auslesen des umgebenden Fensters ab: Der Test verwendete nur `.closest('.window')`, während der HalDo-Fenstermanager im betroffenen Pfad `.win-pro` bereitstellt. Der Fehler war damit im Test-Harness, nicht in der Fenstergrößenbegrenzung selbst.
+- Alle drei Messungen (Anwälte, Gesetze, Logo/Patent) erkennen jetzt beide gültigen Wrapper-Klassen `.win-pro,.window`, analog zum bestehenden Helfer zum Schließen verwalteter Fenster.
+- Keine Änderung am Runtime-Code in diesem Korrekturcommit. Der vollständige PR-CI-Lauf muss auf dem neuen Commit erneut erfolgreich sein; Mobil-/Tastaturabnahme bleibt bis dahin unbestätigt.

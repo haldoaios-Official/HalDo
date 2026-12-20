@@ -1398,7 +1398,7 @@ try{
   const mobileLawyer=page.locator('.hdpro-workspace').last();
   await mobileLawyer.locator('[data-workspace-form]').waitFor({state:'visible',timeout:15000});
   const lawyerMobileMetrics=await mobileLawyer.evaluate(root=>{
-    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    const win=root.closest('.win-pro,.window'),rect=win.getBoundingClientRect();
     return {
       left:rect.left,right:rect.right,bottom:rect.bottom,
       viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
@@ -1432,7 +1432,7 @@ try{
   await mobileLawSearch.waitFor({state:'visible',timeout:15000});
   await mobileLawSearch.fill('Grundgesetz');
   const lawsMobileMetrics=await mobileLaws.evaluate(root=>{
-    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    const win=root.closest('.win-pro,.window'),rect=win.getBoundingClientRect();
     return {
       left:rect.left,right:rect.right,bottom:rect.bottom,
       viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
@@ -1460,7 +1460,7 @@ try{
   const brandName=mobileBrand.locator('[data-brand-name]');
   await brandName.waitFor({state:'visible',timeout:15000});
   const brandMobileMetrics=await mobileBrand.evaluate(root=>{
-    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    const win=root.closest('.win-pro,.window'),rect=win.getBoundingClientRect();
     return {
       left:rect.left,right:rect.right,bottom:rect.bottom,
       viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
