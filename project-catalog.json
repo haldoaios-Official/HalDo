@@ -1585,7 +1585,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo Shared DataVault",
       "status": "loaded-in-shell",
-      "size": 49496
+      "size": 50092
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 50969
+      "size": 51394
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
