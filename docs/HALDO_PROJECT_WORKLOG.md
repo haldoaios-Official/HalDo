@@ -927,3 +927,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Ursache des falschen Negativs: Der Test verglich `getBoundingClientRect().width` (bereits durch die gemeinsame Fensterverwaltung transformierte Bildschirmkoordinaten) mit `clientWidth` (untransformierte Layoutkoordinaten). Die Prüfung vermischte zwei Koordinatensysteme und wertete dadurch korrekt gefüllte Galerieflächen als zu schmal.
 - Korrektur ausschließlich im Browservertrag: Sichtbare Bereichsbreiten werden jetzt mit `workspace.getBoundingClientRect().width` verglichen. Horizontaler Überlauf wird weiterhin mit `scrollWidth` gegen `clientWidth` geprüft. Es wurde keine Galerie-Laufzeitlogik und keine Test-Mindestanforderung abgesenkt.
 - Weil der Inventarworkflow bei dieser vorherigen Galerie-Assertion fail-fast stoppte, wurden die späteren DataVault-/Professional-Suite-Schritte übersprungen. Der neue Head muss deshalb den vollständigen Chromium-Workflow einschließlich des DataVault-Mehr-Tab-Race-Tests erneut durchlaufen. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – Stale-Session-Assertion an exakte deutsche Tresormeldung anpassen – 20.12.2026
+
+- Der frische echte Haupt-Shell-/Chromiumlauf auf Head `709fd22` bestand in DataVault bereits die Erstellung und Verschlüsselung, Schlüssel-/Lock-Races, BroadcastChannel-Handshakes, parallele Löschvorgänge, Namespace-Prüfungen, Backup-Restore sowie die persistente Löschgeneration einschließlich No-BroadcastChannel-Tab.
+- Im letzten Delete/Re-create-Fall wurde der alte Tab korrekt abgewiesen. Die Laufzeit lieferte die fachliche Meldung `Die Tresorsitzung ist veraltet. Bitte den aktuellen Tresor erneut entsperren, bevor du ihn löschst.`.
+- Die Assertion suchte bisher case-sensitiv nach `/Sitzung ist veraltet/`. Das traf nicht, weil `Sitzung` im zusammengesetzten Wort `Tresorsitzung` kleingeschrieben ist. Es handelte sich um eine zu enge Test-Regex, nicht um einen Laufzeit- oder Sicherheitsfehler.
+- Der Test erwartet jetzt `/Tresorsitzung ist veraltet/`. Der alte Tab muss weiterhin abgewiesen werden; anschließend wird der neue Tresor samt synthetischem Datensatz weiterhin überprüft. Kein Sicherheits- oder Funktionscheck wurde entfernt oder abgeschwächt.
+- Der echte Mehrtab-Chromiumlauf muss auf dem neuen Head vollständig wiederholt werden. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.

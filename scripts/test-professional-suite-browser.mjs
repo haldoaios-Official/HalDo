@@ -859,7 +859,7 @@ try{
     catch(error){return {accepted:false,error:error&&error.message||String(error)};}
   });
   assert.equal(oldDelete.accepted,false,'A stale session must not delete a newer vault incarnation.');
-  assert.match(oldDelete.error,/Sitzung ist veraltet/);
+  assert.match(oldDelete.error,/Tresorsitzung ist veraltet/);
   const survivingVault=await pageE2.evaluate(async id=>({
     status:await window.HalDo.DataVault.getStatus(),
     record:await window.HalDo.DataVault.get(id,'anwaelte-pro')
