@@ -782,10 +782,10 @@
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new Error('DataVault-Datensätze müssen JSON-Objekte sein.');
     }
-    var appId = normalizeAppId(value.appId);
-    if (requiredAppId != null && appId !== requiredAppId) {
-      throw new Error('Der App-Namespace hat sich während des Speicherns geändert.');
-    }
+    // Public callers have already supplied and validated the namespace once.
+    // Do not invoke a caller-controlled getter a second time before JSON serialization:
+    // normalizePayload verifies the actual serialized own-property value below.
+    var appId = requiredAppId == null ? normalizeAppId(value.appId) : requiredAppId;
     var payload = normalizePayload(value, requiredAppId);
     var id = existingId ? validateRecordId(existingId) : randomId();
     var storageKey = keyFor(id);
