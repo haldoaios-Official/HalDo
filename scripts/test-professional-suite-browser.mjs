@@ -453,16 +453,18 @@ try{
       reads+=1;
       return reads===1?'anwaelte-pro':'logo-patent-pro';
     }});
+    const changingGetterRejected=await rejected(changing);
     return {
       inherited:await rejected(inherited),
       nonEnumerable:await rejected(hidden),
-      changingGetter:await rejected(changing),
+      changingGetter:changingGetterRejected,
+      changingGetterReads:reads,
       recordCount:(await window.HalDo.DataVault.getStatus()).recordCount
     };
   });
   assert.deepEqual(serializedNamespaceGuard,{
-    inherited:true,nonEnumerable:true,changingGetter:true,recordCount:2
-  },'A public namespace must survive JSON serialization unchanged; invalid namespace objects must not create unreadable records.');
+    inherited:true,nonEnumerable:true,changingGetter:true,changingGetterReads:2,recordCount:2
+  },'The getter must be read exactly once for namespace selection and once by JSON serialization; a changed serialized namespace must be rejected before storage.');
   pass('Public writes reject inherited, non-enumerable and changing-getter app namespaces before storage; no unreadable record is created.');
 
   await setNamespace(page,ids.clientId,'logo-patent-pro');
