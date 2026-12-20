@@ -531,6 +531,12 @@ try{
   }
   pass('A pending AES-GCM unlock cannot reinstall its key after a second manual lock, even when the vault was already locked.');
 
+  // Release the clean backup-import profile before starting the multi-tab
+  // creation/deletion races. Keeping completed Chromium contexts alive here
+  // makes later DOMContentLoaded navigation timing-dependent on CI resources.
+  await contextB.close();
+  contextB=null;
+
   contextC=await browser.newContext();
   const pageC=await contextC.newPage();
   pageC.on('pageerror',e=>errors.push(e.message));
@@ -695,6 +701,11 @@ try{
     await pageC2.close();
   }
   pass('A create paused before its metadata write cannot resurrect the vault after another tab completes an actual IndexedDB deletion.');
+
+  // The create/delete profile has finished all of its checks. Close both its
+  // pages before opening the four-tab no-BroadcastChannel stress scenario.
+  await contextC.close();
+  contextC=null;
 
   // A second regression deliberately removes BroadcastChannel from the creating
   // tab. The durable IndexedDB generation must still prevent stale metadata from
