@@ -25,6 +25,10 @@
   var lockEpoch = 0;
   // Blocks a new local unlock while the atomic vault deletion is in flight.
   var vaultDeletionInProgress = false;
+  // Identifies this tab so deletion-state handshakes can target late-opening tabs.
+  var lockClientId = 'tab-' + (window.crypto && window.crypto.randomUUID
+    ? window.crypto.randomUUID()
+    : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
   var lockChannel = null;
   var dbPromise = null;
   // Read/write transactions tied to the active key are aborted when the vault locks.
@@ -407,10 +411,17 @@
     } catch (_) {}
   }
 
-  function announceDeletionState(state) {
+  function announceDeletionState(state, targetId, requestId) {
     if (!lockChannel) return;
     try {
-      lockChannel.postMessage({ type: 'delete-state', vaultId: VAULT_ID, state: state });
+      lockChannel.postMessage({
+        type: 'delete-state',
+        vaultId: VAULT_ID,
+        state: state,
+        senderId: lockClientId,
+        targetId: targetId || null,
+        requestId: requestId || null
+      });
     } catch (_) {}
   }
 
@@ -422,6 +433,13 @@
         var message = event && event.data;
         if (!message || message.vaultId !== VAULT_ID) return;
         if (message.type === 'delete-state') {
+          if (message.targetId && message.targetId !== lockClientId) return;
+          if (message.state === 'query') {
+            if (vaultDeletionInProgress && message.senderId && message.senderId !== lockClientId) {
+              announceDeletionState('starting', message.senderId, message.requestId);
+            }
+            return;
+          }
           if (message.state === 'starting') {
             vaultDeletionInProgress = true;
             lockEpoch += 1;
@@ -451,6 +469,15 @@
         // Notify this tab's open app windows even when this tab was already locked.
         dispatchLockEvent(typeof message.reason === 'string' ? message.reason : 'remote');
       };
+      // A tab opened during deletion missed the original start broadcast.
+      // Ask existing tabs whether a deletion gate is currently active.
+      lockChannel.postMessage({
+        type: 'delete-state',
+        vaultId: VAULT_ID,
+        state: 'query',
+        senderId: lockClientId,
+        requestId: lockClientId
+      });
     } catch (_) {
       lockChannel = null;
     }
@@ -837,6 +864,7 @@
         storageAvailable: false,
         vaultExists: false,
         unlocked: false,
+        deletionInProgress: false,
         recordCount: 0,
         keyPersistence: 'memory-only',
         crossTabLockAvailable: !!lockChannel,
@@ -851,6 +879,7 @@
         storageAvailable: true,
         vaultExists: !!results[0],
         unlocked: isUnlocked(),
+        deletionInProgress: vaultDeletionInProgress,
         recordCount: results[1],
         algorithm: 'AES-GCM-256',
         kdf: 'PBKDF2-SHA-256',
