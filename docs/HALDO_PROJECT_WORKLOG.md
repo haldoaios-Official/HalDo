@@ -945,3 +945,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die alte Assertion erwartete hier fälschlich dieselbe spezifische Formulierung wie `DataVault.list()` (`Der Tresor wurde während des Lesens gesperrt.`). `get()` prüft nach der Entschlüsselung die persistente Sitzungsgeneration und liefert bei bereits entzogenem Schlüssel die allgemeine, korrekte Sperrmeldung. Der Laufzeitcode ist dabei unverändert und verweigert den Zugriff.
 - Die Regression prüft jetzt die drei relevanten Eigenschaften direkt: `get()` liefert keinen Payload (`ok === false`), die Fehlermeldung kennzeichnet die gesperrte Sitzung und `getStatus().unlocked` ist weiterhin `false`. Die strengere spezifische `list()`-Race-Assertion bleibt unverändert bestehen. Kein Funktions- oder Sicherheitscheck wurde entfernt.
 - Danach muss der vollständige DataVault-Chromiumlauf erneut den alten-tab Delete/Re-create-Fall und den Erhalt des neu erstellten Tresors samt synthetischem Marker-Datensatz nachweisen. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – Asynchronen DataVault-Status im Chromium-Test korrekt abwarten – 20.12.2026
+
+- Beim Gegenlesen der neuen direkten `get()`-Race-Assertion wurde bestätigt, dass `DataVault.getStatus()` ein Promise zurückgibt. Die Statusaufnahme im Browser-Test muss deshalb innerhalb des `page.evaluate`-Callbacks ausdrücklich mit `await` aufgelöst werden.
+- Die Assertion prüft weiterhin, dass `get()` nach dem manuellen Sperren keinen Payload liefert, eine Sperrfehlermeldung ausgibt und der anschließend gelesene Status `unlocked === false` meldet. Geändert wird nur das Warten auf den asynchronen Statuswert; Runtime und Sicherheitslogik bleiben unberührt.
+- Die aktuelle CI auf dem vorigen Head kann noch den unawaited Teststand ausführen. Für einen belastbaren Nachweis ist der vollständige Chromium-/CI-Lauf auf dem korrigierten neuen Head maßgeblich. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.

@@ -1084,9 +1084,9 @@ try{
     assert.equal(directLockCount,1);
     await page.evaluate(()=>window.__haldoDirectDecryptRelease());
     await page.waitForFunction(()=>window.__haldoDirectVaultGetSettled===true,null,{timeout:15000});
-    const directVaultResult=await page.evaluate(()=>({
+    const directVaultResult=await page.evaluate(async()=>({
       outcome:window.__haldoDirectVaultGetResult,
-      status:window.HalDo.DataVault.getStatus()
+      status:await window.HalDo.DataVault.getStatus()
     }));
     assert.equal(directVaultResult.outcome.ok,false,'DataVault.get() must not resolve plaintext after the key is cleared.');
     assert.match(directVaultResult.outcome.message,/gesperrt/i,'A get() completing after lock must reject with a locked-session error.');
