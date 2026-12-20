@@ -23,6 +23,8 @@
   var sessionKeys = new Map();
   // Invalidates asynchronous unlocks when a manual, remote or page-lifecycle lock occurs.
   var lockEpoch = 0;
+  // Blocks a new local unlock while the atomic vault deletion is in flight.
+  var vaultDeletionInProgress = false;
   var lockChannel = null;
   var dbPromise = null;
   // Read/write transactions tied to the active key are aborted when the vault locks.
@@ -339,6 +341,9 @@
 
   function unlock(passphrase) {
     assertSecureRuntime();
+    if (vaultDeletionInProgress) {
+      return Promise.reject(new Error('Der Tresor wird gerade gelöscht. Entsperren ist vorübergehend gesperrt.'));
+    }
     var normalized = normalizePassphrase(passphrase);
     var operationEpoch = lockEpoch;
     return getVaultMeta().then(function (meta) {
@@ -349,6 +354,9 @@
       }
       return deriveKey(normalized, unbase64(meta.salt, 16)).then(function (key) {
         return verifyKey(meta, key).then(function () {
+          if (vaultDeletionInProgress) {
+            throw new Error('Der Tresor wird gerade gelöscht. Entsperren ist vorübergehend gesperrt.');
+          }
           if (lockEpoch !== operationEpoch) {
             throw new Error('Der Tresor wurde während des Entsperrens gesperrt.');
           }
@@ -358,7 +366,7 @@
           return { unlocked: true };
         });
       }).catch(function (error) {
-        if (error && /während des Entsperrens gesperrt/.test(error.message || '')) throw error;
+        if (error && /während des Entsperrens gesperrt|wird gerade gelöscht/.test(error.message || '')) throw error;
         // A bad passphrase must not revoke a separate, already-valid session key.
         throw new Error('Entsperren fehlgeschlagen. Prüfe die Passphrase oder die Tresordaten.');
       });
@@ -740,9 +748,13 @@
 
   function deleteVault() {
     requireKey();
+    if (vaultDeletionInProgress) {
+      return Promise.reject(new Error('Eine HalDo DataVault-Löschung läuft bereits.'));
+    }
     // Fail closed immediately: clear the tab-local key and every open plaintext
-    // view before the persistent delete begins. If IndexedDB fails, the vault
-    // remains intact but locked and must be explicitly unlocked again.
+    // view before the persistent delete begins. The in-flight flag prevents a
+    // local unlock from reinstalling a key before IndexedDB has committed.
+    vaultDeletionInProgress = true;
     lockEpoch += 1;
     var operationEpoch = lockEpoch;
     abortGuardedWriteTransactions();
@@ -760,10 +772,26 @@
       if (lockEpoch !== operationEpoch) {
         throw new Error('Tresorlöschung wurde durch eine Tresorsperre abgebrochen.');
       }
+      // Invalidate any unlock that was already awaiting PBKDF2/AES-GCM. Keep
+      // the vault locked before reopening the operation gate.
+      lockEpoch += 1;
+      sessionKeys.delete(VAULT_ID);
+      abortGuardedWriteTransactions();
+      vaultDeletionInProgress = false;
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
-      // Refresh status panels after the persistent delete has committed.
+      // Refresh status panels and invalidate other tabs after the commit.
       announceLock('deleted');
       return true;
+    }).catch(function (error) {
+      // A failed/aborted deletion is fail-closed too: keep the previous vault
+      // intact, clear any key, and require an explicit later unlock.
+      lockEpoch += 1;
+      sessionKeys.delete(VAULT_ID);
+      abortGuardedWriteTransactions();
+      vaultDeletionInProgress = false;
+      emitAudit('vault-delete', 'failure', 'encrypted-vault', 0);
+      announceLock('delete-failed');
+      throw error;
     });
   }
 
