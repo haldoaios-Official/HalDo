@@ -454,18 +454,26 @@ try{
       return reads===1?'anwaelte-pro':'logo-patent-pro';
     }});
     const changingGetterRejected=await rejected(changing);
+    const toJSONOverride={
+      appId:'anwaelte-pro',
+      title:'toJSON namespace override must not be stored',
+      toJSON(){return {appId:'logo-patent-pro',title:'Forged namespace'};}
+    };
+    const toJSONOverrideRejected=await rejected(toJSONOverride);
     return {
       inherited:await rejected(inherited),
       nonEnumerable:await rejected(hidden),
       changingGetter:changingGetterRejected,
       changingGetterReads:reads,
+      toJSONOverride:toJSONOverrideRejected,
       recordCount:(await window.HalDo.DataVault.getStatus()).recordCount
     };
   });
   assert.deepEqual(serializedNamespaceGuard,{
-    inherited:true,nonEnumerable:true,changingGetter:true,changingGetterReads:2,recordCount:2
-  },'The getter must be read exactly once for namespace selection and once by JSON serialization; a changed serialized namespace must be rejected before storage.');
-  pass('Public writes reject inherited, non-enumerable and changing-getter app namespaces before storage; no unreadable record is created.');
+    inherited:true,nonEnumerable:true,changingGetter:true,changingGetterReads:2,
+    toJSONOverride:true,recordCount:2
+  },'Inherited, hidden, changing-getter and toJSON-overridden namespaces must all fail before storage.');
+  pass('Public writes reject inherited, non-enumerable, changing-getter and toJSON-overridden app namespaces before storage; no unreadable record is created.');
 
   await setNamespace(page,ids.clientId,'logo-patent-pro');
   const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'logo-patent-pro');return false;}catch(_){return true;}},ids.clientId);
