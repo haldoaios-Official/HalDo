@@ -35,6 +35,12 @@
       else console.info('[HalDo professional-suite]', message);
     } catch (_) { console.info('[HalDo professional-suite]', message); }
   }
+  // Async UI callbacks may settle after the managed window has been closed.
+  function setConnectedStatus(root, selector, message) {
+    if (!root || !root.isConnected) return;
+    var target = root.querySelector(selector);
+    if (target) target.textContent = message;
+  }
   function openWindow(title, rootClass, width, height, mount) {
     var rootId = uid('hdpro');
     H.Win.open(title, '<div id="' + esc(rootId) + '" class="' + esc(rootClass) +
@@ -428,8 +434,12 @@
               return;
             }
             H.DataVault.put({ appId:'gesetze-pro', title:law.code + ' – ' + law.name, code:law.code, url:law.url, area:law.area, createdAt:new Date().toISOString() })
-              .then(function () { root.querySelector('[data-law-status]').textContent = law.code + ' wurde verschlüsselt gemerkt.'; })
-              .catch(function (error) { root.querySelector('[data-law-status]').textContent = error.message || 'Speichern fehlgeschlagen.'; });
+              .then(function () {
+                setConnectedStatus(root, '[data-law-status]', law.code + ' wurde verschlüsselt gemerkt.');
+              })
+              .catch(function (error) {
+                setConnectedStatus(root, '[data-law-status]', error.message || 'Speichern fehlgeschlagen.');
+              });
           });
         });
       }
@@ -499,8 +509,12 @@
             return;
           }
           H.DataVault.put({ appId:'logo-patent-pro', title:brand + ' – Logoentwurf', brand:brand, subtitle:subtitle, color:color, shape:shape, svg:svgMarkup(), createdAt:new Date().toISOString() })
-            .then(function () { root.querySelector('[data-ip-status]').textContent = 'Logoentwurf wurde verschlüsselt gespeichert.'; })
-            .catch(function (error) { root.querySelector('[data-ip-status]').textContent = error.message || 'Speichern fehlgeschlagen.'; });
+            .then(function () {
+              setConnectedStatus(root, '[data-ip-status]', 'Logoentwurf wurde verschlüsselt gespeichert.');
+            })
+            .catch(function (error) {
+              setConnectedStatus(root, '[data-ip-status]', error.message || 'Speichern fehlgeschlagen.');
+            });
         });
         root.querySelector('[data-ip-form]').addEventListener('submit', function (event) {
           event.preventDefault();
@@ -510,8 +524,13 @@
           }
           var form = event.currentTarget;
           var payload = { appId:'logo-patent-pro', title:form.elements.title.value.trim(), type:form.elements.type.value, status:form.elements.status.value.trim(), deadline:form.elements.deadline.value, createdAt:new Date().toISOString() };
-          H.DataVault.put(payload).then(function () { form.reset(); root.querySelector('[data-ip-status]').textContent = 'Schutzrechtsprojekt wurde verschlüsselt gespeichert.'; })
-            .catch(function (error) { root.querySelector('[data-ip-status]').textContent = error.message || 'Speichern fehlgeschlagen.'; });
+          H.DataVault.put(payload).then(function () {
+            if (!root.isConnected) return;
+            form.reset();
+            setConnectedStatus(root, '[data-ip-status]', 'Schutzrechtsprojekt wurde verschlüsselt gespeichert.');
+          }).catch(function (error) {
+            setConnectedStatus(root, '[data-ip-status]', error.message || 'Speichern fehlgeschlagen.');
+          });
         });
       }
       render();
