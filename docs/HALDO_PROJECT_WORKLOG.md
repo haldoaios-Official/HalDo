@@ -1116,3 +1116,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Read-only Pages-Smokes: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**. Diese prüfen ausschließlich die bereits veröffentlichte `main`-Version und deployen den PR-Branch nicht.
 - Acceptance-Gate-Pins, acht PR-spezifische Suite-Nachweise und `app-acceptance-evidence.json` sind auf den exakt geprüften Head `638b945d4fa0758f321cb31cb6efd8560d50d40d` und den Inventory-Lauf aktualisiert. Der nächste Commit ändert nur Evidenz, Acceptance-Testvertrag, Projektjournal und Projektkataloggrößen; für diesen Snapshot-Nachfolger wird erneut die vollständige CI verlangt.
 - Produktabnahme bleibt **0 vollständig akzeptierte Apps, 18 partial und 82 mit individueller Abnahme offen**; bei allen 18 partial-Apps bleiben alle neun Release-Gates offen. DataVault-Namespaces sind keine Same-Origin-Sandbox oder Autorisierung. `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Open/Draft/ungemergt. Kein Merge, kein Deployment, keine Produktfreigabe.
+
+
+## 2026-12-20 – Professional Suite: mobile viewport and keyboard regression
+
+- Review der bestehenden Professional-Suite-Fenster ergab, dass der gemeinsame Fenster-Manager feste Pixelmaße unverändert übernimmt. Die drei Fachfenster verwendeten bisher Desktop-Breiten von 900–940 px und wurden dadurch auf schmalen Viewports außerhalb des sichtbaren Bereichs geöffnet.
+- Der lokale Professional-Suite-Öffner begrenzt seine Fensterbreite auf Viewportbreite minus 60 px und die Höhe auf Viewporthöhe minus 120 px. Der gemeinsame globale Fenster-Manager und andere Apps bleiben unverändert.
+- Der echte Chromium-Test ergänzt 390 × 844 px Prüfungen für Anwälte, Gesetze und Logo/Patent: Fenstergrenzen, kein horizontaler Inhaltsoverflow sowie Tastatur-Tab-Reihenfolge der nativen Eingabefelder, amtlichen Quellenlinks, Speicheraktionen und Auswahlfelder.
+- Die drei neuen Browserprüfungen sind Teil des Professional-Suite-Vertrags. Der commitgebundene vollständige PR-CI-Lauf steht für diesen neuen Quell-/Teststand noch aus; bis dahin wird kein zusätzlicher Abnahmestatus beansprucht.

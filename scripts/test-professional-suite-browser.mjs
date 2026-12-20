@@ -1391,6 +1391,102 @@ try{
     'An IndexedDB delete failure must leave the pre-existing encrypted record readable after deliberate re-unlock.');
   pass('A failed vault delete rolls back atomically, remains locked and preserves encrypted records until explicit re-unlock.');
 
+  // Professional windows must clamp their desktop defaults to a phone-sized viewport.
+  await page.setViewportSize({width:390,height:844});
+
+  await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
+  const mobileLawyer=page.locator('.hdpro-workspace').last();
+  await mobileLawyer.locator('[data-workspace-form]').waitFor({state:'visible',timeout:15000});
+  const lawyerMobileMetrics=await mobileLawyer.evaluate(root=>{
+    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    return {
+      left:rect.left,right:rect.right,bottom:rect.bottom,
+      viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
+      clientWidth:root.clientWidth,scrollWidth:root.scrollWidth
+    };
+  });
+  assert.ok(lawyerMobileMetrics.left>=0&&lawyerMobileMetrics.right<=lawyerMobileMetrics.viewportWidth,
+    'The lawyer workspace window must remain inside a 390px viewport.');
+  assert.ok(lawyerMobileMetrics.bottom<=lawyerMobileMetrics.viewportHeight,
+    'The lawyer workspace window must remain inside the mobile viewport height.');
+  assert.ok(lawyerMobileMetrics.scrollWidth<=lawyerMobileMetrics.clientWidth+2,
+    'The lawyer workspace must not require horizontal scrolling at 390px.');
+  pass('Lawyer workspace stays inside the 390×844 viewport without horizontal content overflow.');
+  const lawyerFirstControl=mobileLawyer.locator('[data-workspace-form] input').first();
+  await lawyerFirstControl.focus();
+  const lawyerFocusedFirst=await lawyerFirstControl.evaluate(el=>el===document.activeElement);
+  assert.equal(lawyerFocusedFirst,true);
+  await page.keyboard.press('Tab');
+  const lawyerTabResult=await mobileLawyer.evaluate(root=>({
+    moved:root.querySelector('[data-workspace-form] input')!==document.activeElement,
+    inside:root.contains(document.activeElement)
+  }));
+  assert.equal(lawyerTabResult.moved,true,'Tab must move to the next native workspace control.');
+  assert.equal(lawyerTabResult.inside,true,'Keyboard focus must remain inside the lawyer workspace controls.');
+  pass('Lawyer workspace native fields are reachable through keyboard Tab navigation.');
+  await closeManagedWindow(page,mobileLawyer);
+
+  await page.evaluate(()=>window.HalDo['gesetze-pro'].open());
+  const mobileLaws=page.locator('.hdpro-laws').last();
+  const mobileLawSearch=mobileLaws.locator('[data-law-search]');
+  await mobileLawSearch.waitFor({state:'visible',timeout:15000});
+  await mobileLawSearch.fill('Grundgesetz');
+  const lawsMobileMetrics=await mobileLaws.evaluate(root=>{
+    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    return {
+      left:rect.left,right:rect.right,bottom:rect.bottom,
+      viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
+      clientWidth:root.clientWidth,scrollWidth:root.scrollWidth
+    };
+  });
+  assert.ok(lawsMobileMetrics.left>=0&&lawsMobileMetrics.right<=lawsMobileMetrics.viewportWidth,
+    'The law library window must remain inside a 390px viewport.');
+  assert.ok(lawsMobileMetrics.bottom<=lawsMobileMetrics.viewportHeight);
+  assert.ok(lawsMobileMetrics.scrollWidth<=lawsMobileMetrics.clientWidth+2,
+    'The law library must not require horizontal scrolling at 390px.');
+  pass('Law library stays inside the 390×844 viewport without horizontal content overflow.');
+  await mobileLawSearch.focus();
+  await page.keyboard.press('Tab');
+  const officialLinkFocused=await mobileLaws.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').evaluate(el=>el===document.activeElement);
+  assert.equal(officialLinkFocused,true,'Tab from search must reach the official statute source link.');
+  await page.keyboard.press('Tab');
+  const lawSaveFocused=await mobileLaws.locator('[data-law-save="GG"]').evaluate(el=>el===document.activeElement);
+  assert.equal(lawSaveFocused,true,'The encrypted-save action must be reachable after the official source link.');
+  pass('Law library keyboard order reaches the official source link and encrypted-save action.');
+  await closeManagedWindow(page,mobileLaws);
+
+  await page.evaluate(()=>window.HalDo['logo-patent-pro'].open());
+  const mobileBrand=page.locator('.hdpro-brand').last();
+  const brandName=mobileBrand.locator('[data-brand-name]');
+  await brandName.waitFor({state:'visible',timeout:15000});
+  const brandMobileMetrics=await mobileBrand.evaluate(root=>{
+    const win=root.closest('.window'),rect=win.getBoundingClientRect();
+    return {
+      left:rect.left,right:rect.right,bottom:rect.bottom,
+      viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,
+      clientWidth:root.clientWidth,scrollWidth:root.scrollWidth
+    };
+  });
+  assert.ok(brandMobileMetrics.left>=0&&brandMobileMetrics.right<=brandMobileMetrics.viewportWidth,
+    'The brand studio window must remain inside a 390px viewport.');
+  assert.ok(brandMobileMetrics.bottom<=brandMobileMetrics.viewportHeight);
+  assert.ok(brandMobileMetrics.scrollWidth<=brandMobileMetrics.clientWidth+2,
+    'The brand studio must not require horizontal scrolling at 390px.');
+  pass('Logo/Patent studio stays inside the 390×844 viewport without horizontal content overflow.');
+  await brandName.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await mobileBrand.locator('[data-brand-sub]').evaluate(el=>el===document.activeElement),
+    true,'Tab from the brand name must reach the subtitle.');
+  await page.keyboard.press('Tab');
+  assert.equal(await mobileBrand.locator('[data-brand-color]').evaluate(el=>el===document.activeElement),
+    true,'Tab must reach the native color control.');
+  await page.keyboard.press('Tab');
+  assert.equal(await mobileBrand.locator('[data-brand-shape]').evaluate(el=>el===document.activeElement),
+    true,'Tab must reach the shape selector.');
+  pass('Logo/Patent editor exposes a predictable keyboard order for name, subtitle, color and shape.');
+  await closeManagedWindow(page,mobileBrand);
+
+  await page.setViewportSize({width:1440,height:1000});
   const workspaceCountBeforeDeleteGuard=await page.locator('.hdpro-workspace').count();
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
   await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);

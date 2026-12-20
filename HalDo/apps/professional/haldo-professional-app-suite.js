@@ -43,9 +43,15 @@
   }
   function openWindow(title, rootClass, width, height, mount) {
     var rootId = uid('hdpro');
+    // Keep this suite's desktop-sized defaults inside the actual viewport.
+    // The shared window manager accepts fixed dimensions, so clamp them here.
+    var viewportWidth = Math.max(220, window.innerWidth - 60);
+    var viewportHeight = Math.max(220, window.innerHeight - 120);
+    var windowWidth = Math.min(width || 820, viewportWidth);
+    var windowHeight = Math.min(height || 760, viewportHeight);
     H.Win.open(title, '<div id="' + esc(rootId) + '" class="' + esc(rootClass) +
       '" style="height:100%;overflow:auto;padding:16px;color:var(--text,#e6f7ff);font:14px/1.5 system-ui,sans-serif"></div>',
-      { w: width || 820, h: height || 760 });
+      { w: windowWidth, h: windowHeight });
     window.setTimeout(function () {
       var root = document.getElementById(rootId);
       if (root && root.isConnected) mount(root);
