@@ -761,6 +761,8 @@
         throw new Error('Tresorlöschung wurde durch eine Tresorsperre abgebrochen.');
       }
       emitAudit('vault-delete', 'success', 'encrypted-vault', 0);
+      // Refresh status panels after the persistent delete has committed.
+      announceLock('deleted');
       return true;
     });
   }
