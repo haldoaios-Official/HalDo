@@ -804,3 +804,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - JavaScript-Syntaxprüfung für DataVault und Browservertrag bestanden; Projektkatalog-Größen wurden für DataVault- und Testdatei bytegenau neu berechnet. Die nächste CI-Auswertung muss sich auf den neuen Commit-Head beziehen.
 - PR #288 bleibt Open/Draft/ungemergt. `main` wurde nicht verändert; kein Pages-/Worker-Deployment. Die Same-Origin-/Namespace-Grenze bleibt bestehen: kein harter Schutz gegen beliebigen JavaScript-Code desselben Origins, keine echte Mandantentrennung und keine Freigabe für sensible Mandanten- oder Gesundheitsdaten.
 - Die Release-Abnahme bleibt unverändert: 0 accepted / 14 partial / 86 offen; alle neun individuellen Release-Gates bleiben für sämtliche 14 Teilnachweis-Apps offen.
+
+
+### PR #288 – DataVault-Löschfehler atomar und gesperrt behandeln – 20.12.2026
+- Der Professional-Suite-/DataVault-Browservertrag enthält zusätzlich einen gezielten Fehler-Injektionsfall: Die echte IndexedDB-`records.clear()`-Operation wird im synthetischen Test abgewiesen, nachdem `deleteVault()` bereits synchron gesperrt hat.
+- Erwarteter Vertrag: Die gemeinsame IndexedDB-Transaktion rollt vollständig zurück, der bestehende Vault-Datensatzbestand bleibt erhalten, `getStatus()` meldet den vorhandenen aber gesperrten Tresor, und der vorherige Arbeitsschlüssel wird nicht automatisch wieder aktiviert.
+- Der Test entsperrt danach ausdrücklich mit der synthetischen Test-Passphrase und liest den zuvor angelegten synthetischen Datensatz erneut über den App-Namespace. Damit wird Datenpersistenz nach Rollback geprüft, ohne echte Mandanten- oder Gesundheitsdaten zu verwenden.
+- Der erfolgreiche Löschpfad bleibt separat geprüft: sofortige Schlüsselentfernung, atomare Metadaten-/Datensatzlöschung sowie Klartextbereinigung in offenen Fach-App-Fenstern.
+- Die neue Fehler-Injektion ist Teil des aktuellen Browservertrags und benötigt einen vollständigen frischen CI-Lauf auf dem neuen Head; sie ist noch kein bestätigtes CI-Ergebnis.
