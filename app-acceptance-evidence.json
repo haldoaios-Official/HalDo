@@ -241,8 +241,8 @@
             "Aktueller PR-Head: 34/34 kanonische Anatomie-Chromiumprüfungen; persönliches 240×320-Porträt wurde dekodiert.",
             "Sichtbarer zusammengesetzter WebGL-Skelett-Viewer lädt 179/179 lokale GLB-Teile; Becken-GLBs bleiben in getrennter Quellgruppe."
           ],
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145247",
           "note": "34/34 kanonische Chromium-Prüfungen im aktuellen PR-Lauf; die Skelett-Regression bestätigt zusätzlich alle 179/179 lokalen GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben quellgetrennt; manipulierte Imports fail-closed. Dies ist keine medizinische oder klinische Fachfreigabe."
         }
       ],
@@ -1079,8 +1079,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 65,
           "totalChecks": 65,
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
@@ -1129,8 +1129,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 65,
           "totalChecks": 65,
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
@@ -1183,8 +1183,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 65,
           "totalChecks": 65,
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
@@ -1235,8 +1235,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 65,
           "totalChecks": 65,
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "65/65 Checks im echten HalDo-Haupt-Shell-/Chromiumlauf auf dem exakten PR-Test-Head; neun responsive Fenster-/Overflowprüfungen, neun Vorwärts-Tab-Prüfungen und sechs neue Rückwärts-Shift+Tab-Prüfungen bei 390/360/320 px.",
           "verifiedScopes": [
             "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
@@ -1296,8 +1296,8 @@
             "390-px-Bedienbarkeit und Reload-Persistenz.",
             "Keine ungefangenen Browserfehler beim Schließen."
           ],
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "8 explizite PASS-Blöcke im Inventar-Workflow, Schritt 68."
         }
       ],
@@ -1347,8 +1347,8 @@
             "Sichere Flug-/Hotel-Verweislisten.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "13 app-relevante PASS-Blöcke für Reiseplaner, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1393,8 +1393,8 @@
             "Packlisten-JSON-Export.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "9 app-relevante PASS-Blöcke für Packliste, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1442,8 +1442,8 @@
             "Delete-Rollback und expliziter Retry.",
             "Reload-Persistenz und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "b9aa414f5f4c987bf36af09f45923163fa5df4ee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50648469512",
+          "lastSuccessfulCommit": "79a78d6d0232ced7138def774c7d279b73bde88d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221",
           "note": "8/8 Szenarien, Schritt 73 des Inventar-Workflows."
         }
       ],
