@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 166619
+      "size": 167795
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6667,7 +6667,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 81683
+      "size": 81975
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
