@@ -267,10 +267,10 @@ try{
   // announces either successful completion or a failed, rolled-back delete.
   await page.evaluate(()=>{
     const channel=new BroadcastChannel('haldo-datavault-lock-v1');
-    channel.postMessage({type:'delete-state',vaultId:'primary',state:'starting'});
+    channel.postMessage({type:'delete-state',vaultId:'primary',state:'starting',senderId:'synthetic-delete-sender'});
     channel.close();
   });
-  await secondTab.waitForFunction(()=>!window.HalDo.DataVault.isUnlocked(),null,{timeout:10000});
+  await secondTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>status.deletionInProgress&&!status.unlocked),null,{timeout:10000});
   const remoteDeleteUnlock=await secondTab.evaluate(async pass=>{
     try{await window.HalDo.DataVault.unlock(pass);return {accepted:true,error:''};}
     catch(error){return {accepted:false,error:error&&error.message||String(error)};}
@@ -278,15 +278,34 @@ try{
   assert.equal(remoteDeleteUnlock.accepted,false,
     'A second tab must not unlock while another tab is deleting the shared vault.');
   assert.match(remoteDeleteUnlock.error,/wird gerade gelöscht/);
+
+  // A third tab opens after the start broadcast. Its startup query must discover
+  // the existing tab's in-flight deletion gate before the user can unlock.
+  const lateTab=await contextA.newPage();
+  lateTab.on('pageerror',e=>errors.push(e.message));
+  await lateTab.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await lateTab.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(lateTab);
+  await lateTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>status.deletionInProgress),null,{timeout:10000});
+  const lateTabUnlock=await lateTab.evaluate(async pass=>{
+    try{await window.HalDo.DataVault.unlock(pass);return {accepted:true,error:''};}
+    catch(error){return {accepted:false,error:error&&error.message||String(error)};}
+  },PASS);
+  assert.equal(lateTabUnlock.accepted,false,'A newly opened tab must discover and honor an active deletion gate.');
+  assert.match(lateTabUnlock.error,/wird gerade gelöscht/);
+
   const remoteDeleteGateCleared=await page.evaluate(()=>{
     const channel=new BroadcastChannel('haldo-datavault-lock-v1');
-    channel.postMessage({type:'delete-state',vaultId:'primary',state:'failed'});
+    channel.postMessage({type:'delete-state',vaultId:'primary',state:'failed',senderId:'synthetic-delete-sender'});
     channel.close();
     return true;
   });
   assert.equal(remoteDeleteGateCleared,true);
+  await secondTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
+  await lateTab.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
   await secondTab.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
-  pass('Cross-tab delete-state broadcasts lock a second tab during deletion and allow deliberate re-unlock only after rollback/failure is announced.');
+  await lateTab.close();
+  pass('Cross-tab delete-state broadcasts lock existing tabs and startup handshakes lock tabs opened mid-delete; deliberate re-unlock is available only after rollback/failure is announced.');
 
   const pagehideLock=await page.evaluate(()=>{
     const before=window.HalDo.DataVault.isUnlocked();
