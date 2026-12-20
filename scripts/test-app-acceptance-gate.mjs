@@ -423,13 +423,25 @@ for (const [appId, suiteId, expectedChecks, testFile] of addedPartialApps) {
   assert.equal(suite.lastSuccessfulCommit, '79a78d6d0232ced7138def774c7d279b73bde88d');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221');
 }
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '79a78d6d0232ced7138def774c7d279b73bde88d');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '03f811e380cf4e39a1c5c83e6ec7beecbd43b539');
+assert.deepEqual([
+  manifest.currentPrCandidateVerification.latestFullPrCiBranchAheadBy,
+  manifest.currentPrCandidateVerification.latestFullPrCiBranchBehindBy,
+  manifest.currentPrCandidateVerification.latestFullPrCiBaseCommit
+], [281, 0, 'b5e6d7bbf926f7dbc67239cb516439445d20937c']);
+assert.deepEqual(
+  manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.map((url) => Number(url.match(/\\/runs\\/(\\d+)$/)?.[1])),
+  [50658428714, 50658428680, 50658428689, 50658428712, 50658428816, 50658428904, 50658428696, 50658428722, 50658428686, 50658428700, 50658428718, 50658428749, 50658428877, 50658428697, 50658428821, 50658428720, 50658428688, 50658428872, 50658428851]
+);
+assert.deepEqual([
+  manifest.currentPrCandidateVerification.latestFullPrCiFailedWorkflows,
+  manifest.currentPrCandidateVerification.latestFullPrCiActiveWorkflows
+], [0, 0]);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultMetadataAllowlistVerified, true);
 assert.deepEqual(manifest.currentPrCandidateVerification.dataVaultVisibleMetadataFields,
   ['appId','ciphertext','createdAt','id','iv','key','updatedAt','vaultId']);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultMetadataFieldCount, 8);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,
-  manifest.currentPrCandidateVerification.latestFullPrCiCommit);
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '79a78d6d0232ced7138def774c7d279b73bde88d');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length, 19);
 assert.deepEqual([manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows, manifest.currentPrCandidateVerification.latestFullPrCiConclusion], [19, 'success']);
 assert.equal(manifest.currentPrCandidateVerification.inventoryAuditWorkflowSteps, 82);

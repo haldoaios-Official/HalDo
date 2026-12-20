@@ -71,16 +71,19 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 
 ## Aktueller PR-288-Testnachweis – 20.12.2026
 
-- Exakter vollständig geprüfter Runtime-/Test-Code-Head: `79a78d6d0232ced7138def774c7d279b73bde88d`.
-- Frische vollständige PR-CI auf diesem Commit: **19/19 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**. Das App-Inventar-Audit bestand **82/82 Job-Schritte**; das Acceptance-Gate meldete ausdrücklich `PASS`.
-- DataVault und Professional Suite: **65/65 echte Haupt-Shell-/Chromiumchecks**. Anwälte, Gesetze und Logo/Patent bestehen Responsive-Fenster-/Overflowtests bei **390 px, 360 px und 320 px** sowie Tab- und Shift+Tab-Navigation. Alle drei Fach-Apps bleiben `partial`.
-- Separate Farbige-3D-Anatomie-Prüfung: **34/34 Browserchecks**, **179/179 lokale GLB-Teile** im sichtbaren WebGL-Skelett-Viewer geladen; persönliches 240×320-Porträt erfolgreich dekodiert.
-- Windows-NVDA: **29/29 echte Sprachansagen**, **31/31 Gesamtprüfungen** über acht Apps. Experience System: **40/40 Chromiumchecks**; dynamische Formular-Accessibility 45/45, Basis 3/3, natives Autofill 5/5.
+- Detaillierter App-/Runtime-Code-Test-Head: `79a78d6d0232ced7138def774c7d279b73bde88d`; Professional Suite/DataVault **65/65**, Anatomie **34/34** und die zugehörigen App-Suites sind an diesen exakten Teststand gebunden.
+- Letzter vollständig geprüfter PR-Branch-Head vor diesem Dokumentations-/Testnachtrag: `03f811e380cf4e39a1c5c83e6ec7beecbd43b539`; **19/19 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv; Inventar-Audit **82/82 Schritte**, Acceptance Gate `PASS`. [Gesamte Check-Suite](https://github.com/haldoaios-Official/HalDo/commit/03f811e380cf4e39a1c5c83e6ec7beecbd43b539/checks).
+- Zwischen dem Code-Test-Head und dem vollständigen Branch-CI-Head liegen 14 Commits. Der exakte GitHub-Vergleich umfasst nur Workflow-Konfiguration, dieses README, Acceptance-Evidenz, Gate-Dokumentation, Worklog, Projektkatalog und Acceptance-Gate-Testvertrag; keine App-Runtime-Datei wurde geändert.
+- DataVault und Professional Suite: **65/65 echte Haupt-Shell-/Chromiumchecks**. Anwälte, Gesetze und Logo/Patent bestehen Fenster-/Overflowtests bei **390 px, 360 px und 320 px** sowie Tab- und Shift+Tab-Navigation. Alle drei Fach-Apps bleiben `partial`.
+- Farbige 3D-Anatomie: **34/34 Browserchecks**, **179/179 lokale GLB-Teile** im sichtbaren WebGL-Skelett-Viewer und persönliches 240×320-Porträt dekodiert. Kein klinischer Vollständigkeits- oder Validierungsnachweis.
+- Windows-NVDA: **29/29 echte Sprachansagen**, **31/31 Gesamtprüfungen**. Kein physischer Lautsprecher-/Kopfhörer-Hörtest.
+- Experience System: **40/40 Chromiumchecks**, dynamische Formular-Accessibility 45/45, Basis 3/3 und natives Autofill 5/5.
 - Media Studios: Musik-/Video-Chromium **34/34**, HalDo-Haupt-Shell **15/15**, Musikprojekt-ZIP-Export und frischer Browser-Restore **12/12**.
-- Die PR-Kandidaten-Produktabnahme bleibt **0 vollständig akzeptiert, 18 partial und 82 Apps mit individueller Abnahme offen**. Für alle 18 partial-Apps bleiben alle neun Release-Gates offen. Die technischen Tests ersetzen weder unabhängigen Sicherheitsreview noch Produktfreigabe.
-- [GitHub Actions – vollständiges Inventar-/Professional-Suite-Audit](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221)
-- [GitHub Actions – Farbige 3D-Anatomie](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145247)
-- [GitHub Actions – Windows NVDA](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145231)
-- [GitHub Actions – Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145241)
-- [GitHub Actions – Media Studios](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145343)
-- PR #288 bleibt **Open / Draft / ungemergt**; der PR-Branch wurde nicht auf GitHub Pages veröffentlicht. `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, kein Deployment, keine Produktfreigabe.
+- Die PR-Kandidatenabnahme bleibt **0 vollständig akzeptiert, 18 partial und 82 Apps mit individueller Abnahme offen**. Für alle 18 partial-Apps bleiben alle neun Release-Gates offen. Die technischen Tests ersetzen weder unabhängigen Sicherheitsreview noch Produktfreigabe.
+- [GitHub Actions – Inventar-/Professional-Suite-Audit](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428851)
+- [GitHub Actions – Farbige 3D-Anatomie](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428718)
+- [GitHub Actions – Windows NVDA](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428700)
+- [GitHub Actions – Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428680)
+- [GitHub Actions – Media Studios](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428686)
+- [GitHub Actions – Arztbuch](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428714)
+- Dieser Dokumentations-/Acceptance-Test-Nachtrag braucht seine eigene vollständige PR-CI. Bis dahin bleibt der zuletzt vollständig geprüfte Parent `03f811e380cf4e39a1c5c83e6ec7beecbd43b539` der letzte grüne Branch-Stand; PR #288 bleibt **Open / Draft / ungemergt** und wurde nicht auf GitHub Pages veröffentlicht. `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, kein Deployment, keine Produktfreigabe.
