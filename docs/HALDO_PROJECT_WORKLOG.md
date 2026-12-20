@@ -1141,3 +1141,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die app-spezifischen Evidence-Einträge `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` dokumentieren nun diese responsive-/Tastatur-Scopes. DataVault-Metadaten sind präzise beschrieben: acht sichtbare technische IndexedDB-Felder bleiben außerhalb des Chiffretexts; sensible Payload-Inhalte bleiben AES-GCM-verschlüsselt.
 - Kein Runtime-Code wurde im vorliegenden Evidenznachfolger geändert. Die drei Fach-Apps bleiben `partial`; **alle neun Freigabe-Gates je App bleiben offen**. Gesamtstatus unverändert: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen.
 - `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Open/Draft/ungemergt. Kein Merge und kein Deployment. Der Evidenz-/Gate-/README-Nachfolger benötigt seinen eigenen vollständigen CI-Lauf.
+
+
+## 2026-12-20 – Acceptance-Gate-SHA-Korrektur nach Evidenzsnapshot
+
+- Die erste Snapshot-CI auf `266dadc` zeigte zwei abhängige Gate-Fehler: Inventory und Router-AI brachen beide im gemeinsamen Schritt `Validate app-specific acceptance evidence and fail-closed release gates` ab. Der Router-Core- und Browservertrag selbst hatte seine Prüfungen bereits bestanden.
+- Ursache: Vier Assertions im Acceptance-Gate erwarteten den PR-Test-Head `3110006c1061cfa84572f7ec81db949358bc06ac` mit einem versehentlich angehängten `40d`. Die Evidence-Datei enthielt den korrekten 40-stelligen SHA.
+- Korrektur: ausschließlich die vier Literal-Erwartungen im Gate-Test auf den exakten 40-stelligen SHA berichtigt; Projektkataloggrößen nachgeführt. Kein Runtime-Code und keine Release-Gates geändert. Vollständige CI auf dem Korrekturcommit erneut erforderlich.

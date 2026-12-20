@@ -365,7 +365,7 @@ const professionalSuiteRecords = evidence.filter((record) => professionalSuiteId
 assert.deepEqual(professionalSuiteRecords.map((record) => record.appId).sort(), [...professionalSuiteIds].sort());
 assert.equal(manifest.mergedPr289CandidateVerification.prNumber, 289);
 assert.equal(manifest.currentPrCandidateVerification.prNumber, 288);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '3110006c1061cfa84572f7ec81db949358bc06ac40d');
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '3110006c1061cfa84572f7ec81db949358bc06ac');
 assert.deepEqual([
   manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,
   manifest.currentPrCandidateVerification.latestFullPrCiConclusion
@@ -396,7 +396,7 @@ for (const record of professionalSuiteRecords) {
   assert.equal(suite.testFile, 'scripts/test-professional-suite-browser.mjs');
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
   assert.deepEqual([suite.passedChecks, suite.totalChecks], [47, 47]);
-  assert.equal(suite.lastSuccessfulCommit, '3110006c1061cfa84572f7ec81db949358bc06ac40d');
+  assert.equal(suite.lastSuccessfulCommit, '3110006c1061cfa84572f7ec81db949358bc06ac');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50638916452');
 }
 
@@ -416,10 +416,10 @@ for (const [appId, suiteId, expectedChecks, testFile] of addedPartialApps) {
   assert.deepEqual([suite.passedChecks, suite.totalChecks], [expectedChecks, expectedChecks]);
   assert.equal(suite.testFile, testFile);
   assert.equal(suite.workflowFile, '.github/workflows/validate-app-inventory-audit.yml');
-  assert.equal(suite.lastSuccessfulCommit, '3110006c1061cfa84572f7ec81db949358bc06ac40d');
+  assert.equal(suite.lastSuccessfulCommit, '3110006c1061cfa84572f7ec81db949358bc06ac');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50638916452');
 }
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '3110006c1061cfa84572f7ec81db949358bc06ac40d');
+assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit, '3110006c1061cfa84572f7ec81db949358bc06ac');
 assert.equal(manifest.currentPrCandidateVerification.dataVaultMetadataAllowlistVerified, true);
 assert.deepEqual(manifest.currentPrCandidateVerification.dataVaultVisibleMetadataFields,
   ['appId','ciphertext','createdAt','id','iv','key','updatedAt','vaultId']);
