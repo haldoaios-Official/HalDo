@@ -78,9 +78,9 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 - Windows-NVDA: **29/29 echte Sprachansagen**, **31/31 Gesamtprüfungen** über acht Apps. Experience System: **40/40 Chromiumchecks**; dynamische Formular-Accessibility 45/45, Basis 3/3, natives Autofill 5/5.
 - Media Studios: Musik-/Video-Chromium **34/34**, HalDo-Haupt-Shell **15/15**, Musikprojekt-ZIP-Export und frischer Browser-Restore **12/12**.
 - Die PR-Kandidaten-Produktabnahme bleibt **0 vollständig akzeptiert, 18 partial und 82 Apps mit individueller Abnahme offen**. Für alle 18 partial-Apps bleiben alle neun Release-Gates offen. Die technischen Tests ersetzen weder unabhängigen Sicherheitsreview noch Produktfreigabe.
-- [GitHub Actions – vollständiges Inventar-/Professional-Suite-Audit](${urls.inventory})
-- [GitHub Actions – Farbige 3D-Anatomie](${urls.anatomy})
-- [GitHub Actions – Windows NVDA](${urls.nvda})
-- [GitHub Actions – Experience System](${urls.experience})
-- [GitHub Actions – Media Studios](${urls.media})
+- [GitHub Actions – vollständiges Inventar-/Professional-Suite-Audit](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145221)
+- [GitHub Actions – Farbige 3D-Anatomie](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145247)
+- [GitHub Actions – Windows NVDA](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145231)
+- [GitHub Actions – Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145241)
+- [GitHub Actions – Media Studios](https://github.com/haldoaios-Official/HalDo/actions/runs/50654145343)
 - PR #288 bleibt **Open / Draft / ungemergt**; der PR-Branch wurde nicht auf GitHub Pages veröffentlicht. `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, kein Deployment, keine Produktfreigabe.
