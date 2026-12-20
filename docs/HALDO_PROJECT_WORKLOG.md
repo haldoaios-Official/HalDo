@@ -812,3 +812,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der Test entsperrt danach ausdrücklich mit der synthetischen Test-Passphrase und liest den zuvor angelegten synthetischen Datensatz erneut über den App-Namespace. Damit wird Datenpersistenz nach Rollback geprüft, ohne echte Mandanten- oder Gesundheitsdaten zu verwenden.
 - Der erfolgreiche Löschpfad bleibt separat geprüft: sofortige Schlüsselentfernung, atomare Metadaten-/Datensatzlöschung sowie Klartextbereinigung in offenen Fach-App-Fenstern.
 - Die neue Fehler-Injektion ist Teil des aktuellen Browservertrags und benötigt einen vollständigen frischen CI-Lauf auf dem neuen Head; sie ist noch kein bestätigtes CI-Ergebnis.
+
+
+### PR #288 – Inventar-CI: Gesetzes-Suchfilter im Lifecycle-Test zurücksetzen – 20.12.2026
+- Der fehlgeschlagene Professional-Suite-Browserlauf auf dem Zwischen-Head `f4fcba058367cd78fbc7dbd6b788d75f6f394060` stoppte beim neuen Fensterschließtest der Gesetze-App: Der vorherige Suchschritt hatte die Trefferliste auf „Grundgesetz“ gefiltert; der Folgeschritt wartete anschließend auf die nicht sichtbare BGB-Merkaktion.
+- Die vorhergehenden DataVault-, Namespacing-, Backup-, Sperr-Race-, Lawyer- und Gesetzes-Such-/Speicherprüfungen waren in diesem Lauf erfolgreich. Der konkrete Fehler war eine Testzustandsabhängigkeit, keine nachgewiesene Laufzeitstörung der Gesetze-App.
+- Korrektur im Browservertrag: Vor dem BGB-Lifecycle-Fall wird das Gesetzes-Suchfeld ausdrücklich geleert; danach wartet der Test auf die sichtbare BGB-Merkaktion und klickt erst dann.
+- Der Test bleibt inhaltlich gleich: Er simuliert eine verzögerte Speicherung, schließt das verwaltete Gesetzesfenster und löst anschließend die Promise auf. Es wird weiterhin geprüft, dass kein Zugriff auf das geschlossene Fenster einen ungefangenen Browserfehler erzeugt.
+- Der korrigierte Browservertrag muss auf einem neuen Head den vollständigen Chromium-Lauf bestehen. Der alte rote Zwischen-Head bleibt historisch rot und wird nicht nachträglich als bestanden markiert.
