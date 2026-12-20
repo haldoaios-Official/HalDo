@@ -894,3 +894,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Lese-, Listen-, Export-, Schreib- und Datensatzlöschvorgänge prüfen die lokale Session gegen die persistente Generation. Schreib- und Datensatzlöschtransaktionen prüfen die Generation zusätzlich innerhalb derselben IndexedDB-Transaktion und verlangen vorhandene Tresormetadaten. Eine erkannte veraltete Sitzung löscht ihren Arbeitsschlüssel lokal und meldet den gesperrten Zustand.
 - Der Chromium-Test erweitert den No-BroadcastChannel-Fall um eine bereits entsperrte dritte Registerkarte mit einem synthetischen Datensatz. Nachdem Tab B den Tresor real gelöscht hat, müssen Lesen, Auflisten und Schreiben in Tab C scheitern; der Status muss `vaultExists=false`, `recordCount=0` und `unlocked=false` melden.
 - Die Änderungen erfordern einen neuen vollständigen Actions-Lauf. Die vorherigen CI-Ergebnisse des älteren Heads werden nicht als Nachweis für diese Änderungen gewertet. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – Veraltete Sitzungen dürfen keine neu erstellte Tresorversion löschen – 20.12.2026
+- Die Generation ist jetzt auch die Berechtigungsgrenze für `deleteVault()`: Der Löschvorgang muss in seiner atomaren IndexedDB-Transaktion dieselbe Generation lesen, an die der lokale Arbeitsschlüssel gebunden ist. Eine alte Registerkarte kann dadurch nicht versehentlich einen nach zwischenzeitlicher Löschung neu erstellten Tresor entfernen.
+- Ein fehlerhafter oder nicht lesbarer persistenter Generationswert führt beim Session-Check ebenfalls zum lokalen Schlüsselentzug.
+- Eine zusätzliche Chromium-Regression erstellt eine neue Tresorversion nach einer erfolgreichen Löschung und lässt eine Registerkarte mit altem, nicht benachrichtigtem Schlüssel eine Löschung versuchen. Erwartet wird eine gezielte Ablehnung und der unveränderte neue Tresor samt synthetischem Datensatz.

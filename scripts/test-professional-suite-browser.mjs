@@ -775,16 +775,20 @@ try{
     await pageE.evaluate(()=>window.__haldoNoChannelCreateRelease());
     await pageE.waitForFunction(()=>window.__haldoNoChannelCreateSettled===true,null,{timeout:15000});
     const staleSessionAccess=await pageE3.evaluate(async id=>{
-      let readError='',listError='',writeError='';
+      let readError='',listError='',writeError='',deleteError='';
       try{await window.HalDo.DataVault.get(id);}catch(error){readError=error&&error.message||String(error);}
       try{await window.HalDo.DataVault.list();}catch(error){listError=error&&error.message||String(error);}
       try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Stale session write must fail'});}catch(error){writeError=error&&error.message||String(error);}
+      // The local key is revoked by the first stale access; a separate later
+      // regression below validates that an old session cannot delete a new vault.
+      try{await window.HalDo.DataVault.deleteVault();}catch(error){deleteError=error&&error.message||String(error);}
       const status=await window.HalDo.DataVault.getStatus();
-      return {readError,listError,writeError,status,unlocked:window.HalDo.DataVault.isUnlocked()};
+      return {readError,listError,writeError,deleteError,status,unlocked:window.HalDo.DataVault.isUnlocked()};
     },oldRecordId);
     assert.match(staleSessionAccess.readError,/in einer anderen Registerkarte gelöscht/);
     assert.match(staleSessionAccess.listError,/gesperrt|gelöscht/);
     assert.match(staleSessionAccess.writeError,/gesperrt|gelöscht/);
+    assert.match(staleSessionAccess.deleteError,/gesperrt/);
     assert.equal(staleSessionAccess.status.vaultExists,false);
     assert.equal(staleSessionAccess.status.recordCount,0);
     assert.equal(staleSessionAccess.status.unlocked,false);
@@ -817,6 +821,43 @@ try{
     await contextE.close();
   }
   pass('Persistent IndexedDB deletion generation rejects stale creates and revokes an already-unlocked tab session even when BroadcastChannel is unavailable.');
+
+  const pageE4=await contextE.newPage();
+  await pageE4.addInitScript(()=>{
+    Object.defineProperty(window,'BroadcastChannel',{value:undefined,configurable:true});
+  });
+  pageE4.on('pageerror',e=>errors.push(e.message));
+  await pageE4.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageE4.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageE4);
+  const recreate=await pageE2.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+  assert.deepEqual(recreate,{created:true,unlocked:true});
+  const freshRecordId=await pageE2.evaluate(()=>window.HalDo.DataVault.put({
+    appId:'anwaelte-pro',title:'Synthetic fresh vault marker',body:'Must survive stale old-session delete attempt.'
+  }));
+  const oldUnlock=await pageE4.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  assert.deepEqual(oldUnlock,{unlocked:true});
+  // Advance the generation from the peer tab, then recreate the vault again.
+  await pageE2.evaluate(()=>window.HalDo.DataVault.deleteVault());
+  const secondRecreate=await pageE2.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+  assert.deepEqual(secondRecreate,{created:true,unlocked:true});
+  const protectedFreshRecord=await pageE2.evaluate(()=>window.HalDo.DataVault.put({
+    appId:'anwaelte-pro',title:'Synthetic newest vault marker',body:'Must remain after stale delete.'
+  }));
+  const oldDelete=await pageE4.evaluate(async()=>{
+    try{await window.HalDo.DataVault.deleteVault();return {accepted:true,error:''};}
+    catch(error){return {accepted:false,error:error&&error.message||String(error)};}
+  });
+  assert.equal(oldDelete.accepted,false,'A stale session must not delete a newer vault incarnation.');
+  assert.match(oldDelete.error,/Sitzung ist veraltet/);
+  const survivingVault=await pageE2.evaluate(async id=>({
+    status:await window.HalDo.DataVault.getStatus(),
+    record:await window.HalDo.DataVault.get(id,'anwaelte-pro')
+  }),protectedFreshRecord);
+  assert.equal(survivingVault.status.vaultExists,true);
+  assert.equal(survivingVault.status.recordCount,1);
+  assert.equal(survivingVault.record.title,'Synthetic newest vault marker');
+  pass('A stale no-channel session cannot delete a newer vault after a delete/re-create cycle.');
 
   contextD=await browser.newContext();
   const pageD=await contextD.newPage();

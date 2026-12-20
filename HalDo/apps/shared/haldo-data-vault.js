@@ -544,6 +544,13 @@
         throw new Error('Der Tresor wurde in einer anderen Registerkarte gelöscht. Bitte neu entsperren.');
       }
       return sessionGeneration;
+    }).catch(function (error) {
+      // Invalid/corrupt generation metadata is fail-closed too: no stale key may remain usable.
+      if (sessionKeys.get(VAULT_ID) === key) {
+        clearSessionKey();
+        dispatchLockEvent('generation-invalid');
+      }
+      throw error;
     });
   }
 
@@ -1096,7 +1103,8 @@
   }
 
   function deleteVault() {
-    requireKey();
+    var deletingKey = requireKey();
+    var deletingSessionGeneration = sessionGenerationFor(deletingKey);
     if (vaultDeletionInProgress) {
       return Promise.reject(new Error('Eine HalDo DataVault-Löschung läuft bereits.'));
     }
@@ -1122,6 +1130,11 @@
           currentGeneration = readDeletionGeneration(generationRequest.result);
         } catch (error) {
           tx.__haldoAbortError = error;
+          try { tx.abort(); } catch (_) {}
+          return;
+        }
+        if (currentGeneration !== deletingSessionGeneration) {
+          tx.__haldoAbortError = new Error('Die Tresorsitzung ist veraltet. Bitte den aktuellen Tresor erneut entsperren, bevor du ihn löschst.');
           try { tx.abort(); } catch (_) {}
           return;
         }
