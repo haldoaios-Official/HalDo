@@ -71,9 +71,10 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 
 ## Aktueller PR-288-Testnachweis – 20.12.2026
 
-- Exakter Produkt-/Test-Head: `3110006c1061cfa84572f7ec81db949358bc06ac`.
+- Exakter Produkt-/Test-Head: `724966e33967eeaa766b2ec944dc6e8fc1151aff`.
 - Vollständige frische PR-CI: **19/19 Workflows erfolgreich**, **0 fehlgeschlagen**, **0 aktiv**; Inventar-Audit **82/82 Schritte**.
-- DataVault und Professional Suite: **47/47 echte Haupt-Shell-/Chromium-Checks**. Die sechs neuen Prüfungen bestätigen bei **390 × 844 px** die Fenstergrenzen und den Verzicht auf horizontalen Inhaltsüberlauf in Anwälte, Gesetze und Logo/Patent sowie die jeweilige Tastatur-Tab-Reihenfolge.
+- DataVault und Professional Suite: **53/53 echte Haupt-Shell-/Chromium-Checks**.
+- Anwälte, Gesetze und Logo/Patent wurden jeweils bei **390 × 844 px, 360 px und 320 px** auf Fenstergrenzen und horizontalen Inhaltsüberlauf geprüft; die Tastatur-Tab-Reihenfolge ist für alle drei Arbeitsbereiche bestätigt.
 - Die drei Fach-Apps bleiben **partial**. Alle neun Abnahme-Gates je App bleiben offen. Die Tests belegen keine externe Rechtsberatung, Markenfreigabe, Patentierbarkeit oder Online-Anmeldung.
-- [GitHub Actions – vollständiger Inventar-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50638916452)
+- [GitHub Actions – vollständiger Inventar-/Professional-Suite-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/50642835757)
 - PR #288 bleibt Draft und ungemergt; der PR-Branch wurde nicht auf GitHub Pages veröffentlicht. `main` wurde nicht verändert.
