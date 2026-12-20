@@ -261,19 +261,30 @@ try{
     const entries=await window.HalDo.DataVault.list('data-vault');
     for(const entry of entries){
       const payload=await window.HalDo.DataVault.get(entry.id,'data-vault');
-      if(payload&&payload.title==='Synthetic DataVault manager record')return payload;
+      if(payload&&payload.title==='Synthetic DataVault manager record')return {id:entry.id,payload};
     }
     return null;
   });
   assert.ok(managerRecord,'The visible DataVault manager form must create a readable record in its own namespace.');
-  assert.equal(managerRecord.appId,'data-vault');
-  assert.equal(managerRecord.body,'Synthetic DataVault manager body marker');
+  assert.equal(managerRecord.payload.appId,'data-vault');
+  assert.equal(managerRecord.payload.body,'Synthetic DataVault manager body marker');
   const managerRows=await rawRows(page);
-  const managerRow=managerRows.find(row=>row.appId==='data-vault');
-  assert.ok(managerRow,'The manager record must be tagged with the data-vault namespace.');
+  const managerRow=managerRows.find(row=>row.id===managerRecord.id);
+  assert.ok(managerRow&&managerRow.appId==='data-vault','The manager record must be tagged with the data-vault namespace.');
   assert.ok(!JSON.stringify(managerRow).includes('Synthetic DataVault manager body marker'),
     'The manager record body must remain encrypted in IndexedDB.');
-  pass('The visible DataVault manager saves and reads back its own data-vault namespace while keeping the record body encrypted.');
+  await page.once('dialog',dialog=>dialog.accept());
+  await vaultWindow.getByRole('button',{name:'Datensatz Synthetic DataVault manager record löschen'}).click();
+  await vaultWindow.getByText('Synthetic DataVault manager record',{exact:true})
+    .waitFor({state:'detached',timeout:15000});
+  const managerCleanup=await page.evaluate(async()=>{
+    const records=await window.HalDo.DataVault.list('data-vault');
+    const status=await window.HalDo.DataVault.getStatus();
+    return {namespaceRecords:records.length,totalRecords:status.recordCount};
+  });
+  assert.deepEqual(managerCleanup,{namespaceRecords:0,totalRecords:2},
+    'The temporary manager record must be removed through its visible delete action, leaving the two fixture records intact.');
+  pass('The visible DataVault manager saves, reads and deletes a data-vault namespaced record; IndexedDB never exposes its body in plaintext.');
 
   await page.evaluate(()=>window.HalDo.DataVault.lockAll());
   await page.waitForFunction(()=>{
