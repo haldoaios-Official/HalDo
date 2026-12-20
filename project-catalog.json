@@ -5,7 +5,7 @@
     "commit": "b5e6d7bbf926f7dbc67239cb516439445d20937c",
     "ref": "main"
   },
-  "fileCount": 1017,
+  "fileCount": 1018,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -164,7 +164,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1661
+      "size": 1912
     },
     {
       "path": ".github/workflows/validate-live-wallpapers.yml",
@@ -885,7 +885,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 32387
+      "size": 32972
     },
     {
       "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 208345
+      "size": 209817
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6675,6 +6675,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 2533
+    },
+    {
+      "path": "scripts/test-provider-center-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 11767
     },
     {
       "path": "scripts/test-qr-apps-browser.mjs",

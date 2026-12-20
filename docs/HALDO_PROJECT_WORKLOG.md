@@ -1259,3 +1259,11 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Diese Grenze wurde als `knownLimitations` und `assetProvenanceAudit` beim Anatomie-Evidenzeintrag strukturiert erfasst. Der Acceptance-Test prüft ausdrücklich die Dateizahlen, adult-male-Abstammung, fehlende unabhängige Spezimenvalidierung und fail-closed-Verfügbarkeit. Die Anatomie bleibt `partial`; kein Release-Gate wurde geschlossen.
 - Der vollständige CI-Nachweis bleibt getrennt vom App-Code-Teststand 79a78d6. Dieser Provenienz-/Dokumentations-Nachtrag benötigt seinen eigenen vollständigen PR-CI-Lauf. `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Kein Merge und kein Deployment.
 
+## 2026-12-20 – Provider Center: gezielte Legacy-Key-Sicherheitsregression
+
+- Der bestehende API-Key-Manager bleibt im Nur-Hinweis-Modus. Die Runtime wurde in diesem Schritt nicht geändert: keine neue Schlüssel-Eingabe, kein Klartext-Export, kein Login-/Tenant-Versprechen und kein Providerverkehr.
+- Neue echte Haupt-Shell-/Playwright-Suite: `scripts/test-provider-center-browser.mjs`. Sie nutzt ausschließlich synthetische Marker und prüft den leeren Zustand, die Anzeige nur von Providernamen statt Secret-Werten, fehlende Eingabe-/Exportflächen, keine Provider-Endpunktaufrufe, Löschabbruch und bestätigte lokale Bereinigung.
+- Zusätzliche Negativfälle: beschädigtes Legacy-JSON bleibt sichtbar nicht verifizierbar; verweigerter `localStorage.getItem`-Zugriff wird nicht als leer interpretiert; ein künstlicher `QuotaExceededError` erhält den vorherigen gespeicherten Wert und lässt die Warnung sichtbar.
+- Die Suite wurde in `.github/workflows/validate-jarvis-provider.yml` aufgenommen (Syntaxprüfung plus echter Browserlauf) und im Multi-User-Masterplan dokumentiert. Der Projektkatalog wurde um die neue Testdatei ergänzt; Bytegrößen der geänderten Einträge sind synchronisiert.
+- Dieser Testnachtrag muss auf seinem eigenen neuen PR-Head durch den vollständigen 19-Workflow-Lauf bestehen. Bis dahin bleibt `b2b6420091dc29956577b156cd46bdbe7198a8bc` der letzte vollständig grüne Head. Kein Merge, kein Deployment und keine Produktfreigabe.
+
