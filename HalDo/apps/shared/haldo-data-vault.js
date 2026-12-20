@@ -851,6 +851,26 @@
     });
   }
 
+  function requireRecordNamespace(appId) {
+    if (typeof appId !== 'string' || !appId.trim()) {
+      throw new Error('Ein App-Namespace muss für Lese-, Listen- und Löschvorgänge angegeben werden.');
+    }
+    return normalizeAppId(appId);
+  }
+
+  // Public record access is always namespace-scoped. The vault manager keeps
+  // its all-record view inside this module and does not use these public wrappers.
+  function getForApp(id, appId) {
+    return get(id, requireRecordNamespace(appId));
+  }
+
+  function listForApp(appId) {
+    return list(requireRecordNamespace(appId));
+  }
+
+  function deleteRecordForApp(id, appId) {
+    return deleteRecord(id, requireRecordNamespace(appId));
+  }
   function get(id, expectedAppId) {
     var key = requireKey();
     var sessionGeneration = sessionGenerationFor(key);
@@ -1447,9 +1467,9 @@
     lockAll: lockAll,
     isUnlocked: isUnlocked,
     put: put,
-    get: get,
-    list: list,
-    deleteRecord: deleteRecord,
+    get: getForApp,
+    list: listForApp,
+    deleteRecord: deleteRecordForApp,
     exportEncryptedBackup: exportEncryptedBackup,
     importEncryptedBackup: importEncryptedBackup,
     deleteVault: deleteVault,
@@ -1492,9 +1512,9 @@
       lock: lock,
       isUnlocked: isUnlocked,
       put: put,
-      get: get,
-      list: list,
-      deleteRecord: deleteRecord,
+      get: getForApp,
+      list: listForApp,
+      deleteRecord: deleteRecordForApp,
       exportEncryptedBackup: exportEncryptedBackup,
       importEncryptedBackup: importEncryptedBackup,
       deleteVault: deleteVault,
