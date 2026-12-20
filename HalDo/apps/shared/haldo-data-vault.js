@@ -1440,7 +1440,7 @@
             root.querySelector('[data-vault-record-form]').addEventListener('submit', function (event) {
               event.preventDefault();
               var form = event.currentTarget;
-              put({ title: form.elements.title.value.trim(), body: form.elements.body.value }).then(function () {
+              put({ appId: 'data-vault', title: form.elements.title.value.trim(), body: form.elements.body.value }).then(function () {
                 form.reset();
                 notice('Datensatz verschlüsselt gespeichert.', 'success');
                 render();

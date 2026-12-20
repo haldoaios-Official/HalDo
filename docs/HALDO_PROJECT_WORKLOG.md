@@ -1282,3 +1282,9 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - README und pädiatrisches Quellenregister wurden mit dem vollständigen Geometriebericht synchronisiert; der frühere 150/178-Untervergleich ist als überholt korrigiert. Die Profile `infant` und `neonate` bleiben `not_provided`; kein unabhängiges Säuglings-/Neugeborenen-Ganzkörpermodell wird behauptet.
 - Dieser Runtime-/Test-/Dokumentationscommit benötigt seine eigene vollständige PR-CI. Bis alle neuen Checks erfolgreich sind, bleibt `026cc2c` der letzte laufende Branch-Head und `b2b6420` der letzte vollständig grüne Head. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment, keine Produktfreigabe.
 
+## 2026-12-20 – DataVault Pro: Speichern im eigenen Namespace
+
+- Bei der Prüfung der sichtbaren DataVault-Pro-Verwaltung wurde ein echter Integrationsfehler gefunden: Das Formular rief die öffentliche namespace-pflichtige `DataVault.put()`-API ohne `appId` auf. Die API hat den Speicherversuch deshalb korrekt fail-closed abgewiesen.
+- Das Verwaltungsformular versieht eigene Einträge jetzt explizit mit `appId: data-vault`; die drei Fach-Apps behalten ihre getrennten Namespace-IDs.
+- Die bestehende echte Haupt-Shell-/Chromium-Suite erhält eine Regression, die das Formular bedient, den Eintrag über `list('data-vault')` und `get(..., 'data-vault')` zurückliest und prüft, dass der Inhalt im IndexedDB-Datensatz nicht im Klartext erscheint.
+- Die neue Regression ist noch nicht als bestanden gewertet. Der neue PR-Head benötigt den vollständigen CI-Lauf; die bisherige 65/65-Aussage gehört weiterhin nur zum vorherigen geprüften Teststand. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
