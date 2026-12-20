@@ -1506,6 +1506,31 @@ try{
       assert.ok(metrics.bottom<=metrics.viewportHeight,app.label+' window must remain inside the mobile viewport height.');
       assert.ok(metrics.scrollWidth<=metrics.clientWidth+2,app.label+' must not have horizontal content overflow at '+width+'px.');
       pass(app.label+' stays inside the '+width+'px viewport without horizontal content overflow.');
+      if(app.id==='anwaelte-pro'){
+        const firstInput=root.locator('[data-workspace-form] input').first();
+        await firstInput.focus();
+        await page.keyboard.press('Tab');
+        const focus=await root.evaluate(element=>({moved:element.querySelector('[data-workspace-form] input')!==document.activeElement,inside:element.contains(document.activeElement)}));
+        assert.equal(focus.moved,true,'Lawyer workspace Tab must advance to another native field at '+width+'px.');
+        assert.equal(focus.inside,true,'Lawyer workspace keyboard focus must stay inside the work area at '+width+'px.');
+      }else if(app.id==='gesetze-pro'){
+        const search=root.locator('[data-law-search]');
+        await search.focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await root.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').evaluate(el=>el===document.activeElement),true,'Law library Tab must reach the official source at '+width+'px.');
+        await page.keyboard.press('Tab');
+        assert.equal(await root.locator('[data-law-save="GG"]').evaluate(el=>el===document.activeElement),true,'Law library Tab must reach the encrypted-save action at '+width+'px.');
+      }else if(app.id==='logo-patent-pro'){
+        const name=root.locator('[data-brand-name]');
+        await name.focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await root.locator('[data-brand-sub]').evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the subtitle at '+width+'px.');
+        await page.keyboard.press('Tab');
+        assert.equal(await root.locator('[data-brand-color]').evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the color picker at '+width+'px.');
+        await page.keyboard.press('Tab');
+        assert.equal(await root.locator('[data-brand-shape]').evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the shape selector at '+width+'px.');
+      }
+      pass(app.label+' keyboard navigation remains reachable at '+width+'px.');
       await closeManagedWindow(page,root);
     }
   }

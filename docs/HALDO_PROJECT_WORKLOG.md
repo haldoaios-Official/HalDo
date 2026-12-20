@@ -1165,3 +1165,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Zusätzliche app-spezifische Belege im selben Lauf: Atemtrainer 8/8; Reiseplaner/Packliste 17/17; Documents Pro 8/8; Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10; Fitness 13/13 plus JSON-Backup/Wiederherstellung 11/11; QR Studio 9/9 und QR Sticker 6/6.
 - Acceptance-Evidenz und Gate-Testvertrag werden im nachfolgenden Snapshot auf exakt diesen Head aktualisiert. Die Fach-Apps bleiben `partial`; alle neun Release-Gates je App bleiben offen. Gesamtstatus: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen.
 - `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Kein Merge und kein Deployment. Der Evidenzsnapshot benötigt seinen eigenen vollständigen CI-Lauf.
+
+
+## 2026-12-20 – Tastaturnavigation bei 360 px und 320 px
+
+- Die responsive Prüfungen der Professional Suite werden um Tastatur-Sequenzen bei 360 px und 320 px ergänzt. Für Anwälte muss Tab im Arbeitsbereich zum nächsten nativen Feld wechseln; in Gesetze werden amtlicher Quellenlink und verschlüsselte Merken-Aktion erreicht; im Logo-Studio folgen Untertitel, Farbwahl und Formauswahl.
+- Je App und Breite entsteht ein eigener PASS-Block: sechs neue Tastaturprüfungen (drei Arbeitsbereiche × zwei schmale Viewports). Die bisherigen 390-px-Keyboardtests sowie Fenster-/Overflowtests bei 390/360/320 bleiben bestehen.
+- Reiner Test-/Dokumentationscommit; keine neue Runtime- oder Releasefreigabe. Der exakte Commit benötigt vollständige frische PR-CI.
