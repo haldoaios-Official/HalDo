@@ -936,3 +936,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Assertion suchte bisher case-sensitiv nach `/Sitzung ist veraltet/`. Das traf nicht, weil `Sitzung` im zusammengesetzten Wort `Tresorsitzung` kleingeschrieben ist. Es handelte sich um eine zu enge Test-Regex, nicht um einen Laufzeit- oder Sicherheitsfehler.
 - Der Test erwartet jetzt `/Tresorsitzung ist veraltet/`. Der alte Tab muss weiterhin abgewiesen werden; anschließend wird der neue Tresor samt synthetischem Datensatz weiterhin überprüft. Kein Sicherheits- oder Funktionscheck wurde entfernt oder abgeschwächt.
 - Der echte Mehrtab-Chromiumlauf muss auf dem neuen Head vollständig wiederholt werden. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+
+### PR #288 – Direkter DataVault-Leselauf: Sperrfehlermeldung präzise prüfen – 20.12.2026
+
+- Der frische Mehrtab-Chromiumlauf auf Head `f72045a` bestätigte erneut die Galerie (390-px-Layout und IndexedDB-Bildspeicher), Fitness und den Fitness-JSON-Backup-Restore. Im DataVault-Test liefen zuvor Verschlüsselung, Workspace-Schutz, BroadcastChannel-Handshakes, parallele Löschungen, Namespace-/Backup-Prüfungen sowie die persistente Löschgeneration einschließlich No-BroadcastChannel-Tab erfolgreich.
+- Ein direkter `DataVault.get()`-Race-Test pausiert die AES-GCM-Entschlüsselung, sperrt anschließend den Tresor und setzt erst danach die Entschlüsselung fort. Der Aufruf gab keinen Klartext zurück, sondern wurde mit der kanonischen Meldung `HalDo DataVault ist gesperrt. Bitte zuerst entsperren.` abgewiesen.
+- Die alte Assertion erwartete hier fälschlich dieselbe spezifische Formulierung wie `DataVault.list()` (`Der Tresor wurde während des Lesens gesperrt.`). `get()` prüft nach der Entschlüsselung die persistente Sitzungsgeneration und liefert bei bereits entzogenem Schlüssel die allgemeine, korrekte Sperrmeldung. Der Laufzeitcode ist dabei unverändert und verweigert den Zugriff.
+- Die Regression prüft jetzt die drei relevanten Eigenschaften direkt: `get()` liefert keinen Payload (`ok === false`), die Fehlermeldung kennzeichnet die gesperrte Sitzung und `getStatus().unlocked` ist weiterhin `false`. Die strengere spezifische `list()`-Race-Assertion bleibt unverändert bestehen. Kein Funktions- oder Sicherheitscheck wurde entfernt.
+- Danach muss der vollständige DataVault-Chromiumlauf erneut den alten-tab Delete/Re-create-Fall und den Erhalt des neu erstellten Tresors samt synthetischem Marker-Datensatz nachweisen. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.

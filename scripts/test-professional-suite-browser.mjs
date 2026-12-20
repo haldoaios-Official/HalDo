@@ -1084,9 +1084,13 @@ try{
     assert.equal(directLockCount,1);
     await page.evaluate(()=>window.__haldoDirectDecryptRelease());
     await page.waitForFunction(()=>window.__haldoDirectVaultGetSettled===true,null,{timeout:15000});
-    const directVaultResult=await page.evaluate(()=>window.__haldoDirectVaultGetResult);
-    assert.equal(directVaultResult.ok,false,'DataVault.get() must not resolve plaintext after the key is cleared.');
-    assert.match(directVaultResult.message,/während des Lesens gesperrt/i);
+    const directVaultResult=await page.evaluate(()=>({
+      outcome:window.__haldoDirectVaultGetResult,
+      status:window.HalDo.DataVault.getStatus()
+    }));
+    assert.equal(directVaultResult.outcome.ok,false,'DataVault.get() must not resolve plaintext after the key is cleared.');
+    assert.match(directVaultResult.outcome.message,/gesperrt/i,'A get() completing after lock must reject with a locked-session error.');
+    assert.equal(directVaultResult.status.unlocked,false,'The direct read race must leave the shared DataVault locked.');
   } finally {
     await page.evaluate(()=>{
       if(typeof window.__haldoRestoreDirectDecrypt==='function') window.__haldoRestoreDirectDecrypt();
