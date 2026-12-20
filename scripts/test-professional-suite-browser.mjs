@@ -425,13 +425,14 @@ try{
   assert.deepEqual(isolation.lawyer,['anwaelte-pro']);assert.deepEqual(isolation.brand,['logo-patent-pro']);
   assert.equal(isolation.foreignGet,null);assert.equal(isolation.foreignDelete,false);assert.equal(isolation.switchRejected,true);
   const unscopedRecordAccess=await page.evaluate(async id=>{
-    const results={get:false,list:false,deleteRecord:false};
+    const results={put:false,get:false,list:false,deleteRecord:false};
+    try{await window.HalDo.DataVault.put({title:'No app namespace'});}catch(error){results.put=/Namespace/.test(error.message);}
     try{await window.HalDo.DataVault.get(id);}catch(error){results.get=/Namespace/.test(error.message);}
     try{await window.HalDo.DataVault.list();}catch(error){results.list=/Namespace/.test(error.message);}
     try{await window.HalDo.DataVault.deleteRecord(id);}catch(error){results.deleteRecord=/Namespace/.test(error.message);}
     return results;
   },ids.clientId);
-  assert.deepEqual(unscopedRecordAccess,{get:true,list:true,deleteRecord:true},
+  assert.deepEqual(unscopedRecordAccess,{put:true,get:true,list:true,deleteRecord:true},
     'Public record reads, listings and deletes must fail closed when no app namespace is supplied.');
   assert.equal((await page.evaluate(()=>window.HalDo.DataVault.getStatus())).recordCount,2,
     'Rejected unscoped access must not mutate either encrypted record.');
