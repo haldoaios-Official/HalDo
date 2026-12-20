@@ -23,8 +23,10 @@
   var sessionKeys = new Map();
   // Invalidates asynchronous unlocks when a manual, remote or page-lifecycle lock occurs.
   var lockEpoch = 0;
-  // Blocks a new local unlock while the atomic vault deletion is in flight.
+  // Blocks new create/unlock operations while an atomic deletion is in flight.
   var vaultDeletionInProgress = false;
+  // Changes whenever a deletion starts, even if it finishes before a pending create resumes.
+  var vaultDeletionEpoch = 0;
   // Tracks concurrent same-origin deletion operations independently. A failed operation
   // must not release the gate while another tab is still deleting the same vault.
   var activeDeletionIds = new Set();
@@ -219,7 +221,8 @@
 
   function guardedWriteIsCurrent(guard) {
     if (!guard) return true;
-    if (lockEpoch !== guard.epoch) return false;
+    if (typeof guard.epoch === 'number' && lockEpoch !== guard.epoch) return false;
+    if (typeof guard.deletionEpoch === 'number' && vaultDeletionEpoch !== guard.deletionEpoch) return false;
     if (guard.requireSessionKey && sessionKeys.get(VAULT_ID) !== guard.key) return false;
     return true;
   }
@@ -244,17 +247,18 @@
           reject(error);
           return;
         }
-        if (guard) guardedWriteTransactions.add(tx);
+        var trackGuardedWrite = !!guard && guard.trackForLock !== false;
+        if (trackGuardedWrite) guardedWriteTransactions.add(tx);
         tx.oncomplete = function () {
-          if (guard) guardedWriteTransactions.delete(tx);
+          if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
           resolve(true);
         };
         tx.onerror = function () {
-          if (guard) guardedWriteTransactions.delete(tx);
+          if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
           reject(tx.error || new Error('IndexedDB-Schreibvorgang fehlgeschlagen.'));
         };
         tx.onabort = function () {
-          if (guard) guardedWriteTransactions.delete(tx);
+          if (trackGuardedWrite) guardedWriteTransactions.delete(tx);
           reject(tx.error || new Error(guard && guard.errorMessage || 'IndexedDB-Schreibvorgang wurde abgebrochen.'));
         };
         try {
@@ -293,9 +297,16 @@
 
   function create(passphrase) {
     assertSecureRuntime();
+    if (vaultDeletionInProgress) {
+      return Promise.reject(new Error('Der Tresor wird gerade gelöscht. Erstellen ist vorübergehend gesperrt.'));
+    }
     var normalized = normalizePassphrase(passphrase);
     var operationEpoch = lockEpoch;
+    var operationDeletionEpoch = vaultDeletionEpoch;
     return getVaultMeta().then(function (existing) {
+      if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+        throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
+      }
       if (existing) throw new Error('Ein HalDo DataVault existiert bereits. Bitte entsperren oder das Backup importieren.');
       var salt = randomBytes(16);
       return deriveKey(normalized, salt).then(function (key) {
@@ -306,6 +317,9 @@
           key,
           encoder.encode('HALDO-DATAVAULT-V1-KEY-CHECK')
         ).then(function (cipher) {
+          if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+            throw new Error('Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.');
+          }
           var meta = {
             id: VAULT_ID,
             version: 1,
@@ -319,8 +333,16 @@
           };
           return idbWrite(['vaults'], function (tx) {
             tx.objectStore('vaults').add(meta);
+          }, {
+            deletionEpoch: operationDeletionEpoch,
+            trackForLock: false,
+            errorMessage: 'Tresorerstellung wurde durch eine Tresorlöschung abgebrochen.'
           }).then(function () {
-            if (lockEpoch !== operationEpoch) return { created: true, unlocked: false };
+            if (lockEpoch !== operationEpoch ||
+                vaultDeletionInProgress ||
+                vaultDeletionEpoch !== operationDeletionEpoch) {
+              return { created: true, unlocked: false };
+            }
             sessionKeys.set(VAULT_ID, key);
             dispatchUnlockEvent('create');
             emitAudit('vault-create', 'success', 'encrypted-vault', 0);
@@ -446,6 +468,7 @@
   function activateDeletionOperation(operationId) {
     if (!operationId) return false;
     var alreadyActive = activeDeletionIds.has(operationId);
+    if (!alreadyActive) vaultDeletionEpoch += 1;
     activeDeletionIds.add(operationId);
     vaultDeletionInProgress = activeDeletionIds.size > 0;
     return !alreadyActive;

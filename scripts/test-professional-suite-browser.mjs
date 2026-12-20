@@ -604,6 +604,98 @@ try{
   }
   pass('A pending first-time AES-GCM vault creation stays locked when a manual lock arrives before key activation.');
 
+  // A second tab creates and then deletes the vault while this tab is paused
+  // immediately before its own first metadata write. The late create must not
+  // recreate metadata after the real deletion transaction has committed.
+  await pageC.evaluate(async pass=>{
+    await window.HalDo.DataVault.unlock(pass);
+    await window.HalDo.DataVault.deleteVault();
+    const status=await window.HalDo.DataVault.getStatus();
+    if(status.vaultExists||status.unlocked) throw new Error('Precondition: the race-test vault must be deleted and locked.');
+  },PASS);
+  const pageC2=await contextC.newPage();
+  pageC2.on('pageerror',e=>errors.push(e.message));
+  await pageC2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageC2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageC2);
+  const delayedCreateDeleteSetup=await pageC.evaluate(pass=>{
+    const vault=window.HalDo.DataVault;
+    const subtle=window.crypto.subtle;
+    const originalEncrypt=subtle.encrypt;
+    const originalDescriptor=Object.getOwnPropertyDescriptor(subtle,'encrypt');
+    let intercepted=false;
+    window.__haldoCreateDeleteRaceStarted=false;
+    window.__haldoCreateDeleteRaceRelease=null;
+    window.__haldoCreateDeleteRaceSettled=false;
+    window.__haldoCreateDeleteRaceResult=null;
+    Object.defineProperty(subtle,'encrypt',{
+      configurable:true,
+      writable:true,
+      value:function(){
+        const args=arguments;
+        if(!intercepted){
+          intercepted=true;
+          window.__haldoCreateDeleteRaceStarted=true;
+          return new Promise((resolve,reject)=>{
+            window.__haldoCreateDeleteRaceRelease=function(){
+              Promise.resolve(originalEncrypt.apply(subtle,args)).then(resolve,reject);
+            };
+          });
+        }
+        return originalEncrypt.apply(subtle,arguments);
+      }
+    });
+    window.__haldoRestoreCreateDeleteEncrypt=function(){
+      if(originalDescriptor) Object.defineProperty(subtle,'encrypt',originalDescriptor);
+      else delete subtle.encrypt;
+    };
+    vault.create(pass).then(result=>{
+      window.__haldoCreateDeleteRaceResult={ok:true,result};
+      window.__haldoCreateDeleteRaceSettled=true;
+    },error=>{
+      window.__haldoCreateDeleteRaceResult={ok:false,message:error&&error.message||'Unbekannter Fehler'};
+      window.__haldoCreateDeleteRaceSettled=true;
+    });
+    return true;
+  },PASS);
+  assert.equal(delayedCreateDeleteSetup,true);
+  try {
+    await pageC.waitForFunction(()=>window.__haldoCreateDeleteRaceStarted===true,null,{timeout:15000});
+    const competingCreate=await pageC2.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+    assert.deepEqual(competingCreate,{created:true,unlocked:true},
+      'The competing tab must create the shared vault before it deletes it.');
+    await pageC2.evaluate(()=>window.HalDo.DataVault.deleteVault());
+    const deletionState=await pageC2.evaluate(()=>window.HalDo.DataVault.getStatus());
+    assert.equal(deletionState.vaultExists,false,'The competing tab must finish a real IndexedDB vault deletion.');
+    await pageC.waitForFunction(()=>window.HalDo.DataVault.getStatus().then(status=>!status.deletionInProgress),null,{timeout:10000});
+    await pageC.evaluate(()=>window.__haldoCreateDeleteRaceRelease());
+    await pageC.waitForFunction(()=>window.__haldoCreateDeleteRaceSettled===true,null,{timeout:15000});
+    const lateCreateResult=await pageC.evaluate(async()=>{
+      const state=await window.HalDo.DataVault.getStatus();
+      return {result:window.__haldoCreateDeleteRaceResult,vaultExists:state.vaultExists,recordCount:state.recordCount,unlocked:state.unlocked};
+    });
+    assert.equal(lateCreateResult.result.ok,false,
+      'A pending create must reject when another tab starts and finishes deleting the vault.');
+    assert.match(lateCreateResult.result.message,/Tresorlöschung abgebrochen/,
+      'The rejection must identify the deletion race rather than claim success.');
+    assert.equal(lateCreateResult.vaultExists,false,
+      'A stale create must not recreate vault metadata after the concurrent delete.');
+    assert.equal(lateCreateResult.recordCount,0);
+    assert.equal(lateCreateResult.unlocked,false);
+  } finally {
+    await pageC.evaluate(()=>{
+      if(typeof window.__haldoRestoreCreateDeleteEncrypt==='function') window.__haldoRestoreCreateDeleteEncrypt();
+      if(typeof window.__haldoCreateDeleteRaceRelease==='function'&&!window.__haldoCreateDeleteRaceSettled) window.__haldoCreateDeleteRaceRelease();
+      delete window.__haldoRestoreCreateDeleteEncrypt;
+      delete window.__haldoCreateDeleteRaceStarted;
+      delete window.__haldoCreateDeleteRaceRelease;
+      delete window.__haldoCreateDeleteRaceSettled;
+      delete window.__haldoCreateDeleteRaceResult;
+    });
+    await pageC2.close();
+  }
+  pass('A create paused before its metadata write cannot resurrect the vault after another tab completes an actual IndexedDB deletion.');
+
   contextD=await browser.newContext();
   const pageD=await contextD.newPage();
   pageD.on('pageerror',e=>errors.push(e.message));
