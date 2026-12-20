@@ -687,9 +687,98 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der Schema-Test enthält nun zusätzlich Fälle für E-Mail-Verifizierung, Provider-Consent und Verbindungswiderruf.
 - Statusgrenze: noch keine produktive Auth-/Consent-/Provider-API, keine D1-Bindung und kein Deployment.
 
-### Isolierter Main-Port – NVDA Speech Viewer Timeout-Schutz – 20.12.2026
-- Aus PR #288 wurde ausschließlich die Windows-Speech-Viewer-Reader-Härtung auf einem neuen Branch direkt von `main` (`0c09c34da724648caa12f4c41b8054b560317388`) übernommen: `scripts/read-nvda-speech-viewer.ps1` und `scripts/test-nvda-screenreader.mjs`.
-- Der Reader ersetzt vier blockierende Cross-Process-`SendMessage`-Aufrufe durch `SendMessageTimeoutW`, `SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT` und 1.500-ms-Obergrenze. Ein Timeout ist ein Diagnosefehler, kein erfolgreich gelesener Speech-Viewer-Text.
-- Der NVDA-Test erzwingt diese Grenzen statisch und verlangt 31 Gesamtprüfungen: 29 echte Sprachansagen, eine Reader-Sicherheitsprüfung und einen JavaScript-Fehlercheck. Auf dem Quellcode-Head `4a89e8ddeeda002fb852aef41f372486fcfec9a3` bestand der vollständige PR-CI-Lauf 19/19; der NVDA-Job bestätigte 29/29 Ansagen und 31/31 Gesamtprüfungen.
-- Die Änderung wird bewusst isoliert gegen `main` geprüft; es werden keine der 160 PR-#288-Commits, App-Funktionen, Registry-Änderungen oder UI-Änderungen mitportiert. Der Projektkatalog wurde für die geänderten Dateigrößen synchronisiert.
-- Dieser Branch benötigt einen eigenen vollständigen CI-Lauf gegen `main`, bevor ein Merge in Frage kommt. Das CI belegt die NVDA-Sprachausgabe, ersetzt aber nicht die manuelle Bestätigung des physischen Lautsprecher-/Kopfhörer-Hörtests. Keine App-Freigabe oder Produktabnahme wird dadurch automatisch erteilt.
+## 2026-12-19 – Professional Suite / DataVault auf aktuellem Main
+- PR #292 (sichere API-/Provider-Grundlage) und PR #291 (Voice-/Clone-Isolation) sind bereits in `main` integriert. Der Professional-Suite-Kandidat aus PR #288 wird nicht aus seinem veralteten Main-Snapshot pauschal gemerged, sondern dateiweise auf die aktuelle Shell portiert.
+- Neue Module: gemeinsamer lokaler DataVault mit AES-GCM-256 / PBKDF2-SHA-256, Anwälte, Gesetze und Logo/Patent. Bestehende `app-registry`-ID bleibt der einzige AppStore-Einstieg.
+- Erwarteter A–Z-Stand nach Port: 100 Registry-Apps, 139 eindeutige Zuordnungen, 39 offene Plan-IDs, 236 unbenannte Sollplätze. Die vier neuen Apps bleiben bis zur eigenen Chromium-CI-Abnahme `unverified`.
+- DataVault-Schlüssel sind nur im Arbeitsspeicher; die Nutzdaten liegen lokal verschlüsselt in IndexedDB. Same-Origin-Namespace ist keine harte Sandbox, Tenant- oder Autorisierungsgrenze. Kein produktiver Multi-User-Vault wird behauptet.
+- Anwälte-/Gesetze-/Logo-Patent-Apps sind lokale Organisations- und Entwurfswerkzeuge. Keine Rechtsberatung, amtliche Einreichung, Trademark-Clearance oder Markenfreigabe.
+
+### DataVault: tab-lokaler pagehide-Schutz – 19.12.2026
+- `pagehide` entfernt den Arbeitsschlüssel und entschlüsselte Ansichten nur im betroffenen Tab. Die vorherige Weiterleitung auf `lockAll()` hätte durch `BroadcastChannel` auch andere weiterhin aktive Tabs gesperrt; das ist für tab-lokale Schlüssel nicht das beabsichtigte Verhalten.
+- Das ausdrücklich manuelle globale Sperren und das Löschen des Tresors bleiben weiterhin tabübergreifende Ereignisse. Der Professional-Suite-Chromiumvertrag prüft jetzt beide Pfade: pagehide bleibt lokal, manuelles `lockAll()` sperrt andere Tabs.
+
+### DataVault / Fach-App-Screenreader-Beschriftungen – 19.12.2026
+- Die Suchfelder im gemeinsamen DataVault und in den professionellen Arbeitsbereichen haben jetzt explizite, eindeutige zugängliche Namen statt ausschließlich visueller Platzhalter.
+- Löschaktionen nennen im zugänglichen Namen den konkreten Datensatz; die sichtbare Kurzbeschriftung „Löschen“ bleibt kompakt.
+- Der echte Haupt-Shell-/Chromium-Vertrag prüft die Suche als Searchbox und die datensatzbezogenen Löschaktionen über ihre Accessible Names. Es werden ausschließlich synthetische Testdatensätze verwendet.
+- Diese Änderung ist eine Bedienbarkeits-/Screenreader-Verbesserung; sie behauptet keine vollständige WCAG-Konformität oder externe NVDA-Gerätefreigabe.
+
+### DataVault-Formulare und App-Aktionen – 19.12.2026
+- Passwort-, Backup-Datei-, Titel- und Inhaltsfelder im DataVault sind jetzt eindeutig über Label/ID verbunden. Die IDs werden je Fenster aus einer eindeutigen Fensterkennung abgeleitet, damit mehrere gleichzeitig geöffnete Tresorfenster keine Label-Kollisionen erzeugen.
+- AppStore-Startknöpfe und Gesetzes-Merkaktionen tragen app-/gesetzesspezifische zugängliche Namen; die Gesetzes-Suche hat einen eigenen Accessible Name.
+- Der Chromium-Vertrag prüft diese Namen/Labels im tatsächlichen Haupt-Shell-Kontext zusätzlich zu den vorherigen DataVault- und Fach-App-Such-/Löschprüfungen.
+
+### DataVault-Metadaten-Leserace – 19.12.2026
+- `list()` bindet eine laufende IndexedDB-Metadatenabfrage an den beim Start aktiven Arbeitsschlüssel und dessen Sperr-Epoch.
+- Trifft eine lokale oder tabübergreifende Sperre vor Rückgabe der Liste ein, wird die Abfrage abgelehnt und liefert keine veralteten Datensatz-Metadaten an den Aufrufer.
+- Der Chromium-Vertrag startet eine echte asynchrone IndexedDB-Listenabfrage und sperrt den Tresor unmittelbar im selben Browser-Task. Die nachfolgende Promise-Auflösung muss die Sperre erkennen und die Liste ablehnen.
+
+
+## PR #288 – Professional Suite/DataVault: CI-Abschluss und Teilnachweise – 19.12.2026
+
+### Vollständiger Lauf auf dem Code-Head
+- Exakter Code-Head `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263`: alle **19/19** Pull-Request-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv. PR #288 bleibt Open · Draft · ungemergt; `main` ist durch diese PR-Arbeit unverändert.
+- Echter Haupt-Shell-/Chromium-Vertrag für DataVault und Professional Suite: **31/31** Assertions ([Run #50546441124](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124)).
+- 3D-Anatomie: **34/34** Browserchecks; zusammengesetzter Skelett-Viewer **179/179 GLB-Teile** ([Run #50546441274](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274)).
+- NVDA: **29/29 echte Sprachansagen**, **30/30 Gesamtprüfungen** über acht Apps ([Run #50546441146](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146)). Das ist kein physischer Hörtest über private Lautsprecher/Kopfhörer.
+- Pages-Smokes Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6 sind Read-only-Prüfungen der veröffentlichten `main`-Website und kein PR-Branch-Deploy.
+
+### Zentrale App-Abnahme synchronisiert
+- Vier neue, app-spezifische `partial`-Einträge in `app-acceptance-evidence.json`: `data-vault`, `anwaelte-pro`, `gesetze-pro`, `logo-patent-pro`. Jeder Eintrag referenziert den gemeinsamen 31/31-Testlauf, nennt aber nur die für diese App belegten Scopes.
+- Gesamtstand des PR-Kandidaten: **0 vollständig akzeptierte Apps, 14 partial, 86 Apps mit individuellen Abnahmepunkten offen**. Alle neun Release-Gates bleiben für jede der 14 Teilnachweis-Apps offen.
+- Der vorherige PR-#289-Kandidatennachweis wurde unter `mergedPr289CandidateVerification` als historischer Snapshot erhalten; der neue `currentPrCandidateVerification` bezieht sich auf PR #288.
+- DataVault bleibt ein lokaler Same-Origin-Dienst ohne harte Plugin-/Tenant-Isolation, Cloud-Sync oder Schlüssel-Recovery. Anwälte und Gesetze sind keine Rechtsberatung; Logo/Patent führt keine Kollisionsprüfung oder Anmeldung aus.
+- Der erfolgreiche CI- und Browserlauf ist ein begrenzter technischer Teilnachweis, keine Produktfreigabe, kein Merge und kein Deployment.
+
+### Nächste Freigabegrenze
+- Die neuen vier Apps bleiben `partial`; kein einzelnes Release-Gate wird aufgrund des 31/31-Laufs geschlossen.
+- Nach Evidenz-/Dokumentationsänderungen müssen Projektkatalog und vollständige CI erneut auf dem neuen Head geprüft werden.
+
+
+### NVDA Speech Viewer – begrenzte Windows-Nachrichten – 19.12.2026
+- Fehlerbild: Der Windows-NVDA-Lauf auf PR-Head `49a94ef` bestand zunächst die acht App-Formular-/Keyboard-/Mobile-Prüfungen mit 45/45, verfehlte danach aber beim Emoji-Pro-Passphrase-Feld die sichtbare Speech-Viewer-Bestätigung. Im Protokoll stand ein temporärer `powershell.exe ETIMEDOUT`; vorhergehende acht Sprachansagen waren bestätigt. Der Retry wurde separat gestartet.
+- Technische Härtung: Der native Speech-Viewer-Leser verwendete synchrone `SendMessage`-Aufrufe gegen ein Fenster außerhalb des Testprozesses ohne eigenes Abbruchlimit. Diese vier Text-/Längenabfragen verwenden jetzt `SendMessageTimeoutW` mit `SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT` und einer Obergrenze von 1.500 ms. Ein blockierter RichEdit-Thread kann dadurch den NVDA-Leser nicht mehr unbegrenzt festhalten; Fehler werden als Diagnose zurückgegeben, nicht als erfolgreiche Textansage gewertet.
+- Regression: `scripts/test-nvda-screenreader.mjs` prüft statisch, dass der Leser die Timeout-API nutzt, `SMTO_ABORTIFHUNG` setzt, das 1.500-ms-Limit enthält und keine unbeschränkten `SendMessage`-Aufrufe mehr enthält.
+- Diese Änderung ist ein Reader-/Teststabilitäts-Fix. Sie bestätigt noch keine neue NVDA-Ansage; dafür ist ein frischer Windows-NVDA-Lauf auf dem neuen Commit erforderlich. Kein Release-Gate wird dadurch geschlossen.
+
+
+### NVDA-Regression – Testinitialisierung geordnet – 19.12.2026
+- Bei statischer Review der neuen Reader-Sicherheitsassertions erkannt: Der PASS-Helper verwendete die Prüfliste vor deren Initialisierung.
+- Korrektur: Assertions werden erst ausgeführt, nachdem `checks` angelegt und der PASS-Helper verfügbar ist. Die eigentliche Reader-Grenze bleibt unverändert: `SendMessageTimeoutW`, `SMTO_ABORTIFHUNG`, max. 1.500 ms und kein ungebundener `SendMessage`-Aufruf.
+- Die Korrektur muss im frischen NVDA-Lauf auf dem neuen Commit bestätigt werden; ältere 29/29-Sprachansagen gehören zum vorherigen Reader-Head.
+
+### NVDA-Regression – Gesamtprüfzahl nach echter Windows-Ausführung korrigiert – 20.12.2026
+- Frischer Windows-Lauf für PR-Head `e1d47135fa952a3dd1e3dfc548c1ffd9360ee85b` (Run `50550292535`): 18 von 19 Workflows waren erfolgreich. Der Inventar-Audit-Workflow (`50550292582`) und der Anatomie-Workflow (`50550292484`) bestanden.
+- Die echte NVDA-Sitzung bestätigte alle **29/29 Sprachansagen** im NVDA-Sprachmodul und im sichtbaren Speech Viewer; auch der JavaScript-Fehlercheck bestand. Der Workflow schlug ausschließlich an der abschließenden Zähl-Assertion fehl: `checks.length` war 31, die Assertion erwartete noch 30.
+- Ursache: Seit dem Reader-Fix zählt zusätzlich ein eigener PASS-Eintrag für die statische Absicherung gegen blockierende Speech-Viewer-Nachrichten. Die korrekte Gesamtzahl lautet damit 29 Sprachansagen + 1 Reader-Sicherheitsprüfung + 1 JavaScript-Fehlerprüfung = **31 Checks**.
+- Korrektur: Die Schluss-Assertion und ihre Fehlermeldung verlangen jetzt ausdrücklich 31 Checks und erklären die drei Bestandteile. Die Erwartung von exakt 29 tatsächlichen Sprachansagen bleibt unverändert.
+- Der Windows-Lauf hat keine Produktfunktionen verändert und schließt kein App-Abnahme- oder Release-Gate. Die Korrektur benötigt einen neuen vollständigen CI-Lauf auf dem folgenden PR-Head; bis dahin gilt der NVDA-Workflow nicht als grün.
+
+### PR #288 – vollständige 19/19-CI-Evidenz und Kandidaten-Snapshot synchronisiert – 20.12.2026
+- Exakter PR-Code-Head `4a89e8ddeeda002fb852aef41f372486fcfec9a3`: alle **19/19 PR-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. PR #288 bleibt Open/Draft/ungemergt; der Branch ist 157 Commits vor und 0 hinter `main`.
+- Windows-NVDA-Run `50553317675`: **29/29 echte Sprachansagen** sowie **31/31 Gesamtprüfungen** bestanden. Die 31 setzen sich aus 29 Sprachansagen, einem statischen Reader-Sicherheitscheck für begrenzte Speech-Viewer-Nachrichten und einem JavaScript-Fehlercheck zusammen.
+- Colorful-Anatomy-Run `50553317658`: **34/34** kanonische Browserprüfungen; persönliches 240×320-Porträt, responsive Ansichten, Human-Atlas-Layer und Quellenintegrität geprüft. Der zusammengesetzte Skelett-Viewer lädt **179/179 lokale GLB-Teile**. Keine klinische Validierung.
+- Inventar-Audit-Run `50553317721`: vollständiger erfolgreicher Workflow mit **82/82 Schritten**. Darin u. a. DataVault/Professional Suite **31/31**, Breathing **8/8**, Travel Planner/Packing **17/17**, QR Studio **9/9**, QR Sticker **6/6**, Documents Pro **8/8** sowie Arztbuch Dokumente/Einwilligungen/Überweisungen **10/10**. GitHub-Pages-Smokes (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6) sind lesend und beziehen sich auf die bereits veröffentlichte `main`-Seite.
+- `app-acceptance-evidence.json` wurde auf diesen exakten Commit und die 19 konkreten Workflow-URLs synchronisiert. Die vier gemeinsamen Professional-Suite-Teilnachweise sowie die aktuellen Anatomie- und NVDA-Suite-Referenzen verlinken nun ihre tatsächlichen Runs.
+- Produktstatus unverändert konservativ: **0 vollständig akzeptierte Apps, 14 partial, 86 Apps mit Abnahmepunkten offen**. Für alle 14 Teilnachweis-Apps bleiben alle neun individuellen Release-Gates offen. Der Branch wurde nicht deployed und nicht in `main` gemergt.
+- Projektkatalog wurde nach Bytegrößenänderungen synchronisiert. Diese Evidenz-/Dokumentationsänderung ist selbst ein neuer PR-Commit und benötigt deshalb einen neuen vollständigen CI-Lauf, bevor der neue Head wieder als vollständig grün gelten darf.
+
+### Abnahme-Validator – historisierte PR-#289-Referenzen getrennt gehalten – 20.12.2026
+- Der erste Metadaten-CI-Lauf auf `5c13e96` stoppte im Acceptance-Gate-Validator, weil einige App-Suite-Referenzen aus dem bereits gemergten PR #289 bewusst fest an dessen historischen Commit `892e923` und Runs `50512745xxx` gebunden sind. Diese historischen Belege dürfen nicht mit PR-#288-Läufen überschrieben werden.
+- Korrektur der Evidenzzuordnung: Historische PR-#289-Suite-Verweise (Anatomie, NVDA und Live-Pages-Smokes) bleiben unverändert. Nur die vier Professional-Suite-Teilnachweise, die tatsächlich zu PR #288 gehören, verweisen auf den bestätigten PR-#288-Code-Head `4a89e8d` und den neuen Inventar-Audit-Run. Der aktuelle PR-Kandidatensnapshot bleibt auf dem vollständig grünen Code-Head `4a89e8d` verankert; der neue Dokumentations-/Evidenz-Head muss seinen eigenen CI-Lauf noch bestehen.
+- Der Validator `scripts/test-app-acceptance-gate.mjs` wurde synchronisiert: Er prüft den aktuellen PR-Code-Head und die vier Professional-Suite-Referenzen gegen den PR-#288-Snapshot, während die historische PR-#289-Validierung unverändert bleibt.
+- Der Fehler betraf ausschließlich die Nachweiszuordnung/harte Commit-Erwartungen; es gab keine geänderte App-Laufzeitlogik. Neuer vollständiger CI-Lauf erforderlich; keine Produktfreigabe wird dadurch automatisch erteilt.
+
+### Acceptance-Gate-Fix – geprüften PR-Code-Head unverändert referenzieren – 20.12.2026
+- Korrekte Kandidatenbindung: `currentPrCandidateVerification.codeTestedCommit` bleibt auf `4a89e8ddeeda002fb852aef41f372486fcfec9a3`, dem exakten PR-#288-Code-Head mit bestätigten 19/19 erfolgreichen Workflows. Der spätere Commit `5c13e96` enthielt nur Evidenz-/Dokumentationsänderungen und hatte einen fehlerhaften Acceptance-Gate-Lauf; er wird nicht als vollständig grün ausgegeben.
+- Nur `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` tragen aktualisierte PR-#288-Suite-Verweise: Commit `4a89e8d`, gemeinsamer Inventar-Audit-Run `50553317721`. Historische PR-#289-Verweise in Anatomie-, NVDA- und Live-Pages-Suiten bleiben auf ihren ursprünglich geprüften Commits/Runs erhalten.
+- Der Acceptance-Gate-Validator ist auf die korrekte PR-#288-Zuordnung synchronisiert: Code-Test-Commit `4a89e8d`, Professional-Suite-Commit `4a89e8d` und Inventar-Audit-Run `50553317721`. Die historische PR-#289-Prüfung bleibt unverändert.
+- Der Produktstatus bleibt 0 accepted / 14 partial / 86 offen; kein Gate wurde geschlossen. Der neue Dokumentations-/Validator-Commit benötigt eine eigene vollständige CI-Bestätigung.
+
+
+### Main-Synchronisierung nach PR #295 – 20.12.2026
+- Der aktuelle `main`-Commit `b5e6d7bbf926f7dbc67239cb516439445d20937c` übernimmt ausschließlich die separat geprüfte NVDA-Speech-Viewer-Timeout-Härtung aus PR #295.
+- `scripts/read-nvda-speech-viewer.ps1` und `scripts/test-nvda-screenreader.mjs` besitzen auf `main` und dem PR-#288-Head `55c97ad` identische Git-Blob-SHAs; die Codeänderung muss daher nicht erneut aufgelöst werden.
+- Dieser Branch-Sync erhält die vollständigen Professional-Suite-Änderungen und deren historischen Evidenzstand. Der Worklog hält den neuen Main-Merge fest; die Dateigröße im Projektkatalog wird bytegenau aktualisiert.
+- Die Synchronisierung ist keine Freigabe der Professional Suite. DataVault bleibt ein Same-Origin-Dienst ohne harte Mandantentrennung; alle individuellen App-Abnahme- und Release-Gates bleiben offen.

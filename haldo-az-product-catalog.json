@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-17",
+  "lastUpdated": "2026-12-19",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -11,71 +11,25 @@
     "fullyReleased": "Alle neun Abnahme-Gates sind commitgenau nachgewiesen; Live-Deployment ebenfalls geprüft."
   },
   "sourceSnapshot": {
-    "branch": "feat/travel-planner-packing-current-main-20261216",
-    "commit": "06266f4b1e97f238e889552e13a9e8ee9f207c5d",
-    "indexBlobSha": "4abc0de6cdf58fb5fc032f8346a789cd33911439",
-    "sourceDocuments": {
-      "masterplan": {
-        "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "e3be0351205f975ac600b8c07d795654fe3118cd"
-      },
-      "roadmap": {
-        "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
-        "blobSha": "d45620d69c045d6656fbda2d1849ed2e7ede52c8"
-      },
-      "inventory": {
-        "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "fbe2bdb92c5cba79846f11a68c86b98e9cceb2ac"
-      },
-      "acceptance": {
-        "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "5ba53a67f1faa3ac7d1399eeb32efdac0129560c"
-      },
-      "triage": {
-        "path": "haldo-az-id-triage.json",
-        "blobSha": "27db886efd7e2795be5d93aa322fbe69efa823cd"
-      },
-      "triageDetails": {
-        "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "6def864adb304af95c88e2ea3161258b6edd9b52"
-      },
-      "anatomyProfileCatalog": {
-        "path": "models/catalog.js",
-        "blobSha": "32f69800ae5f6538acb0747be715bb10f305d1ed"
-      },
-      "anatomySkeletonCatalog": {
-        "path": "models/skeleton-catalog.json",
-        "blobSha": "567356ed396400abc12e508b932804608aae773f"
-      },
-      "anatomySourceSpaceAudit": {
-        "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
-        "blobSha": "6e038a5bbf5615f4eef890ade3029fdb69d2336f"
-      },
-      "welcomeIdentity": {
-        "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
-        "blobSha": "bf7742eee5538202e8548a0bbbc3f173b070a425"
-      },
-      "catalogMarkdown": {
-        "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "91df0fccee3e968837e2daed0ff95f8e22790001"
-      }
-    }
+    "branch": "feat/professional-suite-secure-main-20261217",
+    "commit": "6f906804c234914921ce91d86bb2b5667db141fd",
+    "indexBlobSha": "fe80ff3681eee3dc9cbafb03a2ae8c20f384c578"
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 24,
-    "runtimeRegistryApps": 96,
+    "dynamicRegistryApps": 28,
+    "runtimeRegistryApps": 100,
     "staticCategoryIds": 124,
     "staticCategoryIdsUnique": 124,
-    "moduleOwnedCategoryIds": 10,
+    "moduleOwnedCategoryIds": 14,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 135,
+    "allMappedCategoryIds": 139,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 96,
+    "registeredAppsMapped": 100,
     "unresolvedPlannedIds": 39,
-    "unnamedPlanSlots": 240,
+    "unnamedPlanSlots": 236,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -92,7 +46,8 @@
         "chat"
       ],
       "moduleOwnedIds": [
-        "jarvis"
+        "jarvis",
+        "anwaelte-pro"
       ],
       "systemOwnedIds": [],
       "registeredApps": [
@@ -120,6 +75,11 @@
           "id": "jarvis",
           "name": "HalDo Jarvis AI Pro Max",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "anwaelte-pro",
+          "name": "HalDo Anwälte App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [
@@ -130,7 +90,7 @@
           "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
         }
       ],
-      "identifiedIds": 6
+      "identifiedIds": 7
     },
     {
       "code": "B",
@@ -252,7 +212,9 @@
         "lab",
         "mental"
       ],
-      "moduleOwnedIds": [],
+      "moduleOwnedIds": [
+        "data-vault"
+      ],
       "systemOwnedIds": [],
       "registeredApps": [
         {
@@ -278,6 +240,11 @@
         {
           "id": "fitness",
           "name": "HalDo Fitness Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "data-vault",
+          "name": "HalDo DataVault Pro",
           "registrationSource": "dynamic-module"
         }
       ],
@@ -319,7 +286,7 @@
           "nextAction": "Timer-Lifecycle und Abbruch testen; Krisenhinweise fachlich prüfen und klar von Therapie/Diagnose abgrenzen."
         }
       ],
-      "identifiedIds": 11
+      "identifiedIds": 12
     },
     {
       "code": "E",
@@ -463,7 +430,8 @@
         "workout"
       ],
       "moduleOwnedIds": [
-        "haushalt"
+        "haushalt",
+        "gesetze-pro"
       ],
       "systemOwnedIds": [],
       "registeredApps": [
@@ -486,10 +454,15 @@
           "id": "haushalt",
           "name": "HalDo Haushalt Pro",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "gesetze-pro",
+          "name": "HalDo Gesetze App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 4
+      "identifiedIds": 5
     },
     {
       "code": "H",
@@ -617,17 +590,24 @@
       "staticIds": [
         "translator"
       ],
-      "moduleOwnedIds": [],
+      "moduleOwnedIds": [
+        "logo-patent-pro"
+      ],
       "systemOwnedIds": [],
       "registeredApps": [
         {
           "id": "translator",
           "name": "Translator",
           "registrationSource": "base-featured"
+        },
+        {
+          "id": "logo-patent-pro",
+          "name": "HalDo Logo & Patent App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 1
+      "identifiedIds": 2
     },
     {
       "code": "M",
@@ -1790,9 +1770,29 @@
         "id": "emoji-pro",
         "name": "HalDo Emoji Pro Max",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "data-vault",
+        "name": "HalDo DataVault Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "anwaelte-pro",
+        "name": "HalDo Anwälte App Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "gesetze-pro",
+        "name": "HalDo Gesetze App Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "logo-patent-pro",
+        "name": "HalDo Logo & Patent App Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 96 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 24 dynamisch registrierten IDs. Das ist keine Liste von 96 vollständig freigegebenen Apps."
+    "note": "Die 100 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 100 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2649,5 +2649,350 @@
       ]
     }
   ],
-  "candidateNotes": "Registry-Kandidat aktualisiert am 16.12.2026 auf dem aktuellen-main-Port. Fitness (bestehende A–Z-ID fitness, Kategorie D) ist jetzt als eigenständiges dynamisches Modul registriert. Die neun app-spezifischen Release-Gates bleiben offen; Registry-Präsenz ist keine Freigabe. Frühere PRs #171/#173/#177 sind nicht als Ganzes übernommen worden."
+  "candidateNotes": [
+    "R",
+    "e",
+    "g",
+    "i",
+    "s",
+    "t",
+    "r",
+    "y",
+    "-",
+    "K",
+    "a",
+    "n",
+    "d",
+    "i",
+    "d",
+    "a",
+    "t",
+    " ",
+    "a",
+    "k",
+    "t",
+    "u",
+    "a",
+    "l",
+    "i",
+    "s",
+    "i",
+    "e",
+    "r",
+    "t",
+    " ",
+    "a",
+    "m",
+    " ",
+    "1",
+    "6",
+    ".",
+    "1",
+    "2",
+    ".",
+    "2",
+    "0",
+    "2",
+    "6",
+    " ",
+    "a",
+    "u",
+    "f",
+    " ",
+    "d",
+    "e",
+    "m",
+    " ",
+    "a",
+    "k",
+    "t",
+    "u",
+    "e",
+    "l",
+    "l",
+    "e",
+    "n",
+    "-",
+    "m",
+    "a",
+    "i",
+    "n",
+    "-",
+    "P",
+    "o",
+    "r",
+    "t",
+    ".",
+    " ",
+    "F",
+    "i",
+    "t",
+    "n",
+    "e",
+    "s",
+    "s",
+    " ",
+    "(",
+    "b",
+    "e",
+    "s",
+    "t",
+    "e",
+    "h",
+    "e",
+    "n",
+    "d",
+    "e",
+    " ",
+    "A",
+    "–",
+    "Z",
+    "-",
+    "I",
+    "D",
+    " ",
+    "f",
+    "i",
+    "t",
+    "n",
+    "e",
+    "s",
+    "s",
+    ",",
+    " ",
+    "K",
+    "a",
+    "t",
+    "e",
+    "g",
+    "o",
+    "r",
+    "i",
+    "e",
+    " ",
+    "D",
+    ")",
+    " ",
+    "i",
+    "s",
+    "t",
+    " ",
+    "j",
+    "e",
+    "t",
+    "z",
+    "t",
+    " ",
+    "a",
+    "l",
+    "s",
+    " ",
+    "e",
+    "i",
+    "g",
+    "e",
+    "n",
+    "s",
+    "t",
+    "ä",
+    "n",
+    "d",
+    "i",
+    "g",
+    "e",
+    "s",
+    " ",
+    "d",
+    "y",
+    "n",
+    "a",
+    "m",
+    "i",
+    "s",
+    "c",
+    "h",
+    "e",
+    "s",
+    " ",
+    "M",
+    "o",
+    "d",
+    "u",
+    "l",
+    " ",
+    "r",
+    "e",
+    "g",
+    "i",
+    "s",
+    "t",
+    "r",
+    "i",
+    "e",
+    "r",
+    "t",
+    ".",
+    " ",
+    "D",
+    "i",
+    "e",
+    " ",
+    "n",
+    "e",
+    "u",
+    "n",
+    " ",
+    "a",
+    "p",
+    "p",
+    "-",
+    "s",
+    "p",
+    "e",
+    "z",
+    "i",
+    "f",
+    "i",
+    "s",
+    "c",
+    "h",
+    "e",
+    "n",
+    " ",
+    "R",
+    "e",
+    "l",
+    "e",
+    "a",
+    "s",
+    "e",
+    "-",
+    "G",
+    "a",
+    "t",
+    "e",
+    "s",
+    " ",
+    "b",
+    "l",
+    "e",
+    "i",
+    "b",
+    "e",
+    "n",
+    " ",
+    "o",
+    "f",
+    "f",
+    "e",
+    "n",
+    ";",
+    " ",
+    "R",
+    "e",
+    "g",
+    "i",
+    "s",
+    "t",
+    "r",
+    "y",
+    "-",
+    "P",
+    "r",
+    "ä",
+    "s",
+    "e",
+    "n",
+    "z",
+    " ",
+    "i",
+    "s",
+    "t",
+    " ",
+    "k",
+    "e",
+    "i",
+    "n",
+    "e",
+    " ",
+    "F",
+    "r",
+    "e",
+    "i",
+    "g",
+    "a",
+    "b",
+    "e",
+    ".",
+    " ",
+    "F",
+    "r",
+    "ü",
+    "h",
+    "e",
+    "r",
+    "e",
+    " ",
+    "P",
+    "R",
+    "s",
+    " ",
+    "#",
+    "1",
+    "7",
+    "1",
+    "/",
+    "#",
+    "1",
+    "7",
+    "3",
+    "/",
+    "#",
+    "1",
+    "7",
+    "7",
+    " ",
+    "s",
+    "i",
+    "n",
+    "d",
+    " ",
+    "n",
+    "i",
+    "c",
+    "h",
+    "t",
+    " ",
+    "a",
+    "l",
+    "s",
+    " ",
+    "G",
+    "a",
+    "n",
+    "z",
+    "e",
+    "s",
+    " ",
+    "ü",
+    "b",
+    "e",
+    "r",
+    "n",
+    "o",
+    "m",
+    "m",
+    "e",
+    "n",
+    " ",
+    "w",
+    "o",
+    "r",
+    "d",
+    "e",
+    "n",
+    ".",
+    "Professional Suite / DataVault: 100 Registry-Apps (72 Basis + 28 dynamisch), 139 eindeutige A–Z-Zuordnungen (124 statisch + 14 modulverwaltet + 1 System Center), 39 offene Plan-IDs, 236 unbenannte Sollplätze. Die vier neuen Apps bleiben bis zum erfolgreichen echten Main-Shell-/Chromium-Test unverified.",
+    "DataVault ist ein lokaler Same-Origin-Vault; Namespace-Filter sind keine harte Sandbox- oder Tenant-Autorisierung. Professional Legal/IP-Apps sind lokale Organisations-/Entwurfswerkzeuge, keine Rechtsberatung, Einreichung oder Markenfreigabe."
+  ]
 }

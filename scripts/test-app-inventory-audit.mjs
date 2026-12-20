@@ -13,6 +13,8 @@ const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pr
 const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
 const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
 const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
+const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8');
+const professional = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -108,7 +110,7 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -122,7 +124,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing', 'data-vault', 'anwaelte-pro', 'gesetze-pro', 'logo-patent-pro'
 ];
 assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
@@ -136,12 +138,14 @@ for (const id of moduleCategoryAssignments) {
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : (id === 'trip' || id === 'packing') ? travel : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness :
+    id === 'data-vault' ? dataVault : (id === 'anwaelte-pro' || id === 'gesetze-pro' || id === 'logo-patent-pro') ? professional :
+    (id === 'trip' || id === 'packing') ? travel : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 96, 'Expected 96 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 100, 'Expected 96 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -179,6 +183,13 @@ assert.match(fitness,/var STORE_KEY = 'fitness'/, 'Fitness storage must be scope
 assert.match(fitness,/STORE_KEY \+ ':' \+ key/, 'Fitness state must use the shared Store contract with the app-scoped state suffix.');
 assert.doesNotMatch(html,/HalDo\.Fitness\s*=\s*\{/,'The old inline Fitness implementation must not remain in index.html.');
 assert.ok(html.includes('./HalDo/apps/travel/haldo-travel-planner.js'), 'The main shell must load the canonical Travel Planner and Packing module.');
+assert.ok(html.includes('./HalDo/apps/shared/haldo-data-vault.js'), 'The shared encrypted DataVault module must load.');
+assert.ok(html.includes('./HalDo/apps/professional/haldo-professional-app-suite.js'), 'The Professional Suite module must load.');
+assert.equal(html.split('./HalDo/apps/shared/haldo-data-vault.js').length-1,1);
+assert.equal(html.split('./HalDo/apps/professional/haldo-professional-app-suite.js').length-1,1);
+assert.match(dataVault,/AES-GCM-256/);
+assert.match(dataVault,/PBKDF2-SHA-256/);
+assert.match(professional,/H\.ProfessionalSuite\s*=\s*Object\.freeze/);
 assert.equal(html.split('./HalDo/apps/travel/haldo-travel-planner.js').length-1,1);
 assert.ok(travel.includes('H.TripPlanner ='), 'Canonical Travel Planner API must exist.');
 assert.ok(travel.includes('H.Packing ='), 'Canonical Packing API must exist.');
@@ -209,9 +220,9 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 135,
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 139,
   'Live category mapping must contain 135 placements including K.I.T.T. and Security Camera AI and Emoji Pro Max');
-assert.equal(new Set(liveCategoryIds).size, 135, 'Live category mapping must contain 135 unique IDs');
+assert.equal(new Set(liveCategoryIds).size, 139, 'Live category mapping must contain 135 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));

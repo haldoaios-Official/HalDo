@@ -10,8 +10,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/haldo-account-api-platform-20261217');
-assert.equal(triage.source.commit, 'c40b988ba13e32b64ac441a2412a0f0a70b64345');
+assert.equal(triage.source.branch, 'feat/professional-suite-secure-main-20261217');
+assert.equal(triage.source.commit, '6f906804c234914921ce91d86bb2b5667db141fd');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -37,30 +37,30 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 96);
+assert.equal(liveRegistryIds.size, 100);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
 assert.equal(categoryById.size, 124, 'The live A-Z map must contain 124 unique configured IDs.');
 assert.equal(missingRegistryIds.length, 39);
 assert.ok(doc.includes('124 eindeutige konfigurierte IDs'));
 assert.ok(doc.includes('39 IDs in der Live-Registry'));
-assert.ok(doc.includes('11 Registry-IDs'));
+assert.ok(doc.includes('15 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
-  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
 ];
 const registryWithoutStaticCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
-assert.equal(registryWithoutStaticCategoryIds.length, 11,
+assert.equal(registryWithoutStaticCategoryIds.length, 15,
   'The 11 dynamically assigned IDs must remain absent from the static category map to avoid duplicate placements.');
 assert.deepEqual(
   registryWithoutStaticCategoryIds.slice().sort(),
   [...moduleCategoryAssignments,'system-center'].sort(),
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
-assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('96 Platzierungen, 96 eindeutige Registry-Apps'));
+assert.ok(doc.includes('15 eindeutige Laufzeit-Zuordnungen'));
+assert.ok(doc.includes('100 Platzierungen, 100 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const records = triage.records;

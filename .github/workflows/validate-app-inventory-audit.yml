@@ -51,6 +51,9 @@ on:
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-fitness-json-import-browser.mjs'
+      - 'scripts/test-professional-suite-browser.mjs'
+      - 'HalDo/apps/shared/haldo-data-vault.js'
+      - 'HalDo/apps/professional/**'
       - 'scripts/test-travel-planner-browser.mjs'
       - 'scripts/test-qr-apps-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
@@ -116,6 +119,9 @@ on:
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-fitness-json-import-browser.mjs'
+      - 'scripts/test-professional-suite-browser.mjs'
+      - 'HalDo/apps/shared/haldo-data-vault.js'
+      - 'HalDo/apps/professional/**'
       - 'scripts/test-travel-planner-browser.mjs'
       - 'scripts/test-qr-apps-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
@@ -292,6 +298,13 @@ jobs:
         run: node --check scripts/test-fitness-json-import-browser.mjs
       - name: Run HalDo Fitness JSON backup restore Chromium regression
         run: node scripts/test-fitness-json-import-browser.mjs
+      - name: Check shared DataVault and Professional Suite syntax
+        run: |
+          node --check HalDo/apps/shared/haldo-data-vault.js
+          node --check HalDo/apps/professional/haldo-professional-app-suite.js
+          node --check scripts/test-professional-suite-browser.mjs
+      - name: Run real-shell DataVault and Professional Suite Chromium regression
+        run: node scripts/test-professional-suite-browser.mjs
       - name: Check HalDo Breathing workspace syntax
         run: node --check HalDo/apps/personal/haldo-breathing-workspace.js
       - name: Check HalDo Breathing Chromium test syntax

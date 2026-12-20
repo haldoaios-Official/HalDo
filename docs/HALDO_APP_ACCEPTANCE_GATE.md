@@ -1,5 +1,32 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
+
+
+## Professional Suite / DataVault – Kandidatenstand 19.12.2026
+
+Der Port aus PR #288 wird auf den nach PR #292 und #291 aktuellen Main-Stand `0c09c34da724648caa12f4c41b8054b560317388` integriert. Die bestehende `app-registry`-ID bleibt erhalten und öffnet den aktualisierten AppStore; es gibt keine zweite Store-ID. Vier neue IDs sind vorgesehen: `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro`.
+
+Kandidatenzahlen auf PR #288: 100 Registry-Apps (72 Basis + 28 dynamisch), 139 eindeutige A–Z-Zuordnungen (124 statisch + 14 modulverwaltet + 1 System Center), 39 weiterhin offene Plan-IDs und 236 unbenannte Sollplätze. Nach dem bestandenen gemeinsamen Professional-Suite-/DataVault-Haupt-Shell-Test (31/31) sind vier weitere Apps als `partial` erfasst: `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro`. Damit stehen im PR-Kandidaten 0 vollständig akzeptierte Apps, 14 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten. Für alle vier neuen Teilnachweise bleiben sämtliche neun Release-Gates offen.
+
+DataVault verwendet AES-GCM-256 / PBKDF2-SHA-256 und lokalen IndexedDB-Speicher; Schlüssel verbleiben im Arbeitsspeicher. Der Namespace ist nur ein organisatorischer Filter innerhalb desselben Browser-Origins, keine Autorisierungs- oder Mandantengrenze. Die Professional-Apps sind lokale Organisations-/Entwurfswerkzeuge, keine Rechtsberatung, amtliche Einreichung, Markenfreigabe oder Produktiv-Kanzleisoftware. Alle neun Freigabe-Gates bleiben offen.
+
+## PR #288 – Professional Suite / DataVault: erster Teilnachweis (19.12.2026)
+
+**Exakter geprüfter Code-Head:** `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263` · [PR #288](https://github.com/haldoaios-Official/HalDo/pull/288) bleibt Open · Draft · ungemergt. **19/19 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+
+- Die echte Haupt-Shell-/Chromium-Suite `scripts/test-professional-suite-browser.mjs` bestand mit **31/31 Assertions** ([Inventar-/Browserlauf #50546441124](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441124)).
+- Die vier Registry-IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` besitzen jetzt jeweils einen eigenen `partial`-Evidenzeintrag mit den tatsächlich geprüften Scopes. Sie teilen sich eine Integrationssuite; die 31 Assertions werden nicht als 31 individuelle Tests pro App ausgegeben.
+- DataVault: AES-GCM-256 / PBKDF2-SHA-256, verschlüsselte IndexedDB-Datensätze, App-Namespace-Prüfung, Backup-Restore, Sperr- und Race-Verhalten einschließlich verzögerter Schreib-, Lese-, Listen- und Importvorgänge.
+- Anwälte: synthetische Fall-/Mandantennotizen, verschlüsselte Speicherung, Suche, gezieltes Löschen sowie Klartextbereinigung und Schutz vor verspäteter Entschlüsselung nach Sperre.
+- Gesetze: kuratierter Gesetzesindex, amtliche Verweise und verschlüsselt gespeicherte Gesetzesreferenzen.
+- Logo/Patent: echter SVG-Export und verschlüsselt gespeicherte editierbare Entwürfe.
+- Gesamtstatus des PR-Kandidaten: **0 vollständig akzeptiert, 14 partial, 86 mit individueller Abnahme offen**. Alle neun Freigabe-Gates bleiben für alle 14 Teilnachweis-Apps offen.
+- Begleitnachweise: 3D-Anatomie **34/34** und Skelett-Viewer **179/179 GLB-Teile** ([Run #50546441274](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274)); NVDA **29/29 echte Sprachansagen, 30/30 Gesamtprüfungen über acht Apps** ([Run #50546441146](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146)).
+- GitHub-Pages-Smokes Anatomie 7/7, QR Studio 9/9 und QR Sticker 6/6 sind **read-only-Prüfungen der bereits veröffentlichten main-Seite**; sie belegen weder ein Deployment noch den Live-Stand des PR-Branches.
+- Der lokale DataVault ist keine Same-Origin-Sandbox oder Mandantentrennung. Es gibt keinen produktiven Mehrbenutzer-/Cloud-Vault. Anwälte/Gesetze sind keine Rechtsberatung; Logo/Patent führt keine Marken-Kollisionsprüfung oder Anmeldung aus.
+
+Der erfolgreiche CI- und Browserlauf ist ein begrenzter technischer Teilnachweis, keine Produktfreigabe, kein Merge und kein Pages-Deploy.
+
 ## Aktueller Main-Prüfstand – 17.12.2026
 
 **Geprüfter Main-Stand:** `3871ce5485600397a3512a0022b386666274152d` (Squash-Merge PR #283: aktuelle Abnahmeevidenz und Main-Prüfberichte). PR #283 änderte keine Registry-IDs, A–Z-Zuordnungen oder Laufzeitmodule.

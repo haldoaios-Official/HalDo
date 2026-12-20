@@ -1,19 +1,19 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
 Prüfstand: 19.12.2026 · A–Z-Abgleich auf der aktuellen HalDo-Haupt-Shell  
-Geprüfte Basis: `feat/haldo-account-api-platform-20261217` · `c40b988ba13e32b64ac441a2412a0f0a70b64345`  
+Geprüfte Basis: `feat/professional-suite-secure-main-20261217` · `6f906804c234914921ce91d86bb2b5667db141fd`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 96 Platzierungen, 96 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 124 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 135 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs.
+**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 100 Platzierungen, 100 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die 14 Modul-Erweiterungen einschließlich DataVault, Professional-Apps, Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 124 statischen IDs um 15 eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 139 eindeutige A–Z-IDs einschließlich der 39 bewusst noch nicht registrierten Plan-IDs.
 
 Die 39 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 39 Einträge.
 
-**A–Z-Quellstand:** Der A–Z-Vertrag basiert auf dem nach PR #289 integrierten 96-App-/124-ID-Snapshot. Die API-Center-Härtung ändert keine Registry-ID; sie verlängert nur den betroffenen Inline-Block, weshalb die Quellzeilen neu gepinnt wurden. Die Haupt-Shell enthält 72 Basis-IDs und 24 dynamische Registry-IDs (96 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 124 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 11 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der PR-Kandidatenlauf bestätigt 96 Laufzeit-Platzierungen für 96 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Kandidatenzahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
+**A–Z-Quellstand:** Der A–Z-Vertrag basiert auf dem nach PR #292/#291 aktualisierten Main und dem Professional-Suite-Kandidaten. Die vier neuen dynamischen IDs fügen keine statischen A–Z-Duplikate hinzu; alle 39 Marker bleiben gegen die gemeinsame Shell geprüft. Die Haupt-Shell enthält 72 Basis-IDs und 28 dynamische Registry-IDs (100 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 124 eindeutige konfigurierte IDs. Davon fehlen 39 IDs in der Live-Registry; 15 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der PR-Kandidatenlauf bestätigt 100 Laufzeit-Platzierungen für 100 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Kandidatenzahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Die Zahlen zur Registry und A–Z-Abdeckung werden durch `scripts/test-app-triag
 
 ## Stand nach kanonischer Fitness-, Reiseplaner- und Packlisten-Registrierung — 16.12.2026
 
-- Die Live-Registry enthält **96 Platzierungen, 96 eindeutige Registry-Apps**.
+- Die Live-Registry enthält **100 Platzierungen, 100 eindeutige Registry-Apps**.
 - **39 IDs** aus dem A–Z-Plan sind weiterhin nicht in der Live-Registry.
 - Die bestehenden IDs `fitness`, `trip` und `packing` sind aus der offenen Triage-Liste entfernt worden. Fitness wird in D, Reiseplaner und Packliste in T jeweils genau einmal durch ihr kanonisches Modul registriert. `emoji-pro` ist neu unter Kategorie K aufgenommen und erhöht die statische A–Z-Karte im Kandidatenbranch auf 124 IDs. Damit enthält PR #289 96 Registry-Apps und 135 eindeutige A–Z-Platzierungen; `main` bleibt bis zum Merge beim letzten geprüften Stand von 95 Apps.
 - Die neue Registrierung beweist nicht die vollständige Freigabe der Fitness-App. Alle neun app-spezifischen Release-Gates bleiben offen.

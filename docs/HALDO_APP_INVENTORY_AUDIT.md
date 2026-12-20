@@ -1,5 +1,25 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
+
+
+## Professional Suite / DataVault – Integrationskandidat 19.12.2026
+
+Auf aktuellem Main (`0c09c34da724648caa12f4c41b8054b560317388`) werden PR #288s vier neue dynamische Module ergänzt: DataVault, Anwälte, Gesetze und Logo/Patent. Die bestehende AppStore-/Registry-ID `app-registry` bleibt die einzige Store-ID.
+
+Geprüfter PR-Kandidaten-Head: `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263`. Erwarteter Snapshot: 72 Basis-Registry-IDs + 28 dynamische IDs = 100 Apps; 124 statische IDs + 14 modulverwaltete + 1 System-Center-ID = 139 eindeutige Kategorie-Zuordnungen; 39 offene Plan-IDs; 236 unbenannte Sollplätze. Der echte Haupt-Shell-/Chromium-Test für Professional Suite und DataVault bestand 31/31. Die vier neuen Module sind deshalb im Kandidaten als `partial` erfasst, nicht als vollständig freigegeben. Der PR-Kandidat weist jetzt 0 vollständig akzeptierte Apps, 14 teilweise browsergeprüfte Apps und 86 Apps mit offener individueller Abnahme aus. Alle neun Freigabe-Gates bleiben für die vier neuen Apps offen.
+
+**Sicherheitsgrenze:** Der DataVault ist ein gemeinsamer Same-Origin-Dienst. Namespace-Filter schützen vor versehentlichen Zugriffen vertrauenswürdiger Module, aber nicht vor bösartigem/kompromittiertem JavaScript im selben Origin. Es gibt noch keine produktive User-/Tenant-Authentifizierung oder serverseitige Autorisierung. Neue Legal-/IP-Module behaupten keine Rechtsberatung, Markenfreigabe oder amtliche Einreichung.
+
+## PR #288 – aktueller Browser- und Evidenzstand (19.12.2026)
+
+- **PR-Head:** `2f54cc2d21bf1d50dbbe1876161598b8a7f1b263`; alle **19/19 CI-Workflows** erfolgreich, 0 fehlgeschlagen, 0 aktiv.
+- **Professional Suite / DataVault:** **31/31** echte Haupt-Shell-/Chromium-Assertions. Die vier IDs erhalten getrennte `partial`-Einträge in `app-acceptance-evidence.json`; die gemeinsame Suite wird nicht viermal als unabhängige Testserie ausgegeben.
+- **Kandidaten-Abnahme:** 0 vollständig akzeptiert, 14 partial, 86 Apps mit individueller Abnahme offen. Für jede der 14 Apps bleiben alle neun Freigabe-Gates offen.
+- **3D-Anatomie:** 34/34 Browserprüfungen; zusammengesetzter Skelett-Viewer mit 179/179 lokalen GLB-Teilen ([Run #50546441274](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441274)). Keine klinische Validierung.
+- **NVDA:** 29/29 reale Sprachansagen, 30/30 Gesamtprüfungen über acht Apps ([Run #50546441146](https://github.com/haldoaios-Official/HalDo/actions/runs/50546441146)). Der physische Hörtest über private Lautsprecher/Kopfhörer ist dadurch nicht nachgewiesen.
+- **Read-only Live-Smokes:** Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6 prüfen ausschließlich die bereits veröffentlichte `main`-Seite. Sie testen nicht den PR-Kandidaten und sind kein Deployment.
+- **Freigabe:** PR #288 bleibt Draft und ungemergt. Der PR-Branch wurde nicht deployed; `main` und GitHub Pages wurden durch diesen PR-Lauf nicht verändert.
+
 ## Aktueller Main-Prüfstand – 17.12.2026
 
 **Geprüfter Main-Commit:** `3871ce5485600397a3512a0022b386666274152d` (PR #283; aktualisierte Evidenz-/Qualitätsdokumentation, keine Laufzeit- oder Registryänderung).
