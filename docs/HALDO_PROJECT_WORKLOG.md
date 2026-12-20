@@ -1008,3 +1008,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze besteht unverändert; diese Änderung verbessert Datenkonsistenz, sie schafft keine Sandbox oder Mandantentrennung.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+### PR #288 – Getter-Race im Namespace-Test bis in JSON.stringify() führen – 20.12.2026
+
+- Die erste neue Getter-Negativprobe wurde beim Gegenlesen präzisiert: Im vorherigen Schreibpfad wurde `value.appId` nach der ersten öffentlichen Namespace-Auswahl intern nochmals gelesen. Der Test konnte deshalb schon vor `JSON.stringify()` scheitern und belegte den eigentlichen Serialisierungs-Schutz nicht.
+- Der öffentliche Schreibpfad verwendet jetzt die einmal validierte Namespace-ID als erwarteten Wert, ohne den benutzerkontrollierten Getter vorher erneut aufzurufen. `normalizePayload()` serialisiert das Objekt und prüft anschließend, dass `appId` als eigenes JSON-Feld vorhanden und exakt identisch ist. So trifft der Test gezielt den wechselnden Getter während der tatsächlichen JSON-Serialisierung.
+- Der Browservertrag erwartet für den Getter-Fall jetzt exakt zwei Lesezugriffe: einmal zur Namespace-Auswahl und einmal durch `JSON.stringify()`. Geerbte und nicht aufzählbare Namespace-Werte bleiben separate Negativfälle; alle drei Ablehnungen müssen die Datensatzanzahl unverändert lassen.
+- Die Professional-README beschreibt diesen Schutz nun ausdrücklich. Die vorherigen 19/19- und 40/40-Ergebnisse auf `cdac1e1` gelten nicht für die neuen Änderungen; für den neuen Branch-Head ist ein vollständiger frischer CI-/Chromium-Lauf erforderlich.
+- `main` bleibt unverändert. PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen: Diese Prüfung stellt Datenkonsistenz sicher, ersetzt keine Berechtigungs- oder Mandantentrennung.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
