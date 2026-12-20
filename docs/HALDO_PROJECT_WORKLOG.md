@@ -1181,3 +1181,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die sechs zusätzlichen Keyboard-PASS-Blöcke bei 360/320 px (drei Apps × zwei Viewports) sind im echten Chromiumprotokoll bestätigt. Neun responsive und neun Tastatur-PASS-Blöcke bilden die 18 mobilen Prüfblöcke.
 - Der Abnahmevertrag und die App-Evidenz werden im nachfolgenden Snapshot auf 59/59 aktualisiert. Die Fach-Apps bleiben `partial`; alle neun Release-Gates je App bleiben offen. Gesamtstatus: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen.
 - `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft und ungemergt. Kein Merge und kein Deployment. Der Evidenzsnapshot benötigt seinen eigenen vollständigen CI-Lauf.
+
+
+## 2026-12-20 – Rückwärtsnavigation mit Shift+Tab bei schmalen Viewports
+
+- Die echten Professional-Suite-Haupt-Shell-Tests prüfen die Tastaturreihenfolge jetzt in beiden Richtungen bei 360 px und 320 px.
+- Anwälte: Shift+Tab kehrt vom nächsten nativen Eingabefeld zum ersten Feld zurück. Gesetze: Shift+Tab läuft von der verschlüsselten Merken-Aktion über den amtlichen Quellenlink zurück zur Suche. Logo/Patent: Shift+Tab läuft von der Formauswahl über Farbe und Untertitel zurück zum Namen.
+- Sechs zusätzliche PASS-Blöcke (drei Arbeitsbereiche × zwei Viewports) sollen verhindern, dass nur die Vorwärtsnavigation funktioniert. Die vorherigen 390/360/320-Fenster- und Vorwärts-Tab-Prüfungen bleiben unverändert.
+- Nur Browser-Test und Dokumentation geändert; keine Runtime-Logik, Datenformate, Freigabe-Gates oder `main`-Änderung. Die vollständige PR-CI muss den neuen Test-Head prüfen.

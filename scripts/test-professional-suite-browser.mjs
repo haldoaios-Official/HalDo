@@ -1513,13 +1513,22 @@ try{
         const focus=await root.evaluate(element=>({moved:element.querySelector('[data-workspace-form] input')!==document.activeElement,inside:element.contains(document.activeElement)}));
         assert.equal(focus.moved,true,'Lawyer workspace Tab must advance to another native field at '+width+'px.');
         assert.equal(focus.inside,true,'Lawyer workspace keyboard focus must stay inside the work area at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await firstInput.evaluate(el=>el===document.activeElement),true,'Lawyer workspace Shift+Tab must return to the first field at '+width+'px.');
+        pass('Lawyer workspace reverse Shift+Tab order works at '+width+'px.');
       }else if(app.id==='gesetze-pro'){
         const search=root.locator('[data-law-search]');
         await search.focus();
         await page.keyboard.press('Tab');
         assert.equal(await root.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').evaluate(el=>el===document.activeElement),true,'Law library Tab must reach the official source at '+width+'px.');
         await page.keyboard.press('Tab');
-        assert.equal(await root.locator('[data-law-save="GG"]').evaluate(el=>el===document.activeElement),true,'Law library Tab must reach the encrypted-save action at '+width+'px.');
+        const save=root.locator('[data-law-save="GG"]');
+        assert.equal(await save.evaluate(el=>el===document.activeElement),true,'Law library Tab must reach the encrypted-save action at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await root.locator('a[href="https://www.gesetze-im-internet.de/gg/"]').evaluate(el=>el===document.activeElement),true,'Law library Shift+Tab must return to the official source at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await search.evaluate(el=>el===document.activeElement),true,'Law library Shift+Tab must return to search at '+width+'px.');
+        pass('Law library reverse Shift+Tab order works at '+width+'px.');
       }else if(app.id==='logo-patent-pro'){
         const name=root.locator('[data-brand-name]');
         await name.focus();
@@ -1528,7 +1537,15 @@ try{
         await page.keyboard.press('Tab');
         assert.equal(await root.locator('[data-brand-color]').evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the color picker at '+width+'px.');
         await page.keyboard.press('Tab');
-        assert.equal(await root.locator('[data-brand-shape]').evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the shape selector at '+width+'px.');
+        const shape=root.locator('[data-brand-shape]');
+        assert.equal(await shape.evaluate(el=>el===document.activeElement),true,'Brand editor Tab must reach the shape selector at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await root.locator('[data-brand-color]').evaluate(el=>el===document.activeElement),true,'Brand editor Shift+Tab must return to color at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await root.locator('[data-brand-sub]').evaluate(el=>el===document.activeElement),true,'Brand editor Shift+Tab must return to subtitle at '+width+'px.');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await name.evaluate(el=>el===document.activeElement),true,'Brand editor Shift+Tab must return to name at '+width+'px.');
+        pass('Logo/Patent editor reverse Shift+Tab order works at '+width+'px.');
       }
       pass(app.label+' keyboard navigation remains reachable at '+width+'px.');
       await closeManagedWindow(page,root);
