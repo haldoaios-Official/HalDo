@@ -1200,3 +1200,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Im selben Inventarlauf bestanden: Atemtrainer 8/8, Reiseplaner/Packliste 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8, Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10, Fitness 13/13 und JSON-Wiederherstellung 11/11.
 - Separater Anatomie-Workflow: **10/10 Job-Schritte erfolgreich**, 34/34 Browserchecks und 179/179 lokale GLB-Teile im sichtbaren Viewer. [Anatomie-Workflow](https://github.com/haldoaios-Official/HalDo/actions/runs/50648469543). Das ist ein Browser-/Geometrie-Nachweis, keine klinische Freigabe.
 - Release-Status unverändert: 0 vollständig akzeptiert, 18 partial, 82 app-spezifische Abnahmen offen; neun Gates je partial-App offen. `main` bleibt `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR #288 bleibt Draft/ungemergt. Kein Merge, kein Deployment.
+
+
+## 2026-12-20 – FFmpeg-CI-Zeitgrenze und Projektkatalogkorrektur
+
+- Im vollständigen PR-Lauf auf 5f8a65f3093774511e9f251626d088f33a7f221a bestanden Acceptance Gate und die übrigen frühen Inventarverträge. Der Lauf blieb anschließend in der FFmpeg-APT-Installation des Media-Studios-Workflows ohne sichtbaren Fortschritt stehen.
+- Der Media-Workflow begrenzt APT-Netzwerk- und Paket-Lock-Wartezeiten jetzt explizit; jede APT-Operation hat eine harte Zeitgrenze und der FFmpeg-Installationsschritt ist auf 20 Minuten begrenzt. FFmpeg sowie der benötigte libvpx-Encoder bleiben zwingende Testvoraussetzungen; ein fehlendes Codec-Feature wird nicht übersprungen.
+- Die erste neue Inventar-CI auf 9b432ff9024922585371b0a15c983f471ae6e30f bestätigte den Acceptance Gate erneut mit PASS, meldete danach jedoch einen reinen Projektkatalog-Größenfehler: .github/workflows/validate-media-studios.yml hatte im Git-Checkout 5.861 Bytes, während der Katalog noch 5.367 enthielt. project-catalog.json wurde auf den CI-verifizierten Wert 5.861 korrigiert.
+- Keine App-Runtime, Datenformate, Registry-IDs oder Release-Gates wurden durch diese CI-/Katalogkorrekturen geändert. Der neue exakte Commit benötigt seinen eigenen vollständigen 19-Workflow-Lauf.
+- Produktstatus und Freigabegrenze bleiben unverändert: 0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen; neun Release-Gates bleiben je partial-App offen. Kein Merge, kein Deployment und keine Produktfreigabe.
