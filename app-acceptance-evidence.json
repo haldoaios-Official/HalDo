@@ -1074,8 +1074,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 41,
           "totalChecks": 41,
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "AES-GCM-256-/PBKDF2-SHA-256-Speicherung in IndexedDB mit Arbeitsschlüssel nur im Speicher.",
@@ -1114,8 +1114,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 41,
           "totalChecks": 41,
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Synthetische Fall-/Mandantennotizen speichern, suchen und gezielt löschen.",
@@ -1152,8 +1152,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 41,
           "totalChecks": 41,
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Kuratierte Gesetzesreferenzen durchsuchen und amtlichen Originaltext verlinken.",
@@ -1188,8 +1188,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 41,
           "totalChecks": 41,
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "41/41 Checks im echten Main-Shell-/Chromiumlauf auf dem exakten aktuellen PR-Head, Inventar-Workflow Schritt 65.",
           "verifiedScopes": [
             "Gültige SVG-Datei exportieren und Ausgabeinhalt prüfen.",
@@ -1239,8 +1239,8 @@
             "390-px-Bedienbarkeit und Reload-Persistenz.",
             "Keine ungefangenen Browserfehler beim Schließen."
           ],
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "8 explizite PASS-Blöcke im Inventar-Workflow, Schritt 68."
         }
       ],
@@ -1290,8 +1290,8 @@
             "Sichere Flug-/Hotel-Verweislisten.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "13 app-relevante PASS-Blöcke für Reiseplaner, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1336,8 +1336,8 @@
             "Packlisten-JSON-Export.",
             "Reload-Persistenz, responsive Layout und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "9 app-relevante PASS-Blöcke für Packliste, einschließlich gemeinsamer Setup-/Registry-/Reload-/Responsive-/Fehlerchecks, aus der kombinierten 17-Block-Reise-/Packlisten-Suite (Schritt 71)."
         }
       ],
@@ -1385,8 +1385,8 @@
             "Delete-Rollback und expliziter Retry.",
             "Reload-Persistenz und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+          "lastSuccessfulCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
           "note": "8/8 Szenarien, Schritt 73 des Inventar-Workflows."
         }
       ],
@@ -1448,9 +1448,9 @@
     "sourceBranch": "feat/professional-suite-secure-main-20261217",
     "baseBranch": "main",
     "baseCommit": "b5e6d7bbf926f7dbc67239cb516439445d20937c",
-    "codeTestedCommit": "aaa14e010aacc542382e298f74c899d980f76bf2",
+    "codeTestedCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
     "testedOn": "2026-12-20",
-    "aheadBy": 243,
+    "aheadBy": 246,
     "behindBy": 0,
     "mergeable": true,
     "runtimeCategorySnapshot": {
@@ -1472,38 +1472,38 @@
       "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "latestFullPrCiCommit": "2d6be684a0375fd160c41d9f1b697d0d5fce1cab",
+    "latestFullPrCiCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
     "latestFullPrCiCompletedWorkflows": 19,
     "latestFullPrCiConclusion": "success",
     "latestFullPrCiWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703153",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703036",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702957",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703088",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703163",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703081",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702896",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702878",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703042",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702900",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702883",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702895",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702928",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702890",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702888",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702897",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703162",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702936"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159621",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159752",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159604",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159684",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159931",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159935",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159629",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159633",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159845",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159582",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159596",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159556",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159544",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159551",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159552",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159545",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159555",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159549"
     ],
     "professionalSuiteChecks": 41,
-    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
+    "professionalSuiteRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
     "inventoryAuditWorkflowSteps": 82,
-    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703046",
-    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703153",
+    "inventoryAuditRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159595",
+    "colorfulAnatomyRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159845",
     "anatomyCurrentRunChecks": 34,
     "anatomySkeletonParts": 179,
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703036",
+    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159549",
     "nvdaSpeechAnnouncements": 29,
     "nvdaTotalChecks": 31,
     "nvdaCoveredApps": 8,
@@ -1519,8 +1519,8 @@
       "partialAppsWithOpenReleaseGates": 18,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Exakter PR-Code-Teststand: aaa14e010aacc542382e298f74c899d980f76bf2. Der aktuelle PR-Head 2d6be684a0375fd160c41d9f1b697d0d5fce1cab ist sein Dokumentations-/Evidenz-Nachfolger; der frische Pull-Request-Lauf auf exakt diesem Head bestand 19/19 Workflows (0 Fehler, 0 aktiv). Der Branch liegt 243 Commits vor und 0 hinter main b5e6d7bbf926f7dbc67239cb516439445d20937c; GitHub meldet mergeable=true. Der echte Main-Shell-/Chromium-Vertrag bestand DataVault/Professional Suite mit 41/41 Checks und der Inventar-Workflow mit 82/82 Schritten. Vier weitere Registry-Apps erhalten jetzt ausschließlich partielle Testevidenz: Atemtrainer 8/8, Reiseplaner 13 zugeordnete PASS-Blöcke, Packliste 9 zugeordnete PASS-Blöcke (beide aus einem gemeinsamen Reise-/Packlistenlauf mit 17 PASS-Blöcken), Documents Pro 8/8. Die gesamte Abnahme bleibt 0 vollständig akzeptierte, 18 partial und 82 ohne individuelle Abnahmeevidenz; bei allen 18 partial-Apps bleiben alle neun Release-Gates offen. Fitness 13/13 plus Backup 11/11; Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10; QR Studio 9/9; QR Sticker 6/6. 3D-Anatomie 34/34 Browserchecks und 179/179 GLB-Teile; kein klinischer Validierungsnachweis. NVDA 29/29 echte Sprachansagen und 31/31 Gesamtprüfungen; dies ersetzt nicht den physischen Lautsprecher-/Kopfhörer-Hörtest. Experience System 40/40. Read-only GitHub-Pages-Smokes prüfen ausschließlich die bereits veröffentlichte main-Seite (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6), nicht den PR-Branch. Der PR-Branch wurde nicht deployed. DataVault bleibt ein gemeinsamer Same-Origin-Dienst ohne harte Sandbox-/Mandantentrennung.",
-    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702936",
+    "note": "Exakter aktueller PR-Code-/Test-Head: 90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a. Auf diesem Head sind alle 19/19 PR-Workflows abgeschlossen und erfolgreich (0 fehlgeschlagen, 0 aktiv). Der Branch liegt 246 Commits vor und 0 hinter main b5e6d7bbf926f7dbc67239cb516439445d20937c; GitHub meldet mergeable=true. Der App-Inventory-Workflow bestand 82/82 Schritte; im echten Main-Shell-/Chromium-Vertrag DataVault/Professional Suite 41/41, Atemtrainer 8/8, Reiseplaner/Packliste gemeinsam 17/17 (Trip 13, Packliste 9 zugeordnete PASS-Blöcke), Documents Pro 8/8, QR Studio 9/9, QR Sticker 6/6 und Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10. Fitness 13/13 plus JSON-Backup 11/11. Farbige 3D-Anatomie 34/34 Browserchecks und 179/179 lokale GLB-Teile; keine klinische Validierung. NVDA bestätigte 29/29 echte Sprachansagen im Speech Viewer und 31/31 Gesamtprüfungen über acht Apps; dies ersetzt keinen physischen Hörtest über private Lautsprecher/Kopfhörer. Experience System 40/40, dynamische App-Barrierefreiheit 45/45 und native Chromium-Autofillprüfung 5/5. Read-only GitHub-Pages-Smokes (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6) prüfen ausschließlich die bereits veröffentlichte main-Seite, nicht den PR-Branch. Produktabnahme bleibt 0 vollständig akzeptierte Apps, 18 teilweise browsergeprüfte Apps und 82 mit individueller Abnahme offen; bei allen 18 partial-Apps bleiben alle neun Release-Gates offen. Der PR-Branch wurde nicht deployed. DataVault bleibt ein gemeinsamer Same-Origin-Dienst ohne harte Sandbox-/Mandantentrennung.",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159633",
     "experienceSystemChecks": 40,
     "fitnessChecks": 13,
     "fitnessBackupChecks": 11,
@@ -1532,9 +1532,11 @@
     "arztbuchDocumentsChecks": 10,
     "qrStudioChecks": 9,
     "qrStickerChecks": 6,
-    "mediaStudiosRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616702897",
-    "arztbuchVaultRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703162",
-    "aZProductCatalogRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50616703081"
+    "mediaStudiosRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159629",
+    "arztbuchVaultRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159545",
+    "aZProductCatalogRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50625159544",
+    "metadataRefreshParentCommit": "90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a",
+    "metadataRefreshNote": "Dieser Snapshot-Nachfolger dokumentiert den vollständig erfolgreichen CI-Lauf auf dem Code-/Test-Head 90cf2b33c6f659c8f91bc7eb70c734c7bb92cc4a. Der nachfolgende Commit ändert nur Evidenz, Arbeitsjournal, Kataloggrößen und den dazugehörigen Gate-Testvertrag; er enthält keinen Runtime-Code. Für diesen Dokumentationscommit wird erneut die vollständige Pull-Request-CI ausgeführt."
   },
   "mergedPr289CandidateVerification": {
     "prNumber": 289,
