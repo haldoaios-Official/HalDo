@@ -1148,3 +1148,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die erste Snapshot-CI auf `266dadc` zeigte zwei abhängige Gate-Fehler: Inventory und Router-AI brachen beide im gemeinsamen Schritt `Validate app-specific acceptance evidence and fail-closed release gates` ab. Der Router-Core- und Browservertrag selbst hatte seine Prüfungen bereits bestanden.
 - Ursache: Vier Assertions im Acceptance-Gate erwarteten den PR-Test-Head `3110006c1061cfa84572f7ec81db949358bc06ac` mit einem versehentlich angehängten `40d`. Die Evidence-Datei enthielt den korrekten 40-stelligen SHA.
 - Korrektur: ausschließlich die vier Literal-Erwartungen im Gate-Test auf den exakten 40-stelligen SHA berichtigt; Projektkataloggrößen nachgeführt. Kein Runtime-Code und keine Release-Gates geändert. Vollständige CI auf dem Korrekturcommit erneut erforderlich.
+
+
+## 2026-12-20 – Professional Suite: 360px-/320px-Responsive-Prüfung
+
+- Die bestätigte 390×844-px-Basis wurde auf 360 px und 320 px erweitert; Anwälte, Gesetze und Logo/Patent werden jeweils in der echten HalDo-Haupt-Shell geöffnet und auf Fenstergrenzen, vertikale Sichtbarkeit und horizontalen Inhaltsüberlauf geprüft.
+- Der Professional-Suite-Öffner respektiert jetzt die 280-px-Mindestbreite des gemeinsamen Fenstermanagers, damit seine Startposition auf 320-px-Viewports anhand der tatsächlich verwendeten Fensterbreite berechnet wird.
+- Die drei Fachraster verwenden responsive CSS-Minima, die sich bei schmalen Inhaltsflächen auf 100 Prozent ihrer verfügbaren Breite begrenzen. Die globale Fensterarchitektur bleibt unverändert.
+- Die neuen 360-/320-px-Browserchecks müssen auf dem neuen Commit vollständig bestehen. Bis zur frischen PR-CI wird keine zusätzliche Responsive-Abnahme behauptet; bestehende sechs PASS-Blöcke für 390 px/Tabnavigation bleiben separat nachgewiesen.

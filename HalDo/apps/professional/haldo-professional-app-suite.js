@@ -45,7 +45,7 @@
     var rootId = uid('hdpro');
     // Keep this suite's desktop-sized defaults inside the actual viewport.
     // The shared window manager accepts fixed dimensions, so clamp them here.
-    var viewportWidth = Math.max(220, window.innerWidth - 60);
+    var viewportWidth = Math.max(280, window.innerWidth - 60);
     var viewportHeight = Math.max(220, window.innerHeight - 120);
     var windowWidth = Math.min(width || 820, viewportWidth);
     var windowHeight = Math.min(height || 760, viewportHeight);
@@ -328,7 +328,7 @@
         config.descriptionHtml +
         '<section style="margin-top:14px;padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:14px">' +
           '<h3 style="margin-bottom:10px">Neuen Eintrag erfassen</h3>' +
-          '<form data-workspace-form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">' +
+          '<form data-workspace-form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px">' +
             config.fields.map(function (field) {
               return '<label style="display:grid;gap:5px;font-size:12px">' + esc(field.label) +
                 (field.type === 'textarea'
@@ -420,7 +420,7 @@
         root.innerHTML =
           '<header style="padding:16px;border:1px solid rgba(0,229,255,.25);border-radius:15px;margin-bottom:12px"><h2 style="font-size:22px">⚖️ HalDo Gesetze App Pro</h2><p style="opacity:.75">Deutsche Gesetzesportale · Paragraphen- und Gesetzessuche · Quellenprüfung</p></header>' +
           '<input data-law-search type="search" aria-label="Gesetzesverzeichnis durchsuchen" value="' + esc(query) + '" placeholder="Gesetz oder Rechtsgebiet suchen …" style="width:100%;padding:12px;border-radius:10px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(0,229,255,.3));margin-bottom:12px">' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px">' +
           matches.map(function (law) {
             return '<article style="padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:13px"><div style="font-size:12px;opacity:.7">' + esc(law.area) + '</div><h3 style="margin:5px 0">' + esc(law.code) + ' · ' + esc(law.name) + '</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a href="' + esc(law.url) + '" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">Amtlichen Gesetzestext öffnen ↗</a><button type="button" data-law-save="' + esc(law.code) + '" aria-label="Gesetz ' + esc(law.code + ' ' + law.name) + ' verschlüsselt merken" style="padding:6px 9px;border-radius:8px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:inherit">Merken</button></div></article>';
           }).join('') +
@@ -475,7 +475,7 @@
       function render() {
         root.innerHTML =
           '<header style="padding:16px;border:1px solid rgba(0,229,255,.25);border-radius:15px;margin-bottom:12px"><h2 style="font-size:22px">🎨 HalDo Logo & Patent App Pro</h2><p style="opacity:.75">Logo-Entwürfe, Markenprojekte und Schutzrechtsfristen verwalten.</p></header>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px">' +
             '<section style="padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:14px"><h3>Logo-Studio</h3><label style="display:grid;gap:5px;margin-top:10px">Markenname<input data-brand-name maxlength="48" value="' + esc(brand) + '" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.2);color:inherit"></label>' +
             '<label style="display:grid;gap:5px;margin-top:10px">Unterzeile<input data-brand-sub maxlength="64" value="' + esc(subtitle) + '" style="padding:10px;border-radius:8px;background:rgba(0,0,0,.2);color:inherit"></label>' +
             '<label style="display:grid;gap:5px;margin-top:10px">Akzentfarbe<input data-brand-color type="color" value="' + esc(color) + '"></label>' +

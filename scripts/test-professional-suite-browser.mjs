@@ -1486,6 +1486,29 @@ try{
   pass('Logo/Patent editor exposes a predictable keyboard order for name, subtitle, color and shape.');
   await closeManagedWindow(page,mobileBrand);
 
+  // Cover both narrow phone widths in addition to the 390px mobile baseline.
+  const narrowProfessionalApps=[
+    {id:'anwaelte-pro',selector:'.hdpro-workspace',ready:'[data-workspace-form]',label:'Lawyer workspace'},
+    {id:'gesetze-pro',selector:'.hdpro-laws',ready:'[data-law-search]',label:'Law library'},
+    {id:'logo-patent-pro',selector:'.hdpro-brand',ready:'[data-brand-name]',label:'Logo/Patent studio'}
+  ];
+  for(const width of [360,320]){
+    await page.setViewportSize({width,height:844});
+    for(const app of narrowProfessionalApps){
+      await page.evaluate(id=>window.HalDo[id].open(),app.id);
+      const root=page.locator(app.selector).last();
+      await root.locator(app.ready).waitFor({state:'visible',timeout:15000});
+      const metrics=await root.evaluate(element=>{
+        const win=element.closest('.win-pro,.window'),rect=win.getBoundingClientRect();
+        return {left:rect.left,right:rect.right,bottom:rect.bottom,viewportWidth:window.innerWidth,viewportHeight:window.innerHeight,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth};
+      });
+      assert.ok(metrics.left>=0&&metrics.right<=metrics.viewportWidth,app.label+' window must remain inside '+width+'px viewport.');
+      assert.ok(metrics.bottom<=metrics.viewportHeight,app.label+' window must remain inside the mobile viewport height.');
+      assert.ok(metrics.scrollWidth<=metrics.clientWidth+2,app.label+' must not have horizontal content overflow at '+width+'px.');
+      pass(app.label+' stays inside the '+width+'px viewport without horizontal content overflow.');
+      await closeManagedWindow(page,root);
+    }
+  }
   await page.setViewportSize({width:1440,height:1000});
   const workspaceCountBeforeDeleteGuard=await page.locator('.hdpro-workspace').count();
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
