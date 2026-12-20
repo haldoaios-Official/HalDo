@@ -881,6 +881,12 @@ try{
   }
   pass('Persistent IndexedDB deletion generation rejects stale creates and revokes an already-unlocked tab session even when BroadcastChannel is unavailable.');
 
+  // The stale-create and stale-session fixtures have completed every assertion.
+  // Close their now-unused tabs before opening the final stale-session fixture;
+  // pageE2 remains alive as the peer that recreates and protects the new vault.
+  await pageE.close();
+  await pageE3.close();
+
   const pageE4=await contextE.newPage();
   await pageE4.addInitScript(()=>{
     Object.defineProperty(window,'BroadcastChannel',{value:undefined,configurable:true});

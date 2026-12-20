@@ -1025,3 +1025,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt. Die Same-Origin-/Master-Key-Grenze bleibt bestehen.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+### PR #288 – abgeschlossene DataVault-Tabs vor abschließendem Mehrtab-Test schließen – 20.12.2026
+
+- Im aktuellen CI-Lauf `50611908390` haben sämtliche bis dahin ausgeführten DataVault-/Professional-Suite-Szenarien bestanden. Dazu gehörten insbesondere die Namespace-Isolation und alle vier adversarialen Serialisierungsfälle (geerbt, nicht aufzählbar, wechselnder Getter und `toJSON()`-Override).
+- Der Job scheiterte danach bei `pageE4.goto(.../index.html)` mit einem 30-Sekunden-Playwright-Timeout auf `domcontentloaded`; die DataVault-Assertions selbst meldeten keinen Fehler.
+- Ursache im Testaufbau: Der No-BroadcastChannel-Mehrtab-Abschnitt hielt nach Abschluss zweier unabhängiger Race-Fixtures die Tabs `pageE` und `pageE3` weiter offen und öffnete zusätzlich `pageE4`. Die beiden alten Tabs werden nach ihren letzten Assertions geschlossen; `pageE2` bleibt als benötigter Peer erhalten. Dadurch sinkt die gleichzeitig aktive Tab-Zahl, ohne die zu prüfenden Vault-Zustände oder Assertions zu ändern.
+- Diese Anpassung ist eine Test-Stabilitätskorrektur, keine Lockerung von Prüfungen. Der neue Browser-/CI-Lauf muss die komplette Sequenz einschließlich des späteren Backup-Import- und AppStore-Vertrags erneut bestehen, bevor die Änderung als behoben gilt.
+- `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
