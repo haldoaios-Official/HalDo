@@ -886,3 +886,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der persistente Löschgenerationstest schaltet BroadcastChannel nun gezielt nur im erstellenden ersten Tab ab. Der zweite Tab behält den nativen Kanal und muss dessen Verfügbarkeit explizit bestätigen.
 - Damit testet die Regression getrennt: Tab A kann die Löschmeldung nicht empfangen; Tab B führt die echte Tresorerstellung und -löschung mit normaler Browserkommunikation aus. Die persistente IndexedDB-Generation bleibt der entscheidende Schutz gegen den verzögerten Schreibvorgang in Tab A.
 - Korrektur betrifft Testisolation und Worklog; kein Laufzeitskript wurde geändert. Der aktuelle neue Commit benötigt weiterhin einen vollständigen Chromium-Lauf.
+
+
+### PR #288 – Bereits entsperrte Tabs an die persistente Löschgeneration binden – 20.12.2026
+- Die persistente Generation schützte bereits verzögerte Erstellungen und Backup-Importe. Bei der Prüfung der vollständigen API wurde zusätzlich festgestellt, dass ein bereits entsperrter Tab ohne BroadcastChannel seinen alten Arbeitsschlüssel nach einer fremden Löschung behalten und später noch verwenden konnte.
+- Jeder Arbeitsschlüssel ist deshalb nun an die persistente Löschgeneration gebunden. Entsperren liest und prüft die Generation vor und nach der Schlüsselverifikation; Erstellen und Backup-Import speichern die Generation bei der Schlüsselaktivierung.
+- Lese-, Listen-, Export-, Schreib- und Datensatzlöschvorgänge prüfen die lokale Session gegen die persistente Generation. Schreib- und Datensatzlöschtransaktionen prüfen die Generation zusätzlich innerhalb derselben IndexedDB-Transaktion und verlangen vorhandene Tresormetadaten. Eine erkannte veraltete Sitzung löscht ihren Arbeitsschlüssel lokal und meldet den gesperrten Zustand.
+- Der Chromium-Test erweitert den No-BroadcastChannel-Fall um eine bereits entsperrte dritte Registerkarte mit einem synthetischen Datensatz. Nachdem Tab B den Tresor real gelöscht hat, müssen Lesen, Auflisten und Schreiben in Tab C scheitern; der Status muss `vaultExists=false`, `recordCount=0` und `unlocked=false` melden.
+- Die Änderungen erfordern einen neuen vollständigen Actions-Lauf. Die vorherigen CI-Ergebnisse des älteren Heads werden nicht als Nachweis für diese Änderungen gewertet. `main` bleibt unverändert; PR #288 bleibt Draft und ungemergt.

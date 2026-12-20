@@ -22,6 +22,7 @@
   var encoder = new TextEncoder();
   var decoder = new TextDecoder('utf-8', { fatal: true });
   var sessionKeys = new Map();
+  var sessionGenerations = new Map();
   // Invalidates asynchronous unlocks when a manual, remote or page-lifecycle lock occurs.
   var lockEpoch = 0;
   // Blocks new create/unlock operations while an atomic deletion is in flight.
@@ -313,7 +314,7 @@
   // This read/write transaction check is the durable cross-tab guard. IndexedDB
   // serializes overlapping write transactions on the same vault store, so a
   // create/import that starts after a committed deletion must see its new generation.
-  function writeVaultIfGenerationCurrent(tx, expectedGeneration, write, errorMessage) {
+  function writeVaultIfGenerationCurrent(tx, expectedGeneration, write, errorMessage, requireExistingVault) {
     var store = tx.objectStore('vaults');
     var request = store.get(DELETION_GENERATION_ID);
     request.onsuccess = function () {
@@ -330,12 +331,31 @@
         try { tx.abort(); } catch (_) {}
         return;
       }
-      try {
-        write(store);
-      } catch (error) {
-        tx.__haldoAbortError = error;
-        try { tx.abort(); } catch (_) {}
+      function commitWrite() {
+        try {
+          write(store);
+        } catch (error) {
+          tx.__haldoAbortError = error;
+          try { tx.abort(); } catch (_) {}
+        }
       }
+      if (requireExistingVault === true) {
+        var metaRequest = store.get(VAULT_ID);
+        metaRequest.onerror = function () {
+          tx.__haldoAbortError = metaRequest.error || new Error('Tresormetadaten konnten nicht geprüft werden.');
+          try { tx.abort(); } catch (_) {}
+        };
+        metaRequest.onsuccess = function () {
+          if (!metaRequest.result) {
+            tx.__haldoAbortError = new Error(errorMessage || 'Der Tresor wurde zwischenzeitlich gelöscht.');
+            try { tx.abort(); } catch (_) {}
+            return;
+          }
+          commitWrite();
+        };
+        return;
+      }
+      commitWrite();
     };
   }
 
@@ -397,7 +417,7 @@
                     currentGeneration !== persistentGeneration) {
                   return { created: true, unlocked: false };
                 }
-                sessionKeys.set(VAULT_ID, key);
+                setSessionKey(key, persistentGeneration);
                 dispatchUnlockEvent('create');
                 emitAudit('vault-create', 'success', 'encrypted-vault', 0);
                 return { created: true, unlocked: true };
@@ -433,41 +453,109 @@
     }
     var normalized = normalizePassphrase(passphrase);
     var operationEpoch = lockEpoch;
-    return getVaultMeta().then(function (meta) {
-      if (!meta) throw new Error('Es wurde noch kein HalDo DataVault angelegt.');
-      if (meta.version !== 1 || meta.algorithm !== 'AES-GCM-256' ||
-          meta.kdf !== 'PBKDF2-SHA-256' || meta.iterations !== ITERATIONS) {
-        throw new Error('Das Tresorformat oder die Schlüsselableitung wird nicht unterstützt.');
+    var operationDeletionEpoch = vaultDeletionEpoch;
+    return getVaultDeletionGeneration().then(function (persistentGeneration) {
+      if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch) {
+        throw new Error('Der Tresor wird gerade gelöscht. Entsperren ist vorübergehend gesperrt.');
       }
-      return deriveKey(normalized, unbase64(meta.salt, 16)).then(function (key) {
-        return verifyKey(meta, key).then(function () {
-          if (vaultDeletionInProgress) {
-            throw new Error('Der Tresor wird gerade gelöscht. Entsperren ist vorübergehend gesperrt.');
-          }
-          if (lockEpoch !== operationEpoch) {
-            throw new Error('Der Tresor wurde während des Entsperrens gesperrt.');
-          }
-          sessionKeys.set(VAULT_ID, key);
-          dispatchUnlockEvent('unlock');
-          emitAudit('vault-unlock', 'success', 'encrypted-vault', 0);
-          return { unlocked: true };
+      return getVaultMeta().then(function (meta) {
+        if (!meta) throw new Error('Es wurde noch kein HalDo DataVault angelegt.');
+        if (meta.version !== 1 || meta.algorithm !== 'AES-GCM-256' ||
+            meta.kdf !== 'PBKDF2-SHA-256' || meta.iterations !== ITERATIONS) {
+          throw new Error('Das Tresorformat oder die Schlüsselableitung wird nicht unterstützt.');
+        }
+        return deriveKey(normalized, unbase64(meta.salt, 16)).then(function (key) {
+          return verifyKey(meta, key).then(function () {
+            if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch ||
+                lockEpoch !== operationEpoch) {
+              throw new Error('Der Tresor wurde während des Entsperrens gesperrt oder gelöscht.');
+            }
+            return getVaultDeletionGeneration().then(function (currentGeneration) {
+              if (currentGeneration !== persistentGeneration) {
+                throw new Error('Der Tresor wurde während des Entsperrens in einer anderen Registerkarte gelöscht.');
+              }
+              if (vaultDeletionInProgress || vaultDeletionEpoch !== operationDeletionEpoch ||
+                  lockEpoch !== operationEpoch) {
+                throw new Error('Der Tresor wurde während des Entsperrens gesperrt oder gelöscht.');
+              }
+              setSessionKey(key, persistentGeneration);
+              dispatchUnlockEvent('unlock');
+              emitAudit('vault-unlock', 'success', 'encrypted-vault', 0);
+              return { unlocked: true };
+            });
+          });
+        }).catch(function (error) {
+          if (error && /während des Entsperrens|wird gerade gelöscht|in einer anderen Registerkarte gelöscht/.test(error.message || '')) throw error;
+          // A bad passphrase must not revoke a separate, already-valid session key.
+          throw new Error('Entsperren fehlgeschlagen. Prüfe die Passphrase oder die Tresordaten.');
         });
-      }).catch(function (error) {
-        if (error && /während des Entsperrens gesperrt|wird gerade gelöscht/.test(error.message || '')) throw error;
-        // A bad passphrase must not revoke a separate, already-valid session key.
-        throw new Error('Entsperren fehlgeschlagen. Prüfe die Passphrase oder die Tresordaten.');
       });
+    });
+  }
+
+  function setSessionKey(key, generation) {
+    if (typeof generation !== 'number' || !isFinite(generation) ||
+        generation < 0 || Math.floor(generation) !== generation) {
+      throw new Error('Die persistente Tresorgeneration ist ungültig. Der Tresor bleibt gesperrt.');
+    }
+    sessionKeys.set(VAULT_ID, key);
+    sessionGenerations.set(VAULT_ID, generation);
+  }
+
+  function clearSessionKey() {
+    var removed = sessionKeys.delete(VAULT_ID);
+    sessionGenerations.delete(VAULT_ID);
+    return removed;
+  }
+
+  function clearSessionKeys() {
+    var count = sessionKeys.size;
+    sessionKeys.clear();
+    sessionGenerations.clear();
+    return count;
+  }
+
+  function sessionGenerationFor(key) {
+    if (!key || sessionKeys.get(VAULT_ID) !== key ||
+        !sessionGenerations.has(VAULT_ID)) {
+      throw new Error('HalDo DataVault ist gesperrt. Bitte zuerst entsperren.');
+    }
+    return sessionGenerations.get(VAULT_ID);
+  }
+
+  function assertSessionGeneration(key, expectedGeneration) {
+    var sessionGeneration;
+    try {
+      sessionGeneration = sessionGenerationFor(key);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    if (typeof expectedGeneration === 'number' && expectedGeneration !== sessionGeneration) {
+      return Promise.reject(new Error('Die Tresorsitzung wurde zwischenzeitlich gesperrt.'));
+    }
+    return getVaultDeletionGeneration().then(function (currentGeneration) {
+      if (sessionKeys.get(VAULT_ID) !== key ||
+          sessionGenerations.get(VAULT_ID) !== sessionGeneration) {
+        throw new Error('Der Tresor wurde während des Zugriffs gesperrt.');
+      }
+      if (currentGeneration !== sessionGeneration) {
+        clearSessionKey();
+        dispatchLockEvent('deleted');
+        throw new Error('Der Tresor wurde in einer anderen Registerkarte gelöscht. Bitte neu entsperren.');
+      }
+      return sessionGeneration;
     });
   }
 
   function requireKey() {
     var key = sessionKeys.get(VAULT_ID);
     if (!key) throw new Error('HalDo DataVault ist gesperrt. Bitte zuerst entsperren.');
+    sessionGenerationFor(key);
     return key;
   }
 
   function isUnlocked() {
-    return sessionKeys.has(VAULT_ID);
+    return sessionKeys.has(VAULT_ID) && sessionGenerations.has(VAULT_ID);
   }
 
   function dispatchLockEvent(reason) {
@@ -586,7 +674,7 @@
             lockEpoch += 1;
             abortGuardedWriteTransactions();
             var activeKeys = sessionKeys.size;
-            sessionKeys.clear();
+            clearSessionKeys();
             if (activeKeys) emitAudit('vault-delete-lock-received', 'success', 'encrypted-vault', activeKeys);
             dispatchLockEvent('deleting');
             return;
@@ -598,7 +686,7 @@
             relayDeletionStateToQueryWaiters(completedOperationId, message.state);
             lockEpoch += 1;
             abortGuardedWriteTransactions();
-            sessionKeys.clear();
+            clearSessionKeys();
             emitAudit('vault-delete-' + message.state + '-received', 'success', 'encrypted-vault', 0);
             dispatchLockEvent(anotherDeletionActive
               ? 'deleting'
@@ -610,7 +698,7 @@
         var count = sessionKeys.size;
         lockEpoch += 1;
         abortGuardedWriteTransactions();
-        sessionKeys.clear();
+        clearSessionKeys();
         if (count) emitAudit('vault-lock-received', 'success', 'encrypted-vault', count);
         // Notify this tab's open app windows even when this tab was already locked.
         dispatchLockEvent(typeof message.reason === 'string' ? message.reason : 'remote');
@@ -634,7 +722,7 @@
   function lock() {
     lockEpoch += 1;
     abortGuardedWriteTransactions();
-    var removed = sessionKeys.delete(VAULT_ID);
+    var removed = clearSessionKey();
     if (removed) emitAudit('vault-lock', 'success', 'encrypted-vault', 0);
     // Broadcast even while locally locked: this cancels pending unlocks in other tabs.
     announceLock('manual');
@@ -645,7 +733,7 @@
     lockEpoch += 1;
     abortGuardedWriteTransactions();
     var count = sessionKeys.size;
-    sessionKeys.clear();
+    clearSessionKeys();
     if (count) emitAudit('vault-lock-all', 'success', 'encrypted-vault', count);
     // A zero-count lock is still authoritative while an asynchronous unlock is pending.
     announceLock('global');
@@ -667,7 +755,9 @@
 
   function put(value, existingId) {
     var key = requireKey();
+    var sessionGeneration = sessionGenerationFor(key);
     var operationEpoch = lockEpoch;
+    var operationDeletionEpoch = vaultDeletionEpoch;
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new Error('DataVault-Datensätze müssen JSON-Objekte sein.');
     }
@@ -675,7 +765,9 @@
     var payload = normalizePayload(value);
     var id = existingId ? validateRecordId(existingId) : randomId();
     var storageKey = keyFor(id);
-    return idbGet('records', storageKey).then(function (existing) {
+    return assertSessionGeneration(key, sessionGeneration).then(function () {
+      return idbGet('records', storageKey);
+    }).then(function (existing) {
       if (existingId && (!existing || existing.vaultId !== VAULT_ID)) {
         throw new Error('Der zu bearbeitende Datensatz wurde nicht gefunden.');
       }
@@ -690,33 +782,40 @@
       }
       return existing;
     }).then(function (existing) {
-      var iv = randomBytes(12);
-      return window.crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv: iv, additionalData: aadFor(id) },
-        key,
-        payload.bytes
-      ).then(function (cipher) {
-        var now = new Date().toISOString();
-        var item = {
-          key: storageKey,
-          vaultId: VAULT_ID,
-          id: id,
-          appId: appId,
-          iv: base64(iv),
-          ciphertext: base64(new Uint8Array(cipher)),
-          createdAt: existing && existing.createdAt || now,
-          updatedAt: now
-        };
-        return idbWrite(['records'], function (tx) {
-          tx.objectStore('records').put(item);
-        }, {
-          epoch: operationEpoch,
-          key: key,
-          requireSessionKey: true,
-          errorMessage: 'Der Tresor wurde während des Speicherns gesperrt.'
-        }).then(function () {
-          emitAudit(existing ? 'record-update' : 'record-create', 'success', 'encrypted-record', 1);
-          return id;
+      return assertSessionGeneration(key, sessionGeneration).then(function () {
+        var iv = randomBytes(12);
+        return window.crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: iv, additionalData: aadFor(id) },
+          key,
+          payload.bytes
+        ).then(function (cipher) {
+          var now = new Date().toISOString();
+          var item = {
+            key: storageKey,
+            vaultId: VAULT_ID,
+            id: id,
+            appId: appId,
+            iv: base64(iv),
+            ciphertext: base64(new Uint8Array(cipher)),
+            createdAt: existing && existing.createdAt || now,
+            updatedAt: now
+          };
+          return idbWrite(['vaults', 'records'], function (tx) {
+            writeVaultIfGenerationCurrent(tx, sessionGeneration, function () {
+              tx.objectStore('records').put(item);
+            }, 'Der Tresor wurde während des Speicherns gelöscht.', true);
+          }, {
+            epoch: operationEpoch,
+            deletionEpoch: operationDeletionEpoch,
+            key: key,
+            requireSessionKey: true,
+            errorMessage: 'Der Tresor wurde während des Speicherns gesperrt oder gelöscht.'
+          }).then(function () {
+            return assertSessionGeneration(key, sessionGeneration);
+          }).then(function () {
+            emitAudit(existing ? 'record-update' : 'record-create', 'success', 'encrypted-record', 1);
+            return id;
+          });
         });
       });
     });
@@ -745,20 +844,24 @@
 
   function get(id, expectedAppId) {
     var key = requireKey();
+    var sessionGeneration = sessionGenerationFor(key);
     var storageKey = keyFor(id);
-    return idbGet('records', storageKey).then(function (item) {
-      if (!item || item.vaultId !== VAULT_ID) return null;
-      if (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId)) return null;
+    return assertSessionGeneration(key, sessionGeneration).then(function () {
+      return idbGet('records', storageKey);
+    }).then(function (item) {
+      if (!item || item.vaultId !== VAULT_ID) {
+        return assertSessionGeneration(key, sessionGeneration).then(function () { return null; });
+      }
+      if (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId)) {
+        return assertSessionGeneration(key, sessionGeneration).then(function () { return null; });
+      }
       if (sessionKeys.get(VAULT_ID) !== key) {
         throw new Error('Der Tresor wurde vor Abschluss des Lesens gesperrt.');
       }
       return decryptRecord(item, key).catch(function () {
         throw new Error('Datensatz konnte nicht authentifiziert oder entschlüsselt werden.');
       }).then(function (payload) {
-        if (sessionKeys.get(VAULT_ID) !== key) {
-          throw new Error('Der Tresor wurde während des Lesens gesperrt.');
-        }
-        return payload;
+        return assertSessionGeneration(key, sessionGeneration).then(function () { return payload; });
       });
     });
   }
@@ -766,18 +869,23 @@
   function list(appId) {
     var key = requireKey();
     var operationEpoch = lockEpoch;
+    var sessionGeneration = sessionGenerationFor(key);
     var expectedAppId = appId == null ? null : normalizeAppId(appId);
-    return idbGetAll('records').then(function (items) {
+    return assertSessionGeneration(key, sessionGeneration).then(function () {
+      return idbGetAll('records');
+    }).then(function (items) {
       if (lockEpoch !== operationEpoch || sessionKeys.get(VAULT_ID) !== key) {
         throw new Error('Der Tresor wurde während des Lesens gesperrt.');
       }
-      return items.filter(function (item) {
-        return item.vaultId === VAULT_ID &&
-          (expectedAppId == null || normalizeAppId(item.appId) === expectedAppId);
-      }).map(function (item) {
-        return { id: item.id, appId: normalizeAppId(item.appId), createdAt: item.createdAt, updatedAt: item.updatedAt };
-      }).sort(function (a, b) {
-        return String(b.updatedAt).localeCompare(String(a.updatedAt));
+      return assertSessionGeneration(key, sessionGeneration).then(function () {
+        return items.filter(function (item) {
+          return item.vaultId === VAULT_ID &&
+            (expectedAppId == null || normalizeAppId(item.appId) === expectedAppId);
+        }).map(function (item) {
+          return { id: item.id, appId: normalizeAppId(item.appId), createdAt: item.createdAt, updatedAt: item.updatedAt };
+        }).sort(function (a, b) {
+          return String(b.updatedAt).localeCompare(String(a.updatedAt));
+        });
       });
     });
   }
@@ -785,17 +893,28 @@
   function deleteRecord(id, expectedAppId) {
     var key = requireKey();
     var operationEpoch = lockEpoch;
+    var operationDeletionEpoch = vaultDeletionEpoch;
+    var sessionGeneration = sessionGenerationFor(key);
     var storageKey = keyFor(id);
-    return idbGet('records', storageKey).then(function (item) {
+    return assertSessionGeneration(key, sessionGeneration).then(function () {
+      return idbGet('records', storageKey);
+    }).then(function (item) {
       if (!item || item.vaultId !== VAULT_ID ||
-          (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId))) return false;
-      return idbWrite(['records'], function (tx) {
-        tx.objectStore('records').delete(storageKey);
+          (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId))) {
+        return assertSessionGeneration(key, sessionGeneration).then(function () { return false; });
+      }
+      return idbWrite(['vaults', 'records'], function (tx) {
+        writeVaultIfGenerationCurrent(tx, sessionGeneration, function () {
+          tx.objectStore('records').delete(storageKey);
+        }, 'Der Tresor wurde während des Löschens gelöscht.', true);
       }, {
         epoch: operationEpoch,
+        deletionEpoch: operationDeletionEpoch,
         key: key,
         requireSessionKey: true,
-        errorMessage: 'Der Tresor wurde während des Löschens gesperrt.'
+        errorMessage: 'Der Tresor wurde während des Löschens gesperrt oder gelöscht.'
+      }).then(function () {
+        return assertSessionGeneration(key, sessionGeneration);
       }).then(function () {
         emitAudit('record-delete', 'success', 'encrypted-record', 1);
         return true;
@@ -804,8 +923,11 @@
   }
 
   function exportEncryptedBackup() {
-    requireKey();
-    return Promise.all([getVaultMeta(), idbGetAll('records')]).then(function (results) {
+    var key = requireKey();
+    var sessionGeneration = sessionGenerationFor(key);
+    return assertSessionGeneration(key, sessionGeneration).then(function () {
+      return Promise.all([getVaultMeta(), idbGetAll('records')]);
+    }).then(function (results) {
       var meta = results[0];
       if (!meta) throw new Error('Der Tresor wurde nicht gefunden.');
       var records = results[1].filter(function (item) { return item.vaultId === VAULT_ID; });
@@ -843,8 +965,10 @@
       if (encoder.encode(serialized).length > MAX_BACKUP_BYTES) {
         throw new Error('Das verschlüsselte Backup überschreitet 25 MB.');
       }
-      emitAudit('backup-export', 'success', 'encrypted-backup', records.length);
-      return pack;
+      return assertSessionGeneration(key, sessionGeneration).then(function () {
+        emitAudit('backup-export', 'success', 'encrypted-backup', records.length);
+        return pack;
+      });
     });
   }
 
@@ -956,7 +1080,7 @@
                     currentGeneration !== persistentGeneration) {
                   return { imported: true, records: validated.records.length, unlocked: false };
                 }
-                sessionKeys.set(VAULT_ID, key);
+                setSessionKey(key, currentGeneration);
                 dispatchUnlockEvent('backup-import');
                 emitAudit('backup-import', 'success', 'encrypted-backup', validated.records.length);
                 return { imported: true, records: validated.records.length, unlocked: true };
@@ -984,7 +1108,7 @@
     lockEpoch += 1;
     var operationEpoch = lockEpoch;
     abortGuardedWriteTransactions();
-    var removed = sessionKeys.delete(VAULT_ID);
+    var removed = clearSessionKey();
     if (removed) emitAudit('vault-delete-lock', 'success', 'encrypted-vault', 0);
     announceLock('deleting');
     announceDeletionState('starting', operationId);
@@ -1024,7 +1148,7 @@
       // Invalidate any unlock that was already awaiting PBKDF2/AES-GCM. Keep
       // the vault locked before removing only this operation from the gate.
       lockEpoch += 1;
-      sessionKeys.delete(VAULT_ID);
+      clearSessionKey();
       abortGuardedWriteTransactions();
       var anotherDeletionActive = completeDeletionOperation(operationId);
       relayDeletionStateToQueryWaiters(operationId, 'finished');
@@ -1038,7 +1162,7 @@
       // A failed/aborted deletion is fail-closed too: keep the previous vault
       // intact, clear any key, and remove only this operation from the shared gate.
       lockEpoch += 1;
-      sessionKeys.delete(VAULT_ID);
+      clearSessionKey();
       abortGuardedWriteTransactions();
       var anotherDeletionActive = completeDeletionOperation(operationId);
       relayDeletionStateToQueryWaiters(operationId, 'failed');
@@ -1066,7 +1190,12 @@
         keyRecovery: false
       });
     }
-    return Promise.all([getVaultMeta(), idbCountByVault()]).then(function (results) {
+    return Promise.all([getVaultMeta(), idbCountByVault(), getVaultDeletionGeneration()]).then(function (results) {
+      var sessionKey = sessionKeys.get(VAULT_ID);
+      if (sessionKey && sessionGenerations.get(VAULT_ID) !== results[2]) {
+        clearSessionKey();
+        dispatchLockEvent('deleted');
+      }
       return {
         version: VERSION,
         storage: 'indexeddb-encrypted',
@@ -1378,7 +1507,7 @@
     lockEpoch += 1;
     abortGuardedWriteTransactions();
     var count = sessionKeys.size;
-    sessionKeys.clear();
+    clearSessionKeys();
     if (count) emitAudit('vault-pagehide-lock', 'success', 'encrypted-vault', count);
     // Page lifecycle cleanup is local to this tab; explicit manual lock/delete
     // remains the cross-tab operation announced through BroadcastChannel.

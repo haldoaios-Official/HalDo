@@ -715,6 +715,14 @@ try{
   await pageE2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await pageE2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
   await closeWelcome(pageE2);
+  const pageE3=await contextE.newPage();
+  await pageE3.addInitScript(()=>{
+    Object.defineProperty(window,'BroadcastChannel',{value:undefined,configurable:true});
+  });
+  pageE3.on('pageerror',e=>errors.push(e.message));
+  await pageE3.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pageE3.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(pageE3);
   const peerChannelSupport=await pageE2.evaluate(()=>window.HalDo.DataVault.getStatus().then(status=>status.crossTabLockAvailable));
   assert.equal(peerChannelSupport,true,'The competing tab must retain normal BroadcastChannel support.');
   const noChannelCreateSetup=await pageE.evaluate(pass=>{
@@ -755,11 +763,33 @@ try{
     await pageE.waitForFunction(()=>window.__haldoNoChannelCreateStarted===true,null,{timeout:15000});
     const independentCreate=await pageE2.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
     assert.deepEqual(independentCreate,{created:true,unlocked:true});
+    const oldRecordId=await pageE2.evaluate(()=>window.HalDo.DataVault.put({
+      appId:'anwaelte-pro',title:'Synthetic stale-session marker',body:'Must be removed by concurrent delete.'
+    }));
+    const staleUnlock=await pageE3.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+    assert.deepEqual(staleUnlock,{unlocked:true});
+    assert.equal(await pageE3.evaluate(()=>window.HalDo.DataVault.isUnlocked()),true);
     await pageE2.evaluate(()=>window.HalDo.DataVault.deleteVault());
     const deletionStatus=await pageE2.evaluate(()=>window.HalDo.DataVault.getStatus());
     assert.equal(deletionStatus.vaultExists,false);
     await pageE.evaluate(()=>window.__haldoNoChannelCreateRelease());
     await pageE.waitForFunction(()=>window.__haldoNoChannelCreateSettled===true,null,{timeout:15000});
+    const staleSessionAccess=await pageE3.evaluate(async id=>{
+      let readError='',listError='',writeError='';
+      try{await window.HalDo.DataVault.get(id);}catch(error){readError=error&&error.message||String(error);}
+      try{await window.HalDo.DataVault.list();}catch(error){listError=error&&error.message||String(error);}
+      try{await window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Stale session write must fail'});}catch(error){writeError=error&&error.message||String(error);}
+      const status=await window.HalDo.DataVault.getStatus();
+      return {readError,listError,writeError,status,unlocked:window.HalDo.DataVault.isUnlocked()};
+    },oldRecordId);
+    assert.match(staleSessionAccess.readError,/in einer anderen Registerkarte gelöscht/);
+    assert.match(staleSessionAccess.listError,/gesperrt|gelöscht/);
+    assert.match(staleSessionAccess.writeError,/gesperrt|gelöscht/);
+    assert.equal(staleSessionAccess.status.vaultExists,false);
+    assert.equal(staleSessionAccess.status.recordCount,0);
+    assert.equal(staleSessionAccess.status.unlocked,false);
+    assert.equal(staleSessionAccess.unlocked,false,
+      'A stale no-channel tab must revoke its session key after detecting the new persistent generation.');
     const blockedCreate=await pageE.evaluate(async()=>{
       const status=await window.HalDo.DataVault.getStatus();
       const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('haldo_datavault_v1');request.onerror=()=>reject(request.error);request.onsuccess=()=>resolve(request.result);});
@@ -786,7 +816,7 @@ try{
     });
     await contextE.close();
   }
-  pass('Persistent IndexedDB deletion generation rejects a stale create even when BroadcastChannel is unavailable.');
+  pass('Persistent IndexedDB deletion generation rejects stale creates and revokes an already-unlocked tab session even when BroadcastChannel is unavailable.');
 
   contextD=await browser.newContext();
   const pageD=await contextD.newPage();
