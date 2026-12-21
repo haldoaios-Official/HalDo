@@ -9,6 +9,8 @@ import { chromium } from 'playwright';
 const ROOT=process.cwd();
 
 const sourceHtml=await fs.readFile(path.join(ROOT,'index.html'),'utf8');
+assert.match(sourceHtml, /<div id="loader-logo"><img src="logo\.png" alt="HalDo Original-Logo"><\/div>/,
+  'The transient OS loader markup must use the original HalDo logo asset.');
 const inlineScriptPattern=/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 let inlineScriptCount=0;
 for(const match of sourceHtml.matchAll(inlineScriptPattern)){
@@ -112,6 +114,8 @@ try{
     return {
       logoTag:document.getElementById('logo-btn')?.tagName,
       logoExpanded:document.getElementById('logo-btn')?.getAttribute('aria-expanded'),
+      menuLogo:document.querySelector('#logo-btn img')?.getAttribute('src')||'',
+      productTitle:document.getElementById('topbar-title')?.textContent?.trim()||'',
       topActions:topbar?.querySelectorAll('.top-icon,#btn-theme,#btn-wallpaper,#btn-settings').length,
       sidebarOwnsAllActions:ids.every(id=>sidebar?.contains(document.getElementById(id))),
       duplicateActionIds:ids.filter(id=>document.querySelectorAll('#'+id).length!==1),
@@ -127,6 +131,11 @@ try{
   });
   assert.equal(shellNavigation.logoTag,'BUTTON','The left menu toggle must be a semantic keyboard-accessible button.');
   assert.equal(shellNavigation.logoExpanded,'true','Desktop starts with the shared navigation visible.');
+  assert.equal(shellNavigation.menuLogo,'logo.png','The sidebar menu toggle must show the same original HalDo logo asset.');
+  assert.equal(shellNavigation.productTitle,'HalDo AI OS Pro Max Professional','The top bar must show the complete product name.');
+  await page.locator('#logo-btn img').evaluate(image=>image.decode());
+  assert.ok(await page.locator('#logo-btn img').evaluate(image=>image.naturalWidth>0),
+    'The original menu logo asset must actually decode in Chromium.');
   assert.equal(shellNavigation.topActions,0,'The upper bar retains only logo/menu and HalDo title.');
   assert.equal(shellNavigation.sidebarOwnsAllActions,true,'All three assistants, system controls, Living Avatar and Display Studio are in the same left menu.');
   assert.deepEqual(shellNavigation.duplicateActionIds,[],'Every shared control ID must appear exactly once.');
@@ -771,12 +780,20 @@ try{
   assert.equal(kCategoryApps.filter(id=>id==='keyboard-pro').length,1,
     'The existing Keyboard Studio dynamic K assignment must remain exactly once.');
   pass('A–Z-Kategorie K enthält Emoji Pro Max und Keyboard Studio jeweils genau einmal.');
-  // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
+  // A registry tile without an implementation must not manufacture a generic welcome window.
+  const unimplementedWindowCount=await page.locator('#winLayer .window,#winLayer .win-pro').count();
+  await page.evaluate(()=>window.HalDo.Launch({id:'test-unimplemented-app',n:'Test-App ohne Handler',i:'🧪'}));
+  await page.waitForTimeout(80);
+  assert.equal(await page.locator('#winLayer .window,#winLayer .win-pro').count(),unimplementedWindowCount,
+    'An app without a handler must not open a generic greeting/splash window.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'An app without a handler must not open a full-screen Welcome.');
+  pass('Nicht implementierte App-Einträge zeigen keinen generischen Ersatz-Splash und öffnen kein leeres App-Fenster.');
+
+  // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window without another Welcome.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
-  await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
-  await chatLaunchWelcome.locator('.h161-button').click();
-  await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Chat after OS startup must not create another full-screen Welcome.');
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:10000});
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
@@ -1973,6 +1990,11 @@ try{
   const photoImage=photoProbe.locator('.hdx-app-persona-photo');
   await photoImage.waitFor({state:'visible',timeout:10000});
   await photoImage.evaluate(image=>image.decode());
+  assert.equal(await photoProbe.locator('.hdx-app-persona-photo').count(),1,
+    'Each app window must contain exactly one real personal-photo marker.');
+  const photoSize=await photoImage.evaluate(image=>({width:getComputedStyle(image).width,height:getComputedStyle(image).height}));
+  assert.deepEqual(photoSize,{width:'44px',height:'44px'},
+    'The app portrait must be visibly larger than the old 30-pixel marker.');
   const photoImageState=await photoImage.evaluate(image=>({
     app:image.dataset.avatarApp,
     photoId:image.dataset.personalPhotoId,
@@ -1984,7 +2006,19 @@ try{
     path:'/assets/avatars/personal/haldo-selfie.webp'
   });
   await page.evaluate(id=>window.HalDo.Win.close(id),photoProbeId);
-  pass('HalDo PersonalPhotoLibrary weist Apps feste Foto-Profile zu und zeigt das echte App-Porträt im geöffneten Arztbuch-Fensterkopf.');
+  const anatomyLaunchProbe=await page.evaluate(()=>{
+    let opened=0;
+    const original=window.HalDo.Anatomy3D.open3D;
+    window.HalDo.Anatomy3D.open3D=function(){opened++;return 'anatomy-route-opened';};
+    const result=window.HalDo.Launch({id:'anatomy',n:'Farbige Anatomie Pro Max Professionell'});
+    window.HalDo.Anatomy3D.open3D=original;
+    return {opened:opened,result:result};
+  });
+  assert.deepEqual(anatomyLaunchProbe,{opened:1,result:'anatomy-route-opened'},
+    'The Anatomy launcher must call the real 3D entry point directly.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'The Anatomy route must not add a second full-screen Welcome.');
+  pass('HalDo PersonalPhotoLibrary weist Apps feste Foto-Profile zu und zeigt ein einziges, 44 px großes persönliches App-Porträt; die Anatomie startet den 3D-Arbeitsplatz ohne zweites Welcome.');
 
   // Dedicated Emoji Pro Max vault regression: migrate legacy plaintext only after
   // explicit consent, preserve old bytes on failure, reject wrong passphrases,
