@@ -54,7 +54,11 @@ try{
   assert.equal(registry.legacyAlias,true);
   pass('Eine sichtbare App-ID devtools; kein separater API-Tester und keine doppelte Registry- oder Z-Kategorie-Zuordnung.');
 
-  await page.evaluate(()=>window.HalDo.Launch({id:'devtools',n:'HalDo Entwickler Pro Max'}));
+  await page.evaluate(()=>window.HalDo.AppBrowser.openCategory('Z',window.HalDo.Registry.getCategories().Z));
+  const developerTile=page.locator('[data-open-app="HalDo Entwickler Pro Max"]');
+  await developerTile.waitFor({state:'visible',timeout:10000});
+  assert.equal(await developerTile.count(),1,'Legacy App Browser Z category must show only one canonical Developer Workbench tile.');
+  await developerTile.click();
   const root=page.locator('.haldo-developer-workbench-root');
   await root.waitFor({state:'visible',timeout:10000});
   await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});
