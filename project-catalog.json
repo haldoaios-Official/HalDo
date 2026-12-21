@@ -192,7 +192,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 6130
+      "size": 6132
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
@@ -6163,7 +6163,7 @@
       "type": "PowerShell-Skript",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8040
+      "size": 8042
     },
     {
       "path": "scripts/solve-anatomy-landmark-registration.mjs",
