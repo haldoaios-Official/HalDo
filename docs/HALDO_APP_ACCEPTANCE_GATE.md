@@ -1,3 +1,23 @@
+## 2026-12-21 – PR #288: 68/68 Professional Suite, neue Testevidenz auf 52b79b1
+
+**Exakter CI-geprüfter Test-/Evidenz-Head:** `52b79b10805ae1b64a98eea02a8ac9a13498d436` · **21/21 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/52b79b10805ae1b64a98eea02a8ac9a13498d436/checks).
+
+- **Inventory Audit – Run [50728270742](https://github.com/haldoaios-Official/HalDo/actions/runs/50728270742): 82/82 Workflow-Schritte erfolgreich.** Acceptance-Gate und bytegenauer Project-Catalog-Abgleich bestanden.
+- **DataVault / Professional Suite: 68/68 echte Chromium-Checks.** Das Backup mit 5.001 Datensätzen wird vor Schlüsselableitung und IndexedDB-Schreibzugriff abgewiesen; ein gültiger Import-Retry gelingt. Im isolierten Zwei-Tab-Test bei 4.999 vorhandenen Datensätzen ist exakt ein Insert erfolgreich, der konkurrierende Insert wird abgewiesen, und beide Tabs sehen genau 5.000 Datensätze.
+- Die vier Professional-Evidenzeinträge – DataVault, Anwälte, Gesetze und Logo/Patent – sind auf diesen gemeinsamen 68/68-Suite-Lauf aktualisiert. Der Zähler gehört **einem gemeinsamen integrierten Testlauf**, nicht 68 getrennten Einzeltests pro App. Alle vier bleiben `partial`; je App sind weiterhin alle neun Release-Gates offen.
+- **Colorful Anatomy – Run [50728270759](https://github.com/haldoaios-Official/HalDo/actions/runs/50728270759): 10/10 Workflow-Schritte; 34/34 Browserchecks; 179/179 lokale GLB-Teile.** Das persönliche Bibliotheks-Porträt wurde als 240×320-Bild dekodiert.
+- **Anatomy Source-Space – Run [50728270765](https://github.com/haldoaios-Official/HalDo/actions/runs/50728270765): 15/15 Workflow-Schritte; 34/34 Browserchecks.** Becken-Quellgruppe und Originaltransformationen bleiben getrennt; manipulierte/importierte Landmarken-Daten werden fail-closed behandelt.
+- **NVDA – Run [50728270710](https://github.com/haldoaios-Official/HalDo/actions/runs/50728270710): 29/29 echte Sprachansagen im Speech Viewer und 31/31 Gesamtchecks über acht Apps.** Kein separater Hardware-Lautsprecher-/Kopfhörertest.
+- Zusätzlich bestanden: Atemtrainer 8/8, Travel Planner + Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10.
+- GitHub-Pages-Smokes Anatomy 7/7, QR Studio 9/9 und QR Sticker 6/6 sind ausschließlich lesende Tests der bereits veröffentlichten `main`-Website; sie belegen keinen PR-Branch-Deploy.
+- Der Test-/Evidenz-Nachtrag ändert keine App-Runtime. Der separat ausgewiesene Produktcode-Test-Head bleibt `56f277daf3518fa01a91581e0e056a4d62f5c08e`. `main` blieb `b5e6d7bbf926f7dbc67239cb516439445d20937c`; der PR-Branch liegt 317 Commits voraus und 0 dahinter. PR #288 bleibt Open / Draft / ungemergt. Kein Merge, Deployment oder Produktfreigabe.
+
+**Grenze:** CI- und Browsernachweise sind keine unabhängige Sicherheits-, Rechts-, Medizin- oder vollständige Produktfreigabe. DataVault ist weiterhin ein lokaler Same-Origin-Dienst mit logischen Namespaces, keine harte Sandbox oder produktive Mandantentrennung.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+---
+
 ## 2026-12-21 – PR #288: DataVault-Kapazitätsgrenze tabübergreifend nachgewiesen
 
 **Exakter CI-geprüfter Test-/Evidenz-Head:** `06ebb067fca29945e135928a8ac19dd1d54ddef0` · **21/21 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/06ebb067fca29945e135928a8ac19dd1d54ddef0/checks).

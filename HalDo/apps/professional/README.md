@@ -87,3 +87,12 @@ Der vorhandene `app-registry`-Einstieg zeigt Apps aus der aktuellen HalDo-Live-R
 - [GitHub Actions – Media Studios](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428686)
 - [GitHub Actions – Arztbuch](https://github.com/haldoaios-Official/HalDo/actions/runs/50658428714)
 - Dieser Dokumentations-/Acceptance-Test-Nachtrag braucht seine eigene vollständige PR-CI. Bis dahin bleibt der zuletzt vollständig geprüfte Parent `03f811e380cf4e39a1c5c83e6ec7beecbd43b539` der letzte grüne Branch-Stand; PR #288 bleibt **Open / Draft / ungemergt** und wurde nicht auf GitHub Pages veröffentlicht. `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, kein Deployment, keine Produktfreigabe.
+
+
+## Aktueller CI-Nachtrag 21.12.2026 – PR-Head 52b79b1
+
+Der aktuelle vollständige PR-Lauf auf `52b79b10805ae1b64a98eea02a8ac9a13498d436` ist mit **21/21 Workflows erfolgreich** abgeschlossen. Das Inventory-Audit bestand 82/82 Schritte; der echte DataVault-/Professional-Suite-Chromiumvertrag bestand **68/68 Checks**. Der zusätzliche 5.001-Record-Backupguard und der isolierte Zwei-Tab-Wettlauf um den letzten Platz sind enthalten. Bei 4.999 vorhandenen Einträgen gelingt exakt ein Insert, der zweite wird abgelehnt und beide Tabs sehen 5.000.
+
+Diese 68 Assertions sind ein **gemeinsamer integrierter Suite-Lauf** über die vier Professional-Einträge; sie werden nicht als 68 isolierte Tests pro App dargestellt. Alle vier Apps bleiben `partial`; jedes der neun Release-Gates bleibt offen. Der lokale DataVault ist ein Same-Origin-Dienst mit logischen Namespaces, keine harte Sandbox oder produktive Mandantentrennung. Es dürfen damit keine echten Mandanten-, Rechts- oder Gesundheitsdaten verarbeitet werden.
+
+Der Lauf enthält zudem die aktuellen Atemtrainer-, Travel-/Packing-, QR-, Documents-Pro-, Arztbuch-, Anatomie-, Source-Space- und NVDA-Regressionsprüfungen. Kein Deployment des PR-Branches und keine Produktfreigabe.

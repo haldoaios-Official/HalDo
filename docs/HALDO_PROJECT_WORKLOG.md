@@ -2,6 +2,21 @@
 
 Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen und technische Änderungen werden hier ergänzt, damit der Wissensstand nicht nur im Chat liegt.
 
+
+## 2026-12-21 – PR #288: gemeinsame Professional-Suite-Evidenz auf 52b79b1
+
+- Vollständige PR-CI auf `52b79b10805ae1b64a98eea02a8ac9a13498d436`: **21/21 Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv.
+- Inventory-Audit: 82/82 Schritte, einschließlich Acceptance-Gate und bytegenauem Project-Catalog-Abgleich.
+- DataVault/Professional Suite: 68/68 gemeinsame Chromium-Checks. Der 5.001-Datensatz-Backup-Import wird vor KDF/IndexedDB abgewiesen; gültiger Retry funktioniert. Das isolierte Zwei-Tab-Rennen bei 4.999 Datensätzen endet mit einem erfolgreichen Insert, einer expliziten Ablehnung und exakt 5.000 Datensätzen in beiden Tabs.
+- Die Evidenz für `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` wurde auf diesen gemeinsamen 68/68-Lauf gepinnt. Der Checkzähler beschreibt **eine integrierte Suite**, keine 68 App-exklusiven Assertions je Eintrag. Alle vier bleiben `partial`; jedes der neun Release-Gates bleibt offen.
+- Weitere aktuelle Belege auf demselben Test-Head: Atemtrainer 8/8; Travel Planner + Packing 17/17; QR Studio 9/9; QR Sticker 6/6; Documents Pro 8/8; Arztbuch-Dokumente 10/10; Colorful Anatomy 34/34 und 179/179 GLB-Teile; Anatomy Source-Space 34/34 bei 15/15 Workflow-Schritten; NVDA 29/29 echte Sprachansagen und 31/31 Gesamtchecks.
+- Das persönliche Porträt wurde als 240×320-Bild dekodiert. Anatomy-/QR-GitHub-Pages-Smokes sind read-only und betreffen nur die bereits veröffentlichte `main`-Seite.
+- Diese Nachtragsänderung synchronisiert Tests, Acceptance-Evidenz, Dokumentation und Project-Catalog. Keine App-Runtime wurde verändert. Der separat ausgewiesene Produktcode-Test-Head bleibt `56f277daf3518fa01a91581e0e056a4d62f5c08e`.
+- Branchvergleich: `main` `b5e6d7bbf926f7dbc67239cb516439445d20937c`; PR-Branch 317 Commits voraus, 0 dahinter. PR #288 bleibt Open / Draft / ungemergt; kein Merge, Deployment oder Produktfreigabe.
+- Offener Produktstatus unverändert: 0 vollständig akzeptierte Apps, 18 partial und 82 appspezifische Abnahmen offen; die neun Gates bleiben bei allen 18 Teilnachweisen offen.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
 ## 2026-12-14 – Fenster, Tastatur, Êzîdî-Wissen und Dokumentation
 
 ### Verbindliche Arbeitsregeln
