@@ -445,7 +445,6 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     cookie, csrf: validCsrfToken, method: 'POST'
   });
   assert.equal(backendLogout.response.status, 503);
-}
 
   const wrongMethod = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
     db: validDb, cookie, method: 'POST'
