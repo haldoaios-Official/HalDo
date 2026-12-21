@@ -80,10 +80,8 @@ try{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
   });
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:10000});
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Fitness after OS startup must not create another full-screen Welcome.');
   const root=page.locator('.hfit-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await root.locator('[data-fit-tab="training"]').click();
