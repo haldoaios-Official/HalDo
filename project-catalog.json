@@ -6688,7 +6688,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 9482
+      "size": 9750
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
