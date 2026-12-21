@@ -55,19 +55,14 @@ try{
   assert.match(await pinnedArztbuch.innerText(),/HalDo Arztbuch Pro Max Professionell/,
     'The encrypted Arztbuch must be visible by its full name in the main sidebar');
   await pinnedArztbuch.click();
-  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:10000});
-  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo Arztbuch Pro Max Professionell/,
-    'The Arztbuch welcome must show the full product name');
-  await appWelcome.click();
-  // The app welcome hands off asynchronously; wait for its real vault UI
-  // rather than requiring the animated overlay node to be detached.
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Arztbuch after OS startup must not create another full-screen Welcome.');
   const root=page.locator('.hdp154-root').last();
+  await root.waitFor({state:'visible',timeout:15000});
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
-  // The OS startup welcome may be scheduled after the app module is ready.
-  // Close it again so the real vault action is not covered by the modal overlay.
-  await page.evaluate(() => window.HalDo.WelcomeExperience.close());
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
+  const arztbuchWindowTitle=await root.evaluate(node=>node.closest('.win-pro')?.querySelector('.win-title-pro')?.textContent?.trim()||'');
+  assert.match(arztbuchWindowTitle,/HalDo Arztbuch Pro Max Professionell/,
+    'The actual vault window must show the full Arztbuch product name.');
   const unlock=root.locator('[data-ab-unlock-form]');
   await unlock.locator('input[name="pass"]').fill(PASS);
   await unlock.locator('input[name="confirm"]').fill(PASS);
