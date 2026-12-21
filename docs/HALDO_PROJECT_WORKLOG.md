@@ -1331,3 +1331,16 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Der Test enthält damit einen zusätzlichen expliziten PASS-Block (Zielumfang 13/13). **Der neue Nachweis ist noch nicht erbracht:** Erst der vollständige CI-Lauf auf dem neuen Commit darf ihn als bestanden ausweisen. Die zuvor gepinnte 12/12-Evidenz bleibt bis dahin unverändert.
 - System Center bleibt `partial`; alle neun individuellen Release-Gates bleiben offen. Es wird keine Produktabnahme vorweggenommen.
 - Geändert werden ausschließlich Browser-Test, Projektjournal und die dazugehörige Bytegröße im Projektkatalog. Keine Runtime-Datei, `main` oder GitHub-Pages-Veröffentlichung wird geändert. PR #288 bleibt Draft und ungemergt; der neue Commit benötigt seine eigene vollständige PR-CI.
+
+## 2026-12-21 – System Center / DataVault: Fehler-Retry und Voll-CI nachgewiesen
+
+- Exakter geprüfter PR-#288-Head: `98786d3c0c75adb5608c9ffd19e06b0509119cd6`; Branch `feat/professional-suite-secure-main-20261217` gegenüber `main`: **295 Commits voraus, 0 dahinter**. Der Vergleich verwendet den unveränderten Main-Commit `b5e6d7bbf926f7dbc67239cb516439445d20937c`.
+- Die frische Pull-Request-CI auf genau diesem Head ist vollständig abgeschlossen: **21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**.
+- **App Inventory Audit: 82/82 Workflow-Schritte erfolgreich** ([Run 50676695575](https://github.com/haldoaios-Official/HalDo/actions/runs/50676695575)); Acceptance-Gate meldet ausdrücklich `PASS`, und die Projektkatalog-Prüfung bestätigt die bytegenauen Datei-Einträge.
+- **System Center: 13/13 Haupt-Shell-/Chromium-Prüfungen bestanden.** Der neue Test provoziert beim Abruf von `app-acceptance-evidence.json` einen HTTP-503-Fehler. Er prüft die sichtbare Fehlermeldung, genau einen aktiven „Erneut laden“-Button, genau einen zweiten Abruf der echten lokalen Evidenzdatei, die wiederhergestellte vollständige Abnahmematrix und das Verschwinden der Fehlermeldung.
+- **DataVault / Professional Suite: 66/66 Chromium-Prüfungen bestanden.** Die gemeinsame Same-Origin-Tresorarchitektur und logischen App-Namespaces bleiben ausdrücklich keine Browser-Sandbox und keine Mandantentrennung; sensible Datensatzinhalte sind verschlüsselt, technische Metadaten bleiben sichtbar.
+- Die zentrale Evidenzdatei und ihr Gate-Test sind auf **System Center 13/13** und die exakten Run-IDs dieses Head synchronisiert. Die technische Einstufung bleibt `partial`; kein Release-Gate wurde geschlossen.
+- Diese Aktualisierung ist ein reiner Evidenz-/Test-/Dokumentationsnachtrag. Sie ändert keine App-Runtime, keinen Datenvertrag und nicht `main`. Der neue Nachfolgecommit muss seine eigene vollständige PR-CI bestehen; die 21/21 gelten zunächst für den dokumentierten Parent `98786d3c0c75adb5608c9ffd19e06b0509119cd6`.
+- Unveränderte Freigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Für alle 18 Teilnachweise bleiben alle neun individuellen Release-Gates offen. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
