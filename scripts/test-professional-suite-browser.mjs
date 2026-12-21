@@ -1638,6 +1638,18 @@ try{
   await limitPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
   await closeWelcome(limitPage);
   await limitPage.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+
+  // A genuinely separate same-origin tab has its own in-memory session key.
+  // Unlock it independently before the two pages compete for the last slot.
+  const limitPage2=await contextLimit.newPage();
+  limitPage2.on('pageerror',e=>errors.push(e.message));
+  await limitPage2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await limitPage2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(limitPage2);
+  await limitPage2.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  assert.equal(await limitPage2.evaluate(()=>window.HalDo.DataVault.isUnlocked()),true,
+    'The second same-origin tab must unlock its own memory-only DataVault key.');
+
   const maxRecords=await limitPage.evaluate(()=>window.HalDo.DataVault.limits.maxRecords);
   assert.equal(maxRecords,5000);
   const seededCount=await limitPage.evaluate(async maximum=>{
@@ -1668,27 +1680,40 @@ try{
     return (await window.HalDo.DataVault.getStatus()).recordCount;
   },maxRecords);
   assert.equal(seededCount,4999,'The isolated capacity profile must begin with exactly one free record slot.');
-  const capacityRace=await limitPage.evaluate(async()=>{
-    const outcomes=await Promise.allSettled([
-      window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Synthetic capacity race A'}),
-      window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Synthetic capacity race B'})
-    ]);
-    const status=await window.HalDo.DataVault.getStatus();
-    return {
-      outcomes:outcomes.map(result=>result.status==='fulfilled'
-        ? {status:'fulfilled',id:result.value}
-        : {status:'rejected',message:result.reason&&result.reason.message||String(result.reason)}),
-      recordCount:status.recordCount
-    };
-  });
-  assert.equal(capacityRace.outcomes.filter(result=>result.status==='fulfilled').length,1,
-    'Exactly one concurrent encrypted write may claim the final DataVault record slot.');
-  assert.equal(capacityRace.outcomes.filter(result=>result.status==='rejected').length,1,
-    'The competing encrypted write must fail closed at the maximum record count.');
-  assert.match(capacityRace.outcomes.find(result=>result.status==='rejected').message,/5\.000 Datensätze begrenzt/);
-  assert.equal(capacityRace.recordCount,5000,
-    'Concurrent inserts must never exceed the declared 5,000-record storage limit.');
-  pass('The 5,000-record limit is atomic: two concurrent encrypted puts racing for the final slot result in one insert, one explicit rejection and exactly 5,000 records.');
+  const capacityRace=await Promise.all([
+    limitPage.evaluate(async()=>{
+      try {
+        return {status:'fulfilled',id:await window.HalDo.DataVault.put({
+          appId:'anwaelte-pro',title:'Synthetic cross-tab capacity race A'
+        })};
+      } catch(error) {
+        return {status:'rejected',message:error&&error.message||String(error)};
+      }
+    }),
+    limitPage2.evaluate(async()=>{
+      try {
+        return {status:'fulfilled',id:await window.HalDo.DataVault.put({
+          appId:'anwaelte-pro',title:'Synthetic cross-tab capacity race B'
+        })};
+      } catch(error) {
+        return {status:'rejected',message:error&&error.message||String(error)};
+      }
+    })
+  ]);
+  const [capacityStateA,capacityStateB]=await Promise.all([
+    limitPage.evaluate(async()=>(await window.HalDo.DataVault.getStatus()).recordCount),
+    limitPage2.evaluate(async()=>(await window.HalDo.DataVault.getStatus()).recordCount)
+  ]);
+  assert.equal(capacityRace.filter(result=>result.status==='fulfilled').length,1,
+    'Exactly one of two same-origin tabs may claim the final DataVault record slot.');
+  assert.equal(capacityRace.filter(result=>result.status==='rejected').length,1,
+    'The competing tab write must fail closed at the maximum record count.');
+  assert.match(capacityRace.find(result=>result.status==='rejected').message,/5\.000 Datensätze begrenzt/);
+  assert.equal(capacityStateA,5000,
+    'Concurrent inserts across tabs must never exceed the declared 5,000-record storage limit.');
+  assert.equal(capacityStateB,5000,
+    'Both tabs must observe the same final IndexedDB record count.');
+  pass('The 5,000-record limit is atomic across two same-origin tabs: one encrypted insert succeeds, the competing tab is explicitly rejected, and both tabs observe exactly 5,000 records.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
