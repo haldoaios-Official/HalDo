@@ -1387,3 +1387,18 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Unveränderte Produktfreigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – PR #288: Prüf-Evidenz auf den aktuellen Head synchronisiert
+
+- Exakter PR-Head `d7d8b4007bc7b8d4d011827831c021c2d0d1b155`; Branch `feat/professional-suite-secure-main-20261217` gegenüber `main`: **301 Commits voraus, 0 dahinter**. Der Vergleich verwendet den unveränderten Main-Commit `b5e6d7bbf926f7dbc67239cb516439445d20937c`. PR #288 bleibt Open/Draft/ungemergt.
+- Der vollständige PR-CI-Satz lief auf genau diesem Commit: **21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**. Alle 21 Actions-Runs referenzieren denselben Head-SHA.
+- **App Inventory Audit: 82/82 Schritte erfolgreich.** Acceptance-Gate `PASS`; Project Explorer bestätigt alle **1.018 getrackten Dateien genau einmal** und die bytegenauen Kataloggrößen.
+- **DataVault / Professional Suite: 66/66** echte Haupt-Shell-/Chromium-Prüfungen; die vier zugehörigen Teilnachweise sind auf den aktuellen Head und Inventory-Run `50704357972` synchronisiert. **System Center: 13/13**, einschließlich HTTP-503, sichtbarer Fehlermeldung, genau einem Retry und wiederhergestellter Abnahmematrix.
+- **Identity-/Cloudflare-Schema:** Worker-Vertrag **7/7**, Worker-Workflow **11/11**, Identity-Schema **13/13**. Der Tenant-Offboarding-Test prüft, dass beim Widerruf nur die Grants im betroffenen Tenant entzogen werden; Session und Mitgliedschaft im anderen Tenant bleiben bestehen, und eine spätere Reaktivierung stellt alte Tokens/Consents/Provider/Profile nicht wieder her.
+- Wrangler wendete die Migration ausschließlich in einer temporären lokalen D1-Datenbank an; `PRAGMA foreign_key_check` und der Worker-Bundle-Dry-Run bestanden. **Keine D1-Remote-Bindung, keine produktive Auth-/Session-Laufzeit und kein Deployment.** Das Ergebnis ist Schema-Defense-in-Depth, kein Beweis produktiver Tenant-Isolation.
+- **Windows-NVDA:** 29/29 echte Sprachansagen, 31/31 Gesamtchecks, acht Apps; dynamische Accessibility 45/45. **Anatomie:** Source-Space 15/15 Workflow-Schritte und 34/34 Browserchecks; Colorful Anatomy 10/10 Workflow-Schritte, 34/34 Browserchecks und 179/179 GLB-Teile.
+- Weitere aktuelle Prüfläufe: Experience System 40/40; Media Studios Core 34/34, Haupt-Shell 15/15, ZIP-Portabilität 12/12; Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10; Atemtrainer 8/8; Reiseplaner/Packliste 17/17; QR Studio 9/9; QR Sticker 6/6. Veröffentlichte Anatomy-/QR-Smoke-Tests sind read-only.
+- Der separate Runtime-/Schema-Commit ist `217be47b1efc657afeb0be465015f1b5d2dd030b`; dieser Nachfolger `d7d8b4007bc7b8d4d011827831c021c2d0d1b155` synchronisiert ausschließlich Evidenz, Gate-Assertions, Projektjournal und Kataloggrößen. Die neue Metadaten-CI muss auf ihrem eigenen Folgecommit erneut vollständig bestehen.
+- Produktfreigabe bleibt unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
