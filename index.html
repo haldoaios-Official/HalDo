@@ -4613,7 +4613,13 @@ HalDo.AppBrowser = (() => {
     HalDo.Win.open(`${cat.icon} ${cat.name}`, html, { w: 460, h: 600 });
     setTimeout(() => {
       document.querySelectorAll('[data-open-app]').forEach(el => el.onclick = () => {
-        HalDo.Win.open(el.dataset.openApp, HalDo.Greeting(el.dataset.openApp), { w: 380, h: 380 });
+        const appName = el.dataset.openApp;
+        if (appName === 'HalDo Entwickler Pro Max') {
+          const app = HalDo.Registry.getFeatured().find(entry => entry && entry.id === 'devtools');
+          if (app) HalDo.Launch(app);
+          return;
+        }
+        HalDo.Win.open(appName, HalDo.Greeting(appName), { w: 380, h: 380 });
         HalDo.Sound.play('cosmic');
       });
     }, 100);
