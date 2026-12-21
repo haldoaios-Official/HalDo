@@ -102,9 +102,6 @@ try{
           title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
           text:(node.innerText||'').trim().slice(0,500)
         }));
-        const body=(document.body?.innerText||'');
-        const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
-        const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
         const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
         if(toast&&originalToastShow)toast.show=originalToastShow;
         if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
