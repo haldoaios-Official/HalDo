@@ -96,9 +96,9 @@ try{
   assert.equal(filesTabState.rootFound,true,'Workbench root must remain mounted after the project catalog has loaded.');
   assert.equal(filesTabState.clicked,true,'Project Files tab must exist and receive the delegated click event.');
   await page.locator('.haldo-developer-workbench-root [data-wb-file-query]').waitFor({state:'visible',timeout:10000});
-  await page.locator('.haldo-developer-workbench-root [data-wb-file-query]').fill('project-catalog.json');
+  await page.locator('.haldo-developer-workbench-root [data-wb-file-query]').fill('HalDo/apps/developer-workbench/haldo-developer-workbench.js');
   assert.equal(await root.locator('[data-wb-file-list] .hdw-file').count(),1);
-  assert.ok((await root.locator('[data-wb-file-list]').innerText()).includes('project-catalog.json'));
+  assert.ok((await root.locator('[data-wb-file-list]').innerText()).includes('HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
   pass('Projektdatei-Inventur unterstützt Suche und zeigt katalogisierte Pfade.');
 
   await root.locator('[data-wb-tab="tools"]').click();
