@@ -67,10 +67,22 @@ assert.match(html, /haldo-pinned-health-app-launchers/,
   'Visible health-app buttons must be wired to the shared HalDo launcher');
 assert.match(welcome, /'fahrschule':'HalDo Fahrschule'/,
   'The Fahrschule must keep its explicit HalDo app name');
-assert.match(welcome, /var previousLaunch=H\.Launch/,
-  'The existing launcher must be captured before the welcome wrapper');
-assert.match(welcome, /previousLaunch\.apply\(self,args\)/,
-  'The original launcher arguments and receiver must be preserved');
+assert.doesNotMatch(welcome, /var previousLaunch=H\.Launch|H\.Launch=function/,
+  'The full-screen Welcome must not intercept every app launch');
+assert.match(welcome, /window\.setTimeout\(openSystem,260\)/,
+  'The full-screen Welcome remains scheduled once during OS bootstrap');
+assert.match(welcome, /H\.WelcomeExperience=\{version:BUILD,open:openSystem,openApp:function\(app,callback\)/,
+  'The Welcome remains available as an explicit user-invoked experience');
+assert.match(html, /<div id="loader-logo"><img src="logo\.png" alt="HalDo Original-Logo"><\/div>/,
+  'The OS loading screen must show the original HalDo logo asset');
+assert.match(html, /id="logo-btn"[^>]*><img src="logo\.png"/,
+  'The OS menu button must show the original HalDo logo asset');
+assert.match(html, /id="topbar-title">HalDo AI OS Pro Max Professional<\/div>/,
+  'The shell header must show the complete HalDo product name');
+assert.match(welcome, /class="h161-brand-logo" src="logo\.png" alt="HalDo Original-Logo"/,
+  'The full-screen Welcome must show the original logo separately from the personal portrait');
+assert.doesNotMatch(html, /\.window \.win-header:before|\.win-pro \.win-header-pro:before/,
+  'Window headers must not create a second CSS-background portrait beside the shared photo element');
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
 
@@ -179,6 +191,42 @@ assert.doesNotMatch(livingAvatar, /new SpeechRecognition|new SR\(/,
 assert.match(livingAvatar, /3D-Gesichtsanimation oder Lippen-Synchronisation/,
   'The interface must disclose that real 3D facial animation and lip sync are not yet integrated');
 
+const anatomyRouteMatch = html.match(/<script id="haldo-anatomy-final-launch-route">([\s\S]*?)<\/script>/);
+assert.ok(anatomyRouteMatch, 'The final Anatomy launcher route must remain present');
+assert.doesNotMatch(anatomyRouteMatch[1], /WelcomeExperience\.openApp/,
+  'Anatomy must not schedule a second full-screen Welcome after the OS startup Welcome');
+const dispatcherStart = html.indexOf('  function launch(app){', html.indexOf('REGISTRY + SINGLE ACTIVE LAUNCH DISPATCHER'));
+const dispatcherEnd = html.indexOf('  H.Launch=launch;', dispatcherStart);
+assert.ok(dispatcherStart >= 0 && dispatcherEnd > dispatcherStart,
+  'The canonical final app dispatcher must remain present');
+const canonicalDispatcher = html.slice(dispatcherStart, dispatcherEnd);
+assert.doesNotMatch(canonicalDispatcher, /H\.Win\.open|H\.Greeting/,
+  'Apps without an implementation must not open a generic fake greeting window');
+assert.match(canonicalDispatcher, /kein generisches Begrüßungsfenster geöffnet/,
+  'Unimplemented apps must disclose their status without a placeholder window');
+
+const runtimeEvents = [];
+const scheduledTimers = [];
+const fakeWindow = {
+  HalDo: { Launch: function(app) { runtimeEvents.push('launch:' + app.id); return 'opened:' + app.id; } },
+  setTimeout: function(callback, delay) { scheduledTimers.push({callback:callback,delay:delay}); return scheduledTimers.length; }
+};
+const fakeDocument = { title: 'HalDo AI OS Pro Max v999.0.0' };
+const fakeConsole = { info:function(){},warn:function(){},error:function(){} };
+const runtimeContext = vm.createContext({window:fakeWindow,document:fakeDocument,console:fakeConsole});
+vm.runInContext(welcome, runtimeContext, {filename:'haldo-v161-global-welcome-runtime.js'});
+assert.equal(fakeWindow.HalDo.Launch({id:'tasks'}), 'opened:tasks',
+  'A normal app launch must execute immediately without waiting for a full-screen Welcome');
+assert.deepEqual(runtimeEvents, ['launch:tasks']);
+assert.deepEqual(scheduledTimers.map(timer=>timer.delay), [260],
+  'Only the OS bootstrap schedules the full-screen Welcome');
+fakeWindow.HalDo.Anatomy3D = {open3D:function(){runtimeEvents.push('anatomy:open3D');return 'anatomy-opened';}};
+vm.runInContext(anatomyRouteMatch[1], runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
+assert.equal(fakeWindow.HalDo.Launch({id:'anatomy'}), 'anatomy-opened',
+  'Anatomy must open its 3D workspace directly');
+assert.deepEqual(runtimeEvents, ['launch:tasks','anatomy:open3D'],
+  'Anatomy must not re-open the full-screen Welcome');
+
 for (const [name, source] of [
   ['haldo-v161-global-welcome.js', welcome],
   ['haldo-welcome-motion.js', motion],
@@ -189,3 +237,4 @@ for (const [name, source] of [
 }
 
 console.log('Welcome + identity integration contract: PASS');
+console.log('Welcome launch flow: OS bootstrap only; app launches and Anatomy route do not create extra full-screen overlays.');
