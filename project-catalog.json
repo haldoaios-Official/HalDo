@@ -1172,7 +1172,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 102734
+      "size": 98322
     },
     {
       "path": "haldo-clone.html",
@@ -6702,7 +6702,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22767
+      "size": 23308
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
