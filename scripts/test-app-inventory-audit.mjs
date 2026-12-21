@@ -219,9 +219,9 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 135,
-  'Live category mapping must contain 135 placements including K.I.T.T. and Security Camera AI and Emoji Pro Max');
-assert.equal(new Set(liveCategoryIds).size, 135, 'Live category mapping must contain 135 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
+  'Live category mapping must contain 131 unique placements after consolidating the developer subtools into devtools');
+assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
