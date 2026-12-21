@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-17",
+  "lastUpdated": "2026-12-21",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -67,15 +67,15 @@
     "baseFeaturedRegistryApps": 72,
     "dynamicRegistryApps": 24,
     "runtimeRegistryApps": 96,
-    "staticCategoryIds": 124,
-    "staticCategoryIdsUnique": 124,
+    "staticCategoryIds": 120,
+    "staticCategoryIdsUnique": 120,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 135,
+    "allMappedCategoryIds": 131,
     "mappedCategoryDuplicates": 0,
     "registeredAppsMapped": 96,
-    "unresolvedPlannedIds": 39,
-    "unnamedPlanSlots": 240,
+    "unresolvedPlannedIds": 35,
+    "unnamedPlanSlots": 244,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -1263,48 +1263,19 @@
       "plannedSlots": 15,
       "productIntent": "HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung",
       "staticIds": [
-        "code-editor",
-        "terminal",
-        "api-tester",
-        "debugger",
         "devtools"
       ],
       "moduleOwnedIds": [],
       "systemOwnedIds": [],
       "registeredApps": [
         {
-          "id": "api-tester",
-          "name": "HalDo API Tester Pro",
-          "registrationSource": "conditional-runtime-extension"
-        }
-      ],
-      "unresolvedPlannedApps": [
-        {
-          "id": "code-editor",
-          "name": "Code-Editor",
-          "sourceFinding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
-          "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
-        },
-        {
-          "id": "terminal",
-          "name": "Terminal",
-          "sourceFinding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
-          "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-        },
-        {
-          "id": "debugger",
-          "name": "Debugger",
-          "sourceFinding": "Kann Daten exportieren und nach Bestätigung sämtliche localStorage-Schlüssel mit haldo_-Präfix löschen. Dieser umfassende Löschpfad benötigt Schutz- und Recovery-Prüfung.",
-          "nextAction": "Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen."
-        },
-        {
           "id": "devtools",
-          "name": "Entwickler Pro",
-          "sourceFinding": "Ist ein Sammel-/Launcher-Menü und keine eigenständige Entwicklerumgebung. Die Unter-Apps benötigen individuelle Abnahmen.",
-          "nextAction": "Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen."
+          "name": "HalDo Entwickler Pro Max",
+          "registrationSource": "HalDo/apps/developer-workbench/haldo-developer-workbench.js"
         }
       ],
-      "identifiedIds": 5
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 1
     }
   ],
   "runtimeRegistry": {
@@ -1767,9 +1738,9 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "api-tester",
-        "name": "HalDo API Tester Pro",
-        "source": "existing inline handler / conditional central Registry extension"
+        "id": "devtools",
+        "name": "HalDo Entwickler Pro Max",
+        "source": "HalDo/apps/developer-workbench/haldo-developer-workbench.js"
       },
       {
         "id": "fitness",
@@ -2074,38 +2045,6 @@
       "classification": "static-reference-list",
       "finding": "Stellt eine feste Liste von Sehenswürdigkeiten ohne Suche, Quellenangaben, Karte oder Detaildaten dar.",
       "nextAction": "Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen."
-    },
-    {
-      "id": "code-editor",
-      "name": "Code-Editor",
-      "category": "Z",
-      "classification": "worker-execution-network-enabled",
-      "finding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
-      "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
-    },
-    {
-      "id": "terminal",
-      "name": "Terminal",
-      "category": "Z",
-      "classification": "limited-command-simulator",
-      "finding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
-      "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-    },
-    {
-      "id": "debugger",
-      "name": "Debugger",
-      "category": "Z",
-      "classification": "destructive-maintenance-tool",
-      "finding": "Kann Daten exportieren und nach Bestätigung sämtliche localStorage-Schlüssel mit haldo_-Präfix löschen. Dieser umfassende Löschpfad benötigt Schutz- und Recovery-Prüfung.",
-      "nextAction": "Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen."
-    },
-    {
-      "id": "devtools",
-      "name": "Entwickler Pro",
-      "category": "Z",
-      "classification": "app-submenu",
-      "finding": "Ist ein Sammel-/Launcher-Menü und keine eigenständige Entwicklerumgebung. Die Unter-Apps benötigen individuelle Abnahmen.",
-      "nextAction": "Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen."
     }
   ],
   "historicalCoreRequestedApps": {
