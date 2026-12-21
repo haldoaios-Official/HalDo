@@ -63,9 +63,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   justify-content:center;flex-direction:column;gap:20px;z-index:10000;transition:opacity .6s}
 #loader.hide{opacity:0;pointer-events:none}
 #loader-logo{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:56px;
+  justify-content:center;overflow:hidden;padding:10px;
   background:radial-gradient(circle,rgba(0,229,255,.35),transparent 70%);
   box-shadow:0 0 60px var(--accent);animation:pulse 2s ease-in-out infinite}
+#loader-logo img{display:block;width:100%;height:100%;object-fit:contain}
 @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 60px var(--accent)}
   50%{transform:scale(1.08);box-shadow:0 0 90px var(--accent)}}
 #loader-text{font-size:16px;letter-spacing:2px;color:var(--accent);
@@ -77,11 +78,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   background:linear-gradient(180deg,rgba(0,10,25,.85),rgba(0,10,25,.4));
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-bottom:1px solid var(--border);z-index:200}
-#logo-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:26px;cursor:pointer;
+#logo-btn{width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;padding:5px;cursor:pointer;
   background:radial-gradient(circle,rgba(0,229,255,.2),transparent);
   border:1.5px solid var(--border);box-shadow:var(--glow)}
-#topbar-title{font-size:15px;font-weight:600;letter-spacing:1px;
+#logo-btn img{display:block;width:100%;height:100%;object-fit:contain}
+#topbar-title{min-width:0;max-width:calc(100vw - 90px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:clamp(12px,1.35vw,16px);font-weight:750;letter-spacing:.25px;
   text-shadow:0 0 12px var(--accent)}
 #topbar-actions{display:flex;gap:8px}
 .top-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
@@ -406,14 +409,14 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 <div id="haldo-live-wallpaper" aria-hidden="true"></div>
 <canvas id="cosmosBg" aria-hidden="true"></canvas>
 <div id="loader">
-  <div id="loader-logo">🦚</div>
-  <div id="loader-text">HalDo AI OS Pro Max</div>
+  <div id="loader-logo"><img src="logo.png" alt="HalDo Original-Logo"></div>
+  <div id="loader-text">HalDo AI OS Pro Max Professional</div>
   <div style="font-size:12px;opacity:.6;letter-spacing:1px">Lädt Kosmos…</div>
 </div>
 
 <div id="topbar">
-  <button type="button" id="logo-btn" title="Menü öffnen oder schließen" aria-label="Menü öffnen oder schließen" aria-controls="sidebar" aria-expanded="true">🦚</button>
-  <div id="topbar-title">HalDo AI OS</div>
+  <button type="button" id="logo-btn" title="Menü öffnen oder schließen" aria-label="Menü öffnen oder schließen" aria-controls="sidebar" aria-expanded="true"><img src="logo.png" alt="" aria-hidden="true"></button>
+  <div id="topbar-title">HalDo AI OS Pro Max Professional</div>
 </div>
 
 <div id="sidebar">
@@ -14709,11 +14712,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var moduleName=ROUTES[app.id];
     if(moduleName&&H[moduleName]&&typeof H[moduleName].open==='function')return H[moduleName].open();
     if(H[app.id]&&typeof H[app.id].open==='function')return H[app.id].open();
-    if(H.Win&&typeof H.Win.open==='function'&&typeof H.Greeting==='function'){
-      H.Win.open('🦚 '+String(app.n||app.name||app.id),' <div class="hdp157-root">'+H.Greeting(String(app.n||app.name||app.id))+'</div>',{w:430,h:520});
-      notify('Diese App ist im Verzeichnis vorhanden, hat aber noch keine eigenständige Implementierung.','notify');
-      return;
-    }
+    var unavailableName=String(app.n||app.name||app.id);
+    notify('HalDo-App "'+unavailableName+'" hat noch keine eigenständige Implementierung. Es wurde bewusst kein generisches Begrüßungsfenster geöffnet.','notify');
+    return;
     notify('HalDo App konnte nicht gestartet werden: '+app.id,'error');
   }
   H.Launch=launch;
@@ -15021,9 +15022,10 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 <!-- HALDO AI OS PRO MAX — v161: Universal Welcome Experience -->
 <style id="haldo-v161-global-welcome-styles">
 :root{--haldo-gold:#f8d77b;--haldo-gold-strong:#ffe9a6}
+#haldo-v161-welcome .h161-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 6px}
+#haldo-v161-welcome .h161-brand-logo{display:block;width:54px;height:54px;flex:0 0 54px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,205,112,.35))}
+#haldo-v161-welcome .h161-brand .h161-kicker{text-align:left;letter-spacing:.17em;line-height:1.55}
 .window .win-header{background:linear-gradient(105deg,rgba(9,26,50,.97),rgba(28,22,48,.94),rgba(64,42,19,.35));border-bottom:1px solid rgba(248,215,123,.28)}
-.window .win-header:before{content:"";display:block;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background-image:var(--haldo-personal-photo-image,url("logo.png"));background-position:50% 24%;background-size:cover;border:1px solid rgba(248,215,123,.7);box-shadow:0 0 16px rgba(248,215,123,.32)}
-.win-pro .win-header-pro:before{content:"";display:block;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background-image:var(--haldo-personal-photo-image,url("logo.png"));background-position:50% 24%;background-size:cover;border:1px solid rgba(248,215,123,.7);box-shadow:0 0 16px rgba(248,215,123,.32);pointer-events:none}
 .window .win-title{color:#fff2c7;text-shadow:0 0 12px rgba(248,215,123,.2);font-weight:750;letter-spacing:.15px}
 .window .win-body{background-image:linear-gradient(145deg,rgba(4,12,28,.20),rgba(16,12,31,.24))}
 .window .win-body .panel,.window .win-body .card,.window .win-body .hdp153-card,.window .win-body .hdp156-card,.window .win-body .hdp157-panel{border-radius:17px;box-shadow:0 9px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.035)}
@@ -15138,11 +15140,11 @@ return '<svg class="h161-wings" viewBox="0 0 1000 420" role="presentation" aria-
 function showWelcome(app,onEnter){
 var existing=document.getElementById(OVERLAY_ID);if(existing)existing.remove();
 var welcomePhoto=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getSelected==='function'?H.PersonalPhotoLibrary.getSelected():{src:'logo.png',alt:'HalDo Logo mit Porträt'};
-var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'HalDo AI OS Pro Max';
+var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'HalDo AI OS Pro Max Professional';
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
-var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max');
-root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max Professional');
+root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 root.querySelectorAll('[data-personal-photo-choice]').forEach(function(choice){choice.addEventListener('click',function(){
@@ -15159,12 +15161,8 @@ return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
 H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root)root.remove();}};
-var previousLaunch=H.Launch;
-H.Launch=function(app){
-if(!app||!app.id){if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);return;}
-var self=this,args=Array.prototype.slice.call(arguments);
-showWelcome(app,function(){if(typeof previousLaunch==='function')previousLaunch.apply(self,args);else if(typeof H.Notify==='function')H.Notify('Für diese App ist noch kein Launcher registriert.','notify');});
-};
+/* The full-screen Welcome is reserved for OS startup and explicit user requests.
+   App launchers now run directly; an app switch must not add another modal layer. */
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-welcome',['öffne haldo willkommen','zeige haldo begrüßung','öffne willkommenserlebnis'],function(){openSystem();return 'HalDo Willkommensbildschirm wird angezeigt.';});}catch(error){console.warn('[HalDo v161] Welcome voice command:',error);}
 console.info('HalDo Universal Welcome Experience v'+BUILD+' bereit.');
 window.setTimeout(openSystem,260);
@@ -15343,7 +15341,6 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
         if(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function')return H.Anatomy3D.open3D();
         if(typeof H.Notify==='function')H.Notify('Farbige Anatomie Pro Max Professionell ist noch nicht bereit. Bitte Seite neu laden.','error');
       };
-      if(H.WelcomeExperience&&typeof H.WelcomeExperience.openApp==='function')return H.WelcomeExperience.openApp(app,open3D);
       return open3D();
     }
     if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);
