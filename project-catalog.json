@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0",
+    "commit": "86811ff3a9a86fbb4af815cecdeb7119cbbf0f94",
     "ref": "main"
   },
-  "fileCount": 1018,
+  "fileCount": 1019,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 130,
+    "quality-tooling": 131,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -6682,6 +6682,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 17137
+    },
+    {
+      "path": "scripts/test-registry-runtime-launch-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 8609
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
