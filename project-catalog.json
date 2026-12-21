@@ -94,7 +94,7 @@
       "type": "GitHub Actions Workflow",
       "area": "Anatomy source-space and landmark quality checks",
       "status": "quality-tooling",
-      "size": 3285
+      "size": 3360
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
@@ -262,7 +262,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 137251
+      "size": 138047
     },
     {
       "path": "app-manager.js",
@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 240091
+      "size": 242205
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6205,7 +6205,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 156469
+      "size": 158209
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6303,7 +6303,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 48079
+      "size": 48526
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",

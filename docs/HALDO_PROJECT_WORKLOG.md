@@ -1425,3 +1425,14 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Produktfreigabe bleibt unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Die individuellen Release-Gates bleiben offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – c04a-Prüfstand bestätigt; Pelvis-Preview-Ausgabe ergänzt
+
+- Exakter erfolgreich geprüfter Parent: `c04a4177ad83d95f13fc4b3eb3b9eb4e75aab77c`; **21/21 PR-Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**. Inventar-Audit 82/82 Schritte, Acceptance-Gate PASS, Project Explorer 1.018/1.018 Dateieinträge, DataVault/Professional Suite 66/66, System Center 13/13, Worker 11/11, Identity 13/13, NVDA 31/31, Anatomy Source-Space 15/15 und Colorful Anatomy 10/10.
+- Der Identity-Schema-Test umfasst die Statusübergänge `active → suspended`, `active → revoked` und `active → invited`. Er prüft tenantgebundenen Widerruf von Tokens/Consents/Provider-Verbindungen bei unveränderter Session und unverändertem zweiten Tenant. Lokale Wrangler-D1-Migration, `PRAGMA foreign_key_check` und Worker-Dry-Run bestanden; keine Remote-Datenbank oder Produktionsauth verändert.
+- **Artefakt-Lücke auf dem getesteten Parent:** Der Anatomy-Source-Space-Browserlauf bestand 34/34, aber der optionale Upload meldete ein leeres Preview-Verzeichnis. Die alte Testdatei erzeugte keinen Screenshot. Der Nachfolger ergänzt jetzt eine echte isolierte Pelvis-PNG-Vorschau und JSON-Transform-/Asset-Evidenz; die Upload-Stufe wird fail-closed (`if-no-files-found: error`) und nur nach erfolgreichem Browserlauf ausgeführt.
+- Das Preview-Artefakt des Nachfolgers ist noch **nicht** als erzeugt oder hochgeladen bestätigt; seine eigene 21er-CI muss erst erfolgreich durchlaufen.
+- Die zentrale Evidenz und ihre Gate-Pins sind auf den exakt getesteten Parent `c04a4177ad83d95f13fc4b3eb3b9eb4e75aab77c` und dessen 21 Run-IDs synchronisiert. Produkt-Runtime-Pin bleibt `217be47b1efc657afeb0be465015f1b5d2dd030b`.
+- Produktfreigabe unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Alle neun individuellen Release-Gates der 18 Teilnachweise bleiben offen. PR #288 bleibt Draft und ungemergt; `main` blieb `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, Deployment oder Produktfreigabe.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
