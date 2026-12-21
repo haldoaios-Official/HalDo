@@ -60,12 +60,13 @@ try{
   pass('Die Live-Registry enthält 96 eindeutige Apps einschließlich Jarvis, Foto-Galerie, Fitness, Reiseplaner, Packliste und API Tester.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:5000});
-  assert.ok((await welcome.locator('h1').innerText()).includes('HalDo Jarvis AI Pro Max'));
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Jarvis after OS startup must not create another full-screen Welcome.');
   const appRoot=page.locator('.hdj-root').last();
+  await appRoot.waitFor({state:'visible',timeout:10000});
+  const jarvisWindowTitle=await appRoot.evaluate(node=>node.closest('.win-pro')?.querySelector('.win-title-pro')?.textContent?.trim()||'');
+  assert.match(jarvisWindowTitle,/HalDo Jarvis AI Pro Max/,
+    'The actual Jarvis app window must show its product name.');
   await appRoot.waitFor({state:'visible',timeout:10000});
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
   const jarvisWorkspace=appRoot.locator('[data-jarvis-workspace]');
