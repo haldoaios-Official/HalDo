@@ -129,15 +129,20 @@ function open(existingRoot){
  var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
  var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
  H.Win.open('🎨 Farbige Anatomie Pro Max Professionell · 3D-Referenzen',markup,{w:windowWidth,h:windowHeight});
- window.setTimeout(function(){
-  var root=document.getElementById(rootId);
-  if(!root||!root.isConnected)return;
-  root.dataset.haldoAnatomyMode='skeleton';
-  // Give Anatomy the full available workspace by default. The shared
-  // Experience settings remain user-editable and any saved per-app choice
-  // (roomy, balanced or focus) takes precedence over this first-open default.
-  var ownerWindow=root.closest('.win-pro,.window');
-  var experience=H.Experience;
+ /* Win.open appends the window synchronously. Mount the real viewer immediately
+    after the root exists instead of leaving a placeholder behind a timer.
+    This also keeps an optional display adapter out of the app's startup path. */
+ var root=document.getElementById(rootId);
+ if(!root||!root.isConnected){
+  notify('Das Anatomie-Fenster wurde geöffnet, aber sein Arbeitsbereich konnte nicht eingebunden werden.','error');
+  return false;
+ }
+ root.dataset.haldoAnatomyMode='skeleton';
+ // Give Anatomy the full available workspace by default. The shared
+ // Experience settings remain user-editable and saved per-app choices still apply.
+ var ownerWindow=root.closest('.win-pro,.window');
+ var experience=H.Experience;
+ try{
   if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
    experience.bindWindow(ownerWindow,'anatomy');
    var appSettings=typeof experience.getAppSettings==='function'
@@ -146,8 +151,10 @@ function open(existingRoot){
     experience.setAppSettings('anatomy',{windowFill:'focus'});
    }
   }
-  mount(root);
- },100);
+ }catch(error){
+  console.warn('[HalDo Anatomy] Shared window appearance could not be applied; continuing with the real 3D workspace.',error);
+ }
+ mount(root);
  return true;
 }
 function mount(root){
