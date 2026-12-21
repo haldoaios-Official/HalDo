@@ -66,11 +66,8 @@ try{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:10000});
-  assert.match(await welcome.locator('h1').innerText(),/HalDo Foto-Galerie Pro/);
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Gallery after OS startup must not create another full-screen Welcome.');
 
   let root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -154,10 +151,8 @@ try{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  const secondWelcome=page.locator('#haldo-v161-welcome');
-  await secondWelcome.waitFor({state:'visible',timeout:10000});
-  await secondWelcome.locator('.h161-button').click();
-  await secondWelcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Gallery after mobile OS startup must not create another full-screen Welcome.');
   root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
