@@ -6674,7 +6674,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13983
+      "size": 13984
     },
     {
       "path": "scripts/test-qr-apps-browser.mjs",
