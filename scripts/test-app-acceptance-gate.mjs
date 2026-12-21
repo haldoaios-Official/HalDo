@@ -490,7 +490,7 @@ assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerTestedCommi
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50676695575');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn, '2026-12-20');
 assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds.length, 21);
-assert.deepEqual(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds, [50672431621, 50672431727, 50672431638, 50672431684, 50672431876, 50672431634, 50672431625, 50672431777, 50672431754, 50672431645, 50672431685, 50672431672, 50672431635, 50672431649, 50672431640, 50672431825, 50672431788, 50672431746, 50672431804, 50672431820, 50672431703]);
+assert.deepEqual(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRunIds, [50676695642, 50676695716, 50676695726, 50676695749, 50676695689, 50676695670, 50676695575, 50676695579, 50676695711, 50676695688, 50676695657, 50676695667, 50676695681, 50676695584, 50676695664, 50676695580, 50676695574, 50676695585, 50676695680, 50676695596, 50676695687]);
 assert.ok(manifest.evidence.find(entry => entry.appId === 'data-vault').verifiedScopes.some(scope => /sichtbare DataVault-Managerformular.*data-vault-Namespace/.test(scope)));
 
 assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit, '8753f3860ed9bd4563f4558ed479a04fa74675af');
