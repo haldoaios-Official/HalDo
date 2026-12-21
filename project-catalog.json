@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7e4cfe4fb678652bceccc1fb4f8fabb09ed9589b",
+    "commit": "36abdc8816bd837d877f9f95d8305dcb8d7278a5",
     "ref": "feat/professional-suite-secure-main-20261217",
     "integratedMainCommit": "5e961d78f957caf5099a917bb26d6839199d8129"
   },
@@ -6696,7 +6696,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2533
+      "size": 2804
     },
     {
       "path": "scripts/test-provider-center-browser.mjs",

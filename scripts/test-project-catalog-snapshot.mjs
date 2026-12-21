@@ -15,7 +15,10 @@ const entryPaths = entries.map((entry) => entry.path).sort();
 
 assert.equal(catalog.repository, 'haldoaios-Official/HalDo');
 assert.match(catalog.generatedFrom?.commit || '', /^[0-9a-f]{40}$/);
-assert.equal(catalog.generatedFrom?.ref, 'main');
+const expectedRef = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME ||
+  execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim() || 'main';
+assert.equal(catalog.generatedFrom?.ref, expectedRef,
+  'Project catalog generatedFrom.ref must identify the branch whose tree was inventoried.');
 assert.equal(catalog.fileCount, tracked.length,
   'Project catalog fileCount must equal all tracked files except the self-referential project-catalog.json.');
 assert.equal(entries.length, tracked.length,
