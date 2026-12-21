@@ -6,12 +6,12 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
-// Source line numbers are checked against the branch/commit recorded in the triage manifest.
+// Source line numbers are recalculated against the pinned source snapshot; original provenance remains in source.origin.
 // When source markers move or an app is consolidated, refresh the manifest and documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/haldo-developer-workbench-main-20261221');
-assert.equal(triage.source.commit, '547cb788b0e6f4a28199a9afee69a8205c552a04');
+assert.equal(triage.source.branch, 'test/registry-runtime-launch-audit-main-20261221');
+assert.equal(triage.source.commit, '439971f31c6ce5de83cec9591647543b808e44ff');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
