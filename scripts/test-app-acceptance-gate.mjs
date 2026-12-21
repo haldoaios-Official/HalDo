@@ -361,8 +361,8 @@ assert.equal(videoCloseSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-
 
 const anatomyPagesSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-live-pages-smoke');
 assert.deepEqual([anatomyPagesSuite.passedChecks,anatomyPagesSuite.totalChecks],[7,7]);
-assert.equal(anatomyPagesSuite.lastSuccessfulCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
-assert.equal(anatomyPagesSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
+assert.equal(anatomyPagesSuite.lastSuccessfulCommit,'c04a4177ad83d95f13fc4b3eb3b9eb4e75aab77c');
+assert.equal(anatomyPagesSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50707010553');
 assert.match(anatomyPagesSuite.note,/main-Website/i);
 const qrEvidence=evidence.find((entry)=>entry.appId==='qr');
 const qrStickerEvidence=evidence.find((entry)=>entry.appId==='qr-sticker');
