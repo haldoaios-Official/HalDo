@@ -77,7 +77,7 @@ try{
   const root=page.locator('.haldo-developer-workbench-root');
   await root.waitFor({state:'visible',timeout:10000});
   await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});
-  assert.equal(await root.locator('[data-wb-tab]').count(),5);
+  assert.equal(await root.locator('[data-wb-tab]').count(),6);
   pass('Workbench öffnet über den Haupt-Launcher und liest den Projektkatalog.');
 
   const filesTabState=await page.evaluate(()=>{
@@ -106,6 +106,17 @@ try{
     assert.equal(await root.locator('[data-wb-tool="'+id+'"]').count(),1);
   }
   pass('Vorhandene Code-, Terminal-, API-, Debug-, System-, Update- und Recovery-Werkzeuge sind einmalig eingebunden.');
+
+  await root.locator('[data-wb-tab="masterplan"]').click();
+  await page.waitForFunction(()=>{
+    const doc=document.querySelector('[data-wb-masterplan-doc]');
+    return !!doc && doc.textContent.includes('96 Registry-Apps');
+  },null,{timeout:15000});
+  const auditMasterplan=await root.locator('[data-wb-masterplan-doc]').innerText();
+  assert.ok(auditMasterplan.includes('Welcome wird zu häufig und zu groß angezeigt'));
+  assert.ok(auditMasterplan.includes('Persönliche Bilder sind vorhanden'));
+  assert.ok(auditMasterplan.includes('HalDo Entwickler Pro Max'));
+  pass('Gesamtprüfung und Masterplan werden innerhalb der kanonischen Entwickler-App aus dem versionierten Repository-Dokument geladen.');
 
   await root.locator('[data-wb-tab="backup"]').click();
   const notes='Workbench test note – safe local backup';
