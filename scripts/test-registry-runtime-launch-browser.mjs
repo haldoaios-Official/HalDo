@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
 
 let browser;
 const pageErrors=[];
-const report={registryCount:0,viewports:[],launchExceptions:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[]};
+const report={registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 try{
@@ -70,6 +70,11 @@ try{
         });
         const before=new Set(visible().map(node=>node.id||node));
         let thrown='',asyncThrown='';
+        const notices=[],greetingCalls=[];
+        const toast=H.Toast,originalToastShow=toast&&toast.show;
+        const originalGreeting=H.Greeting;
+        if(typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
+        if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
         try{
           const app=H.Registry.featured.find(item=>item&&item.id===id);
           if(!app)throw new Error('Registry entry disappeared before launch');
@@ -90,22 +95,28 @@ try{
           text:(node.innerText||'').trim().slice(0,500)
         }));
         const body=(document.body?.innerText||'');
-        const unavailable=body.includes('hat noch keine eigenständige Implementierung')&&body.includes(name);
+        const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
+        const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
         const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
-        return {id,name,thrown,opened:titles,unavailable,generic};
+        if(toast&&originalToastShow)toast.show=originalToastShow;
+        if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
+        return {id,name,thrown,opened:titles,notices,greetingCalls,unavailable,failed,generic};
       },app);
       result.checked++;
       if(outcome.thrown){report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.thrown.slice(0,1200)});}
-      if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name});}
+      if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
       else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened});}
-      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name});}
-      if(outcome.generic.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic});
+      else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
+      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
+      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls});
     }
     report.viewports.push(result);
   }
 
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors during Registry launches: '+pageErrors.join(' | '));
   assert.deepEqual(report.launchExceptions,[],'App launch handlers must not throw or time out: '+JSON.stringify(report.launchExceptions,null,2));
+  assert.deepEqual(report.launchFailures,[],'Registry entries must not fail silently or report an unavailable launch: '+JSON.stringify(report.launchFailures,null,2));
+  assert.deepEqual(report.noVisibleWindow,[],'Every Registry entry must open a real window or explicitly report that it is not implemented: '+JSON.stringify(report.noVisibleWindow,null,2));
   assert.deepEqual(report.genericGreetingWindows,[],'App launches must not create generic greeting windows: '+JSON.stringify(report.genericGreetingWindows,null,2));
   console.log('HalDo Registry runtime launch audit: PASS');
   console.log(JSON.stringify(report,null,2));
