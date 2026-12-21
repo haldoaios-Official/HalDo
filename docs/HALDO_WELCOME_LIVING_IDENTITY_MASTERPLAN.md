@@ -6,7 +6,7 @@
 
 ## 1. Nutzerwunsch
 
-- Jede OS-Sitzung und jeder App-Start soll ein hochwertiges, eigenes HalDo-Willkommen zeigen.
+- Jede OS-Sitzung erhält ein hochwertiges HalDo-System-Willkommen. Beim Wechsel in eine App erscheint kein zweites Vollbild-Welcome; die App erhält stattdessen eine kompakte, eigene Identitäts-/Begrüßungszeile im tatsächlichen Arbeitsfenster.
 - Die zentrale Identität verbindet HalDo AI/KI, Jarvis, Living Human, Roboter und Cyborg, ohne diese Rollen zu vermischen.
 - Gewünschtes Motiv: goldener Engel mit großen goldenen Flügeln, strahlende Sonne, Halo, Sterne, Milchstraße und futuristische HalDo-Elemente.
 - Das ausgewählte persönliche Foto aus \`HalDo.PersonalPhotoLibrary\` wird im Welcome angezeigt; \`logo.png\` bleibt byte-unverändert als Fallback erhalten.
@@ -24,7 +24,7 @@ Die Hauptdatei \`index.html\` enthält den Welcome-Kern:
 - Begrüßung „Willkommen bei …“ mit Button für den App-Start;
 - ausgewähltes persönliches Foto aus \`HalDo.PersonalPhotoLibrary\` als Porträtbild im Welcome; \`logo.png\` bleibt Fallback;
 - SVG-Flügel, Halo, goldene Schrift, dunkle kosmische Bühne und einen klaren Enter-Button;
-- Hook auf \`H.Launch\`, der Launcher-Aufrufe über \`showWelcome(app, callback)\` führt und erst nach Klick den ursprünglichen Launcher aufruft.
+- Der Welcome-Kern wird beim OS-Start aufgerufen und umschließt \`H.Launch\` nicht mehr. App-Starts nutzen den gemeinsamen Dispatcher direkt.
 
 Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, der direkt \`H.Win.open\` oder einen internen Modulaufruf ohne \`H.Launch\` nutzt, muss separat geprüft werden; nicht jede programminterne Navigation ist automatisch ein neuer Welcome-Start.
 
@@ -267,3 +267,23 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Geprüftes Gesichtsrig, Augen-/Mund-Blendshapes und Phonem-Lippensynchronisation.
 - Verifiziertes persönliches Stimmmodell und vollständige mehrsprachige TTS-/STT-Abnahme.
 - Browsernachweis für jede einzelne A–Z-App-Begrüßung; die gemeinsame Shell-Prüfung beweist nicht automatisch alle App-Startwege.
+
+
+## 15. Korrektur des Start- und Markenvertrags (21.12.2026)
+
+Die Main-Analyse hat drei konkrete Ursachen für die wiederkehrenden, chaotischen Startfenster ergeben:
+
+1. Der universelle Welcome-Code legte einen globalen Wrapper um `H.Launch` und zeigte bei jedem App-Aufruf erneut das große modale Welcome.
+2. Die finale Anatomie-Route rief anschließend zusätzlich `WelcomeExperience.openApp()` auf und konnte dadurch eine zweite Vollbildbegrüßung direkt vor dem 3D-Arbeitsplatz erzeugen.
+3. Der zentrale Dispatcher öffnete für Einträge ohne eigenständigen Handler ein generisches `HalDo.Greeting`-Splash-Fenster. Das stellte eine normale App-Oberfläche dar, obwohl nur ein nicht implementierter Registry-Eintrag vorhanden war.
+
+Der korrigierte Vertrag lautet:
+
+- Das große Welcome wird beim OS-Bootstrap einmalig gezeigt und ist zusätzlich über den expliziten Welcome-Menü-/Sprachbefehl erreichbar.
+- Normale App-Starts laufen direkt über den vorhandenen gemeinsamen Dispatcher. Sie erzeugen kein neues Vollbild-Welcome.
+- Die Anatomie startet den echten 3D-Arbeitsplatz direkt und öffnet keinen zweiten Welcome-Dialog.
+- Ein App-Eintrag ohne Handler zeigt eine ehrliche Statusmeldung; es wird kein künstliches Begrüßungs-/Ersatzfenster erzeugt.
+- Der originale `logo.png` wird sichtbar im Loader, im Menüschalter und als getrennte Markenebene im Welcome dargestellt. Das persönliche Porträt bleibt eine andere Bildrolle.
+- Das Experience System fügt pro App-Fenster genau ein echtes persönliches Fotoelement ein (44 × 44 Pixel auf Desktop und 36 × 36 Pixel auf schmalen Viewports). Die früheren CSS-Pseudo-Porträts in Legacy-Fensterköpfen werden entfernt, damit keine doppelten Bilder entstehen.
+
+**CI-Abnahme:** Der Welcome-Build-Vertrag prüft den Launcher-Aufruf in einer isolierten Laufzeitumgebung. Die Experience-System-Chromium-Regressions prüfen Original-Logo-Dekodierung, App-Start ohne erneutes Overlay, ehrlichen Fallback nicht implementierter Apps, die einzelne responsive Fotoansicht (44 px Desktop / 36 px schmal) und den direkten Anatomie-Start.
