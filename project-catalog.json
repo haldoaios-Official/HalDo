@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "3212affa2f403a35b7b74be840d765a5dd4462bb",
+    "commit": "35f38ff963f195571e7efc998de2a6b499992023",
     "ref": "fix/welcome-launch-once-20261221"
   },
   "fileCount": 1018,
@@ -6485,7 +6485,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 155295
+      "size": 156068
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
