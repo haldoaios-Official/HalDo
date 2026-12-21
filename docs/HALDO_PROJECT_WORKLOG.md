@@ -1436,3 +1436,19 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Produktfreigabe unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Alle neun individuellen Release-Gates der 18 Teilnachweise bleiben offen. PR #288 bleibt Draft und ungemergt; `main` blieb `b5e6d7bbf926f7dbc67239cb516439445d20937c`. Kein Merge, Deployment oder Produktfreigabe.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## 2026-12-21 – PR #288: atomare DataVault-Kapazitätsgrenze und vollständiger 21/21-Nachweis
+
+- Exakter getesteter Code-Head: `56f277daf3518fa01a91581e0e056a4d62f5c08e`; Branch `feat/professional-suite-secure-main-20261217` gegenüber dem unveränderten `main` `b5e6d7bbf926f7dbc67239cb516439445d20937c`: **308 Commits voraus, 0 dahinter**. PR #288 bleibt **Open / Draft / ungemergt**.
+- Die vertiefte Codeprüfung fand einen Grenzfall: Zwei konkurrierende neue Datensätze konnten vor der Transaktion denselben letzten freien Platz zählen. Die Kapazitätsprüfung liegt jetzt in derselben IndexedDB-Read/Write-Transaktion wie das Einfügen. Neue Datensätze verwenden `add()`; bestehende Datensätze und ihr App-Namespace werden beim Update innerhalb der Transaktion erneut geprüft.
+- Der echte Chromium-Race-Test startet zwei AES-GCM-Schreibvorgänge bei 4.999 vorhandenen Datensätzen. **Genau ein Insert erfolgreich, ein Insert ausdrücklich abgelehnt, Endbestand exakt 5.000**. Das Ergebnis ist als neue 67. Prüfung enthalten: **DataVault / Professional Suite 67/67**. Der Test lief im Inventar-Workflow [50711580350](https://github.com/haldoaios-Official/HalDo/actions/runs/50711580350).
+- **Vollständige PR-CI auf exakt `56f277daf3518fa01a91581e0e056a4d62f5c08e`: 21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.** Das App Inventory Audit bestand **82/82 Schritte**, einschließlich Acceptance-Gate PASS und bytegenauem Project-Catalog-Abgleich.
+- **Colorful Anatomy:** **10/10 Workflow-Schritte**, **34/34 Browserchecks** und **179/179 GLB-Teile**; das persönliche 240×320-Porträt wurde im Test dekodiert. [Run 50711580489](https://github.com/haldoaios-Official/HalDo/actions/runs/50711580489).
+- **Anatomy Source-Space:** **15/15 Workflow-Schritte**, **34/34 Browserchecks**. Die isolierte Pelvis-PNG (77.517 Bytes) und JSON-Evidenz (9.807 Bytes) wurden erzeugt und hochgeladen: [Preview-Artefakt 17401017191](https://github.com/haldoaios-Official/HalDo/actions/runs/50711580682/artifacts/17401017191), 76.543 Bytes, SHA-256 `972b20c6cd7c209ce349204eaf1368649cd57476af6fd105ba11723d88772f30`, Ablauf 28.12.2026.
+- **Windows NVDA:** **29/29** Sprachansagen im Speech Viewer, **31/31** Gesamtchecks über acht Apps; [Run 50711580463](https://github.com/haldoaios-Official/HalDo/HalDo/actions/runs/50711580463). Kein separater Hardware-Lautsprecher-/Kopfhörertest.
+- Acceptance-Status bleibt **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**; bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. Grünes CI ist keine Produkt- oder Sicherheitsfreigabe. DataVault bleibt lokaler Same-Origin-Tresor mit logischen Namespaces, keine harte Sandbox oder produktive Mandantentrennung.
+- Dieser Folgecommit synchronisiert das Acceptance-Manifest, seine harten Gate-Assertions, das Abnahme-Kurzprotokoll, das Worklog und die Project-Catalog-Bytegrößen. Er ändert **keine App-Runtime-Datei**. Die Evidenz-/Gate-Synchronisierung benötigt ihren eigenen vollständigen PR-CI-Satz auf dem Folgecommit.
+- `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. **Kein Merge, kein Deployment und keine Produktfreigabe.**
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
