@@ -539,6 +539,40 @@ try{
   await pageB.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await pageB.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
   await closeWelcome(pageB);
+
+  // The format-level capacity guard must reject an over-limit backup before
+  // PBKDF2, IndexedDB writes or any partial vault metadata can be created.
+  const overLimitBackup=await pageB.evaluate(async({pack,pass})=>{
+    const oversized={
+      ...pack,
+      records:Array.from({length:5001},(_,index)=>({
+        ...pack.records[0],
+        id:(index+1).toString(16).padStart(16,'0')
+      }))
+    };
+    try {
+      await window.HalDo.DataVault.importEncryptedBackup(oversized,pass);
+      return {accepted:true,error:'',vaultExists:null,recordCount:null};
+    } catch(error) {
+      const status=await window.HalDo.DataVault.getStatus();
+      return {
+        accepted:false,
+        error:error&&error.message||String(error),
+        vaultExists:status.vaultExists,
+        recordCount:status.recordCount
+      };
+    }
+  },{pack:backup,pass:PASS});
+  assert.equal(overLimitBackup.accepted,false,
+    'An encrypted backup with 5,001 records must be rejected before import.');
+  assert.match(overLimitBackup.error,/Backup-Format oder Verschlüsselungsparameter/);
+  assert.deepEqual(
+    {vaultExists:overLimitBackup.vaultExists,recordCount:overLimitBackup.recordCount},
+    {vaultExists:false,recordCount:0},
+    'An oversized backup must not create partial vault metadata or records.'
+  );
+  pass('Backup import rejects 5,001 records before key derivation or IndexedDB writes; the destination remains empty.');
+
   await pageB.evaluate(()=>window.HalDo.DataVault.open());
   const importWindow=pageB.locator('.hdv1-root').last();
   const importFile=importWindow.locator('[data-vault-import-file]');
