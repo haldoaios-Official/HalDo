@@ -5,16 +5,16 @@
     "commit": "500712bff68e0f47c5f0761ab76857290c547270",
     "ref": "main"
   },
-  "fileCount": 1013,
+  "fileCount": 1016,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 128,
+    "quality-tooling": 129,
     "repository-source": 174,
     "standalone-entry": 23,
-    "documentation": 87,
+    "documentation": 88,
     "asset-unverified": 554,
-    "loaded-in-shell": 35,
+    "loaded-in-shell": 36,
     "main-entry": 1,
     "backend-scaffold": 2
   },
@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 17193
+      "size": 17699
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1294,6 +1294,20 @@
       "size": 3279
     },
     {
+      "path": "HalDo/apps/developer-workbench/haldo-developer-workbench.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 32311
+    },
+    {
+      "path": "HalDo/apps/developer-workbench/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 1758
+    },
+    {
       "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
@@ -1515,7 +1529,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 6393
+      "size": 6747
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1774,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104626
+      "size": 1103870
     },
     {
       "path": "init.js",
@@ -6282,14 +6296,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 34198
+      "size": 34506
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20321
+      "size": 21035
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6444,6 +6458,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 5570
+    },
+    {
+      "path": "scripts/test-developer-workbench-browser.mjs",
+      "type": "Browser-Test",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 7809
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -6681,7 +6702,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22778
+      "size": 22767
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",

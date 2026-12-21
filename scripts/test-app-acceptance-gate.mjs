@@ -11,6 +11,7 @@ const carKitt = read('HalDo/apps/car-kitt/haldo-car-kitt.js');
 const securityCamera = read('HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js');
 const gallery = read('HalDo/apps/gallery/haldo-gallery.js');
 const travel = read('HalDo/apps/travel/haldo-travel-planner.js');
+const developerWorkbench = read('HalDo/apps/developer-workbench/haldo-developer-workbench.js');
 const manifest = JSON.parse(read('app-acceptance-evidence.json'));
 const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
 const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
@@ -50,12 +51,15 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing'
 ];
 assert.ok(center.includes("id: 'system-center'"));
+assert.ok(html.includes('./HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
+assert.equal(html.split('./HalDo/apps/developer-workbench/haldo-developer-workbench.js').length - 1, 1);
+assert.match(developerWorkbench, /APP_ID = 'devtools'/);
 
-assert.ok(html.includes("additions.push({id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'})"),
-  'The existing API Tester must enter the live Registry through one guarded registration.');
+assert.doesNotMatch(html, /additions\.push\(\{id:'api-tester'/,
+  'The API Tester remains a routed Workbench subtool, not a separate Registry app.');
 assert.ok(html.includes("'api-tester':'ApiTester'"),
   'The API Tester Registry ID must keep its existing dispatcher route.');
 assert.ok(html.includes('./HalDo/apps/travel/haldo-travel-planner.js'));
@@ -75,8 +79,8 @@ const categoryMap = Object.fromEntries(categoryEntries.map((m) => [
 ]));
 const staticIds = Object.values(categoryMap).flat();
 const uniqueStaticIds = [...new Set(staticIds)];
-assert.equal(staticIds.length, 124);
-assert.equal(uniqueStaticIds.length, 124);
+assert.equal(staticIds.length, 120);
+assert.equal(uniqueStaticIds.length, 120);
 
 const moduleCategoryAdditions = {
   A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap'],
@@ -91,12 +95,12 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 135);
-assert.equal(new Set(configuredIds).size, 135);
+assert.equal(configuredIds.length, 131);
+assert.equal(new Set(configuredIds).size, 131);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 39);
+assert.equal(missingRegistryRefs.length, 35);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [

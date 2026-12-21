@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/','http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const file=path.resolve(ROOT,'.'+pathname);
+    if(!file.startsWith(ROOT+path.sep))return res.writeHead(403).end();
+    const stat=await fs.stat(file);
+    if(!stat.isFile())return res.writeHead(404).end();
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser,tempDir;
+const errors=[],checks=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:1366,height:900},acceptDownloads:true});
+  const page=await context.newPage();
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DeveloperWorkbench&&window.HalDo.DeveloperWorkbench.version==='1.0.0'&&window.HalDo.Registry&&window.HalDo.Master),null,{timeout:30000});
+  pass('Developer Workbench Modul lädt in der echten HalDo-Haupt-Shell.');
+
+  const registry=await page.evaluate(()=>{
+    const ids=(window.HalDo.Registry.featured||[]).map(entry=>entry&&entry.id).filter(Boolean);
+    const z=window.HalDo.Master.getCategoryApps('Z')||[];
+    return {
+      devtoolsCount:ids.filter(id=>id==='devtools').length,
+      apiTesterCount:ids.filter(id=>id==='api-tester').length,
+      duplicateIds:ids.length-new Set(ids).size,
+      zIds:z.filter(entry=>entry&&entry.id).map(entry=>entry.id),
+      legacyAlias:window.HalDo.DevTools===window.HalDo.DeveloperWorkbench
+    };
+  });
+  assert.equal(registry.devtoolsCount,1);
+  assert.equal(registry.apiTesterCount,0);
+  assert.equal(registry.duplicateIds,0);
+  assert.deepEqual(registry.zIds,['devtools']);
+  assert.equal(registry.legacyAlias,true);
+  pass('Eine sichtbare App-ID devtools; kein separater API-Tester und keine doppelte Registry- oder Z-Kategorie-Zuordnung.');
+
+  await page.evaluate(()=>window.HalDo.Launch({id:'devtools',n:'HalDo Entwickler Pro Max'}));
+  const root=page.locator('.haldo-developer-workbench-root');
+  await root.waitFor({state:'visible',timeout:10000});
+  await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});
+  assert.equal(await root.locator('[data-wb-tab]').count(),5);
+  pass('Workbench öffnet über den Haupt-Launcher und liest den Projektkatalog.');
+
+  await root.locator('[data-wb-tab="files"]').click();
+  await root.locator('[data-wb-file-query]').fill('project-catalog.json');
+  assert.equal(await root.locator('[data-wb-file-list] .hdw-file').count(),1);
+  assert.ok((await root.locator('[data-wb-file-list]').innerText()).includes('project-catalog.json'));
+  pass('Projektdatei-Inventur unterstützt Suche und zeigt katalogisierte Pfade.');
+
+  await root.locator('[data-wb-tab="tools"]').click();
+  for(const id of ['code','terminal','api','debugger','system','update','recovery']){
+    assert.equal(await root.locator('[data-wb-tool="'+id+'"]').count(),1);
+  }
+  pass('Vorhandene Code-, Terminal-, API-, Debug-, System-, Update- und Recovery-Werkzeuge sind einmalig eingebunden.');
+
+  await root.locator('[data-wb-tab="backup"]').click();
+  const notes='Workbench test note – safe local backup';
+  await root.locator('#hdw-notes').fill(notes);
+  await root.locator('[data-wb-action="save"]').click();
+  assert.ok((await root.locator('[data-wb-backup-status]').innerText()).includes('lokal gespeichert'));
+  const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    root.locator('[data-wb-action="export"]').click()
+  ]);
+  assert.equal(download.suggestedFilename(),'haldo-developer-workbench-backup.json');
+  const backupPath=await download.path();
+  const backup=JSON.parse(await fs.readFile(backupPath,'utf8'));
+  assert.equal(backup.schemaVersion,1);
+  assert.equal(backup.product,'HalDo Developer Workbench');
+  assert.equal(backup.notes,notes);
+  pass('Lokale Notizen können gespeichert und als versionierte JSON-Sicherung exportiert werden.');
+
+  await root.locator('#hdw-notes').fill('changed after export');
+  await root.locator('[data-wb-import]').setInputFiles(backupPath);
+  await page.waitForFunction(()=>{
+    const status=document.querySelector('[data-wb-backup-status]');
+    return status&&status.textContent.includes('wiederhergestellt');
+  });
+  assert.equal(await root.locator('#hdw-notes').inputValue(),notes);
+  pass('Gültige JSON-Sicherung wird schema-geprüft importiert und stellt ausschließlich Notizen wieder her.');
+
+  tempDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-workbench-test-'));
+  const invalidPath=path.join(tempDir,'invalid.json');
+  await fs.writeFile(invalidPath,JSON.stringify({
+    schemaVersion:999,product:'HalDo Developer Workbench',
+    createdAt:new Date().toISOString(),notes:'must not replace notes'
+  }));
+  await root.locator('[data-wb-import]').setInputFiles(invalidPath);
+  await page.waitForFunction(()=>{
+    const status=document.querySelector('[data-wb-backup-status]');
+    return status&&status.textContent.includes('Import abgelehnt');
+  });
+  assert.equal(await root.locator('#hdw-notes').inputValue(),notes);
+  pass('Ungültige Sicherungen werden abgelehnt und überschreiben keine gültigen Notizen.');
+
+  await root.locator('[data-wb-tab="security"]').click();
+  const security=await root.locator('[data-wb-content]').innerText();
+  assert.ok(security.includes('Kein direktes GitHub-Schreiben'));
+  assert.ok(security.includes('Keine automatische Löschung'));
+  pass('Sicherheitsseite dokumentiert fehlende GitHub-Schreibrechte und verhindert automatische Quellcode-Löschung.');
+
+  await page.setViewportSize({width:390,height:844});
+  await root.locator('[data-wb-tab="overview"]').click();
+  const responsive=await root.evaluate(element=>({width:element.clientWidth,scrollWidth:element.scrollWidth}));
+  assert.ok(responsive.scrollWidth<=responsive.width+2,'Horizontaler Überlauf bei 390px: '+JSON.stringify(responsive));
+  pass('Workbench bleibt bei 390px responsiv ohne horizontales Überlaufen.');
+
+  await root.locator('[data-wb-tab="tools"]').click();
+  const framesBefore=await page.locator('iframe').count();
+  await root.locator('[data-wb-tool="code"]').click();
+  await page.waitForFunction(before=>document.querySelectorAll('iframe').length>before,framesBefore,{timeout:10000});
+  pass('Der vorhandene sandboxed Code-Editor wird als Unterwerkzeug geöffnet.');
+
+  assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join('; '));
+  pass('Keine ungefangenen Browserfehler.');
+  console.log('HalDo Developer Workbench browser: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  if(tempDir)await fs.rm(tempDir,{recursive:true,force:true});
+  await new Promise(resolve=>server.close(resolve));
+}
