@@ -1411,3 +1411,17 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - **Noch nicht bestanden:** Erst die neue vollständige Cloudflare-/Identity-CI auf dem Folgecommit kann die erweiterten Fälle als erfolgreich belegen. Bis dahin bleibt der letzte bestätigte Schema-Nachweis 13/13 auf dem vorherigen Runtime-Commit.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## 2026-12-21 – Identity-Offboarding: CI auf aktuellem PR-Head bestanden
+
+- Exakter PR-Head: `c04a4177ad83d95f13fc4b3eb3b9eb4e75aab77c`; Branch `feat/professional-suite-secure-main-20261217`; aktueller Vergleich zu `main` `b5e6d7bbf926f7dbc67239cb516439445d20937c`: **303 Commits voraus, 0 dahinter**. PR #288 bleibt **Open / Draft / ungemergt**.
+- Die vollständige Pull-Request-CI auf exakt diesem Head ist abgeschlossen: **21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**.
+- Die zuvor als „CI ausstehend“ markierten zusätzlichen Identity-Offboarding-Fälle sind auf diesem Head jetzt nachgewiesen: Cloudflare-Worker-Job **11/11 Schritte**, fail-closed API-/Assetvertrag **7/7 Gruppen**, Identity-Schema **13/13 Assertions**. Der Schema-Vertrag enthält weiterhin `active → revoked` und prüft zusätzlich `active → suspended` sowie `active → invited`.
+- Für die neuen Zustände werden tenantgebundene API-Tokens, Consents und Provider-Verbindungen synthetisch angelegt. Der Test bestätigt ihren Widerruf in Tenant 1; Session, Membership und API-Token in Tenant 2 bleiben unangetastet. Eine spätere Reaktivierung stellt bereits widerrufene Grants nicht wieder her.
+- Wrangler hat die Migration nur in einer temporären **lokalen** D1-Testdatenbank angewendet. `PRAGMA foreign_key_check` und Worker-Bundle-Dry-Run waren erfolgreich. **Keine Remote-D1-Migration, keine produktive Auth-/Session-Laufzeit und kein Deployment.** Das Ergebnis bleibt Schema-Defense-in-Depth und belegt keine produktive Tenant-Isolation.
+- Weitere exakte Nachweise auf demselben Head: App Inventory Audit **82/82 Schritte**, Acceptance-Gate `PASS`; System Center **13/13** Haupt-Shell-/Chromium-Checks; DataVault / Professional Suite **66/66** Haupt-Shell-/Chromium-Checks. Die DataVault-Namespace-Trennung ist eine logische Same-Origin-Trennung und keine harte Sandbox oder Mandantentrennung.
+- Commit `c04a417` ergänzt die Statusübergangs-Tests und synchronisiert die zugehörige Dokumentation/Kataloggrößen; der Identity-SQL-Trigger und die Worker-Runtime wurden in diesem Commit nicht verändert.
+- Produktfreigabe bleibt unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Die individuellen Release-Gates bleiben offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
