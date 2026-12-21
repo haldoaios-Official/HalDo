@@ -6499,14 +6499,14 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13835
+      "size": 13663
     },
     {
       "path": "scripts/test-fitness-json-import-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12455
+      "size": 12380
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
