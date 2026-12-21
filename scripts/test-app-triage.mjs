@@ -6,8 +6,8 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
-// Source line numbers are checked against the exact merged API-Center branch snapshot pinned below.
-// When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
+// Source line numbers are checked against the branch/commit recorded in the triage manifest.
+// When source markers move or an app is consolidated, refresh the manifest and documentation together.
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'feat/haldo-developer-workbench-main-20261221');
