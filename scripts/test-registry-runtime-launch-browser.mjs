@@ -113,11 +113,11 @@ try{
       },app);
       result.checked++;
       if(outcome.thrown){report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.thrown.slice(0,1200)});}
-      if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
-      else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened});}
-      else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
-      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices});}
-      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls});
+      if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
+      else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened,diagnostics:outcome.diagnostics});}
+      else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
+      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
+      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,diagnostics:outcome.diagnostics});
     }
     report.viewports.push(result);
   }
