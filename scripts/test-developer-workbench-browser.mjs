@@ -80,8 +80,23 @@ try{
   assert.equal(await root.locator('[data-wb-tab]').count(),5);
   pass('Workbench öffnet über den Haupt-Launcher und liest den Projektkatalog.');
 
-  await root.locator('[data-wb-tab="files"]').click();
-  await root.locator('[data-wb-file-query]').fill('project-catalog.json');
+  const filesTabState=await page.evaluate(()=>{
+    const root=document.querySelector('.haldo-developer-workbench-root');
+    const tabs=root?Array.from(root.querySelectorAll('[data-wb-tab]')):[];
+    const tab=tabs.find(button=>button.getAttribute('data-wb-tab')==='files');
+    if(!root||!tab) return {rootFound:!!root,tabs:tabs.map(button=>button.getAttribute('data-wb-tab')),clicked:false};
+    tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+    return {
+      rootFound:true,
+      tabs:tabs.map(button=>button.getAttribute('data-wb-tab')),
+      selected:tab.getAttribute('aria-selected'),
+      clicked:true
+    };
+  });
+  assert.equal(filesTabState.rootFound,true,'Workbench root must remain mounted after the project catalog has loaded.');
+  assert.equal(filesTabState.clicked,true,'Project Files tab must exist and receive the delegated click event.');
+  await page.locator('.haldo-developer-workbench-root [data-wb-file-query]').waitFor({state:'visible',timeout:10000});
+  await page.locator('.haldo-developer-workbench-root [data-wb-file-query]').fill('project-catalog.json');
   assert.equal(await root.locator('[data-wb-file-list] .hdw-file').count(),1);
   assert.ok((await root.locator('[data-wb-file-list]').innerText()).includes('project-catalog.json'));
   pass('Projektdatei-Inventur unterstützt Suche und zeigt katalogisierte Pfade.');
