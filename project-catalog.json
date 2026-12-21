@@ -6198,7 +6198,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 154886
+      "size": 154448
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6499,7 +6499,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13835
+      "size": 13692
     },
     {
       "path": "scripts/test-fitness-json-import-browser.mjs",
@@ -6513,7 +6513,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12579
+      "size": 12354
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",
@@ -6576,7 +6576,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14872
+      "size": 14718
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",
