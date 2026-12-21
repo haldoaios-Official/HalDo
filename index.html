@@ -5375,10 +5375,22 @@ console.log('I: Translator (20 Sprachen) + 40 Wörter Êzîdî-Erweiterung');
     const w = document.createElement('div');
     w.className = 'win-pro'; w.id = id;
     const vw = innerWidth, vh = innerHeight;
-    const wid = opts.w || Math.min(560, vw - 30);
-    const hgt = opts.h || Math.min(640, vh - 160);
-    w.style.left = Math.max(10, (vw - wid) / 2 + (Math.random()*40 - 20)) + 'px';
-    w.style.top = Math.max(70, (vh - hgt) / 2 + (Math.random()*40 - 20)) + 'px';
+    // Explicit desktop-sized app requests must never exceed the current viewport.
+    // The .win-pro border adds a few pixels, so retain a small safety margin.
+    const maxW = Math.max(240, vw - 40);
+    const maxH = Math.max(180, vh - 120);
+    const requestedW = Number(opts.w) || Math.min(560, maxW);
+    const requestedH = Number(opts.h) || Math.min(640, maxH);
+    const wid = Math.min(requestedW, maxW);
+    const hgt = Math.min(requestedH, maxH);
+    const maxLeft = Math.max(10, vw - wid - 14);
+    const maxTop = Math.max(10, vh - hgt - 14);
+    const minLeft = Math.min(10, maxLeft);
+    const minTop = Math.min(70, maxTop);
+    w.style.left = Math.max(minLeft, Math.min(maxLeft, (vw - wid) / 2 + (Math.random()*40 - 20))) + 'px';
+    w.style.top = Math.max(minTop, Math.min(maxTop, (vh - hgt) / 2 + (Math.random()*40 - 20))) + 'px';
+    w.style.minWidth = Math.min(320, wid) + 'px';
+    w.style.minHeight = Math.min(240, hgt) + 'px';
     w.style.width = wid + 'px';
     w.style.height = hgt + 'px';
     w.innerHTML = `
