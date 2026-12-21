@@ -69,16 +69,19 @@ try{
           return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
         });
         const before=new Set(visible().map(node=>node.id||node));
-        let thrown='';
+        let thrown='',asyncThrown='';
         try{
           const app=H.Registry.featured.find(item=>item&&item.id===id);
           if(!app)throw new Error('Registry entry disappeared before launch');
           const returned=H.Launch(app);
+          // A few valid app openers return long-lived promises. Do not wait for
+          // window lifetime; observe only an early asynchronous rejection.
           if(returned&&typeof returned.then==='function'){
-            await Promise.race([returned,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Launcher promise timed out after 2500 ms')),2500))]);
+            returned.catch(error=>{asyncThrown=String(error?.stack||error?.message||error);});
           }
         }catch(error){thrown=String(error?.stack||error?.message||error);}
-        await new Promise(resolve=>setTimeout(resolve,180));
+        await new Promise(resolve=>setTimeout(resolve,220));
+        if(!thrown&&asyncThrown)thrown=asyncThrown;
         const windows=visible();
         const opened=windows.filter(node=>!before.has(node.id||node));
         const titles=opened.map(node=>({
