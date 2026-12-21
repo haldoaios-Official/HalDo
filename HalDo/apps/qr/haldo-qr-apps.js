@@ -91,6 +91,7 @@
     '.hdqr-btn{padding:9px 12px;border:1px solid var(--border,rgba(0,229,255,.28));border-radius:9px;color:var(--text,#eaf6ff);background:rgba(0,150,220,.12);font:inherit;font-size:12px;font-weight:700;cursor:pointer}' +
     '.hdqr-btn.primary{background:linear-gradient(135deg,#00d5ed,#62a8ff);border-color:transparent;color:#00121c}' +
     '.hdqr-btn:disabled{opacity:.45;cursor:not-allowed}' +
+    '.hdqr-root button:focus-visible,.hdqr-root input:focus-visible,.hdqr-root select:focus-visible,.hdqr-root textarea:focus-visible{outline:3px solid #ffe066;outline-offset:3px;box-shadow:0 0 0 2px rgba(0,0,0,.78)}' +
     '.hdqr-alert{padding:10px;border-radius:9px;border:1px solid rgba(255,185,70,.3);background:rgba(255,185,70,.08);font-size:12px;line-height:1.5}' +
     '.hdqr-result{display:grid;place-items:center;gap:9px;padding:15px;text-align:center}' +
     '.hdqr-canvas-wrap{display:inline-grid;place-items:center;background:#fff;border-radius:12px;padding:12px;max-width:100%}' +
@@ -259,7 +260,7 @@
       '<div class="hdqr-card"><label class="hdqr-label" for="qr-type">QR-Typ</label><select class="hdqr-field" id="qr-type" data-qr-type>' +
         QR_TYPES.map(function (item) { return '<option value="' + item.id + '">' + item.icon + ' ' + item.label + '</option>'; }).join('') +
       '</select><div data-qr-fields style="margin-top:12px"></div><div class="hdqr-row" style="margin-top:12px"><button type="button" class="hdqr-btn primary" data-qr-generate>QR-Code erstellen</button><button type="button" class="hdqr-btn" data-qr-clear>Leeren</button></div></div>' +
-      '<div class="hdqr-card" data-qr-output aria-live="polite"><div class="hdqr-muted">Der QR-Code erscheint nach der Erstellung.</div></div>' +
+      '<div class="hdqr-card" data-qr-output role="status" aria-live="polite" aria-atomic="true"><div class="hdqr-muted">Der QR-Code erscheint nach der Erstellung.</div></div>' +
       '<div class="hdqr-alert">Datenschutz: Der Inhalt wird nur im Browser an den QR-Renderer übergeben. Er wird nicht an einen QR-Erzeugungsdienst hochgeladen. WLAN-Passwörter sind im fertigen QR-Code enthalten – teile solche Codes nur mit den vorgesehenen Personen.</div>';
 
     var fields = root.querySelector('[data-qr-fields]');
@@ -292,6 +293,9 @@
         await generateCanvas(payload, canvas, 280);
         if (token !== canvasToken || !root.isConnected) return;
         output.innerHTML = '<div class="hdqr-result"><div class="hdqr-canvas-wrap"></div><div class="hdqr-muted" data-qr-preview></div><div class="hdqr-actions"><button class="hdqr-btn primary" type="button" data-qr-download>PNG speichern</button><button class="hdqr-btn" type="button" data-qr-copy>Inhalt kopieren</button></div></div>';
+        var selectedType = QR_TYPES.find(function (item) { return item.id === type; });
+        canvas.setAttribute('role','img');
+        canvas.setAttribute('aria-label','QR-Code: ' + (selectedType ? selectedType.label : 'Inhalt'));
         output.querySelector('.hdqr-canvas-wrap').appendChild(canvas);
         output.querySelector('[data-qr-preview]').textContent =
           type === 'wifi' ? 'WLAN-Zugangsdaten sind codiert.' : payload.length > 140 ? payload.slice(0,137) + '…' : payload;
@@ -343,7 +347,7 @@
         '<textarea class="hdqr-field" id="qr-sticker-input" data-qr-sticker-input rows="7" placeholder="WLAN Gäste | WIFI:T:WPA;S:Gäste;P:Passwort;;&#10;Website | https://example.com&#10;Inventar | HALDO-INV-0001"></textarea>' +
         '<p class="hdqr-muted" style="margin-top:7px">Maximal 12 Aufkleber. Inhalt bleibt lokal im Browser. Jeder Aufkleber erhält einen eigenen QR-Code.</p>' +
         '<div class="hdqr-actions"><button type="button" class="hdqr-btn primary" data-qr-sticker-generate>Sticker erstellen</button><button type="button" class="hdqr-btn" data-qr-sticker-print disabled>Drucken</button></div>' +
-        '<div class="hdqr-muted" data-qr-sticker-status aria-live="polite" style="margin-top:8px"></div></div>' +
+        '<div class="hdqr-muted" data-qr-sticker-status role="status" aria-live="polite" aria-atomic="true" style="margin-top:8px"></div></div>' +
       '<div class="hdqr-print-area" data-qr-sticker-output><div class="hdqr-muted">Noch keine Sticker erstellt.</div></div>' +
       '<p class="hdqr-muted" data-qr-hide-print>Der QR-Renderer wird einmalig aus einer fest versionierten Bibliothek geladen. Der QR-Inhalt wird nicht an einen Drittanbieter-QR-Dienst gesendet.</p>';
 
@@ -401,8 +405,11 @@
           card.innerHTML = '<strong data-qr-sticker-title></strong><canvas data-qr-sticker-canvas></canvas><small data-qr-sticker-value></small>';
           card.querySelector('[data-qr-sticker-title]').textContent = entry.title;
           card.querySelector('[data-qr-sticker-value]').textContent = entry.payload.length > 110 ? entry.payload.slice(0,107) + '…' : entry.payload;
+          var stickerCanvas = card.querySelector('canvas');
+          stickerCanvas.setAttribute('role','img');
+          stickerCanvas.setAttribute('aria-label','QR-Code für Sticker ' + entry.title);
           grid.appendChild(card);
-          await generateCanvas(entry.payload, card.querySelector('canvas'), 220);
+          await generateCanvas(entry.payload, stickerCanvas, 220);
           if (token !== generationToken || !root.isConnected) return;
         }
         printButton.disabled = false;

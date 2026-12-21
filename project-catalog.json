@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "36abdc8816bd837d877f9f95d8305dcb8d7278a5",
+    "commit": "3dcef2ed4c666cba00cfe77ecc29a8d47ff5fa30",
     "ref": "feat/professional-suite-secure-main-20261217",
     "integratedMainCommit": "5e961d78f957caf5099a917bb26d6839199d8129"
   },
-  "fileCount": 1021,
+  "fileCount": 1022,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 131,
+    "quality-tooling": 132,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -109,7 +109,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 18410
+      "size": 18720
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1516,7 +1516,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo QR Studio",
       "status": "loaded-in-shell",
-      "size": 25087
+      "size": 25795
     },
     {
       "path": "HalDo/apps/qr/LICENSE-qrcode-generator.txt",
@@ -1530,7 +1530,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2557
+      "size": 3007
     },
     {
       "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
@@ -6704,6 +6704,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 11767
+    },
+    {
+      "path": "scripts/test-qr-apps-accessibility.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 13984
     },
     {
       "path": "scripts/test-qr-apps-browser.mjs",
