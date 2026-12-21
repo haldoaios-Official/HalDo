@@ -28,7 +28,6 @@ const server=http.createServer(async(req,res)=>{
 let browser,contextA,contextB,contextC,contextD,contextLimit,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
-async function closeWelcome(page){
 async function openVaultTestShell(page,url){
   const response=await page.goto(url,{waitUntil:'commit',timeout:30000});
   assert.ok(response&&response.ok(),'The isolated DataVault test shell must return a successful HTTP response.');
@@ -39,7 +38,7 @@ async function openVaultTestShell(page,url){
     typeof window.HalDo.WelcomeExperience.close==='function'
   ),null,{timeout:30000});
 }
-
+async function closeWelcome(page){
   await page.waitForTimeout(380);
   await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
