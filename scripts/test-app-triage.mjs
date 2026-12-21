@@ -11,7 +11,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'feat/professional-suite-secure-main-20261217');
-assert.equal(triage.source.commit, '6f906804c234914921ce91d86bb2b5667db141fd');
+assert.equal(triage.source.commit, '7e4cfe4fb678652bceccc1fb4f8fabb09ed9589b');
+assert.equal(triage.source.integratedMainCommit, '5e961d78f957caf5099a917bb26d6839199d8129');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -37,15 +38,15 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing','data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
 assert.equal(liveRegistryIds.size, 100);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(categoryById.size, 124, 'The live A-Z map must contain 124 unique configured IDs.');
-assert.equal(missingRegistryIds.length, 39);
-assert.ok(doc.includes('124 eindeutige konfigurierte IDs'));
-assert.ok(doc.includes('39 IDs in der Live-Registry'));
+assert.equal(categoryById.size, 120, 'The live A-Z map must contain 124 unique configured IDs.');
+assert.equal(missingRegistryIds.length, 35);
+assert.ok(doc.includes('120 eindeutige konfigurierte IDs'));
+assert.ok(doc.includes('35 IDs in der Live-Registry'));
 assert.ok(doc.includes('15 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
@@ -63,8 +64,13 @@ assert.ok(doc.includes('15 eindeutige Laufzeit-Zuordnungen'));
 assert.ok(doc.includes('100 Platzierungen, 100 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
-const records = triage.records;
-assert.equal(records.length, 39, 'Every unresolved A-Z ID must have an individual triage record');
+const consolidatedDeveloperIds = new Set(triage.resolvedByCanonicalWorkbench || []);
+assert.deepEqual([...consolidatedDeveloperIds].sort(), ['code-editor','debugger','devtools','terminal'],
+  'Former developer entries remain traceable but are consolidated under the canonical devtools Workbench.');
+const allRecords = triage.records;
+assert.equal(allRecords.length, 39, 'The historical A-Z evidence set must retain all 39 source records.');
+const records = allRecords.filter((record) => !consolidatedDeveloperIds.has(record.id));
+assert.equal(records.length, 35, 'Exactly 35 unresolved A-Z IDs must retain active triage records.');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
@@ -88,7 +94,8 @@ for (const record of records) {
   assert.ok(record.name && record.finding && record.nextAction && record.launcher);
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
-    : record.sourceFile === 'backup.js' ? read('backup.js') : null;
+    : record.sourceFile === 'backup.js' ? read('backup.js')
+    : record.sourceFile === 'HalDo/apps/developer-workbench/haldo-developer-workbench.js' ? read(record.sourceFile) : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   const markerPosition = source.indexOf(record.sourceMarker);
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
@@ -102,7 +109,7 @@ for (const record of records) {
   assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
     'Audit document must cite the refreshed source line for ' + record.id);
 }
-assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
+assert.ok(allRecords.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
   'The Code Editor must remain explicitly marked as a pending isolated-sandbox candidate until Chromium proof passes.');
 assert.ok(records.some((record) => record.id === 'backup' && record.classification === 'legacy-overlap'),
   'Backup/Backup-Recovery overlap must remain explicitly triaged');

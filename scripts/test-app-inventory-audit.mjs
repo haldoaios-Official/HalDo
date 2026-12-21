@@ -145,7 +145,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 100, 'Expected 96 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 100, 'Expected 100 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');

@@ -37,7 +37,7 @@ New-Item -ItemType Directory -Force -Path $cache,$config | Out-Null
 if (-not (Test-Path $installer)) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $ProgressPreference = 'SilentlyContinue'
-  Invoke-WebRequest -Uri "https://download.nvaccess.org/releases/stable/nvda_$version.exe" -OutFile $installer
+  Invoke-WebRequest -Uri "https://download.nvaccess.org/releases/$version/nvda_$version.exe" -OutFile $installer
 }
 $actualHash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualHash -ne $expectedHash) { throw 'NVDA SHA-256-Prüfung fehlgeschlagen.' }

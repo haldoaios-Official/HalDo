@@ -76,6 +76,7 @@ on:
       - 'anatomie.html'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
+      - 'scripts/test-developer-workbench-browser.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
@@ -131,6 +132,7 @@ on:
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
+      - 'scripts/test-developer-workbench-browser.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
@@ -206,6 +208,12 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Check Developer Workbench syntax
+        run: node --check HalDo/apps/developer-workbench/haldo-developer-workbench.js
+      - name: Check Developer Workbench browser test syntax
+        run: node --check scripts/test-developer-workbench-browser.mjs
+      - name: Run Developer Workbench main-shell Chromium regression
+        run: node scripts/test-developer-workbench-browser.mjs
       - name: Run API Tester safety Chromium regression
         run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax

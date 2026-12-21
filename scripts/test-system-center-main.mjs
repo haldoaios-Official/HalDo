@@ -160,6 +160,8 @@ try {
   assert.equal(storeIds.filter(id=>id==='anwaelte-pro').length,1);
   assert.equal(storeIds.filter(id=>id==='gesetze-pro').length,1);
   assert.equal(storeIds.filter(id=>id==='logo-patent-pro').length,1);
+  assert.equal(storeIds.filter(id=>id==='devtools').length,1,'Developer Workbench must be the one registered developer app.');
+  for(const id of ['code-editor','terminal','api-tester','debugger']) assert.ok(!storeIds.includes(id),id+' must remain a Workbench subtool, not a standalone AppStore entry.');
   const appStoreWindowId = await appStoreWindow.evaluate((root) => {
     const managedWindow = root.closest('.win-pro,.window');
     return managedWindow && managedWindow.id || null;
@@ -194,17 +196,17 @@ try {
   assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
     'System Center must open its own A-Z catalog independently from the separate Professional AppStore window.');
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
-  assert.equal(await center.locator('.hsc-product-card').count(),139,
-    'The canonical AppStore must render all 96 registered IDs and 39 named planned IDs.');
+  assert.equal(await center.locator('.hsc-product-card').count(),135,
+    'The canonical AppStore must render all 100 registered IDs and 35 named planned IDs.');
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),100);
-  assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),39);
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),35);
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
   assert.ok(appStoreMetrics[1].includes('100'));
-  assert.ok(appStoreMetrics[2].includes('39'));
-  assert.ok(appStoreMetrics[3].includes('236'));
+  assert.ok(appStoreMetrics[2].includes('35'));
+  assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
@@ -218,7 +220,7 @@ try {
   assert.equal(await registeredAppStore.locator('button[data-launch="app-registry"]').count(),1,
     'The existing AppStore registry entry must have a real launch action.');
   await center.locator('[data-product-scope-filter]').selectOption('planned');
-  assert.equal(await center.locator('.hsc-product-card').count(),39);
+  assert.equal(await center.locator('.hsc-product-card').count(),35);
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
   assert.ok(startableCount>0&&startableCount<=100,
@@ -283,7 +285,7 @@ try {
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 100 sichtbare Platzierungen / 100 Apps / 0 unzugeordnete Registry-Apps; 39 geplante/verwaiste Rohverweise werden nicht angezeigt.');
+  pass('A–Z-Ansicht: 100 sichtbare Platzierungen / 100 Apps / 0 unzugeordnete Registry-Apps; 35 offene Planverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
@@ -347,7 +349,7 @@ try {
       'The UI must use the derived acceptance status for ' + appId);
   }
   const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
-  for (const value of ['39','0','100']) {
+  for (const value of ['35','0','100']) {
     assert.ok(categorySummaryText.includes(value),
       'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
   }

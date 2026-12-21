@@ -392,6 +392,7 @@ assert.equal(systemCenterCandidateSuite.workflowFile, '.github/workflows/validat
 assert.deepEqual([systemCenterCandidateSuite.passedChecks, systemCenterCandidateSuite.totalChecks], [13, 13]);
 assert.equal(systemCenterCandidateSuite.lastSuccessfulCommit, '56f277daf3518fa01a91581e0e056a4d62f5c08e');
 assert.equal(systemCenterCandidateSuite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50711580350');
+// Preserve the previously verified scope as historical evidence; the current catalog counts are asserted by the A-Z catalog tests.
 assert.ok(systemCenterCandidateRecord.verifiedScopes.some((scope) => /100 registrierte Apps/.test(scope) && /139/.test(scope) && /39/.test(scope) && /236/.test(scope)));
 assert.ok(systemCenterCandidateRecord.verifiedScopes.some((scope) => /sieben Bereiche/.test(scope)));
 assert.ok(systemCenterCandidateRecord.verifiedScopes.some((scope) => /HTTP-503-Evidenzfehler/.test(scope) && /genau einen/.test(scope)));
@@ -637,8 +638,8 @@ assert.ok(gateDoc.includes('96 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 139/139; visible: 100/100; main remains 96 until merge.');
-console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
+console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100; main remains 96 until merge.');
+console.log('Unresolved A-Z plan references: 35; Registry apps without category: 0.');
 console.log('Acceptance candidate: 0 fully accepted; 18 partially browser-tested; 82 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
 console.log('Current PR #289 product-code evidence is pinned to '+manifest.mergedPr289CandidateVerification.codeTestedCommit+': Experience '+manifest.mergedPr289CandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.mergedPr289CandidateVerification.mediaStudioCoreChecks+'/'+manifest.mergedPr289CandidateVerification.mediaStudioMainShellChecks+'/'+manifest.mergedPr289CandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.mergedPr289CandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.mergedPr289CandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.mergedPr289CandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.mergedPr289CandidateVerification.anatomySkeletonParts+'/'+manifest.mergedPr289CandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.mergedPr289CandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.mergedPr289CandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.mergedPr289CandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.mergedPr289CandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.mergedPr289CandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.mergedPr289CandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 86 open; all release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');

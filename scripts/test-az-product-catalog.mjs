@@ -95,24 +95,34 @@ assert.equal(new Set(registryIds).size,100,'Registry IDs must be unique.');
 assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,100);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
-assert.equal(staticIds.length,124);
-assert.equal(new Set(staticIds).size,124,'Static A-Z app IDs must not repeat.');
+assert.equal(staticIds.length,120);
+assert.equal(new Set(staticIds).size,120,'Static A-Z app IDs must not repeat.');
 const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
 const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
 assert.equal(moduleIds.length,14);
 assert.equal(systemIds.length,1);
 const mappedIds=staticIds.concat(moduleIds,systemIds);
-assert.equal(mappedIds.length,139);
-assert.equal(new Set(mappedIds).size,139,'All category assignments must be unique.');
-assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,139);
+assert.equal(mappedIds.length,135);
+assert.equal(new Set(mappedIds).size,135,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,135);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
-assert.equal(registryIds.filter(id=>id==='api-tester').length,1,'The existing API Tester must be registered exactly once.');
+assert.equal(registryIds.filter(id=>id==='devtools').length,1,'The canonical developer Workbench must be registered exactly once.');
+assert.equal(registryIds.filter(id=>id==='api-tester').length,0,'API Tester remains a Workbench subtool, not a standalone Registry app.');
 const zCategory=catalog.categories.find(c=>c.code==='Z');
-assert.equal(zCategory.registeredApps.filter(app=>app.id==='api-tester').length,1);
-assert.equal(zCategory.registeredApps.find(app=>app.id==='api-tester').registrationSource,'conditional-runtime-extension');
-assert.ok(catalog.runtimeRegistry.dynamicModuleApps.find(app=>app.id==='api-tester').source.includes('existing inline handler'));
+assert.equal(zCategory.registeredApps.filter(app=>app.id==='devtools').length,1);
+assert.equal(zCategory.staticIds.length,1);
+assert.equal(zCategory.staticIds[0],'devtools');
+assert.equal(zCategory.identifiedIds,1);
+for(const id of ['code-editor','terminal','api-tester','debugger']) {
+  assert.ok(!zCategory.staticIds.includes(id));
+  assert.ok(!zCategory.registeredApps.some(app=>app.id===id));
+  assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id===id));
+  assert.ok(!unresolved.includes(id));
+}
+assert.equal(zCategory.registeredApps.find(app=>app.id==='devtools').registrationSource,'HalDo/apps/developer-workbench/haldo-developer-workbench.js');
+assert.ok(catalog.runtimeRegistry.dynamicModuleApps.find(app=>app.id==='devtools').source.includes('developer-workbench'));
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
 assert.equal(registryIds.filter(id=>id==='data-vault').length,1);
@@ -124,8 +134,8 @@ assert.equal(index.split('./HalDo/apps/professional/haldo-professional-app-suite
 assert.match(dataVaultSource,/AES-GCM-256/);assert.match(dataVaultSource,/PBKDF2-SHA-256/);
 assert.match(professionalSource,/H\.ProfessionalSuite\s*=\s*Object\.freeze/);
 for(const id of ['anwaelte-pro','gesetze-pro','logo-patent-pro'])assert.ok(professionalSource.includes(id));
-assert.equal(unresolved.length,39);
-assert.equal(new Set(unresolved).size,39);
+assert.equal(unresolved.length,35);
+assert.equal(new Set(unresolved).size,35);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
 assert.equal(registryIds.filter(id=>id==='fitness').length,1);
 assert.ok(index.includes('./HalDo/apps/fitness/haldo-fitness.js'));
@@ -169,9 +179,9 @@ assert.deepEqual(tCategory.registeredApps.map(app=>app.id),['trip','packing']);
 assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook','wonders']);
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
-assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,39);
+assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,35);
 assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,100);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,236);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,240);
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
 assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
@@ -218,4 +228,4 @@ assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR 
   'The dated 92-app candidate snapshot must not be presented as current.');
 console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 100 runtime app IDs / 139 unique category mappings / 39 unresolved plans / 236 unspecified slots.');
+console.log('26 categories / 375 planned slots / 100 runtime app IDs / 135 unique category mappings / 35 unresolved plans / 240 unspecified slots.');

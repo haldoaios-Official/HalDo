@@ -36,21 +36,21 @@ Prüfbasis: Professional-Suite-Kandidat `6f906804c234914921ce91d86bb2b5667db141f
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
 | Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
 | Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Statische Kategorie-IDs | **120** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **139** | 124 + 10 + 1, ohne Dopplungen |
+| Eindeutige Kategorie-Zuordnungen | **135** | 124 + 10 + 1, ohne Dopplungen |
 | Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **236** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 100 Registry-Apps im Kandidaten sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 236 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 100 Registry-Apps im Kandidaten sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 
 
 ### Professional Suite / DataVault-Kandidat – 19.12.2026
 
-Der Kandidaten-Port ergänzt vier eindeutige Registry-IDs: `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Die vorhandene ID `app-registry` wird auf den AppStore-Handler umgestellt; es wird keine zweite Store-ID angelegt. Daraus ergeben sich 72 Basis-IDs + 28 dynamische IDs = 100 Registry-Apps und 124 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 139 A–Z-Zuordnungen. 39 Plan-IDs bleiben offen, 236 Sollplätze bleiben unbenannt.
+Der Kandidaten-Port ergänzt vier eindeutige Registry-IDs: `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Die vorhandene ID `app-registry` wird auf den AppStore-Handler umgestellt; es wird keine zweite Store-ID angelegt. Daraus ergeben sich 72 Basis-IDs + 28 dynamische IDs = 100 Registry-Apps und 124 statische + 14 modulverwaltete + 1 System-Center-Zuordnung = 135 A–Z-Zuordnungen. 35 Plan-IDs bleiben offen, 240 Sollplätze bleiben unbenannt.
 
 **Statusgrenze:** Registrierung in der Laufzeit-Registry ist kein Abnahmenachweis. DataVault und drei Professional-Apps bleiben bis zum eigenen echten Haupt-Shell-/Chromium-Test `unverified`. DataVault ist ein lokaler AES-GCM-verschlüsselter IndexedDB-Dienst; sein Same-Origin-Namespace ist keine Sicherheitsgrenze gegen beliebigen gleich-origin JavaScript-Code und ersetzt weder Serverautorisierung noch Tenant-Isolation. Die Anwälte-App ist eine Organisationshilfe, keine Rechtsberatung; Gesetze verweisen auf amtliche Quellen; Logo/Patent erstellt lokale Entwürfe, keine Markenfreigabe oder Anmeldung.
 
@@ -83,7 +83,7 @@ Der Kandidaten-Port ergänzt vier eindeutige Registry-IDs: `data-vault` (D), `an
 | W | HalDo Windows | 8 | 0 | 0 |
 | X | HalDo Explorer | 7 | 1 | 0 |
 | Y | HalDo Your Life | 12 | 14 | 0 |
-| Z | HalDo Entwickler | 15 | 1 | 4 |
+| Z | HalDo Entwickler | 15 | 1 | 0 |
 
 ## 3. Vollständige A–Z-App- und Modulzuordnung
 
