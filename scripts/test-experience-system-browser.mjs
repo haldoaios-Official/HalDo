@@ -101,6 +101,26 @@ try{
   }
   await dismissWelcome(page);
   await page.waitForTimeout(100);
+  const calendarLaunch = await page.evaluate(() => {
+    const app = window.HalDo?.Registry?.featured?.find(item => item && item.id === 'calendar');
+    if (!app) throw new Error('Calendar registry entry is missing for the normal-launch regression.');
+    const before = document.querySelectorAll('#winLayer .hdp155-calendar-root').length;
+    window.HalDo.Launch(app);
+    return before;
+  });
+  await page.waitForFunction(before =>
+    document.querySelectorAll('#winLayer .hdp155-calendar-root').length === before + 1 &&
+    !document.getElementById('haldo-v161-welcome'),
+    calendarLaunch, {timeout:10000});
+  const calendarRoot = page.locator('#winLayer .hdp155-calendar-root').last();
+  const calendarWindowId = await calendarRoot.evaluate(node => node.closest('.window,.win-pro')?.id || '');
+  assert.ok(calendarWindowId, 'The normal Calendar launch must create one real HalDo window.');
+  assert.equal(await page.locator('#winLayer .hdp155-calendar-root').count(), calendarLaunch + 1,
+    'One H.Launch call must create exactly one Calendar workspace.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(), 0,
+    'A normal app launch must not reopen the full-screen OS welcome.');
+  await page.evaluate(id => window.HalDo.Win.close(id), calendarWindowId);
+  pass('Der normale H.Launch-Dispatcher öffnet den Kalender genau einmal, ohne ein weiteres Vollbild-Welcome einzublenden.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
 
   const shellNavigation = await page.evaluate(() => {
