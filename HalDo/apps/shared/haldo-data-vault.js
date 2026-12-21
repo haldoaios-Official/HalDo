@@ -993,16 +993,44 @@
           (expectedAppId != null && normalizeAppId(item.appId) !== normalizeAppId(expectedAppId))) {
         return assertSessionGeneration(key, sessionGeneration).then(function () { return false; });
       }
-      return idbWrite(['vaults', 'records'], function (tx) {
-        writeVaultIfGenerationCurrent(tx, sessionGeneration, function () {
-          tx.objectStore('records').delete(storageKey);
-        }, 'Der Tresor wurde während des Löschens gelöscht.', true);
-      }, {
-        epoch: operationEpoch,
-        deletionEpoch: operationDeletionEpoch,
-        key: key,
-        requireSessionKey: true,
-        errorMessage: 'Der Tresor wurde während des Löschens gesperrt oder gelöscht.'
+
+      // A namespace is visible metadata, not authenticated by itself. Verify the
+      // stored ciphertext against its payload before allowing a namespace-scoped delete.
+      return decryptRecord(item, key).then(function () {
+        return idbWrite(['vaults', 'records'], function (tx) {
+          writeVaultIfGenerationCurrent(tx, sessionGeneration, function () {
+            var recordStore = tx.objectStore('records');
+            var currentRequest = recordStore.get(storageKey);
+            currentRequest.onerror = function () {
+              tx.__haldoAbortError = currentRequest.error ||
+                new Error('Der Datensatz konnte während des Löschens nicht erneut geprüft werden.');
+              try { tx.abort(); } catch (_) {}
+            };
+            currentRequest.onsuccess = function () {
+              var current = currentRequest.result;
+              // Re-check the exact authenticated row inside the delete transaction;
+              // a changed namespace or ciphertext must not be deleted on stale authority.
+              if (!current || current.vaultId !== item.vaultId ||
+                  current.key !== item.key || current.id !== item.id ||
+                  current.appId !== item.appId || current.iv !== item.iv ||
+                  current.ciphertext !== item.ciphertext ||
+                  current.createdAt !== item.createdAt || current.updatedAt !== item.updatedAt) {
+                tx.__haldoAbortError = new Error(
+                  'Der Datensatz wurde während des Löschens verändert. Bitte erneut versuchen.'
+                );
+                try { tx.abort(); } catch (_) {}
+                return;
+              }
+              recordStore.delete(storageKey);
+            };
+          }, 'Der Tresor wurde während des Löschens gelöscht.', true);
+        }, {
+          epoch: operationEpoch,
+          deletionEpoch: operationDeletionEpoch,
+          key: key,
+          requireSessionKey: true,
+          errorMessage: 'Der Tresor wurde während des Löschens gesperrt oder gelöscht.'
+        });
       }).then(function () {
         return assertSessionGeneration(key, sessionGeneration);
       }).then(function () {
