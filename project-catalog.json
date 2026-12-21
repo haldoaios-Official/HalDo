@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5e961d78f957caf5099a917bb26d6839199d8129",
+    "commit": "ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0",
     "ref": "main"
   },
-  "fileCount": 1017,
+  "fileCount": 1018,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 130,
     "repository-source": 174,
     "standalone-entry": 23,
-    "documentation": 88,
+    "documentation": 89,
     "asset-unverified": 554,
     "loaded-in-shell": 36,
     "main-entry": 1,
@@ -1137,7 +1137,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 109023
+      "size": 110151
     },
     {
       "path": "haldo-ai-chat.js",
@@ -1298,14 +1298,14 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 32311
+      "size": 35000
     },
     {
       "path": "HalDo/apps/developer-workbench/README.md",
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 1758
+      "size": 2378
     },
     {
       "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
@@ -6030,7 +6030,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 6106
+      "size": 6655
     },
     {
       "path": "rechner.js",
@@ -6464,7 +6464,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 10574
+      "size": 11288
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -7137,6 +7137,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 31019
     }
   ]
 }

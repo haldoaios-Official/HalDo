@@ -150,7 +150,7 @@
     root.innerHTML =
       '<style>' +
       '.hdw{height:100%;min-height:520px;display:flex;flex-direction:column;gap:12px;padding:14px;box-sizing:border-box;color:var(--text,#e8eef8);font:13px/1.45 system-ui,sans-serif;overflow:hidden}' +
-      '.hdw *{box-sizing:border-box}.hdw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hdw-title{font-size:20px;font-weight:800;margin:0}.hdw-muted{color:var(--muted,#95a3b8);font-size:12px}.hdw-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,rgba(255,255,255,.14));padding-bottom:8px}.hdw-btn,.hdw-tab{border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit}.hdw-tab[aria-selected=true],.hdw-btn.primary{background:var(--accent,rgba(50,150,255,.25));border-color:var(--accent,#3996e8)}.hdw-btn:focus-visible,.hdw-tab:focus-visible,.hdw a:focus-visible,.hdw input:focus-visible,.hdw textarea:focus-visible,.hdw select:focus-visible{outline:2px solid var(--accent,#56aaff);outline-offset:2px}.hdw-content{min-height:0;overflow:auto;flex:1;padding-right:2px}.hdw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hdw-card{min-width:0;border:1px solid var(--border,rgba(255,255,255,.14));background:rgba(255,255,255,.035);border-radius:12px;padding:12px}.hdw-card strong{display:block;font-size:20px;font-weight:800;overflow-wrap:anywhere}.hdw-card small{display:block;color:var(--muted,#95a3b8);font-size:11px}.hdw-section-title{font-size:15px;margin:16px 0 8px}.hdw-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.hdw-field{min-width:0;max-width:100%;background:rgba(0,0,0,.12);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:8px;padding:8px;font:inherit}.hdw-search{flex:1;min-width:180px}.hdw-list{display:flex;flex-direction:column;gap:6px}.hdw-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:9px}.hdw-file a{color:var(--accent,#74b7ff);overflow-wrap:anywhere}.hdw-file small{display:block;color:var(--muted,#95a3b8)}.hdw-status{font-size:11px;border:1px solid var(--border,rgba(255,255,255,.16));padding:3px 7px;border-radius:999px;white-space:nowrap}.hdw-status.ok{color:#69d7a1}.hdw-status.warn{color:#f3c56b}.hdw-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hdw-tools .hdw-card{display:flex;flex-direction:column;gap:8px}.hdw-tool-desc{color:var(--muted,#95a3b8);min-height:36px;font-size:12px}.hdw-note{width:100%;min-height:180px;resize:vertical}.hdw-report{padding:10px;border-radius:9px;background:rgba(0,0,0,.12);border:1px solid var(--border,rgba(255,255,255,.12));white-space:pre-wrap;overflow-wrap:anywhere}.hdw-warning{border-left:3px solid #e6b856;padding:9px 11px;background:rgba(230,184,86,.08);border-radius:7px}.hdw-empty{padding:18px;text-align:center;color:var(--muted,#95a3b8)}.hdw-footer{font-size:11px;color:var(--muted,#95a3b8);border-top:1px solid var(--border,rgba(255,255,255,.14));padding-top:8px}' +
+      '.hdw *{box-sizing:border-box}.hdw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hdw-title{font-size:20px;font-weight:800;margin:0}.hdw-muted{color:var(--muted,#95a3b8);font-size:12px}.hdw-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,rgba(255,255,255,.14));padding-bottom:8px}.hdw-btn,.hdw-tab{border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit}.hdw-tab[aria-selected=true],.hdw-btn.primary{background:var(--accent,rgba(50,150,255,.25));border-color:var(--accent,#3996e8)}.hdw-btn:focus-visible,.hdw-tab:focus-visible,.hdw a:focus-visible,.hdw input:focus-visible,.hdw textarea:focus-visible,.hdw select:focus-visible{outline:2px solid var(--accent,#56aaff);outline-offset:2px}.hdw-content{min-height:0;overflow:auto;flex:1;padding-right:2px}.hdw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hdw-card{min-width:0;border:1px solid var(--border,rgba(255,255,255,.14));background:rgba(255,255,255,.035);border-radius:12px;padding:12px}.hdw-card strong{display:block;font-size:20px;font-weight:800;overflow-wrap:anywhere}.hdw-card small{display:block;color:var(--muted,#95a3b8);font-size:11px}.hdw-section-title{font-size:15px;margin:16px 0 8px}.hdw-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.hdw-field{min-width:0;max-width:100%;background:rgba(0,0,0,.12);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:8px;padding:8px;font:inherit}.hdw-search{flex:1;min-width:180px}.hdw-list{display:flex;flex-direction:column;gap:6px}.hdw-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:9px}.hdw-file a{color:var(--accent,#74b7ff);overflow-wrap:anywhere}.hdw-file small{display:block;color:var(--muted,#95a3b8)}.hdw-status{font-size:11px;border:1px solid var(--border,rgba(255,255,255,.16));padding:3px 7px;border-radius:999px;white-space:nowrap}.hdw-status.ok{color:#69d7a1}.hdw-status.warn{color:#f3c56b}.hdw-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hdw-tools .hdw-card{display:flex;flex-direction:column;gap:8px}.hdw-tool-desc{color:var(--muted,#95a3b8);min-height:36px;font-size:12px}.hdw-note{width:100%;min-height:180px;resize:vertical}.hdw-report{padding:10px;border-radius:9px;background:rgba(0,0,0,.12);border:1px solid var(--border,rgba(255,255,255,.12));white-space:pre-wrap;overflow-wrap:anywhere}.hdw-warning{border-left:3px solid #e6b856;padding:9px 11px;background:rgba(230,184,86,.08);border-radius:7px}.hdw-empty{padding:18px;text-align:center;color:var(--muted,#95a3b8)}.hdw-footer{font-size:11px;color:var(--muted,#95a3b8);border-top:1px solid var(--border,rgba(255,255,255,.14));padding-top:8px}.hdw-document{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:10px;background:rgba(0,0,0,.14);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:12px/1.6 system-ui,sans-serif;color:inherit}' +
       '@media(max-width:700px){.hdw{padding:9px;gap:8px}.hdw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-title{font-size:17px}.hdw-file{grid-template-columns:1fr}.hdw-search{min-width:120px}}' +
       '@media(max-width:420px){.hdw-tools{grid-template-columns:1fr}.hdw-card{padding:9px}.hdw-tabs{gap:4px}.hdw-tab{padding:7px 8px;font-size:12px}}' +
       '</style><div class="hdw">' +
@@ -161,6 +161,7 @@
           '<button class="hdw-tab" data-wb-tab="tools" aria-selected="false">Werkzeuge</button>' +
           '<button class="hdw-tab" data-wb-tab="backup" aria-selected="false">Sicherung</button>' +
           '<button class="hdw-tab" data-wb-tab="security" aria-selected="false">Sicherheit & Freigabe</button>' +
+          '<button class="hdw-tab" data-wb-tab="masterplan" aria-selected="false">Gesamtprüfung & Masterplan</button>' +
         '</nav><main class="hdw-content" data-wb-content aria-live="polite"></main>' +
         '<footer class="hdw-footer">Inventur nur lesend. Dateien werden nicht automatisch verändert, gelöscht oder deployed. Quellcode-Änderungen laufen über überprüfte Commits und Pull Requests.</footer></div>';
 
@@ -168,7 +169,8 @@
     var state = {
       tab: 'overview', catalog: null, audit: null, registry: auditRegistry(),
       statusLine: 'Lädt Projektinventar …', loadError: '', query: '', fileStatus: 'all',
-      limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.'
+      limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.',
+      masterplanText: '', masterplanError: ''
     };
 
     function renderFiles() {
@@ -291,6 +293,21 @@
       ].join('\n');
     }
 
+    function renderMasterplan() {
+      content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Gesamtprüfung & Masterplan</h3>' +
+        '<div class="hdw-muted">Versionierter Projektbericht · 21.12.2026 · docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md</div>' +
+        '<section class="hdw-grid" style="margin-top:10px">' +
+        '<article class="hdw-card"><small>Registry auf main</small><strong>96</strong><small>72 Basis + 24 dynamische Einträge</small></article>' +
+        '<article class="hdw-card"><small>A–Z-Struktur</small><strong>26</strong><small>Kategorien · 131 eindeutige Zuordnungen</small></article>' +
+        '<article class="hdw-card"><small>Offene Plan-IDs</small><strong>35</strong><small>Zusätzlich 244 unbenannte Sollplätze</small></article>' +
+        '<article class="hdw-card"><small>Kanonische Entwickler-App</small><strong>devtools</strong><small>Eine Werkstatt · keine zweite App</small></article></section>' +
+        '<div class="hdw-warning" style="margin-top:10px">Eine Registry-Kachel ist keine Funktionsfreigabe. Alte Abnahmesnapshots unterscheiden sich und müssen vor einer Produktfreigabe auf exakt denselben main-Commit synchronisiert werden.</div>' +
+        '<pre class="hdw-document" data-wb-masterplan-doc aria-label="Gesamtprüfung und Masterplan"></pre>';
+      var documentNode = content.querySelector('[data-wb-masterplan-doc]');
+      documentNode.textContent = state.masterplanText || state.masterplanError ||
+        'Der versionierte Gesamtprüfungsbericht wird geladen …';
+    }
+
     function render() {
       root.querySelectorAll('[data-wb-tab]').forEach(function(button) {
         button.setAttribute('aria-selected', button.getAttribute('data-wb-tab') === state.tab ? 'true' : 'false');
@@ -299,10 +316,12 @@
       else if (state.tab === 'files') renderFilesTab();
       else if (state.tab === 'tools') renderTools();
       else if (state.tab === 'backup') renderBackup();
-      else renderSecurity();
+      else if (state.tab === 'security') renderSecurity();
+      else if (state.tab === 'masterplan') renderMasterplan();
+      else renderOverview();
     }
     function switchTab(tab) {
-      if (['overview', 'files', 'tools', 'backup', 'security'].indexOf(tab) === -1) return;
+      if (['overview', 'files', 'tools', 'backup', 'security', 'masterplan'].indexOf(tab) === -1) return;
       state.tab = tab;
       render();
     }
@@ -413,6 +432,17 @@
     });
 
     render();
+    window.fetch(assetUrl('docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md'), { cache: 'no-store' }).then(function(response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    }).then(function(markdown) {
+      state.masterplanText = markdown;
+      if (state.tab === 'masterplan') renderMasterplan();
+    }).catch(function(error) {
+      state.masterplanError = 'Gesamtprüfungsbericht nicht verfügbar: ' + (error && error.message || error);
+      if (state.tab === 'masterplan') renderMasterplan();
+    });
+
     window.fetch(assetUrl('project-catalog.json'), { cache: 'no-store' }).then(function(response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();

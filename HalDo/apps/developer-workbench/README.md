@@ -22,3 +22,10 @@ Der vorhandene Code-Editor bleibt ein separates Sandbox-Frame mit Worker und sei
 - A–Z: genau ein Eintrag unter Z; Code-Editor, Terminal, API-Tester und Debugger bleiben Unterwerkzeuge.
 - Browser-Test: `scripts/test-developer-workbench-browser.mjs`
 - Zentrale Inventur und formale App-Abnahme verbleiben im HalDo System Center.
+
+
+## Gesamtprüfung und Masterplan
+
+Die Registerkarte **Gesamtprüfung & Masterplan** lädt den aktuellen, versionierten Bericht aus **docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md**. Dort werden Ist-Stand, Welcome-/Fenster-/Bildbefunde, A–Z-Funktionsklassifikation, Duplikatregeln und Release-Prioritäten zusammengeführt. Das Dokument wird innerhalb der Workbench ausschließlich lesend angezeigt.
+
+Der Bericht unterscheidet technische Registry-Präsenz, Prototypen, partielle Browsernachweise und vollständige Produktfreigaben. Er löscht oder ändert keine App und ersetzt nicht das zentrale Acceptance Gate.
