@@ -54,14 +54,22 @@ try{
   assert.equal(registry.legacyAlias,true);
   pass('Eine sichtbare App-ID devtools; kein separater API-Tester und keine doppelte Registry- oder Z-Kategorie-Zuordnung.');
 
-  await page.evaluate(()=>window.HalDo.AppBrowser.openCategory('S',window.HalDo.Registry.getCategories().S));
-  assert.equal(await page.locator('[data-open-app="Terminal"]').count(),0,'Legacy A-Z category S must not list Terminal as a separate app.');
-  pass('Legacy A-Z category S no longer duplicates the Workbench Terminal subtool.');
+  await page.evaluate(()=>window.HalDo.AppBrowser.open());
+  const registryRoot=page.locator('.hdx-root');
+  await registryRoot.waitFor({state:'visible',timeout:10000});
+  await registryRoot.locator('[data-category="S"]').click();
+  assert.equal(await registryRoot.locator('button[data-launch="terminal"]').count(),0,
+    'The live App Registry S category must not list Terminal as a separate app.');
+  pass('Live App Registry S category contains no standalone Terminal entry.');
 
-  await page.evaluate(()=>window.HalDo.AppBrowser.openCategory('Z',window.HalDo.Registry.getCategories().Z));
-  const developerTile=page.locator('[data-open-app="HalDo Entwickler Pro Max"]');
+  await registryRoot.locator('[data-category="Z"]').click();
+  const developerTile=registryRoot.locator('button.hdx-btn[data-launch="devtools"]');
   await developerTile.waitFor({state:'visible',timeout:10000});
-  assert.equal(await developerTile.count(),1,'Legacy App Browser Z category must show only one canonical Developer Workbench tile.');
+  assert.equal(await developerTile.count(),1,'Live App Registry Z category must show only one canonical Developer Workbench tile.');
+  for(const id of ['code-editor','terminal','api-tester','debugger']){
+    assert.equal(await registryRoot.locator('button[data-launch="'+id+'"]').count(),0,
+      id+' must remain a Workbench subtool, not a standalone Registry app.');
+  }
   await developerTile.click();
   const root=page.locator('.haldo-developer-workbench-root');
   await root.waitFor({state:'visible',timeout:10000});
