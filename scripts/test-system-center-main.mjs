@@ -185,13 +185,19 @@ try {
     'The canonical AppStore must render all 96 registered IDs and 35 named planned IDs.');
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),96);
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),35);
+  const developerProduct = center.locator('.hsc-product-card[data-product-id="devtools"][data-product-scope="registered"]');
+  assert.equal(await developerProduct.count(),1,'The canonical developer Workbench must appear once as a registered AppStore product.');
+  for (const id of ['code-editor','terminal','api-tester','debugger']) {
+    assert.equal(await center.locator('.hsc-product-card[data-product-id="' + id + '"]').count(),0,
+      id + ' must remain an available Workbench subtool, not a second standalone AppStore product.');
+  }
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
   assert.ok(appStoreMetrics[1].includes('96'));
   assert.ok(appStoreMetrics[2].includes('35'));
-  assert.ok(appStoreMetrics[3].includes('240'));
+  assert.ok(appStoreMetrics[3].includes('244'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
