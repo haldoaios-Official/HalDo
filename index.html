@@ -15159,8 +15159,12 @@ return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
 H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root)root.remove();}};
-/* The OS welcome is opened once at startup. App launches use the normal dispatcher;
-   app-specific welcome screens remain opt-in through H.WelcomeExperience.openApp(). */
+/* v161 Welcome launch policy:
+   - openSystem() is scheduled once for the OS startup below.
+   - Never wrap H.Launch here: normal app navigation must reach its dispatcher immediately.
+   - A deliberately chosen app may opt in through H.WelcomeExperience.openApp().
+   Keep the shared photo library, persona mapping and original logo fallback intact.
+*/
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-welcome',['öffne haldo willkommen','zeige haldo begrüßung','öffne willkommenserlebnis'],function(){openSystem();return 'HalDo Willkommensbildschirm wird angezeigt.';});}catch(error){console.warn('[HalDo v161] Welcome voice command:',error);}
 console.info('HalDo Universal Welcome Experience v'+BUILD+' bereit.');
 window.setTimeout(openSystem,260);
