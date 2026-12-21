@@ -52,8 +52,9 @@ try{
 
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0};
+    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,timings:[]};
     for(const [appIndex,app] of registry.entries()){
+      const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
       // Reset all app windows, then open the same Registry surface used by the OS.
       await page.evaluate(()=>{
@@ -61,16 +62,21 @@ try{
         const nodes=[...document.querySelectorAll('#winLayer .win-pro,#winLayer .window')];
         for(const node of nodes){if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);}
       });
-      await sleep(100);
+      await sleep(50);
       try{
         await page.evaluate(()=>{
           const H=window.HalDo;
           if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
           H.AppBrowser.open();
         });
-        await page.waitForFunction(id=>[...document.querySelectorAll('[data-launch]')].some(node=>node.getAttribute('data-launch')===id),app.id,{timeout:3500});
-        const tileIndex=await page.locator('[data-launch]').evaluateAll((nodes,id)=>nodes.findIndex(node=>node.getAttribute('data-launch')===id),app.id);
-        if(tileIndex<0)throw new Error('Registry tile not rendered for app ID: '+app.id);
+        await page.waitForFunction(id=>[...document.querySelectorAll('#winLayer [data-launch]')].some(node=>{
+          if(node.getAttribute('data-launch')!==id)return false;
+          const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+          return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+        }),app.id,{timeout:2500});
+        const visibleTiles=page.locator('#winLayer [data-launch]:visible');
+        const tileIndex=await visibleTiles.evaluateAll((nodes,id)=>nodes.findIndex(node=>node.getAttribute('data-launch')===id),app.id);
+        if(tileIndex<0)throw new Error('Visible Registry tile not rendered for app ID: '+app.id);
         await page.evaluate(()=>{
           const H=window.HalDo;
           const state={calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
@@ -98,9 +104,9 @@ try{
             if(style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0)node.setAttribute(marker,'1');
           }
         },auditMarker);
-        await page.locator('[data-launch]').nth(tileIndex).click({timeout:8000});
+        await visibleTiles.nth(tileIndex).click({timeout:2500});
         result.registryClicks++;
-        await sleep(350);
+        await sleep(250);
         const outcome=await page.evaluate(marker=>{
           const H=window.HalDo;
           const layer=document.getElementById('winLayer');
@@ -137,6 +143,7 @@ try{
         else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,launchCalls:outcome.calls});}
         else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});}
         if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});
+        result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'checked'});
       }catch(error){
         await page.evaluate(()=>{
           const H=window.HalDo,a=H&&H.__registryRuntimeAudit;
@@ -147,7 +154,9 @@ try{
           if(a.originalLaunch)H.Launch=a.originalLaunch;
           delete H.__registryRuntimeAudit;
         }).catch(()=>{});
-        report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason:String(error&&error.stack||error&&error.message||error).slice(0,1200)});
+        const reason=String(error&&error.stack||error&&error.message||error).slice(0,1200);
+        report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason});
+        result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'failed',reason:reason.slice(0,240)});
       }
     }
     report.viewports.push(result);
