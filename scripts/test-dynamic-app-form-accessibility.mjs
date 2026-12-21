@@ -167,7 +167,11 @@ async function mobileLayout(page,appId,selector,name){
     await win.locator('[data-tab="song"]').click();
     await win.locator(selector).waitFor({state:'visible',timeout:10000});
   }
-  await page.waitForTimeout(100);
+  await win.evaluate(async node=>{
+    const animations=node.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const geometry=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const root=node.querySelector('.hdx-root,.hdp154-root,.hv158,.hemo-root,.hdms-root');
