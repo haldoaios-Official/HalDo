@@ -99,6 +99,8 @@ Noch nicht gleichbedeutend damit sind:
 
 Das originale logo.png muss unverändert bleiben. Es darf nicht durch ein generiertes Gesicht oder eine andere Avatar-Variante ersetzt werden. Persönliches Foto und Markenlogo sind zwei verschiedene Ebenen und müssen gemeinsam, klar und bewusst gestaltet werden.
 
+**Zusätzlicher Markenbefund im Shell-Kopfbereich:** Der Loader zeigt in #loader-logo derzeit das Pfauen-Emoji 🦚; die obere Menüschaltfläche #logo-btn zeigt ebenfalls 🦚; der sichtbare #topbar-title lautet nur „HalDo AI OS“. Diese drei Elemente sind daher noch keine durchgängige Darstellung des gewünschten Produktnamens **HalDo AI OS Pro Max Professional** mit dem unveränderten HalDo-Original-Logo. Die Korrektur soll das originale logo.png sichtbar und scharf einbinden, den vollständigen Produktnamen konsistent zeigen und das Foto-/Logo-Layer klar trennen. Das vorhandene Originalbild wird dabei nicht verändert oder ersetzt.
+
 ### 3.3 Persönliche Bilder sind vorhanden, aber zu klein dargestellt
 
 Vier freigegebene lokale WebP-Ansichten liegen bereits im Repository:
