@@ -25,7 +25,7 @@ const server=http.createServer(async(req,res)=>{
     createReadStream(file).pipe(res);
   }catch{return res.writeHead(404).end();}
 });
-let browser,contextA,contextB,contextC,contextD,secondTab;
+let browser,contextA,contextB,contextC,contextD,contextLimit,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function closeWelcome(page){
@@ -1628,9 +1628,72 @@ try{
   },DELETE_SECRET,{timeout:15000});
   pass('Deleting the shared vault locks the key immediately, removes all records atomically and clears plaintext from every open DataVault/Professional window.');
 
+  // The maximum record count is a real storage invariant, not a best-effort
+  // preflight check. Seed one empty test vault with 4,999 metadata rows, then
+  // race two encrypted inserts for the final slot in overlapping write scopes.
+  contextLimit=await browser.newContext();
+  const limitPage=await contextLimit.newPage();
+  limitPage.on('pageerror',e=>errors.push(e.message));
+  await limitPage.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await limitPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await closeWelcome(limitPage);
+  await limitPage.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
+  const maxRecords=await limitPage.evaluate(()=>window.HalDo.DataVault.limits.maxRecords);
+  assert.equal(maxRecords,5000);
+  const seededCount=await limitPage.evaluate(async maximum=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_datavault_v1');
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>resolve(request.result);
+    });
+    try {
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(['records'],'readwrite');
+        const store=tx.objectStore('records');
+        for(let i=0;i<maximum-1;i++){
+          const id=(i+1).toString(16).padStart(16,'0');
+          store.add({
+            key:'primary:'+id,vaultId:'primary',id,appId:'anwaelte-pro',
+            iv:'AAAAAAAAAAAAAAAA',ciphertext:'AAAAAAAAAAAAAAAAAAAAAA==',
+            createdAt:'2026-12-21T00:00:00.000Z',updatedAt:'2026-12-21T00:00:00.000Z'
+          });
+        }
+        tx.oncomplete=resolve;
+        tx.onerror=()=>reject(tx.error||new Error('Capacity fixture transaction failed.'));
+        tx.onabort=()=>reject(tx.error||new Error('Capacity fixture transaction aborted.'));
+      });
+    } finally {
+      db.close();
+    }
+    return (await window.HalDo.DataVault.getStatus()).recordCount;
+  },maxRecords);
+  assert.equal(seededCount,4999,'The isolated capacity profile must begin with exactly one free record slot.');
+  const capacityRace=await limitPage.evaluate(async()=>{
+    const outcomes=await Promise.allSettled([
+      window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Synthetic capacity race A'}),
+      window.HalDo.DataVault.put({appId:'anwaelte-pro',title:'Synthetic capacity race B'})
+    ]);
+    const status=await window.HalDo.DataVault.getStatus();
+    return {
+      outcomes:outcomes.map(result=>result.status==='fulfilled'
+        ? {status:'fulfilled',id:result.value}
+        : {status:'rejected',message:result.reason&&result.reason.message||String(result.reason)}),
+      recordCount:status.recordCount
+    };
+  });
+  assert.equal(capacityRace.outcomes.filter(result=>result.status==='fulfilled').length,1,
+    'Exactly one concurrent encrypted write may claim the final DataVault record slot.');
+  assert.equal(capacityRace.outcomes.filter(result=>result.status==='rejected').length,1,
+    'The competing encrypted write must fail closed at the maximum record count.');
+  assert.match(capacityRace.outcomes.find(result=>result.status==='rejected').message,/5\.000 Datensätze begrenzt/);
+  assert.equal(capacityRace.recordCount,5000,
+    'Concurrent inserts must never exceed the declared 5,000-record storage limit.');
+  pass('The 5,000-record limit is atomic: two concurrent encrypted puts racing for the final slot result in one insert, one explicit rejection and exactly 5,000 records.');
+
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
 } finally {
+  if(contextLimit)await contextLimit.close();
   if(contextD)await contextD.close();
   if(contextC)await contextC.close();
   if(contextB)await contextB.close();

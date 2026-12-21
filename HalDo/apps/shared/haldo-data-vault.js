@@ -799,12 +799,6 @@
       if (existingId && normalizeAppId(existing.appId) !== appId) {
         throw new Error('Ein DataVault-Datensatz darf seinen App-Namespace nicht wechseln.');
       }
-      if (!existingId) {
-        return idbCountByVault().then(function (count) {
-          if (count >= MAX_RECORDS) throw new Error('Der Tresor ist auf 5.000 Datensätze begrenzt.');
-          return null;
-        });
-      }
       return existing;
     }).then(function (existing) {
       return assertSessionGeneration(key, sessionGeneration).then(function () {
@@ -827,7 +821,51 @@
           };
           return idbWrite(['vaults', 'records'], function (tx) {
             writeVaultIfGenerationCurrent(tx, sessionGeneration, function () {
-              tx.objectStore('records').put(item);
+              var recordStore = tx.objectStore('records');
+              function abortRecordWrite(error) {
+                tx.__haldoAbortError = error;
+                try { tx.abort(); } catch (_) {}
+              }
+              if (existingId) {
+                // Re-check the target record inside the same read/write transaction.
+                // A concurrent delete must not turn an update into an uncounted insert.
+                var currentRequest = recordStore.get(storageKey);
+                currentRequest.onerror = function () {
+                  abortRecordWrite(currentRequest.error || new Error('Der zu bearbeitende Datensatz konnte nicht geprüft werden.'));
+                };
+                currentRequest.onsuccess = function () {
+                  var current = currentRequest.result;
+                  if (!current || current.vaultId !== VAULT_ID) {
+                    abortRecordWrite(new Error('Der zu bearbeitende Datensatz wurde nicht gefunden.'));
+                    return;
+                  }
+                  var currentAppId;
+                  try { currentAppId = normalizeAppId(current.appId); }
+                  catch (error) { abortRecordWrite(error); return; }
+                  if (currentAppId !== appId) {
+                    abortRecordWrite(new Error('Ein DataVault-Datensatz darf seinen App-Namespace nicht wechseln.'));
+                    return;
+                  }
+                  item.createdAt = current.createdAt || item.createdAt;
+                  recordStore.put(item);
+                };
+                return;
+              }
+
+              // The capacity check and insert share one IndexedDB read/write
+              // transaction. Competing tabs therefore cannot both consume the
+              // last available slot after observing the same earlier count.
+              var countRequest = recordStore.index('vaultId').count(VAULT_ID);
+              countRequest.onerror = function () {
+                abortRecordWrite(countRequest.error || new Error('Die Tresorkapazität konnte nicht geprüft werden.'));
+              };
+              countRequest.onsuccess = function () {
+                if (countRequest.result >= MAX_RECORDS) {
+                  abortRecordWrite(new Error('Der Tresor ist auf 5.000 Datensätze begrenzt.'));
+                  return;
+                }
+                recordStore.add(item);
+              };
             }, 'Der Tresor wurde während des Speicherns gelöscht.', true);
           }, {
             epoch: operationEpoch,
