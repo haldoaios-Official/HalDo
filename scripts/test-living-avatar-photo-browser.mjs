@@ -127,9 +127,21 @@ try{
   const photoWindow=page.locator('#'+photoWindowId);
   const photoWindowHeader=photoWindow.locator('.win-header-pro');
   await photoWindowHeader.waitFor({state:'visible',timeout:10000});
-  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
-  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
-    'The modern .win-pro titlebar must show the selected personal portrait.');
+  const headerPhoto=photoWindowHeader.locator('.hdx-app-persona-photo');
+  await headerPhoto.waitFor({state:'visible',timeout:10000});
+  await headerPhoto.evaluate(image=>image.decode());
+  const headerPhotoState=await headerPhoto.evaluate(image=>({
+    photoId:image.dataset.personalPhotoId,
+    path:new URL(image.currentSrc).pathname,
+    width:getComputedStyle(image).width,
+    height:getComputedStyle(image).height
+  }));
+  assert.deepEqual(headerPhotoState,{
+    photoId:'portrait',
+    path:'/assets/avatars/personal/haldo-portrait.webp',
+    width:'44px',
+    height:'44px'
+  },'The modern .win-pro titlebar must show one real, decoded, 44 px selected personal portrait.');
   await page.evaluate(()=>window.HalDo.LivingAvatar.open('ai'));
   let root=page.locator('[data-avatar-persona-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -167,7 +179,8 @@ try{
     await companionPhoto.evaluate(image=>image.decode());
     assert.equal(await companionPhoto.evaluate(image=>new URL(image.currentSrc).pathname),expectedPath,
       'The shared app companion must follow the selected portrait across windows.');
-    assert.ok((await headerPhoto()).includes(expectedPath.split('/').pop()),
+    await headerPhoto.evaluate(image=>image.decode());
+    assert.equal(await headerPhoto.evaluate(image=>new URL(image.currentSrc).pathname),expectedPath,
       'The modern app-window titlebar must follow the selected portrait: '+id);
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'three-quarter-profile',
