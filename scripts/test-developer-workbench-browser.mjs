@@ -41,6 +41,7 @@ try{
     const z=window.HalDo.Master.getCategoryApps('Z')||[];
     return {
       devtoolsCount:ids.filter(id=>id==='devtools').length,
+      getterDevtoolsCount:(window.HalDo.Registry.getFeatured()||[]).filter(entry=>entry&&entry.id==='devtools').length,
       apiTesterCount:ids.filter(id=>id==='api-tester').length,
       duplicateIds:ids.length-new Set(ids).size,
       zIds:z.filter(entry=>entry&&entry.id).map(entry=>entry.id),
@@ -48,6 +49,7 @@ try{
     };
   });
   assert.equal(registry.devtoolsCount,1);
+  assert.equal(registry.getterDevtoolsCount,1,'Registry.getFeatured() must include dynamically registered developer apps.');
   assert.equal(registry.apiTesterCount,0);
   assert.equal(registry.duplicateIds,0);
   assert.deepEqual(registry.zIds,['devtools']);
