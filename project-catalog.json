@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b91a71caf89e6e8e0cc4830b0385527ba173643f",
+    "commit": "742102b579807cdddb62888c685a96b3f5d8c58e",
     "ref": "fix/welcome-launch-once-20261221"
   },
   "fileCount": 1018,
@@ -6478,7 +6478,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27602
+      "size": 27967
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
