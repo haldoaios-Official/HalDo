@@ -70,9 +70,17 @@ try{
         });
         const before=new Set(visible().map(node=>node.id||node));
         let thrown='',asyncThrown='';
-        const notices=[],greetingCalls=[];
+        const notices=[],greetingCalls=[],consoleMessages=[];
         const toast=H.Toast,originalToastShow=toast&&toast.show;
-        const originalGreeting=H.Greeting;
+        const originalGreeting=H.Greeting,originalConsoleInfo=console.info;
+        const routeIds=H.SystemV157&&typeof H.SystemV157.routes==='function'?H.SystemV157.routes():[];
+        const diagnostics={
+          routeConfigured:routeIds.includes(id),
+          directOpener:!!(H[id]&&typeof H[id].open==='function'),
+          greetingAvailable:typeof H.Greeting==='function',
+          toastAvailable:!!(toast&&typeof originalToastShow==='function')
+        };
+        console.info=function(...args){consoleMessages.push(args.map(value=>String(value??'')).join(' '));return originalConsoleInfo.apply(console,args);};
         if(typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
         if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
         try{
@@ -100,7 +108,11 @@ try{
         const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
         if(toast&&originalToastShow)toast.show=originalToastShow;
         if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
-        return {id,name,thrown,opened:titles,notices,greetingCalls,unavailable,failed,generic};
+        console.info=originalConsoleInfo;
+        const allNotices=notices.concat(consoleMessages);
+        const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message))||consoleMessages.some(message=>/noch keine eigenständige Implementierung/i.test(message));
+        const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message))||consoleMessages.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
+        return {id,name,thrown,opened:titles,notices:allNotices,greetingCalls,unavailable,failed,generic,diagnostics};
       },app);
       result.checked++;
       if(outcome.thrown){report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.thrown.slice(0,1200)});}
