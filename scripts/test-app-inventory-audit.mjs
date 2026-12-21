@@ -226,7 +226,7 @@ assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must con
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 39, '39 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.equal(missingCategoryIds.length, 35, '35 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool consolidation');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
