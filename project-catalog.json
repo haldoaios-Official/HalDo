@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0",
+    "commit": "86811ff3a9a86fbb4af815cecdeb7119cbbf0f94",
     "ref": "main"
   },
   "fileCount": 1018,
@@ -1788,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104121
+      "size": 1104042
     },
     {
       "path": "init.js",
@@ -6338,7 +6338,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20564
+      "size": 20060
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
@@ -6471,21 +6471,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15021
+      "size": 14752
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27602
+      "size": 27967
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 153887
+      "size": 156052
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6499,21 +6499,21 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13835
+      "size": 13663
     },
     {
       "path": "scripts/test-fitness-json-import-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12455
+      "size": 12380
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12579
+      "size": 12836
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",
@@ -6576,7 +6576,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14872
+      "size": 14733
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",
@@ -6709,7 +6709,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23308
+      "size": 22965
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
@@ -6744,7 +6744,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11556
+      "size": 11885
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",

@@ -398,13 +398,8 @@ try {
     sharedCore:true
   });
   await page.evaluate(() => window.HalDo.Launch({id:'breathing'}));
-  const breathingWelcome = page.locator('#haldo-v161-welcome');
-  await breathingWelcome.waitFor({state:'visible', timeout:5000});
-  const breathingWelcomeTitle = await breathingWelcome.locator('h1').innerText();
-  assert.ok(breathingWelcomeTitle.includes('HalDo Atemübung Pro'),
-    'The app-specific welcome must identify HalDo Atemübung Pro: ' + breathingWelcomeTitle);
-  await breathingWelcome.locator('.h161-button').click();
-  await breathingWelcome.waitFor({state:'detached', timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Atemübung from System Center must not reopen the full-screen OS welcome.');
   const breathingCandidate = page.locator('.win-pro').last();
   await breathingCandidate.getByText('4-7-8 Atemübung', {exact:true}).waitFor();
   const breathingWindowId = await breathingCandidate.getAttribute('id');

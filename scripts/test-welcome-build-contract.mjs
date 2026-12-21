@@ -67,10 +67,14 @@ assert.match(html, /haldo-pinned-health-app-launchers/,
   'Visible health-app buttons must be wired to the shared HalDo launcher');
 assert.match(welcome, /'fahrschule':'HalDo Fahrschule'/,
   'The Fahrschule must keep its explicit HalDo app name');
-assert.match(welcome, /var previousLaunch=H\.Launch/,
-  'The existing launcher must be captured before the welcome wrapper');
-assert.match(welcome, /previousLaunch\.apply\(self,args\)/,
-  'The original launcher arguments and receiver must be preserved');
+assert.match(welcome, /openApp:function\(app,callback\)\{return showWelcome\(app,callback\);\}/,
+  'App-specific welcome remains available as an explicit opt-in API');
+assert.doesNotMatch(welcome, /var previousLaunch=H\.Launch/,
+  'The full-screen welcome must not wrap the global app launcher');
+assert.doesNotMatch(welcome, /H\.Launch\s*=\s*function\(app\)/,
+  'Normal app launches must not be intercepted by the welcome module');
+assert.equal((welcome.match(/window\.setTimeout\(openSystem,260\)/g)||[]).length,1,
+  'The system welcome must be scheduled exactly once at startup');
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
 

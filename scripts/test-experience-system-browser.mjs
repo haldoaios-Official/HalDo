@@ -101,6 +101,43 @@ try{
   }
   await dismissWelcome(page);
   await page.waitForTimeout(100);
+  // This isolates the global launcher contract from the older Calendar route.
+  // The legacy `calendar` route points to H.Calendar, while v155 exposes H.KalenderPro.
+  // A transient app adapter proves H.Launch reaches the normal H[app.id].open fallback
+  // exactly once and does not reopen the full-screen Welcome.
+  const launchProbe = await page.evaluate(() => {
+    const H = window.HalDo;
+    const before = document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
+    window.__haldoWelcomeLaunchProbeCalls = 0;
+    H['welcome-launch-probe'] = {
+      open: function () {
+        window.__haldoWelcomeLaunchProbeCalls += 1;
+        return H.Win.open('HalDo Welcome launch probe',
+          '<div class="haldo-welcome-launch-probe">Launcher probe</div>', {w:420,h:320});
+      }
+    };
+    H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
+    return before;
+  });
+  await page.waitForFunction(before =>
+    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length === before + 1 &&
+    !document.getElementById('haldo-v161-welcome'),
+    launchProbe, {timeout:10000});
+  const probeRoot = page.locator('#winLayer .haldo-welcome-launch-probe').last();
+  const probeWindowId = await probeRoot.evaluate(node => node.closest('.window,.win-pro')?.id || '');
+  assert.ok(probeWindowId, 'The normal app dispatcher must create one real HalDo window.');
+  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(), launchProbe + 1,
+    'One H.Launch call must create exactly one app workspace.');
+  assert.equal(await page.evaluate(() => window.__haldoWelcomeLaunchProbeCalls), 1,
+    'One H.Launch call must invoke the app adapter exactly once.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(), 0,
+    'A normal app launch must not reopen the full-screen OS welcome.');
+  await page.evaluate(id => {
+    window.HalDo.Win.close(id);
+    delete window.HalDo['welcome-launch-probe'];
+    delete window.__haldoWelcomeLaunchProbeCalls;
+  }, probeWindowId);
+  pass('Der normale H.Launch-Dispatcher öffnet einen App-Adapter genau einmal, ohne ein weiteres Vollbild-Welcome einzublenden.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
 
   const shellNavigation = await page.evaluate(() => {
@@ -772,11 +809,10 @@ try{
     'The existing Keyboard Studio dynamic K assignment must remain exactly once.');
   pass('A–Z-Kategorie K enthält Emoji Pro Max und Keyboard Studio jeweils genau einmal.');
   // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
+  // Normal app launches must reach their dispatcher directly and must not reopen the OS startup welcome.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
-  await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
-  await chatLaunchWelcome.locator('.h161-button').click();
-  await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Chat Pro must not reopen the full-screen OS welcome.');
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:10000});
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
