@@ -73,3 +73,8 @@ Der aktuelle Ordner-/Script-Pfadbestand und die behobenen Fehlordner sind im [Re
 - [Produkt-Roadmap und Ideenregister](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)
 
 Die 375 A–Z-Plätze sind das langfristige Ziel, nicht 375 bereits fertige Apps. Jede App wird erst nach realen Kernabläufen und überprüfbaren Abnahmen als fertig geführt.
+
+
+## HalDo Entwickler Pro Max – Gesamtprüfung
+
+Die kanonische Entwickler-App verwendet die Registry-ID **devtools**. Ihr Bereich **Gesamtprüfung & Masterplan** zeigt den versionierten Bericht [HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md), einschließlich der geprüften Registry-/A–Z-Zahlen, Welcome-/Fenster-/Foto-Befunde, App-Reifegrade, Duplikatregeln und priorisierten Korrekturen. Der Bericht ist lesend; Quelländerungen werden weiterhin über kontrollierte Pull Requests ausgeführt.
