@@ -6332,7 +6332,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8375
+      "size": 8368
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",

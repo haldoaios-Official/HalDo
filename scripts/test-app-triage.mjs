@@ -6,12 +6,12 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
-// Source line numbers are checked against the exact merged API-Center branch snapshot pinned below.
+// Source line numbers are checked against the exact main+PR integration commit pinned below.
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'feat/professional-suite-secure-main-20261217');
-assert.equal(triage.source.commit, '7e4cfe4fb678652bceccc1fb4f8fabb09ed9589b');
+assert.equal(triage.source.commit, '85d90e948a4bc2fe1fbdc5f762910810abc0cb99');
 assert.equal(triage.source.integratedMainCommit, '5e961d78f957caf5099a917bb26d6839199d8129');
 
 const categoriesBlock = html.slice(
