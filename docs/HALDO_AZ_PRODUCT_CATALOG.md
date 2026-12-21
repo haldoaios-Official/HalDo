@@ -333,13 +333,11 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 ### Z – HalDo Entwickler (15 Sollplätze)
 
-**Produktbereich:** HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung
+**Aktuell registriert (1):** HalDo Entwickler Pro Max (`devtools`) – zentrale Entwickler-Workbench mit Projektinventur, bestehenden Unterwerkzeugen sowie lokalen Arbeitsnotizen.
 
-**Aktuell registriert (1):** HalDo API Tester Pro (`api-tester`) – vorhandener Inline-Handler, bedingt in der zentralen Registry ergänzt.
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Code-Editor (`code-editor`), Terminal (`terminal`), Debugger (`debugger`), Entwickler Pro (`devtools`)
-
-**Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
+**Konsolidierte Werkzeuge:** Code-Editor, Terminal, API-Tester und Debugger bleiben über die Workbench erreichbar. Ihre bestehenden Handler/Funktionen werden nicht gelöscht; sie erhalten jedoch keine separaten Z-/AppStore-Produkte oder zusätzlichen Registry-IDs.
 
 
 ## 4. Aktuelle Runtime-Registry – 96 eindeutige Apps
@@ -440,9 +438,11 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
 | `fitness` | HalDo Fitness Pro | D | dynamisches Modul |
-| `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
+| `devtools` | HalDo Entwickler Pro Max | Z | dynamisches Modul |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
+
+**Nachführung 21.12.2026 – Entwickler-Werkzeuge kanonisch gebündelt:** PR #296 führt `devtools` als einzige eigenständige Z-Registry-App und AppStore-Produkt-ID. Die vier bisherigen Entwickler-Triage-IDs werden nicht mehr als zusätzliche Plan-/Store-Produkte gezählt. Der vorhandene `HalDo.ApiTester.open()`-Handler und die Code-Editor-, Terminal- und Debugger-Funktionen bleiben als Werkzeuge erhalten; der API-Tester ist jedoch keine eigenständige Registry-App mehr.
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
