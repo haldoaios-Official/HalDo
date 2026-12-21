@@ -38,9 +38,13 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Gallery&&typeof window.HalDo.Gallery.open==='function'),null,{timeout:30000});
   pass('HalDo Gallery module loads and exposes its dedicated API.');
 
+  // Wait for the one OS-startup welcome to be scheduled before dismissing it.
+  await page.waitForTimeout(350);
   const firstWelcome=page.locator('#haldo-v161-welcome');
   if(await firstWelcome.count()){
-    await firstWelcome.locator('.h161-button').click();
+    const firstWelcomeButton=firstWelcome.locator('.h161-button');
+    await firstWelcomeButton.waitFor({state:'visible',timeout:10000});
+    await firstWelcomeButton.click();
     await firstWelcome.waitFor({state:'detached',timeout:10000});
   }
 
@@ -66,11 +70,8 @@ try{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:10000});
-  assert.match(await welcome.locator('h1').innerText(),/HalDo Foto-Galerie Pro/);
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening the Gallery must not reopen the full-screen OS startup welcome.');
 
   let root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -145,19 +146,21 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Gallery&&window.HalDo.Registry.featured.some(item=>item.id==='gallery')),null,{timeout:30000});
+  // The restarted page schedules the same single OS welcome after its scripts load.
+  await page.waitForTimeout(350);
   const welcomeAfterReload=page.locator('#haldo-v161-welcome');
   if(await welcomeAfterReload.count()){
-    await welcomeAfterReload.locator('.h161-button').click();
+    const welcomeButtonAfterReload=welcomeAfterReload.locator('.h161-button');
+    await welcomeButtonAfterReload.waitFor({state:'visible',timeout:10000});
+    await welcomeButtonAfterReload.click();
     await welcomeAfterReload.waitFor({state:'detached',timeout:10000});
   }
   await page.evaluate(()=>{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  const secondWelcome=page.locator('#haldo-v161-welcome');
-  await secondWelcome.waitFor({state:'visible',timeout:10000});
-  await secondWelcome.locator('.h161-button').click();
-  await secondWelcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Reopening the Gallery after reload must not reopen the full-screen OS startup welcome.');
   root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
