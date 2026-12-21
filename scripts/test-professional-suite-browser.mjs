@@ -15,6 +15,10 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
+    if(url.pathname==='/__tests__/datavault-capacity-shell.html'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+      return res.end('<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body><script src="/HalDo/apps/shared/haldo-data-vault.js"></script></body></html>');
+    }
     const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
     const file=path.resolve(ROOT,'.'+pathname);
     if(file!==ROOT&&!file.startsWith(ROOT+path.sep))return res.writeHead(403).end();
@@ -29,14 +33,14 @@ let browser,contextA,contextB,contextC,contextD,contextLimit,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function openVaultTestShell(page,url){
-  const response=await page.goto(url,{waitUntil:'commit',timeout:30000});
+  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
   assert.ok(response&&response.ok(),'The isolated DataVault test shell must return a successful HTTP response.');
   await page.waitForFunction(()=>!!(
-    window.HalDo&&window.HalDo.DataVault&&
+    window.isSecureContext&&window.HalDo&&window.HalDo.DataVault&&
     typeof window.HalDo.DataVault.create==='function'&&
-    window.HalDo.WelcomeExperience&&
-    typeof window.HalDo.WelcomeExperience.close==='function'
-  ),null,{timeout:30000});
+    typeof window.HalDo.DataVault.unlock==='function'&&
+    typeof window.HalDo.DataVault.put==='function'
+  ),null,{timeout:15000});
 }
 async function closeWelcome(page){
   await page.waitForTimeout(380);
@@ -1673,21 +1677,22 @@ try{
   pass('Deleting the shared vault locks the key immediately, removes all records atomically and clears plaintext from every open DataVault/Professional window.');
 
   // The maximum record count is a real storage invariant, not a best-effort
-  // preflight check. Seed one empty test vault with 4,999 metadata rows, then
-  // race two encrypted inserts for the final slot in overlapping write scopes.
+  // preflight check. Run this storage-only boundary test in a minimal same-origin
+  // shell: full OS/Professional integration has already been exercised above,
+  // and re-parsing the 1 MB production index in a fresh context adds unrelated
+  // startup cost without increasing coverage of the IndexedDB capacity invariant.
   contextLimit=await browser.newContext();
+  const capacityShellUrl='http://127.0.0.1:'+port+'/__tests__/datavault-capacity-shell.html';
   const limitPage=await contextLimit.newPage();
   limitPage.on('pageerror',e=>errors.push(e.message));
-  await openVaultTestShell(limitPage,'http://127.0.0.1:'+port+'/index.html');
-  await closeWelcome(limitPage);
+  await openVaultTestShell(limitPage,capacityShellUrl);
   await limitPage.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
 
   // A genuinely separate same-origin tab has its own in-memory session key.
   // Unlock it independently before the two pages compete for the last slot.
   const limitPage2=await contextLimit.newPage();
   limitPage2.on('pageerror',e=>errors.push(e.message));
-  await openVaultTestShell(limitPage2,'http://127.0.0.1:'+port+'/index.html');
-  await closeWelcome(limitPage2);
+  await openVaultTestShell(limitPage2,capacityShellUrl);
   await limitPage2.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   assert.equal(await limitPage2.evaluate(()=>window.HalDo.DataVault.isUnlocked()),true,
     'The second same-origin tab must unlock its own memory-only DataVault key.');
