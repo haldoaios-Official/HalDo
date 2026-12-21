@@ -136,3 +136,16 @@ Challenge-Konsum, Passkey-Identität, Session-Identität, Consent-Zweck, Provide
 Der Worker-Workflow führt jetzt nach dem Python-/SQLite-Vertragstest auch einen echten Wrangler-D1-Migrationslauf mit temporärer CI-Konfiguration und explizitem --local aus. Danach wird PRAGMA foreign_key_check ausgeführt. Die Testkonfiguration enthält eine synthetische UUID und wird nach dem Job entfernt. Der existierende Produktiv-Worker erhält weiterhin keine D1-Bindung; es wird keine Cloudflare-Datenbank erstellt oder remote verändert.
 
 SQL-Migrationen erhalten über .gitattributes LF-Zeilenenden. Das ist bei Trigger-Migrationsdateien wichtig, weil Cloudflare-D1s trigger-aware Migration-Splitting von den BEGIN/END-Markern und den Zeilenenden abhängt.
+
+## 11. Tenant-Offboarding: tenantgebundene Grants bei Membership-Widerruf stilllegen
+
+Die D1-/SQLite-Migration ergänzt einen Schema-Trigger für den Übergang einer aktiven Tenant-Mitgliedschaft zu `suspended`, `revoked` oder `invited`:
+
+- HalDo-API-Tokens des betroffenen Users in genau diesem Tenant erhalten einen irreversiblen Widerrufszeitstempel.
+- Tenant-scoped Einwilligungen desselben Users werden widerrufen. Der bestehende Consent-Lifecycle widerruft dadurch die verknüpften Provider-Verbindungen und deaktiviert die dazugehörigen Identity-/Voice-Profile; Freigaben werden privat gesetzt.
+- Eine Mitgliedschaft in einem anderen Tenant und die accountweite Session werden bewusst nicht widerrufen. Der Worker muss bei **jeder** geschützten Anfrage weiterhin Userstatus, aktuelle Tenant-Mitgliedschaft, Rolle, Tenantstatus, App-Scope und Ressourceneigentum aus der validierten Session serverseitig prüfen.
+- Eine erneute Einladung oder Reaktivierung der Membership reaktiviert keine alten API-Tokens, Consents, Provider-Verbindungen oder Profile. Neuanschluss und erneute Freigabe müssen neue, auditierte Vorgänge sein.
+
+Der lokale SQLite-/Wrangler-D1-Vertragstest prüft jetzt zwei Tenants desselben synthetischen Testusers: Membership-Widerruf in Tenant 1 widerruft nur dessen API-Token, Provider-Verbindung, Consents und Profile; Session und Token in Tenant 2 bleiben unangetastet. Eine spätere Reaktivierung stellt die widerrufenen Grants nicht wieder her.
+
+**Wichtige Grenze:** Das ist Defense-in-Depth im noch nicht angewendeten Schemaentwurf. Es gibt weiterhin keine produktive D1-Bindung, keine Auth-/Session-Laufzeit und keine Worker-Autorisierung. Der Worker bleibt fail-closed; der Test beweist keine produktive Tenant-Isolation.

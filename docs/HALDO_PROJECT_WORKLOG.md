@@ -1359,3 +1359,14 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Unveränderte Produktfreigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – Identity-Schema: Membership-Offboarding widerruft Tenant-Grants
+
+- Im D1-/SQLite-Schema wurde eine Lücke zwischen Membership-Widerruf und tenantgebundenen Zugängen geschlossen: Wechselt eine aktive Membership zu `suspended`, `revoked` oder `invited`, werden ausschließlich die API-Tokens und Consent-Grants dieses Users in genau diesem Tenant irreversibel widerrufen.
+- Der bestehende Consent-Lifecycle widerruft daraufhin verbundene Provider-Credentials und deaktiviert die mit diesen Consents verbundenen Identity-/Voice-Profile; Profile werden auf privat zurückgesetzt.
+- Die accountweite Session und andere Tenant-Mitgliedschaften bleiben erhalten. Das ist absichtlich so: Der spätere Worker muss bei jedem Request die aktuelle Membership, Rolle, Tenant- und Ressourcenberechtigung neu prüfen. Eine gültige Session ist keine Tenant-Berechtigung.
+- Der neue SQLite-Vertragstest deckt zwei Tenants desselben synthetischen Testusers ab, prüft den gezielten Widerruf in Tenant 1, den unberührten Token in Tenant 2, den erhaltenen Account-Sessiondatensatz und die Nicht-Reaktivierung alter Grants nach einer späteren Membership-Reaktivierung.
+- **Noch nicht produktiv:** `migrations/0001_identity_sessions.sql` bleibt unapplied; `wrangler.jsonc` hat keine D1-Bindung; Registrierung/Login, Sessions, CSRF, Tenant-Autorisierung und Secret-Vault-Laufzeit existieren weiterhin nicht. Worker-Routen bleiben fail-closed. Kein Remote-Deployment und keine Freigabe für echte Nutzer-/Rechts-/Gesundheitsdaten.
+- Die neue Migration und der 13/13-Schema-Vertrag benötigen ihre eigene Cloudflare-Worker-CI auf dem neuen Commit sowie den vollständigen PR-CI-Satz. Bis diese Läufe grün sind, ist der neue Schema-Nachweis noch nicht bestanden.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
