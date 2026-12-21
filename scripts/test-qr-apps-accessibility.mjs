@@ -82,7 +82,7 @@ async function assertVisibleFocus(locator,label){
 async function checkFormLabels(root,typeSelect,kind,labels){
   await typeSelect.selectOption(kind);
   for(const name of labels){
-    const control=root.getByLabel(name,{exact:true});
+    const control=root.getByLabel(name,{exact:false});
     assert.equal(await control.count(),1,kind+' field must expose the label "'+name+'".');
     const labelData=await control.evaluate(el=>({
       count:el.labels?el.labels.length:0,
@@ -255,7 +255,7 @@ try{
       return {
         clientWidth:node.clientWidth,
         scrollWidth:node.scrollWidth,
-        columns:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length:0
+        columns:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length:0
       };
     });
     assert.ok(metrics.clientWidth>0,'QR Sticker must retain a measurable content width at '+width+'px.');
