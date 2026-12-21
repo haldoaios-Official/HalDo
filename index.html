@@ -15164,7 +15164,8 @@ H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback
 var previousLaunch=H.Launch;
 H.Launch=function(app){
 if(!app||!app.id){if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);return;}
-if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);
+var self=this,args=Array.prototype.slice.call(arguments);
+if(typeof previousLaunch==='function')return previousLaunch.apply(self,args);
 if(typeof H.Notify==='function')H.Notify('Für diese App ist noch kein Launcher registriert.','notify');
 };
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-welcome',['öffne haldo willkommen','zeige haldo begrüßung','öffne willkommenserlebnis'],function(){openSystem();return 'HalDo Willkommensbildschirm wird angezeigt.';});}catch(error){console.warn('[HalDo v161] Welcome voice command:',error);}
