@@ -125,11 +125,8 @@ async function stored(key) {
 }
 async function route(id) {
   await page.evaluate(appId => window.HalDo.Launch({id:appId}), id);
-  const appWelcome = page.locator('#haldo-v161-welcome');
-  if (await appWelcome.count()) {
-    await appWelcome.locator('.h161-button').click({force:true});
-    await appWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching a health tracker app must not recreate the OS welcome overlay: '+id);
   await page.waitForTimeout(120);
 }
 async function closeWelcome() {
