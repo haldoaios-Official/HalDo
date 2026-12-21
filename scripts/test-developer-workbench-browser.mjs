@@ -64,6 +64,11 @@ try{
   assert.deepEqual(categoryRouting.z,['devtools'],'The live Z category must resolve to one canonical Developer Workbench ID.');
   pass('Live Master category routing maps Z to devtools and has no separate Terminal entry under S.');
 
+  const welcomeButton=page.locator('#haldo-v161-welcome .h161-button');
+  await welcomeButton.waitFor({state:'visible',timeout:10000});
+  await welcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:6000});
+
   await page.evaluate(()=>{
     const app=window.HalDo.Registry.getFeatured().find(entry=>entry&&entry.id==='devtools');
     if(!app)throw new Error('Canonical devtools Registry entry is missing.');
