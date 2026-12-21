@@ -29,6 +29,17 @@ let browser,contextA,contextB,contextC,contextD,contextLimit,secondTab;
 const errors=[],checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function closeWelcome(page){
+async function openVaultTestShell(page,url){
+  const response=await page.goto(url,{waitUntil:'commit',timeout:30000});
+  assert.ok(response&&response.ok(),'The isolated DataVault test shell must return a successful HTTP response.');
+  await page.waitForFunction(()=>!!(
+    window.HalDo&&window.HalDo.DataVault&&
+    typeof window.HalDo.DataVault.create==='function'&&
+    window.HalDo.WelcomeExperience&&
+    typeof window.HalDo.WelcomeExperience.close==='function'
+  ),null,{timeout:30000});
+}
+
   await page.waitForTimeout(380);
   await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
@@ -1668,8 +1679,7 @@ try{
   contextLimit=await browser.newContext();
   const limitPage=await contextLimit.newPage();
   limitPage.on('pageerror',e=>errors.push(e.message));
-  await limitPage.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
-  await limitPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await openVaultTestShell(limitPage,'http://127.0.0.1:'+port+'/index.html');
   await closeWelcome(limitPage);
   await limitPage.evaluate(pass=>window.HalDo.DataVault.create(pass),PASS);
 
@@ -1677,8 +1687,7 @@ try{
   // Unlock it independently before the two pages compete for the last slot.
   const limitPage2=await contextLimit.newPage();
   limitPage2.on('pageerror',e=>errors.push(e.message));
-  await limitPage2.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
-  await limitPage2.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DataVault),null,{timeout:30000});
+  await openVaultTestShell(limitPage2,'http://127.0.0.1:'+port+'/index.html');
   await closeWelcome(limitPage2);
   await limitPage2.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   assert.equal(await limitPage2.evaluate(()=>window.HalDo.DataVault.isUnlocked()),true,
