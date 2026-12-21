@@ -1788,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1103870
+      "size": 1104034
     },
     {
       "path": "init.js",
@@ -6464,7 +6464,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7809
+      "size": 8136
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
