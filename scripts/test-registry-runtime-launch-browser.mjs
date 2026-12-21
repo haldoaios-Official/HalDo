@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
 
 let browser;
 const pageErrors=[];
-const report={startedAt:new Date().toISOString(),registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],registryClickFailures:[],pageErrors:[]};
+const report={startedAt:new Date().toISOString(),registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],appWelcomeOverlays:[],registryClickFailures:[],pageErrors:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 try{
@@ -115,6 +115,7 @@ try{
             return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
           });
           const audit=H.__registryRuntimeAudit||{calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
+          const appWelcomeOverlay=!!document.getElementById('haldo-v161-welcome');
           const windows=visible();
           const opened=windows.filter(node=>!node.hasAttribute(marker));
           const titles=opened.map(node=>({
@@ -131,7 +132,7 @@ try{
           const unavailable=allNotices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
           const failed=allNotices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
           const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
-          return {opened:titles,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic};
+          return {opened:titles,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic,appWelcomeOverlay};
         },auditMarker);
         result.checked++;
         if(outcome.errors.length)report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.errors.join(' | ').slice(0,1200)});
@@ -143,6 +144,7 @@ try{
         else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,launchCalls:outcome.calls});}
         else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});}
         if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});
+        if(outcome.appWelcomeOverlay)report.appWelcomeOverlays.push({viewport:viewport.name,id:app.id,name:app.name});
         result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'checked'});
       }catch(error){
         await page.evaluate(()=>{
@@ -168,6 +170,7 @@ try{
   assert.deepEqual(report.launchFailures,[],'Registry entries must not fail silently or report an unavailable launch: '+JSON.stringify(report.launchFailures,null,2));
   assert.deepEqual(report.noVisibleWindow,[],'Every Registry entry must open a real window or explicitly report that it is not implemented: '+JSON.stringify(report.noVisibleWindow,null,2));
   assert.deepEqual(report.genericGreetingWindows,[],'App launches must not create generic greeting windows: '+JSON.stringify(report.genericGreetingWindows,null,2));
+  assert.deepEqual(report.appWelcomeOverlays,[],'Normal app launches must not reopen the global welcome overlay: '+JSON.stringify(report.appWelcomeOverlays,null,2));
   console.log('HalDo Registry runtime launch audit: PASS');
   console.log(JSON.stringify(report,null,2));
 }catch(error){
@@ -177,7 +180,7 @@ try{
 }finally{
   report.pageErrors=pageErrors;
   report.finishedAt=new Date().toISOString();
-  report.result=report.registryClickFailures.length||report.launchExceptions.length||report.launchFailures.length||report.noVisibleWindow.length||report.genericGreetingWindows.length||pageErrors.length?'FAIL':'PASS';
+  report.result=report.registryClickFailures.length||report.launchExceptions.length||report.launchFailures.length||report.noVisibleWindow.length||report.genericGreetingWindows.length||report.appWelcomeOverlays.length||pageErrors.length?'FAIL':'PASS';
   await writeFile(path.join(ROOT,'registry-runtime-launch-report.json'),JSON.stringify(report,null,2)+'\n');
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
