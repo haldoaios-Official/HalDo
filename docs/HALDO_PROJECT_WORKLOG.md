@@ -1452,3 +1452,17 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`. **Kein Merge, kein Deployment und keine Produktfreigabe.**
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## 2026-12-21 – DataVault-Kapazitätsgrenze zwischen zwei Browser-Tabs geprüft
+
+- Exakter Test-Commit: `06ebb067fca29945e135928a8ac19dd1d54ddef0`; Branch-Vergleich zu `main` `b5e6d7bbf926f7dbc67239cb516439445d20937c`: **311 Commits voraus, 0 dahinter**.
+- Die bisherige Race-Regression wurde vertieft: Statt zwei Aufrufen aus demselben Seitendokument konkurrieren jetzt **zwei getrennte Same-Origin-Browser-Tabs**. Beide entsperren ihren eigenen nur im Arbeitsspeicher gehaltenen Schlüssel und starten den Insert bei 4.999 vorhandenen Datensätzen.
+- **Ergebnis:** genau ein Insert erfolgreich, ein Insert explizit abgewiesen; beide Tabs beobachten nach Abschluss denselben Endbestand von genau 5.000 Datensätzen.
+- **Vollständige PR-CI auf exakt `06ebb06`: 21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv.** Inventar-Audit [50716165701](https://github.com/haldoaios-Official/HalDo/actions/runs/50716165701) bestand **82/82 Schritte**; Acceptance-Gate und bytegenauer Project-Catalog-Abgleich bestanden; DataVault-/Professional-Suite-Regression bestand **67/67** einschließlich Cross-Tab-Grenzfall.
+- Der Test-/Katalog-Commit änderte keine Runtime-Datei. Der AES-GCM-/IndexedDB-Runtime-Fix bleibt separat auf `56f277d`; die vollständigen CI-Läufe auf `56f277d` und `c1e0ade` waren ebenfalls 21/21 erfolgreich.
+- Diese Evidenz wird jetzt in `app-acceptance-evidence.json`, im Acceptance-Gate-Test, im Abnahmedokument, im Worklog und in den Project-Catalog-Bytegrößen verankert. Dieser reine Evidenz-Nachtrag muss anschließend seinen eigenen vollständigen PR-CI-Lauf bestehen.
+- Produktstatus unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. PR #288 bleibt Open / Draft / ungemergt; `main` bleibt unverändert. Kein Merge, Deployment oder Produktfreigabe.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+

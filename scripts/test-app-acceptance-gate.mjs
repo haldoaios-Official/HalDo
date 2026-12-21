@@ -503,6 +503,17 @@ assert.deepEqual([
   manifest.currentPrCandidateVerification.dataVaultAtomicCapacityRaceRejectedInserts
 ], [4999, 5000, 1, 1]);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultAtomicCapacityRaceRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50711580350');
+assert.equal(manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceVerified, true);
+assert.equal(manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceTestCommit, '06ebb067fca29945e135928a8ac19dd1d54ddef0');
+assert.equal(manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50716165701');
+assert.deepEqual([
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceInitialRecords,
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceMaxRecords,
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceSuccessfulInserts,
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceRejectedInserts,
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceTabs,
+  manifest.currentPrCandidateVerification.dataVaultCrossTabAtomicCapacityRaceBothTabsObserveFinalCount
+], [4999, 5000, 1, 1, 2, true]);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerNamespaceRoundTripChecks, 1);
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerCodeCommit, '1703800d5374378d1fef4b64040257508ccfaf88');
 assert.equal(manifest.currentPrCandidateVerification.dataVaultManagerTestedCommit, '56f277daf3518fa01a91581e0e056a4d62f5c08e');

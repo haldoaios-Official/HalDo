@@ -1,3 +1,19 @@
+## 2026-12-21 – PR #288: DataVault-Kapazitätsgrenze tabübergreifend nachgewiesen
+
+**Exakter CI-geprüfter Test-/Evidenz-Head:** `06ebb067fca29945e135928a8ac19dd1d54ddef0` · **21/21 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/06ebb067fca29945e135928a8ac19dd1d54ddef0/checks).
+
+- **App Inventory Audit – Run [50716165701](https://github.com/haldoaios-Official/HalDo/actions/runs/50716165701): 82/82 Workflow-Schritte erfolgreich.** Acceptance-Gate (Schritt 10) und bytegenauer Project-Catalog-Abgleich (Schritt 11) bestanden.
+- **DataVault / Professional Suite: 67/67 echte HalDo-Haupt-Shell-/Chromiumchecks.** Der erweiterte Kapazitätstest öffnet zwei getrennte Same-Origin-Seiten. Jede Seite entsperrt ihren eigenen nur im Arbeitsspeicher gehaltenen Schlüssel. Beide schreiben gleichzeitig bei exakt 4.999 vorhandenen Datensätzen. Der CI-Log bestätigt: genau ein verschlüsselter Insert erfolgreich, der konkurrierende Insert ausdrücklich abgelehnt und beide Tabs lesen danach exakt 5.000 Datensätze.
+- Die tabübergreifende Regression wird als gesonderter Evidenzbereich im Acceptance-Manifest gespeichert. Das harte Gate prüft Test-Commit, Run-URL, Ausgangsbestand, Höchstgrenze, Erfolgs-/Ablehnungsanzahl, Tab-Anzahl und übereinstimmenden Endbestand beider Seiten.
+- Commit `06ebb06` änderte nur den Browser-Test und den bytegenauen Project-Catalog-Eintrag, keine Runtime-Datei. Der vorherige AES-GCM-/IndexedDB-Runtime-Fix bleibt auf `56f277d`; die zwei vorangegangenen vollen CI-Läufe auf `56f277d` und `c1e0ade` waren jeweils 21/21 grün.
+- `main` blieb bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; der PR-Branch lag auf dem getesteten Stand 311 Commits voraus und 0 dahinter. PR #288 blieb Open / Draft / ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+**Grenze:** Der Test belegt den atomaren IndexedDB-Grenzfall zwischen zwei Seiten desselben Origins. DataVault bleibt ein lokaler Same-Origin-Dienst mit logischen App-Namespaces, keine harte Browser-Sandbox und keine produktive Mandantentrennung. Keine echten Mandanten-, Rechts- oder Gesundheitsdaten verarbeiten.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+---
+
 ## Aktueller PR-#288-Nachweis – 20.12.2026
 
 **Exakter CI-geprüfter PR-Head:** `c8b7a1897136839b5840962bb8ab48a40131947e` auf `feat/professional-suite-secure-main-20261217`. **21/21 Workflows und 21/21 Check-Runs erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/c8b7a1897136839b5840962bb8ab48a40131947e/checks).

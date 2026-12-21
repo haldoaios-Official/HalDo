@@ -1738,7 +1738,16 @@
       "sha256": "972b20c6cd7c209ce349204eaf1368649cd57476af6fd105ba11723d88772f30",
       "expiresAt": "2026-12-28T02:14:59Z",
       "url": "https://github.com/haldoaios-Official/HalDo/actions/runs/50711580682/artifacts/17401017191"
-    }
+    },
+    "dataVaultCrossTabAtomicCapacityRaceVerified": true,
+    "dataVaultCrossTabAtomicCapacityRaceTestCommit": "06ebb067fca29945e135928a8ac19dd1d54ddef0",
+    "dataVaultCrossTabAtomicCapacityRaceRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50716165701",
+    "dataVaultCrossTabAtomicCapacityRaceInitialRecords": 4999,
+    "dataVaultCrossTabAtomicCapacityRaceMaxRecords": 5000,
+    "dataVaultCrossTabAtomicCapacityRaceSuccessfulInserts": 1,
+    "dataVaultCrossTabAtomicCapacityRaceRejectedInserts": 1,
+    "dataVaultCrossTabAtomicCapacityRaceTabs": 2,
+    "dataVaultCrossTabAtomicCapacityRaceBothTabsObserveFinalCount": true
   },
   "mergedPr289CandidateVerification": {
     "prNumber": 289,
