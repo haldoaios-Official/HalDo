@@ -6506,7 +6506,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12455
+      "size": 12394
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
