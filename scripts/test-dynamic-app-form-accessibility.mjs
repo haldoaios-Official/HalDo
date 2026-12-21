@@ -48,16 +48,11 @@ async function launch(page,appId,selector){
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
     window.HalDo.Launch({id:id,n:'HalDo '+id});
   },appId);
-  // The actual app dispatcher is intentionally behind the per-app welcome screen.
-  // Click its real primary action so the test exercises the same user path as the UI.
+  // The full-screen welcome is reserved for OS startup and explicit requests.
+  // A normal app launch must never create a second modal layer.
   const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    const enter=welcome.locator('.h161-button').first();
-    await enter.waitFor({state:'visible',timeout:10000});
-    await enter.click();
-    await welcome.waitFor({state:'detached',timeout:10000});
-    await page.waitForTimeout(500);
-  }
+  await page.waitForTimeout(350);
+  assert.equal(await welcome.count(),0,appId+': normal app launch must not show the OS welcome overlay.');
   if(appId==='chat-pro'){
     const gate=page.locator('[data-chat-vault-gate]').first();
     const navigation=page.locator('[data-chat-area="navigation"]').first();
@@ -168,6 +163,11 @@ async function mobileLayout(page,appId,selector,name){
     await win.locator(selector).waitFor({state:'visible',timeout:10000});
   }
   await page.waitForTimeout(100);
+  // Measure the stable window rectangle, not the deliberate overshoot of the entry animation.
+  await win.evaluate(async node=>{
+    await Promise.all(node.getAnimations().map(animation=>animation.finished.catch(()=>{})));
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
   const geometry=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const root=node.querySelector('.hdx-root,.hdp154-root,.hv158,.hemo-root,.hdms-root');
