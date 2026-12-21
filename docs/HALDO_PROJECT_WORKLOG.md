@@ -1481,3 +1481,18 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
 
+
+## Aktueller CI-Nachtrag 21.12.2026 – PR-Head 5f71e7f
+
+**Exakt geprüfter Code-/Test-Head:** `5f71e7fbabb293f4adfbfa0edd3b70bfe851d3fa` · **21/21 Pull-Request-Workflows erfolgreich**, 0 fehlgeschlagen, 0 aktiv. [Alle Checks](https://github.com/haldoaios-Official/HalDo/commit/5f71e7fbabb293f4adfbfa0edd3b70bfe851d3fa/checks).
+
+- **Inventur / Acceptance Gate:** [Run 50736288480](https://github.com/haldoaios-Official/HalDo/actions/runs/50736288480) mit 82/82 Workflow-Schritten. Acceptance-Gate: PASS; Project Explorer prüft 1.018/1.018 getrackte Dateien genau einmal und bestätigt alle Katalog-Bytegrößen.
+- **DataVault / Professional Suite:** **68/68 gemeinsame echte Chromium-Checks**. Manipulierte sichtbare `appId`-Metadaten dürfen weder einen fremden Namespace lesen noch einen Record löschen: beide Aufrufe werden abgewiesen; der verschlüsselte Originaldatensatz bleibt erhalten. Das Backup mit 5.001 Records wird vor Schlüsselableitung/IndexedDB-Schreibzugriff abgewiesen; gültiger Import-Retry und atomarer Zwei-Tab-Wettbewerb um den letzten Platz bestehen. Die 68 Checks sind ein integrierter Suite-Lauf und nicht 68 Einzelchecks je App. Alle vier Professional-Apps bleiben `partial`; je App sind neun Release-Gates offen.
+- **Farbige Anatomy:** [Run 50736288446](https://github.com/haldoaios-Official/HalDo/actions/runs/50736288446) mit 34/34 kanonischen Browserchecks und dekodiertem persönlichem 240×320-Porträt. Responsive Arbeitsfläche bei 1024×768, 1366×768 und 1920×1080. Der separate Skeleton-Test im selben Workflow bestätigt alle **179/179 lokalen GLB-Teile** im sichtbaren WebGL-Viewer.
+- **Anatomy Source-Space:** [Run 50736288606](https://github.com/haldoaios-Official/HalDo/actions/runs/50736288606) mit 15/15 Workflow-Schritten und 34/34 Browserchecks. Vier gepinnte Pelvis-GLBs bleiben in einer separaten Quellgruppe; Quelltransformationen bleiben erhalten und nur der linke ASIS ist für Erfassung aktiviert. PNG-/JSON-Evidenz wurde erzeugt und hochgeladen: [Artefakt 17410822933](https://github.com/haldoaios-Official/HalDo/actions/runs/50736288606/artifacts/17410822933), ZIP 76.543 Bytes.
+- **GLB-Asset-Audit:** [Run 50736288417](https://github.com/haldoaios-Official/HalDo/actions/runs/50736288417) bestätigt 537/537 strukturell geprüfte GLB-Dateien; der Auditbericht wurde als Artefakt 17410826550 hochgeladen.
+- Weitere Browserregressionen im Inventurjob: Atemtrainer 8/8, Travel Planner + Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch-Dokumente/Einwilligungen/Überweisungen 10/10. Die Live-Pages-Smokes sind ausschließlich read-only und prüfen die bereits veröffentlichte main-Website.
+
+**Keine Produktfreigabe:** 0 Apps vollständig akzeptiert, 18 partial und 82 appspezifische Abnahmen offen; alle neun Release-Gates je Partial-App bleiben offen. DataVault bleibt ein Same-Origin-Dienst mit logischen Namespaces, keine harte Sandbox oder produktive Mandantentrennung. `main` bleibt unverändert bei `b5e6d7bbf926f7dbc67239cb516439445d20937c`; der getestete PR-Head liegt 321 Commits voraus und 0 dahinter. PR #288 bleibt Open / Draft / ungemergt. Kein Merge, kein Deployment und keine Produktfreigabe.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
