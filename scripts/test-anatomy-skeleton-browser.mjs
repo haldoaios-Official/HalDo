@@ -56,11 +56,9 @@ try{
  assert.match(pinnedLabel,/Persönliches Porträt · 3D-Referenzen/,
   'The fixed main-sidebar launch must describe the personal portrait and 3D references without claiming the navigation label is the model catalog.');
  await pinned.click();
- const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
- await appWelcome.waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/Farbige Anatomie Pro Max Professionell/);
- await appWelcome.click();
- // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
+ assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+  'Opening Anatomy from the main sidebar must not create another full-screen Welcome.');
+ // The direct app route mounts the actual viewer in the shared window.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
  const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
