@@ -166,6 +166,7 @@ jobs:
   registry-audit:
     name: Registry and A-Z inventory contract
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -193,6 +194,14 @@ jobs:
         run: node scripts/test-app-inventory-audit.mjs
       - name: Audit every live Registry app launch on desktop and mobile Chromium
         run: node scripts/test-registry-runtime-launch-browser.mjs
+      - name: Upload Registry runtime launch report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-runtime-launch-report
+          path: registry-runtime-launch-report.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Validate app-specific acceptance evidence and fail-closed release gates
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Verify Project Explorer catalog matches every tracked file and byte size
