@@ -15159,12 +15159,8 @@ return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
 H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root)root.remove();}};
-var previousLaunch=H.Launch;
-H.Launch=function(app){
-if(!app||!app.id){if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);return;}
-var self=this,args=Array.prototype.slice.call(arguments);
-showWelcome(app,function(){if(typeof previousLaunch==='function')previousLaunch.apply(self,args);else if(typeof H.Notify==='function')H.Notify('Für diese App ist noch kein Launcher registriert.','notify');});
-};
+/* The OS welcome is opened once at startup. App launches use the normal dispatcher;
+   app-specific welcome screens remain opt-in through H.WelcomeExperience.openApp(). */
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-welcome',['öffne haldo willkommen','zeige haldo begrüßung','öffne willkommenserlebnis'],function(){openSystem();return 'HalDo Willkommensbildschirm wird angezeigt.';});}catch(error){console.warn('[HalDo v161] Welcome voice command:',error);}
 console.info('HalDo Universal Welcome Experience v'+BUILD+' bereit.');
 window.setTimeout(openSystem,260);
