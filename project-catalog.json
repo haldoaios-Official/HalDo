@@ -6471,7 +6471,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15021
+      "size": 14752
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
