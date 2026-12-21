@@ -1788,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104121
+      "size": 1104211
     },
     {
       "path": "init.js",
@@ -6688,7 +6688,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12920
+      "size": 13362
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
