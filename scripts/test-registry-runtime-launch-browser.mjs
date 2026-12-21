@@ -72,14 +72,21 @@ try{
         if(tileIndex<0)throw new Error('Registry tile not rendered for app ID: '+app.id);
         await page.evaluate(()=>{
           const H=window.HalDo;
-          const state={calls:[],errors:[]};
-          const original=H.Launch;
+          const state={calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
+          state.originalLaunch=H.Launch;
+          state.toast=H.Toast;
+          state.originalToastShow=state.toast&&state.toast.show;
+          state.originalConsoleInfo=console.info;
+          state.originalGreeting=H.Greeting;
           H.__registryRuntimeAudit=state;
           H.Launch=function(app){
             state.calls.push({id:String(app&&app.id||''),name:String(app&&(app.n||app.name)||'')});
-            try{return original.apply(this,arguments);}
+            try{return state.originalLaunch.apply(this,arguments);}
             catch(error){state.errors.push(String(error&&error.stack||error&&error.message||error));throw error;}
           };
+          if(state.toast&&typeof state.originalToastShow==='function')state.toast.show=function(message,...args){state.notices.push(String(message??''));return state.originalToastShow.call(this,message,...args);};
+          console.info=function(...args){state.consoleMessages.push(args.map(value=>String(value??'')).join(' '));return state.originalConsoleInfo.apply(console,args);};
+          if(typeof state.originalGreeting==='function')H.Greeting=function(...args){state.greetingCalls.push(String(args[0]??''));return state.originalGreeting.apply(this,args);};
         });
         const before=await page.evaluate(()=>{
           const layer=document.getElementById('winLayer');
@@ -100,14 +107,7 @@ try{
             return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
           });
           const before=new Set(beforeIds);
-          const notices=[],consoleMessages=[],greetingCalls=[];
-          const toast=H.Toast,originalToastShow=toast&&toast.show;
-          const originalConsoleInfo=console.info,originalGreeting=H.Greeting;
-          const audit=H.__registryRuntimeAudit||{calls:[],errors:[]};
-          const originalLaunch=H.Launch;
-          console.info=function(...args){consoleMessages.push(args.map(value=>String(value??'')).join(' '));return originalConsoleInfo.apply(console,args);};
-          if(toast&&typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
-          if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
+          const audit=H.__registryRuntimeAudit||{calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
           const windows=visible();
           const opened=windows.filter(node=>!before.has(node.id||node));
           const titles=opened.map(node=>({
@@ -115,16 +115,16 @@ try{
             title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
             text:(node.innerText||'').trim().slice(0,500)
           }));
-          if(toast&&originalToastShow)toast.show=originalToastShow;
-          if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
-          console.info=originalConsoleInfo;
-          H.Launch=originalLaunch;
+          if(audit.toast&&audit.originalToastShow)audit.toast.show=audit.originalToastShow;
+          if(typeof audit.originalGreeting==='function')H.Greeting=audit.originalGreeting;
+          console.info=audit.originalConsoleInfo;
+          H.Launch=audit.originalLaunch;
           delete H.__registryRuntimeAudit;
-          const allNotices=notices.concat(consoleMessages);
-          const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message))||consoleMessages.some(message=>/noch keine eigenständige Implementierung/i.test(message));
-          const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message))||consoleMessages.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
+          const allNotices=audit.notices.concat(audit.consoleMessages);
+          const unavailable=allNotices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
+          const failed=allNotices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
           const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
-          return {opened:titles,notices:allNotices,greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic};
+          return {opened:titles,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic};
         },before);
         result.checked++;
         if(outcome.errors.length)report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.errors.join(' | ').slice(0,1200)});
