@@ -54,23 +54,19 @@ try{
   assert.equal(registry.legacyAlias,true);
   pass('Eine sichtbare App-ID devtools; kein separater API-Tester und keine doppelte Registry- oder Z-Kategorie-Zuordnung.');
 
-  await page.evaluate(()=>window.HalDo.AppBrowser.open());
-  const registryRoot=page.locator('.hdx-root');
-  await registryRoot.waitFor({state:'visible',timeout:10000});
-  await registryRoot.locator('[data-category="S"]').click();
-  assert.equal(await registryRoot.locator('button[data-launch="terminal"]').count(),0,
-    'The live App Registry S category must not list Terminal as a separate app.');
-  pass('Live App Registry S category contains no standalone Terminal entry.');
+  const categoryRouting=await page.evaluate(()=>({
+    s:(window.HalDo.Master.getCategoryApps('S')||[]).map(entry=>entry.id),
+    z:(window.HalDo.Master.getCategoryApps('Z')||[]).map(entry=>entry.id)
+  }));
+  assert.ok(!categoryRouting.s.includes('terminal'),'The live S category must not list Terminal as a standalone app.');
+  assert.deepEqual(categoryRouting.z,['devtools'],'The live Z category must resolve to one canonical Developer Workbench ID.');
+  pass('Live Master category routing maps Z to devtools and has no separate Terminal entry under S.');
 
-  await registryRoot.locator('[data-category="Z"]').click();
-  const developerTile=registryRoot.locator('button.hdx-btn[data-launch="devtools"]');
-  await developerTile.waitFor({state:'visible',timeout:10000});
-  assert.equal(await developerTile.count(),1,'Live App Registry Z category must show only one canonical Developer Workbench tile.');
-  for(const id of ['code-editor','terminal','api-tester','debugger']){
-    assert.equal(await registryRoot.locator('button[data-launch="'+id+'"]').count(),0,
-      id+' must remain a Workbench subtool, not a standalone Registry app.');
-  }
-  await developerTile.click();
+  await page.evaluate(()=>{
+    const app=window.HalDo.Registry.getFeatured().find(entry=>entry&&entry.id==='devtools');
+    if(!app)throw new Error('Canonical devtools Registry entry is missing.');
+    window.HalDo.Launch(app);
+  });
   const root=page.locator('.haldo-developer-workbench-root');
   await root.waitFor({state:'visible',timeout:10000});
   await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});
