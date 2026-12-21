@@ -1344,3 +1344,18 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Unveränderte Freigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Für alle 18 Teilnachweise bleiben alle neun individuellen Release-Gates offen. Kein Merge, kein Deployment und keine Produktfreigabe.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – PR #288: vollständige 21/21-CI und aktualisierte Abnahme-Evidenz
+
+- Exakter erfolgreich geprüfter PR-Head: `8d9e9680d980934c2f4d1372331f1fa7b171bc55`; Branch `feat/professional-suite-secure-main-20261217` gegenüber `main`: **298 Commits voraus, 0 dahinter**. `main` blieb unverändert auf `b5e6d7bbf926f7dbc67239cb516439445d20937c`. PR #288 bleibt offen und Draft.
+- Vollständige Pull-Request-CI auf genau diesem Commit: **21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**. Die 21 konkreten Actions-Run-IDs sind in `app-acceptance-evidence.json` und dem Acceptance-Gate-Test verankert.
+- **App Inventory Audit: 82/82 Schritte erfolgreich.** Das Acceptance-Gate meldete `PASS`; der Projektkatalog enthielt alle **1.018 getrackten Dateien genau einmal** und bestand die Bytegrößenprüfung.
+- **DataVault / Professional Suite: 66/66 echte Haupt-Shell-/Chromium-Prüfungen bestanden.** Die vier zugehörigen Teilnachweise (DataVault, Anwälte, Gesetze, Logo/Patent) sind auf diesen exakten Commit und Run `50699007980` synchronisiert. Die DataVault-Runtime `HalDo/apps/shared/haldo-data-vault.js` und der Browser-Test `scripts/test-professional-suite-browser.mjs` sind bytegenau unverändert gegenüber dem zuvor geprüften Runtime-Stand `98786d3`.
+- **System Center: 13/13 Haupt-Shell-/Chromium-Prüfungen bestanden.** Der Test provozierte HTTP 503 beim Evidenzabruf und prüfte den sichtbaren Fehlerzustand, genau einen „Erneut laden“-Button, genau einen zweiten Abruf sowie die wiederhergestellte Abnahmematrix. System Center bleibt `partial`; alle neun individuellen Release-Gates bleiben offen.
+- **Windows-NVDA:** offizieller NVDA-Installer wurde über den fest versionsgebundenen Pfad geladen und per SHA-256 geprüft; **45/45** dynamische Accessibility-Checks, **29/29** echte Sprachansagen im Speech Viewer und **31/31** NVDA-Gesamtchecks über **acht Apps** bestanden. Das Speech-Evidence-Artefakt `haldo-nvda-screenreader-speech` (15.010 Bytes, Artifact ID `17395133731`) wurde erfolgreich hochgeladen.
+- **Anatomie:** Source-Space-Inspector 15/15 Workflow-Schritte und 34/34 Browserchecks; Colorful Anatomy 10/10 Workflow-Schritte und 34/34 Browserchecks; zusammengesetztes Skelett mit **179/179 GLB-Teilen** bestanden. Der veröffentlichte Anatomy-Seiten-Smoke-Test ist 7/7 erfolgreich.
+- **Weitere bestätigte Teilprüfungen:** Experience System 40/40; QR Studio 9/9; QR Sticker 6/6; Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10; NVDA-Accessibility und veröffentlichte QR-Smoke-Prüfungen grün.
+- Dieses Commit-Set aktualisiert ausschließlich die Evidenzdatei, die exakt daran gebundenen Gate-Assertions, das Projektjournal und die Kataloggrößen. Es gibt keine Änderung an der DataVault-Runtime. Der neue Metadaten-Nachfolger benötigt seine eigene PR-CI; die dokumentierten **21/21** gehören zum getesteten Parent `8d9e9680d980934c2f4d1372331f1fa7b171bc55`.
+- Unveränderte Produktfreigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
