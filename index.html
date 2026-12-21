@@ -757,7 +757,7 @@ HalDo.Registry = (() => {
     Z: { name: 'HalDo Entwickler', icon: '👨‍💻', count: 15 }
   };
 
-  const getFeatured = () => featured;
+  const getFeatured = () => (HalDo.Registry && Array.isArray(HalDo.Registry.featured)) ? HalDo.Registry.featured : featured;
   const getCategories = () => categories;
   const totalCount = () => featured.length + Object.values(categories).reduce((s, c) => s + c.count, 0);
   return { getFeatured, getCategories, totalCount, featured };
@@ -4589,14 +4589,14 @@ HalDo.AppBrowser = (() => {
     P: [['Kreativ-Modus','🎨'],['Farben','🌈'],['Zeichnen','✏️'],['Foto-Editor','📸'],['Video-Editor','🎬'],['Musik-Studio','🎼']],
     Q: [['Periodensystem','⚛️'],['Wissenschafts-Labor','⚗️'],['Sterne','🌟'],['Einheiten','📐'],['Statistik','📊']],
     R: [['Passwort-Manager','🔑'],['VPN','🛡'],['2FA','🔐'],['Backup','💾'],['Sicherheits-Scan','🔍']],
-    S: [['Datei-Manager','📁'],['Rechner','🧮'],['Einstellungen','⚙️'],['Updates','🔄'],['Terminal','💻'],['Logs','📜'],['Batterie','🔋']],
+    S: [['Datei-Manager','📁'],['Rechner','🧮'],['Einstellungen','⚙️'],['Updates','🔄'],['Logs','📜'],['Batterie','🔋']],
     T: [['Reiseplaner','✈️'],['Flüge','✈️'],['Hotels','🏨'],['Packliste','🧳'],['Navigation','🧭'],['Blitzer','📸']],
     U: [['Uni-Bewerbung','🎓'],['Stundenplan','📅'],['Karteikarten','🎴'],['Noten','📊']],
     V: [['Voice Memos','🎙'],['Transkription','📝'],['Audio-Editor','🎵'],['Sprachübersetzer','🌐']],
     W: [['Fenster-Layout','🪟'],['Multitasking','📊'],['Desktop','🖥']],
     X: [['Datei-Explorer','📂'],['Netzwerk','🌐'],['Suche','🔍']],
     Y: [['Dashboard','📊'],['Daily Journal','📓'],['Habits','🔥'],['Goals','🎯'],['Mood','😊']],
-    Z: [['Code Editor','💻'],['Git','📦'],['Konsole','⌨️'],['Debugger','🐛'],['API-Tester','🔌']]
+    Z: [['HalDo Entwickler Pro Max','👨‍💻']]
   };
 
   const openCategory = (key, cat) => {
@@ -4613,7 +4613,13 @@ HalDo.AppBrowser = (() => {
     HalDo.Win.open(`${cat.icon} ${cat.name}`, html, { w: 460, h: 600 });
     setTimeout(() => {
       document.querySelectorAll('[data-open-app]').forEach(el => el.onclick = () => {
-        HalDo.Win.open(el.dataset.openApp, HalDo.Greeting(el.dataset.openApp), { w: 380, h: 380 });
+        const appName = el.dataset.openApp;
+        if (appName === 'HalDo Entwickler Pro Max') {
+          const app = HalDo.Registry.getFeatured().find(entry => entry && entry.id === 'devtools');
+          if (app) HalDo.Launch(app);
+          return;
+        }
+        HalDo.Win.open(appName, HalDo.Greeting(appName), { w: 380, h: 380 });
         HalDo.Sound.play('cosmic');
       });
     }, 100);
@@ -8770,19 +8776,7 @@ HalDo.Wonders = {
 /* ════════════════════════════════════════════════════════════════
    Z — ENTWICKLER PRO
    ════════════════════════════════════════════════════════════════ */
-HalDo.DevTools = {
-  open() {
-    const subs = [
-      ['💻','Code-Editor', () => HalDo.CodeEditor.open()],
-      ['📦','Git', () => HalDo.Git.open()],
-      ['⌨️','Terminal', () => HalDo.Terminal.open()],
-      ['🔌','API-Tester', () => HalDo.ApiTester.open()],
-      ['🐛','Debugger', () => HalDo.Debugger.open()]
-    ];
-    miniApp('👨‍💻 Entwickler Pro', `<div style="padding:4px"><div class="app-grid">${subs.map(([i,n],k) => `<div class="app-tile" data-z="${k}"><div class="ico">${i}</div><div class="nm">${n}</div></div>`).join('')}</div></div>`, 460, 380);
-    setTimeout(() => document.querySelectorAll('[data-z]').forEach(el => el.onclick = () => subs[parseInt(el.dataset.z)][2]()), 100);
-  }
-};
+/* Developer subtools are composed by the canonical Developer Workbench. */
 
 HalDo.CodeEditor = {
   open() {
@@ -10737,7 +10731,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     W:[],
     X:[],
     Y:['habits','goals','tasks','journal','mood','sleep','water','pomodoro','breathing','heatmap','reminders','calendar','timer','datecalc'],
-    Z:['code-editor','terminal','api-tester','debugger','devtools']
+    Z:['devtools']
   };
   const namedForCategory = key => {
     // Rebuild the lookup from the live Registry on every call. App modules register
@@ -14684,10 +14678,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       {id:'update-center',n:'HalDo Update Center Pro',i:'🆙'},
       {id:'backup-recovery',n:'HalDo Backup & Recovery Pro',i:'💾'}
     ];
-    // Register the existing browser HTTP client once; never create a second app implementation.
-    if(H.ApiTester&&typeof H.ApiTester.open==='function'){
-      additions.push({id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'});
-    }
+    // API Tester remains a compatibility-routed subtool of the single Developer Workbench.
     additions.forEach(function(item){
       var existing=H.Registry.featured.find(function(x){return x.id===item.id;});
       if(existing)existing.n=item.n;
@@ -15550,5 +15541,6 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <script src="./js/haldo-control.js"></script>
 <script src="./HalDo/apps/qr/vendor/qrcode-generator.js"></script>
 <script src="./HalDo/apps/qr/haldo-qr-apps.js"></script>
+<script src="./HalDo/apps/developer-workbench/haldo-developer-workbench.js"></script>
 </body>
 </html>

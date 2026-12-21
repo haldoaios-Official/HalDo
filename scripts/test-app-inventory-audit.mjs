@@ -13,6 +13,7 @@ const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pr
 const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
 const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
 const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
+const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -102,8 +103,8 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 124, 'Static A-Z mapping must contain 124 primary placements');
-assert.equal(uniqueCategoryIds.length, 124, 'All 124 static category IDs must be unique');
+assert.equal(categoryIds.length, 120, 'Static A-Z mapping must contain 120 primary placements after developer subtool consolidation');
+assert.equal(uniqueCategoryIds.length, 120, 'All 120 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const moduleCategoryAssignments = [
@@ -122,10 +123,10 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'devtools', 'fitness', 'trip', 'packing'
 ];
-assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
-  'The existing API Tester handler must be registered exactly through the final live Registry extension.');
+assert.doesNotMatch(html, /additions\.push\(\{id:'api-tester'/,
+  'The API Tester must be a Workbench subtool, not a second live Registry app.');
 assert.match(html, /'api-tester':'ApiTester'/,
   'The stable API Tester Registry ID must continue to use its existing route.');
 assert.ok(html.includes("rename('music-studio', 'HalDo Musik Studio Pro Max Professional', '🎼')"),
@@ -134,14 +135,23 @@ for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
 for (const id of dynamicIds) {
-  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
+  assert.ok(!['code-editor','terminal','api-tester','debugger'].includes(id), 'Developer subtools must not have standalone Registry IDs.');
+  const source = id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : (id === 'trip' || id === 'packing') ? travel : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness :
+    (id === 'trip' || id === 'packing') ? travel : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 96, 'Expected 96 unique Registry IDs including Emoji Pro Max, the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.ok(html.includes('./HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
+assert.equal(html.split('./HalDo/apps/developer-workbench/haldo-developer-workbench.js').length - 1, 1);
+assert.match(developerWorkbench, /APP_ID = 'devtools'/);
+assert.match(developerWorkbench, /validateBackup/);
+assert.match(developerWorkbench, /auditCatalog/);
+assert.match(html, /Z:\['devtools'\]/);
+assert.doesNotMatch(html, /Z:\['code-editor','terminal','api-tester','debugger'/);
+assert.equal(new Set(registryIds).size, 96, 'Expected 96 unique Registry IDs including Emoji Pro Max, the Developer Workbench, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -209,14 +219,14 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 135,
-  'Live category mapping must contain 135 placements including K.I.T.T. and Security Camera AI and Emoji Pro Max');
-assert.equal(new Set(liveCategoryIds).size, 135, 'Live category mapping must contain 135 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
+  'Live category mapping must contain 131 unique placements after consolidating the developer subtools into devtools');
+assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 39, '39 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.equal(missingCategoryIds.length, 35, '35 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool consolidation');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');

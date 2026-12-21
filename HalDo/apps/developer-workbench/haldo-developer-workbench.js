@@ -1,0 +1,468 @@
+/* HalDo Developer Workbench — canonical developer app, stable ID: devtools.
+ * Public project inventory is read-only. No GitHub write token, direct commit,
+ * automatic file deletion or production deployment is implemented here.
+ */
+(function(window, document) {
+  'use strict';
+  var H = window.HalDo;
+  if (!H || !H.Win || typeof H.Win.open !== 'function') {
+    console.error('[HalDo Developer Workbench] Window manager unavailable.');
+    return;
+  }
+  if (H.DeveloperWorkbench && H.DeveloperWorkbench.version === '1.0.0') return;
+
+  var APP_ID = 'devtools';
+  var APP_NAME = 'HalDo Entwickler Pro Max';
+  var STORAGE_KEY = 'haldo_developer_workbench_v1';
+  var MAX_NOTES = 10000;
+  var MAX_BACKUP_BYTES = 32768;
+  var scriptUrl = document.currentScript && document.currentScript.src
+    ? document.currentScript.src
+    : new URL('./HalDo/apps/developer-workbench/haldo-developer-workbench.js', window.location.href).href;
+
+  function assetUrl(name) {
+    return new URL('../../../' + name, scriptUrl).toString();
+  }
+  function notify(message, type) {
+    try {
+      if (H.Toast && typeof H.Toast.show === 'function') H.Toast.show(String(message), 2600, type || 'info');
+      else if (typeof H.Notify === 'function') H.Notify(String(message), type || 'info');
+    } catch (error) { console.warn('[HalDo Developer Workbench]', error); }
+  }
+  function loadNotes() {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+      return value && value.schemaVersion === 1 && typeof value.notes === 'string'
+        ? value.notes.slice(0, MAX_NOTES) : '';
+    } catch (_) { return ''; }
+  }
+  function saveNotes(notes) {
+    if (typeof notes !== 'string' || notes.length > MAX_NOTES) throw new Error('Maximal ' + MAX_NOTES + ' Zeichen erlaubt.');
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1, notes: notes, updatedAt: new Date().toISOString()
+    }));
+  }
+  function utf8Size(value) {
+    var total = 0;
+    for (var index = 0; index < value.length; index += 1) {
+      var code = value.charCodeAt(index);
+      if (code < 0x80) total += 1;
+      else if (code < 0x800) total += 2;
+      else if (code >= 0xD800 && code <= 0xDBFF && index + 1 < value.length &&
+               value.charCodeAt(index + 1) >= 0xDC00 && value.charCodeAt(index + 1) <= 0xDFFF) {
+        total += 4; index += 1;
+      } else total += 3;
+    }
+    return total;
+  }
+  function validateBackup(value) {
+    if (!value || Object.getPrototypeOf(value) !== Object.prototype) throw new Error('Kein einfaches JSON-Objekt.');
+    var keys = Object.keys(value).sort();
+    var expected = ['createdAt', 'notes', 'product', 'schemaVersion'];
+    if (keys.length !== expected.length || keys.some(function(key, index) { return key !== expected[index]; })) {
+      throw new Error('Unbekannte oder fehlende Sicherungsfelder.');
+    }
+    if (value.schemaVersion !== 1 || value.product !== 'HalDo Developer Workbench') throw new Error('Sicherungsversion nicht unterstützt.');
+    if (typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))) throw new Error('Sicherungsdatum ungültig.');
+    if (typeof value.notes !== 'string' || value.notes.length > MAX_NOTES) throw new Error('Notizen ungültig oder zu groß.');
+    return { notes: value.notes };
+  }
+  function downloadJson(name, data) {
+    var url = window.URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    var link = document.createElement('a');
+    link.href = url; link.download = name; link.hidden = true;
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(function() { window.URL.revokeObjectURL(url); }, 1000);
+  }
+  function githubFileUrl(filePath) {
+    if (typeof filePath !== 'string' || !filePath || filePath.charAt(0) === '/' ||
+        filePath.indexOf('\\') !== -1 ||
+        filePath.split('/').some(function(part) { return !part || part === '.' || part === '..'; })) return null;
+    return 'https://github.com/haldoaios-Official/HalDo/blob/main/' +
+      filePath.split('/').map(encodeURIComponent).join('/');
+  }
+  function auditRegistry() {
+    var apps = H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [];
+    var seen = Object.create(null);
+    var duplicates = [];
+    apps.forEach(function(app) {
+      if (!app || typeof app.id !== 'string' || !app.id) return;
+      if (seen[app.id]) duplicates.push(app.id);
+      seen[app.id] = true;
+    });
+    var placements = [];
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(letter) {
+      var list = H.Master && typeof H.Master.getCategoryApps === 'function'
+        ? H.Master.getCategoryApps(letter) || [] : [];
+      list.forEach(function(app) {
+        if (app && typeof app.id === 'string') placements.push({ id: app.id, category: letter });
+      });
+    });
+    var counts = Object.create(null);
+    placements.forEach(function(item) { counts[item.id] = (counts[item.id] || 0) + 1; });
+    return {
+      apps: Object.keys(seen).length,
+      duplicates: duplicates,
+      duplicatePlacements: Object.keys(counts).filter(function(id) { return counts[id] > 1; }),
+      placements: placements.length
+    };
+  }
+  function auditCatalog(catalog) {
+    var entries = catalog && Array.isArray(catalog.entries) ? catalog.entries : [];
+    var paths = Object.create(null), statuses = Object.create(null), invalid = [];
+    entries.forEach(function(entry) {
+      if (!entry || typeof entry.path !== 'string' || !entry.path || entry.path.charAt(0) === '/' ||
+          entry.path.indexOf('\\') !== -1 ||
+          entry.path.split('/').some(function(part) { return !part || part === '.' || part === '..'; }) ||
+          !Number.isSafeInteger(entry.size) || entry.size < 0 || typeof entry.status !== 'string') {
+        invalid.push(entry && entry.path ? String(entry.path) : '[Pfad fehlt]');
+        return;
+      }
+      paths[entry.path] = (paths[entry.path] || 0) + 1;
+      statuses[entry.status] = (statuses[entry.status] || 0) + 1;
+    });
+    var duplicates = Object.keys(paths).filter(function(path) { return paths[path] > 1; });
+    var declared = catalog && catalog.statusCounts || {};
+    var countsMatch = Object.keys(statuses).length === Object.keys(declared).length &&
+      Object.keys(statuses).every(function(status) { return declared[status] === statuses[status]; });
+    return {
+      count: entries.length,
+      duplicates: duplicates,
+      invalid: invalid,
+      countsMatch: countsMatch,
+      valid: !!catalog && catalog.schemaVersion === 1 && catalog.fileCount === entries.length &&
+        duplicates.length === 0 && invalid.length === 0 && countsMatch
+    };
+  }
+  function openTool(handler, label) {
+    if (typeof handler !== 'function') {
+      notify(label + ' ist in diesem Build nicht verfügbar.', 'warning');
+      return;
+    }
+    try { handler(); }
+    catch (error) { notify(label + ': ' + (error && error.message || error), 'error'); }
+  }
+
+  function mount(root) {
+    if (!root || root.dataset.haldoWorkbenchMounted === 'true') return;
+    root.dataset.haldoWorkbenchMounted = 'true';
+    root.className = 'haldo-developer-workbench-root';
+    root.innerHTML =
+      '<style>' +
+      '.hdw{height:100%;min-height:520px;display:flex;flex-direction:column;gap:12px;padding:14px;box-sizing:border-box;color:var(--text,#e8eef8);font:13px/1.45 system-ui,sans-serif;overflow:hidden}' +
+      '.hdw *{box-sizing:border-box}.hdw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hdw-title{font-size:20px;font-weight:800;margin:0}.hdw-muted{color:var(--muted,#95a3b8);font-size:12px}.hdw-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,rgba(255,255,255,.14));padding-bottom:8px}.hdw-btn,.hdw-tab{border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit}.hdw-tab[aria-selected=true],.hdw-btn.primary{background:var(--accent,rgba(50,150,255,.25));border-color:var(--accent,#3996e8)}.hdw-btn:focus-visible,.hdw-tab:focus-visible,.hdw a:focus-visible,.hdw input:focus-visible,.hdw textarea:focus-visible,.hdw select:focus-visible{outline:2px solid var(--accent,#56aaff);outline-offset:2px}.hdw-content{min-height:0;overflow:auto;flex:1;padding-right:2px}.hdw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hdw-card{min-width:0;border:1px solid var(--border,rgba(255,255,255,.14));background:rgba(255,255,255,.035);border-radius:12px;padding:12px}.hdw-card strong{display:block;font-size:20px;font-weight:800;overflow-wrap:anywhere}.hdw-card small{display:block;color:var(--muted,#95a3b8);font-size:11px}.hdw-section-title{font-size:15px;margin:16px 0 8px}.hdw-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.hdw-field{min-width:0;max-width:100%;background:rgba(0,0,0,.12);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:8px;padding:8px;font:inherit}.hdw-search{flex:1;min-width:180px}.hdw-list{display:flex;flex-direction:column;gap:6px}.hdw-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:9px}.hdw-file a{color:var(--accent,#74b7ff);overflow-wrap:anywhere}.hdw-file small{display:block;color:var(--muted,#95a3b8)}.hdw-status{font-size:11px;border:1px solid var(--border,rgba(255,255,255,.16));padding:3px 7px;border-radius:999px;white-space:nowrap}.hdw-status.ok{color:#69d7a1}.hdw-status.warn{color:#f3c56b}.hdw-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hdw-tools .hdw-card{display:flex;flex-direction:column;gap:8px}.hdw-tool-desc{color:var(--muted,#95a3b8);min-height:36px;font-size:12px}.hdw-note{width:100%;min-height:180px;resize:vertical}.hdw-report{padding:10px;border-radius:9px;background:rgba(0,0,0,.12);border:1px solid var(--border,rgba(255,255,255,.12));white-space:pre-wrap;overflow-wrap:anywhere}.hdw-warning{border-left:3px solid #e6b856;padding:9px 11px;background:rgba(230,184,86,.08);border-radius:7px}.hdw-empty{padding:18px;text-align:center;color:var(--muted,#95a3b8)}.hdw-footer{font-size:11px;color:var(--muted,#95a3b8);border-top:1px solid var(--border,rgba(255,255,255,.14));padding-top:8px}' +
+      '@media(max-width:700px){.hdw{padding:9px;gap:8px}.hdw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-title{font-size:17px}.hdw-file{grid-template-columns:1fr}.hdw-search{min-width:120px}}' +
+      '@media(max-width:420px){.hdw-tools{grid-template-columns:1fr}.hdw-card{padding:9px}.hdw-tabs{gap:4px}.hdw-tab{padding:7px 8px;font-size:12px}}' +
+      '</style><div class="hdw">' +
+        '<header class="hdw-head"><div><h2 class="hdw-title">👨‍💻 HalDo Entwickler Pro Max</h2><div class="hdw-muted">Eine Werkstatt · eine App-ID · sichere vorhandene Werkzeuge</div></div><span>Workbench 1.0.0</span></header>' +
+        '<nav class="hdw-tabs" aria-label="Entwickler-Werkstatt">' +
+          '<button class="hdw-tab" data-wb-tab="overview" aria-selected="true">Übersicht</button>' +
+          '<button class="hdw-tab" data-wb-tab="files" aria-selected="false">Projektdateien</button>' +
+          '<button class="hdw-tab" data-wb-tab="tools" aria-selected="false">Werkzeuge</button>' +
+          '<button class="hdw-tab" data-wb-tab="backup" aria-selected="false">Sicherung</button>' +
+          '<button class="hdw-tab" data-wb-tab="security" aria-selected="false">Sicherheit & Freigabe</button>' +
+        '</nav><main class="hdw-content" data-wb-content aria-live="polite"></main>' +
+        '<footer class="hdw-footer">Inventur nur lesend. Dateien werden nicht automatisch verändert, gelöscht oder deployed. Quellcode-Änderungen laufen über überprüfte Commits und Pull Requests.</footer></div>';
+
+    var content = root.querySelector('[data-wb-content]');
+    var state = {
+      tab: 'overview', catalog: null, audit: null, registry: auditRegistry(),
+      statusLine: 'Lädt Projektinventar …', loadError: '', query: '', fileStatus: 'all',
+      limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.'
+    };
+
+    function renderFiles() {
+      var list = content.querySelector('[data-wb-file-list]');
+      var summary = content.querySelector('[data-wb-file-summary]');
+      if (!list || !summary) return;
+      list.textContent = '';
+      var entries = state.catalog && Array.isArray(state.catalog.entries) ? state.catalog.entries.slice() : [];
+      var filtered = entries.filter(function(entry) {
+        var path = String(entry.path || '');
+        var query = state.query.toLowerCase();
+        return (state.fileStatus === 'all' || entry.status === state.fileStatus) &&
+          (!query || path.toLowerCase().indexOf(query) !== -1);
+      });
+      summary.textContent = filtered.length + ' Treffer · ' + entries.length + ' katalogisierte Dateien';
+      filtered.slice(0, state.limit).forEach(function(entry) {
+        var row = document.createElement('div');
+        row.className = 'hdw-file';
+        var info = document.createElement('div');
+        var link = document.createElement('a');
+        var url = githubFileUrl(entry.path);
+        link.textContent = entry.path;
+        if (url) { link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        else { link.textContent += ' · ungültiger Pfad'; }
+        info.appendChild(link);
+        var detail = document.createElement('small');
+        detail.textContent = String(entry.area || entry.type || 'Datei') + ' · ' + String(entry.size) + ' Bytes';
+        info.appendChild(detail);
+        var badge = document.createElement('span');
+        badge.className = 'hdw-status';
+        badge.classList.add(entry.status === 'loaded-in-shell' ? 'ok' : 'warn');
+        badge.textContent = entry.status || 'ohne Status';
+        row.appendChild(info); row.appendChild(badge); list.appendChild(row);
+      });
+      if (!filtered.length) {
+        var empty = document.createElement('div');
+        empty.className = 'hdw-empty';
+        empty.textContent = 'Keine passenden Dateien gefunden.';
+        list.appendChild(empty);
+      }
+      var more = content.querySelector('[data-wb-more]');
+      if (more) {
+        more.hidden = filtered.length <= state.limit;
+        more.textContent = 'Weitere ' + Math.min(80, filtered.length - state.limit) + ' anzeigen';
+      }
+    }
+
+    function renderOverview() {
+      var audit = state.audit, registry = state.registry;
+      content.innerHTML = '<section class="hdw-grid">' +
+        '<article class="hdw-card"><small>Projektdateien</small><strong>' + (audit ? audit.count : '—') + '</strong><small>' + (audit && audit.valid ? 'Katalog strukturell konsistent' : 'Prüfung offen oder fehlerhaft') + '</small></article>' +
+        '<article class="hdw-card"><small>Registry-Apps</small><strong>' + registry.apps + '</strong><small>' + (registry.duplicates.length ? 'Doppelte App-IDs gefunden' : 'Keine doppelten App-IDs') + '</small></article>' +
+        '<article class="hdw-card"><small>A–Z-Zuordnungen</small><strong>' + registry.placements + '</strong><small>' + registry.duplicatePlacements.length + ' mehrfach zugeordnete IDs</small></article>' +
+        '<article class="hdw-card"><small>Katalogstatus</small><strong>' + (audit && audit.valid ? 'PASS' : 'OFFEN') + '</strong><small>' + (state.loadError || state.statusLine) + '</small></article></section>' +
+        '<h3 class="hdw-section-title">Arbeitsablauf</h3><div class="hdw-warning">Erst prüfen, dann gezielt ändern und anschließend die passende Browser- und CI-Prüfung ausführen. Die Werkstatt löscht keine Dateien und schreibt nicht direkt nach GitHub.</div>' +
+        '<div class="hdw-tools" style="margin-top:10px">' +
+        '<article class="hdw-card"><strong>🔎 Inventur</strong><div class="hdw-tool-desc">Projektkatalog, Dateipfade und Registry-Duplikate prüfen.</div><button class="hdw-btn" data-wb-tab-open="files">Projektdateien prüfen</button></article>' +
+        '<article class="hdw-card"><strong>🧪 Debugging</strong><div class="hdw-tool-desc">Vorhandene Sandbox, Terminal und Debugger öffnen.</div><button class="hdw-btn" data-wb-tab-open="tools">Werkzeuge öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🛡️ Freigabe</strong><div class="hdw-tool-desc">Sicherheitsgrenzen und menschliche Prüfschritte ansehen.</div><button class="hdw-btn" data-wb-tab-open="security">Freigabe prüfen</button></article></div>' +
+        '<h3 class="hdw-section-title">Befund</h3><div class="hdw-report" data-wb-report></div>';
+      content.querySelector('[data-wb-report]').textContent = [
+        'Katalog: ' + (audit && audit.valid ? 'strukturell gültig' : 'nicht vollständig geprüft'),
+        'Registry-Duplikate: ' + registry.duplicates.length,
+        'Mehrfach-Zuordnungen: ' + registry.duplicatePlacements.length,
+        'Doppelte Dateipfade: ' + (audit ? audit.duplicates.length : 'nicht geprüft'),
+        'Ungültige Katalogeinträge: ' + (audit ? audit.invalid.length : 'nicht geprüft')
+      ].join('\n');
+    }
+
+    function renderFilesTab() {
+      content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Projektdateien · nur lesen</h3>' +
+        '<div class="hdw-toolbar"><input class="hdw-field hdw-search" data-wb-file-query type="search" placeholder="Pfad oder Dateiname suchen" aria-label="Projektdateien durchsuchen">' +
+        '<select class="hdw-field" data-wb-file-status aria-label="Dateistatus filtern"><option value="all">Alle Status</option><option value="loaded-in-shell">In Shell geladen</option><option value="repository-source">Quellcode</option><option value="quality-tooling">Qualitätsprüfung</option><option value="documentation">Dokumentation</option><option value="asset-unverified">Asset ungeprüft</option><option value="backend-scaffold">Backend-Grundlage</option></select></div>' +
+        '<div class="hdw-muted" data-wb-file-summary></div><div class="hdw-list" data-wb-file-list></div><button class="hdw-btn" data-wb-more hidden>Weitere anzeigen</button>';
+      content.querySelector('[data-wb-file-query]').value = state.query;
+      content.querySelector('[data-wb-file-status]').value = state.fileStatus;
+      renderFiles();
+    }
+
+    function renderTools() {
+      content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Vorhandene Werkzeuge</h3><div class="hdw-tools">' +
+        '<article class="hdw-card"><strong>💻 Code-Editor</strong><div class="hdw-tool-desc">Bestehenden Editor mit Sandbox-Frame und Worker verwenden.</div><button class="hdw-btn primary" data-wb-tool="code">Code-Editor öffnen</button></article>' +
+        '<article class="hdw-card"><strong>⌨️ Terminal</strong><div class="hdw-tool-desc">Vorhandenes Terminal starten; Browsergrenzen beachten.</div><button class="hdw-btn" data-wb-tool="terminal">Terminal öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🔌 API-Tester</strong><div class="hdw-tool-desc">Bestehenden API-Tester als Unterwerkzeug öffnen.</div><button class="hdw-btn" data-wb-tool="api">API-Tester öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🐛 Debugger</strong><div class="hdw-tool-desc">Vorhandene isolierte Debug-Konsole öffnen.</div><button class="hdw-btn" data-wb-tool="debugger">Debugger öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🖥️ System Center</strong><div class="hdw-tool-desc">Zentrale App-Inventur, Funktionsprüfung und Akzeptanzmatrix.</div><button class="hdw-btn" data-wb-tool="system">System Center öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🆙 Update Center</strong><div class="hdw-tool-desc">Vorhandenes Update-Modul öffnen; kein automatisches Deployment.</div><button class="hdw-btn" data-wb-tool="update">Update Center öffnen</button></article>' +
+        '<article class="hdw-card"><strong>💾 Backup & Recovery</strong><div class="hdw-tool-desc">Vorhandenes OS-Backup-Modul öffnen. Workbench-Notizen separat sichern.</div><button class="hdw-btn" data-wb-tool="recovery">Backup & Recovery öffnen</button></article>' +
+        '<article class="hdw-card"><strong>📋 GitHub</strong><div class="hdw-tool-desc">Quellcode, PRs und Actions prüfen; Änderungen nur über überprüfte PRs.</div><a class="hdw-btn" href="https://github.com/haldoaios-Official/HalDo" target="_blank" rel="noopener noreferrer">Repository öffnen</a></article>' +
+        '<article class="hdw-card"><strong>✅ GitHub Actions</strong><div class="hdw-tool-desc">Rote und grüne Workflow-Läufe ansehen.</div><a class="hdw-btn" href="https://github.com/haldoaios-Official/HalDo/actions" target="_blank" rel="noopener noreferrer">Prüfläufe öffnen</a></article></div>';
+    }
+
+    function renderBackup() {
+      content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Workbench-Notizen sichern</h3>' +
+        '<div class="hdw-warning">Diese lokale Sicherung umfasst ausschließlich die hier gespeicherten Notizen. Sie ist nicht verschlüsselt und ersetzt kein vollständiges HalDo-Systembackup. Keine Passwörter, API-Schlüssel, Patientendaten oder anderen Geheimnisse eintragen.</div>' +
+        '<label class="hdw-section-title" for="hdw-notes">Eigene Arbeitsnotizen</label><textarea id="hdw-notes" class="hdw-field hdw-note" maxlength="' + MAX_NOTES + '" placeholder="Prüfhinweise, nächste Schritte, bekannte Grenzen …"></textarea>' +
+        '<div class="hdw-toolbar"><button class="hdw-btn primary" data-wb-action="save">Notizen lokal speichern</button><button class="hdw-btn" data-wb-action="export">JSON-Sicherung exportieren</button><button class="hdw-btn" data-wb-action="import">Sicherung importieren</button><input type="file" accept="application/json,.json" data-wb-import hidden></div>' +
+        '<div class="hdw-muted" data-wb-backup-status role="status"></div>';
+      content.querySelector('#hdw-notes').value = state.notes;
+      content.querySelector('[data-wb-backup-status]').textContent = state.backupStatus;
+    }
+
+    function renderSecurity() {
+      var audit = state.audit, registry = state.registry;
+      content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Sicherheits- und Freigabegrenzen</h3>' +
+        '<div class="hdw-warning">Diese Werkstatt liest den öffentlichen Projektkatalog und öffnet vorhandene lokale Werkzeuge. Sie besitzt keinen GitHub-Schreibzugriff, kein Deployment-Token und keine Betriebssystemrechte.</div>' +
+        '<div class="hdw-list" style="margin-top:10px">' +
+        '<div class="hdw-card"><strong>Keine automatische Löschung</strong><span class="hdw-muted">Doppelte IDs/Pfade werden gemeldet. Quellcode wird erst nach Diff, Tests und menschlicher Freigabe entfernt.</span></div>' +
+        '<div class="hdw-card"><strong>Kein direktes GitHub-Schreiben</strong><span class="hdw-muted">Codeänderungen gehen über nachvollziehbare Commits und Pull Requests. Diese Browser-App kann Repository-Dateien nicht selbst committen.</span></div>' +
+        '<div class="hdw-card"><strong>Codeausführung bleibt begrenzt</strong><span class="hdw-muted">Der vorhandene Code-Editor verwendet einen isolierten Sandbox-Frame/Worker; diese Oberfläche umgeht diese Grenze nicht.</span></div>' +
+        '<div class="hdw-card"><strong>Notizen sind unverschlüsselt lokal</strong><span class="hdw-muted">localStorage ist ursprungsgebunden, aber keine Tresor-/Mandantentrennung. Keine Geheimnisse speichern.</span></div>' +
+        '<div class="hdw-card"><strong>Freigabe bleibt pro App</strong><span class="hdw-muted">Ein grüner gemeinsamer Workflow ersetzt nicht die neun individuellen Release-Gates einer App.</span></div></div>' +
+        '<h3 class="hdw-section-title">Aktueller lokaler Prüfbefund</h3><div class="hdw-report" data-wb-security-report></div>';
+      content.querySelector('[data-wb-security-report]').textContent = [
+        'Projektkatalog: ' + (audit && audit.valid ? 'PASS' : 'OFFEN'),
+        'Registry-Duplikate: ' + registry.duplicates.length,
+        'Mehrfach-Zuordnungen: ' + registry.duplicatePlacements.length,
+        'Doppelte Dateipfade: ' + (audit ? audit.duplicates.length : 'nicht geprüft'),
+        'Ungültige Katalogeinträge: ' + (audit ? audit.invalid.length : 'nicht geprüft')
+      ].join('\n');
+    }
+
+    function render() {
+      root.querySelectorAll('[data-wb-tab]').forEach(function(button) {
+        button.setAttribute('aria-selected', button.getAttribute('data-wb-tab') === state.tab ? 'true' : 'false');
+      });
+      if (state.tab === 'overview') renderOverview();
+      else if (state.tab === 'files') renderFilesTab();
+      else if (state.tab === 'tools') renderTools();
+      else if (state.tab === 'backup') renderBackup();
+      else renderSecurity();
+    }
+    function switchTab(tab) {
+      if (['overview', 'files', 'tools', 'backup', 'security'].indexOf(tab) === -1) return;
+      state.tab = tab;
+      render();
+    }
+
+    root.addEventListener('click', function(event) {
+      var tab = event.target.closest('[data-wb-tab]');
+      if (tab) { switchTab(tab.getAttribute('data-wb-tab')); return; }
+      var openTab = event.target.closest('[data-wb-tab-open]');
+      if (openTab) { switchTab(openTab.getAttribute('data-wb-tab-open')); return; }
+      var more = event.target.closest('[data-wb-more]');
+      if (more) { state.limit += 80; renderFiles(); return; }
+      var tool = event.target.closest('[data-wb-tool]');
+      if (tool) {
+        var key = tool.getAttribute('data-wb-tool');
+        if (key === 'code') openTool(H.CodeEditor && H.CodeEditor.open, 'Code-Editor');
+        else if (key === 'terminal') openTool(H.Terminal && H.Terminal.open, 'Terminal');
+        else if (key === 'api') openTool(H.ApiTester && H.ApiTester.open, 'API-Tester');
+        else if (key === 'debugger') openTool(H.Debugger && H.Debugger.open, 'Debugger');
+        else if (key === 'system') openTool(H.SystemCenter && H.SystemCenter.open, 'System Center');
+        else if (key === 'update') openTool(function() { H.Launch({ id: 'update-center' }); }, 'Update Center');
+        else if (key === 'recovery') openTool(function() { H.Launch({ id: 'backup-recovery' }); }, 'Backup & Recovery');
+        return;
+      }
+      var action = event.target.closest('[data-wb-action]');
+      if (!action) return;
+      var name = action.getAttribute('data-wb-action');
+      if (name === 'save') {
+        try {
+          state.notes = content.querySelector('#hdw-notes').value;
+          saveNotes(state.notes);
+          state.backupStatus = 'Notizen lokal gespeichert (' + state.notes.length + ' Zeichen).';
+        } catch (error) {
+          state.backupStatus = 'Fehler: ' + error.message;
+        }
+        var saveStatus = content.querySelector('[data-wb-backup-status]');
+        if (saveStatus) saveStatus.textContent = state.backupStatus;
+      } else if (name === 'export') {
+        try {
+          state.notes = content.querySelector('#hdw-notes').value;
+          var backup = {
+            schemaVersion: 1,
+            product: 'HalDo Developer Workbench',
+            createdAt: new Date().toISOString(),
+            notes: state.notes
+          };
+          var json = JSON.stringify(backup, null, 2);
+          if (utf8Size(json) > MAX_BACKUP_BYTES) throw new Error('Sicherung überschreitet die erlaubte Größe.');
+          downloadJson('haldo-developer-workbench-backup.json', json);
+          state.backupStatus = 'JSON-Sicherung erstellt (' + utf8Size(json) + ' Bytes).';
+        } catch (error) {
+          state.backupStatus = 'Export fehlgeschlagen: ' + error.message;
+        }
+        var exportStatus = content.querySelector('[data-wb-backup-status]');
+        if (exportStatus) exportStatus.textContent = state.backupStatus;
+      } else if (name === 'import') {
+        var input = content.querySelector('[data-wb-import]');
+        if (input) input.click();
+      }
+    });
+
+    root.addEventListener('input', function(event) {
+      if (event.target.matches('[data-wb-file-query]')) {
+        state.query = event.target.value;
+        renderFiles();
+      } else if (event.target.matches('#hdw-notes')) {
+        state.notes = event.target.value;
+      }
+    });
+
+    root.addEventListener('change', function(event) {
+      if (event.target.matches('[data-wb-file-status]')) {
+        state.fileStatus = event.target.value;
+        renderFiles();
+        return;
+      }
+      if (!event.target.matches('[data-wb-import]')) return;
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var status = content.querySelector('[data-wb-backup-status]');
+      if (file.size > MAX_BACKUP_BYTES) {
+        state.backupStatus = 'Import abgelehnt: Datei ist zu groß.';
+        if (status) status.textContent = state.backupStatus;
+        event.target.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var restored = validateBackup(JSON.parse(String(reader.result || '')));
+          saveNotes(restored.notes);
+          state.notes = restored.notes;
+          state.backupStatus = 'Sicherung geprüft und Notizen wiederhergestellt (' + state.notes.length + ' Zeichen).';
+          var note = content.querySelector('#hdw-notes');
+          if (note) note.value = state.notes;
+        } catch (error) {
+          state.backupStatus = 'Import abgelehnt: ' + error.message;
+        }
+        var current = content.querySelector('[data-wb-backup-status]');
+        if (current) current.textContent = state.backupStatus;
+        event.target.value = '';
+      };
+      reader.onerror = function() {
+        state.backupStatus = 'Import fehlgeschlagen: Datei konnte nicht gelesen werden.';
+        if (status) status.textContent = state.backupStatus;
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+    window.fetch(assetUrl('project-catalog.json'), { cache: 'no-store' }).then(function(response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function(catalog) {
+      state.catalog = catalog;
+      state.audit = auditCatalog(catalog);
+      state.statusLine = state.audit.valid ? 'Katalog strukturell geprüft' : 'Katalogprüfung meldet Befunde';
+      if (state.tab === 'overview' || state.tab === 'security') render();
+      else if (state.tab === 'files') renderFiles();
+    }).catch(function(error) {
+      state.loadError = 'Inventur nicht verfügbar: ' + (error && error.message || error);
+      state.statusLine = 'Katalog konnte nicht gelesen werden';
+      if (state.tab === 'overview' || state.tab === 'security') render();
+    });
+  }
+
+  var api = {
+    version: '1.0.0',
+    appId: APP_ID,
+    open: function() {
+      var rootId = 'haldo-developer-workbench-' + Date.now().toString(36);
+      H.Win.open('👨‍💻 ' + APP_NAME, '<div id="' + rootId + '" style="min-height:520px;height:100%"></div>', { w: 1080, h: 760 });
+      window.setTimeout(function() {
+        mount(document.getElementById(rootId));
+      }, 90);
+    }
+  };
+
+  H.DeveloperWorkbench = api;
+  H.DevTools = api;
+  H.devtools = api;
+  if (H.Registry && Array.isArray(H.Registry.featured)) {
+    var app = H.Registry.featured.find(function(entry) { return entry && entry.id === APP_ID; });
+    if (app) {
+      app.n = APP_NAME; app.i = '👨‍💻';
+      app.desc = 'Sichere Entwickler-Werkstatt mit Projektinventur und vorhandenen Unterwerkzeugen.';
+    } else {
+      H.Registry.featured.push({
+        id: APP_ID, n: APP_NAME, i: '👨‍💻',
+        desc: 'Sichere Entwickler-Werkstatt mit Projektinventur und vorhandenen Unterwerkzeugen.'
+      });
+    }
+  }
+
+  var previousLaunch = H.Launch;
+  if (typeof previousLaunch === 'function') {
+    H.Launch = function(entry) {
+      if (entry && entry.id === APP_ID) return api.open();
+      return previousLaunch.apply(this, arguments);
+    };
+  }
+  console.info('[HalDo Developer Workbench] Registered one canonical app ID: devtools.');
+})(window, document);

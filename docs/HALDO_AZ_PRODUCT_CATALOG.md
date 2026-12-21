@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 16.12.2026 · Travel-/Packlisten-Port auf aktueller main-Basis (Kandidat)  
+**Stand:** 21.12.2026 · Entwickler-Workbench-Konsolidierung in PR #296 (Kandidat)  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidatenstand ist Draft-PR #289 auf `feat/haldo-chat-emoji-pro-max-20261217`. Der CI-Inventarvertrag prüft die nachstehenden Werte; der historische Travel-/Packlisten-Port verwendet weiterhin die bestehenden IDs `trip` und `packing`.
+Prüfbasis: `main`-Ausgangsstand `b5e6d7bbf926f7dbc67239cb516439445d20937c`; aktueller Kandidatenstand ist PR #296 auf `feat/haldo-developer-workbench-main-20261221`. Die A–Z-Konsolidierung wird im CI-Inventarvertrag geprüft; die Funktionen von Code-Editor, Terminal, API-Tester und Debugger bleiben als Werkzeuge in der zentralen Entwickler-Workbench erhalten.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **24** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und API Tester |
+| Dynamische Registry-IDs | **24** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
 | Laufzeit-Registry gesamt | **96** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **124** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Statische Kategorie-IDs | **120** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **135** | 124 + 10 + 1, ohne Dopplungen |
+| Eindeutige Kategorie-Zuordnungen | **131** | 120 + 10 + 1, ohne Dopplungen |
 | Registrierte Apps mit Kategorie | **96** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Noch nicht einzeln benannte Sollplätze | **244** | 375 minus 131 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 244 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -75,7 +75,7 @@ Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; akt
 | W | HalDo Windows | 8 | 0 | 0 |
 | X | HalDo Explorer | 7 | 1 | 0 |
 | Y | HalDo Your Life | 12 | 14 | 0 |
-| Z | HalDo Entwickler | 15 | 1 | 4 |
+| Z | HalDo Entwickler | 15 | 1 | 0 |
 
 ## 3. Vollständige A–Z-App- und Modulzuordnung
 
@@ -333,13 +333,11 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 ### Z – HalDo Entwickler (15 Sollplätze)
 
-**Produktbereich:** HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung
+**Aktuell registriert (1):** HalDo Entwickler Pro Max (`devtools`) – zentrale Entwickler-Workbench mit Projektinventur, bestehenden Unterwerkzeugen sowie lokalen Arbeitsnotizen.
 
-**Aktuell registriert (1):** HalDo API Tester Pro (`api-tester`) – vorhandener Inline-Handler, bedingt in der zentralen Registry ergänzt.
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Code-Editor (`code-editor`), Terminal (`terminal`), Debugger (`debugger`), Entwickler Pro (`devtools`)
-
-**Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
+**Konsolidierte Werkzeuge:** Code-Editor, Terminal, API-Tester und Debugger bleiben über die Workbench erreichbar. Ihre bestehenden Handler/Funktionen werden nicht gelöscht; sie erhalten jedoch keine separaten Z-/AppStore-Produkte oder zusätzlichen Registry-IDs.
 
 
 ## 4. Aktuelle Runtime-Registry – 96 eindeutige Apps
@@ -440,9 +438,11 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
 | `fitness` | HalDo Fitness Pro | D | dynamisches Modul |
-| `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
+| `devtools` | HalDo Entwickler Pro Max | Z | dynamisches Modul |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
+
+**Nachführung 21.12.2026 – Entwickler-Werkzeuge kanonisch gebündelt:** PR #296 führt `devtools` als einzige eigenständige Z-Registry-App und AppStore-Produkt-ID. Die vier bisherigen Entwickler-Triage-IDs werden nicht mehr als zusätzliche Plan-/Store-Produkte gezählt. Der vorhandene `HalDo.ApiTester.open()`-Handler und die Code-Editor-, Terminal- und Debugger-Funktionen bleiben als Werkzeuge erhalten; der API-Tester ist jedoch keine eigenständige Registry-App mehr.
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
@@ -551,9 +551,9 @@ Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kern
 - **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
 - **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
 
-## 7. Offene 39 A–Z-Plan-IDs
+## 7. Offene 35 A–Z-Plan-IDs
 
-Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+Diese 35 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft. Code-Editor, Terminal, API-Tester und Debugger werden nicht als offene Einzel-Apps geführt; ihre vorhandenen Funktionen bleiben als Werkzeuge über die registrierte `devtools`-Workbench erreichbar.
 
 | ID | A–Z | Name | Quellklassifikation | Nächster Schritt |
 |---|---|---|---|---|
@@ -592,11 +592,6 @@ Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarver
 | `backup` | S | Backup | legacy-overlap | backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen. |
 | `phrasebook` | T | Sprachführer | static-multilingual-phrase-list | Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen. |
 | `wonders` | T | Weltwunder | static-reference-list | Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen. |
-| `code-editor` | Z | Code-Editor | worker-execution-network-enabled | Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten. |
-| `terminal` | Z | Terminal | limited-command-simulator | Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen. |
-| `api-tester` | Z | API-Tester | browser-http-client | URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern. |
-| `debugger` | Z | Debugger | destructive-maintenance-tool | Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen. |
-| `devtools` | Z | Entwickler Pro | app-submenu | Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen. |
 
 ## 8. Gemeinsame Plattformdienste – nicht als doppelte Apps bauen
 

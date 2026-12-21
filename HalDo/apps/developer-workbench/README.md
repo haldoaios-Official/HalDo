@@ -1,0 +1,24 @@
+# HalDo Developer Workbench
+
+Die Developer Workbench ist die kanonische Entwickler-App der HalDo-Haupt-Shell und verwendet ausschließlich die stabile Registry-ID `devtools`.
+
+## Umfang
+
+- Projektdatei-Inventur aus dem öffentlichen `project-catalog.json` (lesend, mit Pfad- und Statusfiltern).
+- Prüfung auf doppelte Registry-IDs, mehrfache A–Z-Zuordnungen, doppelte Katalogpfade und ungültige Katalogeinträge.
+- Gemeinsamer Einstieg in die vorhandenen Code-Editor-, Terminal-, API-Tester-, Debugger-, System-Center-, Update-Center- und Backup-&-Recovery-Werkzeuge.
+- Versionierter JSON-Export und -Import ausschließlich für eigene Workbench-Notizen.
+
+## Keine versteckten Schreibrechte
+
+Die Workbench kann keine Dateien des GitHub-Repositories committen, löschen oder deployen. Projektinventur und Quelllinks sind lesend. Quelländerungen erfolgen über überprüfte Commits und Pull Requests. Erkannte Duplikate werden gemeldet, aber niemals automatisch entfernt.
+
+Der vorhandene Code-Editor bleibt ein separates Sandbox-Frame mit Worker und seinen vorhandenen Laufzeitgrenzen. Die Workbench implementiert keinen zweiten Editor und speichert keine API-Schlüssel. Notizen liegen unverschlüsselt im lokalen Browser-Speicher; dort dürfen keine Passwörter, Schlüssel oder sensiblen Fachdaten abgelegt werden. Die JSON-Sicherung umfasst nur diese Notizen und ist kein vollständiges Betriebssystem-Backup.
+
+## Einbindung und Prüfung
+
+- Runtime: `haldo-developer-workbench.js`
+- App-ID: `devtools`
+- A–Z: genau ein Eintrag unter Z; Code-Editor, Terminal, API-Tester und Debugger bleiben Unterwerkzeuge.
+- Browser-Test: `scripts/test-developer-workbench-browser.mjs`
+- Zentrale Inventur und formale App-Abnahme verbleiben im HalDo System Center.

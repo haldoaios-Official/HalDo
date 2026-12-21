@@ -55,3 +55,5 @@ Die zentralen Dienste bleiben geteilt; jede App behält ihre eigene ID, Fachdate
 - Welcome, goldener Engel, persönliche Fotos und gemeinsame Voice-Engine: `../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md`
 
 Die Legacy-Seite `haldo-clone.html` ist als vorhandener Standalone-Einstieg dokumentiert, aber nicht als vollständig integrierte Registry-App freigegeben. Die bestehende Voice-ID und die Legacy-Cloud-/Provider-Key-Pfade sind kein Nachweis einer verifizierten eigenen Stimme oder einer sicheren Produktionsverbindung.
+
+- `developer-workbench/` – die einzige kanonische Entwickler-App mit stabiler Registry-ID `devtools`; Projektinventur (read-only), Registry-/Dateiduplikat-Prüfung, vorhandene Code-/Terminal-/API-/Debug-Werkzeuge und lokale Notizsicherung. Code-Editor, Terminal, API-Tester und Debugger bleiben Unterwerkzeuge; es gibt keine parallelen A–Z-App-IDs.
