@@ -68,16 +68,8 @@ try {
     if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
     window.HalDo.Launch(app);
   });
-  const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:10000});
-  await appWelcome.click();
-  // The app welcome marks its exit synchronously; app creation follows after
-  // the overlay's 460 ms removal timer. Wait for the real exit state here, then
-  // let the subsequent assembledRoot assertion verify that the app opened.
-  await page.waitForFunction(() => {
-    const overlay = document.getElementById('haldo-v161-welcome');
-    return !overlay || overlay.classList.contains('h161-leaving');
-  }, null, {timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Anatomy after OS startup must not create another full-screen Welcome.');
 
   // The canonical app route now opens the assembled source-space skeleton.
   // Its root is intentionally distinct from the legacy single-model viewer.
@@ -85,9 +77,22 @@ try {
   await assembledRoot.waitFor({state:'visible',timeout:20000});
   const assembledRootId = await assembledRoot.getAttribute('id');
   assert.ok(assembledRootId,'The canonical assembled skeleton viewer must expose a stable root ID for scoped browser assertions.');
-  await assembledRoot.locator('.hsa-hero strong').filter({
-    hasText:'Farbige Anatomie Pro Max Professionell'
-  }).waitFor({state:'visible',timeout:10000});
+  const anatomyMountDiagnostics=await assembledRoot.evaluate(root=>({
+    rootId:root.id,
+    text:(root.innerText||'').slice(0,1400),
+    html:root.innerHTML.slice(0,1800),
+    hero:!!root.querySelector('.hsa-hero'),
+    status:root.querySelector('[data-hsa-status]')?.textContent||'',
+    ownerTitle:root.closest('.win-pro,.window')?.querySelector('.win-title-pro,.win-title')?.textContent?.trim()||''
+  }));
+  console.log('ANATOMY_MOUNT_DIAGNOSTICS '+JSON.stringify(anatomyMountDiagnostics));
+  console.log('ANATOMY_PAGE_ERRORS '+JSON.stringify(errors));
+  console.log('ANATOMY_CONSOLE_ERRORS '+JSON.stringify(consoleErrors));
+  await assembledRoot.locator('.hsa-hero').waitFor({state:'visible',timeout:10000});
+  const anatomyWindowTitle=await assembledRoot.evaluate(root=>
+    root.closest('.win-pro,.window')?.querySelector('.win-title-pro,.win-title')?.textContent?.trim()||'');
+  assert.match(anatomyWindowTitle,/Farbige Anatomie Pro Max Professionell/,
+    'The real Anatomy product name belongs in the shared app window titlebar.');
   const anatomyPortrait=assembledRoot.locator('[data-hsa-persona-portrait]');
   await anatomyPortrait.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(() => {
@@ -1897,22 +1902,14 @@ try {
   const coldWelcome = coldPage.locator('#haldo-v161-welcome .h161-button');
   await coldWelcome.waitFor({state:'visible',timeout:10000});
   await coldWelcome.click();
-  await coldPage.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !overlay || getComputedStyle(overlay).opacity==='0';
-  },null,{timeout:10000});
+  await coldPage.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   await coldPage.evaluate(() => {
     const app=window.HalDo.Registry.featured.find(entry=>entry.id==='anatomy');
     if(!app)throw new Error('The Anatomy registry entry is missing during cold-start test.');
     window.HalDo.Launch(app);
   });
-  const coldAppWelcome=coldPage.locator('#haldo-v161-welcome .h161-button');
-  await coldAppWelcome.waitFor({state:'visible',timeout:10000});
-  await coldAppWelcome.click();
-  await coldPage.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !overlay || overlay.classList.contains('h161-leaving');
-  },null,{timeout:5000});
+  assert.equal(await coldPage.locator('#haldo-v161-welcome').count(),0,
+    'The Anatomy launcher must not create a second full-screen Welcome after cold OS startup.');
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {
