@@ -167,7 +167,13 @@ async function mobileLayout(page,appId,selector,name){
     await win.locator('[data-tab="song"]').click();
     await win.locator(selector).waitFor({state:'visible',timeout:10000});
   }
-  await page.waitForTimeout(100);
+  // The shared window manager uses a short overshoot entrance animation.
+  // Measure the settled border box, not the temporary transform during entry.
+  await win.evaluate(async node=>{
+    const pending=node.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(pending.map(animation=>animation.finished.catch(()=>{})));
+  });
+  await page.waitForTimeout(20);
   const geometry=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const root=node.querySelector('.hdx-root,.hdp154-root,.hv158,.hemo-root,.hdms-root');
