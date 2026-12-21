@@ -1402,3 +1402,12 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Produktfreigabe bleibt unverändert: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – Identity-Offboarding: Statusübergänge vollständig abdecken (CI ausstehend)
+
+- Die SQLite-/D1-Vertragsprüfung wurde erweitert: Neben dem bereits geprüften Übergang `active → revoked` prüft sie jetzt zusätzlich `active → suspended` und `active → invited`.
+- Für beide zusätzlichen Zustände werden frische, tenantgebundene API-Tokens, Consents und Provider-Verbindungen angelegt. Der Test verlangt jeweils den Widerruf in Tenant 1; Konto-Session, Membership und API-Token in Tenant 2 müssen unberührt bleiben. Die Reaktivierung der Membership darf die neuen Widerrufe nicht zurücknehmen.
+- Der SQL-Trigger und die Worker-Runtime bleiben unverändert. Geändert werden der SQLite-Vertragstest, die Beschreibung der Schemaabdeckung, das Projektjournal und die Bytegröße im Katalog.
+- **Noch nicht bestanden:** Erst die neue vollständige Cloudflare-/Identity-CI auf dem Folgecommit kann die erweiterten Fälle als erfolgreich belegen. Bis dahin bleibt der letzte bestätigte Schema-Nachweis 13/13 auf dem vorherigen Runtime-Commit.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**

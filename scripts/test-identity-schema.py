@@ -919,6 +919,87 @@ def main():
         "UPDATE consents SET revoked_at_ms=NULL WHERE consent_id='consent-provider-u2'"
     )
 
+
+    # The other supported non-active transitions must retire fresh tenant grants too.
+    # This exercises suspended and invited separately after reactivating only the
+    # membership row; previously revoked records stay revoked.
+    for status, suffix, issued_at, token_byte in (
+        ("suspended", "susp", now + 20, b"p"),
+        ("invited", "invite", now + 30, b"q"),
+    ):
+        token_id = "at-u2-t1-" + suffix
+        consent_id = "consent-provider-u2-" + suffix
+        connection_id = "pc-u2-" + suffix
+        revoked_at = issued_at + 1
+        db.execute(
+            """INSERT INTO api_tokens(
+               api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+               scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+               ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            (token_id, "t1", "u2", token_byte * 32, "hdo_" + suffix,
+             "Tenant one " + status + " token", '["apps:read"]', '["chat-pro"]',
+             issued_at, issued_at + 86_400_000)
+        )
+        db.execute(
+            "INSERT INTO consents(consent_id,user_id,tenant_id,provider_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (consent_id, "u2", "t1", "elevenlabs", "speech", "provider-connection",
+             '["provider_credential","provider_data"]', "v1", issued_at, issued_at)
+        )
+        db.execute(
+            """INSERT INTO provider_connections(
+               connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
+               credential_kind,connection_status,operator_secret_ref,created_at_ms,last_tested_at_ms
+               ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (connection_id, "t1", "u2", consent_id, "elevenlabs", "speech",
+             "operator_secret", "verified", "HALDO_TEST_ELEVENLABS_KEY_" + suffix.upper(),
+             issued_at, issued_at)
+        )
+        db.execute(
+            "UPDATE tenant_memberships SET membership_status=?,updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+            (status, revoked_at)
+        )
+        assert db.execute(
+            "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t1' AND user_id='u2'"
+        ).fetchone() == (status,)
+        assert db.execute(
+            "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id=?",
+            (token_id,)
+        ).fetchone() == (revoked_at,)
+        assert db.execute(
+            "SELECT revoked_at_ms FROM consents WHERE consent_id=?",
+            (consent_id,)
+        ).fetchone() == (revoked_at,)
+        assert db.execute(
+            "SELECT connection_status,revoked_at_ms FROM provider_connections WHERE connection_id=?",
+            (connection_id,)
+        ).fetchone() == ("revoked", revoked_at)
+        if status != "invited":
+            db.execute(
+                "UPDATE tenant_memberships SET membership_status='active',updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+                (revoked_at + 1,)
+            )
+            assert db.execute(
+                "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id=?",
+                (token_id,)
+            ).fetchone() == (revoked_at,)
+            assert db.execute(
+                "SELECT revoked_at_ms FROM consents WHERE consent_id=?",
+                (consent_id,)
+            ).fetchone() == (revoked_at,)
+            assert db.execute(
+                "SELECT connection_status FROM provider_connections WHERE connection_id=?",
+                (connection_id,)
+            ).fetchone() == ("revoked",)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM sessions WHERE session_id='s-u2'"
+    ).fetchone() == (None,)
+    assert db.execute(
+        "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t2' AND user_id='u2'"
+    ).fetchone() == ("active",)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id='at-u2-t2'"
+    ).fetchone() == (None,)
+
     print("PASS tenant membership revocation retires only tenant-scoped API tokens, provider links and consent-backed profiles; account sessions and other tenants remain separate.")
 
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
