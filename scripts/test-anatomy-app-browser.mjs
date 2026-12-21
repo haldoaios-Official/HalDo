@@ -589,6 +589,17 @@ try {
     'The optional pregnancy source group must be identified as manifest-only until separately loaded.');
   console.log('PASS Source coverage matrix: all 15 male systems / 2,234 parts and 18 female provenance groups / 1,220 parts; manifest-only status is not misreported as loaded geometry.');
 
+  const pediatricLayerCountBeforePreview=await root.getAttribute('data-atlas-layer-count');
+  const pediatricCoverageCard=root.locator('.hdx-profile-availability [data-pediatric-asset-provenance]');
+  assert.equal(await pediatricCoverageCard.count(),1,
+    'The visible Anatomy coverage card must disclose the completed 178-file pediatric asset audit.');
+  const pediatricCoverageText=await pediatricCoverageCard.innerText();
+  assert.match(pediatricCoverageText,/178\/178 Einzeldateien/);
+  assert.match(pediatricCoverageText,/POSITION-Punktwolke.*Dreiecksflächen-Signatur/s);
+  assert.match(pediatricCoverageText,/adult_male/);
+  assert.match(pediatricCoverageText,/178\/178 Welt-Geometrien/);
+  assert.match(pediatricCoverageText,/not_age_verified/);
+
   const pediatricProfiles=['neonate','infant','toddler','child'];
   for(const profile of pediatricProfiles){
     const button=root.locator('[data-human-atlas-profile-preview="'+profile+'"]');
@@ -596,6 +607,18 @@ try {
     assert.equal(await button.isDisabled(),false,'Pediatric learning access must not be locked: '+profile);
     await button.click();
     assert.match(await root.locator('[data-pediatric-learning-card]').innerText(),/Lernmodus geöffnet/);
+    assert.equal(await root.getAttribute('data-atlas-layer-count'),pediatricLayerCountBeforePreview,
+      'Pediatric learning previews must not load or swap adult-derived or unvalidated GLB geometry.');
+    if(profile==='neonate'){
+      const neonateProvenance=root.locator('[data-pediatric-learning-card] [data-pediatric-asset-provenance]');
+      assert.equal(await neonateProvenance.count(),1);
+      const neonateProvenanceText=await neonateProvenance.innerText();
+      assert.match(neonateProvenanceText,/178 Einzeldateien/);
+      assert.match(neonateProvenanceText,/178\/178.*POSITION-Punktwolke.*Dreiecksflächen-Signatur/s);
+      assert.match(neonateProvenanceText,/adult_male/);
+      assert.match(neonateProvenanceText,/not_age_verified/);
+      assert.match(neonateProvenanceText,/kein Ganzkörper-GLB/);
+    }
     const sourcePanel=root.locator('[data-pediatric-source-candidates]');
     assert.match(await sourcePanel.innerText(),/Externe Forschungsquellen · nicht in HalDo geladen/);
     const expectedSources={
@@ -2266,6 +2289,41 @@ try {
   await coldRoot.locator('[data-source-axis="-Z"]').click();
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'-Z');
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot);
+  // Save a real isolated source-space preview and machine-readable provenance.
+  const previewDirectory=path.join(ROOT,'artifacts','haldo-pelvis-source-preview');
+  await fs.mkdir(previewDirectory,{recursive:true});
+  const previewImagePath=path.join(previewDirectory,'pelvis-source-space.png');
+  const previewEvidencePath=path.join(previewDirectory,'pelvis-source-space-evidence.json');
+  await coldRoot.locator('[data-anatomy-view]').screenshot({
+    path:previewImagePath,
+    animations:'disabled'
+  });
+  const previewImage=await fs.readFile(previewImagePath);
+  assert.deepEqual([...previewImage.subarray(0,8)],[137,80,78,71,13,10,26,10],
+    'The isolated pelvis source-space preview must be a real PNG image.');
+  const previewEvidence={
+    schemaVersion:1,
+    title:'HalDo – isolated pelvis GLB source-space preview',
+    status:pelvicStatus,
+    sourceMode:pelvicBefore.mode,
+    sourcePartCount:Number(pelvicBefore.count),
+    sourceView:'-Z',
+    cameraOnly:true,
+    registration:pelvicBefore.registration,
+    anatomicalApproval:pelvicBefore.approval==='true',
+    annotationMarkerCount:0,
+    sourceTransforms:sourceTransforms,
+    assets:pelvicAssetResponses.map(response=>({
+      path:new URL(response.url).pathname,
+      httpStatus:response.status
+    }))
+  };
+  await fs.writeFile(previewEvidencePath,JSON.stringify(previewEvidence,null,2)+'\n','utf8');
+  const previewEvidenceStat=await fs.stat(previewEvidencePath);
+  assert.ok(previewEvidenceStat.size>0,
+    'The isolated pelvis preview JSON evidence must be non-empty before artifact upload.');
+  console.log('PASS Isolated pelvis source-space PNG and JSON evidence saved: '+
+    previewImage.length+' PNG bytes / '+previewEvidenceStat.size+' JSON bytes.');
 
   await coldRoot.locator('[data-landmark-toggle]').click();
   await coldRoot.locator('[data-landmark-panel]').waitFor({state:'visible',timeout:10000});

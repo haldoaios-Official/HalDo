@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5e961d78f957caf5099a917bb26d6839199d8129",
-    "ref": "main"
+    "commit": "ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0",
+    "ref": "fix/anatomy-pediatric-provenance-20261221"
   },
   "fileCount": 1017,
   "statusCounts": {
@@ -94,7 +94,7 @@
       "type": "GitHub Actions Workflow",
       "area": "Anatomy source-space and landmark quality checks",
       "status": "quality-tooling",
-      "size": 3285
+      "size": 3360
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
@@ -262,7 +262,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 94153
+      "size": 97961
     },
     {
       "path": "app-manager.js",
@@ -661,7 +661,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 18770
+      "size": 19962
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
@@ -1214,7 +1214,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 170456
+      "size": 171533
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1256,7 +1256,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 25177
+      "size": 25370
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
@@ -6198,7 +6198,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 154886
+      "size": 158209
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",

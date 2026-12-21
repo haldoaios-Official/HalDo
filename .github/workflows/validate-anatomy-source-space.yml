@@ -71,12 +71,13 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Run real HalDo shell anatomy browser regression
+        id: anatomy-browser
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Upload isolated pelvis source-space browser preview
-        if: always()
+        if: always() && steps.anatomy-browser.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: haldo-pelvis-source-space-preview
           path: artifacts/haldo-pelvis-source-preview/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7

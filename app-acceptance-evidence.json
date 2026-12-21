@@ -96,7 +96,12 @@
         "PR-Head 83aa327: aktueller vollständiger Chromium-Lauf bestätigt 15/15 männliche Human-Atlas-Systeme mit 2.234 Meshes sowie 17/17 weibliche provenance-getrennte Referenzgruppen mit 1.212 Meshes; optionale Schwangerschaftsreferenzen bleiben getrennt.",
         "179 lokale GLB-Teile werden im sichtbaren WebGL-Skelett aufgeführt und geladen; vier Becken-GLBs bleiben in einer separaten Quellgruppe mit unveränderten Quelltransformationen.",
         "36 regionale Kandidaten sind an exakte SHA-gepinnte GLB-Pfade und Quellräume gebunden; manipulierte Beobachtungs-JSON-Importe werden ohne Überschreiben des bisherigen Zustands abgewiesen.",
-        "Vier Knochenrand-Komponenten sind SHA-gepinnt und gegen 123 Laufzeit-POSITION-Indizes/Koordinaten geprüft; sie bleiben ausdrücklich anatomisch unklassifizierte Geometrie."
+        "Vier Knochenrand-Komponenten sind SHA-gepinnt und gegen 123 Laufzeit-POSITION-Indizes/Koordinaten geprüft; sie bleiben ausdrücklich anatomisch unklassifizierte Geometrie.",
+        "PR-Head b9aa414: 34/34 kanonische Chromiumprüfungen bestanden; freigegebenes persönliches Porträt dekodiert.",
+        "PR-Head b9aa414: alle 179 lokalen GLB-Teile im sichtbaren WebGL-Skelett-Viewer geladen.",
+        "PR-Head 5f71e7fbabb293f4adfbfa0edd3b70bfe851d3fa: Colorful-Anatomy-Chromiumlauf 34/34; freigegebenes PersonalPhotoLibrary-Porträt 240×320 dekodiert; responsive Arbeitsfläche bei 1024×768, 1366×768 und 1920×1080 geprüft.",
+        "PR-Head 5f71e7fbabb293f4adfbfa0edd3b70bfe851d3fa: der zusammengesetzte Skeleton-Browserlauf lud alle 179/179 lokalen GLB-Teile im sichtbaren WebGL-Viewer; vier Becken-GLBs bleiben in separater Quellgruppe mit unveränderten Quelltransformationen.",
+        "Anatomy Source-Space Run 50736288606: 15/15 Workflow-Schritte und 34/34 Browserchecks bestanden; vier gepinnte Becken-GLBs bleiben quellgetrennt, Kameraachsen ändern keine Quelltransformationen, nur der linke ASIS ist für Erfassung aktiviert; Hintergrund-/Fremd-Mesh-Raycasts erzeugen keine Landmarken."
       ],
       "openGates": [
         "registry",
@@ -235,14 +240,58 @@
             "Der sichtbare zusammengesetzte WebGL-Skelett-Viewer lädt alle 179 lokalen GLB-Teile.",
             "Vier Becken-GLBs bleiben in einer getrennten Quellgruppe und werden nicht mit dem Körperrahmen vermischt.",
             "Manipulierte regionale Beobachtungsimporte werden fail-closed abgewiesen und überschreiben keine vorherigen Beobachtungen.",
-            "Keine ungefangenen Browserfehler in den beiden Anatomie-Testphasen."
+            "Keine ungefangenen Browserfehler in den beiden Anatomie-Testphasen.",
+            "Aktueller PR-Head: 34/34 kanonische Anatomie-Chromiumprüfungen; persönliches 240×320-Porträt wurde dekodiert.",
+            "Sichtbarer zusammengesetzter WebGL-Skelett-Viewer lädt 179/179 lokale GLB-Teile; Becken-GLBs bleiben in getrennter Quellgruppe.",
+            "Auf dem exakten PR-Test-Head c04a4177ad83d95f13fc4b3eb3b9eb4e75aab77c: 34/34 Haupt-Shell-/Chromium-Checks; alle 179/179 lokalen GLB-Knochenteile sichtbar geladen. Vier Pelvis-GLBs bleiben in separater, nicht registrierter Quellgruppe; Original-Node-Transforms bleiben bei kameraexklusiven Achsenwechseln unverändert; nur der dokumentierte linke ASIS-Punkt ist scharfgestellt, Hintergrund-/Falsch-Mesh-Raycasts erzeugen keine Landmarke."
           ],
-          "lastSuccessfulCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290",
+          "lastSuccessfulCommit": "4e8e27ad9505d658b1e6bb3cf7be719c5ee91ec4",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50804236484",
           "note": "34/34 kanonische Chromium-Prüfungen im aktuellen PR-Lauf; die Skelett-Regression bestätigt zusätzlich alle 179/179 lokalen GLB-Teile im sichtbaren WebGL-Viewer. Vier Becken-GLBs bleiben quellgetrennt; manipulierte Imports fail-closed. Dies ist keine medizinische oder klinische Fachfreigabe."
         }
       ],
-      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt. 31/31 Human-Atlas-Browserprüfungen bestätigen auch die pädiatrischen externen Quellenkarten mit Lizenz-/Datenhinweisen. Alle neun offenen Freigabe-Gates bleiben bestehen; keine externen Pädiatrie-Modelle/Bilddaten wurden importiert. Aktueller Human-Atlas-Speziallauf: 33/33 Prüfungen erfolgreich (Run 48963188158); HDBR und NCI PHANTOM werden als externe Lern-/Forschungsreferenzen angezeigt, nicht als integrierte oder klinisch freigegebene HalDo-Geometrie. 33/33 spezialisierte Human-Atlas-Browserprüfungen erfolgreich; NCI-PHANTOM/HDBR sind externe, nicht importierte Schwangerschaftsreferenzen. GitHub-Pages-Smoke-Test erfolgreich. Alle neun offenen Freigabe-Gates bleiben bestehen."
+      "note": "Automated geometry and source-space checks do not establish clinical or age-specific validity. Structural audit: all 178 baby/neonate-labelled GLBs have local vertex-position and triangle-topology signatures matching their paired adult_male assets at 1e-6 quantization; node transforms may differ in world space. This does not establish age-appropriate infant morphometry. Pediatric entries remain explicitly derived/unverified; no independently validated infant anatomy is claimed. All nine app release gates remain open.",
+      "knownLimitations": [
+        "Die weiblich benannten Knochen-GLBs (179/179) sind laut eingebetteter GLB-Provenienz Blender-Adaptionen aus adult_male; sie sind kein unabhängig dokumentiertes weibliches Knochen-/Ganzkörperspezimen.",
+        "Die 178 baby/neonate-markierten GLBs entsprechen in ihren lokalen Vertex-/Topologie-Signaturen den gleichnamigen adult_male-Assets und führen adapted_from adult_male; kein validiertes Säuglings-/Neugeborenen- oder morphometrisches Modell.",
+        "Männliche und weiblich benannte GLB-Ordner sind partielle Knochenprofile. Infant-/Neonate-Ganzkörpergeometrie ist nicht verfügbar und wird fail-closed nicht als Kinderanatomie geladen.",
+        "Externe pädiatrische, fetale und Schwangerschaftsquellen sowie die optionale 8-Mesh-Schwangerschaftsreferenz sind keine integrierten vollständigen Kinder-, Neugeborenen- oder Fetusmodelle."
+      ],
+      "assetProvenanceAudit": {
+        "workflowRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50661762767",
+        "auditedInInventoryRun": true,
+        "structurallyCheckedGlbFiles": 537,
+        "femaleNamedBoneGlbs": 179,
+        "femaleNamedGlbsAdaptedFromAdultMale": 179,
+        "femaleNamedIndependentSpecimenClaim": false,
+        "babyNeonateBoneGlbs": 178,
+        "babyNeonateGlbsMatchingAdultMaleLocalGeometry": 178,
+        "babyNeonateGlbsAdaptedFromAdultMale": 178,
+        "independentlyValidatedNeonatalSpecimen": false,
+        "infantNeonateWholeBodyGeometryAvailable": false,
+        "infantNeonateGeometryFailClosed": true,
+        "note": "Female-/Neonate-Namens- und Profilmetadaten sind keine Validierung eines unabhängigen biologischen Spezimens. Die weiblichen Human-Atlas-Referenzgruppen werden separat mit Quellenprovenienz geführt.",
+        "latestVerifiedCommit": "4e8e27ad9505d658b1e6bb3cf7be719c5ee91ec4",
+        "latestVerifiedRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50804236557"
+      },
+      "sourceSpaceBrowserEvidence": {
+        "workflowRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50736288606",
+        "workflowSteps": 15,
+        "browserChecks": 34,
+        "pelvisPinnedGlbs": 4,
+        "previewArtifact": {
+          "id": 17410822933,
+          "name": "haldo-pelvis-source-space-preview",
+          "sizeBytes": 76543,
+          "previewPngBytes": 77517,
+          "evidenceJsonBytes": 9807,
+          "sha256": "1956476cc9776dc549e349204eaf1368649cd57476af6fd105ba11723d88772f30",
+          "url": "https://github.com/haldoaios-Official/HalDo/actions/runs/50736288606/artifacts/17410822933"
+        },
+        "note": "PNG-/JSON-Evidenz wurde im Workflow erzeugt und als GitHub-Actions-Artefakt hochgeladen. Geometrie-/Quellraum-Evidenz, keine medizinische oder klinische Fachfreigabe.",
+        "latestVerifiedCommit": "4e8e27ad9505d658b1e6bb3cf7be719c5ee91ec4",
+        "latestVerifiedRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50804236470"
+      }
     },
     {
       "appId": "arztbuch",
