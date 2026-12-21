@@ -112,9 +112,8 @@ try{
   const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
   await pinned.waitFor({state:'visible',timeout:15000});
   await pinned.click();
-  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:15000});
-  await appWelcome.click();
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Anatomy after OS startup must not create another full-screen Welcome.');
 
   const root=page.locator('.hsa-root').last();
   await root.waitFor({state:'visible',timeout:30000});
