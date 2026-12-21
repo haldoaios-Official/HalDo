@@ -809,11 +809,10 @@ try{
     'The existing Keyboard Studio dynamic K assignment must remain exactly once.');
   pass('A–Z-Kategorie K enthält Emoji Pro Max und Keyboard Studio jeweils genau einmal.');
   // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
+  // Normal app launches must reach their dispatcher directly and must not reopen the OS startup welcome.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
-  await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
-  await chatLaunchWelcome.locator('.h161-button').click();
-  await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Chat Pro must not reopen the full-screen OS welcome.');
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:10000});
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
