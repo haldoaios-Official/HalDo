@@ -536,9 +536,19 @@ try{
   await setNamespace(page,ids.clientId,'logo-patent-pro');
   const tamper=await page.evaluate(async id=>{try{await window.HalDo.DataVault.get(id,'logo-patent-pro');return false;}catch(_){return true;}},ids.clientId);
   assert.equal(tamper,true);
+  const tamperedDelete=await page.evaluate(async id=>{
+    try{await window.HalDo.DataVault.deleteRecord(id,'logo-patent-pro');return {rejected:false};}
+    catch(error){return {rejected:true,message:error&&error.message||String(error)};}
+  },ids.clientId);
+  assert.equal(tamperedDelete.rejected,true,
+    'A forged cleartext namespace must not authorize deletion of another app\'s encrypted record.');
+  assert.equal((await page.evaluate(()=>window.HalDo.DataVault.getStatus())).recordCount,2,
+    'A tampered namespace delete attempt must leave both encrypted records intact.');
+  assert.ok((await rawRows(page)).some(row=>row.id===ids.clientId),
+    'The original encrypted record must remain available for metadata repair.');
   await setNamespace(page,ids.clientId,'anwaelte-pro');
   assert.equal((await page.evaluate(id=>window.HalDo.DataVault.get(id,'anwaelte-pro'),ids.clientId)).client,CLIENT_SECRET);
-  pass('Tampering with the cleartext namespace metadata is detected against the encrypted payload.');
+  pass('Tampered namespace metadata is rejected for both reads and deletes; the encrypted record remains intact.');
 
   const backup=await page.evaluate(()=>window.HalDo.DataVault.exportEncryptedBackup());
   assert.equal(backup.format,'HalDoDataVaultEncryptedBackup');assert.equal(backup.encrypted,true);assert.equal(backup.records.length,2);
