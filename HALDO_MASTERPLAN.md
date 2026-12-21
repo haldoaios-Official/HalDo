@@ -6,6 +6,7 @@
 **Live:** https://haldoaios-official.github.io/HalDo/  
 **Hauptdatei:** `index.html`  
 **Dokumentstatus:** Arbeitsplan und Bestandsinventar; kein Versprechen, dass jede aufgeführte Moduldatei bereits eine vollständig fertige App ist.
+**Aktueller Systemprüfstand:** 21.12.2026 – Gesamtprüfung und neuer Arbeitsplan: [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
@@ -924,3 +925,10 @@ Die Auth-/Identity-Migration schützt nun auch vor Rückgängigmachung sicherhei
 Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der Worker-CI-Workflow wendet sie auch mit Wrangler auf einer kurzlebigen lokalen D1-Testdatenbank an und führt anschließend PRAGMA foreign_key_check aus. Die Workflow-Testkonfiguration benutzt eine synthetische Datenbank-ID und wird nach dem Lauf entfernt. SQL-Dateien sind über .gitattributes auf LF festgelegt.
 
 **Statusgrenze:** Das ist ein lokaler Migrations-/Schema-Nachweis. Es ist weiterhin keine D1-Produktionsdatenbank, keine aktive Worker-Auth, kein Login und kein Deployment.
+
+
+## 2026-12-21 – Gesamtprüfung und Entwickler-Werkstatt
+
+Die aktuelle Gesamtprüfung ist als einzelnes versioniertes Dokument unter **docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md** geführt und innerhalb von **HalDo Entwickler Pro Max** im Bereich „Gesamtprüfung & Masterplan“ verfügbar. Sie aktualisiert die frühere Welcome-/Living-Identity-, Experience-System-, AI-/Voice- und A–Z-Planung anhand des tatsächlichen main-Quellstands. Historische Abschnitte bleiben nachvollziehbar und werden nicht als aktueller Live-Status missverstanden.
+
+Die neue Prüfung stellt Vollbild-Welcome-Aufrufe, generische Launcher-Fallbacks, Foto-/Logo-Darstellung, mehrschichtige Launch-Hooks, offene A–Z-Prototypen und veraltete Acceptance-Snapshots gegenüber. Laufzeitkorrekturen werden anschließend in getrennten, gezielt getesteten Pull Requests durchgeführt.
