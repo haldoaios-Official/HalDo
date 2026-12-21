@@ -71,6 +71,12 @@ assert.match(welcome, /var previousLaunch=H\.Launch/,
   'The existing launcher must be captured before the welcome wrapper');
 assert.match(welcome, /previousLaunch\.apply\(self,args\)/,
   'The original launcher arguments and receiver must be preserved');
+const welcomeLaunchStart=welcome.indexOf('var previousLaunch=H.Launch;');
+const welcomeLaunchEnd=welcome.indexOf("try{if(H.AppVoice",welcomeLaunchStart);
+assert.ok(welcomeLaunchStart>=0&&welcomeLaunchEnd>welcomeLaunchStart,
+  'The direct app-launch wrapper must remain easy to audit');
+assert.doesNotMatch(welcome.slice(welcomeLaunchStart,welcomeLaunchEnd), /showWelcome\(app,/,
+  'Normal app launches must not reopen the full-screen welcome overlay');
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
 
