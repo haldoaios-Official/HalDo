@@ -6247,7 +6247,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14420
+      "size": 14416
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",
@@ -6268,7 +6268,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 183158
+      "size": 182996
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6471,7 +6471,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15021
+      "size": 14760
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
@@ -6541,7 +6541,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13193
+      "size": 13120
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
@@ -6716,7 +6716,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23308
+      "size": 22967
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
