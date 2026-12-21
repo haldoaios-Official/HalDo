@@ -54,6 +54,10 @@ try{
   assert.equal(registry.legacyAlias,true);
   pass('Eine sichtbare App-ID devtools; kein separater API-Tester und keine doppelte Registry- oder Z-Kategorie-Zuordnung.');
 
+  await page.evaluate(()=>window.HalDo.AppBrowser.openCategory('S',window.HalDo.Registry.getCategories().S));
+  assert.equal(await page.locator('[data-open-app="Terminal"]').count(),0,'Legacy A-Z category S must not list Terminal as a separate app.');
+  pass('Legacy A-Z category S no longer duplicates the Workbench Terminal subtool.');
+
   await page.evaluate(()=>window.HalDo.AppBrowser.openCategory('Z',window.HalDo.Registry.getCategories().Z));
   const developerTile=page.locator('[data-open-app="HalDo Entwickler Pro Max"]');
   await developerTile.waitFor({state:'visible',timeout:10000});
