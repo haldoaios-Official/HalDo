@@ -90,7 +90,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $version = '2026.3.2'
           $installer = Join-Path $env:RUNNER_TEMP "nvda_$version.exe"
-          $uri = "https://download.nvaccess.org/releases/stable/nvda_$version.exe"
+          $uri = "https://download.nvaccess.org/releases/$version/nvda_$version.exe"
           Invoke-WebRequest -Uri $uri -OutFile $installer
           $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
           $actual = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLowerInvariant()
