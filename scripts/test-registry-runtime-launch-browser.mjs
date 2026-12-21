@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
 
 let browser;
 const pageErrors=[];
-const report={registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[]};
+const report={registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],registryClickFailures:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 try{
@@ -52,92 +52,99 @@ try{
 
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0};
+    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0};
     for(const app of registry){
-      // Start each case from a clean window layer using the shared window manager.
+      // Reset all app windows, then open the same Registry surface used by the OS.
       await page.evaluate(()=>{
         const H=window.HalDo;
         const nodes=[...document.querySelectorAll('#winLayer .win-pro,#winLayer .window')];
         for(const node of nodes){if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);}
       });
-      await sleep(80);
-      const outcome=await page.evaluate(async({id,name})=>{
-        const H=window.HalDo;
-        const layer=document.getElementById('winLayer');
-        const visible=()=>[...(layer?.querySelectorAll('.win-pro,.window')||[])].filter(node=>{
-          const style=getComputedStyle(node),rect=node.getBoundingClientRect();
-          return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+      await sleep(100);
+      try{
+        await page.evaluate(()=>{
+          const H=window.HalDo;
+          if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
+          H.AppBrowser.open();
         });
-        const before=new Set(visible().map(node=>node.id||node));
-        let thrown='',asyncThrown='';
-        const notices=[],greetingCalls=[],consoleMessages=[],moduleCalls=[],winOpenCalls=[];
-        const toast=H.Toast,originalToastShow=toast&&toast.show;
-        const originalGreeting=H.Greeting,originalConsoleInfo=console.info;
-        const win=H.Win,originalWinOpen=win&&win.open;
-        const wrappedOpeners=[];
-        const routeIds=H.SystemV157&&typeof H.SystemV157.routes==='function'?H.SystemV157.routes():[];
-        const routeConfigured=routeIds.includes(id);
-        const directOpener=!!(H[id]&&typeof H[id].open==='function');
-        const diagnostics={routeConfigured,directOpener,greetingAvailable:typeof H.Greeting==='function',toastAvailable:!!(toast&&typeof originalToastShow==='function')};
-        // Observe the actual shared-window API and all loaded module openers.
-        // The dispatcher may resolve Registry IDs through an alias in ROUTES,
-        // so checking only H[id].open is not sufficient evidence.
-        if(win&&typeof originalWinOpen==='function')win.open=function(...args){
-          winOpenCalls.push({title:String(args[0]??''),options:args[2]&&typeof args[2]==='object'?{w:args[2].w,h:args[2].h}:null});
-          return originalWinOpen.apply(this,args);
-        };
-        Object.keys(H).forEach(moduleName=>{
-          const module=H[moduleName];
-          if(!module||typeof module!=='object'||typeof module.open!=='function')return;
-          const original=module.open;
-          const wrapped=function(...args){moduleCalls.push({module:moduleName,argsCount:args.length});return original.apply(this,args);};
-          try{module.open=wrapped;if(module.open===wrapped)wrappedOpeners.push({module,original,wrapped});}catch(_){}
+        await page.waitForFunction(id=>[...document.querySelectorAll('[data-launch]')].some(node=>node.getAttribute('data-launch')===id),app.id,{timeout:10000});
+        const tileIndex=await page.locator('[data-launch]').evaluateAll((nodes,id)=>nodes.findIndex(node=>node.getAttribute('data-launch')===id),app.id);
+        if(tileIndex<0)throw new Error('Registry tile not rendered for app ID: '+app.id);
+        await page.evaluate(()=>{
+          const H=window.HalDo;
+          const state={calls:[],errors:[]};
+          const original=H.Launch;
+          H.__registryRuntimeAudit=state;
+          H.Launch=function(app){
+            state.calls.push({id:String(app&&app.id||''),name:String(app&&(app.n||app.name)||'')});
+            try{return original.apply(this,arguments);}
+            catch(error){state.errors.push(String(error&&error.stack||error&&error.message||error));throw error;}
+          };
         });
-        console.info=function(...args){consoleMessages.push(args.map(value=>String(value??'')).join(' '));return originalConsoleInfo.apply(console,args);};
-        if(typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
-        if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
-        try{
-          const app=H.Registry.featured.find(item=>item&&item.id===id);
-          if(!app)throw new Error('Registry entry disappeared before launch');
-          const returned=H.Launch(app);
-          // A few valid app openers return long-lived promises. Do not wait for
-          // window lifetime; observe only an early asynchronous rejection.
-          if(returned&&typeof returned.then==='function'){
-            returned.catch(error=>{asyncThrown=String(error?.stack||error?.message||error);});
-          }
-        }catch(error){thrown=String(error?.stack||error?.message||error);}
-        await new Promise(resolve=>setTimeout(resolve,220));
-        if(!thrown&&asyncThrown)thrown=asyncThrown;
-        const windows=visible();
-        const opened=windows.filter(node=>!before.has(node.id||node));
-        const titles=opened.map(node=>({
-          id:node.id||'',
-          title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
-          text:(node.innerText||'').trim().slice(0,500)
-        }));
-        const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
-        if(toast&&originalToastShow)toast.show=originalToastShow;
-        if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
-        if(win&&originalWinOpen)win.open=originalWinOpen;
-        wrappedOpeners.forEach(({module,original,wrapped})=>{if(module.open===wrapped)module.open=original;});
-        console.info=originalConsoleInfo;
-        const allNotices=notices.concat(consoleMessages);
-        const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message))||consoleMessages.some(message=>/noch keine eigenständige Implementierung/i.test(message));
-        const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message))||consoleMessages.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
-        return {id,name,thrown,opened:titles,notices:allNotices,greetingCalls,moduleCalls,winOpenCalls,unavailable,failed,generic,diagnostics};
-      },app);
-      result.checked++;
-      if(outcome.thrown){report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.thrown.slice(0,1200)});}
-      if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
-      else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened,diagnostics:outcome.diagnostics});}
-      else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
-      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls,moduleCalls:outcome.moduleCalls,winOpenCalls:outcome.winOpenCalls});}
-      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,moduleCalls:outcome.moduleCalls,winOpenCalls:outcome.winOpenCalls,diagnostics:outcome.diagnostics});
+        const before=await page.evaluate(()=>{
+          const layer=document.getElementById('winLayer');
+          const nodes=[...(layer?.querySelectorAll('.win-pro,.window,[role="dialog"]')||[])];
+          return nodes.filter(node=>{
+            const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+            return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+          }).map(node=>node.id||node);
+        });
+        await page.locator('[data-launch]').nth(tileIndex).click({timeout:8000});
+        result.registryClicks++;
+        await sleep(350);
+        const outcome=await page.evaluate(beforeIds=>{
+          const H=window.HalDo;
+          const layer=document.getElementById('winLayer');
+          const visible=()=>[...(layer?.querySelectorAll('.win-pro,.window,[role="dialog"]')||[])].filter(node=>{
+            const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+            return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+          });
+          const before=new Set(beforeIds);
+          const notices=[],consoleMessages=[],greetingCalls=[];
+          const toast=H.Toast,originalToastShow=toast&&toast.show;
+          const originalConsoleInfo=console.info,originalGreeting=H.Greeting;
+          const audit=H.__registryRuntimeAudit||{calls:[],errors:[]};
+          const originalLaunch=H.Launch;
+          console.info=function(...args){consoleMessages.push(args.map(value=>String(value??'')).join(' '));return originalConsoleInfo.apply(console,args);};
+          if(toast&&typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
+          if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
+          const windows=visible();
+          const opened=windows.filter(node=>!before.has(node.id||node));
+          const titles=opened.map(node=>({
+            id:node.id||'',
+            title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
+            text:(node.innerText||'').trim().slice(0,500)
+          }));
+          if(toast&&originalToastShow)toast.show=originalToastShow;
+          if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
+          console.info=originalConsoleInfo;
+          H.Launch=originalLaunch;
+          delete H.__registryRuntimeAudit;
+          const allNotices=notices.concat(consoleMessages);
+          const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message))||consoleMessages.some(message=>/noch keine eigenständige Implementierung/i.test(message));
+          const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message))||consoleMessages.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
+          const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
+          return {opened:titles,notices:allNotices,greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic};
+        },before);
+        result.checked++;
+        if(outcome.errors.length)report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.errors.join(' | ').slice(0,1200)});
+        if(!outcome.calls.some(call=>call.id===app.id)){
+          report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason:'The visible Registry tile click did not reach H.Launch for this app.',launchCalls:outcome.calls});
+        }
+        if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,greetingCalls:outcome.greetingCalls});}
+        else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened,launchCalls:outcome.calls});}
+        else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,launchCalls:outcome.calls});}
+        else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});}
+        if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});
+      }catch(error){
+        report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason:String(error&&error.stack||error&&error.message||error).slice(0,1200)});
+      }
     }
     report.viewports.push(result);
   }
 
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors during Registry launches: '+pageErrors.join(' | '));
+  assert.deepEqual(report.registryClickFailures,[],'Every Registry tile must reach its real launch handler: '+JSON.stringify(report.registryClickFailures,null,2));
   assert.deepEqual(report.launchExceptions,[],'App launch handlers must not throw or time out: '+JSON.stringify(report.launchExceptions,null,2));
   assert.deepEqual(report.launchFailures,[],'Registry entries must not fail silently or report an unavailable launch: '+JSON.stringify(report.launchFailures,null,2));
   assert.deepEqual(report.noVisibleWindow,[],'Every Registry entry must open a real window or explicitly report that it is not implemented: '+JSON.stringify(report.noVisibleWindow,null,2));
