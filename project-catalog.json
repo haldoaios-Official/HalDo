@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "90537b0e64e65376ffa61cbabe557681e7365d1d",
+    "commit": "3212affa2f403a35b7b74be840d765a5dd4462bb",
     "ref": "fix/welcome-launch-once-20261221"
   },
   "fileCount": 1018,
@@ -1788,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1103861
+      "size": 1104042
     },
     {
       "path": "init.js",
