@@ -449,7 +449,7 @@ for (const record of professionalSuiteRecords) {
   assert.deepEqual([suite.passedChecks, suite.totalChecks], [67, 67]);
   assert.equal(suite.lastSuccessfulCommit, '56f277daf3518fa01a91581e0e056a4d62f5c08e');
   assert.equal(suite.lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50711580350');
-  assert.ok(record.verifiedScopes.some((scope) => /5\\.000-Datensatz-Grenze.*atomar/.test(scope)),
+  assert.ok(record.verifiedScopes.some((scope) => /5\.000-Datensatz-Grenze.*atomar/.test(scope)),
     'Every Professional Suite entry must include the newly verified atomic DataVault record-capacity regression.');
 }
 
