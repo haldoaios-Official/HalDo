@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0",
-    "ref": "main"
+    "commit": "e9415a4ceea86a2a33ae077ce4772c14b0e7b932",
+    "ref": "fix/welcome-launch-once-20261221"
   },
   "fileCount": 1018,
   "statusCounts": {
@@ -1788,7 +1788,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104121
+      "size": 1103861
     },
     {
       "path": "init.js",
@@ -6485,7 +6485,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 153887
+      "size": 155295
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6744,7 +6744,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11556
+      "size": 11885
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
