@@ -99,14 +99,13 @@ async function launchDocuments(page){
     await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'documents',n:'HalDo Dokumente Pro',i:'📁'}));
-  // The v161 wrapper shows an app-specific welcome before invoking the real
-  // dispatcher. Complete that handoff, then wait for the actual IndexedDB UI.
-  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:10000});
-  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo Dokumente Pro/);
-  await appWelcome.click();
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Documents after OS startup must not create another full-screen Welcome.');
   const root=page.locator('.hdp156-root').last();
   await root.waitFor({state:'visible',timeout:20000});
+  const documentsWindowTitle=await root.evaluate(node=>node.closest('.win-pro')?.querySelector('.win-title-pro')?.textContent?.trim()||'');
+  assert.match(documentsWindowTitle,/HalDo Dokumente Pro/,
+    'The real Documents app window must show its own product name.');
   await root.locator('[data-doc-files]').waitFor({state:'visible',timeout:10000});
   return root;
 }
