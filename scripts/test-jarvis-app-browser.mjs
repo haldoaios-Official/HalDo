@@ -60,11 +60,8 @@ try{
   pass('Die Live-Registry enthält 96 eindeutige Apps einschließlich Jarvis, Foto-Galerie, Fitness, Reiseplaner, Packliste und API Tester.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:5000});
-  assert.ok((await welcome.locator('h1').innerText()).includes('HalDo Jarvis AI Pro Max'));
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Jarvis must not reopen the full-screen OS startup welcome.');
   const appRoot=page.locator('.hdj-root').last();
   await appRoot.waitFor({state:'visible',timeout:10000});
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
@@ -104,7 +101,7 @@ try{
     'Jarvis mobile workspace must not overflow horizontally.');
   pass('Bei 390 px stapeln sich Navigation, Arbeitsfläche und Kontext ohne horizontales Überlaufen.');
   await page.setViewportSize({width:1440,height:1000});
-  pass('Der echte HalDo-Launcher zeigt die eigene Jarvis-Begrüßung und öffnet das Jarvis-Fenster.');
+  pass('Der echte HalDo-Launcher öffnet das Jarvis-Arbeitsfenster direkt, ohne die OS-Startup-Begrüßung erneut einzublenden.');
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;

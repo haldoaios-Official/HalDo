@@ -6576,7 +6576,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14872
+      "size": 14733
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",
