@@ -162,8 +162,18 @@ try{
   await root.locator('[data-wb-tab="tools"]').click();
   const framesBefore=await page.locator('iframe').count();
   await root.locator('[data-wb-tool="code"]').click();
-  await page.waitForFunction(before=>document.querySelectorAll('iframe').length>before,framesBefore,{timeout:10000});
-  pass('Der vorhandene sandboxed Code-Editor wird als Unterwerkzeug geöffnet.');
+  await page.locator('#ce-code').waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(()=>{
+    const run=document.querySelector('#ce-run');
+    return !!run && run.disabled===false;
+  },null,{timeout:10000});
+  await page.locator('#ce-run').click();
+  await page.waitForFunction(count=>document.querySelectorAll('iframe').length>count,framesBefore,{timeout:10000});
+  await page.waitForFunction(()=>{
+    const output=document.querySelector('#ce-out')?.textContent||'';
+    return output.includes('Hallo HalDo!') && output.includes('2+3 = 5');
+  },null,{timeout:10000});
+  pass('Workbench öffnet den Code-Editor; der Beispielcode läuft im isolierten Sandbox-Frame.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join('; '));
   pass('Keine ungefangenen Browserfehler.');
