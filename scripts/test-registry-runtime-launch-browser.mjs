@@ -70,16 +70,29 @@ try{
         });
         const before=new Set(visible().map(node=>node.id||node));
         let thrown='',asyncThrown='';
-        const notices=[],greetingCalls=[],consoleMessages=[];
+        const notices=[],greetingCalls=[],consoleMessages=[],moduleCalls=[],winOpenCalls=[];
         const toast=H.Toast,originalToastShow=toast&&toast.show;
         const originalGreeting=H.Greeting,originalConsoleInfo=console.info;
+        const win=H.Win,originalWinOpen=win&&win.open;
+        const wrappedOpeners=[];
         const routeIds=H.SystemV157&&typeof H.SystemV157.routes==='function'?H.SystemV157.routes():[];
-        const diagnostics={
-          routeConfigured:routeIds.includes(id),
-          directOpener:!!(H[id]&&typeof H[id].open==='function'),
-          greetingAvailable:typeof H.Greeting==='function',
-          toastAvailable:!!(toast&&typeof originalToastShow==='function')
+        const routeConfigured=routeIds.includes(id);
+        const directOpener=!!(H[id]&&typeof H[id].open==='function');
+        const diagnostics={routeConfigured,directOpener,greetingAvailable:typeof H.Greeting==='function',toastAvailable:!!(toast&&typeof originalToastShow==='function')};
+        // Observe the actual shared-window API and all loaded module openers.
+        // The dispatcher may resolve Registry IDs through an alias in ROUTES,
+        // so checking only H[id].open is not sufficient evidence.
+        if(win&&typeof originalWinOpen==='function')win.open=function(...args){
+          winOpenCalls.push({title:String(args[0]??''),options:args[2]&&typeof args[2]==='object'?{w:args[2].w,h:args[2].h}:null});
+          return originalWinOpen.apply(this,args);
         };
+        Object.keys(H).forEach(moduleName=>{
+          const module=H[moduleName];
+          if(!module||typeof module!=='object'||typeof module.open!=='function')return;
+          const original=module.open;
+          const wrapped=function(...args){moduleCalls.push({module:moduleName,argsCount:args.length});return original.apply(this,args);};
+          try{module.open=wrapped;if(module.open===wrapped)wrappedOpeners.push({module,original,wrapped});}catch(_){}
+        });
         console.info=function(...args){consoleMessages.push(args.map(value=>String(value??'')).join(' '));return originalConsoleInfo.apply(console,args);};
         if(typeof originalToastShow==='function')toast.show=function(message,...args){notices.push(String(message??''));return originalToastShow.call(this,message,...args);};
         if(typeof originalGreeting==='function')H.Greeting=function(...args){greetingCalls.push(String(args[0]??''));return originalGreeting.apply(this,args);};
@@ -105,19 +118,21 @@ try{
         const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
         if(toast&&originalToastShow)toast.show=originalToastShow;
         if(typeof originalGreeting==='function')H.Greeting=originalGreeting;
+        if(win&&originalWinOpen)win.open=originalWinOpen;
+        wrappedOpeners.forEach(({module,original,wrapped})=>{if(module.open===wrapped)module.open=original;});
         console.info=originalConsoleInfo;
         const allNotices=notices.concat(consoleMessages);
         const unavailable=notices.some(message=>/noch keine eigenständige Implementierung/i.test(message))||consoleMessages.some(message=>/noch keine eigenständige Implementierung/i.test(message));
         const failed=notices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message))||consoleMessages.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
-        return {id,name,thrown,opened:titles,notices:allNotices,greetingCalls,unavailable,failed,generic,diagnostics};
+        return {id,name,thrown,opened:titles,notices:allNotices,greetingCalls,moduleCalls,winOpenCalls,unavailable,failed,generic,diagnostics};
       },app);
       result.checked++;
       if(outcome.thrown){report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.thrown.slice(0,1200)});}
       if(outcome.unavailable){result.explicitlyUnavailable++;report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
       else if(outcome.opened.length){result.opened++;report.opened.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.opened,diagnostics:outcome.diagnostics});}
       else if(outcome.failed){report.launchFailures.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
-      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls});}
-      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,diagnostics:outcome.diagnostics});
+      else {result.noVisibleWindow++;report.noVisibleWindow.push({viewport:viewport.name,id:app.id,name:app.name,notices:outcome.notices,diagnostics:outcome.diagnostics,greetingCalls:outcome.greetingCalls,moduleCalls:outcome.moduleCalls,winOpenCalls:outcome.winOpenCalls});}
+      if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,moduleCalls:outcome.moduleCalls,winOpenCalls:outcome.winOpenCalls,diagnostics:outcome.diagnostics});
     }
     report.viewports.push(result);
   }
