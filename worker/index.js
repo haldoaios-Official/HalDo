@@ -129,15 +129,95 @@ async function findActiveSession(request, env) {
     new TextEncoder().encode(token)
   );
   return env.DB.prepare(
-    "SELECT s.session_id, s.user_id " +
+    "SELECT s.session_id, s.user_id, s.csrf_token_hash " +
     "FROM sessions AS s INNER JOIN users AS u ON u.user_id = s.user_id " +
     "WHERE s.session_token_hash = ? AND s.revoked_at_ms IS NULL " +
     "AND s.expires_at_ms > ? AND u.account_status = 'active' LIMIT 1"
   ).bind(new Uint8Array(digest), Date.now()).first();
 }
 
+
+function constantTimeBytesEqual(left, right) {
+  const toBytes = (value) => {
+    if (value instanceof Uint8Array) return value;
+    if (value instanceof ArrayBuffer) return new Uint8Array(value);
+    if (ArrayBuffer.isView(value)) {
+      return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    }
+    return null;
+  };
+  const a = toBytes(left);
+  const b = toBytes(right);
+  if (!a || !b || a.byteLength !== b.byteLength) return false;
+  let difference = 0;
+  for (let index = 0; index < a.byteLength; index += 1) {
+    difference |= a[index] ^ b[index];
+  }
+  return difference === 0;
+}
+
+async function handleSessionLogout(request, url, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin || origin !== url.origin) {
+    return json(403, { ok: false, code: "origin_rejected" });
+  }
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
+  }
+
+  let session;
+  let csrfHash;
+  try {
+    session = await findActiveSession(request, env);
+    if (!session || !session.session_id || !session.user_id) {
+      return json(401, { ok: false, code: "authentication_required" });
+    }
+    const csrfToken = request.headers.get("X-HalDo-CSRF");
+    if (!csrfToken || !/^[A-Za-z0-9_-]{43}$/.test(csrfToken)) {
+      return json(403, { ok: false, code: "csrf_rejected" });
+    }
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(csrfToken)
+    );
+    csrfHash = new Uint8Array(digest);
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+
+  if (!constantTimeBytesEqual(csrfHash, session.csrf_token_hash)) {
+    return json(403, { ok: false, code: "csrf_rejected" });
+  }
+
+  const now = Date.now();
+  let revocation;
+  try {
+    revocation = await env.DB.prepare(
+      "UPDATE sessions SET revoked_at_ms = ? " +
+      "WHERE session_id = ? AND user_id = ? " +
+      "AND revoked_at_ms IS NULL AND expires_at_ms > ?"
+    ).bind(now, session.session_id, session.user_id, now).run();
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+  if (!revocation || !revocation.meta || revocation.meta.changes !== 1) {
+    return json(401, { ok: false, code: "authentication_required" });
+  }
+
+  return json(200, {
+    ok: true,
+    code: "session_revoked"
+  }, {
+    "Set-Cookie": "__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+  });
+}
+
 async function handleAccountApi(request, url, env) {
   const route = url.pathname.slice(ACCOUNT_API_ROOT.length);
+  if (route === "/session/logout") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    return handleSessionLogout(request, url, env);
+  }
   const tenantMatch = route.match(/^\/tenants\/([A-Za-z0-9_-]{1,128})$/);
   if (!tenantMatch) return json(404, { ok: false, code: "not_found" });
   if (request.method !== "GET") return methodNotAllowed("GET");

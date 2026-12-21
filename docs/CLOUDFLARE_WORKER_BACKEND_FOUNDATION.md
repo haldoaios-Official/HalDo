@@ -165,4 +165,17 @@ The Worker CI tests this route with a D1 test double and checks the query predic
 
 **Still deliberately not live:** `wrangler.jsonc` has no D1 binding; this branch has no provisioned D1 database, applied remote migration, login/registration route, session issuer, cookie-setting response or logout/revocation UI. A valid session must already exist in D1 before this route can return tenant data. Without the D1 binding it responds with HTTP 503. The route does not establish a complete login system, CSRF-token lifecycle, write authorization, resource-level permissions, production tenant isolation or a deployed backend. Jarvis and Music routes remain fail-closed.
 
-Before enabling a D1 binding, add and independently test the complete session-issuance/logout/CSRF flow, role-specific action permissions, resource ownership checks, deployment origin/cookie policy, real two-user/two-tenant D1 tests and a reviewed staging deployment. The in-memory D1 test double is contract evidence only, not a penetration test or a substitute for a real Cloudflare D1 integration test.
+Before enabling a D1 binding, add and independently test the complete session-issuance and CSRF-token bootstrap flow, a user-facing logout integration, role-specific action permissions, resource ownership checks, deployment origin/cookie policy, real two-user/two-tenant D1 tests and a reviewed staging deployment. The session-bound logout handler is only a server-side revocation building block. The in-memory D1 test double is contract evidence only, not a penetration test or a substitute for a real Cloudflare D1 integration test.
+
+## 13. Session-bound logout and CSRF revocation guard (21.12.2026)
+
+The Worker now also supports:
+
+- `POST /api/haldo/account/v1/session/logout`
+- Requires the exact same-origin `Origin` header and the authenticated `__Host-haldo_session` cookie.
+- The active session query retrieves the stored `csrf_token_hash`. The caller supplies its CSRF token only in `X-HalDo-CSRF`; the Worker SHA-256-hashes it and compares the 32-byte value without an early-exit byte comparison.
+- A successful request revokes only the `session_id` and `user_id` already obtained from the authenticated session row, with a conditional update that requires the session to remain unrevoked and unexpired. It does not accept a session ID or user ID from the request.
+- Success returns `no-store` JSON and expires the `__Host-haldo_session` cookie using `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`; no Domain attribute is set.
+- Worker tests verify valid logout, that the revoked cookie can no longer read tenant context, and that missing/malformed/mismatched CSRF, foreign/origin-less requests, missing sessions, wrong methods and D1 failures do not perform an unauthorized revocation.
+
+**Still deliberately not live:** there is no D1 binding, provisioned database, login/session issuer, CSRF-token issuer, UI logout action or remote migration. The CSRF header can only be obtained from a future reviewed login/session bootstrap flow. Without the D1 binding this route remains HTTP 503. This does not complete account authentication or production tenant isolation; Jarvis and Music remain fail-closed.

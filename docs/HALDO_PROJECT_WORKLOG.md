@@ -1,5 +1,17 @@
 # HalDo Projekt-Arbeitsjournal
 
+## 2026-12-21 – PR #288: CSRF-geschützter Widerruf der eigenen Session
+
+- Worker-Route `POST /api/haldo/account/v1/session/logout` ergänzt. Sie prüft same-origin, die aktuelle Session per SHA-256-Hash und den CSRF-Header gegen `sessions.csrf_token_hash`.
+- Nur die aus der aktiven Session gelesene `session_id` und `user_id` werden im bedingten D1-Update verwendet. Der Client kann keine fremde Session-ID oder User-ID zum Widerruf angeben.
+- Fehlende/fehlerhafte/falsche CSRF-Tokens, fremde/fehlende Origin, fehlende/abgelaufene/widerrufene Sessions, falsche Methode und D1-Fehler dürfen keinen erfolgreichen Widerruf auslösen.
+- Erfolgreicher Logout widerruft die aktuelle Session und löscht das HttpOnly-/Secure-/SameSite-Lax-`__Host-haldo_session`-Cookie ohne Domain-Attribut.
+- Worker-Testdouble prüft den Widerruf, die Bindparameter und dass die alte Session danach keinen Tenant-Kontext mehr lesen kann.
+- Keine D1-Bindung, keine Session-/CSRF-Ausgabe, keine Login-/Logout-UI, keine Remote-Migration und kein Deployment. Der Endpunkt bleibt ohne D1 fail-closed; echter D1-End-to-End-Test bleibt offen.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
 
 ## 2026-12-21 – PR #288: erster serverseitiger Tenant-Lesezugriff als fail-closed Grundlage
 

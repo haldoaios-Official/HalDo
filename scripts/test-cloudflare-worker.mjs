@@ -189,6 +189,19 @@ async function call(pathname, method = 'GET', body, headers = {}) {
         return {
           bind(...values) {
             return {
+              async run() {
+                calls.push({ sql, values });
+                if (sql.startsWith('UPDATE sessions SET revoked_at_ms')) {
+                  const [revokedAt, sessionId, userId, expiresAfter] = values;
+                  if (!session || session.id !== sessionId || session.userId !== userId ||
+                      session.revokedAt !== null || session.expiresAt <= expiresAfter) {
+                    return { meta: { changes: 0 } };
+                  }
+                  session.revokedAt = revokedAt;
+                  return { meta: { changes: 1 } };
+                }
+                throw new Error('unexpected_d1_run');
+              },
               async first() {
                 calls.push({ sql, values });
                 if (sql.includes('FROM sessions AS s')) {
@@ -198,7 +211,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
                   if (!session || !Buffer.from(values[0]).equals(Buffer.from(session.tokenHash)) ||
                       session.revokedAt !== null || session.expiresAt <= values[1] ||
                       session.accountStatus !== 'active') return null;
-                  return { session_id: session.id, user_id: session.userId };
+                  return { session_id: session.id, user_id: session.userId, csrf_token_hash: session.csrfTokenHash };
                 }
                 if (sql.includes('FROM tenant_memberships AS m')) {
                   assert.ok(sql.includes("m.membership_status = 'active'"));
@@ -229,6 +242,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   async function accountCall(pathname, options = {}) {
     const headers = {};
     if (options.cookie !== undefined) headers.Cookie = options.cookie;
+    if (options.csrf !== undefined) headers['X-HalDo-CSRF'] = options.csrf;
     if (options.origin !== null) headers.Origin = options.origin || 'https://haldo-test.example';
     const request = new Request('https://haldo-test.example' + pathname, {
       method: options.method || 'GET',
@@ -239,10 +253,15 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     return { request, response: await worker.fetch(request, runtimeEnv) };
   }
 
+  const validCsrfToken = Buffer.alloc(32, 8).toString('base64url');
+  const validCsrfHash = new Uint8Array(await crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(validCsrfToken)
+  ));
   const session = {
     id: 'session-u1',
     userId: 'user-1',
     tokenHash: validTokenHash,
+    csrfTokenHash: validCsrfHash,
     expiresAt: now + 60_000,
     revokedAt: null,
     accountStatus: 'active'
@@ -353,6 +372,81 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     ok: false, code: 'backend_unavailable'
   });
 
+
+  // Logout revokes only the authenticated session after a server-verified CSRF token.
+  {
+    const logoutSession = { ...session, revokedAt: null };
+    const logoutDb = fakeD1(logoutSession, []);
+    const logout = await accountCall('/api/haldo/account/v1/session/logout', {
+      db: logoutDb, cookie, csrf: validCsrfToken, method: 'POST'
+    });
+    assert.equal(logout.response.status, 200);
+    assert.deepEqual(await logout.response.json(), {
+      ok: true, code: 'session_revoked'
+    });
+    assert.equal(logout.request.bodyUsed, false);
+    assert.equal(logout.response.headers.get('cache-control'), 'no-store');
+    assert.equal(logout.response.headers.get('set-cookie'),
+      '__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax');
+    const revokeCall = logoutDb.calls.find(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms'));
+    assert.ok(revokeCall, 'Logout must issue a server-side session revocation.');
+    assert.deepEqual(revokeCall.values.slice(1, 3), ['session-u1', 'user-1'],
+      'Logout can revoke only the session and user derived from the authenticated D1 session.');
+    assert.equal(logoutSession.revokedAt, revokeCall.values[0]);
+
+    const afterLogout = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+      db: logoutDb, cookie
+    });
+    assert.equal(afterLogout.response.status, 401,
+      'The revoked bearer cookie must no longer authorize tenant access.');
+    assert.equal(logoutDb.calls.filter(call => call.sql.includes('FROM tenant_memberships AS m')).length, 0);
+  }
+
+  for (const invalidCsrf of [undefined, 'not-a-token', Buffer.alloc(32, 9).toString('base64url')]) {
+    const candidate = { ...session, revokedAt: null };
+    const db = fakeD1(candidate, []);
+    const denied = await accountCall('/api/haldo/account/v1/session/logout', {
+      db, cookie, csrf: invalidCsrf, method: 'POST'
+    });
+    assert.equal(denied.response.status, 403);
+    assert.equal(db.calls.some(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')), false,
+      'Missing, malformed or mismatched CSRF tokens must not revoke a session.');
+    assert.equal(candidate.revokedAt, null);
+  }
+
+  const foreignLogoutDb = fakeD1({ ...session, revokedAt: null }, []);
+  const foreignLogout = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: foreignLogoutDb, cookie, csrf: validCsrfToken, method: 'POST',
+    origin: 'https://attacker.example'
+  });
+  assert.equal(foreignLogout.response.status, 403);
+  assert.equal(foreignLogoutDb.calls.length, 0);
+
+  const noOriginLogoutDb = fakeD1({ ...session, revokedAt: null }, []);
+  const noOriginLogout = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: noOriginLogoutDb, cookie, csrf: validCsrfToken, method: 'POST', origin: null
+  });
+  assert.equal(noOriginLogout.response.status, 403);
+  assert.equal(noOriginLogoutDb.calls.length, 0);
+
+  const missingLogoutSession = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: fakeD1(null, []), csrf: validCsrfToken, method: 'POST'
+  });
+  assert.equal(missingLogoutSession.response.status, 401);
+
+  const logoutMethod = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: fakeD1({ ...session, revokedAt: null }, []), cookie, csrf: validCsrfToken, method: 'GET'
+  });
+  assert.equal(logoutMethod.response.status, 405);
+  assert.equal(logoutMethod.response.headers.get('allow'), 'POST');
+
+  const backendLogout = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: { prepare() { throw new Error('synthetic_d1_failure'); } },
+    cookie, csrf: validCsrfToken, method: 'POST'
+  });
+  assert.equal(backendLogout.response.status, 503);
+}
+
   const wrongMethod = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
     db: validDb, cookie, method: 'POST'
   });
@@ -459,6 +553,8 @@ async function call(pathname, method = 'GET', body, headers = {}) {
 }
 
 console.log('PASS Account tenant context authenticates hashed sessions and enforces active D1 membership.');
+console.log('PASS Logout requires the stored CSRF hash, revokes only the authenticated session, and expires the host-only cookie.');
+console.log('PASS Missing, malformed, mismatched and cross-origin logout requests cannot revoke sessions.');
 console.log('PASS Cross-tenant, expired, revoked, inactive and origin-less account requests fail closed.');
 console.log('PASS Worker health/chat remain fail-closed; request bodies are never read.');
 console.log('PASS Foreign and origin-less chat requests are rejected before body processing.');
