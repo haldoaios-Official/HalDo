@@ -397,15 +397,14 @@ try {
     realHandler:true,
     sharedCore:true
   });
+  const windowCountBeforeBreathing = await page.locator('.win-pro').count();
   await page.evaluate(() => window.HalDo.Launch({id:'breathing'}));
-  const breathingWelcome = page.locator('#haldo-v161-welcome');
-  await breathingWelcome.waitFor({state:'visible', timeout:5000});
-  const breathingWelcomeTitle = await breathingWelcome.locator('h1').innerText();
-  assert.ok(breathingWelcomeTitle.includes('HalDo Atemübung Pro'),
-    'The app-specific welcome must identify HalDo Atemübung Pro: ' + breathingWelcomeTitle);
-  await breathingWelcome.locator('.h161-button').click();
-  await breathingWelcome.waitFor({state:'detached', timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching an app after OS startup must not create another blocking full-screen Welcome.');
   const breathingCandidate = page.locator('.win-pro').last();
+  await breathingCandidate.waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.locator('.win-pro').count(),windowCountBeforeBreathing+1,
+    'The direct Breath App launcher must create exactly one real app window.');
   await breathingCandidate.getByText('4-7-8 Atemübung', {exact:true}).waitFor();
   const breathingWindowId = await breathingCandidate.getAttribute('id');
   assert.ok(breathingWindowId, 'Breathing window must have a stable window ID.');
