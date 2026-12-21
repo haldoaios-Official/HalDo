@@ -774,9 +774,9 @@ try{
   // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
   const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
-  await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
-  await chatLaunchWelcome.locator('.h161-button').click();
-  await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
+  await page.waitForTimeout(100);
+  assert.equal(await chatLaunchWelcome.count(),0,
+    'Normal Chat launch must not create another full-screen OS welcome overlay.');
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:10000});
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
