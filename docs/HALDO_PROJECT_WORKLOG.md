@@ -1,5 +1,19 @@
 # HalDo Projekt-Arbeitsjournal
 
+
+## 2026-12-21 – PR #288: erster serverseitiger Tenant-Lesezugriff als fail-closed Grundlage
+
+- Der Worker erhält `GET /api/haldo/account/v1/tenants/{tenantId}` als eng begrenzten, read-only Zugriff.
+- Die Session wird nicht aus Client-IDs abgeleitet: Das opaque Cookie-Token wird SHA-256-gehasht und ausschließlich gegen `sessions.session_token_hash` geprüft. Die Abfrage verlangt eine nicht widerrufene, nicht abgelaufene Session und ein aktives Konto.
+- Die Tenant-Abfrage verwendet ausschließlich die `user_id` der serverseitig gefundenen Session sowie die vom Client angeforderte Tenant-ID als Selektor. Nur aktive Mitgliedschaft plus aktiver Tenant liefern eine Antwort; unbekannte/fremde Tenants sind gleichermaßen 404.
+- Origin, fehlende/fehlerhafte/duplizierte Cookies, abgelaufene/widerrufene Sessions, suspendierte Konten/Tenants, widerrufene Memberships und D1-Fehler werden fail-closed geprüft. Der Response enthält nur minimale Tenant-Metadaten und ist `no-store`.
+- Die neue Worker-Regression nutzt einen D1-Testdouble. Sie belegt die Guards und SQL-Bindparameter, aber keine echte D1-Integration, keinen Login, keine Sessionausgabe und keine Produktionsisolation.
+- Keine D1-Bindung, keine Cloudflare-Datenbank, keine Registrierung/Login-/Logout-/CSRF-Laufzeit und kein Deployment werden durch diese Änderung aktiviert. Ohne D1-Binding bleibt der Endpunkt HTTP 503; Jarvis und Musik bleiben ebenfalls fail-closed.
+- Freigabegrenze: vor einer echten D1-Bindung sind Session-Ausstellung/Widerruf, CSRF, Rollen-/Ressourcenrechte, zwei echte Konten/Tenants, Staging und unabhängige Sicherheitsprüfung offen.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
 Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen und technische Änderungen werden hier ergänzt, damit der Wissensstand nicht nur im Chat liegt.
 
 

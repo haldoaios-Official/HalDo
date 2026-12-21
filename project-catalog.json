@@ -647,7 +647,7 @@
       "type": "Markdown",
       "area": "Cloudflare Workers",
       "status": "documentation",
-      "size": 15474
+      "size": 17760
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -927,7 +927,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 252808
+      "size": 254516
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6450,7 +6450,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11465
+      "size": 19571
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -7129,7 +7129,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Jarvis Backend",
       "status": "backend-scaffold",
-      "size": 4364
+      "size": 7810
     },
     {
       "path": "wrangler.jsonc",

@@ -170,6 +170,201 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   assert.equal((await worker.fetch(new Request('https://haldo-test.example/'), {})).status, 503);
 }
 
+// The account context route performs request-time session and tenant checks
+// against the D1 contract. The fake binding exercises the Worker boundary only;
+// it is not a substitute for provisioning and testing a real D1 database.
+{
+  const validToken = Buffer.alloc(32, 7).toString('base64url');
+  const validTokenHash = new Uint8Array(await crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(validToken)
+  ));
+  const now = Date.now();
+
+  function fakeD1(session, memberships = [], shouldFail = false) {
+    const calls = [];
+    return {
+      calls,
+      prepare(sql) {
+        if (shouldFail) throw new Error('synthetic_d1_failure');
+        return {
+          bind(...values) {
+            return {
+              async first() {
+                calls.push({ sql, values });
+                if (sql.includes('FROM sessions AS s')) {
+                  assert.ok(sql.includes('s.revoked_at_ms IS NULL'));
+                  assert.ok(sql.includes('s.expires_at_ms > ?'));
+                  assert.ok(sql.includes("u.account_status = 'active'"));
+                  if (!session || !Buffer.from(values[0]).equals(Buffer.from(session.tokenHash)) ||
+                      session.revokedAt !== null || session.expiresAt <= values[1] ||
+                      session.accountStatus !== 'active') return null;
+                  return { session_id: session.id, user_id: session.userId };
+                }
+                if (sql.includes('FROM tenant_memberships AS m')) {
+                  assert.ok(sql.includes("m.membership_status = 'active'"));
+                  assert.ok(sql.includes("t.tenant_status = 'active'"));
+                  const [tenantId, userId] = values;
+                  const row = memberships.find(item =>
+                    item.tenantId === tenantId &&
+                    item.userId === userId &&
+                    item.membershipStatus === 'active' &&
+                    item.tenantStatus === 'active'
+                  );
+                  return row ? {
+                    tenant_id: row.tenantId,
+                    tenant_type: row.tenantType,
+                    display_name: row.displayName,
+                    member_role: row.role
+                  } : null;
+                }
+                throw new Error('unexpected_d1_query');
+              }
+            };
+          }
+        };
+      }
+    };
+  }
+
+  async function accountCall(pathname, options = {}) {
+    const headers = {};
+    if (options.cookie !== undefined) headers.Cookie = options.cookie;
+    if (options.origin !== null) headers.Origin = options.origin || 'https://haldo-test.example';
+    const request = new Request('https://haldo-test.example' + pathname, {
+      method: options.method || 'GET',
+      headers
+    });
+    const runtimeEnv = { ASSETS: env.ASSETS };
+    if (options.db !== undefined) runtimeEnv.DB = options.db;
+    return { request, response: await worker.fetch(request, runtimeEnv) };
+  }
+
+  const session = {
+    id: 'session-u1',
+    userId: 'user-1',
+    tokenHash: validTokenHash,
+    expiresAt: now + 60_000,
+    revokedAt: null,
+    accountStatus: 'active'
+  };
+  const membershipRows = [
+    {
+      tenantId: 'tenant-one', userId: 'user-1', tenantType: 'personal',
+      displayName: 'Private Workspace', role: 'owner',
+      membershipStatus: 'active', tenantStatus: 'active'
+    },
+    {
+      tenantId: 'tenant-two', userId: 'user-2', tenantType: 'organization',
+      displayName: 'Other User Workspace', role: 'owner',
+      membershipStatus: 'active', tenantStatus: 'active'
+    }
+  ];
+  const validDb = fakeD1(session, membershipRows);
+  const cookie = '__Host-haldo_session=' + validToken;
+
+  const unconfigured = await accountCall('/api/haldo/account/v1/tenants/tenant-one');
+  assert.equal(unconfigured.response.status, 503);
+  assert.deepEqual(await unconfigured.response.json(), {
+    ok: false, code: 'backend_not_configured'
+  });
+
+  const wrongOrigin = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie, origin: 'https://attacker.example'
+  });
+  assert.equal(wrongOrigin.response.status, 403);
+  const noOrigin = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie, origin: null
+  });
+  assert.equal(noOrigin.response.status, 403);
+  assert.equal(validDb.calls.length, 0, 'Foreign/origin-less requests must be rejected before D1 access.');
+
+  const missingCookie = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb
+  });
+  assert.equal(missingCookie.response.status, 401);
+  const malformedCookie = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie: '__Host-haldo_session=invalid'
+  });
+  assert.equal(malformedCookie.response.status, 401);
+  const duplicateCookie = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie: cookie + '; ' + cookie
+  });
+  assert.equal(duplicateCookie.response.status, 401);
+
+  const ownTenant = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie
+  });
+  assert.equal(ownTenant.response.status, 200);
+  assert.deepEqual(await ownTenant.response.json(), {
+    ok: true,
+    tenant: {
+      id: 'tenant-one',
+      type: 'personal',
+      name: 'Private Workspace',
+      role: 'owner'
+    }
+  });
+  assert.equal(ownTenant.request.bodyUsed, false);
+  assert.equal(ownTenant.response.headers.get('cache-control'), 'no-store');
+  assert.equal(ownTenant.response.headers.get('access-control-allow-origin'), null);
+  assert.equal(ownTenant.response.headers.get('set-cookie'), null);
+  const membershipCall = validDb.calls.find(call => call.sql.includes('FROM tenant_memberships AS m'));
+  assert.deepEqual(membershipCall.values, ['tenant-one', 'user-1'],
+    'Tenant lookup must use the user ID from the authenticated D1 session.');
+
+  const otherTenant = await accountCall('/api/haldo/account/v1/tenants/tenant-two', {
+    db: validDb, cookie
+  });
+  assert.equal(otherTenant.response.status, 404,
+    'A tenant ID supplied by the client must not grant access to another user\'s tenant.');
+  const inactiveTenantDb = fakeD1(session, [{
+    ...membershipRows[0], tenantStatus: 'suspended'
+  }]);
+  assert.equal((await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: inactiveTenantDb, cookie
+  })).response.status, 404);
+  const inactiveMembershipDb = fakeD1(session, [{
+    ...membershipRows[0], membershipStatus: 'revoked'
+  }]);
+  assert.equal((await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: inactiveMembershipDb, cookie
+  })).response.status, 404);
+
+  for (const invalidSession of [
+    { ...session, expiresAt: Date.now() - 1 },
+    { ...session, revokedAt: Date.now() },
+    { ...session, accountStatus: 'suspended' }
+  ]) {
+    const invalidDb = fakeD1(invalidSession, membershipRows);
+    const denied = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+      db: invalidDb, cookie
+    });
+    assert.equal(denied.response.status, 401);
+  }
+
+  const unavailableDb = {
+    prepare() { throw new Error('synthetic_d1_failure'); }
+  };
+  const unavailable = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: unavailableDb, cookie
+  });
+  assert.equal(unavailable.response.status, 503);
+  assert.deepEqual(await unavailable.response.json(), {
+    ok: false, code: 'backend_unavailable'
+  });
+
+  const wrongMethod = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, cookie, method: 'POST'
+  });
+  assert.equal(wrongMethod.response.status, 405);
+  assert.equal(wrongMethod.response.headers.get('allow'), 'GET');
+  assert.equal((await accountCall('/api/haldo/account/v1/tenants/tenant-one/extra', {
+    db: validDb, cookie
+  })).response.status, 404);
+  assert.equal(assetRequests.length, 1,
+    'Account API requests must never fall through to public static assets.');
+}
+
 // Wrangler and public-asset filtering must match the current main tree.
 {
   const config = JSON.parse(await readFile(atRoot('wrangler.jsonc'), 'utf8'));
@@ -263,6 +458,8 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   assert.deepEqual(oversized, [], 'Kein einzelnes Static Asset darf 25 MiB überschreiten.');
 }
 
+console.log('PASS Account tenant context authenticates hashed sessions and enforces active D1 membership.');
+console.log('PASS Cross-tenant, expired, revoked, inactive and origin-less account requests fail closed.');
 console.log('PASS Worker health/chat remain fail-closed; request bodies are never read.');
 console.log('PASS Foreign and origin-less chat requests are rejected before body processing.');
 console.log('PASS Music health, Lyrics and Song routes remain fail-closed; prompts and lyrics are never read.');
@@ -271,4 +468,4 @@ console.log('PASS API paths do not fall through to static assets.');
 console.log('PASS .assetsignore excludes SQL, Python, migrations, tests and build internals.');
 console.log('PASS Canonical HalDo Jarvis, Anatomy, Music and Video runtime assets remain public.');
 console.log('PASS Public asset count and per-file size remain within Cloudflare limits.');
-console.log('HalDo Cloudflare Worker: 7/7 contract groups passed.');
+console.log('HalDo Cloudflare Worker: 8/8 contract groups passed.');

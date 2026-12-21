@@ -149,3 +149,20 @@ Die D1-/SQLite-Migration ergänzt einen Schema-Trigger für den Übergang einer 
 Der lokale SQLite-/Wrangler-D1-Vertragstest prüft zwei Tenants desselben synthetischen Testusers und alle drei Offboarding-Zustände `suspended`, `revoked` und `invited`: Die Übergänge widerrufen nur die API-Tokens, Provider-Verbindungen und Consent-Grants in Tenant 1; Session und Token in Tenant 2 bleiben unangetastet. Eine spätere Reaktivierung stellt die widerrufenen Grants nicht wieder her.
 
 **Wichtige Grenze:** Das ist Defense-in-Depth im noch nicht angewendeten Schemaentwurf. Es gibt weiterhin keine produktive D1-Bindung, keine Auth-/Session-Laufzeit und keine Worker-Autorisierung. Der Worker bleibt fail-closed; der Test beweist keine produktive Tenant-Isolation.
+
+## 12. Read-only tenant-context guard – first request-time authorization layer (21.12.2026)
+
+The Worker now contains a deliberately narrow read-only route:
+
+- `GET /api/haldo/account/v1/tenants/{tenantId}`
+- Requires the exact same-origin `Origin` header and a single syntactically valid `__Host-haldo_session` cookie.
+- Hashes the opaque session token with SHA-256 and looks up only the hash in D1. The session query requires an unrevoked, unexpired session and an active user account.
+- Derives `user_id` only from the matched server-side session row. The client-supplied tenant ID is only a lookup selector, never an authorization claim.
+- The second D1 query requires an active membership for that authenticated user and an active tenant. Unknown and unauthorized tenant IDs both return 404.
+- Returns only the tenant ID, type, display name and the current membership role. Responses are `no-store`; no credential or session value is returned.
+
+The Worker CI tests this route with a D1 test double and checks the query predicates and bind parameters, same-origin rejection before database access, missing/malformed/duplicate cookies, invalid sessions, cross-user tenant IDs, revoked membership, suspended tenants, method handling, backend errors and absence of static-asset fall-through.
+
+**Still deliberately not live:** `wrangler.jsonc` has no D1 binding; this branch has no provisioned D1 database, applied remote migration, login/registration route, session issuer, cookie-setting response or logout/revocation UI. A valid session must already exist in D1 before this route can return tenant data. Without the D1 binding it responds with HTTP 503. The route does not establish a complete login system, CSRF-token lifecycle, write authorization, resource-level permissions, production tenant isolation or a deployed backend. Jarvis and Music routes remain fail-closed.
+
+Before enabling a D1 binding, add and independently test the complete session-issuance/logout/CSRF flow, role-specific action permissions, resource ownership checks, deployment origin/cookie policy, real two-user/two-tenant D1 tests and a reviewed staging deployment. The in-memory D1 test double is contract evidence only, not a penetration test or a substitute for a real Cloudflare D1 integration test.
