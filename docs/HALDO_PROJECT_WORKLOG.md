@@ -1370,3 +1370,20 @@ Die Korrekturen selbst benötigen eine neue vollständige PR-CI. Bis deren Absch
 - Die neue Migration und der 13/13-Schema-Vertrag benötigen ihre eigene Cloudflare-Worker-CI auf dem neuen Commit sowie den vollständigen PR-CI-Satz. Bis diese Läufe grün sind, ist der neue Schema-Nachweis noch nicht bestanden.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 2026-12-21 – PR #288: vollständige 21/21-CI und Tenant-Offboarding abgesichert
+
+- Exakter erfolgreich geprüfter PR-Head: `217be47b1efc657afeb0be465015f1b5d2dd030b`; Branch `feat/professional-suite-secure-main-20261217` gegenüber dem unveränderten `main`-Commit `b5e6d7bbf926f7dbc67239cb516439445d20937c`: **300 Commits voraus, 0 dahinter**. PR #288 bleibt Open/Draft/ungemergt.
+- Vollständige Pull-Request-CI auf genau diesem Commit: **21/21 Workflows erfolgreich, 0 fehlgeschlagen, 0 aktiv**. Alle 21 Actions-Runs wurden gegen denselben Head-SHA verifiziert.
+- **App Inventory Audit: 82/82 Schritte erfolgreich.** Acceptance-Gate `PASS`; Project Explorer bestätigt alle **1.018 getrackten Dateien genau einmal** und die bytegenauen Kataloggrößen.
+- **Neue Cloudflare-/Identity-Prüfung:** Worker 11/11 Workflow-Schritte; fail-closed API-/Assetvertrag 7/7; SQLite-/D1-Identity-Schema 13/13 einschließlich tenantgebundenem Membership-Offboarding. Wrangler hat die Migration in einer temporären lokalen D1-Datenbank angewendet, danach `PRAGMA foreign_key_check` ausgeführt und den Worker-Bundle-Dry-Run bestanden. Kein D1-Remote-Database-Write, kein Cloudflare-Deployment.
+- **Tenant-Offboarding:** Wird eine aktive Membership in einem Tenant gesperrt oder widerrufen, werden nur die API-Tokens und Consent-Grants dieses Users in genau diesem Tenant irreversibel widerrufen. Der bestehende Consent-Lifecycle widerruft dadurch Provider-Verbindungen und deaktiviert zugehörige Identity-/Voice-Profile. Eine Session und Memberships in anderen Tenants bleiben getrennt. Das ist Schema-Defense-in-Depth, kein Beweis produktiver Tenant-Isolation; der Worker bleibt ohne D1/Auth weiterhin fail-closed.
+- **DataVault / Professional Suite: 66/66 echte Haupt-Shell-/Chromium-Prüfungen.** **System Center: 13/13**, einschließlich HTTP-503 und genau einem erfolgreichen Retry der Abnahme-Evidenz.
+- **Windows NVDA:** **29/29** echte Sprachansagen im Speech Viewer, **31/31** Gesamtchecks über acht Apps; dynamische App-Accessibility **45/45**. Das Speech-Evidence-Artefakt wurde im Workflow hochgeladen.
+- **3D-Anatomie:** Source-Space-Inspector **15/15** Workflow-Schritte und **34/34** Browserchecks; Colorful Anatomy **10/10** Workflow-Schritte und **34/34** Browserchecks; zusammengesetztes Skelett **179/179 GLB-Teile**. Der veröffentlichte Anatomy-Seiten-Smoke ist **7/7** erfolgreich.
+- **Experience System: 40/40** Browserchecks. **Media Studios:** Core **34/34**, Haupt-Shell **15/15**, ZIP-Projektportabilität **12/12**. **Arztbuch:** verschlüsselte Kern-/Dokument-/Consent-/Legacy-Regressionen erfolgreich; Inventar-Dokumententest **10/10**.
+- Weitere Inventar-Regressionsprüfungen: Atemtrainer **8/8**, Reiseplaner/Packliste **17/17**, QR Studio **9/9**, QR Sticker **6/6**, Documents Pro IndexedDB/Blob-Wiederherstellung **8/8**. Anatomy- und QR-Smokes prüfen die bereits veröffentlichte `main`-Site ausschließlich read-only.
+- Der Metadaten-Nachfolger, der diese Evidenz synchronisiert, ändert nur Evidenzdatei, Gate-Assertions, Journal und Kataloggrößen. Keine App-Runtime-Änderung. Seine eigene CI muss separat grün werden.
+- Unveränderte Produktfreigabegrenze: **0 vollständig akzeptierte Apps, 18 partial, 82 app-spezifische Abnahmen offen**. Bei allen 18 Teilnachweisen bleiben alle neun individuellen Release-Gates offen. **Kein Merge, kein Deployment und keine Produktfreigabe.**
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
