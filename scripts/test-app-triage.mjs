@@ -10,8 +10,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/haldo-account-api-platform-20261217');
-assert.equal(triage.source.commit, 'c40b988ba13e32b64ac441a2412a0f0a70b64345');
+assert.equal(triage.source.branch, 'feat/haldo-developer-workbench-main-20261221');
+assert.equal(triage.source.commit, '547cb788b0e6f4a28199a9afee69a8205c552a04');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -37,15 +37,15 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
 assert.equal(liveRegistryIds.size, 96);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(categoryById.size, 124, 'The live A-Z map must contain 124 unique configured IDs.');
-assert.equal(missingRegistryIds.length, 39);
-assert.ok(doc.includes('124 eindeutige konfigurierte IDs'));
-assert.ok(doc.includes('39 IDs in der Live-Registry'));
+assert.equal(categoryById.size, 120, 'The live A-Z map must contain 120 unique configured IDs after consolidating developer subtools.');
+assert.equal(missingRegistryIds.length, 35);
+assert.ok(doc.includes('120 eindeutige konfigurierte IDs'));
+assert.ok(doc.includes('35 IDs in der Live-Registry'));
 assert.ok(doc.includes('11 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
@@ -63,12 +63,17 @@ assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
 assert.ok(doc.includes('96 Platzierungen, 96 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
-const records = triage.records;
-assert.equal(records.length, 39, 'Every unresolved A-Z ID must have an individual triage record');
+const consolidatedDeveloperIds = new Set(triage.resolvedByCanonicalWorkbench || []);
+assert.deepEqual([...consolidatedDeveloperIds].sort(), ['code-editor','debugger','devtools','terminal'],
+  'Former developer entries remain traceable but are consolidated under the canonical devtools Workbench.');
+const allRecords = triage.records;
+assert.equal(allRecords.length, 39, 'The historical A-Z evidence set must retain all 39 source records.');
+const records = allRecords.filter((record) => !consolidatedDeveloperIds.has(record.id));
+assert.equal(records.length, 35, 'Exactly 35 unresolved A-Z IDs must retain active triage records.');
 const ids = records.map((record) => record.id);
-assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
+assert.equal(new Set(ids).size, ids.length, 'Active triage IDs must be unique.');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
-  'Triage must cover exactly the current category IDs missing from the live Registry');
+  'Active triage must cover exactly the current category IDs missing from the live Registry.');
 
 const allowedClasses = new Set([
   'real-inline-module','rule-based-chat-prototype','persistent-basic','medical-prototype','medical-static-data',
@@ -88,7 +93,8 @@ for (const record of records) {
   assert.ok(record.name && record.finding && record.nextAction && record.launcher);
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
-    : record.sourceFile === 'backup.js' ? read('backup.js') : null;
+    : record.sourceFile === 'backup.js' ? read('backup.js')
+    : record.sourceFile === 'HalDo/apps/developer-workbench/haldo-developer-workbench.js' ? read(record.sourceFile) : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   const markerPosition = source.indexOf(record.sourceMarker);
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
@@ -102,12 +108,12 @@ for (const record of records) {
   assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
     'Audit document must cite the refreshed source line for ' + record.id);
 }
-assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
+assert.ok(allRecords.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
   'The Code Editor must remain explicitly marked as a pending isolated-sandbox candidate until Chromium proof passes.');
 assert.ok(records.some((record) => record.id === 'backup' && record.classification === 'legacy-overlap'),
   'Backup/Backup-Recovery overlap must remain explicitly triaged');
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
 
 console.log('HalDo A-Z triage contract: PASS');
-console.log('26 categories; ' + categoryById.size + ' configured A-Z IDs; ' + liveRegistryIds.size + ' live registry IDs; ' + records.length + ' unresolved category IDs; ' + registryWithoutStaticCategoryIds.length + ' live registry IDs without a static A-Z category (module extensions are counted separately).');
+console.log('26 categories; ' + categoryById.size + ' configured A-Z IDs; ' + liveRegistryIds.size + ' live registry IDs; ' + records.length + ' unresolved category IDs; ' + consolidatedDeveloperIds.size + ' consolidated developer entries; ' + registryWithoutStaticCategoryIds.length + ' module-assigned live registry IDs.');
 console.log('No category gap is silently treated as a finished app; medical, financial, security, generic-shell and link-hub cases are classified.');
