@@ -52,6 +52,7 @@ on:
       - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-fitness-json-import-browser.mjs'
       - 'scripts/test-travel-planner-browser.mjs'
+      - 'scripts/test-qr-apps-accessibility.mjs'
       - 'scripts/test-qr-apps-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
@@ -118,6 +119,7 @@ on:
       - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-fitness-json-import-browser.mjs'
       - 'scripts/test-travel-planner-browser.mjs'
+      - 'scripts/test-qr-apps-accessibility.mjs'
       - 'scripts/test-qr-apps-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
@@ -182,6 +184,7 @@ jobs:
           node --check HalDo/apps/qr/vendor/qrcode-generator.js
           node --check HalDo/apps/qr/haldo-qr-apps.js
           node --check scripts/test-qr-apps-browser.mjs
+          node --check scripts/test-qr-apps-accessibility.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
@@ -314,6 +317,8 @@ jobs:
         run: node scripts/test-travel-planner-browser.mjs
       - name: Run HalDo QR Studio and Sticker Chromium regression
         run: node scripts/test-qr-apps-browser.mjs
+      - name: Run HalDo QR Studio and Sticker keyboard and accessibility Chromium regression
+        run: node scripts/test-qr-apps-accessibility.mjs
       - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
         run: node scripts/test-documents-pro-indexeddb.mjs
       - name: Check canonical Arztbuch module syntax
