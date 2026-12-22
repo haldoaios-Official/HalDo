@@ -14757,6 +14757,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     version:BUILD,
     registryCleanup:function(){return Object.assign({},registryCleanup);},
     routes:function(){return Object.keys(ROUTES);},
+    canLaunch:function(appId){
+      var key=String(appId||'');
+      var moduleName=ROUTES[key];
+      if(moduleName&&H[moduleName]&&typeof H[moduleName].open==='function')return true;
+      if(H[key]&&typeof H[key].open==='function')return true;
+      return key==='anatomy'&&!!(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function');
+    },
     getVersion:function(){return BUILD;}
   };
 
