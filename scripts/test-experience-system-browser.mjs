@@ -2080,6 +2080,35 @@ try{
     ai:'three-quarter-profile',cyborg:'side-profile',music:'side-profile',
     ezidi:'portrait'
   });
+
+  // Every approved personal-photo derivative must be loadable, not merely
+  // present in the profile map. Also resolve every current registry app so a
+  // future alias/profile change cannot point at a missing image.
+  const personalPhotoAudit=await page.evaluate(async()=>{
+    const library=window.HalDo.PersonalPhotoLibrary;
+    const assets=library.list();
+    const loaded=await Promise.all(assets.map(async photo=>{
+      const image=new Image();
+      image.src=photo.src;
+      try{await image.decode();}catch(error){throw new Error('Personal photo failed to decode: '+photo.id+' ('+photo.src+')');}
+      return {id:photo.id,path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight};
+    }));
+    const apps=window.HalDo.Registry.featured.map(app=>{
+      const photo=library.getForApp(app.id);
+      if(!photo||!photo.id||!photo.src)throw new Error('No resolved personal photo for registry app: '+app.id);
+      return {appId:app.id,photoId:photo.id,path:new URL(photo.src,document.baseURI).pathname};
+    });
+    return {loaded,apps,totalApps:apps.length,distinctPhotos:[...new Set(apps.map(app=>app.photoId))].sort()};
+  });
+  assert.deepEqual(personalPhotoAudit.loaded.map(photo=>photo.id).sort(),
+    ['portrait','selfie','side-profile','three-quarter-profile'].sort(),
+    'All four approved personal-photo derivatives must decode successfully.');
+  assert(personalPhotoAudit.loaded.every(photo=>photo.width>0&&photo.height>0),
+    'Every approved personal photo must have non-zero decoded dimensions.');
+  assert(personalPhotoAudit.apps.length>0&&personalPhotoAudit.apps.every(app=>
+    /^\\/assets\\/avatars\\/personal\\/haldo-(portrait|selfie|side-profile|three-quarter-profile)\\.webp$/.test(app.path)),
+    'Every registered app must resolve to one of the four existing personal-photo assets.');
+  pass('Alle vier persönlichen Fotoansichten werden tatsächlich dekodiert; alle '+personalPhotoAudit.totalApps+' Registry-Apps lösen auf eine vorhandene Foto-Datei auf ('+personalPhotoAudit.distinctPhotos.join(', ')+').');
   const photoProbeId=await page.evaluate(()=>{
     const app=window.HalDo.Registry.featured.find(entry=>entry&&entry.id==='arztbuch');
     if(!app||!app.n)throw new Error('Canonical Arztbuch registry entry is missing.');
