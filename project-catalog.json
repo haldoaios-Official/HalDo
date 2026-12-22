@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5756ad76e1d5f69e4bdb617797270bb56d7f7bbe",
+    "commit": "9b81883e35dfadba6c83a24cc2293db7361f6c33",
     "ref": "main"
   },
   "fileCount": 1022,
@@ -94,7 +94,7 @@
       "type": "GitHub Actions Workflow",
       "area": "Anatomy source-space and landmark quality checks",
       "status": "quality-tooling",
-      "size": 3285
+      "size": 3360
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 110758
+      "size": 111604
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6226,7 +6226,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 156562
+      "size": 158304
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -7174,4 +7174,4 @@
       "size": 15089
     }
   ]
-}
+}\\n
