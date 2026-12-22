@@ -779,3 +779,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der zentrale Dispatcher führt diese fünf echten Modul-Open-Handler jetzt direkt über die kanonische `ROUTES`-Tabelle. Der Registry-Browservertrag verlangt, dass alle fünf IDs in Desktop und Mobilgerät tatsächlich ein Fenster öffnen und nicht mehr in `report.notImplemented` auftauchen.
 - Die übrigen 15 IDs (`recipes`, `utilities`, `analyzer`, `datecalc`, `unitconv`, `worldclock`, `heatmap`, `device-info`, `science-lab`, `recipe-scaler`, `wlan-bt`, `videocall`, `language-voice`, `ai-voice-core`, `system-diagnostics`) bleiben ausdrücklich gesperrt: Für sie wurde im selben AppStore-Audit kein Modul mit eigenständigem Startweg nachgewiesen. Es wird kein generischer Platzhalter als App ausgegeben.
 - Diese Änderung ist ein begrenzter Runtime-Fix an der zentralen Dispatch-Tabelle plus echte Browser-Assertions. Die vollständige Registry-Audit-Suite muss auf exakt diesem Head erneut 100 IDs und die fünf wiederhergestellten Routes bestehen.
+
+
+### Workout-Route auf tatsächlich vorhandenen Modulalias korrigiert – 22.12.2026
+- Der erste PR-#316-Chromiumlauf bestätigte vier wiederhergestellte Dispatch-Routen auf Desktop und Mobilgerät: `scientific`, `router-ai-pro`, `car-kitt-ai-pro` und `security-camera-ai-pro`.
+- Nur `workout` blieb weiterhin ausdrücklich nicht implementiert. Die System-Center-Modulauflösung dokumentiert die Alias-Reihenfolge `Workout` → `Fitness`; die kanonische Runtime stellt den geöffneten Handler unter `HalDo.Fitness.open()` bereit. Der erste Route-Fix zeigte irrtümlich auf `HalDo.Workout`.
+- Der zentrale Dispatcher ordnet `workout` jetzt dem tatsächlich registrierten `Fitness`-Modul zu. Die bestehende End-to-End-Assertion verlangt weiterhin ein sichtbares reales Fenster auf Desktop und Mobilgerät und verbietet die Einstufung als nicht implementiert.
+- Keine neue App, kein Platzhalter und kein zusätzlicher Registry-Eintrag. Der neue PR-Head muss die vollständige Regression erneut bestehen.
