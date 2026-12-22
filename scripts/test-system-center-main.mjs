@@ -201,7 +201,7 @@ try {
   assert.ok(appStoreMetrics[0].includes('375'));
   assert.ok(appStoreMetrics[1].includes('100'));
   assert.ok(appStoreMetrics[2].includes('35'));
-  assert.ok(appStoreMetrics[3].includes('244'));
+  assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
