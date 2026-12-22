@@ -77,6 +77,10 @@ assert.equal((welcome.match(/window\.setTimeout\(openSystem,260\)/g)||[]).length
   'The system welcome must be scheduled exactly once at startup');
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
+assert.ok(welcome.includes('var welcomeCompleted=false;')&&welcome.includes('function completeWelcome(){'),
+  'Welcome dismissal must use one idempotent completion path.');
+assert.ok(welcome.includes("root.addEventListener('transitionend'")&&welcome.includes('window.setTimeout(completeWelcome,520)'),
+  'Welcome dismissal must clean up on transitionend and keep a time-based fallback.');
 
 
 const motion = read('js/haldo-welcome-motion.js');
