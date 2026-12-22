@@ -34,6 +34,14 @@ async function dismissGlobalWelcome(page){
   });
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
+async function confirmAppWelcome(page,appId){
+  const welcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(id=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
+  },appId,{timeout:10000});
+  await welcome.locator('.h161-button').click();
+}
 async function failNextWrite(page,key){
   await page.evaluate(storageKey=>{
     const store=window.HalDo&&window.HalDo.Store;
@@ -80,8 +88,7 @@ try{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Fitness must not reopen the full-screen OS startup welcome.');
+  await confirmAppWelcome(page,'fitness');
   const root=page.locator('.hfit-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await root.locator('[data-fit-tab="training"]').click();
