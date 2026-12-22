@@ -114,6 +114,12 @@ assert.ok(html.indexOf('haldo-welcome-motion.js') < html.indexOf('haldo-angel-em
 
 assert.match(motion, /h163-sun/,
   'The cosmic welcome must include its animated sun');
+assert.match(motion, /h163-galaxy/,
+  'The welcome must include a dedicated, decorative Milky Way / spiral-galaxy layer');
+assert.match(motion, /data-h163-galaxy/,
+  'The cosmic galaxy layer must be inserted into the real welcome stage');
+assert.match(motion, /conic-gradient\(from 18deg at 50% 50%/,
+  'The galaxy layer must render visible spiral-arm lighting rather than only isolated stars');
 assert.match(motion, /h163-stars/,
   'The cosmic welcome must include its starfield layer');
 assert.match(motion, /h163-wings-alive/,
