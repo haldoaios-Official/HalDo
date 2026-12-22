@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 108918
+      "size": 109160
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1816,7 +1816,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104953
+      "size": 1105473
     },
     {
       "path": "init.js",
@@ -6513,7 +6513,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 158733
+      "size": 160542
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",

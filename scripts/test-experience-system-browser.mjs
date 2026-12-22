@@ -103,6 +103,19 @@ try{
   }
   await dismissWelcome(page);
   await page.waitForTimeout(100);
+
+  const desktopViewportProbe=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Viewport bounds probe','<div>Bounds probe</div>',{w:4000,h:4000});
+    const node=document.getElementById(id);
+    const rect=node.getBoundingClientRect();
+    const bounds={left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width,height:rect.height,viewportWidth:innerWidth,viewportHeight:innerHeight};
+    node.remove();
+    return bounds;
+  });
+  assert.ok(desktopViewportProbe.left>=-1&&desktopViewportProbe.top>=-1&&desktopViewportProbe.right<=desktopViewportProbe.viewportWidth+1&&desktopViewportProbe.bottom<=desktopViewportProbe.viewportHeight+1,
+    'The active Pro window manager must clamp oversized app windows to the desktop viewport: '+JSON.stringify(desktopViewportProbe));
+  pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster vollständig auf den Desktop-Viewport.');
+
   // This isolates the global launcher contract from the older Calendar route.
   // The legacy `calendar` route points to H.Calendar, while v155 exposes H.KalenderPro.
   // A transient app adapter proves H.Launch reaches the normal H[app.id].open fallback
@@ -190,6 +203,17 @@ try{
 
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>window.innerWidth===390&&document.documentElement.clientWidth===390,null,{timeout:5000});
+  const mobileViewportProbe=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Mobile viewport bounds probe','<div>Bounds probe</div>',{w:4000,h:4000});
+    const node=document.getElementById(id);
+    const rect=node.getBoundingClientRect();
+    const bounds={left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width,height:rect.height,viewportWidth:innerWidth,viewportHeight:innerHeight};
+    node.remove();
+    return bounds;
+  });
+  assert.ok(mobileViewportProbe.left>=-1&&mobileViewportProbe.top>=-1&&mobileViewportProbe.right<=mobileViewportProbe.viewportWidth+1&&mobileViewportProbe.bottom<=mobileViewportProbe.viewportHeight+1,
+    'The active Pro window manager must clamp oversized app windows to a narrow phone viewport: '+JSON.stringify(mobileViewportProbe));
+  pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster auch auf 390 × 844 px.');
   await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
     document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
   await page.locator('#logo-btn').click();

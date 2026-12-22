@@ -700,3 +700,5 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die gemeinsamen App-Fenster begrenzen angeforderte Maße auf den Viewport; das persönliche Porträt wird als ein einziges sichtbares Element mit 44 px (mobil 36 px) gerendert, ohne doppeltes CSS-Pseudo-Porträt.
 - Der Anatomie-3D-Viewer behält nach `H.Win.open` den etablierten 100-ms-Aufschub vor dem WebGL-Mount bei, damit die gemeinsame Fensterfläche ihren ersten Layout-Durchlauf abgeschlossen hat; der App-Start bleibt direkt und öffnet kein zweites Fullscreen-Welcome.
 - Browserverträge für Experience, Welcome und Anatomie werden entsprechend verschärft. Diese Änderungen bleiben bis zu einem grünen CI-Lauf auf dem neuen Head und der Produktprüfung ein Draft; keine allgemeine App-Freigabe wird behauptet.
+
+- Der aktive gemeinsame `.win-pro`-Fenstermanager (nicht nur die ältere, später überschriebene Definition) begrenzt jetzt Maße und Position auf den Viewport; Desktop- und 390 × 844‑px-Browserprüfungen decken übergroße Anfragen ab.
