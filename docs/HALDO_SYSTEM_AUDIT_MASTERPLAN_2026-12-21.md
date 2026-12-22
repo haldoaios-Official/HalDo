@@ -30,7 +30,7 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
 | Geprüfter main-Commit | ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 | Main nach PR #297 |
-| Registry | 96 eindeutige Apps | 72 Basis-Einträge + 24 dynamische Module |
+| Registry | 100 eindeutige Apps | 72 Basis-Einträge + 28 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
 | Eindeutige Kategorie-Zuordnungen | 131 | 120 statische + 10 modul-eigene + 1 System-Center-Zuordnung |
 | Benannte Plan-IDs ohne Registry | 35 | geplant/prototypisch, keine installierten Apps |
@@ -39,7 +39,7 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 | Doppelte A–Z-Platzierungen | 0 | Main-Registry-Audit |
 | Entwickler-App | 1 | devtools; bestehende Werkzeuge bleiben Unterwerkzeuge |
 
-**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
 
 ### 2.1 Nachweise und Grenzen
 
