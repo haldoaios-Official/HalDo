@@ -53,11 +53,28 @@
     catch(error){console.warn('[HalDo Welcome Motion] Persona-Fotozuordnung bleibt nur in dieser Sitzung aktiv:',error);}
   }
 
+  function hasSavedPersonaPhoto(persona,library){
+    try{
+      var saved=JSON.parse(window.localStorage.getItem(PERSONA_PHOTO_KEY)||'{}');
+      return !!(saved&&typeof saved[persona]==='string'&&library.getAsset(saved[persona]));
+    }catch(_){return false;}
+  }
+
   function installPersonaPhotoBindings(root){
     var library=window.HalDo&&window.HalDo.PersonalPhotoLibrary;
     if(!root||!library||root.dataset.h163PersonaPhotoMap==='1')return;
     root.dataset.h163PersonaPhotoMap='1';
     var assignments=readPersonaPhotoMap();
+    var activePersona=root.dataset.haldoPersona||'ai';
+    // A saved persona-specific choice wins. Otherwise keep the user's current
+    // global photo selection instead of silently resetting it to the AI default.
+    if(!hasSavedPersonaPhoto(activePersona,library)){
+      var selectedPhoto=library.getSelected();
+      if(selectedPhoto&&library.getAsset(selectedPhoto.id)){
+        assignments[activePersona]=selectedPhoto.id;
+        savePersonaPhotoMap(assignments);
+      }
+    }
     var pickerLabel=root.querySelector('.h161-photo-picker-label');
     var status=root.querySelector('[data-h163-photo-status]');
     if(pickerLabel&&!status){
@@ -121,7 +138,7 @@
       }
     });
 
-    selectPersonaPhoto(root.dataset.haldoPersona||'ai');
+    selectPersonaPhoto(activePersona);
   }
 
   function addStyles(){

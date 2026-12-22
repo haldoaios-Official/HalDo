@@ -139,11 +139,9 @@
   function getForApp(appId){
     var key=normalizeAppId(appId);
     var photoId=APP_PHOTO_PROFILE_IDS[key];
-    if(!photoId){
-      photoId=inferProfileForApp(key);
-      if(key)APP_PHOTO_PROFILE_IDS[key]=photoId;
-    }
-    return getAsset(photoId)||getAsset('portrait');
+    // Registry apps have explicit profiles; transient/non-registry windows
+    // inherit the user's selected photo instead of being forced to portrait.
+    return photoId?(getAsset(photoId)||getSelected()):getSelected();
   }
   function resolveImagePhoto(image,selected,appId){
     var imageApp=image&&image.getAttribute?image.getAttribute('data-avatar-app'):'';
