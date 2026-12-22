@@ -68,8 +68,14 @@ try {
     if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Launching Anatomy after OS startup must not create another full-screen Welcome.');
+  await page.waitForFunction(() => {
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
+  },null,{timeout:10000});
+  assert.equal(await page.locator('.hsa-root').count(),0,
+    'The canonical Anatomy workspace must remain closed until the user confirms its app Welcome.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
   // Capture the real DOM state before the assembled-viewer contract so failures
   // distinguish a missing mount from a selector or visibility regression.
