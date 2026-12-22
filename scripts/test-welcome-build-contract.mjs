@@ -207,7 +207,8 @@ const anatomyRouteStart = html.indexOf('<script id="haldo-anatomy-final-launch-r
 const anatomyRouteEnd = html.indexOf('</script>', anatomyRouteStart);
 assert.ok(anatomyRouteStart >= 0 && anatomyRouteEnd > anatomyRouteStart,
   'The final Anatomy launcher route must remain present');
-const anatomyRoute = html.slice(anatomyRouteStart, anatomyRouteEnd);
+const anatomyRouteBodyStart = html.indexOf('>', anatomyRouteStart) + 1;
+const anatomyRoute = html.slice(anatomyRouteBodyStart, anatomyRouteEnd);
 assert.ok(!anatomyRoute.includes('WelcomeExperience.openApp'),
   'Anatomy must not schedule a second full-screen Welcome after the OS startup Welcome');
 const dispatcherStart = html.indexOf('  function launch(app){', html.indexOf('REGISTRY + SINGLE ACTIVE LAUNCH DISPATCHER'));
