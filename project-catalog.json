@@ -1004,7 +1004,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 30918
+      "size": 31039
     },
     {
       "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
@@ -6527,7 +6527,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 176878
+      "size": 176913
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
