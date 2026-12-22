@@ -15184,9 +15184,19 @@ if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.select==='function')H.P
 document.body.appendChild(root);
 if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(root);
 var buttonEl=root.querySelector('.h161-button');
+var welcomeCompleted=false;
+function completeWelcome(){
+if(welcomeCompleted)return;
+welcomeCompleted=true;
+if(root.parentNode)root.parentNode.removeChild(root);
+if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}
+}
 buttonEl.addEventListener('click',function(){
 buttonEl.disabled=true;root.classList.add('h161-leaving');
-window.setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root);if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}},460);
+root.addEventListener('transitionend',function(event){
+if(event.target===root&&(event.propertyName==='opacity'||event.propertyName==='transform'))completeWelcome();
+});
+window.setTimeout(completeWelcome,520);
 });
 return root;
 }
