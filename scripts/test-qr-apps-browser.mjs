@@ -57,13 +57,23 @@ async function closeWindow(root){
   await root.waitFor({state:'detached',timeout:5000});
 }
 async function launch(page,id){
+  await page.waitForTimeout(350);
+  const startupWelcome=page.locator('#haldo-v161-welcome');
+  if(await startupWelcome.count()&&!(await startupWelcome.getAttribute('data-haldo-app-welcome'))){
+    await startupWelcome.locator('.h161-button').first().click();
+  }
   await page.evaluate(appId=>{
     const H=window.HalDo;
     const app=H.Registry.featured.find(item=>item&&item.id===appId);
     if(!app)throw new Error('Registry entry missing: '+appId);
     H.Launch(app);
   },id);
-  await dismissWelcome(page);
+  const appWelcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(appId=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+  },id,{timeout:10000});
+  await appWelcome.locator('.h161-button').click();
   const root=page.locator('[data-qr-app="'+id+'"]').last();
   await root.waitFor({state:'visible',timeout:15000});
   return root;
