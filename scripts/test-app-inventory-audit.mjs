@@ -15,6 +15,7 @@ const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', i
 const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
 const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8');
 const professionalSuite = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8');
+const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -138,7 +139,7 @@ for (const id of moduleCategoryAssignments) {
 }
 for (const id of dynamicIds) {
   assert.ok(!['code-editor','terminal','api-tester','debugger'].includes(id), 'Developer subtools must not have standalone Registry IDs.');
-  const source = ['anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'].includes(id) ? professionalSuite : id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
+  const source = id === 'data-vault' ? dataVault : ['anwaelte-pro','gesetze-pro','logo-patent-pro'].includes(id) ? professionalSuite : id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
     id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness :
     (id === 'trip' || id === 'packing') ? travel : html;
