@@ -221,6 +221,25 @@ try{
     report.viewports.push(result);
   }
 
+  // These five modules were confirmed present by the canonical AppStore audit,
+  // but their central dispatcher aliases were missing. They must now open on
+  // both desktop and mobile, not be counted as "explicitly unavailable".
+  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'];
+  const missingRestoredDispatcherRoutes=[];
+  for(const viewportName of ['desktop','mobile']){
+    for(const id of restoredDispatcherRouteIds){
+      if(!report.opened.some(item=>item.viewport===viewportName&&item.id===id)){
+        missingRestoredDispatcherRoutes.push({viewport:viewportName,id});
+      }
+    }
+  }
+  assert.deepEqual(missingRestoredDispatcherRoutes,[],
+    'Every registered module with a restored central dispatcher route must open a real app window on desktop and mobile.');
+  assert.deepEqual(
+    report.notImplemented.filter(item=>restoredDispatcherRouteIds.includes(item.id)),
+    [],
+    'Restored dispatcher aliases must no longer appear as unavailable AppStore actions.'
+  );
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors during Registry launches: '+pageErrors.join(' | '));
   assert.deepEqual(report.registryClickFailures,[],'Every Registry tile must reach its real launch handler: '+JSON.stringify(report.registryClickFailures,null,2));
   assert.deepEqual(report.launchExceptions,[],'App launch handlers must not throw or time out: '+JSON.stringify(report.launchExceptions,null,2));
