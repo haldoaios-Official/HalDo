@@ -858,6 +858,10 @@
   function decorateWindow(win) {
     if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList ||
         !(win.classList.contains("window") || win.classList.contains("win-pro"))) return;
+    /* App adapters may append an empty window first and populate its header in a
+       later task. Do not mark it complete until the shared shell can decorate it. */
+    var initialHeader = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    if (!initialHeader) return;
     win.dataset.haldoExperienceDecorated = "true";
     bindAppSettings(win);
     bindTouchResize(win);
@@ -934,6 +938,10 @@
             if (node.nodeType !== 1) return;
             if (node.matches && node.matches(".window, .win-pro")) decorateWindow(node);
             if (node.querySelectorAll) node.querySelectorAll(".window, .win-pro").forEach(decorateWindow);
+            /* Also retry the containing app window when its header/body arrives
+               after the window element has already entered #winLayer. */
+            var ownerWindow = node.closest && node.closest("#winLayer .window, #winLayer .win-pro");
+            if (ownerWindow) decorateWindow(ownerWindow);
           });
         });
       });
