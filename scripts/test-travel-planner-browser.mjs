@@ -35,6 +35,11 @@ async function dismissWelcome(page){
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
 async function openViaRegistry(page,id){
+  await page.waitForTimeout(350);
+  const startup=page.locator('#haldo-v161-welcome');
+  if(await startup.count()&&!(await startup.getAttribute('data-haldo-app-welcome'))){
+    await startup.locator('.h161-button').click();
+  }
   await page.evaluate(appId=>{
     const H=window.HalDo;
     const app=H.Registry.featured.find(item=>item&&item.id===appId);
@@ -42,11 +47,11 @@ async function openViaRegistry(page,id){
     H.Launch(app);
   },id);
   const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    await welcome.waitFor({state:'visible',timeout:10000});
-    await welcome.locator('.h161-button').click();
-    await welcome.waitFor({state:'detached',timeout:10000});
-  }
+  await page.waitForFunction(appId=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+  },id,{timeout:10000});
+  await welcome.locator('.h161-button').click();
 }
 async function injectLegacyData(page){
   await page.evaluate(()=>{
