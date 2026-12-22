@@ -151,6 +151,33 @@
         position:absolute;inset:-5% -3%;width:106%;height:110%;
         z-index:0;pointer-events:none;opacity:.95
       }
+      #${OVERLAY_ID} .h163-galaxy{
+        position:absolute;inset:-18% -12%;z-index:0;pointer-events:none;
+        opacity:.34;mix-blend-mode:screen;transform:rotate(-18deg);
+        background:
+          radial-gradient(ellipse at 50% 50%,rgba(255,244,208,.42) 0%,rgba(255,214,145,.18) 8%,transparent 23%),
+          conic-gradient(from 18deg at 50% 50%,
+            transparent 0deg,rgba(137,174,255,.02) 22deg,
+            rgba(255,218,153,.28) 42deg,rgba(164,191,255,.12) 58deg,
+            transparent 83deg,transparent 112deg,
+            rgba(255,220,165,.23) 139deg,rgba(158,183,255,.1) 158deg,
+            transparent 184deg,transparent 220deg,
+            rgba(255,224,172,.2) 247deg,rgba(157,181,255,.09) 268deg,
+            transparent 294deg,transparent 330deg,rgba(255,220,153,.22) 350deg);
+        -webkit-mask:radial-gradient(ellipse at center,transparent 0 10%,#000 19% 46%,transparent 67%);
+        mask:radial-gradient(ellipse at center,transparent 0 10%,#000 19% 46%,transparent 67%);
+        filter:blur(13px) drop-shadow(0 0 24px rgba(255,207,135,.22))
+      }
+      #${OVERLAY_ID} .h163-galaxy:before,
+      #${OVERLAY_ID} .h163-galaxy:after{
+        content:"";position:absolute;inset:12% 18%;border-radius:50%;
+        border:1px solid rgba(255,226,175,.12);transform:rotate(-24deg) scaleY(.32);
+        box-shadow:0 0 22px rgba(255,213,154,.13),inset 0 0 22px rgba(168,195,255,.08)
+      }
+      #${OVERLAY_ID} .h163-galaxy:after{
+        inset:20% 24%;transform:rotate(32deg) scaleY(.24);
+        border-color:rgba(178,203,255,.14)
+      }
       #${OVERLAY_ID} .h163-sun{
         position:absolute;z-index:1;left:50%;top:50%;
         width:clamp(170px,23vw,260px);aspect-ratio:1;
@@ -236,6 +263,12 @@
     root.dataset.h163Decorated="1";
     addStyles();
     installPersonaPhotoBindings(root);
+
+    var galaxy=document.createElement("div");
+    galaxy.className="h163-galaxy";
+    galaxy.setAttribute("aria-hidden","true");
+    galaxy.setAttribute("data-h163-galaxy","");
+    stage.insertBefore(galaxy,stage.firstChild);
 
     var sun=document.createElement("div");
     sun.className="h163-sun";
