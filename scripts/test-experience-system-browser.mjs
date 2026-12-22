@@ -66,7 +66,9 @@ async function dismissWelcome(page,expectedPhoto='portrait'){
   // Audit its real images and identity layers before dismissing the overlay.
   await page.waitForTimeout(450);
   const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:10000});
+  // Several isolated vault scenarios call this helper again after startup;
+  // do not wait for or audit a Welcome overlay that was already dismissed.
+  if(!await welcome.isVisible().catch(()=>false))return;
   await page.waitForFunction(()=>{
     const root=document.getElementById('haldo-v161-welcome');
     return !!(root&&root.querySelector('.h163-sun')&&root.querySelector('.h163-stars')&&
