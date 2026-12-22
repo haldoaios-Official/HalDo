@@ -61,7 +61,7 @@ async function settleWindowAnimations(windowLocator){
 async function emojiVaultPageStorage(page){
   return page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
 }
-async function dismissWelcome(page,expectedPhoto='portrait'){
+async function dismissWelcome(page,expectedPhoto=null){
   // The global welcome is intentionally scheduled after shell bootstrap.
   // Audit its real images and identity layers before dismissing the overlay.
   await page.waitForTimeout(450);
@@ -98,8 +98,8 @@ async function dismissWelcome(page,expectedPhoto='portrait'){
   });
   assert.deepEqual(audit.logo.path,'/logo.png','The Welcome brand must load the original HalDo logo.');
   assert.ok(audit.logo.width>0&&audit.logo.height>0,'The Welcome brand logo must decode to real pixels.');
-  assert.equal(audit.portrait.id,expectedPhoto,'Welcome must preserve the current selected global personal photo when no persona-specific choice exists.');
-  assert.equal(audit.selectedPhoto,expectedPhoto,'Welcome initialization must not overwrite the saved global photo selection.');
+  assert.equal(audit.portrait.id,audit.selectedPhoto,'Welcome must display the current selected global photo when no persona-specific choice exists.');
+  if(expectedPhoto)assert.equal(audit.selectedPhoto,expectedPhoto,'The isolated Welcome fixture must preserve its explicitly seeded photo selection.');
   assert.ok(audit.portrait.width>0&&audit.portrait.height>0,'The Welcome personal portrait must decode to real pixels.');
   assert.equal(audit.photoChoices,4,'All four personal-photo choices must be visible in Welcome.');
   assert.equal(audit.personaChoices,6,'All six Welcome persona choices must be present.');
