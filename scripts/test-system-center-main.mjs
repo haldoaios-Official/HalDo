@@ -128,7 +128,11 @@ try {
     {category:'R',id:'security-camera-ai-pro'},
     {category:'S',id:'system-center'},
     {category:'X',id:'datei-konverter'},
-    {category:'Z',id:'devtools'}
+    {category:'Z',id:'devtools'},
+    {category:'A',id:'anwaelte-pro'},
+    {category:'D',id:'data-vault'},
+    {category:'G',id:'gesetze-pro'},
+    {category:'L',id:'logo-patent-pro'}
   ];
   await page.waitForFunction((expected) => {
     const H = window.HalDo;
@@ -181,9 +185,9 @@ try {
   assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
     'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
   await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
-  assert.equal(await center.locator('.hsc-product-card').count(),131,
-    'The canonical AppStore must render all 96 registered IDs and 35 named planned IDs.');
-  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),96);
+  assert.equal(await center.locator('.hsc-product-card').count(),135,
+    'The canonical AppStore must render all 100 registered IDs and 35 named planned IDs.');
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),100);
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),35);
   const developerProduct = center.locator('.hsc-product-card[data-product-id="devtools"][data-product-scope="registered"]');
   assert.equal(await developerProduct.count(),1,'The canonical developer Workbench must appear once as a registered AppStore product.');
@@ -195,7 +199,7 @@ try {
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
-  assert.ok(appStoreMetrics[1].includes('96'));
+  assert.ok(appStoreMetrics[1].includes('100'));
   assert.ok(appStoreMetrics[2].includes('35'));
   assert.ok(appStoreMetrics[3].includes('244'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
@@ -214,7 +218,7 @@ try {
   assert.equal(await center.locator('.hsc-product-card').count(),35);
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
-  assert.ok(startableCount>0&&startableCount<=96,
+  assert.ok(startableCount>0&&startableCount<=100,
     'The startable filter must show only registered apps with an evidenced route.');
   const fitnessCard=center.locator('.hsc-product-card[data-product-id="fitness"]');
   assert.equal(await fitnessCard.count(),1,'Fitness must appear exactly once as a registered Health category app.');
@@ -231,8 +235,8 @@ try {
   assert.equal(await center.locator('.hsc-product-card').getAttribute('data-product-id'),'job-search');
   await center.locator('[data-product-search]').fill('');
   await center.locator('[data-product-category]').selectOption('D');
-  assert.equal(await center.locator('.hsc-product-card').count(),11,
-    'Category D must show five registered entries plus six named unresolved plans.');
+  assert.equal(await center.locator('.hsc-product-card').count(),12,
+    'Category D must show six registered entries plus six named unresolved plans.');
   await center.locator('[data-product-category]').selectOption('all');
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
@@ -249,7 +253,7 @@ try {
     assert.equal(category.ids.filter((id) => id === mapping.id).length, 1,
       'Canonical AppStore must render module-owned app ' + mapping.id + ' exactly once in category ' + mapping.category + '.');
   }
-  pass('Canonical AppStore A-Z view renders all 12 module-owned live IDs in their category exactly once.');
+  pass('Canonical AppStore A-Z view renders all 16 module-owned live IDs in their category exactly once.');
   const liveCategoryAudit = await page.evaluate(() => {
     const categories = Object.keys(window.HalDo.Registry.getCategories());
     const placements = categories.flatMap((key) =>
@@ -271,12 +275,12 @@ try {
   });
   assert.deepEqual(liveCategoryAudit, {
     categories:26,
-    renderedPlacements:96,
-    renderedUniqueApps:96,
+    renderedPlacements:100,
+    renderedUniqueApps:100,
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 96 sichtbare Apps, 35 nicht registrierte Pläne und 0 unzugeordnete Registry-Apps.');
+  pass('A–Z-Ansicht: 100 sichtbare Apps, 35 nicht registrierte Pläne und 0 unzugeordnete Registry-Apps.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
@@ -311,7 +315,7 @@ try {
       'The UI must use the derived acceptance status for ' + appId);
   }
   const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
-  for (const value of ['35','0','96']) {
+  for (const value of ['35','0','100']) {
     assert.ok(categorySummaryText.includes(value),
       'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
   }
