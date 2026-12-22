@@ -269,10 +269,10 @@ const fakeConsole = { info:function(){},warn:function(){},error:function(){} };
 const runtimeContext = vm.createContext({window:fakeWindow,document:fakeDocument,console:fakeConsole});
 vm.runInContext(welcome, runtimeContext, {filename:'haldo-v161-global-welcome-runtime.js'});
 assert.equal(fakeWindow.HalDo.Launch({id:'tasks'}), 'opened:tasks',
-  'A normal app launch must execute immediately without waiting for a full-screen Welcome');
+  'Loading the v161 Welcome core alone must not intercept the app launcher; the separate shared router owns app-specific greetings');
 assert.deepEqual(runtimeEvents, ['launch:tasks']);
 assert.deepEqual(scheduledTimers.map(timer=>timer.delay), [260],
-  'Only the OS bootstrap schedules the full-screen Welcome');
+  'Only the OS bootstrap schedules the one-time system Welcome');
 fakeWindow.HalDo.Anatomy3D = {open3D:function(){runtimeEvents.push('anatomy:open3D');return 'anatomy-opened';}};
 vm.runInContext(anatomyRoute, runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
 assert.equal(fakeWindow.HalDo.Launch({id:'anatomy'}), 'anatomy-opened',
@@ -281,4 +281,4 @@ assert.deepEqual(runtimeEvents, ['launch:tasks','anatomy:open3D'],
   'Anatomy must not re-open the full-screen Welcome');
 
 console.log('Welcome + identity integration contract: PASS');
-console.log('Welcome launch flow: OS bootstrap only; app launches and Anatomy route do not create extra full-screen overlays.');
+console.log('Welcome v161 core: one system-start schedule; app-specific launch handling lives in the separately loaded shared router.');
