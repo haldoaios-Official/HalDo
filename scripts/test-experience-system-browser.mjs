@@ -2093,15 +2093,17 @@ try{
       try{await image.decode();}catch(error){throw new Error('Personal photo failed to decode: '+photo.id+' ('+photo.src+')');}
       return {id:photo.id,path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight};
     }));
+    library.registerApps(window.HalDo.Registry.featured);
+    const profiles=library.getAppProfiles();
     const apps=window.HalDo.Registry.featured.map(app=>{
-      const hasExplicitProfile=Object.prototype.hasOwnProperty.call(library.appProfiles,app.id);
+      const hasExplicitProfile=Object.prototype.hasOwnProperty.call(profiles,app.id);
       if(!hasExplicitProfile)throw new Error('Registry app has no explicit personal photo profile: '+app.id);
       const photo=library.getForApp(app.id);
       if(!photo||!photo.id||!photo.src)throw new Error('No resolved personal photo for registry app: '+app.id);
-      if(library.appProfiles[app.id]!==photo.id)throw new Error('Explicit personal photo profile mismatch for registry app: '+app.id);
+      if(profiles[app.id]!==photo.id)throw new Error('Explicit personal photo profile mismatch for registry app: '+app.id);
       return {appId:app.id,photoId:photo.id,path:new URL(photo.src,document.baseURI).pathname};
     });
-    return {loaded,apps,totalApps:apps.length,explicitProfileCount:Object.keys(library.appProfiles).length,distinctPhotos:[...new Set(apps.map(app=>app.photoId))].sort()};
+    return {loaded,apps,totalApps:apps.length,explicitProfileCount:Object.keys(library.getAppProfiles()).length,distinctPhotos:[...new Set(apps.map(app=>app.photoId))].sort()};
   });
   assert.deepEqual(personalPhotoAudit.loaded.map(photo=>photo.id).sort(),
     ['portrait','selfie','side-profile','three-quarter-profile'].sort(),
