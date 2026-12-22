@@ -787,7 +787,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 90007
+      "size": 89672
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -801,7 +801,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22552
+      "size": 22553
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1179,7 +1179,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26378
+      "size": 26379
     },
     {
       "path": "haldo-az-product-catalog.json",

@@ -805,6 +805,3 @@ Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweis
 
 Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; die zehn Commits bis zum CI-Head ändern nur Regressionstests, Testnachweise, Chat-Dokumentation, Worklog und Katalog. **Produktabnahme:** 0 vollständig akzeptiert, 10 teilweise browsergeprüft, 86 individuelle Abnahmen offen. Alle neun Release-Gates pro Teilnachweis bleiben offen. Kein Merge und kein PR-Branch-Deploy; `main` und Pages unverändert.
 
-
-### Quellenzeilen-Korrektur – 22.12.2026
-- Der Chat-Prototyp ist im aktuellen Shell-Stand eindeutig über den Marker `HalDo.Chat = (() => {` in `index.html:1258` referenziert. Die Zeilennummer ist nach den Shell-Änderungen neu vermessen; der Handler bleibt als regelbasierter Prototyp und nicht als produktiver KI-Chat eingestuft.
