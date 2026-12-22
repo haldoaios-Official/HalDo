@@ -63,14 +63,31 @@ try{
       }
     });
     await page.waitForFunction(()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length===0,null,{timeout:7000});
-    await page.evaluate(()=>{
+    const registryOpenResult=await page.evaluate(()=>{
       const H=window.HalDo;
       if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
-      H.AppBrowser.open();
+      const before=[...(document.getElementById('winLayer')?.querySelectorAll('.win-pro,.window')||[])].map(node=>({id:node.id,className:node.className}));
+      const result=H.AppBrowser.open();
+      return {result:result===undefined?'undefined':String(result),before,openType:String(H.AppBrowser.open).slice(0,600)};
     });
+    await page.waitForTimeout(250);
+    const registryDebug=await page.evaluate(openResult=>{
+      const layer=document.getElementById('winLayer');
+      const nodes=[...(layer?.querySelectorAll('.win-pro,.window')||[])];
+      const visible=node=>{const style=getComputedStyle(node),rect=node.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;};
+      return {
+        openResult,
+        layerExists:!!layer,
+        windows:nodes.map(node=>({id:node.id,className:String(node.className),visible:visible(node),body:node.querySelector('.win-body-pro,.window-body')?.innerText?.slice(0,180)||node.innerText?.slice(0,180)||''})),
+        searchFields:layer?.querySelectorAll('[data-registry-search]').length||0,
+        launchTiles:layer?.querySelectorAll('[data-launch]').length||0,
+        appBrowserKeys:Object.keys(window.HalDo?.AppBrowser||{})
+      };
+    },registryOpenResult);
+    console.log('[Registry audit debug] '+JSON.stringify(registryDebug));
     // The AppBrowser's mount root is generated inside the shared window body.
-    // Scope discovery to the newly opened top-level window rather than assuming
-    // an internal root-ID prefix that is not part of the window-manager contract.
+    // Scope discovery to the newly opened top-level window, then confirm the
+    // actual search control exists before beginning the 100-app click audit.
     const registryWindow=page.locator('#winLayer .win-pro, #winLayer .window').last();
     await registryWindow.locator('[data-registry-search]').waitFor({state:'visible',timeout:9000});
     const registryWindowId=await registryWindow.getAttribute('id');

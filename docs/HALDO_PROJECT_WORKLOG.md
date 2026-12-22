@@ -759,3 +759,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der CI-Browserlauf auf Head `aff37e7` bestand den Syntaxcheck, öffnete aber kein im Test erwartetes Element mit dem CSS-ID-Präfix `registry-*` innerhalb von neun Sekunden. Der Bericht zeigte deshalb noch keine geprüften Apps.
 - Der Launcher erzeugt das Registry-Mount-Element innerhalb des normalen gemeinsamen HalDo-Fensters. Der Harness verwendet jetzt das neu geöffnete sichtbare Fenster des Fenstermanagers als stabile Grenze und sucht darin nach dem tatsächlichen Suchfeld. Er hängt nicht mehr von einem internen ID-Präfix ab.
 - Die Messung bleibt ein echter sichtbarer Tile-Klick durch den zentralen Launcher; Produktivcode und Registry-Daten bleiben unverändert.
+
+
+### Registry-Launch-Audit – Diagnosefenster nach fehlendem Registry-Suchfeld – 22.12.2026
+- Auf dem letzten CI-Head hat auch die Fenster-Scope-Korrektur noch kein `data-registry-search`-Feld gefunden; der Bericht blieb vor dem ersten App-Klick leer.
+- Der Test protokolliert jetzt unmittelbar nach `H.AppBrowser.open()` den Rückgabewert, die geöffneten Fenster samt IDs/Klassen und sichtbaren Texten, die Zahl der Suchfelder und Launch-Kacheln sowie die konkrete Open-Funktion.
+- Die Diagnose dient zur Trennung von fehlendem Fensterstart, nicht ausgeführtem Mount-Timer und einem reinen Selektorproblem. Produktivcode bleibt unangetastet.
