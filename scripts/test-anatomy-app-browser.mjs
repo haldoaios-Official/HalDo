@@ -2319,7 +2319,7 @@ try {
       httpStatus:response.status
     }))
   };
-  await fs.writeFile(previewEvidencePath,JSON.stringify(previewEvidence,null,2)+'\\n','utf8');
+  await fs.writeFile(previewEvidencePath,JSON.stringify(previewEvidence,null,2)+'\n','utf8');
   const previewEvidenceStat=await fs.stat(previewEvidencePath);
   assert.ok(previewEvidenceStat.size>0,
     'The isolated pelvis preview JSON evidence must be non-empty before artifact upload.');
