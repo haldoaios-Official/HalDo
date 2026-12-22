@@ -63,11 +63,51 @@ async function emojiVaultPageStorage(page){
 }
 async function dismissWelcome(page){
   // The global welcome is intentionally scheduled after shell bootstrap.
-  // Wait for that delayed overlay instead of racing past it and letting it
-  // intercept later Chat Pro controls.
+  // Audit its real images and identity layers before dismissing the overlay.
   await page.waitForTimeout(450);
   const welcome=page.locator('#haldo-v161-welcome');
-  if(!await welcome.isVisible().catch(()=>false))return;
+  await welcome.waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(()=>{
+    const root=document.getElementById('haldo-v161-welcome');
+    return !!(root&&root.querySelector('.h163-sun')&&root.querySelector('.h163-stars')&&
+      root.querySelector('.h164-peacock-fan')&&root.querySelector('.h164-emblem'));
+  },null,{timeout:10000});
+  const audit=await welcome.evaluate(async element=>{
+    const images=[...element.querySelectorAll('img')];
+    await Promise.all(images.map(image=>image.decode()));
+    const logo=element.querySelector('.h161-brand-logo');
+    const portrait=element.querySelector('.h161-portrait');
+    const library=window.HalDo.PersonalPhotoLibrary;
+    return {
+      logo:{path:new URL(logo.currentSrc).pathname,width:logo.naturalWidth,height:logo.naturalHeight},
+      portrait:{id:portrait.dataset.personalPhotoId,path:new URL(portrait.currentSrc).pathname,width:portrait.naturalWidth,height:portrait.naturalHeight},
+      selectedPhoto:library.getSelected().id,
+      photoChoices:element.querySelectorAll('.h161-photo-choice').length,
+      personaChoices:element.querySelectorAll('[data-haldo-persona-choice]').length,
+      decodedImages:images.length,
+      allImagesDecoded:images.every(image=>image.complete&&image.naturalWidth>0),
+      tawusi:(element.querySelector('.h161-tawusi')?.textContent||'').includes('Tawûsî Melek'),
+      wings:!!element.querySelector('.h161-wings'),
+      sun:!!element.querySelector('.h163-sun'),
+      stars:!!element.querySelector('.h163-stars'),
+      peacockFan:!!element.querySelector('.h164-peacock-fan'),
+      emblem:!!element.querySelector('.h164-emblem')
+    };
+  });
+  assert.deepEqual(audit.logo.path,'/logo.png','The Welcome brand must load the original HalDo logo.');
+  assert.ok(audit.logo.width>0&&audit.logo.height>0,'The Welcome brand logo must decode to real pixels.');
+  assert.equal(audit.portrait.id,'side-profile','Welcome must preserve an already selected global personal photo when no persona-specific choice exists.');
+  assert.equal(audit.selectedPhoto,'side-profile','Welcome initialization must not overwrite the saved global photo selection.');
+  assert.ok(audit.portrait.width>0&&audit.portrait.height>0,'The Welcome personal portrait must decode to real pixels.');
+  assert.equal(audit.photoChoices,4,'All four personal-photo choices must be visible in Welcome.');
+  assert.equal(audit.personaChoices,6,'All six Welcome persona choices must be present.');
+  assert.ok(audit.decodedImages>=11&&audit.allImagesDecoded,'Every Welcome logo, portrait and persona/photo thumbnail must decode.');
+  assert.equal(audit.tawusi,true,'The Welcome must show the Tawûsî Melek identity text.');
+  assert.ok(audit.wings&&audit.sun&&audit.stars&&audit.peacockFan&&audit.emblem,
+    'The Welcome must render golden wings, animated sun/stars and the peacock emblem.');
+  pass('Welcome: Original-Logo, gespeichertes persönliches Foto, vier Fotoansichten, sechs Persona-Auswahlen, Tawûsî Melek, goldene Flügel, Sonne und Pfauenemblem werden tatsächlich geladen.');
+  // Restore the canonical test selection; the page context is isolated from user data.
+  await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
   await welcome.evaluate(async element=>{
     const pending=element.getAnimations({subtree:true}).filter(animation=>{
       const timing=animation.effect?.getTiming();
@@ -89,6 +129,11 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push('pageerror: '+error.message));
   page.on('console',message=>{if(message.type()==='error')errors.push('console: '+message.text());});
+  await page.addInitScript(()=>{
+    localStorage.setItem('haldo_personal_photo_v1','side-profile');
+    localStorage.setItem('haldo_welcome_persona','ai');
+    localStorage.removeItem('haldo_welcome_persona_photos_v1');
+  });
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   try{
     await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar&&window.HalDo.PersonalPhotoLibrary),null,{timeout:30000});
