@@ -1852,6 +1852,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   // The v161 WelcomeExperience is the single startup greeting.
   // Keep the legacy navigation toasts disabled to avoid stacked greetings.
+  // Retain the original source-line footprint for the source-backed A-Z triage manifest.
+  // This preserves line references for unrelated app modules below this startup section.
+  // No delayed welcome or navigation toast is emitted from this legacy block.
+  // Welcome presentation and personal-photo selection remain owned by v161.
+  // The shared launcher and app-window behavior are unchanged.
 });
 </script>
 <!-- ================================================================
