@@ -747,3 +747,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der Harness hält jetzt pro Viewport genau ein neu geöffnetes AppBrowser-Fenster offen. Für jede App werden ausschließlich die zusätzlich geöffneten Fenster markiert, ausgewertet und geschlossen; Such- und Tile-Lookups bleiben auf genau dieses Registry-Fenster begrenzt. Am Ende des Viewports wird die Registry selbst geschlossen.
 - Der Test bleibt vollständig read-only gegenüber Produktivcode. Der Generic-Welcome-Indikator bleibt auf die eindeutige HalDo-Standard-Fallback-Kennung begrenzt; App-eigene Willkommenstexte sind kein OS-Platzhalter.
 - Der neue vollständige Desktop-/Mobile-Lauf muss weiterhin alle 100 IDs explizit als geöffnet oder als ausdrücklich nicht implementiert klassifizieren.
+
+
+### Registry-Launch-Audit – Syntaxkorrektur nach Ein-Fenster-Optimierung – 22.12.2026
+- Der CI-Lauf auf dem vorherigen Audit-Head hat den neuen Registry-Harness vor dem Browserstart korrekt durch `node --check` gestoppt: Beim Umbau auf ein einziges Registry-Fenster pro Viewport fehlte `try{` unmittelbar vor dem App-spezifischen Tile-/Launch-Block, obwohl dessen bestehender `catch` erhalten blieb.
+- Der fehlende `try`-Block ist jetzt ergänzt. Der nächste Lauf muss zuerst den Syntaxschritt und anschließend den vollständigen Desktop-/Mobil-Audit erneut bestehen.
+- Keine App-Runtime-Datei, kein Launcher und keine Registry-Zuordnung geändert; ausschließlich Testcode, Worklog und bytegenauer Project-Catalog.

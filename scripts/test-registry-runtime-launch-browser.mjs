@@ -90,7 +90,8 @@ try{
     for(const [appIndex,app] of registry.entries()){
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
-      const launchSelector='[data-launch="'+app.id+'"]';
+      try{
+        const launchSelector='[data-launch="'+app.id+'"]';
         const tileCountAtOpen=await registryRoot.locator('[data-launch]').count();
         let launchTile=registryRoot.locator(launchSelector+':visible').last();
         if(!(await launchTile.count())){
