@@ -302,7 +302,7 @@ PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt die bes
 ### Geänderte Regressionen
 
 - Welcome-Build-Vertrag prüft App-only-Skip-Markup, zugängliche Beschriftung, gemeinsame idempotente Abschlussfunktion und Script-Reihenfolge.
-- Experience-System-Chromium-Test prüft getrennt Bestätigung und Überspringen mit einem echten Test-App-Handler, genau einem erzeugten Fenster und exakt einem Dispatch.
+- Experience-System-Chromium-Test prüft getrennt Bestätigung und Überspringen mit einem echten Test-App-Handler, genau einem erzeugten Fenster und exakt einem Dispatch. Der Skip-Button wird fokussiert und per Enter-Taste ausgelöst; die zugängliche Beschriftung wird zusätzlich geprüft.
 - Router-AI-Hauptshell-Test bestätigt zusätzlich die App-Begrüßung für Router, K.I.T.T. und Sicherheitskamera.
 - GitHub-Pages-Router-Test erkennt, ob die neue Router-Version bereits deployed ist. Vor dem Merge kann er weiterhin die bestehende Main-Baseline prüfen; nach dem Deployment prüft er den App-Welcome-Handoff.
 - `project-catalog.json` wurde für den PR-Baum auf 1.026 getrackte Dateien mit exakten Byte-Größen abgeglichen.
