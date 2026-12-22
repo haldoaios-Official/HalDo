@@ -702,3 +702,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Browserverträge für Experience, Welcome und Anatomie werden entsprechend verschärft. Diese Änderungen bleiben bis zu einem grünen CI-Lauf auf dem neuen Head und der Produktprüfung ein Draft; keine allgemeine App-Freigabe wird behauptet.
 
 - Der aktive gemeinsame `.win-pro`-Fenstermanager (nicht nur die ältere, später überschriebene Definition) begrenzt jetzt Maße und Position auf den Viewport; Desktop- und 390 × 844‑px-Browserprüfungen decken übergroße Anfragen ab.
+
+
+### Pädiatrische Quellenkennzeichnung – 22.12.2026
+- Der sichtbare Anatomy-Lernzugriff für Neugeborene, Säuglinge, Kleinkinder und Kinder bleibt offen. Der vollständige Cross-Profile-Audit belegt für 178/178 Baby-Verzeichnisdateien gleiche lokale POSITION- und Dreiecksflächen-Signaturen wie die gleichnamigen adult_male-Assets; 178/178 Welt-Geometrien unterscheiden sich nach gespeicherten glTF-Node-Transformationen. Das ist kein Alters- oder Präparatnachweis.
+- Coverage-Karte und Neugeborenen-Lernkarte nennen den Befund ausdrücklich. Alle Einträge bleiben `not_age_verified`; es werden keine ungeprüften GLBs geladen. Chromium prüft die Provenienz-Anzeige und dass alle vier Lernzugänge den geladenen Layer-Bestand unverändert lassen.
+- Keine pädiatrische Modellfreigabe, medizinische Validierung oder Änderung an vorhandenen 3D-Geometriedaten.

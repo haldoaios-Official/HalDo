@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b5b7be3ba4706b57951f4cde3d8a71c906f5687b",
+    "commit": "5756ad76e1d5f69e4bdb617797270bb56d7f7bbe",
     "ref": "main"
   },
   "fileCount": 1022,
@@ -668,7 +668,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 18770
+      "size": 19806
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 109160
+      "size": 110029
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1228,7 +1228,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 170456
+      "size": 171533
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1270,7 +1270,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 25177
+      "size": 25363
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
@@ -6226,7 +6226,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 154979
+      "size": 156562
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
