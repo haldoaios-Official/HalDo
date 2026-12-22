@@ -102,6 +102,9 @@ try{
     typeof window.HalDo.AnatomySkeleton.open==='function'&&
     window.HalDo.Anatomy3D&&typeof window.HalDo.Anatomy3D.open3D==='function'),null,{timeout:60000});
 
+  // Wait beyond the OS-startup welcome timer before inspecting the overlay.
+  // Some pages finish the module-ready check before the 260-ms startup callback.
+  await page.waitForTimeout(350);
   const globalWelcome=page.locator('#haldo-v161-welcome .h161-button');
   if(await globalWelcome.count()){
     await globalWelcome.waitFor({state:'visible',timeout:15000});
@@ -112,12 +115,11 @@ try{
   const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
   await pinned.waitFor({state:'visible',timeout:15000});
   await pinned.click();
-  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:15000});
-  await appWelcome.click();
 
   const root=page.locator('.hsa-root').last();
   await root.waitFor({state:'visible',timeout:30000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'The published Anatomy launcher must open the real 3D workspace directly without a second app-specific Welcome.');
   const personalPortrait=root.locator('[data-hsa-persona-portrait]');
   await personalPortrait.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>{

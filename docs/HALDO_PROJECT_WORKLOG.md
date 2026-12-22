@@ -702,3 +702,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Browserverträge für Experience, Welcome und Anatomie werden entsprechend verschärft. Diese Änderungen bleiben bis zu einem grünen CI-Lauf auf dem neuen Head und der Produktprüfung ein Draft; keine allgemeine App-Freigabe wird behauptet.
 
 - Der aktive gemeinsame `.win-pro`-Fenstermanager (nicht nur die ältere, später überschriebene Definition) begrenzt jetzt Maße und Position auf den Viewport; Desktop- und 390 × 844‑px-Browserprüfungen decken übergroße Anfragen ab.
+
+
+### GitHub Pages Smoke: Welcome nur beim OS-Start – 22.12.2026
+- Nach dem Merge von PR #306 bestanden die 21 PR-Checks. Im anschließenden Main-Push-Inventurworkflow waren die lokalen Inventur-, Registry-, A–Z-, Katalog- und Browserprüfungen erfolgreich; der letzte Live-Pages-Smoke lief in einen Timeout, weil `scripts/test-anatomy-pages.mjs` noch einen zweiten app-spezifischen Welcome-Klick erwartete.
+- Der Pages-Smoke wartet jetzt explizit über den 260-ms-OS-Start-Timer, schließt bei Bedarf nur die einmalige Systembegrüßung und prüft nach Klick auf den Anatomie-Pin unmittelbar den echten `.hsa-root`-Viewer ohne zweites Fullscreen-Welcome.
+- Das ist eine Testanpassung an die bereits gemergte direkte Launch-Policy. Sie behauptet nicht, dass dadurch zusätzliche Anatomie-Funktionen implementiert oder medizinisch validiert werden.

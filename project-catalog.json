@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b5b7be3ba4706b57951f4cde3d8a71c906f5687b",
+    "commit": "5756ad76e1d5f69e4bdb617797270bb56d7f7bbe",
     "ref": "main"
   },
   "fileCount": 1022,
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 109160
+      "size": 110012
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6275,7 +6275,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14420
+      "size": 14642
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",
