@@ -118,27 +118,29 @@ try {
   pass('SafeMath: ungültige Ausdrücke, Division durch null, nicht endliche Werte und JavaScript-Injection werden ohne Seiteneffekt abgewiesen.');
 
   await closeWindows(page);
-  await page.evaluate(() => window.HalDo.Calc.open());
-  const calcInput = page.locator('#calc-input');
+  const calcWindowId = await page.evaluate(() => window.HalDo.Calc.open());
+  const calcWindow = page.locator('#' + calcWindowId);
+  const calcInput = calcWindow.locator('[data-calc-input]');
+  const calcResult = calcWindow.locator('[data-calc-result]');
+  const calcHistory = calcWindow.locator('[data-calc-history]');
   await calcInput.waitFor({ state:'visible', timeout:10000 });
-  await page.waitForFunction(() => typeof document.querySelector('#calc-input')?.oninput === 'function' && typeof document.querySelector('[data-calc-mode="sci"]')?.onclick === 'function');
+  await page.waitForFunction(id => {
+    const root=document.getElementById(id);
+    return typeof root?.querySelector('[data-calc-input]')?.oninput === 'function'
+      && typeof root?.querySelector('[data-calc-mode="sci"]')?.onclick === 'function';
+  },calcWindowId);
   await calcInput.fill('2 + 3 * 4');
-  await calcInput.dispatchEvent('input');
-  assert.match(await page.locator('#calc-result').textContent(), /= 14/);
-  await page.locator('[data-calc-mode="sci"]').click();
+  assert.match(await calcResult.textContent(), /= 14/);
+  await calcWindow.locator('[data-calc-mode="sci"]').click();
   await calcInput.fill('sin(pi / 2) + sqrt(81)');
-  await calcInput.dispatchEvent('input');
-  assert.match(await page.locator('#calc-result').textContent(), /= 10/);
+  assert.match(await calcResult.textContent(), /= 10/);
   await calcInput.fill('50%');
-  await calcInput.dispatchEvent('input');
-  assert.match(await page.locator('#calc-result').textContent(), /= 0\.5/);
+  assert.match(await calcResult.textContent(), /= 0\.5/);
   await calcInput.fill('window.localStorage.setItem("haldo_math_pwned","yes")');
-  await calcInput.dispatchEvent('input');
   assert.equal(await page.evaluate(() => localStorage.getItem('haldo_math_pwned')), null);
   await calcInput.fill('sin(pi / 2)');
-  await calcInput.dispatchEvent('input');
-  await page.locator('[data-k="="]').last().click();
-  assert.match(await page.locator('#calc-history').textContent(), /sin\(pi \/ 2\)/);
+  await calcWindow.locator('[data-calc-pad-sci] [data-k="="]').click();
+  assert.match(await calcHistory.textContent(), /sin\(pi \/ 2\)/);
   pass('Wissenschaftlicher Rechner: Standard-/Sci-Berechnung, Prozent, Historie und sichere Ablehnung von Code-Injection.');
 
   await closeWindows(page);
