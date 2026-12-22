@@ -51,8 +51,13 @@ try{
   }));
   assert.deepEqual(contract,{registry:1,dispatcher:true,handler:true,sharedMentalHealth:true,patterns:['calm','box','fourSevenEight']});
   pass('Existing breathing Registry ID and dispatcher route are retained; only one runtime identity uses the richer handler.');
-  await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
   await dismissWelcome(page);
+  await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   let root=page.locator('[data-breathing-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
   const rootId=await root.getAttribute('id');
