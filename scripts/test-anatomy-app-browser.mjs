@@ -1940,8 +1940,15 @@ try {
     if(!app)throw new Error('The Anatomy registry entry is missing during cold-start test.');
     window.HalDo.Launch(app);
   });
-  assert.equal(await coldPage.locator('#haldo-v161-welcome').count(),0,
-    'The Anatomy launcher must not create a second full-screen Welcome after cold OS startup.');
+  await coldPage.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
+      overlay.dataset.haldoWelcomeAppId==='anatomy';
+  },null,{timeout:10000});
+  assert.equal(await coldPage.locator('.hsa-root').count(),0,
+    'The cold-start Anatomy workspace must remain closed until the user confirms its app Welcome.');
+  await coldPage.locator('#haldo-v161-welcome .h161-button').click();
+  await coldPage.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {
