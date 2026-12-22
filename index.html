@@ -15086,6 +15086,10 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 #haldo-v161-welcome .h161-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:19px;padding:13px 25px;border-radius:999px;border:1px solid rgba(255,231,171,.86);background:linear-gradient(110deg,#8b5b1a,#e3b95c 48%,#9f6a24);color:#160f06;font:800 14px system-ui;letter-spacing:.03em;cursor:pointer;box-shadow:0 0 28px rgba(255,196,91,.26),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .18s,box-shadow .18s}
 #haldo-v161-welcome .h161-button:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(255,196,91,.42)}
 #haldo-v161-welcome .h161-button:focus-visible{outline:3px solid #fff0bd;outline-offset:4px}
+#haldo-v161-welcome .h161-skip{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;padding:6px 12px;border:0;border-radius:999px;background:transparent;color:rgba(255,239,203,.82);font:650 12px system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;transition:color .18s,opacity .18s}
+#haldo-v161-welcome .h161-skip:hover{color:#fff4d3;opacity:1}
+#haldo-v161-welcome .h161-skip:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+#haldo-v161-welcome .h161-skip:disabled{opacity:.45;cursor:default}
 #haldo-v161-welcome .h161-small{margin-top:12px;color:rgba(218,226,246,.55);font-size:10px}
 #haldo-v161-welcome .h161-personas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto 0;max-width:760px}
 #haldo-v161-welcome .h161-persona{border:1px solid rgba(255,225,153,.28);border-radius:999px;padding:8px 12px;background:rgba(7,18,40,.72);color:#e8eaf4;font:650 12px system-ui;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
@@ -15175,7 +15179,8 @@ var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'H
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
 var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max Professional');
-root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max Professional · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>var skipMarkup=isApp?'<button class="h161-skip" type="button" aria-label="App-Begrüßung überspringen und App öffnen">Überspringen</button>':'';
+root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button>'+skipMarkup+'<div class="h161-small">HalDo AI OS Pro Max Professional · Build '+BUILD+'</div></div>';
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 root.querySelectorAll('[data-personal-photo-choice]').forEach(function(choice){choice.addEventListener('click',function(){
@@ -15184,10 +15189,13 @@ if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.select==='function')H.P
 document.body.appendChild(root);
 if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(root);
 var buttonEl=root.querySelector('.h161-button');
+var skipEl=root.querySelector('.h161-skip');
 var welcomeCompleted=false;
 function completeWelcome(){
 if(welcomeCompleted)return;
 welcomeCompleted=true;
+buttonEl.disabled=true;
+if(skipEl)skipEl.disabled=true;
 if(root.parentNode)root.parentNode.removeChild(root);
 if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}
 }
@@ -15198,6 +15206,7 @@ if(event.target===root&&(event.propertyName==='opacity'||event.propertyName==='t
 });
 window.setTimeout(completeWelcome,520);
 });
+if(skipEl)skipEl.addEventListener('click',function(){completeWelcome();});
 return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
