@@ -1142,6 +1142,7 @@ try{
     const browserOpen=typeof H.AppBrowser?.open==='function';
     const registeredOpen=typeof H['app-registry']?.open==='function';
     const sameHandler=browserOpen&&registeredOpen&&H.AppBrowser.open===H['app-registry'].open;
+    const unifiedStore=typeof H.AppStore?.open==='function'&&typeof H.SystemCenter?.open==='function';
     const result=H.Launch(app);
     const windows=[...document.querySelectorAll('.window,.win-pro')].map(win=>({
       id:win.id,title:win.querySelector('.win-title-pro,.win-title')?.textContent.trim()||'',
@@ -1149,7 +1150,7 @@ try{
     }));
     const openedWindows=windows.filter(win=>!beforeIds.has(win.id));
     const openedWindow=openedWindows[openedWindows.length-1]||null;
-    return {before,after:windows.length,browserOpen,registeredOpen,sameHandler,
+    return {before,after:windows.length,browserOpen,registeredOpen,sameHandler,unifiedStore,
       openedWindowId:openedWindow?.id||null,openedWindowTitle:openedWindow?.title||null,
       launchType:typeof H.Launch,resultType:typeof result,windows};
   });
@@ -1157,22 +1158,24 @@ try{
   assert.equal(appStoreDispatch.browserOpen,true,'The canonical AppBrowser must expose an open() handler.');
   assert.equal(appStoreDispatch.registeredOpen,true,'The registered app-registry entry must expose its existing open() handler.');
   assert.equal(appStoreDispatch.sameHandler,true,'The AppStore registry route must share the canonical AppBrowser handler.');
+  assert.equal(appStoreDispatch.unifiedStore,true,'AppStore must be hosted by the existing System Center, not a second store.');
   assert.ok(appStoreDispatch.openedWindowId,'Launching the canonical AppStore must create a new shared-manager window.');
-  assert.ok((appStoreDispatch.openedWindowTitle||'').includes('HalDo App-Registry Pro'),
-    'The newly created window must be the canonical HalDo App-Registry Pro: '+JSON.stringify(appStoreDispatch));
+  assert.ok((appStoreDispatch.openedWindowTitle||'').includes('HalDo System Center Pro'),
+    'The canonical AppStore entry must open the existing System Center host: '+JSON.stringify(appStoreDispatch));
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
-  // H.Win.open uses .win-pro / .win-title-pro; target the exact window
-  // created by this dispatch instead of assuming the legacy .win-title DOM.
+  // The canonical AppStore is the catalog tab inside the existing System Center.
+  // Do not recreate or assert a second App-Registry window.
   const storeWindow=page.locator('#'+appStoreDispatch.openedWindowId);
   await storeWindow.waitFor({state:'visible',timeout:15000});
-  const store=storeWindow.locator('.hdx-root').last();
+  const store=storeWindow.locator('.hsc').last();
   await store.waitFor({state:'visible',timeout:15000});
-  await store.locator('[data-registry-search]').fill('HalDo Anwälte App Pro');
-  await store.locator('[data-launch="anwaelte-pro"]').first().waitFor({state:'visible',timeout:10000});
-  await store.locator('[data-category="A"]').click();
-  const categoryLawyer=store.locator('.hdx-btn[data-launch="anwaelte-pro"]');
-  await categoryLawyer.waitFor({state:'visible',timeout:10000});
-  pass('Existing canonical AppBrowser displays the live runtime catalogue, searches registered apps and includes the Professional Suite app in A-Z category A.');
+  const catalogSearch=store.locator('[data-product-search]');
+  await catalogSearch.waitFor({state:'visible',timeout:15000});
+  await catalogSearch.fill('HalDo Anwälte App Pro');
+  await store.locator('[data-product-category]').selectOption('A');
+  const categoryLawyer=store.locator('.hsc-product-card[data-product-id="anwaelte-pro"] [data-launch="anwaelte-pro"]');
+  await categoryLawyer.waitFor({state:'visible',timeout:15000});
+  pass('The single canonical System Center AppStore searches the live A-Z catalog and exposes the Professional Suite app in category A without creating a duplicate store.');
 
   await categoryLawyer.click();
   await acceptAppWelcome(page,'HalDo Anwälte App Pro');
