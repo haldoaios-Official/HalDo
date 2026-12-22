@@ -765,3 +765,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Auf dem letzten CI-Head hat auch die Fenster-Scope-Korrektur noch kein `data-registry-search`-Feld gefunden; der Bericht blieb vor dem ersten App-Klick leer.
 - Der Test protokolliert jetzt unmittelbar nach `H.AppBrowser.open()` den Rückgabewert, die geöffneten Fenster samt IDs/Klassen und sichtbaren Texten, die Zahl der Suchfelder und Launch-Kacheln sowie die konkrete Open-Funktion.
 - Die Diagnose dient zur Trennung von fehlendem Fensterstart, nicht ausgeführtem Mount-Timer und einem reinen Selektorproblem. Produktivcode bleibt unangetastet.
+
+
+### Registry-Launch-Audit – Umstellung auf den kanonischen AppStore – 22.12.2026
+- Die Diagnose zeigte: HalDo.AppBrowser.open() ist in aktuellem Main absichtlich auf H.AppStore.open() und damit auf den A–Z-Produktkatalog im System Center umgeleitet. Der Harness öffnete also korrekt das System Center, suchte danach aber fälschlich das alte data-registry-search-Feld.
+- Der Test verwendet jetzt den echten kanonischen AppStore: Er prüft zuerst die 135 Produktkarten (100 registriert, 35 benannt geplant), sucht jede Live-Registry-ID im sichtbaren A–Z-Katalog und klickt ausschließlich den tatsächlich aktivierten data-launch-Startknopf. Ein deaktivierter Startknopf wird mit dem sichtbaren AppStore-Status als ausdrücklich nicht startbar erfasst; fehlende Produktkarten oder Runtime-Abweichungen bleiben Fehler.
+- Der bestehende zentrale Launcher wird weiterhin instrumentiert. Jede erfolgreich startbare Karte muss den echten H.Launch-Handler mit genau ihrer ID erreichen. Produktivcode bleibt unverändert.

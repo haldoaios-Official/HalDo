@@ -52,7 +52,7 @@ try{
 
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,registrySearchFallbacks:0,legacyTileFallbacks:0,timings:[]};
+    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,appStoreSearchQueries:0,timings:[]};
     // Keep exactly one AppBrowser window alive for this viewport. Close only
     // newly opened app windows after each measurement; this avoids 200 global
     // close/reopen cycles while still isolating every launch result.
@@ -63,37 +63,28 @@ try{
       }
     });
     await page.waitForFunction(()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length===0,null,{timeout:7000});
-    const registryOpenResult=await page.evaluate(()=>{
+    // In current main the legacy AppBrowser API is intentionally redirected
+    // to the canonical AppStore tab inside System Center. Audit that real UI.
+    await page.evaluate(()=>{
       const H=window.HalDo;
-      if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
-      const before=[...(document.getElementById('winLayer')?.querySelectorAll('.win-pro,.window')||[])].map(node=>({id:node.id,className:node.className}));
-      const result=H.AppBrowser.open();
-      return {result:result===undefined?'undefined':String(result),before,openType:String(H.AppBrowser.open).slice(0,600)};
+      if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The canonical AppStore entry point is unavailable.');
+      H.AppBrowser.open();
     });
-    await page.waitForTimeout(250);
-    const registryDebug=await page.evaluate(openResult=>{
-      const layer=document.getElementById('winLayer');
-      const nodes=[...(layer?.querySelectorAll('.win-pro,.window')||[])];
-      const visible=node=>{const style=getComputedStyle(node),rect=node.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;};
-      return {
-        openResult,
-        layerExists:!!layer,
-        windows:nodes.map(node=>({id:node.id,className:String(node.className),visible:visible(node),body:node.querySelector('.win-body-pro,.window-body')?.innerText?.slice(0,180)||node.innerText?.slice(0,180)||''})),
-        searchFields:layer?.querySelectorAll('[data-registry-search]').length||0,
-        launchTiles:layer?.querySelectorAll('[data-launch]').length||0,
-        appBrowserKeys:Object.keys(window.HalDo?.AppBrowser||{})
-      };
-    },registryOpenResult);
-    console.log('[Registry audit debug] '+JSON.stringify(registryDebug));
-    // The AppBrowser's mount root is generated inside the shared window body.
-    // Scope discovery to the newly opened top-level window, then confirm the
-    // actual search control exists before beginning the 100-app click audit.
-    const registryWindow=page.locator('#winLayer .win-pro, #winLayer .window').last();
-    await registryWindow.locator('[data-registry-search]').waitFor({state:'visible',timeout:9000});
-    const registryWindowId=await registryWindow.getAttribute('id');
-    const registryRoot=registryWindow.locator('.win-body-pro').first();
-    assert.ok(registryWindowId&&await registryRoot.locator('[data-registry-search]').count(),
-      'The live AppBrowser must expose its search field inside the newly opened shared window.');
+    const registryRoot=page.locator('#winLayer .hsc').last();
+    await registryRoot.locator('[data-product-search]').waitFor({state:'visible',timeout:15000});
+    await registryRoot.locator('.hsc-product-card').first().waitFor({state:'visible',timeout:20000});
+    const registryWindowId=await registryRoot.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
+    assert.ok(registryWindowId,'The canonical AppStore must be hosted by a managed HalDo window.');
+    const appStoreInventory=await registryRoot.evaluate(root=>({
+      cards:root.querySelectorAll('.hsc-product-card').length,
+      registered:root.querySelectorAll('.hsc-product-card[data-product-scope="registered"]').length,
+      planned:root.querySelectorAll('.hsc-product-card[data-product-scope="planned"]').length,
+      searchFields:root.querySelectorAll('[data-product-search]').length,
+      catalogTab:!!root.querySelector('.hsc-tabs [data-tab="catalog"][aria-current="page"]')
+    }));
+    assert.deepEqual(appStoreInventory,{cards:135,registered:100,planned:35,searchFields:1,catalogTab:true},
+      'The canonical AppStore must expose all 100 registered apps and 35 explicitly planned entries in its A–Z catalog.');
+    const appStoreSearch=registryRoot.locator('[data-product-search]');
     const closeAppWindows=async()=>{
       await page.evaluate(rootWindowId=>{
         const H=window.HalDo,layer=document.getElementById('winLayer');
@@ -112,28 +103,26 @@ try{
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
       try{
-        const launchSelector='[data-launch="'+app.id+'"]';
-        const tileCountAtOpen=await registryRoot.locator('[data-launch]').count();
-        let launchTile=registryRoot.locator(launchSelector+':visible').last();
+        const cardSelector='.hsc-product-card[data-product-id="'+app.id+'"]';
+        const appCard=registryRoot.locator(cardSelector).last();
+        await appStoreSearch.fill(app.id);
+        result.appStoreSearchQueries++;
+        await appCard.waitFor({state:'visible',timeout:6000});
+        assert.equal(await appCard.getAttribute('data-product-scope'),'registered',
+          'A live Registry ID must remain a registered AppStore product: '+app.id);
+        const launchTile=appCard.locator('button[data-launch="'+app.id+'"]:not(:disabled)').last();
         if(!(await launchTile.count())){
-          const searchBox=registryRoot.locator('[data-registry-search]:visible').last();
-          if(await searchBox.count()){
-            await searchBox.fill(app.id);
-            result.registrySearchFallbacks++;
-            await registryRoot.locator(launchSelector+':visible').last().waitFor({state:'visible',timeout:6000});
-            launchTile=registryRoot.locator(launchSelector+':visible').last();
-          }
-        }
-        if(!(await launchTile.count())){
-          const legacySelector='[data-app="'+app.id+'"]';
-          const legacyTile=registryRoot.locator(legacySelector+':visible').last();
-          if(await legacyTile.count()){
-            launchTile=legacyTile;
-            result.legacyTileFallbacks++;
-          }
-        }
-        if(!(await launchTile.count())){
-          throw new Error('Registry entry is in the canonical Registry but has no reachable tile in the newly opened AppBrowser. Initial rendered launch tiles: '+tileCountAtOpen+'; search field: '+(await registryRoot.locator('[data-registry-search]').count())+'; legacy tile: '+(await registryRoot.locator('[data-app="'+app.id+'"]').count())+'.');
+          const status=(await appCard.locator('.hsc-product-status').innerText().catch(()=>'' )).trim();
+          const disabledAction=(await appCard.locator('button:disabled').last().innerText().catch(()=>'' )).trim();
+          result.checked++;
+          result.explicitlyUnavailable++;
+          report.notImplemented.push({viewport:viewport.name,id:app.id,name:app.name,source:'canonical-app-store',status,action:disabledAction,
+            reason:'The canonical AppStore explicitly disables this start route.'});
+          result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'explicitly-unavailable'});
+          await closeAppWindows();
+          await appStoreSearch.fill('');
+          await page.waitForTimeout(35);
+          continue;
         }
         await launchTile.waitFor({state:'visible',timeout:3000});
         await page.evaluate(()=>{
@@ -207,7 +196,7 @@ try{
         result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'checked'});
         if(outcome.appWelcomeOverlay)await page.evaluate(()=>window.HalDo?.WelcomeExperience?.close?.());
         await closeAppWindows();
-        await registryRoot.locator('[data-registry-search]').fill('');
+        await appStoreSearch.fill('');
         await page.waitForTimeout(35);
       }catch(error){
         await page.evaluate(()=>{
@@ -224,7 +213,7 @@ try{
         result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'failed',reason:reason.slice(0,240)});
         await page.evaluate(()=>window.HalDo?.WelcomeExperience?.close?.()).catch(()=>{});
         await closeAppWindows().catch(()=>{});
-        await registryRoot.locator('[data-registry-search]').fill('').catch(()=>{});
+        await appStoreSearch.fill('').catch(()=>{});
       }
     }
     await page.evaluate(id=>window.HalDo.Win.close(id),registryWindowId);
