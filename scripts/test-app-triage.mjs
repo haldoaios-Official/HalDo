@@ -59,7 +59,7 @@ assert.deepEqual(
   [...moduleCategoryAssignments,'system-center'].sort(),
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
-assert.ok(doc.includes('fünfzehn eindeutige Laufzeit-Zuordnungen'));
+assert.ok(doc.includes('15 eindeutige Laufzeit-Zuordnungen'));
 assert.ok(doc.includes('100 Platzierungen, 100 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
