@@ -83,6 +83,7 @@ try{
   assert.deepEqual(registry,{fitnessEntries:1,category:1,route:true,version:'2.0.0'});
   pass('Fitness keeps exactly one existing Registry ID and its D-category placement.');
 
+  await dismissGlobalWelcome(page);
   const legacy=[{t:'pushups',n:10,ts:1733500000000}];
   await page.evaluate(items=>localStorage.setItem('haldo_haldo_fitness_v1',JSON.stringify(items)),legacy);
   await page.evaluate(()=>{
