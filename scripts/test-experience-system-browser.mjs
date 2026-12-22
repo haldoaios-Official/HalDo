@@ -167,10 +167,8 @@ try{
     'The active Pro window manager must clamp oversized app windows to the desktop viewport: '+JSON.stringify(desktopViewportProbe));
   pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster vollständig auf den Desktop-Viewport.');
 
-  // This isolates the global launcher contract from the older Calendar route.
-  // The legacy `calendar` route points to H.Calendar, while v155 exposes H.KalenderPro.
-  // A transient app adapter proves H.Launch reaches the normal H[app.id].open fallback
-  // exactly once and does not reopen the full-screen Welcome.
+  // The shared app-start gateway must show one app-specific Welcome and defer
+  // the real app adapter until the user activates the primary button.
   const launchProbe = await page.evaluate(() => {
     const H = window.HalDo;
     const before = document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
@@ -183,27 +181,49 @@ try{
       }
     };
     H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
-    return before;
+    H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return {
+      before:before,
+      overlayCount:document.querySelectorAll('#haldo-v161-welcome').length,
+      appId:overlay&&overlay.dataset.haldoWelcomeAppId,
+      appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
+      calls:window.__haldoWelcomeLaunchProbeCalls
+    };
   });
+  await page.waitForFunction(() => {
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
+      overlay.dataset.haldoWelcomeAppId==='welcome-launch-probe';
+  }, null, {timeout:10000});
+  assert.equal(launchProbe.overlayCount,1,'Repeated launch requests must reuse one app Welcome overlay.');
+  assert.equal(launchProbe.appWelcome,'true');
+  assert.equal(launchProbe.appId,'welcome-launch-probe');
+  assert.equal(launchProbe.calls,0,'The app adapter must not run before Welcome confirmation.');
+  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before,
+    'The real app window must stay closed while its Welcome is visible.');
+  const appWelcomeTitle=await page.locator('#haldo-v161-welcome .h161-title').textContent();
+  assert.match(appWelcomeTitle,/HalDo Welcome launch probe/,
+    'The shared Welcome must identify the app that is about to open.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   await page.waitForFunction(before =>
-    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length === before + 1 &&
+    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length===before+1 &&
+    window.__haldoWelcomeLaunchProbeCalls===1 &&
     !document.getElementById('haldo-v161-welcome'),
-    launchProbe, {timeout:10000});
-  const probeRoot = page.locator('#winLayer .haldo-welcome-launch-probe').last();
-  const probeWindowId = await probeRoot.evaluate(node => node.closest('.window,.win-pro')?.id || '');
-  assert.ok(probeWindowId, 'The normal app dispatcher must create one real HalDo window.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(), launchProbe + 1,
-    'One H.Launch call must create exactly one app workspace.');
-  assert.equal(await page.evaluate(() => window.__haldoWelcomeLaunchProbeCalls), 1,
-    'One H.Launch call must invoke the app adapter exactly once.');
-  assert.equal(await page.locator('#haldo-v161-welcome').count(), 0,
-    'A normal app launch must not reopen the full-screen OS welcome.');
-  await page.evaluate(id => {
+    launchProbe.before,{timeout:10000});
+  const probeRoot=page.locator('#winLayer .haldo-welcome-launch-probe').last();
+  const probeWindowId=await probeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
+  assert.ok(probeWindowId,'Confirming app Welcome must create one real HalDo app window.');
+  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before+1,
+    'One confirmed launch must create exactly one app workspace.');
+  assert.equal(await page.evaluate(()=>window.__haldoWelcomeLaunchProbeCalls),1,
+    'The app adapter must be invoked exactly once after confirmation.');
+  await page.evaluate(id=>{
     window.HalDo.Win.close(id);
     delete window.HalDo['welcome-launch-probe'];
     delete window.__haldoWelcomeLaunchProbeCalls;
-  }, probeWindowId);
-  pass('Der normale H.Launch-Dispatcher öffnet einen App-Adapter genau einmal, ohne ein weiteres Vollbild-Welcome einzublenden.');
+  },probeWindowId);
+  pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; erst nach Bestätigung wird der App-Adapter genau einmal gestartet.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
 
   const shellNavigation = await page.evaluate(() => {
@@ -937,13 +957,20 @@ try{
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
     'An app without a handler must not open a full-screen Welcome.');
   pass('Nicht implementierte Apps öffnen kein generisches Ersatz-/Begrüßungsfenster.');
-  // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
-  // Normal app launches must reach their dispatcher directly and must not reopen the OS startup welcome.
+  // The A–Z Chat app ID and the sidebar Chat entry must pass through the same
+  // app-specific Welcome before reaching the canonical Chat Pro window.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Chat Pro must not reopen the full-screen OS welcome.');
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='chat';
+  },null,{timeout:10000});
+  assert.equal(await page.locator('#winLayer .hdx-chat-shell').count(),0,
+    'Chat Pro must remain closed until the user confirms its app Welcome.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
-  await initialChatShell.waitFor({state:'visible',timeout:10000});
+  await initialChatShell.waitFor({state:'visible',timeout:15000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'The app Welcome must close before the Chat Pro workspace becomes active.');
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
   assert.ok(chatProWindowId,'Chat Pro must open inside one existing HalDo OS window.');
   const chatProWindow=page.locator('#'+chatProWindowId);
@@ -2195,19 +2222,30 @@ try{
     path:'/assets/avatars/personal/haldo-selfie.webp'
   });
   await page.evaluate(id=>window.HalDo.Win.close(id),photoProbeId);
-  const anatomyLaunchProbe=await page.evaluate(()=>{
-    let opened=0;
-    const original=window.HalDo.Anatomy3D.open3D;
-    window.HalDo.Anatomy3D.open3D=function(){opened++;return 'anatomy-route-opened';};
-    const result=window.HalDo.Launch({id:'anatomy',n:'Farbige Anatomie Pro Max Professionell'});
-    window.HalDo.Anatomy3D.open3D=original;
-    return {opened:opened,result:result};
+  await page.evaluate(()=>{
+    window.__haldoAnatomyLaunchCalls=0;
+    window.__haldoOriginalAnatomyOpen3D=window.HalDo.Anatomy3D.open3D;
+    window.HalDo.Anatomy3D.open3D=function(){
+      window.__haldoAnatomyLaunchCalls++;
+      return 'anatomy-route-opened';
+    };
+    window.HalDo.Launch({id:'anatomy',n:'Farbige Anatomie Pro Max Professionell'});
   });
-  assert.deepEqual(anatomyLaunchProbe,{opened:1,result:'anatomy-route-opened'},
-    'The Anatomy launcher must call the real 3D entry point directly.');
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'The Anatomy route must not add a second full-screen Welcome.');
-  pass('HalDo PersonalPhotoLibrary zeigt genau ein persönliches 44-px-Porträt; Anatomie startet direkt ohne zweites Welcome.');
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
+  },null,{timeout:10000});
+  assert.equal(await page.evaluate(()=>window.__haldoAnatomyLaunchCalls),0,
+    'The 3D Anatomy entry point must wait for the user to confirm the app Welcome.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
+  await page.waitForFunction(()=>window.__haldoAnatomyLaunchCalls===1&&
+    !document.getElementById('haldo-v161-welcome'),null,{timeout:10000});
+  await page.evaluate(()=>{
+    window.HalDo.Anatomy3D.open3D=window.__haldoOriginalAnatomyOpen3D;
+    delete window.__haldoOriginalAnatomyOpen3D;
+    delete window.__haldoAnatomyLaunchCalls;
+  });
+  pass('HalDo PersonalPhotoLibrary zeigt genau ein persönliches 44-px-Porträt; auch Farbige Anatomie startet erst nach genau einer Welcome-Bestätigung.');
 
   // A few app adapters append their window shell before rendering its header.
   // The shared Experience System must retry decoration when that header arrives.
