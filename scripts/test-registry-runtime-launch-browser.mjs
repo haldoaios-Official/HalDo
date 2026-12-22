@@ -53,37 +53,44 @@ try{
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
     const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,registrySearchFallbacks:0,legacyTileFallbacks:0,timings:[]};
+    // Keep exactly one AppBrowser window alive for this viewport. Close only
+    // newly opened app windows after each measurement; this avoids 200 global
+    // close/reopen cycles while still isolating every launch result.
+    await page.evaluate(()=>{
+      const H=window.HalDo;
+      for(const node of [...document.querySelectorAll('#winLayer .win-pro,.window')]){
+        if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);
+      }
+    });
+    await page.waitForFunction(()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length===0,null,{timeout:7000});
+    await page.evaluate(()=>{
+      const H=window.HalDo;
+      if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
+      H.AppBrowser.open();
+    });
+    await page.waitForFunction(()=>!!document.querySelector('#winLayer [id^="registry-"] [data-registry-search]'),null,{timeout:9000});
+    const registryRoot=page.locator('#winLayer [id^="registry-"]').last();
+    const registryRootId=await registryRoot.getAttribute('id');
+    const registryWindowId=await registryRoot.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
+    assert.ok(registryRootId&&registryWindowId,'The live AppBrowser must expose a stable Registry root and parent window id.');
+    const closeAppWindows=async()=>{
+      await page.evaluate(rootWindowId=>{
+        const H=window.HalDo,layer=document.getElementById('winLayer');
+        const nodes=[...(layer?.querySelectorAll('.win-pro,.window')||[])].filter(node=>node.id!==rootWindowId);
+        for(const node of nodes){
+          if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);
+          else node.remove();
+        }
+      },registryWindowId);
+      await page.waitForFunction(rootWindowId=>{
+        const layer=document.getElementById('winLayer');
+        return [...(layer?.querySelectorAll('.win-pro,.window')||[])].every(node=>node.id===rootWindowId);
+      },registryWindowId,{timeout:5000});
+    };
     for(const [appIndex,app] of registry.entries()){
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
-      // H.Win.close removes windows after its 220-ms transition. Wait for actual
-      // removal before opening the next Registry so an old 80-tile window cannot
-      // satisfy the new window's selectors.
-      await page.evaluate(()=>{
-        const H=window.HalDo;
-        const nodes=[...document.querySelectorAll('#winLayer .win-pro,#winLayer .window')];
-        for(const node of nodes){if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);}
-      });
-      await page.waitForFunction(
-        ()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length===0,
-        null,
-        {timeout:7000}
-      );
-      try{
-        await page.evaluate(()=>{
-          const H=window.HalDo;
-          if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
-          H.AppBrowser.open();
-        });
-        // Scope every lookup to the newly created Registry body. The OS may have
-        // older AppBrowser implementations in other modules/windows.
-        await page.waitForFunction(
-          ()=>!!document.querySelector('#winLayer [id^="registry-"] [data-registry-search]'),
-          null,
-          {timeout:9000}
-        );
-        const registryRoot=page.locator('#winLayer [id^="registry-"]').last();
-        const launchSelector='[data-launch="'+app.id+'"]';
+      const launchSelector='[data-launch="'+app.id+'"]';
         const tileCountAtOpen=await registryRoot.locator('[data-launch]').count();
         let launchTile=registryRoot.locator(launchSelector+':visible').last();
         if(!(await launchTile.count())){
@@ -176,6 +183,10 @@ try{
         if(outcome.generic.length||outcome.greetingCalls.length)report.genericGreetingWindows.push({viewport:viewport.name,id:app.id,name:app.name,windows:outcome.generic,greetingCalls:outcome.greetingCalls,launchCalls:outcome.calls});
         if(outcome.appWelcomeOverlay)report.appWelcomeOverlays.push({viewport:viewport.name,id:app.id,name:app.name});
         result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'checked'});
+        if(outcome.appWelcomeOverlay)await page.evaluate(()=>window.HalDo?.WelcomeExperience?.close?.());
+        await closeAppWindows();
+        await registryRoot.locator('[data-registry-search]').fill('');
+        await page.waitForTimeout(35);
       }catch(error){
         await page.evaluate(()=>{
           const H=window.HalDo,a=H&&H.__registryRuntimeAudit;
@@ -189,8 +200,13 @@ try{
         const reason=String(error&&error.stack||error&&error.message||error).slice(0,1200);
         report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason});
         result.timings.push({id:app.id,durationMs:Date.now()-attemptStarted,status:'failed',reason:reason.slice(0,240)});
+        await page.evaluate(()=>window.HalDo?.WelcomeExperience?.close?.()).catch(()=>{});
+        await closeAppWindows().catch(()=>{});
+        await registryRoot.locator('[data-registry-search]').fill('').catch(()=>{});
       }
     }
+    await page.evaluate(id=>window.HalDo.Win.close(id),registryWindowId);
+    await page.waitForFunction(id=>!document.getElementById(id),registryWindowId,{timeout:5000});
     report.viewports.push(result);
   }
 

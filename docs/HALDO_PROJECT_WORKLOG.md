@@ -741,9 +741,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Das ist ein Registry-/Startpfad-Audit, kein Nachweis vollständiger App-Funktionen. Ausdrücklich als nicht implementiert gemeldete Apps bleiben separat sichtbar und gelten nicht als fertig abgenommen.
 
 
-### Registry-Launch-Audit – erster Lauf und Diagnose des 80-Kachel-Race-Conditions – 22.12.2026
-- Der erste PR-#314-Browserlauf las 100 eindeutige Registry-IDs aus. Der Audit startete pro Viewport 80 Apps; 20 IDs wurden nicht verifiziert. Der JSON-Report darf diese 20 nicht als erfolgreich zählen.
-- Die Diagnose fand eine Test-Race-Condition: Der Test schloss Fenster über `H.Win.close()`, wartete aber nur 50 ms, während der gemeinsame Fenstermanager die DOM-Elemente erst nach dem 220-ms-Ausblendübergang entfernt. Die globale Suche konnte deshalb noch ein altes Registry-Fenster mit 80 Kacheln statt der gerade neu geöffneten Registry lesen. Die fehlenden 20 IDs sind dadurch noch kein Nachweis für nicht erreichbare Apps.
-- Der Browser-Test wartet jetzt auf die tatsächliche Entfernung aller alten Fenster und wartet anschließend explizit auf das Suchfeld im neu erzeugten `registry-*`-Fenster. Tile-, Such- und Legacy-Lookups sind auf genau dieses Fenster begrenzt. Das vermeidet Fehlzuordnungen zwischen alter und neuer Registry-Oberfläche.
-- Der frühere Generic-Welcome-Indikator bleibt auf die eindeutige HalDo-Standard-Fallback-Kennung begrenzt. App-eigene Willkommenstexte sind kein OS-Platzhalter. Kein Runtime-Code und keine Registry-Zuordnung werden geändert.
-- Erst nach einem neuen vollständigen Desktop-/Mobile-Lauf über alle 100 IDs wird entschieden, welche Apps Fenster öffnen und welche ausdrücklich als noch nicht eigenständig implementiert gemeldet werden.
+### Registry-Launch-Audit – Race-Condition und Laufzeitbegrenzung des Test-Harness – 22.12.2026
+- Der erste PR-#314-Browserlauf las 100 eindeutige Registry-IDs aus. Der Audit startete pro Viewport nur 79/80 Apps; 20 IDs wurden wegen einer globalen Suche über eine alte Registry-Oberfläche nicht verifiziert. Null Launch-Ausnahmen und null Browser-Seitenfehler wurden im ersten Lauf protokolliert.
+- Die erste Race-Korrektur wartete vor jedem App-Start auf das globale Entfernen sämtlicher Fenster und öffnete die Registry erneut. Das war zwar eindeutig, erzeugte aber 200 vollständige Window-Close-/Registry-Open-Zyklen und konnte den 30-Minuten-Workflow-Zeitrahmen ausschöpfen.
+- Der Harness hält jetzt pro Viewport genau ein neu geöffnetes AppBrowser-Fenster offen. Für jede App werden ausschließlich die zusätzlich geöffneten Fenster markiert, ausgewertet und geschlossen; Such- und Tile-Lookups bleiben auf genau dieses Registry-Fenster begrenzt. Am Ende des Viewports wird die Registry selbst geschlossen.
+- Der Test bleibt vollständig read-only gegenüber Produktivcode. Der Generic-Welcome-Indikator bleibt auf die eindeutige HalDo-Standard-Fallback-Kennung begrenzt; App-eigene Willkommenstexte sind kein OS-Platzhalter.
+- Der neue vollständige Desktop-/Mobile-Lauf muss weiterhin alle 100 IDs explizit als geöffnet oder als ausdrücklich nicht implementiert klassifizieren.
