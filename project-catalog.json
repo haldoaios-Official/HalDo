@@ -5,7 +5,7 @@
     "commit": "86811ff3a9a86fbb4af815cecdeb7119cbbf0f94",
     "ref": "main"
   },
-  "fileCount": 1018,
+  "fileCount": 1020,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -14,7 +14,7 @@
     "standalone-entry": 23,
     "documentation": 89,
     "asset-unverified": 554,
-    "loaded-in-shell": 36,
+    "loaded-in-shell": 38,
     "main-entry": 1,
     "backend-scaffold": 2
   },
@@ -965,6 +965,13 @@
       "size": 4103
     },
     {
+      "path": "docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 31019
+    },
+    {
       "path": "docs/HALDO_TAWUSI_MELEK_BRANDING_SPEC.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -1497,6 +1504,13 @@
       "size": 16965
     },
     {
+      "path": "HalDo/apps/professional/haldo-professional-app-suite.js",
+      "type": "JavaScript-Modul",
+      "area": "Professional Suite",
+      "status": "loaded-in-shell",
+      "size": 41682
+    },
+    {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
       "type": "JavaScript-Modul",
       "area": "HalDo QR Studio",
@@ -1579,6 +1593,13 @@
       "area": "HalDo Shared Assistant Core",
       "status": "loaded-in-shell",
       "size": 26366
+    },
+    {
+      "path": "HalDo/apps/shared/haldo-data-vault.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame Plattformdienste",
+      "status": "loaded-in-shell",
+      "size": 77304
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
@@ -7137,13 +7158,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 31019
     }
   ]
 }
