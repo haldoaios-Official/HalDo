@@ -21,7 +21,7 @@
     {id:'selfie',label:'Selfie',alt:'HalDo – persönliches Selfie, frontal',src:'assets/avatars/personal/haldo-selfie.webp',source:'IMG-003'},
     {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo – persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp',source:'IMG-004'}
   ];
-  var APP_PHOTO_PROFILE_IDS=Object.freeze({
+  var APP_PHOTO_PROFILE_IDS={
     anatomy:'portrait',avatar:'portrait',dashboard:'portrait',
     arztbuch:'selfie',health:'selfie',medical:'selfie',doctor:'selfie',
     notes:'selfie',sticky:'selfie',journal:'selfie',calendar:'selfie',
@@ -92,8 +92,7 @@
     'language-voice':'three-quarter-profile',
     'system-diagnostics':'side-profile',
     'dokumente':'selfie'
-  
-  });
+  };
   var selectedId='portrait';
 
   function readStoredId(){
@@ -114,17 +113,37 @@
   function list(){
     return PHOTOS.map(function(photo){return Object.assign({},photo);});
   }
+  function normalizeAppId(appId){
+    return String(appId||'').toLowerCase().trim().replace(/^window:/,'');
+  }
+  function inferProfileForApp(key){
+    if(key.indexOf('anatom')>=0||key.indexOf('3d')>=0||key.indexOf('ezidi')>=0||key.indexOf('êzîdî')>=0)return 'portrait';
+    if(/arzt|health|medical|doctor|contact|document|dokument|reminder|note|journal|calendar|meeting|report|habit|water|breathing|sleep|mood|recipe|bibliothek|reading/.test(key))return 'selfie';
+    if(/chat|assistant|jarvis|(^|-)ai($|-)|voice|language|translator|timer|date|stats|email|phone|video|worldclock|browser|search|social|news|trip|packing|phrasebook|vocab|flashcards|math|science|quiz/.test(key))return 'three-quarter-profile';
+    if(/cyborg|robot|music|studio|fitness|workout|router|network|security|camera|file|device|finance|calculator|shopping|qr|password|settings|wlan|backup|converter|keyboard|haushalt|inventar|mindmap|update/.test(key))return 'side-profile';
+    return 'portrait';
+  }
+  function registerApps(apps){
+    if(!Array.isArray(apps))return [];
+    return apps.map(function(app){
+      var key=normalizeAppId(app&&app.id);
+      if(key&&!Object.prototype.hasOwnProperty.call(APP_PHOTO_PROFILE_IDS,key)){
+        APP_PHOTO_PROFILE_IDS[key]=inferProfileForApp(key);
+      }
+      return key?{appId:key,photoId:APP_PHOTO_PROFILE_IDS[key]}:null;
+    }).filter(Boolean);
+  }
+  function getAppProfiles(){
+    return Object.assign({},APP_PHOTO_PROFILE_IDS);
+  }
   function getForApp(appId){
-    var key=String(appId||'').toLowerCase().trim().replace(/^window:/,'');
+    var key=normalizeAppId(appId);
     var photoId=APP_PHOTO_PROFILE_IDS[key];
     if(!photoId){
-      if(key.indexOf('anatom')>=0||key.indexOf('3d')>=0)photoId='portrait';
-      else if(key.indexOf('arztbuch')>=0||key.indexOf('health')>=0||key.indexOf('medical')>=0||key.indexOf('doctor')>=0)photoId='selfie';
-      else if(key.indexOf('chat')>=0||key.indexOf('assistant')>=0||key.indexOf('jarvis')>=0||key==='ai')photoId='three-quarter-profile';
-      else if(key.indexOf('cyborg')>=0||key.indexOf('robot')>=0||key.indexOf('music')>=0||key.indexOf('studio')>=0||key.indexOf('fitness')>=0||key.indexOf('workout')>=0)photoId='side-profile';
-      else if(key.indexOf('ezidi')>=0||key.indexOf('êzîdî')>=0)photoId='portrait';
+      photoId=inferProfileForApp(key);
+      if(key)APP_PHOTO_PROFILE_IDS[key]=photoId;
     }
-    return getAsset(photoId)||getSelected();
+    return getAsset(photoId)||getAsset('portrait');
   }
   function resolveImagePhoto(image,selected,appId){
     var imageApp=image&&image.getAttribute?image.getAttribute('data-avatar-app'):'';
@@ -183,6 +202,8 @@
     getAsset:getAsset,
     getSelected:getSelected,
     getForApp:getForApp,
+    registerApps:registerApps,
+    getAppProfiles:getAppProfiles,
     appProfiles:Object.assign({},APP_PHOTO_PROFILE_IDS),
     select:select,
     sync:sync
