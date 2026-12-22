@@ -192,4 +192,56 @@ for (const [name, source] of [
   new vm.Script(source, { filename: name });
 }
 
+
+assert.ok(html.includes('<div id="loader-logo"><img src="logo.png" alt="HalDo Original-Logo"></div>'),
+  'The OS loading screen must show the original HalDo logo asset');
+assert.ok(html.includes('id="logo-btn" title="Menü öffnen oder schließen" aria-label="Menü öffnen oder schließen" aria-controls="sidebar" aria-expanded="true"><img src="logo.png"'),
+  'The OS menu button must show the original HalDo logo asset');
+assert.ok(html.includes('id="topbar-title">HalDo AI OS Pro Max Professional</div>'),
+  'The shell header must show the complete HalDo product name');
+assert.ok(welcome.includes('class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"'),
+  'The full-screen Welcome must show the original logo separately from the personal portrait');
+assert.ok(!html.includes('.window .win-header:before') && !html.includes('.win-pro .win-header-pro:before'),
+  'Window headers must not create a second CSS-background portrait beside the shared photo element');
+const anatomyRouteStart = html.indexOf('<script id="haldo-anatomy-final-launch-route">');
+const anatomyRouteEnd = html.indexOf('</script>', anatomyRouteStart);
+assert.ok(anatomyRouteStart >= 0 && anatomyRouteEnd > anatomyRouteStart,
+  'The final Anatomy launcher route must remain present');
+const anatomyRouteBodyStart = html.indexOf('>', anatomyRouteStart) + 1;
+const anatomyRoute = html.slice(anatomyRouteBodyStart, anatomyRouteEnd);
+assert.ok(!anatomyRoute.includes('WelcomeExperience.openApp'),
+  'Anatomy must not schedule a second full-screen Welcome after the OS startup Welcome');
+const dispatcherStart = html.indexOf('  function launch(app){', html.indexOf('REGISTRY + SINGLE ACTIVE LAUNCH DISPATCHER'));
+const dispatcherEnd = html.indexOf('  H.Launch=launch;', dispatcherStart);
+assert.ok(dispatcherStart >= 0 && dispatcherEnd > dispatcherStart,
+  'The canonical final app dispatcher must remain present');
+const canonicalDispatcher = html.slice(dispatcherStart, dispatcherEnd);
+assert.ok(!canonicalDispatcher.includes('H.Win.open') && !canonicalDispatcher.includes('H.Greeting'),
+  'Apps without an implementation must not open a generic fake greeting window');
+assert.ok(canonicalDispatcher.includes('kein generisches Begrüßungsfenster geöffnet'),
+  'Unimplemented apps must disclose their status without a placeholder window');
+
+const runtimeEvents = [];
+const scheduledTimers = [];
+const fakeWindow = {
+  HalDo: { Launch: function(app) { runtimeEvents.push('launch:' + app.id); return 'opened:' + app.id; } },
+  setTimeout: function(callback, delay) { scheduledTimers.push({callback:callback,delay:delay}); return scheduledTimers.length; }
+};
+const fakeDocument = { title: 'HalDo AI OS Pro Max v999.0.0' };
+const fakeConsole = { info:function(){},warn:function(){},error:function(){} };
+const runtimeContext = vm.createContext({window:fakeWindow,document:fakeDocument,console:fakeConsole});
+vm.runInContext(welcome, runtimeContext, {filename:'haldo-v161-global-welcome-runtime.js'});
+assert.equal(fakeWindow.HalDo.Launch({id:'tasks'}), 'opened:tasks',
+  'A normal app launch must execute immediately without waiting for a full-screen Welcome');
+assert.deepEqual(runtimeEvents, ['launch:tasks']);
+assert.deepEqual(scheduledTimers.map(timer=>timer.delay), [260],
+  'Only the OS bootstrap schedules the full-screen Welcome');
+fakeWindow.HalDo.Anatomy3D = {open3D:function(){runtimeEvents.push('anatomy:open3D');return 'anatomy-opened';}};
+vm.runInContext(anatomyRoute, runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
+assert.equal(fakeWindow.HalDo.Launch({id:'anatomy'}), 'anatomy-opened',
+  'Anatomy must open its 3D workspace directly');
+assert.deepEqual(runtimeEvents, ['launch:tasks','anatomy:open3D'],
+  'Anatomy must not re-open the full-screen Welcome');
+
 console.log('Welcome + identity integration contract: PASS');
+console.log('Welcome launch flow: OS bootstrap only; app launches and Anatomy route do not create extra full-screen overlays.');

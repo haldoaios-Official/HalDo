@@ -804,3 +804,4 @@ Der Kandidatenabnahmestand bleibt **0 vollständig akzeptierte Apps, 10 teilweis
 - Inventory [Run 50407592872](https://github.com/haldoaios-Official/HalDo/actions/runs/50407592872): 80/80 Schritte, 320 PASS-markierte Logzeilen, 1.009/1.009 getrackte Dateien mit bytegenauen Projektkataloggrößen; Acceptance-Gate PASS. Live-Smokes betreffen nur die bereits veröffentlichte Main-Seite: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6.
 
 Der Produkt-Code-Head ist `1824611a8bc5c39806a354ed576ec43abaa03706`; die zehn Commits bis zum CI-Head ändern nur Regressionstests, Testnachweise, Chat-Dokumentation, Worklog und Katalog. **Produktabnahme:** 0 vollständig akzeptiert, 10 teilweise browsergeprüft, 86 individuelle Abnahmen offen. Alle neun Release-Gates pro Teilnachweis bleiben offen. Kein Merge und kein PR-Branch-Deploy; `main` und Pages unverändert.
+

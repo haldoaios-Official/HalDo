@@ -129,22 +129,28 @@ function open(existingRoot){
  var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
  var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
  H.Win.open('🎨 Farbige Anatomie Pro Max Professionell · 3D-Referenzen',markup,{w:windowWidth,h:windowHeight});
+ /* Preserve the established deferred viewer mount: let the shared window
+    complete its first layout turn before allocating the WebGL renderer. */
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
-  if(!root||!root.isConnected)return;
+  if(!root||!root.isConnected){
+   notify('Das Anatomie-Fenster wurde geöffnet, aber sein Arbeitsbereich konnte nicht eingebunden werden.','error');
+   return;
+  }
   root.dataset.haldoAnatomyMode='skeleton';
-  // Give Anatomy the full available workspace by default. The shared
-  // Experience settings remain user-editable and any saved per-app choice
-  // (roomy, balanced or focus) takes precedence over this first-open default.
   var ownerWindow=root.closest('.win-pro,.window');
   var experience=H.Experience;
-  if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
-   experience.bindWindow(ownerWindow,'anatomy');
-   var appSettings=typeof experience.getAppSettings==='function'
-    ?experience.getAppSettings('anatomy'):null;
-   if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
-    experience.setAppSettings('anatomy',{windowFill:'focus'});
+  try{
+   if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
+    experience.bindWindow(ownerWindow,'anatomy');
+    var appSettings=typeof experience.getAppSettings==='function'
+     ?experience.getAppSettings('anatomy'):null;
+    if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
+     experience.setAppSettings('anatomy',{windowFill:'focus'});
+    }
    }
+  }catch(error){
+   console.warn('[HalDo Anatomy] Shared window appearance could not be applied; continuing with the real 3D workspace.',error);
   }
   mount(root);
  },100);

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "86811ff3a9a86fbb4af815cecdeb7119cbbf0f94",
+    "commit": "b5b7be3ba4706b57951f4cde3d8a71c906f5687b",
     "ref": "main"
   },
   "fileCount": 1022,
@@ -787,7 +787,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 89671
+      "size": 89672
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -801,7 +801,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22552
+      "size": 22554
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 107680
+      "size": 109160
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1179,7 +1179,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26378
+      "size": 26380
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1277,7 +1277,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 265912
+      "size": 266129
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1816,7 +1816,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1104360
+      "size": 1105473
     },
     {
       "path": "init.js",
@@ -1844,7 +1844,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 94875
+      "size": 94947
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6226,7 +6226,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 154886
+      "size": 154979
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6296,7 +6296,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 183158
+      "size": 183069
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6513,7 +6513,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 156052
+      "size": 160542
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6653,7 +6653,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18574
+      "size": 18963
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
@@ -6779,7 +6779,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11885
+      "size": 15788
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
