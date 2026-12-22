@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "0bacec248087ac91cdad4794db7356be7d6dbbc4",
+    "commit": "c73b8b3b3716674b5ac4751f0a45f35a1c6061dd",
     "ref": "main"
   },
-  "fileCount": 1024,
+  "fileCount": 1025,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 133,
+    "quality-tooling": 134,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 18009
+      "size": 18590
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 113267
+      "size": 114200
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6731,6 +6731,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 17137
+    },
+    {
+      "path": "scripts/test-registry-runtime-launch-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 13362
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",

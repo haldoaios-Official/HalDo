@@ -732,3 +732,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine eigenständige Playwright-Suite wird auf dem aktuellen Main in `scripts/test-provider-center-browser.mjs` ergänzt und in `validate-jarvis-provider.yml` ausgeführt.
 - Geprüft werden ausschließlich synthetische Testwerte: leerer Zustand, Provider-Namen ohne Secret-Ausgabe, keine Eingabe-/Exportflächen, keine Provider-/API-Netzaufrufe, Abbruch/Bestätigung der lokalen Bereinigung, beschädigtes JSON, verweigerter localStorage-Lesezugriff und `QuotaExceededError` ohne Verlust des alten Werts.
 - Die Bereinigung betrifft nur die lokale Browserkopie; echte Provider-Schlüssel werden beim Anbieter nicht widerrufen. Kein Provider wird kontaktiert. Kein Runtime-Code und keine produktiven Secrets werden geändert.
+
+
+### Live Registry-Startaudit – Desktop und Mobil – 22.12.2026
+- Eine eigenständige Chromium-Suite `scripts/test-registry-runtime-launch-browser.mjs` prüft den echten AppBrowser-/Launcher-Pfad für jede eindeutige Registry-App-ID auf 1440×1000 und 390×844.
+- Der Test misst, ob der sichtbare Registry-Kachel-Klick den zentralen `HalDo.Launch`-Handler erreicht und ein sichtbares App-Fenster öffnet oder ausdrücklich den Status „noch keine eigenständige Implementierung“ meldet.
+- Erfasst werden Launch-Ausnahmen, stille/fehlgeschlagene Starts, fehlende Fenster, doppelte generische Begrüßungsfenster und erneut geöffnete globale Welcome-Overlays. Der JSON-Bericht wird als GitHub-Actions-Artefakt hochgeladen.
+- Das ist ein Registry-/Startpfad-Audit, kein Nachweis vollständiger App-Funktionen. Ausdrücklich als nicht implementiert gemeldete Apps bleiben separat sichtbar und gelten nicht als fertig abgenommen.
