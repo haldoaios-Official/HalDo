@@ -131,7 +131,7 @@ try{
   // The canonical launcher shows the global welcome screen before opening the app.
   // Accept that real start flow before asserting that the first workspace exists.
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(app=>app&&app.id==='anwaelte-pro')));
-  await acceptAppWelcome(page,'HalDo Anwälte App Pro');
+  await acceptAppWelcome(page,'HalDo Anwälte App Pro',false);
   // Open a second independent window directly through the registered app handler.
   await page.waitForFunction(()=>document.querySelectorAll('.hdpro-workspace [data-vault-gate]').length===1,null,{timeout:15000});
   await page.evaluate(()=>window.HalDo['anwaelte-pro'].open());
