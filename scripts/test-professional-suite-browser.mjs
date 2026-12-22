@@ -1134,11 +1134,32 @@ try{
   await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
   pass('Manual shared-vault lock clears the memory key; writes stay blocked until the correct passphrase unlocks it.');
 
-  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
+  const appStoreDispatch=await page.evaluate(()=>{
+    const H=window.HalDo,app=H.Registry.featured.find(item=>item&&item.id==='app-registry');
+    const before=[...document.querySelectorAll('.window,.win-pro')].length;
+    const browserOpen=typeof H.AppBrowser?.open==='function';
+    const registeredOpen=typeof H['app-registry']?.open==='function';
+    const sameHandler=browserOpen&&registeredOpen&&H.AppBrowser.open===H['app-registry'].open;
+    const result=H.Launch(app);
+    const windows=[...document.querySelectorAll('.window,.win-pro')].map(win=>({
+      id:win.id,title:win.querySelector('.win-title')?.textContent||'',
+      visible:!!(win.getClientRects().length&&getComputedStyle(win).display!=='none')
+    }));
+    return {before,after:windows.length,browserOpen,registeredOpen,sameHandler,
+      launchType:typeof H.Launch,resultType:typeof result,windows};
+  });
+  console.log('APPSTORE_DISPATCH_DIAGNOSTIC '+JSON.stringify(appStoreDispatch));
+  assert.equal(appStoreDispatch.browserOpen,true,'The canonical AppBrowser must expose an open() handler.');
+  assert.equal(appStoreDispatch.registeredOpen,true,'The registered app-registry entry must expose its existing open() handler.');
+  assert.equal(appStoreDispatch.sameHandler,true,'The AppStore registry route must share the canonical AppBrowser handler.');
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
-  // The canonical launcher is the existing AppBrowser (hdx-root), not a
-  // second Professional Suite storefront. Verify its actual search and A-Z UI.
-  const store=page.locator('.hdx-root').last();
+  // Scope the assertion to the existing shared window manager, not an
+  // unrelated .hdx-root that may belong to another still-open app window.
+  const storeWindow=page.locator('.window,.win-pro').filter({
+    has:page.locator('.win-title',{hasText:'App-Registry Pro'})
+  }).last();
+  await storeWindow.waitFor({state:'visible',timeout:15000});
+  const store=storeWindow.locator('.hdx-root').last();
   await store.waitFor({state:'visible',timeout:15000});
   await store.locator('[data-registry-search]').fill('HalDo Anwälte App Pro');
   await store.locator('[data-launch="anwaelte-pro"]').first().waitFor({state:'visible',timeout:10000});
