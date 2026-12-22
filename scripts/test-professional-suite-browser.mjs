@@ -1136,17 +1136,18 @@ try{
 
   await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='app-registry')));
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
-  const store=page.locator('.hdpro-store').last();
+  // The canonical launcher is the existing AppBrowser (hdx-root), not a
+  // second Professional Suite storefront. Verify its actual search and A-Z UI.
+  const store=page.locator('.hdx-root').last();
   await store.waitFor({state:'visible',timeout:15000});
-  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
-  await store.getByText('HalDo Anwälte App Pro',{exact:true}).waitFor({state:'visible',timeout:10000});
-  await store.getByRole('button',{name:'App HalDo Anwälte App Pro öffnen'}).waitFor({state:'visible',timeout:10000});
-  const categories=await store.locator('[data-store-category] option').allTextContents();
-  assert.ok(categories.includes('A'));
-  pass('Existing AppStore/Registry launcher displays the real runtime catalogue, supports search and reflects dynamic A-Z categories.');
+  await store.locator('[data-registry-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-launch="anwaelte-pro"]').first().waitFor({state:'visible',timeout:10000});
+  await store.locator('[data-category="A"]').click();
+  const categoryLawyer=store.locator('.hdx-btn[data-launch="anwaelte-pro"]');
+  await categoryLawyer.waitFor({state:'visible',timeout:10000});
+  pass('Existing canonical AppBrowser displays the live runtime catalogue, searches registered apps and includes the Professional Suite app in A-Z category A.');
 
-  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
-  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  await categoryLawyer.click();
   await acceptAppWelcome(page,'HalDo Anwälte App Pro');
   const lawyer=page.locator('.hdpro-workspace').last();
   const form=lawyer.locator('[data-workspace-form]');
