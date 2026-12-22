@@ -169,6 +169,14 @@ try{
 
   // The shared app-start gateway must show one app-specific Welcome and defer
   // the real app adapter until the user activates the primary button.
+  const routeCapabilityProbe=await page.evaluate(()=>({
+    implemented:window.HalDo.SystemV157.canLaunch('jarvis'),
+    missing:window.HalDo.SystemV157.canLaunch('welcome-app-not-implemented')
+  }));
+  assert.deepEqual(routeCapabilityProbe,{implemented:true,missing:false},
+    'Only an app backed by a real registered open handler may receive an app Welcome.');
+  pass('Welcome routing distinguishes real dispatcher handlers from registry IDs without implementations.');
+
   const launchProbe = await page.evaluate(() => {
     const H = window.HalDo;
     const before = document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
