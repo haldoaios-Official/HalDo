@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5756ad76e1d5f69e4bdb617797270bb56d7f7bbe",
+    "commit": "9b81883e35dfadba6c83a24cc2293db7361f6c33",
     "ref": "main"
   },
-  "fileCount": 1022,
+  "fileCount": 1023,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -16,7 +16,7 @@
     "asset-unverified": 554,
     "loaded-in-shell": 38,
     "main-entry": 1,
-    "backend-scaffold": 2
+    "backend-scaffold": 3
   },
   "entries": [
     {
@@ -2062,6 +2062,13 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 38985
+    },
+    {
+      "path": "migrations/0002_tenant_membership_offboarding.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 857
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6471,7 +6478,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11465
+      "size": 24523
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6590,7 +6597,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 42182
+      "size": 53450
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -7157,7 +7164,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Jarvis Backend",
       "status": "backend-scaffold",
-      "size": 4364
+      "size": 10532
     },
     {
       "path": "wrangler.jsonc",
