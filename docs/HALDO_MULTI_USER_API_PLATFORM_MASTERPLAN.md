@@ -296,6 +296,8 @@ Der API-Key-Manager der Haupt-Shell bleibt bis zu einer echten zentralen Anmeldu
 - Das Überschreiben des Legacy-Eintrags verlangt eine ausdrückliche Bestätigung. Abbruch und Speicherfehler lassen den bisherigen Wert bestehen. Die lokale Bereinigung widerruft keinen Provider-Schlüssel beim Drittanbieter.
 - Der echte Haupt-Shell-/Chromium-Vertrag prüft jetzt zusätzlich Löschabbruch, `QuotaExceededError`, beschädigtes Legacy-JSON und einen verweigerten `localStorage.getItem`-Aufruf. Die neuen Fälle müssen auf dem jeweiligen aktuellen PR-Head in GitHub Actions laufen; ein grüner Vorgänger-Head wird nicht auf spätere Änderungen übertragen.
 
+- Die getrennte Playwright-Regressionssuite `scripts/test-provider-center-browser.mjs` läuft im Workflow `validate-jarvis-provider.yml` auf der echten HalDo-Haupt-Shell. Sie verwendet synthetische Testwerte und prüft leeren Zustand, Secret-Maskierung, fehlende Eingabe-/Exportflächen, bestätigte/abgebrochene lokale Bereinigung, beschädigtes JSON, verweigerten Speicherzugriff, `QuotaExceededError`, null Provider-/Backend-Netzaufrufe und ungefangene Browserfehler. Sie widerruft keine Provider-Schlüssel beim Drittanbieter.
+
 **Statusgrenze:** Diese UI-/Browserhärtung ist keine Benutzerkonto-, Sitzungs-, Tenant- oder Provider-Backend-Implementierung. Der Worker bleibt fail-closed; keine Live-Provideranfrage und keine produktive Schlüsselverwaltung werden behauptet.
 
 

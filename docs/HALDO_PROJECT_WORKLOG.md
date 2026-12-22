@@ -726,3 +726,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Tenant-Offboarding liegt bewusst als neue additive Migration `0002_tenant_membership_offboarding.sql`; die bestehende Migration `0001_identity_sessions.sql` bleibt unverändert.
 - SQLite-/Wrangler-D1-Tests laden alle Migrationen in Dateireihenfolge und prüfen `suspended`, `revoked`, `invited`, Token-/Consent-Widerruf pro Tenant sowie die Unberührtheit anderer Tenants und accountweiter Sessions.
 - `wrangler.jsonc` erhält keine D1-Bindung. Keine Login-/Registrierungs-/Session-Ausstellung, kein CSRF-Bootstrap, keine Logout-UI, keine Remote-Migration oder produktive Tenant-Freigabe wird behauptet.
+
+
+### Provider Center – Legacy-Key-Sicherheitsregression – 22.12.2026
+- Eine eigenständige Playwright-Suite wird auf dem aktuellen Main in `scripts/test-provider-center-browser.mjs` ergänzt und in `validate-jarvis-provider.yml` ausgeführt.
+- Geprüft werden ausschließlich synthetische Testwerte: leerer Zustand, Provider-Namen ohne Secret-Ausgabe, keine Eingabe-/Exportflächen, keine Provider-/API-Netzaufrufe, Abbruch/Bestätigung der lokalen Bereinigung, beschädigtes JSON, verweigerter localStorage-Lesezugriff und `QuotaExceededError` ohne Verlust des alten Werts.
+- Die Bereinigung betrifft nur die lokale Browserkopie; echte Provider-Schlüssel werden beim Anbieter nicht widerrufen. Kein Provider wird kontaktiert. Kein Runtime-Code und keine produktiven Secrets werden geändert.

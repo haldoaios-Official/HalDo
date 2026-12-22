@@ -12,6 +12,7 @@ on:
       - '.assetsignore'
       - 'docs/JARVIS-*.md'
       - 'scripts/test-jarvis-provider-browser.mjs'
+      - 'scripts/test-provider-center-browser.mjs'
       - 'scripts/test-cloudflare-worker.mjs'
       - '.github/workflows/validate-jarvis-provider.yml'
 permissions:
@@ -36,9 +37,12 @@ jobs:
           node --check HalDo/apps/shared/haldo-assistant-core.js
           node --check worker/index.js
           node --check scripts/test-jarvis-provider-browser.mjs
+          node --check scripts/test-provider-center-browser.mjs
           node --check scripts/test-cloudflare-worker.mjs
       - name: Real HalDo shell provider consent test
         run: node scripts/test-jarvis-provider-browser.mjs
+      - name: Real HalDo shell legacy Provider Center fail-closed regression
+        run: node scripts/test-provider-center-browser.mjs
       - name: Worker fail-closed routes
         run: node scripts/test-cloudflare-worker.mjs
       - name: Wrangler static asset dry-run (no deploy)
