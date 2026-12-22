@@ -6331,7 +6331,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21458
+      "size": 21589
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6401,7 +6401,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14037
+      "size": 14163
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
