@@ -125,6 +125,7 @@ try{
           continue;
         }
         await launchTile.waitFor({state:'visible',timeout:3000});
+        const expectsAppWelcome=await page.evaluate(id=>!!(window.HalDo&&window.HalDo.SystemV157&&typeof window.HalDo.SystemV157.canLaunch==='function'&&window.HalDo.SystemV157.canLaunch(id)),app.id);
         await page.evaluate(()=>{
           const H=window.HalDo;
           const state={calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
@@ -156,7 +157,10 @@ try{
         result.registryClicks++;
         const appWelcome=page.locator('#haldo-v161-welcome');
         const appWelcomeShown=await appWelcome.waitFor({state:'visible',timeout:1200}).then(()=>true).catch(()=>false);
-        if(appWelcomeShown&&await appWelcome.getAttribute('data-haldo-app-welcome')==='true'){
+        const isAppWelcome=appWelcomeShown&&await appWelcome.getAttribute('data-haldo-app-welcome')==='true';
+        assert.equal(isAppWelcome,expectsAppWelcome,
+          'Every implemented app must show exactly one app-specific Welcome, while an app without an implementation must not: '+app.id);
+        if(expectsAppWelcome){
           const welcomeAppId=await appWelcome.getAttribute('data-haldo-welcome-app-id');
           assert.equal(welcomeAppId,app.id,
             'The shared app Welcome must identify the exact AppStore tile that was clicked.');
