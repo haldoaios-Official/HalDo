@@ -1,8 +1,8 @@
 # HalDo Welcome, Golden Angel & Living Identity – dauerhafter Bild-, Begrüßungs- und Sprach-Masterplan
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
-**Stand:** 16.12.2026  
-**Status:** Universeller Welcome-Kern, kosmische Bewegung, Golden-Angel-Emblem und vier freigegebene lokale WebP-Fotoansichten sind integriert. Der Welcome besitzt persona-spezifische Fotozuordnungen; der gemeinsame 2D-Foto-Avatar ist durch Chromium-Tests verifiziert. Vollständige persönliche 3D-Figuren, Gesichtsrig, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-/App-Abnahme bleiben offen.
+**Stand:** 22.12.2026  
+**Status:** Universeller Welcome-Kern, kosmische Bewegung, Golden-Angel-Emblem und vier freigegebene lokale WebP-Fotoansichten sind auf `main`. Persona-spezifische Fotozuordnungen und der gemeinsame 2D-Foto-Avatar sind durch frühere Chromium-Nachweise belegt. PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt auf einem noch nicht gemergten Branch einen zentralen App-Start-Router sowie einen zugänglichen Skip-Pfad für App-Begrüßungen; seine CI ist noch nicht abgeschlossen. Vollständige persönliche 3D-Figuren, Gesichtsrig, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-/App-Abnahme bleiben offen.
 
 ## 1. Nutzerwunsch
 
@@ -277,4 +277,38 @@ PR [#326](https://github.com/haldoaios-Official/HalDo/pull/326) ergänzt in `js/
 
 **Post-Merge-Nachweise:** [Welcome Run 51115390198](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390198), [Foto-Avatar-/Voice-Hub Run 51115390625](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390625) und [GitHub Pages Deployment Run 51115386603](https://github.com/haldoaios-Official/HalDo/actions/runs/51115386603) – alle erfolgreich.
 
-**Grenzen:** Die Galaxie ist eine programmatische CSS-Ebene, kein freigegebenes fotorealistisches HALDO-ART-002-Bild. HALDO-ART-001/002-Binärdateien, echte Desktop-/Mobil-Screenshot-Abnahme, vollständige 3D-Persona und persönliche Voice-/Lip-Sync-Funktionen bleiben offen. Normale `H.Launch`-Aufrufe werden nicht global durch ein Vollbild-Welcome abgefangen; App-Welcome muss über die explizite API und reale Startwege einzeln geprüft werden.
+**Grenzen (Main-Stand dieses historischen Abschnitts):** Die Galaxie ist eine programmatische CSS-Ebene, kein freigegebenes fotorealistisches HALDO-ART-002-Bild. HALDO-ART-001/002-Binärdateien, echte Desktop-/Mobil-Screenshot-Abnahme, vollständige 3D-Persona und persönliche Voice-/Lip-Sync-Funktionen bleiben offen. Zum damaligen Main-Stand wurden normale `H.Launch`-Aufrufe nicht global durch ein Vollbild-Welcome abgefangen. Die nachfolgende PR #328 schlägt dafür einen gemeinsamen Router vor; diese Branch-Änderung ist bis zur erfolgreichen Prüfung und zum Merge nicht als Main-Funktion zu behandeln.
+
+
+## 16. Gemeinsamer App-Welcome-Router und Skip-Pfad — PR #328 (22.12.2026)
+
+### Ziel und Architektur
+
+PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt die bestehende v161-Welcome-Experience auf einem separaten Feature-Branch. Es wird keine zweite Splash-, Foto-, Persona- oder Identity-Engine eingeführt.
+
+- `js/haldo-app-welcome-router.js` wird nach den App-Modulen und ihren finalen Launcher-Adaptern geladen.
+- Der Router verwendet den kanonischen Implementierungsnachweis `H.SystemV157.canLaunch(appId)`. Eine reine Registry-ID ohne echten App-Handler erhält kein falsches App-Welcome.
+- Der vorhandene Dispatcher bleibt als `H.LaunchDirect` für ausdrücklich direkte interne Starts verfügbar.
+- OS-Startup-Welcome und App-Welcome bleiben anhand derselben vorhandenen Overlay-ID und zusätzlicher App-Metadaten unterscheidbar. Es dürfen keine gestapelten Vollbild-Begrüßungen entstehen.
+- Wiederholte Startanforderungen teilen die erste offene App-Begrüßung; der echte App-Handler wird höchstens einmal aufgerufen.
+
+### Verhalten der App-Begrüßung
+
+1. **Primäre Bestätigung:** Der Nutzer wählt „Jetzt … öffnen“. Die vorhandene Ausblendanimation wird ausgeführt; danach entfernt der gemeinsame idempotente Abschluss das Overlay und ruft den Original-Launcher genau einmal auf.
+2. **Sekundäres Überspringen:** Nur App-spezifische Begrüßungen zeigen den zugänglichen Button „Überspringen“. Er schließt die Begrüßung unmittelbar und ruft denselben Abschluss-/Launch-Callback genau einmal auf. Das einmalige OS-Startup-Welcome erhält diesen App-only-Button nicht.
+3. **Nicht implementierte App:** Kein Ersatzfenster und kein irreführendes App-Welcome. Die bestehende Verfügbarkeitsmeldung bleibt maßgeblich.
+4. **Fehlerfall:** Fehlende Welcome-API oder fehlgeschlagene Übergabe darf nicht als erfolgreicher App-Start gemeldet werden; Fehler bleiben sichtbar.
+
+### Geänderte Regressionen
+
+- Welcome-Build-Vertrag prüft App-only-Skip-Markup, zugängliche Beschriftung, gemeinsame idempotente Abschlussfunktion und Script-Reihenfolge.
+- Experience-System-Chromium-Test prüft getrennt Bestätigung und Überspringen mit einem echten Test-App-Handler, genau einem erzeugten Fenster und exakt einem Dispatch.
+- Router-AI-Hauptshell-Test bestätigt zusätzlich die App-Begrüßung für Router, K.I.T.T. und Sicherheitskamera.
+- GitHub-Pages-Router-Test erkennt, ob die neue Router-Version bereits deployed ist. Vor dem Merge kann er weiterhin die bestehende Main-Baseline prüfen; nach dem Deployment prüft er den App-Welcome-Handoff.
+- `project-catalog.json` wurde für den PR-Baum auf 1.026 getrackte Dateien mit exakten Byte-Größen abgeglichen.
+
+### Prüf- und Veröffentlichungsgrenze
+
+Dokumentierter PR-Head bei dieser Aktualisierung: `a4c406542f9ec74031d197d3d26c9c0b66e033ec`. GitHub führte dafür 20 erforderliche Check-Runs, zum Abfragezeitpunkt alle mit Status `queued`; es lagen noch keine abgeschlossenen CI-Ergebnisse vor. Die angepassten Tests und Quellverträge sind daher noch kein erfolgreicher Browser-/CI-Nachweis. Ebenso ist keine visuelle Desktop-/Mobil-Abnahme sämtlicher A–Z-Apps damit behauptet.
+
+**Freigaberegel:** PR #328 bleibt Draft. Erst nach erfolgreich abgeschlossenen Checks auf dem exakten endgültigen Head, Prüfung möglicher Fehler und separatem Post-Merge-GitHub-Pages-Nachweis darf die gemeinsame App-Welcome-Funktion als auf `main` veröffentlicht gelten. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` bleiben unverändert.
