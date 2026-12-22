@@ -808,7 +808,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 70480
+      "size": 70485
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1186,7 +1186,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 98322
+      "size": 99680
     },
     {
       "path": "haldo-clone.html",
@@ -6331,7 +6331,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21077
+      "size": 21458
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6401,7 +6401,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13087
+      "size": 14037
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
@@ -6695,7 +6695,7 @@
       "type": "Browser-Test",
       "area": "Professional Suite und DataVault",
       "status": "quality-tooling",
-      "size": 105590
+      "size": 105596
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
@@ -6744,7 +6744,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22965
+      "size": 23124
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
