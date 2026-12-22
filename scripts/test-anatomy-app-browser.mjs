@@ -71,6 +71,19 @@ try {
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
     'Launching Anatomy after OS startup must not create another full-screen Welcome.');
 
+  // Capture the real DOM state before the assembled-viewer contract so failures
+  // distinguish a missing mount from a selector or visibility regression.
+  await page.waitForTimeout(150);
+  const anatomyRootDiagnostic=await page.locator('.hsa-root').evaluateAll(roots=>roots.map(root=>({
+    id:root.id,
+    text:(root.textContent||'').trim().slice(0,260),
+    html:root.innerHTML.slice(0,900),
+    parentClass:root.parentElement?.className||'',
+    connected:root.isConnected
+  })));
+  console.log('ANATOMY_ROOT_DIAGNOSTIC '+JSON.stringify(anatomyRootDiagnostic));
+  if(errors.length||consoleErrors.length)console.log('ANATOMY_BROWSER_DIAGNOSTIC '+JSON.stringify({errors,consoleErrors,requestFailures:requestFailures.slice(-8)}));
+
   // The canonical app route now opens the assembled source-space skeleton.
   // Its root is intentionally distinct from the legacy single-model viewer.
   const assembledRoot = page.locator('.hsa-root').last();
