@@ -231,7 +231,9 @@ try{
       const id=window.HalDo.Win.open('Viewport matrix probe','<div>Bounds probe</div>',{w:4000,h:4000});
       const node=document.getElementById(id);
       const rect=node.getBoundingClientRect();
-      const header=node.querySelector('.win-header').getBoundingClientRect();
+      const headerNode=node.querySelector('.win-header-pro, .win-header, .titlebar');
+      if(!headerNode) throw new Error('Opened window has no recognized header: '+node.outerHTML.slice(0,1200));
+      const header=headerNode.getBoundingClientRect();
       const result={left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,
         headerLeft:header.left,headerRight:header.right,viewportWidth:innerWidth,viewportHeight:innerHeight};
       node.remove();
