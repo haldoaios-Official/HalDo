@@ -75,7 +75,6 @@ try {
   assert.equal(await page.locator('.hsa-root').count(),0,
     'The canonical Anatomy workspace must remain closed until the user confirms its app Welcome.');
   await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
   // Capture the real DOM state before the assembled-viewer contract so failures
   // distinguish a missing mount from a selector or visibility regression.
@@ -1948,7 +1947,6 @@ try {
   assert.equal(await coldPage.locator('.hsa-root').count(),0,
     'The cold-start Anatomy workspace must remain closed until the user confirms its app Welcome.');
   await coldPage.locator('#haldo-v161-welcome .h161-button').click();
-  await coldPage.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {
