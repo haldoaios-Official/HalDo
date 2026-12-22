@@ -6751,7 +6751,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 26446
+      "size": 27077
     },
     {
       "path": "scripts/test-router-ai-pro-pages.mjs",
@@ -6807,7 +6807,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18871
+      "size": 18924
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
