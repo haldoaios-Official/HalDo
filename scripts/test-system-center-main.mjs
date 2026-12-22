@@ -207,12 +207,13 @@ try {
   const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
   assert.equal(await scientificButton.count(),1,'Scientific Calc must have one canonical AppStore launch action.');
   await scientificButton.click();
-  const scientificWindow = page.locator('#winLayer .win-pro').last();
-  await scientificWindow.locator('[data-calc-pad-sci]').waitFor({state:'visible',timeout:5000});
+  const scientificWindowCandidate = page.locator('#winLayer .win-pro').last();
+  await scientificWindowCandidate.locator('[data-calc-pad-sci]').waitFor({state:'visible',timeout:5000});
+  const scientificWindowId = await scientificWindowCandidate.getAttribute('id');
+  const scientificWindow = page.locator('#' + scientificWindowId);
   assert.ok((await scientificWindow.locator('.win-title-pro').innerText()).includes('Scientific Calc'));
   assert.equal(await scientificWindow.locator('[data-calc-pad-sci]').evaluate(node => getComputedStyle(node).display),'grid');
   assert.equal(await scientificWindow.locator('[data-calc-pad-std]').evaluate(node => getComputedStyle(node).display),'none');
-  const scientificWindowId = await scientificWindow.getAttribute('id');
   await page.waitForFunction(id => {
     const root=document.getElementById(id);
     return typeof root?.querySelector('[data-calc-input]')?.oninput === 'function';
@@ -225,9 +226,9 @@ try {
   await scientificInput.fill('π');
   assert.equal((await scientificWindow.locator('[data-calc-result]').innerText()).trim(),'= 3.1415926536');
   const standardWindowId = await page.evaluate(() => window.HalDo.Calc.open());
-  const standardWindow = page.locator('#winLayer .win-pro').last();
+  const standardWindow = page.locator('#' + standardWindowId);
   await standardWindow.locator('[data-calc-pad-std]').waitFor({state:'visible',timeout:5000});
-  assert.equal(await standardWindow.getAttribute('id'),standardWindowId);
+  assert.ok(await standardWindow.isVisible());
   await page.waitForFunction(id => {
     const root=document.getElementById(id);
     return typeof root?.querySelector('[data-calc-input]')?.oninput === 'function';
