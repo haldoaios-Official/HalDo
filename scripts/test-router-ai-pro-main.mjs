@@ -311,6 +311,11 @@ try{
 
   // Open the separately registered K.I.T.T. app and save a local vehicle/service profile.
   await page.evaluate(()=>window.HalDo.Launch({id:'car-kitt-ai-pro',n:'HalDo Car K.I.T.T. AI Pro Max',i:'🚗'}));
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='car-kitt-ai-pro';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const kitt=page.locator('.hkitt').last();
   await kitt.waitFor({state:'visible',timeout:10000});
   const kittCyborgButton=kitt.locator('[data-kitt-cyborg="listening"]');
@@ -346,6 +351,11 @@ try{
 
   // Open the separately registered camera app and verify its inventory / URL safety boundary.
   await page.evaluate(()=>window.HalDo.Launch({id:'security-camera-ai-pro',n:'HalDo Überwachungskamera AI Pro Max',i:'📹'}));
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='security-camera-ai-pro';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const cameras=page.locator('.hcam').last();
   await cameras.waitFor({state:'visible',timeout:10000});
   await cameras.locator('[data-tab="inventory"]').click();
