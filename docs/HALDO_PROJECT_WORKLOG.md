@@ -713,3 +713,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 ### Live-Pages-Anatomie-Smoke an Startup-only-Welcome angeglichen – 22.12.2026
 - Der erste Main-Push nach PR #306 hat gezeigt, dass `scripts/test-anatomy-pages.mjs` noch ein zweites App-Welcome erwartete, obwohl der freigegebene Anatomie-Startpfad seit PR #306 direkt den Viewer öffnet. Der Live-Pages-Smoke erhält jetzt die Startup-Welcome-Behandlung nur einmal und prüft nach Klick auf den Anatomie-Pin den direkten Viewer-Start ohne erneutes Overlay.
 - Dies behebt eine veraltete Testannahme; der fehlgeschlagene Run hatte die benötigten Anatomie-/Arztbuch-JS- und GLB-Katalogdateien bereits mit HTTP 200 geladen. Ein neuer Main-Workflow muss den korrigierten Smoke auf der veröffentlichten Seite erneut bestätigen.
+
+
+### Anatomie Source-Space: isolierte PNG-/JSON-Evidenz – 22.12.2026
+- Die echte Haupt-Shell-Anatomie-Browserregression speichert nach dem isolierten Becken-Quellraumtest jetzt einen PNG-Screenshot der sichtbaren 3D-Arbeitsfläche sowie eine JSON-Datei mit Quellstatus, Modus, Part-Anzahl, Kameraansicht, Registrierungs-/Freigabestatus, Node-Transformationen und den HTTP-Statuswerten der vier gepinnten GLB-Assets.
+- Der Test prüft die PNG-Signatur und verlangt eine nichtleere JSON-Datei. Der Workflow lädt beide Dateien nur hoch, wenn der gesamte Browserjob erfolgreich ist; fehlende Artefakte sind dann ein Fehler. Fehlgeschlagene Läufe erzeugen keinen irreführenden Erfolgsnachweis.
+- Die Evidenz beschreibt Geometrie-/Quellraumzustand und ist ausdrücklich keine anatomische, pädiatrische, medizinische oder klinische Fachfreigabe.

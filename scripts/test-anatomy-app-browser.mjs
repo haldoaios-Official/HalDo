@@ -2290,6 +2290,42 @@ try {
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'-Z');
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot);
 
+  // Save a real isolated source-space preview and machine-readable provenance.
+  const previewDirectory=path.join(ROOT,'artifacts','haldo-pelvis-source-preview');
+  await fs.mkdir(previewDirectory,{recursive:true});
+  const previewImagePath=path.join(previewDirectory,'pelvis-source-space.png');
+  const previewEvidencePath=path.join(previewDirectory,'pelvis-source-space-evidence.json');
+  await coldRoot.locator('[data-anatomy-view]').screenshot({
+    path:previewImagePath,
+    animations:'disabled'
+  });
+  const previewImage=await fs.readFile(previewImagePath);
+  assert.deepEqual([...previewImage.subarray(0,8)],[137,80,78,71,13,10,26,10],
+    'The isolated pelvis source-space preview must be a real PNG image.');
+  const previewEvidence={
+    schemaVersion:1,
+    title:'HalDo – isolated pelvis GLB source-space preview',
+    status:pelvicStatus,
+    sourceMode:pelvicBefore.mode,
+    sourcePartCount:Number(pelvicBefore.count),
+    sourceView:'-Z',
+    cameraOnly:true,
+    registration:pelvicBefore.registration,
+    anatomicalApproval:pelvicBefore.approval==='true',
+    annotationMarkerCount:0,
+    sourceTransforms:sourceTransforms,
+    assets:pelvicAssetResponses.map(response=>({
+      path:new URL(response.url).pathname,
+      httpStatus:response.status
+    }))
+  };
+  await fs.writeFile(previewEvidencePath,JSON.stringify(previewEvidence,null,2)+'\n','utf8');
+  const previewEvidenceStat=await fs.stat(previewEvidencePath);
+  assert.ok(previewEvidenceStat.size>0,
+    'The isolated pelvis preview JSON evidence must be non-empty before artifact upload.');
+  console.log('PASS Isolated pelvis source-space PNG and JSON evidence saved: '+
+    previewImage.length+' PNG bytes / '+previewEvidenceStat.size+' JSON bytes.');
+
   await coldRoot.locator('[data-landmark-toggle]').click();
   await coldRoot.locator('[data-landmark-panel]').waitFor({state:'visible',timeout:10000});
   const enabledLandmarks=await coldRoot.locator('[data-landmark-select] option:not([disabled])').evaluateAll(options=>options.map(option=>option.value));
