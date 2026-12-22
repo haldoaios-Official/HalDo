@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2f6f60cf40dd2d3c810080340e78761557f29098",
+    "commit": "0bacec248087ac91cdad4794db7356be7d6dbbc4",
     "ref": "main"
   },
-  "fileCount": 1023,
+  "fileCount": 1024,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 132,
+    "quality-tooling": 133,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -164,7 +164,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1661
+      "size": 1912
     },
     {
       "path": ".github/workflows/validate-live-wallpapers.yml",
@@ -892,7 +892,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 33746
+      "size": 34278
     },
     {
       "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 112468
+      "size": 113267
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6710,6 +6710,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 2533
+    },
+    {
+      "path": "scripts/test-provider-center-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 11767
     },
     {
       "path": "scripts/test-qr-apps-accessibility.mjs",
