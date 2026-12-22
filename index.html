@@ -1850,13 +1850,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (HalDo.Theme.current && HalDo.Theme.current !== 'holo') {
     document.body.className = HalDo.Theme.current;
   }
-  // Welcome
-  setTimeout(() => {
-    HalDo.Toast.show('🦚 Willkommen bei HalDo AI OS Pro Max', 3500, 'chime');
-  }, 1600);
-  setTimeout(() => {
-    HalDo.Toast.show('Tippe auf 🦚 Logo oder links im Menü auf Chat', 3500, 'notify');
-  }, 5200);
+  // The v161 WelcomeExperience is the single startup greeting.
+  // Keep the legacy navigation toasts disabled to avoid stacked greetings.
 });
 </script>
 <!-- ================================================================
