@@ -661,7 +661,7 @@
       "type": "Markdown",
       "area": "Cloudflare Workers",
       "status": "documentation",
-      "size": 13654
+      "size": 21670
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -941,7 +941,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 110758
+      "size": 111857
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -2068,7 +2068,7 @@
       "type": "SQL-Migration",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 38985
+      "size": 39894
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6478,7 +6478,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11465
+      "size": 24523
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6597,7 +6597,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 42182
+      "size": 53369
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -7164,7 +7164,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Jarvis Backend",
       "status": "backend-scaffold",
-      "size": 4364
+      "size": 10532
     },
     {
       "path": "wrangler.jsonc",
