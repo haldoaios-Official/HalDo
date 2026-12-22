@@ -192,6 +192,8 @@ jobs:
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
+      - name: Check Registry runtime launch audit syntax
+        run: node --check scripts/test-registry-runtime-launch-browser.mjs
       - name: Audit every live Registry app launch on desktop and mobile Chromium
         run: node scripts/test-registry-runtime-launch-browser.mjs
       - name: Upload Registry runtime launch report

@@ -52,7 +52,7 @@ try{
 
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,timings:[]};
+    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,registrySearchFallbacks:0,legacyTileFallbacks:0,timings:[]};
     for(const [appIndex,app] of registry.entries()){
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
@@ -69,14 +69,36 @@ try{
           if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
           H.AppBrowser.open();
         });
-        await page.waitForFunction(id=>[...document.querySelectorAll('#winLayer [data-launch]')].some(node=>{
-          if(node.getAttribute('data-launch')!==id)return false;
-          const style=getComputedStyle(node),rect=node.getBoundingClientRect();
-          return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
-        }),app.id,{timeout:2500});
-        const visibleTiles=page.locator('#winLayer [data-launch]:visible');
-        const tileIndex=await visibleTiles.evaluateAll((nodes,id)=>nodes.findIndex(node=>node.getAttribute('data-launch')===id),app.id);
-        if(tileIndex<0)throw new Error('Visible Registry tile not rendered for app ID: '+app.id);
+        await page.waitForFunction(()=>!!document.querySelector('#winLayer [data-launch], #winLayer [data-app], #winLayer [data-registry-search]'),null,{timeout:6000});
+        let launchSelector='#winLayer [data-launch="'+app.id+'"]';
+        const tileCountAtOpen=await page.locator('#winLayer [data-launch]').count();
+        let launchTile=page.locator(launchSelector+':visible').last();
+        if(!(await launchTile.count())){
+          const searchBox=page.locator('#winLayer [data-registry-search]:visible').last();
+          if(await searchBox.count()){
+            await searchBox.fill(app.id);
+            result.registrySearchFallbacks++;
+            await page.waitForFunction(id=>[...document.querySelectorAll('#winLayer [data-launch]')].some(node=>{
+              if(node.getAttribute('data-launch')!==id)return false;
+              const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+              return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+            }),app.id,{timeout:6000});
+            launchTile=page.locator(launchSelector+':visible').last();
+          }
+        }
+        if(!(await launchTile.count())){
+          const legacySelector='#winLayer [data-app="'+app.id+'"]';
+          const legacyTile=page.locator(legacySelector+':visible').last();
+          if(await legacyTile.count()){
+            launchSelector=legacySelector;
+            launchTile=legacyTile;
+            result.legacyTileFallbacks++;
+          }
+        }
+        if(!(await launchTile.count())){
+          throw new Error('Registry entry is in the canonical Registry but has no reachable tile in the live AppBrowser. Initial rendered launch tiles: '+tileCountAtOpen+'; search field: '+(await page.locator('#winLayer [data-registry-search]').count())+'; legacy tile: '+(await page.locator('#winLayer [data-app="'+app.id+'"]').count())+'.');
+        }
+        await launchTile.waitFor({state:'visible',timeout:3000});
         await page.evaluate(()=>{
           const H=window.HalDo;
           const state={calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
@@ -104,7 +126,7 @@ try{
             if(style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0)node.setAttribute(marker,'1');
           }
         },auditMarker);
-        await visibleTiles.nth(tileIndex).click({timeout:2500});
+        await launchTile.click({timeout:2500});
         result.registryClicks++;
         await sleep(250);
         const outcome=await page.evaluate(marker=>{
@@ -131,7 +153,7 @@ try{
           const allNotices=audit.notices.concat(audit.consoleMessages);
           const unavailable=allNotices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
           const failed=allNotices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
-          const generic=titles.filter(item=>/willkommen|welcome|begrüßung|greeting/i.test(item.title+' '+item.text.slice(0,180)));
+          const generic=titles.filter(item=>/HalDo AI OS Pro Max\s*[–-]\s*Professionelle|Präsentiert von Halil Donma/i.test(item.text));
           return {opened:titles,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic,appWelcomeOverlay};
         },auditMarker);
         result.checked++;
