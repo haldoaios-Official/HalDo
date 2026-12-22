@@ -732,3 +732,42 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine eigenständige Playwright-Suite wird auf dem aktuellen Main in `scripts/test-provider-center-browser.mjs` ergänzt und in `validate-jarvis-provider.yml` ausgeführt.
 - Geprüft werden ausschließlich synthetische Testwerte: leerer Zustand, Provider-Namen ohne Secret-Ausgabe, keine Eingabe-/Exportflächen, keine Provider-/API-Netzaufrufe, Abbruch/Bestätigung der lokalen Bereinigung, beschädigtes JSON, verweigerter localStorage-Lesezugriff und `QuotaExceededError` ohne Verlust des alten Werts.
 - Die Bereinigung betrifft nur die lokale Browserkopie; echte Provider-Schlüssel werden beim Anbieter nicht widerrufen. Kein Provider wird kontaktiert. Kein Runtime-Code und keine produktiven Secrets werden geändert.
+
+
+### Live Registry-Startaudit – Desktop und Mobil – 22.12.2026
+- Eine eigenständige Chromium-Suite `scripts/test-registry-runtime-launch-browser.mjs` prüft den echten AppBrowser-/Launcher-Pfad für jede eindeutige Registry-App-ID auf 1440×1000 und 390×844.
+- Der Test misst, ob der sichtbare Registry-Kachel-Klick den zentralen `HalDo.Launch`-Handler erreicht und ein sichtbares App-Fenster öffnet oder ausdrücklich den Status „noch keine eigenständige Implementierung“ meldet.
+- Erfasst werden Launch-Ausnahmen, stille/fehlgeschlagene Starts, fehlende Fenster, doppelte generische Begrüßungsfenster und erneut geöffnete globale Welcome-Overlays. Der JSON-Bericht wird als GitHub-Actions-Artefakt hochgeladen.
+- Das ist ein Registry-/Startpfad-Audit, kein Nachweis vollständiger App-Funktionen. Ausdrücklich als nicht implementiert gemeldete Apps bleiben separat sichtbar und gelten nicht als fertig abgenommen.
+
+
+### Registry-Launch-Audit – Race-Condition und Laufzeitbegrenzung des Test-Harness – 22.12.2026
+- Der erste PR-#314-Browserlauf las 100 eindeutige Registry-IDs aus. Der Audit startete pro Viewport nur 79/80 Apps; 20 IDs wurden wegen einer globalen Suche über eine alte Registry-Oberfläche nicht verifiziert. Null Launch-Ausnahmen und null Browser-Seitenfehler wurden im ersten Lauf protokolliert.
+- Die erste Race-Korrektur wartete vor jedem App-Start auf das globale Entfernen sämtlicher Fenster und öffnete die Registry erneut. Das war zwar eindeutig, erzeugte aber 200 vollständige Window-Close-/Registry-Open-Zyklen und konnte den 30-Minuten-Workflow-Zeitrahmen ausschöpfen.
+- Der Harness hält jetzt pro Viewport genau ein neu geöffnetes AppBrowser-Fenster offen. Für jede App werden ausschließlich die zusätzlich geöffneten Fenster markiert, ausgewertet und geschlossen; Such- und Tile-Lookups bleiben auf genau dieses Registry-Fenster begrenzt. Am Ende des Viewports wird die Registry selbst geschlossen.
+- Der Test bleibt vollständig read-only gegenüber Produktivcode. Der Generic-Welcome-Indikator bleibt auf die eindeutige HalDo-Standard-Fallback-Kennung begrenzt; App-eigene Willkommenstexte sind kein OS-Platzhalter.
+- Der neue vollständige Desktop-/Mobile-Lauf muss weiterhin alle 100 IDs explizit als geöffnet oder als ausdrücklich nicht implementiert klassifizieren.
+
+
+### Registry-Launch-Audit – Syntaxkorrektur nach Ein-Fenster-Optimierung – 22.12.2026
+- Der CI-Lauf auf dem vorherigen Audit-Head hat den neuen Registry-Harness vor dem Browserstart korrekt durch `node --check` gestoppt: Beim Umbau auf ein einziges Registry-Fenster pro Viewport fehlte `try{` unmittelbar vor dem App-spezifischen Tile-/Launch-Block, obwohl dessen bestehender `catch` erhalten blieb.
+- Der fehlende `try`-Block ist jetzt ergänzt. Der nächste Lauf muss zuerst den Syntaxschritt und anschließend den vollständigen Desktop-/Mobil-Audit erneut bestehen.
+- Keine App-Runtime-Datei, kein Launcher und keine Registry-Zuordnung geändert; ausschließlich Testcode, Worklog und bytegenauer Project-Catalog.
+
+
+### Registry-Launch-Audit – Registry-Fenster ohne interne ID-Annahme – 22.12.2026
+- Der CI-Browserlauf auf Head `aff37e7` bestand den Syntaxcheck, öffnete aber kein im Test erwartetes Element mit dem CSS-ID-Präfix `registry-*` innerhalb von neun Sekunden. Der Bericht zeigte deshalb noch keine geprüften Apps.
+- Der Launcher erzeugt das Registry-Mount-Element innerhalb des normalen gemeinsamen HalDo-Fensters. Der Harness verwendet jetzt das neu geöffnete sichtbare Fenster des Fenstermanagers als stabile Grenze und sucht darin nach dem tatsächlichen Suchfeld. Er hängt nicht mehr von einem internen ID-Präfix ab.
+- Die Messung bleibt ein echter sichtbarer Tile-Klick durch den zentralen Launcher; Produktivcode und Registry-Daten bleiben unverändert.
+
+
+### Registry-Launch-Audit – Diagnosefenster nach fehlendem Registry-Suchfeld – 22.12.2026
+- Auf dem letzten CI-Head hat auch die Fenster-Scope-Korrektur noch kein `data-registry-search`-Feld gefunden; der Bericht blieb vor dem ersten App-Klick leer.
+- Der Test protokolliert jetzt unmittelbar nach `H.AppBrowser.open()` den Rückgabewert, die geöffneten Fenster samt IDs/Klassen und sichtbaren Texten, die Zahl der Suchfelder und Launch-Kacheln sowie die konkrete Open-Funktion.
+- Die Diagnose dient zur Trennung von fehlendem Fensterstart, nicht ausgeführtem Mount-Timer und einem reinen Selektorproblem. Produktivcode bleibt unangetastet.
+
+
+### Registry-Launch-Audit – Umstellung auf den kanonischen AppStore – 22.12.2026
+- Die Diagnose zeigte: HalDo.AppBrowser.open() ist in aktuellem Main absichtlich auf H.AppStore.open() und damit auf den A–Z-Produktkatalog im System Center umgeleitet. Der Harness öffnete also korrekt das System Center, suchte danach aber fälschlich das alte data-registry-search-Feld.
+- Der Test verwendet jetzt den echten kanonischen AppStore: Er prüft zuerst die 135 Produktkarten (100 registriert, 35 benannt geplant), sucht jede Live-Registry-ID im sichtbaren A–Z-Katalog und klickt ausschließlich den tatsächlich aktivierten data-launch-Startknopf. Ein deaktivierter Startknopf wird mit dem sichtbaren AppStore-Status als ausdrücklich nicht startbar erfasst; fehlende Produktkarten oder Runtime-Abweichungen bleiben Fehler.
+- Der bestehende zentrale Launcher wird weiterhin instrumentiert. Jede erfolgreich startbare Karte muss den echten H.Launch-Handler mit genau ihrer ID erreichen. Produktivcode bleibt unverändert.
