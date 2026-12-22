@@ -75,6 +75,11 @@ try{
     if(await button.count()){await button.click();await welcome.waitFor({state:'detached',timeout:10000});}
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'router-ai-pro',n:'HalDo Router AI Pro Max Professional',i:'🌐'}));
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoWelcomeAppId==='router-ai-pro';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   await page.locator('.hrp').last().waitFor({state:'visible',timeout:15000});
 
   assert.ok(checkedResponses.some(item=>item.url.endsWith('/network-core.js')&&item.status===200),
@@ -89,8 +94,12 @@ try{
       'Deployed connected-module script must return HTTP 200: '+suffix+'; responses='+JSON.stringify(checkedResponses));
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'car-kitt-ai-pro',n:'HalDo Car K.I.T.T. AI Pro Max',i:'🚗'}));
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='car-kitt-ai-pro',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   await page.locator('.hkitt').last().waitFor({state:'visible',timeout:15000});
   await page.evaluate(()=>window.HalDo.Launch({id:'security-camera-ai-pro',n:'HalDo Überwachungskamera AI Pro Max',i:'📹'}));
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='security-camera-ai-pro',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   await page.locator('.hcam').last().waitFor({state:'visible',timeout:15000});
   assert.deepEqual(failedRequests,[]);
   assert.deepEqual(errors,[]);
