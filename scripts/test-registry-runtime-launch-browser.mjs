@@ -154,6 +154,15 @@ try{
         },auditMarker);
         await launchTile.click({timeout:2500});
         result.registryClicks++;
+        const appWelcome=page.locator('#haldo-v161-welcome');
+        const appWelcomeShown=await appWelcome.waitFor({state:'visible',timeout:1200}).then(()=>true).catch(()=>false);
+        if(appWelcomeShown&&await appWelcome.getAttribute('data-haldo-app-welcome')==='true'){
+          const welcomeAppId=await appWelcome.getAttribute('data-haldo-welcome-app-id');
+          assert.equal(welcomeAppId,app.id,
+            'The shared app Welcome must identify the exact AppStore tile that was clicked.');
+          await appWelcome.locator('.h161-button').click({timeout:5000});
+          await appWelcome.waitFor({state:'detached',timeout:5000});
+        }
         await sleep(250);
         const outcome=await page.evaluate(marker=>{
           const H=window.HalDo;
