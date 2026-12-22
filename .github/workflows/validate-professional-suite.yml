@@ -1,0 +1,45 @@
+name: Validate HalDo Professional Suite and DataVault
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/shared/haldo-data-vault.js'
+      - 'HalDo/apps/professional/**'
+      - 'scripts/test-professional-suite-browser.mjs'
+      - '.github/workflows/validate-professional-suite.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/shared/haldo-data-vault.js'
+      - 'HalDo/apps/professional/**'
+      - 'scripts/test-professional-suite-browser.mjs'
+      - '.github/workflows/validate-professional-suite.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  professional-suite:
+    name: DataVault and Professional Suite Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check HalDo/apps/shared/haldo-data-vault.js
+          node --check HalDo/apps/professional/haldo-professional-app-suite.js
+          node --check scripts/test-professional-suite-browser.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run DataVault and Professional Suite browser regressions
+        run: node scripts/test-professional-suite-browser.mjs
