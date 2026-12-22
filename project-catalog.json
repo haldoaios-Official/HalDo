@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 116328
+      "size": 117096
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6737,7 +6737,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 16246
+      "size": 16501
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",

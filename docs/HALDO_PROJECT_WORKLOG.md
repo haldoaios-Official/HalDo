@@ -753,3 +753,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der CI-Lauf auf dem vorherigen Audit-Head hat den neuen Registry-Harness vor dem Browserstart korrekt durch `node --check` gestoppt: Beim Umbau auf ein einziges Registry-Fenster pro Viewport fehlte `try{` unmittelbar vor dem App-spezifischen Tile-/Launch-Block, obwohl dessen bestehender `catch` erhalten blieb.
 - Der fehlende `try`-Block ist jetzt ergänzt. Der nächste Lauf muss zuerst den Syntaxschritt und anschließend den vollständigen Desktop-/Mobil-Audit erneut bestehen.
 - Keine App-Runtime-Datei, kein Launcher und keine Registry-Zuordnung geändert; ausschließlich Testcode, Worklog und bytegenauer Project-Catalog.
+
+
+### Registry-Launch-Audit – Registry-Fenster ohne interne ID-Annahme – 22.12.2026
+- Der CI-Browserlauf auf Head `aff37e7` bestand den Syntaxcheck, öffnete aber kein im Test erwartetes Element mit dem CSS-ID-Präfix `registry-*` innerhalb von neun Sekunden. Der Bericht zeigte deshalb noch keine geprüften Apps.
+- Der Launcher erzeugt das Registry-Mount-Element innerhalb des normalen gemeinsamen HalDo-Fensters. Der Harness verwendet jetzt das neu geöffnete sichtbare Fenster des Fenstermanagers als stabile Grenze und sucht darin nach dem tatsächlichen Suchfeld. Er hängt nicht mehr von einem internen ID-Präfix ab.
+- Die Messung bleibt ein echter sichtbarer Tile-Klick durch den zentralen Launcher; Produktivcode und Registry-Daten bleiben unverändert.

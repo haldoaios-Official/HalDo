@@ -68,11 +68,15 @@ try{
       if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
       H.AppBrowser.open();
     });
-    await page.waitForFunction(()=>!!document.querySelector('#winLayer [id^="registry-"] [data-registry-search]'),null,{timeout:9000});
-    const registryRoot=page.locator('#winLayer [id^="registry-"]').last();
-    const registryRootId=await registryRoot.getAttribute('id');
-    const registryWindowId=await registryRoot.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
-    assert.ok(registryRootId&&registryWindowId,'The live AppBrowser must expose a stable Registry root and parent window id.');
+    // The AppBrowser's mount root is generated inside the shared window body.
+    // Scope discovery to the newly opened top-level window rather than assuming
+    // an internal root-ID prefix that is not part of the window-manager contract.
+    const registryWindow=page.locator('#winLayer .win-pro, #winLayer .window').last();
+    await registryWindow.locator('[data-registry-search]').waitFor({state:'visible',timeout:9000});
+    const registryWindowId=await registryWindow.getAttribute('id');
+    const registryRoot=registryWindow.locator('.win-body-pro').first();
+    assert.ok(registryWindowId&&await registryRoot.locator('[data-registry-search]').count(),
+      'The live AppBrowser must expose its search field inside the newly opened shared window.');
     const closeAppWindows=async()=>{
       await page.evaluate(rootWindowId=>{
         const H=window.HalDo,layer=document.getElementById('winLayer');
