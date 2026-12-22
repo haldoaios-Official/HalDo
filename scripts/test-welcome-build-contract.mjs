@@ -81,6 +81,12 @@ assert.ok(welcome.includes('var welcomeCompleted=false;')&&welcome.includes('fun
   'Welcome dismissal must use one idempotent completion path.');
 assert.ok(welcome.includes("root.addEventListener('transitionend'")&&welcome.includes('window.setTimeout(completeWelcome,520)'),
   'Welcome dismissal must clean up on transitionend and keep a time-based fallback.');
+assert.ok(welcome.includes("var skipMarkup=isApp?'<button class=\"h161-skip\" type=\"button\" aria-label=\"App-Begrüßung überspringen und App öffnen\">Überspringen</button>':'';"),
+  'Only app-specific Welcome overlays must show an accessible skip action.');
+assert.ok(welcome.includes("var skipEl=root.querySelector('.h161-skip');")&&welcome.includes("if(skipEl)skipEl.addEventListener('click',function(){completeWelcome();});"),
+  'The skip action must use the same idempotent completion path as the primary launch action.');
+assert.ok(welcome.includes('if(skipEl)skipEl.disabled=true;')&&welcome.includes('buttonEl.disabled=true;'),
+  'Completing Welcome must disable both actions to prevent duplicate launches.');
 
 
 const motion = read('js/haldo-welcome-motion.js');
