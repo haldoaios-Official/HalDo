@@ -136,3 +136,40 @@ Challenge-Konsum, Passkey-Identität, Session-Identität, Consent-Zweck, Provide
 Der Worker-Workflow führt jetzt nach dem Python-/SQLite-Vertragstest auch einen echten Wrangler-D1-Migrationslauf mit temporärer CI-Konfiguration und explizitem --local aus. Danach wird PRAGMA foreign_key_check ausgeführt. Die Testkonfiguration enthält eine synthetische UUID und wird nach dem Job entfernt. Der existierende Produktiv-Worker erhält weiterhin keine D1-Bindung; es wird keine Cloudflare-Datenbank erstellt oder remote verändert.
 
 SQL-Migrationen erhalten über .gitattributes LF-Zeilenenden. Das ist bei Trigger-Migrationsdateien wichtig, weil Cloudflare-D1s trigger-aware Migration-Splitting von den BEGIN/END-Markern und den Zeilenenden abhängt.
+
+
+## 11. Tenant-Offboarding: tenantgebundene Grants beim Membership-Widerruf
+
+Die neue additive Migration `migrations/0002_tenant_membership_offboarding.sql` reagiert auf den Wechsel einer aktiven Tenant-Mitgliedschaft zu `suspended`, `revoked` oder `invited`:
+
+- API-Tokens, die der betroffene User in genau diesem Tenant angelegt hat, erhalten einen Widerrufszeitstempel.
+- Tenant-scoped Consents desselben Users werden widerrufen. Der bestehende Consent-Lifecycle deaktiviert dadurch die verknüpften Provider-Verbindungen und Identity-/Voice-Profile.
+- Accountweite Sessions und Mitgliedschaften desselben Users in anderen Tenants bleiben unberührt.
+- Reaktivierung oder erneute Einladung stellt alte Tokens, Consents, Provider-Verbindungen oder Profile nicht wieder her; ein Neuanschluss benötigt neue, auditierte Grants.
+
+Der Python-/SQLite-Vertragstest führt alle SQL-Dateien in `migrations/` in lexikographischer Reihenfolge aus. Der Cloudflare-Worker-Workflow wendet dieselben Migrationen zusätzlich mit einer temporären Konfiguration auf einer lokalen Wrangler-D1-Datenbank an und führt danach `PRAGMA foreign_key_check` aus. Es wird keine Remote-Datenbank verändert.
+
+## 12. Read-only Tenant-Kontext: erste Request-Time-Prüfung
+
+Der Worker enthält einen bewusst schmalen Leseendpunkt:
+
+- `GET /api/haldo/account/v1/tenants/{tenantId}`
+- Verlangt einen exakten Same-Origin-`Origin`-Header und genau ein syntaktisch gültiges `__Host-haldo_session`-Cookie.
+- Hashes den opaken Session-Token mit SHA-256 und sucht ausschließlich den Hash in D1. Session muss unrevoked, unexpired und dem aktiven Userkonto zugeordnet sein.
+- Die User-ID stammt ausschließlich aus der validierten Session-Zeile. Die vom Client gewählte Tenant-ID ist nur ein Suchparameter, kein Berechtigungsnachweis.
+- Die zweite D1-Abfrage verlangt aktive Membership des authentifizierten Users und einen aktiven Tenant. Unbekannte und nicht autorisierte Tenant-IDs antworten beide mit 404.
+- Antwort enthält nur Tenant-ID, Typ, Anzeigename und aktuelle Mitgliedsrolle. Antworten sind `no-store`; keine Session- oder Credential-Werte werden zurückgegeben.
+
+Der Worker-Vertragstest nutzt ein synthetisches D1-Testdouble und prüft Query-Prädikate, Bind-Parameter, Same-Origin-Rejection vor D1-Zugriff, fehlende/fehlerhafte/duplizierte Cookies, abgelaufene/revoked Sessions, inaktive Konten, Cross-User-Tenant-IDs, inaktive Memberships/Tenants, HTTP-Methoden, Backendfehler und fehlenden Static-Asset-Fallthrough.
+
+## 13. Session-gebundener Logout und CSRF-Widerruf
+
+Zusätzlich unterstützt der Worker den eng begrenzten Baustein:
+
+- `POST /api/haldo/account/v1/session/logout`
+- Verlangt exakten Same-Origin-`Origin`, aktive `__Host-haldo_session` und einen CSRF-Token in `X-HalDo-CSRF`.
+- CSRF wird gegen den in der Session gespeicherten SHA-256-Hash geprüft. Revoked wird nur die `session_id` und `user_id`, die zuvor aus der validierten Session-Zeile gelesen wurden.
+- Erfolg liefert `no-store` JSON und leert das Cookie mit `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`; kein Domain-Attribut wird gesetzt.
+- Tests prüfen erfolgreichen Logout, dass der widerrufene Cookie keinen Tenant-Kontext mehr lesen kann, sowie fehlende/falsche CSRF- und Origin-Werte, falsche Methoden und D1-Ausfälle.
+
+**Freigabegrenze:** `wrangler.jsonc` hat weiterhin keine D1-Bindung. Es gibt keine bereitgestellte Datenbank, keine remote angewendete Migration, keinen Login-/Registrierungsendpunkt, keine Session-Ausstellung, keinen CSRF-Token-Bootstrap und keine UI-Logout-Aktion. Ohne D1-Bindung antworten die neuen Account-Routen mit HTTP 503. Das ist noch kein vollständiges Login-System, keine produktive Tenant-Isolation und keine Write-/Ressourcenautorisierung. Jarvis und Music bleiben fail-closed.

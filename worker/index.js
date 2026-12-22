@@ -4,6 +4,7 @@
  */
 const API_ROOT = "/api/haldo/jarvis/v1";
 const MUSIC_API_ROOT = "/api/haldo/music/v1";
+const ACCOUNT_API_ROOT = "/api/haldo/account/v1";
 
 const JSON_HEADERS = Object.freeze({
   "Content-Type": "application/json; charset=utf-8",
@@ -96,6 +97,177 @@ function handleMusicApi(request, url) {
 
   return json(404, { ok: false, code: "not_found" });
 }
+
+/*
+ * Read-only account/tenant context foundation.
+ * Session issuance is intentionally not implemented here. A session must
+ * already exist in D1 and be presented in the host-only cookie.
+ */
+function getSessionCookie(request) {
+  const header = request.headers.get("Cookie");
+  if (!header) return null;
+  const matches = [];
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === "__Host-haldo_session") {
+      matches.push(part.slice(separator + 1).trim());
+    }
+  }
+  if (matches.length !== 1) return null;
+  return /^[A-Za-z0-9_-]{43}$/.test(matches[0]) ? matches[0] : null;
+}
+
+async function findActiveSession(request, env) {
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    throw new Error("identity_database_not_configured");
+  }
+  const token = getSessionCookie(request);
+  if (!token) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token)
+  );
+  return env.DB.prepare(
+    "SELECT s.session_id, s.user_id, s.csrf_token_hash " +
+    "FROM sessions AS s INNER JOIN users AS u ON u.user_id = s.user_id " +
+    "WHERE s.session_token_hash = ? AND s.revoked_at_ms IS NULL " +
+    "AND s.expires_at_ms > ? AND u.account_status = 'active' LIMIT 1"
+  ).bind(new Uint8Array(digest), Date.now()).first();
+}
+
+
+function constantTimeBytesEqual(left, right) {
+  const toBytes = (value) => {
+    if (value instanceof Uint8Array) return value;
+    if (value instanceof ArrayBuffer) return new Uint8Array(value);
+    if (ArrayBuffer.isView(value)) {
+      return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    }
+    return null;
+  };
+  const a = toBytes(left);
+  const b = toBytes(right);
+  if (!a || !b || a.byteLength !== b.byteLength) return false;
+  let difference = 0;
+  for (let index = 0; index < a.byteLength; index += 1) {
+    difference |= a[index] ^ b[index];
+  }
+  return difference === 0;
+}
+
+async function handleSessionLogout(request, url, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin || origin !== url.origin) {
+    return json(403, { ok: false, code: "origin_rejected" });
+  }
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
+  }
+
+  let session;
+  let csrfHash;
+  try {
+    session = await findActiveSession(request, env);
+    if (!session || !session.session_id || !session.user_id) {
+      return json(401, { ok: false, code: "authentication_required" });
+    }
+    const csrfToken = request.headers.get("X-HalDo-CSRF");
+    if (!csrfToken || !/^[A-Za-z0-9_-]{43}$/.test(csrfToken)) {
+      return json(403, { ok: false, code: "csrf_rejected" });
+    }
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(csrfToken)
+    );
+    csrfHash = new Uint8Array(digest);
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+
+  if (!constantTimeBytesEqual(csrfHash, session.csrf_token_hash)) {
+    return json(403, { ok: false, code: "csrf_rejected" });
+  }
+
+  const now = Date.now();
+  let revocation;
+  try {
+    revocation = await env.DB.prepare(
+      "UPDATE sessions SET revoked_at_ms = ? " +
+      "WHERE session_id = ? AND user_id = ? " +
+      "AND revoked_at_ms IS NULL AND expires_at_ms > ?"
+    ).bind(now, session.session_id, session.user_id, now).run();
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+  if (!revocation || !revocation.meta || revocation.meta.changes !== 1) {
+    return json(401, { ok: false, code: "authentication_required" });
+  }
+
+  return json(200, {
+    ok: true,
+    code: "session_revoked"
+  }, {
+    "Set-Cookie": "__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+  });
+}
+
+async function handleAccountApi(request, url, env) {
+  const route = url.pathname.slice(ACCOUNT_API_ROOT.length);
+  if (route === "/session/logout") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    return handleSessionLogout(request, url, env);
+  }
+  const tenantMatch = route.match(/^\/tenants\/([A-Za-z0-9_-]{1,128})$/);
+  if (!tenantMatch) return json(404, { ok: false, code: "not_found" });
+  if (request.method !== "GET") return methodNotAllowed("GET");
+
+  const origin = request.headers.get("Origin");
+  if (!origin || origin !== url.origin) {
+    return json(403, { ok: false, code: "origin_rejected" });
+  }
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
+  }
+
+  let session;
+  try {
+    session = await findActiveSession(request, env);
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+  if (!session || !session.user_id) {
+    return json(401, { ok: false, code: "authentication_required" });
+  }
+
+  let tenant;
+  try {
+    tenant = await env.DB.prepare(
+      "SELECT t.tenant_id, t.tenant_type, t.display_name, m.member_role " +
+      "FROM tenant_memberships AS m " +
+      "INNER JOIN tenants AS t ON t.tenant_id = m.tenant_id " +
+      "WHERE m.tenant_id = ? AND m.user_id = ? " +
+      "AND m.membership_status = 'active' AND t.tenant_status = 'active' LIMIT 1"
+    ).bind(tenantMatch[1], session.user_id).first();
+  } catch {
+    return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
+  }
+
+  // Unknown and unauthorized tenants share the same response to avoid
+  // disclosing whether another user's tenant identifier exists.
+  if (!tenant) return json(404, { ok: false, code: "not_found" });
+
+  return json(200, {
+    ok: true,
+    tenant: {
+      id: tenant.tenant_id,
+      type: tenant.tenant_type,
+      name: tenant.display_name,
+      role: tenant.member_role
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -103,6 +275,9 @@ export default {
     // Every /api/* request is handled by the Worker first. Unknown API paths
     // must not fall through to a static file or expose arbitrary content.
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      if (url.pathname === ACCOUNT_API_ROOT || url.pathname.startsWith(ACCOUNT_API_ROOT + "/")) {
+        return handleAccountApi(request, url, env);
+      }
       if (url.pathname === API_ROOT || url.pathname.startsWith(API_ROOT + "/")) {
         return handleJarvisApi(request, url);
       }

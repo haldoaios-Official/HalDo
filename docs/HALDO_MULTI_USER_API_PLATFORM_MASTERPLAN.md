@@ -297,3 +297,12 @@ Der API-Key-Manager der Haupt-Shell bleibt bis zu einer echten zentralen Anmeldu
 - Der echte Haupt-Shell-/Chromium-Vertrag prüft jetzt zusätzlich Löschabbruch, `QuotaExceededError`, beschädigtes Legacy-JSON und einen verweigerten `localStorage.getItem`-Aufruf. Die neuen Fälle müssen auf dem jeweiligen aktuellen PR-Head in GitHub Actions laufen; ein grüner Vorgänger-Head wird nicht auf spätere Änderungen übertragen.
 
 **Statusgrenze:** Diese UI-/Browserhärtung ist keine Benutzerkonto-, Sitzungs-, Tenant- oder Provider-Backend-Implementierung. Der Worker bleibt fail-closed; keine Live-Provideranfrage und keine produktive Schlüsselverwaltung werden behauptet.
+
+
+## 16. Session- und Tenant-Kontext: begrenzter Worker-Baustein – 22.12.2026
+
+Der aktuelle Worker-Entwicklungszweig ergänzt zwei serverseitige Bausteine: den read-only Tenant-Kontext `GET /api/haldo/account/v1/tenants/{tenantId}` und den Session-gebundenen Logout `POST /api/haldo/account/v1/session/logout`. Beide leiten die User-ID aus dem gehashten, serverseitig gespeicherten Session-Token ab; der Tenant-Kontext erfordert zusätzlich aktive Membership und aktiven Tenant. Logout verlangt den in der Session hinterlegten CSRF-Hash und widerruft nur diese Session.
+
+Das Tenant-Offboarding liegt additiv in `migrations/0002_tenant_membership_offboarding.sql`. Ein Wechsel von active nach suspended/revoked/invited widerruft nur Tenant-scoped API-Tokens und Consents des betroffenen Mitglieds. Accountweite Sessions und andere Tenant-Mitgliedschaften bleiben getrennt.
+
+**Nicht aktiviert:** keine D1-Bindung in `wrangler.jsonc`, keine provisionierte oder remote migrierte D1-Datenbank, kein Login-/Registrierungs-/Passkey-Endpunkt, keine Session-/CSRF-Ausstellung, keine Logout-UI, keine vollständige Rollen-/Ressourcenautorisierung. Die Worker-Routen antworten ohne D1-Bindung fail-closed mit HTTP 503. Die lokalen D1-/SQLite-Tests und das D1-Testdouble sind Schema-/Vertragsnachweise, keine produktive Tenant-Isolation oder Sicherheitszertifizierung.

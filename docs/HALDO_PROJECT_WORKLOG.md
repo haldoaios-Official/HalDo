@@ -719,3 +719,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die echte Haupt-Shell-Anatomie-Browserregression speichert nach dem isolierten Becken-Quellraumtest jetzt einen PNG-Screenshot der sichtbaren 3D-Arbeitsfläche sowie eine JSON-Datei mit Quellstatus, Modus, Part-Anzahl, Kameraansicht, Registrierungs-/Freigabestatus, Node-Transformationen und den HTTP-Statuswerten der vier gepinnten GLB-Assets.
 - Der Test prüft die PNG-Signatur und verlangt eine nichtleere JSON-Datei. Der Workflow lädt beide Dateien nur hoch, wenn der gesamte Browserjob erfolgreich ist; fehlende Artefakte sind dann ein Fehler. Fehlgeschlagene Läufe erzeugen keinen irreführenden Erfolgsnachweis.
 - Die Evidenz beschreibt Geometrie-/Quellraumzustand und ist ausdrücklich keine anatomische, pädiatrische, medizinische oder klinische Fachfreigabe.
+
+
+### Account-/Tenant-Worker-Grundlage – 22.12.2026
+- Zwei fail-closed Worker-Bausteine wurden isoliert auf dem aktuellen Main-Stand ergänzt: read-only Tenant-Kontext und Session-gebundener Logout mit gehashtem Session-Cookie und gespeichertem CSRF-Hash.
+- Tenant-Offboarding liegt bewusst als neue additive Migration `0002_tenant_membership_offboarding.sql`; die bestehende Migration `0001_identity_sessions.sql` bleibt unverändert.
+- SQLite-/Wrangler-D1-Tests laden alle Migrationen in Dateireihenfolge und prüfen `suspended`, `revoked`, `invited`, Token-/Consent-Widerruf pro Tenant sowie die Unberührtheit anderer Tenants und accountweiter Sessions.
+- `wrangler.jsonc` erhält keine D1-Bindung. Keine Login-/Registrierungs-/Session-Ausstellung, kein CSRF-Bootstrap, keine Logout-UI, keine Remote-Migration oder produktive Tenant-Freigabe wird behauptet.
