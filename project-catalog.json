@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2f6f60cf40dd2d3c810080340e78761557f29098",
+    "commit": "0bacec248087ac91cdad4794db7356be7d6dbbc4",
     "ref": "main"
   },
   "fileCount": 1023,
@@ -269,7 +269,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 94153
+      "size": 131391
     },
     {
       "path": "app-manager.js",
@@ -780,14 +780,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 106373
+      "size": 100106
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 89672
+      "size": 85293
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -808,7 +808,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 70700
+      "size": 70470
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 112468
+      "size": 113716
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6331,7 +6331,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 34646
+      "size": 37081
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",

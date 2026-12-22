@@ -127,9 +127,42 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','anwaelte-pro','arztbuch','breathing','chat-pro','data-vault','documents','emoji-pro','fitness','gesetze-pro','logo-patent-pro','music-studio','packing','qr','qr-sticker','system-center','trip','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
+const evidenceUpdateCandidate = manifest.currentEvidenceUpdateCandidate;
+assert.equal(evidenceUpdateCandidate.baseCommit,'0bacec248087ac91cdad4794db7356be7d6dbbc4');
+assert.deepEqual(evidenceUpdateCandidate.acceptanceSnapshot,{
+  fullyAccepted:0,partiallyBrowserTested:18,appSpecificAcceptanceOpen:82,requiredReleaseGatesPerPartialApp:9
+});
+assert.deepEqual(evidenceUpdateCandidate.evidenceRecordsAdded,
+  ['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro','breathing','trip','packing','documents']);
+for (const appId of ['data-vault','anwaelte-pro','gesetze-pro','logo-patent-pro']) {
+  const suite=evidence.find(entry=>entry.appId===appId).testSuites[0];
+  assert.equal(suite.passedChecks,68,'The Professional Suite is one shared 68-check integration suite.');
+  assert.equal(suite.totalChecks,68);
+  assert.equal(suite.lastSuccessfulCommit,'feeba233108719d376a6b37bdbd369e7fe39efc6');
+  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50991989522');
+  assert.match(suite.note,/shared|gemeinsame/i);
+}
+for (const appId of ['trip','packing']) {
+  const suite=evidence.find(entry=>entry.appId===appId).testSuites[0];
+  assert.equal(suite.passedChecks,17,'Travel Planner and Packing share one integrated 17-check suite.');
+  assert.equal(suite.totalChecks,17);
+  assert.equal(suite.lastSuccessfulCommit,'0bacec248087ac91cdad4794db7356be7d6dbbc4');
+  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoai-Official/HalDo/actions/runs/51004504534');
+}
+for (const [appId,checks] of [['breathing',8],['documents',8]]) {
+  const suite=evidence.find(entry=>entry.appId===appId).testSuites[0];
+  assert.equal(suite.passedChecks,checks);
+  assert.equal(suite.totalChecks,checks);
+  assert.equal(suite.lastSuccessfulCommit,'0bacec248087ac91cdad4794db7356be7d6dbbc4');
+  assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldo-Official/HalDo/actions/runs/51004504534');
+}
+assert.equal(manifest.currentMainVerification.testedCommit,'0bacec248087ac91cdad4794db7356be7d6dbbc4');
+assert.equal(manifest.currentMainVerification.runtimeCategorySnapshot.renderedUniqueAppIds,100);
+assert.equal(manifest.currentMainVerification.acceptanceSnapshot.partiallyBrowserTested,10,
+  'The pre-refresh main snapshot remains distinct from the pending 18-app evidence candidate.');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '892e923126c6198c89b621cf176bfa9cd1febdd3');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745356');
 assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulCommit, '892e923126c6198c89b621cf176bfa9cd1febdd3');
@@ -395,8 +428,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 10);
-assert.equal(registryIds.length - partial, 90);
+assert.equal(partial, 18);
+assert.equal(registryIds.length - partial, 82);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));

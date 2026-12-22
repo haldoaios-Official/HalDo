@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 22.12.2026 · DataVault- und Professional-Suite-Integration in PR #305 (Draft-Kandidat)  
+**Stand:** 22.12.2026 · aktueller Main-Snapshot nach PR #305, #306 und #312  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,26 +25,25 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter Bestand des PR #305 Kandidaten (nicht main)
+## 2. Verifizierter Bestand auf main – Commit 0bacec248087ac91cdad4794db7356be7d6dbbc4
 
-Prüfbasis: aktueller `main`-Ausgangsstand `6c98be69fa558876ba70e0248b1c45cc28180f29`; Kandidatenstand ist PR #305 auf `integration/professional-suite-on-current-main-20261222`. Die 100 Registry-Apps und 135 Kategorie-Zuordnungen gelten ausschließlich für diesen offenen Draft, nicht für `main`. Die A–Z-Konsolidierung wird im CI-Inventarvertrag geprüft; die Funktionen von Code-Editor, Terminal, API-Tester und Debugger bleiben als Werkzeuge in der zentralen Entwickler-Workbench erhalten.
+Prüfbasis: veröffentlichter Main-Stand nach den gezielten Merges PR #305 (Professional Suite/DataVault), PR #306 (Shell-Identität/Fenster) und PR #312 (fail-closed Tenant-/Session-Grundlage). Die Werte stammen aus dem maschinenlesbaren Produktkatalog und dem erfolgreichen Main-Inventurlauf [#51004504534](https://github.com/haldoaios-Official/HalDo/actions/runs/51004504534). Der Registry-/Kategorie-Snapshot ist keine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
-| Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich DataVault, Anwälte, Gesetze, Logo & Patent, Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
-| Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 100 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **120** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt |
-| Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
+| Basis-Registry | **72** | Statische featured-Ausgangsliste in index.html |
+| Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich Professional Suite, DataVault, Reiseplaner, Packliste und Entwickler-Workbench |
+| Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 28 dynamische Ergänzungen; nicht gleichbedeutend mit 100 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **120** | Statische A–Z-Zuordnung |
+| Modul-eigene zusätzliche Kategorien | **14** | Zusätzliche Zuordnungen aus eigenständigen App-Modulen |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **135** | 120 + 14 + 1, ohne Dopplungen |
 | Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können einfache Inline-Prototypen besitzen |
 
-**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Nicht einzeln spezifizierte Sollplätze bleiben Planung und werden nicht als fertige Apps gezählt.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -85,11 +84,11 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Alltag, Adressbuch/Kontakte, Arztbuch, Aufgaben, Audioaufnahme, Auto, Anatomie 3D Pro
 
-**Aktuell registriert (5):** App-Registry (`app-registry`), AI Memory (`ai-memory`), Avatar (`avatar`), Dashboard (`dashboard`), HalDo Jarvis AI Pro Max (`jarvis`)
+**Aktuell registriert (6):** App-Registry (`app-registry`), AI Memory (`ai-memory`), Avatar (`avatar`), Dashboard (`dashboard`), HalDo Jarvis AI Pro Max (`jarvis`), HalDo Anwälte App Pro (`anwaelte-pro`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (1):** Chat (`chat`)
 
-**Dynamische Modul-/System-Zuordnung:** `jarvis`.
+**Dynamische Modul-/System-Zuordnung:** Module: `jarvis`, `anwaelte-pro`
 
 ### B – HalDo Bildung (39 Sollplätze)
 
@@ -99,7 +98,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `bibliothek`.
+**Dynamische Modul-/System-Zuordnung:** Module: `bibliothek`
 
 ### C – HalDo Fahrschule (22 Sollplätze)
 
@@ -109,17 +108,17 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `car-kitt-ai-pro`.
+**Dynamische Modul-/System-Zuordnung:** Module: `car-kitt-ai-pro`
 
 ### D – HalDo Gesundheit (24 Sollplätze)
 
 **Produktbereich:** HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center
 
-**Aktuell registriert (5):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), Farbige Anatomie Pro Max Professionell (`anatomy`), HalDo Fitness Pro (`fitness`)
+**Aktuell registriert (6):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), Farbige Anatomie Pro Max Professionell (`anatomy`), HalDo Fitness Pro (`fitness`), HalDo DataVault Pro (`data-vault`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (6):** Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
 
-**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+**Dynamische Modul-/System-Zuordnung:** Module: `data-vault`
 
 ### E – HalDo Arbeit (18 Sollplätze)
 
@@ -145,11 +144,11 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Gesundheit, Geräte-Center, Gewohnheiten, Gruppen, Gebäude-/Smart-Home-Steuerung
 
-**Aktuell registriert (4):** Recipes (`recipes`), Shopping List (`shopping`), Workout (`workout`), HalDo Haushalt Pro (`haushalt`)
+**Aktuell registriert (5):** Recipes (`recipes`), Shopping List (`shopping`), Workout (`workout`), HalDo Haushalt Pro (`haushalt`), HalDo Gesetze App Pro (`gesetze-pro`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `haushalt`.
+**Dynamische Modul-/System-Zuordnung:** Module: `haushalt`, `gesetze-pro`
 
 ### H – HalDo World (14 Sollplätze)
 
@@ -169,13 +168,13 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `inventar`.
+**Dynamische Modul-/System-Zuordnung:** Module: `inventar`
 
 ### J – HalDo Kultur & Religion (9 Sollplätze)
 
 **Produktbereich:** HalDo Journal, Job-Center, Jahresplanung
 
-**Aktuell registriert (1):** HalDo Êzîdî Pro Max Professional 🦚 (`ezidi`)
+**Aktuell registriert (1):** Êzîdî Wissen 🦚 (`ezidi`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
@@ -185,21 +184,21 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Kalender, Kontakte, KI-Chat, KI-Lerncoach, Küche, Kreativstudio
 
-**Aktuell registriert (1):** HalDo Keyboard Pro (`keyboard-pro`)
+**Aktuell registriert (2):** HalDo Keyboard Pro (`keyboard-pro`), HalDo Emoji Pro Max (`emoji-pro`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `keyboard-pro`.
+**Dynamische Modul-/System-Zuordnung:** Module: `keyboard-pro`
 
 ### L – HalDo Lernen (11 Sollplätze)
 
 **Produktbereich:** HalDo Lernen, Laborwerte, Laborbuch, Lebenslauf, Leseassistent, Lagerverwaltung
 
-**Aktuell registriert (1):** Translator (`translator`)
+**Aktuell registriert (2):** Translator (`translator`), HalDo Logo & Patent App Pro (`logo-patent-pro`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+**Dynamische Modul-/System-Zuordnung:** Module: `logo-patent-pro`
 
 ### M – HalDo Medien (12 Sollplätze)
 
@@ -209,7 +208,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Video Player (`video`), Podcasts (`podcasts`), Radio (`radio`), Mediathek (`mediathek`), Streaming (`streaming`), Playlists (`playlists`), Karaoke (`karaoke`)
 
-**Dynamische Modul-/System-Zuordnung:** `mindmap`.
+**Dynamische Modul-/System-Zuordnung:** Module: `mindmap`
 
 ### N – HalDo Notizen (11 Sollplätze)
 
@@ -219,7 +218,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `router-ai-pro`.
+**Dynamische Modul-/System-Zuordnung:** Module: `router-ai-pro`
 
 ### O – HalDo Online (9 Sollplätze)
 
@@ -259,7 +258,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `security-camera-ai-pro`.
+**Dynamische Modul-/System-Zuordnung:** Module: `security-camera-ai-pro`
 
 ### S – HalDo System (20 Sollplätze)
 
@@ -269,7 +268,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (1):** Backup (`backup`)
 
-**Dynamische Modul-/System-Zuordnung:** `system-center`.
+**Dynamische Modul-/System-Zuordnung:** System: `system-center`
 
 ### T – HalDo Travel (14 Sollplätze)
 
@@ -279,7 +278,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (2):** Sprachführer (`phrasebook`), Weltwunder (`wonders`)
 
-**Dynamische Modul-/System-Zuordnung:** Das kanonische Travel-Modul registriert die beiden bereits im statischen T-Kategorieplan enthaltenen IDs; es entstehen keine zusätzlichen Kategoriezuordnungen.
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
 
 ### U – HalDo Universität (18 Sollplätze)
 
@@ -319,7 +318,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
-**Dynamische Modul-/System-Zuordnung:** `datei-konverter`.
+**Dynamische Modul-/System-Zuordnung:** Module: `datei-konverter`
 
 ### Y – HalDo Your Life (12 Sollplätze)
 
@@ -333,9 +332,10 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 ### Z – HalDo Entwickler (15 Sollplätze)
 
-**Aktuell registriert (1):** HalDo Entwickler Pro Max (`devtools`) – zentrale Entwickler-Workbench mit Projektinventur, bestehenden Unterwerkzeugen sowie lokalen Arbeitsnotizen.
+**Aktuell registriert (1):** HalDo Entwickler Pro Max (`devtools`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
 
 **Konsolidierte Werkzeuge:** Code-Editor, Terminal, API-Tester und Debugger bleiben über die Workbench erreichbar. Ihre bestehenden Handler/Funktionen werden nicht gelöscht; sie erhalten jedoch keine separaten Z-/AppStore-Produkte oder zusätzlichen Registry-IDs.
 
@@ -763,7 +763,7 @@ DAW, Timeline/Tracks, Instrumente, Live-Aufnahme, Sprachen, Lyrics, Stimmen, Eff
 
 Echter NLE-Workflow, Timeline, Bild/Ton/Untertitel, Effekte, Export und rechtmäßige Medienpipelines.
 
-### P1 – 43 noch nicht registrierte A–Z-Plan-IDs
+### P1 – 35 aktuell nicht registrierte A–Z-Plan-IDs
 
 Quellcode-Triage, kanonische IDs, fachlicher Umfang, Datenmodell und Startweg; keine Fake-Kacheln.
 

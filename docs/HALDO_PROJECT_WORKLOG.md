@@ -726,3 +726,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Tenant-Offboarding liegt bewusst als neue additive Migration `0002_tenant_membership_offboarding.sql`; die bestehende Migration `0001_identity_sessions.sql` bleibt unverändert.
 - SQLite-/Wrangler-D1-Tests laden alle Migrationen in Dateireihenfolge und prüfen `suspended`, `revoked`, `invited`, Token-/Consent-Widerruf pro Tenant sowie die Unberührtheit anderer Tenants und accountweiter Sessions.
 - `wrangler.jsonc` erhält keine D1-Bindung. Keine Login-/Registrierungs-/Session-Ausstellung, kein CSRF-Bootstrap, keine Logout-UI, keine Remote-Migration oder produktive Tenant-Freigabe wird behauptet.
+
+
+### A–Z-Abnahmeevidenz auf aktuellem Main neu abgeglichen – 22.12.2026
+- Verifizierter Ausgangsstand: main Commit 0bacec248087ac91cdad4794db7356be7d6dbbc4; 100/100 Runtime-Apps sichtbar, 26 Kategorien, 135 eindeutige A–Z-Zuordnungen, 35 offene Plan-IDs, 0 Registry-Apps ohne Kategorie.
+- Der vollständige Main-Inventurlauf #51004504534 bestand 84/84 Schritte; alle sechs Commit-Checks einschließlich Build und Pages-Deployment waren erfolgreich. Der Projektkatalog stimmt mit 1.023/1.023 Dateien und Bytegrößen überein.
+- Acht ältere Teilnachweise aus dem geschlossenen, nicht gemergten Sammel-PR #288 wurden nicht anhand seines veralteten Branches übernommen. Die Datensätze wurden neu an erfolgreiche Suiten gebunden: Professional Suite/DataVault 68/68 auf dem gemergten PR-#306-Head; Atemtrainer 8/8, Travel Planner + Packing 17/17 als gemeinsame Suite und Documents Pro 8/8 auf dem aktuellen Main-Commit.
+- Die acht neuen Datensätze bleiben partial; die neun Release-Gates sind für jeden Datensatz vollständig offen. Es gibt weiterhin 0 vollständig akzeptierte Apps. Die Evidenz-Aktualisierung ist auf Branch docs/acceptance-evidence-current-main-20261222 vorbereitet und wird erst nach eigenem CI und Merge zum Main-Stand.

@@ -1,66 +1,41 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-## Aktueller Main-Prüfstand – 17.12.2026
+## Aktueller Main-Prüfstand – 22.12.2026
 
-**Geprüfter Main-Commit:** `3871ce5485600397a3512a0022b386666274152d` (PR #283; aktualisierte Evidenz-/Qualitätsdokumentation, keine Laufzeit- oder Registryänderung).
+**Geprüfter Main-Commit:** 0bacec248087ac91cdad4794db7356be7d6dbbc4 (nach PR #305, #306 und #312).
 
-- **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
-- **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
-- **0 vollständig freigegeben**, **8 teilweise browsergeprüft**, **87** Apps mit offener individueller Abnahme. Die acht Teilnachweise sind Anatomie, Arztbuch, Fitness, Music Studio, QR Studio, QR Sticker, System Center und Video Studio; alle neun Release-Gates bleiben für die acht Teilnachweis-Apps offen.
+- **100 aktive Registry-Apps** und **100/100 sichtbare Runtime-IDs**.
+- **26 A–Z-Kategorien**, **135 eindeutige A–Z-Zuordnungen**, **35** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
+- **0 vollständig freigegeben**, **10 teilweise browsergeprüft**, **90** Apps mit offener individueller Abnahme. Für jeden der zehn Main-Teilnachweise bleiben alle neun Release-Gates offen.
 
-**Nachweisstand:** Der aktuelle Main-Push nach PR #283 auf dem exakten Commit `3871ce5485600397a3512a0022b386666274152d` bestand in [Run #49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) vollständig mit **77/77 Schritten und 0 Fehlern**. Verifiziert wurden 95 Registry-Apps, 95/95 sichtbare Platzierungen, 134 A–Z-Zuordnungen, 39 ungeklärte Planreferenzen, 0 unzugeordnete Apps, 8 teilweise geprüfte Apps, 87 offene Einzelabnahmen und der bytegenaue Projektkatalog mit 1.003/1.003 Einträgen. Enthalten waren u. a. Fitness 13/13, System Center 10/10, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch 10/10 sowie Live-Smoke-Tests der veröffentlichten Anatomie- und QR-Seiten. GitHub Pages Build/Deployment bestand separat mit [#49960841377](https://github.com/haldoaios-Official/HalDo/actions/runs/49960841377); Router AI/System Center bestand mit 16/16 in [#49960842331](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842331), Shared Control mit 10/10 in [#49960842262](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842262).
+**Nachweisstand:** Main-Inventurlauf [#51004504534](https://github.com/haldoaios-Official/HalDo/actions/runs/51004504534) bestand **84/84 Schritte und 0 Fehler**. Der bytegenaue Projektkatalog stimmt mit **1.023/1.023 Dateien** überein. Alle sechs Commit-Checks waren erfolgreich; GitHub-Pages-Build/Deployment [#51004503413](https://github.com/haldoaios-Official/HalDo/actions/runs/51004503413), Shared Control [#51004504506](https://github.com/haldoaios-Official/HalDo/actions/runs/51004504506) und Experience System [#51004504550](https://github.com/haldoaios-Official/HalDo/actions/runs/51004504550) bestanden.
 
-**Veröffentlichte Farbige Anatomie:** Der aktuelle Live-Pages-Smoke-Test in Run #49960842489 bestand mit **7/7 Assertions**. Bestätigt wurden die veröffentlichte Hauptseite, der Live-Anatomiekatalog mit 179 Einträgen, der echte Launcher, das dekodierte persönliche 2D-Porträt, der Landmarken-Editor mit sichtbarer 3D-Canvas, der kanonische Arztbuch-Sperrbildschirm und die separate Übersicht „Farbige Anatomie“ mit funktionierendem Startweg. Diese Nachweise belegen Darstellung und Startpfad, aber keine Umwandlung des Porträts in ein vollständiges 3D-Modell. Der spezialisierte Workflow [#49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand ebenfalls.
+**Live-Smokes auf der veröffentlichten GitHub-Pages-Seite:** Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**. Im selben Main-Inventurlauf bestanden außerdem Arztbuch **10/10**, Atemtrainer **8/8**, Travel Planner + Packing **17/17** (gemeinsame integrierte Suite) und Documents Pro **8/8**. Die Professional-Suite-/DataVault-Regressionssuite bestand separat mit **68/68** auf dem gemergten PR-#306-Head [#50991989522](https://github.com/haldoaios-Official/HalDo/actions/runs/50991989522).
 
-**Fitness:** **13/13** Haupt-Shell-Prüfungen im aktuellen Main-Lauf #49960842489 bestanden. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand auf dem aktuellen Main-Commit mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
+**Separater Evidenz-Kandidat, noch nicht in main:** Branch docs/acceptance-evidence-current-main-20261222 ergänzt acht commit- und testgenaue Teilnachweise (DataVault, Anwälte, Gesetze, Logo & Patent, Atemtrainer, Reiseplaner, Packliste, Documents Pro). Der Kandidat ergibt 18 partial / 82 offen / 0 vollständig accepted; alle neun Gates bleiben je App offen. Der aktuelle Main-Stand bleibt bis zum Merge bei 10 partial / 90 offen.
 
-**System Center:** **10/10** Main-Shell-Assertions; AppStore-/Systembereiche, die aktuelle 95/95-A–Z-Sichtbarkeit, Evidenzmatrix, Funktionsaudit, Diagnosen, Geo-Quiz und Atemübungs-Start/-Stopp geprüft.
-
-**QR Studio / QR Sticker:** **9/9** und **6/6** Haupt-Shell-Checks bestanden; die beiden veröffentlichten Live-Pages-Smokes bestanden ebenfalls. Lokal gerenderte QR-Payloads, PNG-Download, Grenzen/Sicherheitsfälle, Sticker-Validierung, Drucken und responsives Layout sind geprüft.
-
-**Documents Pro:** **8/8** IndexedDB-/Blob-Szenarien bestanden, einschließlich Preview, bytegenauem Download, fehlgeschlagenem Upload, Schreibfehler-Rollback, Retry und Wiederherstellung nach Reload.
-
-**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
-
-**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
-
-
-**Anatomie-Grenze:** Die 179 lokalen GLB-Skelettteile und ihre Quellraum-/SHA-Prüfungen sind technisch belegt. Vollständige Muskel-, Organ-, Nerven- und Gefäßlayer, vollständige pädiatrische Ganzkörpermodelle sowie fachliche/klinische Validierung sind dadurch nicht nachgewiesen.
-
-**Worker-Grenze:** PR #282 ergänzt statische Asset-Ausschlüsse und einen CI-Dry-Run. Der Worker bleibt absichtlich fail-closed; kein produktiver Worker-Deploy und kein aktives KI-Backend sind nachgewiesen.
-
-> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps sowie ältere Einzelteststände vor Run #49960842489 dürfen nicht als aktueller Main-Bestand gelesen werden. Musik-/Videostudio-Nachweise #49860829090 bleiben für die dort separat geprüften Media-Suites maßgeblich.
-
-Historischer Ausgangsprüfstand: 30.11.2026
-Historischer Hauptzweig-Snapshot: main
-Historischer Ausgangs-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
-index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
-System-Center-Modul: HalDo/apps/system-center/haldo-system-center.js – Blob-SHA 3081e37f1ff9ef3cbd5a3380fb3c1a06d8ace146
-
-Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 85 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
-
+> Der nachfolgende Befund dokumentiert Detail- und historische Untersuchungsergebnisse. Für aktuelle Registry-/A–Z-Zahlen und den aktuellen Freigabestatus sind ausschließlich diese Kopfzusammenfassung und das aktuelle Abnahme-Gate maßgeblich.
 ## 1. Verifizierter Registry- und A–Z-Bestand
 
-| Kennzahl | Ergebnis | Einordnung |
+| Kennzahl | Aktueller Wert auf main | Einordnung |
 |---|---:|---|
-| Geplante A–Z-Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertig gebauter Apps |
-| Basis-Registry in index.html | 71 | Statische featured-Ausgangsliste |
-| Dynamische Zusatz-IDs aus index.html | 13 | Werden später im Hauptskript registriert |
-| System-Center-Registry-ID | 1 | Wird vom geladenen Modul HalDo/apps/system-center/haldo-system-center.js zur Laufzeit ergänzt |
-| Erwartete Registry nach Modulstart | **85** | 71 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
-| A–Z-Kategorien | 26 | A bis Z |
-| Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
-| Unterschiedliche IDs in der Basis-Zuordnung | 107 | Nach Entfernen wiederholter IDs |
-| Wiederholte Basis-Platzierungen | 33 | Mehrfachzuordnungen derselben ID |
-| Zusätzliche System-Center-Platzierung | 1 | Laufzeitergänzung in Kategorie S |
-| Live-Zuordnungen im System Center | **141** | 140 Basis-Platzierungen + System Center |
-| Unterschiedliche Live-Kategorie-IDs | **108** | 107 Basis-IDs + system-center |
-| Kategorie-IDs ohne Registry-Eintrag | 45 | Noch nicht als Registry-App aufgelöst |
-| Registry-Einträge ohne A–Z-Zuordnung | 22 | Registriert, aber im aktuellen A–Z-Mapping nicht zugeordnet |
+| Basis-Registry in index.html | **72** | Statische featured-Ausgangsliste |
+| Dynamische Modul-/System-Erweiterungen | **28** | Nach dem Laden der App-Module/System-Erweiterungen |
+| Erwartete Runtime-Registry nach Modulstart | **100** | 72 + 28; Registry-Präsenz ist keine App-Fertigstellung |
+| A–Z-Kategorien | **26** | A bis Z |
+| Statische Kategorie-IDs | **120** | Eindeutige statische Zuordnungen |
+| Zusätzliche Modul-Kategorie-IDs | **14** | Eigenständige Modul-Erweiterungen |
+| System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
+| Eindeutige Live-Kategorie-IDs | **135** | Keine doppelten Zuordnungen |
+| Geplante IDs ohne Runtime-Registry-Eintrag | **35** | Offene Planreferenzen, nicht als Apps angezeigt |
+| Registry-Apps ohne A–Z-Zuordnung | **0** | Jede Runtime-App ist einer Kategorie zugeordnet |
+| Vollständig akzeptierte Apps | **0** | Keine App hat alle neun Release-Gates geschlossen |
+| Teilweise browsergeprüfte Apps im Main-Manifest | **10** | Alle neun Release-Gates je App bleiben offen |
+| Apps mit individueller Abnahme noch offen | **90** | Keine vollständige App-Freigabe |
 
-Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Das System Center ergänzt system-center selbst, also insgesamt 85 Registry-IDs nach dem Modulstart.
+**Main-Nachweis:** [Inventory Run #51004504534](https://github.com/haldoaios-Official/HalDo/actions/runs/51004504534) bestand 84/84 Schritte. Der Projektkatalog umfasst 1.023/1.023 Dateien mit bytegenauen Größen. Der separate Evidenz-Kandidat auf Branch docs/acceptance-evidence-current-main-20261222 enthält zusätzlich acht nachgeprüfte Teilnachweise (18 partial / 82 offen); er zählt erst nach eigenem CI und Merge zum Main-Abnahmestand.
 
-**Wichtige Abgrenzung:** 85 Registry-Einträge sind weder 85 vollständig entwickelte Apps noch 85 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
+Diese Kennzahlen beschreiben Registry, A–Z-Zuordnung und begrenzte Browserprüfungen. Sie sind keine Aussage, dass 100 Apps vollständig funktionieren oder freigegeben sind.
 
 ## 2. App-Browser – korrigierter Befund
 
