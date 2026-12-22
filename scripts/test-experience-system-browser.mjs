@@ -11,6 +11,10 @@ const ROOT=process.cwd();
 const sourceHtml=await fs.readFile(path.join(ROOT,'index.html'),'utf8');
 assert.match(sourceHtml, /<div id="loader-logo"><img src="logo\.png" alt="HalDo Original-Logo"><\/div>/,
   'The transient OS loader markup must use the original HalDo logo asset.');
+assert.doesNotMatch(sourceHtml, /HalDo\.Toast\.show\('🦚 Willkommen bei HalDo AI OS Pro Max'/,
+  'The legacy delayed welcome toast must not stack over the single v161 WelcomeExperience.');
+assert.doesNotMatch(sourceHtml, /HalDo\.Toast\.show\('Tippe auf 🦚 Logo oder links im Menü auf Chat'/,
+  'The legacy delayed navigation toast must not interrupt the startup welcome.');
 const inlineScriptPattern=/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 let inlineScriptCount=0;
 for(const match of sourceHtml.matchAll(inlineScriptPattern)){
