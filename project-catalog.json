@@ -6541,7 +6541,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12836
+      "size": 12849
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",
@@ -6695,7 +6695,7 @@
       "type": "Browser-Test",
       "area": "Professional Suite und DataVault",
       "status": "quality-tooling",
-      "size": 107025
+      "size": 107632
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
