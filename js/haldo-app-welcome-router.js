@@ -17,10 +17,9 @@
   function canLaunch(app){
     if(!app||!app.id)return false;
     var id=String(app.id);
+    if(H.SystemV157&&typeof H.SystemV157.canLaunch==='function')return H.SystemV157.canLaunch(id)===true;
     if(H[id]&&typeof H[id].open==='function')return true;
-    if(id==='anatomy'&&H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function')return true;
-    var routes=H.SystemV157&&typeof H.SystemV157.routes==='function'?H.SystemV157.routes():[];
-    return Array.isArray(routes)&&routes.indexOf(id)>=0;
+    return id==='anatomy'&&!!(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function');
   }
 
   function dispatchDirect(app, context, args){
