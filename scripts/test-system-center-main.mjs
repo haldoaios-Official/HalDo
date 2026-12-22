@@ -162,6 +162,8 @@ try {
   pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='system-center',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const center = page.locator('.hsc').last();
   await center.waitFor({ state:'visible', timeout:10000 });
   await center.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
