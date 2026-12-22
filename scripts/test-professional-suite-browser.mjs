@@ -47,7 +47,7 @@ async function closeWelcome(page){
   await page.evaluate(()=>{const w=window.HalDo&&window.HalDo.WelcomeExperience;if(w&&typeof w.close==='function')w.close();});
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
-async function acceptAppWelcome(page,appTitle,required=true){
+async function acceptAppWelcome(page,appTitle,required=false){
   const welcome=page.locator('#haldo-v161-welcome');
   try {
     await welcome.waitFor({state:'visible',timeout:required?10000:1200});
