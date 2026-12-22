@@ -73,105 +73,19 @@
       isGenericFallback: false,
       open: open
     };
-    if (id === 'app-registry' && H.AppBrowser && typeof H.AppBrowser.open === 'function') H.AppBrowser.open = open;
     return { id: id, title: title, icon: icon, category: category, description: description };
   }
 
   /* ----------------------- APPSTORE PRO MAX ----------------------- */
   function openAppStore() {
-    openWindow('🛍️ HalDo AI AppStore Pro Max', 'hdpro-store', 980, 780, function (root) {
-      var query = '';
-      var category = 'Alle';
-      var categoryLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      var categoryNames = Object.create(null);
-      categoryLetters.forEach(function (letter) {
-        var mapped = H.Master && typeof H.Master.getCategoryApps === 'function' ? H.Master.getCategoryApps(letter) : [];
-        (mapped || []).forEach(function (item) { if (item && item.id && !categoryNames[item.id]) categoryNames[item.id] = letter; });
-      });
-      function entries() {
-        return H.Registry.featured.filter(function (app) {
-          return app && typeof app.id === 'string';
-        }).map(function (app) {
-          var handler = H[app.id];
-          return {
-            id: app.id,
-            name: app.n || app.name || app.id,
-            icon: app.i || app.ico || '📦',
-            category: categoryNames[app.id] || (app.category || app.cat || 'Weitere').toString(),
-            ready: !!(handler && typeof handler.open === 'function'),
-            description: app.desc || app.description || 'HalDo-Anwendung'
-          };
-        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-      }
-      function render() {
-        var all = entries();
-        var categories = ['Alle'].concat(Array.from(new Set(all.map(function (app) { return app.category; }))).sort());
-        if (categories.indexOf(category) < 0) category = 'Alle';
-        var normalized = query.trim().toLocaleLowerCase('de-DE');
-        var visible = all.filter(function (app) {
-          return (category === 'Alle' || app.category === category) &&
-            (!normalized || (app.name + ' ' + app.id + ' ' + app.description).toLocaleLowerCase('de-DE').indexOf(normalized) >= 0);
-        });
-        root.innerHTML =
-          '<header style="padding:18px;border:1px solid rgba(0,229,255,.28);border-radius:18px;background:linear-gradient(130deg,rgba(0,229,255,.14),rgba(180,120,255,.12));margin-bottom:14px">' +
-            '<div style="font-size:12px;letter-spacing:2px;opacity:.72">HALDO AI OS PRO MAX</div>' +
-            '<h2 style="font-size:25px;margin:5px 0">🛍️ HalDo AI AppStore Pro Max</h2>' +
-            '<p style="opacity:.8">Zentrale Übersicht aller registrierten HalDo-Anwendungen.</p>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
-              '<b>' + all.length + ' registrierte Apps</b><span>·</span><b>' +
-              all.filter(function (app) { return app.ready; }).length + ' mit Startmodul</b>' +
-            '</div>' +
-          '</header>' +
-          '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px">' +
-            '<input data-store-search type="search" value="' + esc(query) + '" placeholder="HalDo-App suchen …" aria-label="Apps suchen" style="flex:1;min-width:220px;padding:12px;border-radius:11px;border:1px solid var(--border,rgba(0,229,255,.35));background:rgba(0,0,0,.22);color:inherit">' +
-            '<select data-store-category aria-label="Kategorie" style="padding:12px;border-radius:11px;border:1px solid var(--border,rgba(0,229,255,.35));background:#102033;color:inherit">' +
-              categories.map(function (item) { return '<option value="' + esc(item) + '"' + (item === category ? ' selected' : '') + '>' + esc(item) + '</option>'; }).join('') +
-            '</select>' +
-          '</div>' +
-          '<div data-store-list style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">' +
-            (visible.length ? visible.map(function (app) {
-              return '<article style="padding:14px;border:1px solid rgba(0,229,255,.2);border-radius:14px;background:rgba(5,20,38,.55);min-width:0">' +
-                '<div style="font-size:26px">' + esc(app.icon) + '</div>' +
-                '<h3 style="font-size:15px;margin:5px 0">' + esc(app.name) + '</h3>' +
-                '<div style="font-size:11px;opacity:.7;margin-bottom:8px">' + esc(app.category) + ' · ' + esc(app.id) + '</div>' +
-                '<p style="font-size:12px;opacity:.8;min-height:34px">' + esc(app.description) + '</p>' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px">' +
-                  '<span style="font-size:11px;color:' + (app.ready ? '#86efac' : '#fbbf24') + '">' + (app.ready ? 'Startmodul erkannt' : 'Nur Registry-Eintrag') + '</span>' +
-                  '<button type="button" data-store-open="' + esc(app.id) + '" aria-label="' + (app.ready ? 'App ' + esc(app.name) + ' öffnen' : 'App ' + esc(app.name) + ' nicht verfügbar') + '"' + (app.ready ? '' : ' disabled') +
-                    ' style="padding:8px 12px;border-radius:9px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.13);color:inherit;cursor:' + (app.ready ? 'pointer' : 'not-allowed') + '">' +
-                    (app.ready ? 'Öffnen' : 'Nicht verfügbar') + '</button>' +
-                '</div></article>';
-            }).join('') : '<p style="opacity:.7;padding:18px">Keine passenden Apps gefunden.</p>') +
-          '</div>' +
-          '<p data-store-status role="status" aria-live="polite" style="margin-top:12px;opacity:.75;font-size:12px">Der Store zeigt den tatsächlichen Registry- und Modulstatus. Er lädt oder installiert keine Dateien aus dem Internet.</p>';
-        root.querySelector('[data-store-search]').addEventListener('input', function (event) {
-          query = event.target.value;
-          var start = event.target.selectionStart;
-          render();
-          var input = root.querySelector('[data-store-search]');
-          input.focus();
-          try { input.setSelectionRange(start, start); } catch (_) {}
-        });
-        root.querySelector('[data-store-category]').addEventListener('change', function (event) {
-          category = event.target.value; render();
-        });
-        root.querySelectorAll('[data-store-open]').forEach(function (button) {
-          button.addEventListener('click', function () {
-            var id = button.getAttribute('data-store-open');
-            var app = H.Registry.featured.find(function (item) { return item && item.id === id; });
-            if (!app) { notify('App-Eintrag wurde nicht gefunden.', 'warn'); return; }
-            try {
-              if (typeof H.Launch === 'function') H.Launch(app);
-              else if (H[id] && typeof H[id].open === 'function') H[id].open();
-              else notify('Für diese App ist kein Startmodul verfügbar.', 'warn');
-            } catch (error) {
-              notify('App konnte nicht geöffnet werden: ' + (error.message || error), 'error');
-            }
-          });
-        });
-      }
-      render();
-    });
+    // Keep the OS's existing canonical AppStore as the only store UI.
+    // The Professional Suite extends its live registry; it must not replace
+    // the established AppBrowser contract or create a parallel storefront.
+    if (H.AppBrowser && typeof H.AppBrowser.open === 'function') {
+      return H.AppBrowser.open();
+    }
+    notify('Der zentrale HalDo AppStore ist derzeit nicht verfügbar.', 'warn');
+    return false;
   }
 
   /* ---------------- ENCRYPTED PROFESSIONAL WORKSPACES ---------------- */
