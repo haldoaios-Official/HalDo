@@ -78,10 +78,24 @@ assert.equal((welcome.match(/window\.setTimeout\(openSystem,260\)/g)||[]).length
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
 
+assert.match(html, /<script src="\\.\\/js\\/haldo-app-welcome-router\\.js"><\\/script>/,
+  'The shared app Welcome router must be loaded into the real shell.');
+assert.ok(html.indexOf('haldo-app-welcome-router.js') > html.indexOf('HalDo/apps/developer-workbench/haldo-developer-workbench.js'),
+  'The app Welcome router must load after all app modules and their final launcher wrappers.');
+assert.match(appWelcomeRouter, /H\\.WelcomeExperience/);
+assert.match(appWelcomeRouter, /H\\.LaunchDirect=function/);
+assert.match(appWelcomeRouter, /data-haldo-app-welcome/);
+assert.match(appWelcomeRouter, /request\\.dispatched=true/);
+assert.match(appWelcomeRouter, /function canLaunch\\(app\\)/,
+  'Only apps with a real route or app adapter may receive an app Welcome.');
+assert.match(appWelcomeRouter, /existing\\.dataset\\.haldoAppWelcome==='true'/,
+  'Repeated app launches must not stack full-screen Welcome overlays.');
+
 const motion = read('js/haldo-welcome-motion.js');
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');
+const appWelcomeRouter = read('js/haldo-app-welcome-router.js');
 assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
   'The shared personal photo library must be loaded before the universal welcome');
 assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),
@@ -193,7 +207,8 @@ for (const [name, source] of [
   ['haldo-v161-global-welcome.js', welcome],
   ['haldo-welcome-motion.js', motion],
   ['haldo-angel-emblem.js', emblem],
-  ['haldo-identity-bridge.js', bridge]
+  ['haldo-identity-bridge.js', bridge],
+  ['haldo-app-welcome-router.js', appWelcomeRouter]
 ]) {
   new vm.Script(source, { filename: name });
 }
