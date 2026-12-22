@@ -225,6 +225,8 @@ try{
   },probeWindowId);
   pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; erst nach Bestätigung wird der App-Adapter genau einmal gestartet.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
+  // Reset the selected asset explicitly so the shared shell portrait assertion is deterministic.
+  await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
 
   const shellNavigation = await page.evaluate(() => {
     const sidebar=document.getElementById('sidebar');
