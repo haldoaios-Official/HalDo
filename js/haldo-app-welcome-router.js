@@ -58,8 +58,8 @@
     try{
       var overlay=welcome.openApp(app,dispatchOnce);
       if(!overlay)return dispatchDirect(app,this,arguments);
-      overlay.dataset.haldoAppWelcome='true';
-      overlay.dataset.haldoWelcomeAppId=request.appId;
+      overlay.setAttribute('data-haldo-app-welcome','true');
+      overlay.setAttribute('data-haldo-welcome-app-id',request.appId);
       request.overlay=overlay;
       activeRequest=request;
       return overlay;
