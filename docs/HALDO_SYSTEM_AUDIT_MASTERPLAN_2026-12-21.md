@@ -30,7 +30,7 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
 | Geprüfter main-Commit | ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 | Main nach PR #297 |
-| Registry | 100 eindeutige Apps | 72 Basis-Einträge + 28 dynamische Module |
+| Registry | 96 eindeutige Apps | 72 Basis-Einträge + 24 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
 | Eindeutige Kategorie-Zuordnungen | 131 | 120 statische + 10 modul-eigene + 1 System-Center-Zuordnung |
 | Benannte Plan-IDs ohne Registry | 35 | geplant/prototypisch, keine installierten Apps |
@@ -39,7 +39,12 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 | Doppelte A–Z-Platzierungen | 0 | Main-Registry-Audit |
 | Entwickler-App | 1 | devtools; bestehende Werkzeuge bleiben Unterwerkzeuge |
 
-**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+
+### 2.2 Separater PR-Kandidat #305 – nicht Bestandteil von main
+
+Der offene Draft-Branch `integration/professional-suite-on-current-main-20261222` erweitert den geprüften Main-Bestand um den DataVault und drei Professional-Apps. Auf dem Kandidatenstand werden **100 eindeutige Registry-Apps** (72 Basis + 28 dynamische Module) und **135 eindeutige A–Z-Zuordnungen** (120 statische + 14 modul-eigene + 1 System-Center-Zuordnung) geführt. Die 35 benannten Plan-IDs bleiben offen; 240 Sollplätze bleiben unbenannt. Die vier zusätzlichen IDs sind `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Diese Werte gelten ausschließlich für PR #305; `main` bleibt bis zu einer gesonderten Freigabe bei 96 Registry-Apps. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+
 
 ### 2.1 Nachweise und Grenzen
 
