@@ -713,3 +713,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 ### Live-Pages-Anatomie-Smoke an Startup-only-Welcome angeglichen – 22.12.2026
 - Der erste Main-Push nach PR #306 hat gezeigt, dass `scripts/test-anatomy-pages.mjs` noch ein zweites App-Welcome erwartete, obwohl der freigegebene Anatomie-Startpfad seit PR #306 direkt den Viewer öffnet. Der Live-Pages-Smoke erhält jetzt die Startup-Welcome-Behandlung nur einmal und prüft nach Klick auf den Anatomie-Pin den direkten Viewer-Start ohne erneutes Overlay.
 - Dies behebt eine veraltete Testannahme; der fehlgeschlagene Run hatte die benötigten Anatomie-/Arztbuch-JS- und GLB-Katalogdateien bereits mit HTTP 200 geladen. Ein neuer Main-Workflow muss den korrigierten Smoke auf der veröffentlichten Seite erneut bestätigen.
+
+
+### Account-/Tenant-Worker-Grundlage – 22.12.2026
+- Zwei fail-closed Worker-Bausteine wurden isoliert aus dem älteren PR-Entwurf übernommen: read-only Tenant-Kontext und Session-gebundener Logout mit gehashtem Session-Cookie und gespeichertem CSRF-Hash.
+- Tenant-Offboarding liegt bewusst als neue additive Migration `0002_tenant_membership_offboarding.sql`; die bestehende Migration `0001_identity_sessions.sql` wird nicht nachträglich verändert.
+- SQLite-/Wrangler-D1-Tests laden alle Migrationen in Dateireihenfolge und prüfen `suspended`, `revoked`, `invited`, Token-/Consent-Widerruf pro Tenant sowie die Unberührtheit anderer Tenants und accountweiter Sessions.
+- `wrangler.jsonc` erhält keine D1-Bindung. Keine Login-/Registrierungs-/Session-Ausstellung, kein CSRF-Bootstrap, keine Logout-UI, keine Remote-Migration oder produktive Tenant-Freigabe wird behauptet.
