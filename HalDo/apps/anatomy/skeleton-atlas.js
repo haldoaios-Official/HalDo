@@ -129,30 +129,31 @@ function open(existingRoot){
  var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
  var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
  H.Win.open('🎨 Farbige Anatomie Pro Max Professionell · 3D-Referenzen',markup,{w:windowWidth,h:windowHeight});
- /* Win.open appends the window synchronously. Mount the real viewer immediately
-    after the root exists instead of leaving a placeholder behind a timer.
-    This also keeps an optional display adapter out of the app's startup path. */
- var root=document.getElementById(rootId);
- if(!root||!root.isConnected){
-  notify('Das Anatomie-Fenster wurde geöffnet, aber sein Arbeitsbereich konnte nicht eingebunden werden.','error');
-  return false;
- }
- root.dataset.haldoAnatomyMode='skeleton';
- var ownerWindow=root.closest('.win-pro,.window');
- var experience=H.Experience;
- try{
-  if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
-   experience.bindWindow(ownerWindow,'anatomy');
-   var appSettings=typeof experience.getAppSettings==='function'
-    ?experience.getAppSettings('anatomy'):null;
-   if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
-    experience.setAppSettings('anatomy',{windowFill:'focus'});
-   }
+ /* The shared window manager may append its DOM on the next task. Wait for
+    the owner window and root to exist before mounting WebGL into the real host. */
+ window.setTimeout(function(){
+  var root=document.getElementById(rootId);
+  if(!root||!root.isConnected){
+   notify('Das Anatomie-Fenster wurde geöffnet, aber sein Arbeitsbereich konnte nicht eingebunden werden.','error');
+   return;
   }
- }catch(error){
-  console.warn('[HalDo Anatomy] Shared window appearance could not be applied; continuing with the real 3D workspace.',error);
- }
- mount(root);
+  root.dataset.haldoAnatomyMode='skeleton';
+  var ownerWindow=root.closest('.win-pro,.window');
+  var experience=H.Experience;
+  try{
+   if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
+    experience.bindWindow(ownerWindow,'anatomy');
+    var appSettings=typeof experience.getAppSettings==='function'
+     ?experience.getAppSettings('anatomy'):null;
+    if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
+     experience.setAppSettings('anatomy',{windowFill:'focus'});
+    }
+   }
+  }catch(error){
+   console.warn('[HalDo Anatomy] Shared window appearance could not be applied; continuing with the real 3D workspace.',error);
+  }
+  mount(root);
+ },100);
  return true;
 }
 function mount(root){
