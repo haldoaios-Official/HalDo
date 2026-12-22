@@ -17,7 +17,7 @@
 Die goldene Willkommensgestaltung ist nicht nur geplant, sondern hat bereits Code:
 - \`index.html\` v161 enthält den universellen Welcome-Overlay-Kern mit dynamischem App-Namen, App-Beschreibung und \`logo.png\` als Porträt.
 - Die Funktion \`wingSvg()\` zeichnet goldene Flügel; ein Halo und eine goldene Bühne bilden die Engel-Inszenierung.
-- Der Launcher-Hook \`H.Launch\` zeigt vor einem normalen App-Start die entsprechende Welcome-Begrüßung und ruft die eigentliche App erst nach dem Enter-Klick auf.
+- Das System-Welcome wird beim OS-Start einmalig angezeigt. Normale App-Starts werden auf `main` **nicht global** durch das Welcome abgefangen; ein App-Welcome ist nur über die explizite `WelcomeExperience.openApp(app, callback)`-API möglich. Direkte `H.Launch`-Aufrufe starten die App regulär, ohne ein zweites Vollbild-Welcome.
 - \`js/haldo-welcome-motion.js\` v163 ergänzt eine goldene Sonne, Lichtkranz, Partikel und animierte Flügel.
 - \`js/haldo-angel-emblem.js\` v164 ergänzt einen goldenen Lichtring/Aura um das originale \`logo.png\`.
 
@@ -124,7 +124,7 @@ Zwei weitere Bilddateien wurden in der Unterhaltung bereitgestellt und visuell g
 
 Die zwei hochgeladenen Chat-Bilder sind aktuell Referenzmaterial. Sie sind nicht automatisch öffentliche Repository-Dateien und werden in diesem Commit nicht als Binärdateien ausgegeben. Die bestehende Welcome-Experience in `index.html` bleibt die kanonische Implementierung; das Original-`logo.png` bleibt unverändert. Die Bilddateien dürfen erst als in `main` integriert gelten, wenn sie tatsächlich unter den oben genannten Pfaden liegen, Größen-/Format-/Ladeprüfungen bestehen und die echte Welcome-Experience auf Desktop und Mobilgeräten mit Fallback getestet wurde.
 
-**Nächster technischer Integrationsschritt:** die beiden WebP-Dateien in den vorgesehenen Pfaden bereitstellen und die vorhandene universelle Welcome-Experience so erweitern, dass Systemstart und jeder reguläre App-Start dieselbe zentrale Bild-/Identitätsquelle mit app-spezifischer Begrüßung verwenden. Keine parallele Welcome-Engine anlegen.
+**Nächster technischer Integrationsschritt (Stand 22.12.2026):** Die fehlenden HALDO-ART-001/002-WebP-Dateien bleiben offen. Die vorhandene Welcome-Experience wurde nicht durch eine zweite Engine ersetzt. Normale App-Starts bleiben bewusst frei von einem globalen Welcome-Interceptor; die explizite App-Welcome-API muss pro Launcher-Route gesondert abgenommen werden. Die neue programmatische Galaxie-Ebene ist seit PR #326 auf `main`; sie ersetzt keine der beiden fehlenden Bilddateien.
 
 
 ## 11. Foto-Galerie und tatsächlich vorhandene Repository-Bilder (06.12.2026)
@@ -136,3 +136,12 @@ Der aktuell geprüfte Root-Dateibaum enthält vier Bilddateien: `logo.png`, `cyb
 Die vier persönlichen Referenzfotos sind als gespeicherte Bildreferenzen dokumentiert, aber nicht als vier JPEG-Binärdateien im öffentlichen Repo vorhanden. Auch die beiden 16:9-Welcome-Referenzen HALDO-ART-001 und HALDO-ART-002 sind bisher nur im Bildbriefing beschrieben; ihre WebP-Binärdateien sind nicht unter `assets/images/welcome/` nachgewiesen. Vorherige Foto-Uploads in HalDo Camera werden von der Galerie nur dann übernommen, wenn sie als valide lokale `data:image/*;base64`-Daten vorliegen; fremde Remote-URLs werden verworfen.
 
 **Abgrenzung:** Die lokale Galerie ist eine echte Bildverwaltungsfunktion. Sie erzeugt nicht automatisch die geplanten persönlichen Engel-/Cyborg-/Performer-Bilder, ersetzt keine freigegebenen Referenzdateien und ist keine KI-Bildgenerierung. Diese Bildfamilien bleiben separate Assets mit eigener Quelle, Freigabe, Alt-Text und Desktop-/Mobilprüfung.
+
+
+## 12. Aktualisierung nach PR #326 – 22.12.2026
+
+- `js/haldo-welcome-motion.js` enthält jetzt zusätzlich `.h163-galaxy` / `data-h163-galaxy`: eine dekorative, CSS-basierte Spiralgalaxie-Ebene in der vorhandenen Welcome-Bühne. Sie ergänzt Sonne, Sternenfeld und Engel-Emblem; sie ist keine fotorealistische Milchstraßenaufnahme.
+- Der Welcome-Build-Vertrag prüft die Existenz und DOM-Einbindung der Galaxie-Ebene sowie die Spirallicht-Darstellung.
+- PR [#326](https://github.com/haldoaios-Official/HalDo/pull/326) wurde nach erfolgreichen PR-Prüfungen gemergt. Main-Commit: `0ba854b672da3346733eebb380b7913eef784851`.
+- Post-Merge Welcome-Lauf [51115390198](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390198), Foto-Avatar-/Voice-Hub-Lauf [51115390625](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390625) und Pages-Build/Deployment [51115386603](https://github.com/haldoaios-Official/HalDo/actions/runs/51115386603) wurden alle erfolgreich abgeschlossen.
+- Weiterhin offen: die tatsächlichen Binärdateien `assets/images/welcome/haldo-ai-os-overview.webp` (HALDO-ART-001) und `assets/images/welcome/haldo-golden-angel-cosmos.webp` (HALDO-ART-002), visuelle Desktop-/Mobilabnahme der gewünschten Bildkomposition und die explizite Abnahme der App-Welcome-Routen. Die Dateien werden nicht als vorhanden ausgegeben, solange sie im Git-Baum fehlen.

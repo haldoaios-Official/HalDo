@@ -267,3 +267,14 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Geprüftes Gesichtsrig, Augen-/Mund-Blendshapes und Phonem-Lippensynchronisation.
 - Verifiziertes persönliches Stimmmodell und vollständige mehrsprachige TTS-/STT-Abnahme.
 - Browsernachweis für jede einzelne A–Z-App-Begrüßung; die gemeinsame Shell-Prüfung beweist nicht automatisch alle App-Startwege.
+
+
+## 15. Aktualisierung nach PR #326 – 22.12.2026
+
+PR [#326](https://github.com/haldoaios-Official/HalDo/pull/326) ergänzt in `js/haldo-welcome-motion.js` eine eigenständige CSS-Galaxie-/Spirallicht-Ebene in der vorhandenen Welcome-Bühne. Der Welcome-Vertragstest prüft Layer, DOM-Einbindung und Spirallicht. PR-Prüfungen waren erfolgreich; der PR wurde auf `main` gemergt.
+
+**Verifizierter Main-Commit:** `0ba854b672da3346733eebb380b7913eef784851`.
+
+**Post-Merge-Nachweise:** [Welcome Run 51115390198](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390198), [Foto-Avatar-/Voice-Hub Run 51115390625](https://github.com/haldoaios-Official/HalDo/actions/runs/51115390625) und [GitHub Pages Deployment Run 51115386603](https://github.com/haldoaios-Official/HalDo/actions/runs/51115386603) – alle erfolgreich.
+
+**Grenzen:** Die Galaxie ist eine programmatische CSS-Ebene, kein freigegebenes fotorealistisches HALDO-ART-002-Bild. HALDO-ART-001/002-Binärdateien, echte Desktop-/Mobil-Screenshot-Abnahme, vollständige 3D-Persona und persönliche Voice-/Lip-Sync-Funktionen bleiben offen. Normale `H.Launch`-Aufrufe werden nicht global durch ein Vollbild-Welcome abgefangen; App-Welcome muss über die explizite API und reale Startwege einzeln geprüft werden.
