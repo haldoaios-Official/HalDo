@@ -2106,7 +2106,7 @@ try{
   assert(personalPhotoAudit.loaded.every(photo=>photo.width>0&&photo.height>0),
     'Every approved personal photo must have non-zero decoded dimensions.');
   assert(personalPhotoAudit.apps.length>0&&personalPhotoAudit.apps.every(app=>
-    /^\\/assets\\/avatars\\/personal\\/haldo-(portrait|selfie|side-profile|three-quarter-profile)\\.webp$/.test(app.path)),
+    /^\/assets\/avatars\/personal\/haldo-(portrait|selfie|side-profile|three-quarter-profile)\.webp$/.test(app.path)),
     'Every registered app must resolve to one of the four existing personal-photo assets.');
   pass('Alle vier persönlichen Fotoansichten werden tatsächlich dekodiert; alle '+personalPhotoAudit.totalApps+' Registry-Apps lösen auf eine vorhandene Foto-Datei auf ('+personalPhotoAudit.distinctPhotos.join(', ')+').');
   const photoProbeId=await page.evaluate(()=>{
