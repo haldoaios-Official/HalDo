@@ -41,7 +41,7 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 
 **Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
 
-### 2.2 Separater PR-Kandidat #305 – nicht Bestandteil von main
+### PR-Kandidat #305 – separater Kandidatenstand, nicht main
 
 Der offene Draft-Branch `integration/professional-suite-on-current-main-20261222` erweitert den geprüften Main-Bestand um den DataVault und drei Professional-Apps. Auf dem Kandidatenstand werden **100 eindeutige Registry-Apps** (72 Basis + 28 dynamische Module) und **135 eindeutige A–Z-Zuordnungen** (120 statische + 14 modul-eigene + 1 System-Center-Zuordnung) geführt. Die 35 benannten Plan-IDs bleiben offen; 240 Sollplätze bleiben unbenannt. Die vier zusätzlichen IDs sind `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Diese Werte gelten ausschließlich für PR #305; `main` bleibt bis zu einer gesonderten Freigabe bei 96 Registry-Apps. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
 
