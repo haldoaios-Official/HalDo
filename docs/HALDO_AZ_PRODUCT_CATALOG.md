@@ -34,34 +34,34 @@ Prüfbasis: `main`-Ausgangsstand `b5e6d7bbf926f7dbc67239cb516439445d20937c`; akt
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **24** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
-| Laufzeit-Registry gesamt | **96** | 72 Basis-IDs + 24 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
+| Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 96 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **120** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt |
-| Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
+| Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **131** | 120 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **96** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **135** | 120 + 14 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **244** | 375 minus 131 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 244 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 244 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
 | Code | Kategorie im Hauptsystem | Sollplätze | Registrierte Apps | Plan-IDs ohne Registry |
 |---|---|---:|---:|---:|
-| A | HalDo AI & Assistant | 17 | 5 | 1 |
+| A | HalDo AI & Assistant | 17 | 6 | 1 |
 | B | HalDo Bildung | 39 | 8 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
-| D | HalDo Gesundheit | 24 | 5 | 6 |
+| D | HalDo Gesundheit | 24 | 6 | 6 |
 | E | HalDo Arbeit | 18 | 0 | 8 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
-| G | HalDo Zuhause & Familie | 13 | 4 | 0 |
+| G | HalDo Zuhause & Familie | 13 | 5 | 0 |
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
 | K | HalDo Keyboard | 11 | 2 | 0 |
-| L | HalDo Lernen | 11 | 1 | 0 |
+| L | HalDo Lernen | 11 | 2 | 0 |
 | M | HalDo Medien | 12 | 6 | 7 |
 | N | HalDo Notizen | 11 | 6 | 0 |
 | O | HalDo Online | 9 | 4 | 6 |
@@ -340,7 +340,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Konsolidierte Werkzeuge:** Code-Editor, Terminal, API-Tester und Debugger bleiben über die Workbench erreichbar. Ihre bestehenden Handler/Funktionen werden nicht gelöscht; sie erhalten jedoch keine separaten Z-/AppStore-Produkte oder zusätzlichen Registry-IDs.
 
 
-## 4. Aktuelle Runtime-Registry – 96 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 100 eindeutige Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
