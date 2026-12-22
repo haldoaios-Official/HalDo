@@ -88,7 +88,11 @@
     'wlan-bt':'side-profile',
     'email':'three-quarter-profile',
     'phone':'three-quarter-profile',
-    'videocall':'three-quarter-profile'
+    'videocall':'three-quarter-profile',
+    'language-voice':'three-quarter-profile',
+    'system-diagnostics':'side-profile',
+    'dokumente':'selfie'
+  
   });
   var selectedId='portrait';
 
