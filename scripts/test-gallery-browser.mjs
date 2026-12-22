@@ -166,7 +166,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
   assert.equal(await root.locator('[data-hgal-open]').count(),1);
   const mobileLayout=await root.locator('[data-hgal-workspace]').evaluate(node=>{
-    const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};};
+    const rect=selector=>{const el=node.querySelector(selector),r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:el.clientWidth};};
     const workspace=node.getBoundingClientRect();
     return {nav:rect('[data-hgal-area="navigation"]'),library:rect('[data-hgal-area="library"]'),details:rect('[data-hgal-area="details"]'),workspace:{left:workspace.left,right:workspace.right,width:node.clientWidth},workspaceWidth:node.clientWidth,workspaceScrollWidth:node.scrollWidth};
   });

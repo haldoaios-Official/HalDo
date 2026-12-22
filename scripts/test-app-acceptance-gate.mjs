@@ -51,7 +51,8 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing',
+  'anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 assert.ok(html.includes('./HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
@@ -68,8 +69,8 @@ assert.ok(html.includes("'packing':'Packing'"));
 assert.ok(travel.includes('H.TripPlanner ='));
 assert.ok(travel.includes('H.Packing ='));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 96);
-assert.equal(new Set(registryIds).size, 96);
+assert.equal(registryIds.length, 100);
+assert.equal(new Set(registryIds).size, 100);
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -83,8 +84,8 @@ assert.equal(staticIds.length, 120);
 assert.equal(uniqueStaticIds.length, 120);
 
 const moduleCategoryAdditions = {
-  A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap'],
-  G:['haushalt'], K:['keyboard-pro'], N:['router-ai-pro'], X:['datei-konverter'], S:['system-center'], C:['car-kitt-ai-pro'], R:['security-camera-ai-pro']
+  A:['jarvis','anwaelte-pro'], B:['bibliothek'], D:['data-vault'], I:['inventar'], M:['mindmap'],
+  G:['haushalt','gesetze-pro'], K:['keyboard-pro'], N:['router-ai-pro'], X:['datei-konverter'], L:['logo-patent-pro'], S:['system-center'], C:['car-kitt-ai-pro'], R:['security-camera-ai-pro']
 };
 assert.ok(html.includes("var letter={bibliothek:'B',inventar:'I',mindmap:'M'}"));
 assert.ok(html.includes("letters={haushalt:'G','keyboard-pro':'K','datei-konverter':'X'}"));
@@ -95,8 +96,8 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 131);
-assert.equal(new Set(configuredIds).size, 131);
+assert.equal(configuredIds.length, 135);
+assert.equal(new Set(configuredIds).size, 135);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
@@ -109,8 +110,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 96);
-assert.equal(renderedUniqueApps.length, 96);
+assert.equal(renderedPlacements.length, 100);
+assert.equal(renderedUniqueApps.length, 100);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -395,7 +396,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 10);
-assert.equal(registryIds.length - partial, 86);
+assert.equal(registryIds.length - partial, 90);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -431,8 +432,8 @@ assert.ok(gateDoc.includes('96 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('PR candidate Registry: 96 apps; A-Z: 26 categories; configured: 135/135; visible: 96/96; main remains 95 until merge.');
-console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
-console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 86 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
-console.log('Current PR #289 product-code evidence is pinned to '+manifest.currentPrCandidateVerification.codeTestedCommit+': Experience '+manifest.currentPrCandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.currentPrCandidateVerification.mediaStudioCoreChecks+'/'+manifest.currentPrCandidateVerification.mediaStudioMainShellChecks+'/'+manifest.currentPrCandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.currentPrCandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.currentPrCandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.currentPrCandidateVerification.anatomySkeletonParts+'/'+manifest.currentPrCandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.currentPrCandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 86 open; all release gates remain open.');
+console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100; main remains 96 until merge.');
+console.log('Unresolved A-Z plan references: 35; Registry apps without category: 0.');
+console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 90 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
+console.log('Current PR #289 product-code evidence is pinned to '+manifest.currentPrCandidateVerification.codeTestedCommit+': Experience '+manifest.currentPrCandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.currentPrCandidateVerification.mediaStudioCoreChecks+'/'+manifest.currentPrCandidateVerification.mediaStudioMainShellChecks+'/'+manifest.currentPrCandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.currentPrCandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.currentPrCandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.currentPrCandidateVerification.anatomySkeletonParts+'/'+manifest.currentPrCandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.currentPrCandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 90 open; all release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');

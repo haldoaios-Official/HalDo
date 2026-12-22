@@ -14,6 +14,8 @@ const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', i
 const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
 const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
 const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8');
+const professionalSuite = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8');
+const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -109,7 +111,8 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro',
+  'anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -123,7 +126,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'devtools', 'fitness', 'trip', 'packing'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'devtools', 'fitness', 'trip', 'packing', 'anwaelte-pro', 'data-vault', 'gesetze-pro', 'logo-patent-pro'
 ];
 assert.doesNotMatch(html, /additions\.push\(\{id:'api-tester'/,
   'The API Tester must be a Workbench subtool, not a second live Registry app.');
@@ -136,7 +139,7 @@ for (const id of moduleCategoryAssignments) {
 }
 for (const id of dynamicIds) {
   assert.ok(!['code-editor','terminal','api-tester','debugger'].includes(id), 'Developer subtools must not have standalone Registry IDs.');
-  const source = id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
+  const source = id === 'data-vault' ? dataVault : ['anwaelte-pro','gesetze-pro','logo-patent-pro'].includes(id) ? professionalSuite : id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
     id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness :
     (id === 'trip' || id === 'packing') ? travel : html;
@@ -151,7 +154,7 @@ assert.match(developerWorkbench, /validateBackup/);
 assert.match(developerWorkbench, /auditCatalog/);
 assert.match(html, /Z:\['devtools'\]/);
 assert.doesNotMatch(html, /Z:\['code-editor','terminal','api-tester','debugger'/);
-assert.equal(new Set(registryIds).size, 96, 'Expected 96 unique Registry IDs including Emoji Pro Max, the Developer Workbench, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 100, 'Expected 96 unique Registry IDs including Emoji Pro Max, the Developer Workbench, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -219,9 +222,9 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
-  'Live category mapping must contain 131 unique placements after consolidating the developer subtools into devtools');
-assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 135,
+  'Live category mapping must contain 135 unique placements after adding the Professional Suite apps');
+assert.equal(new Set(liveCategoryIds).size, 135, 'Live category mapping must contain 135 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
@@ -266,7 +269,7 @@ console.log('Main HTML shell: closing tags are final; ' + normalizedScriptPaths.
   '/' + normalizedScriptPaths.length + ' unique local script dependencies exist.');
 
 console.log('HalDo main registry audit: PASS');
-console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
+console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Professional Suite, Jarvis, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
 console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');

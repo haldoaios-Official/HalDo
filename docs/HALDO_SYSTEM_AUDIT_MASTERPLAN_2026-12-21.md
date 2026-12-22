@@ -1,8 +1,8 @@
 # HalDo AI OS Pro Max Professional – Gesamtprüfung und neuer Masterplan
 
-**Prüfdatum:** 21.12.2026  
+**Aktualisiert:** 22.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, Merge-Commit ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 (PR #297)  
+**Prüfbasis:** main, Merge-Commit 6c98be69fa558876ba70e0248b1c45cc28180f29 (PR #304, Welcome)  
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -25,11 +25,11 @@ Das verbindliche Ziel:
 
 ## 2. Verifizierter Bestand auf main
 
-Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR #297 ausgeführten Main-Prüflauf. Sie beschreiben den technischen Bestand, nicht die Fertigstellungsquote.
+Die Zahlen beschreiben den Registry-/A–Z-Basisstand von `main` nach PR #304 und sind keine Fertigstellungsquote. Der PR #305-Kandidat wird separat ausgewiesen; seine zusätzlichen vier IDs dürfen nicht rückwirkend dem Main-Bestand zugerechnet werden. Ein neuer vollständiger Main-Abnahmelauf ist von den PR-Kandidatenprüfungen zu unterscheiden.
 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
-| Geprüfter main-Commit | ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 | Main nach PR #297 |
+| Main-Basis-Commit | 6c98be69fa558876ba70e0248b1c45cc28180f29 | Main nach PR #304 (Welcome) |
 | Registry | 96 eindeutige Apps | 72 Basis-Einträge + 24 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
 | Eindeutige Kategorie-Zuordnungen | 131 | 120 statische + 10 modul-eigene + 1 System-Center-Zuordnung |
@@ -40,6 +40,11 @@ Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR 
 | Entwickler-App | 1 | devtools; bestehende Werkzeuge bleiben Unterwerkzeuge |
 
 **Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+
+### PR-Kandidat #305 – separater Kandidatenstand, nicht main
+
+Der offene Draft-Branch `integration/professional-suite-on-current-main-20261222` erweitert den geprüften Main-Bestand um den DataVault und drei Professional-Apps. Auf dem Kandidatenstand werden **100 eindeutige Registry-Apps** (72 Basis + 28 dynamische Module) und **135 eindeutige A–Z-Zuordnungen** (120 statische + 14 modul-eigene + 1 System-Center-Zuordnung) geführt. Die 35 benannten Plan-IDs bleiben offen; 240 Sollplätze bleiben unbenannt. Die vier zusätzlichen IDs sind `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Diese Werte gelten ausschließlich für PR #305; `main` bleibt bis zu einer gesonderten Freigabe bei 96 Registry-Apps. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+
 
 ### 2.1 Nachweise und Grenzen
 

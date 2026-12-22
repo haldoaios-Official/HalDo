@@ -37,30 +37,30 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing','anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 96);
+assert.equal(liveRegistryIds.size, 100);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
 assert.equal(categoryById.size, 120, 'The live A-Z map must contain 120 unique configured IDs after consolidating developer subtools.');
 assert.equal(missingRegistryIds.length, 35);
 assert.ok(doc.includes('120 eindeutige konfigurierte IDs'));
 assert.ok(doc.includes('35 IDs in der Live-Registry'));
-assert.ok(doc.includes('11 Registry-IDs'));
+assert.ok(doc.includes('15 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
-  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
 ];
 const registryWithoutStaticCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
-assert.equal(registryWithoutStaticCategoryIds.length, 11,
+assert.equal(registryWithoutStaticCategoryIds.length, 15,
   'The 11 dynamically assigned IDs must remain absent from the static category map to avoid duplicate placements.');
 assert.deepEqual(
   registryWithoutStaticCategoryIds.slice().sort(),
   [...moduleCategoryAssignments,'system-center'].sort(),
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
-assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('96 Platzierungen, 96 eindeutige Registry-Apps'));
+assert.ok(doc.includes('15 eindeutige Laufzeit-Zuordnungen'));
+assert.ok(doc.includes('100 Platzierungen, 100 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const consolidatedDeveloperIds = new Set(triage.resolvedByCanonicalWorkbench || []);

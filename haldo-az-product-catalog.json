@@ -65,17 +65,17 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 24,
-    "runtimeRegistryApps": 96,
+    "dynamicRegistryApps": 28,
+    "runtimeRegistryApps": 100,
     "staticCategoryIds": 120,
     "staticCategoryIdsUnique": 120,
-    "moduleOwnedCategoryIds": 10,
+    "moduleOwnedCategoryIds": 14,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 131,
+    "allMappedCategoryIds": 135,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 96,
+    "registeredAppsMapped": 100,
     "unresolvedPlannedIds": 35,
-    "unnamedPlanSlots": 244,
+    "unnamedPlanSlots": 240,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -92,7 +92,8 @@
         "chat"
       ],
       "moduleOwnedIds": [
-        "jarvis"
+        "jarvis",
+        "anwaelte-pro"
       ],
       "systemOwnedIds": [],
       "registeredApps": [
@@ -120,6 +121,11 @@
           "id": "jarvis",
           "name": "HalDo Jarvis AI Pro Max",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "anwaelte-pro",
+          "name": "HalDo Anwälte App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [
@@ -130,7 +136,7 @@
           "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
         }
       ],
-      "identifiedIds": 6
+      "identifiedIds": 7
     },
     {
       "code": "B",
@@ -252,7 +258,9 @@
         "lab",
         "mental"
       ],
-      "moduleOwnedIds": [],
+      "moduleOwnedIds": [
+        "data-vault"
+      ],
       "systemOwnedIds": [],
       "registeredApps": [
         {
@@ -278,6 +286,11 @@
         {
           "id": "fitness",
           "name": "HalDo Fitness Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "data-vault",
+          "name": "HalDo DataVault Pro",
           "registrationSource": "dynamic-module"
         }
       ],
@@ -319,7 +332,7 @@
           "nextAction": "Timer-Lifecycle und Abbruch testen; Krisenhinweise fachlich prüfen und klar von Therapie/Diagnose abgrenzen."
         }
       ],
-      "identifiedIds": 11
+      "identifiedIds": 12
     },
     {
       "code": "E",
@@ -463,7 +476,8 @@
         "workout"
       ],
       "moduleOwnedIds": [
-        "haushalt"
+        "haushalt",
+        "gesetze-pro"
       ],
       "systemOwnedIds": [],
       "registeredApps": [
@@ -486,10 +500,15 @@
           "id": "haushalt",
           "name": "HalDo Haushalt Pro",
           "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "gesetze-pro",
+          "name": "HalDo Gesetze App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 4
+      "identifiedIds": 5
     },
     {
       "code": "H",
@@ -617,17 +636,24 @@
       "staticIds": [
         "translator"
       ],
-      "moduleOwnedIds": [],
+      "moduleOwnedIds": [
+        "logo-patent-pro"
+      ],
       "systemOwnedIds": [],
       "registeredApps": [
         {
           "id": "translator",
           "name": "Translator",
           "registrationSource": "base-featured"
+        },
+        {
+          "id": "logo-patent-pro",
+          "name": "HalDo Logo & Patent App Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [],
-      "identifiedIds": 1
+      "identifiedIds": 2
     },
     {
       "code": "M",
@@ -1643,38 +1669,18 @@
     ],
     "dynamicModuleApps": [
       {
-        "id": "chat-pro",
-        "name": "HalDo Chat Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "documents",
-        "name": "HalDo Dokumente Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "update-center",
-        "name": "HalDo Update Center Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "backup-recovery",
-        "name": "HalDo Backup & Recovery Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "language-voice",
-        "name": "HalDo Sprach- & Stimmenstudio Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
         "id": "ai-voice-core",
         "name": "HalDo AI Voice Core Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "system-diagnostics",
-        "name": "HalDo System Diagnostics Pro",
+        "id": "anwaelte-pro",
+        "name": "HalDo Anwälte App Pro",
+        "source": "HalDo/apps/professional/haldo-professional-app-suite.js"
+      },
+      {
+        "id": "backup-recovery",
+        "name": "HalDo Backup & Recovery Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
@@ -1683,58 +1689,23 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "inventar",
-        "name": "HalDo Inventar Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "mindmap",
-        "name": "HalDo Mindmap Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "haushalt",
-        "name": "HalDo Haushalt Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "keyboard-pro",
-        "name": "HalDo Keyboard Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "datei-konverter",
-        "name": "HalDo Datei-Konverter Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "jarvis",
-        "name": "HalDo Jarvis AI Pro Max",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "system-center",
-        "name": "HalDo System Center Pro",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
-        "id": "router-ai-pro",
-        "name": "HalDo Router AI Pro Max Professional",
-        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
-      },
-      {
         "id": "car-kitt-ai-pro",
         "name": "HalDo Car K.I.T.T. AI Pro Max",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "security-camera-ai-pro",
-        "name": "HalDo Überwachungskamera AI Pro Max",
+        "id": "chat-pro",
+        "name": "HalDo Chat Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "gallery",
-        "name": "HalDo Foto-Galerie Pro",
+        "id": "data-vault",
+        "name": "HalDo DataVault Pro",
+        "source": "HalDo/apps/professional/haldo-professional-app-suite.js"
+      },
+      {
+        "id": "datei-konverter",
+        "name": "HalDo Datei-Konverter Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
@@ -1743,13 +1714,63 @@
         "source": "HalDo/apps/developer-workbench/haldo-developer-workbench.js"
       },
       {
+        "id": "documents",
+        "name": "HalDo Dokumente Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "emoji-pro",
+        "name": "HalDo Emoji Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
         "id": "fitness",
         "name": "HalDo Fitness Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "trip",
-        "name": "HalDo Reiseplaner Pro",
+        "id": "gallery",
+        "name": "HalDo Foto-Galerie Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "gesetze-pro",
+        "name": "HalDo Gesetze App Pro",
+        "source": "HalDo/apps/professional/haldo-professional-app-suite.js"
+      },
+      {
+        "id": "haushalt",
+        "name": "HalDo Haushalt Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "inventar",
+        "name": "HalDo Inventar Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "jarvis",
+        "name": "HalDo Jarvis AI Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "keyboard-pro",
+        "name": "HalDo Keyboard Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "language-voice",
+        "name": "HalDo Sprach- & Stimmenstudio Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "logo-patent-pro",
+        "name": "HalDo Logo & Patent App Pro",
+        "source": "HalDo/apps/professional/haldo-professional-app-suite.js"
+      },
+      {
+        "id": "mindmap",
+        "name": "HalDo Mindmap Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
@@ -1758,12 +1779,37 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       },
       {
-        "id": "emoji-pro",
-        "name": "HalDo Emoji Pro Max",
+        "id": "router-ai-pro",
+        "name": "HalDo Router AI Pro Max Professional",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "security-camera-ai-pro",
+        "name": "HalDo Überwachungskamera AI Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "system-center",
+        "name": "HalDo System Center Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "system-diagnostics",
+        "name": "HalDo System Diagnostics Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "trip",
+        "name": "HalDo Reiseplaner Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "update-center",
+        "name": "HalDo Update Center Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 96 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 24 dynamisch registrierten IDs. Das ist keine Liste von 96 vollständig freigegebenen Apps."
+    "note": "Die 100 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 100 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {

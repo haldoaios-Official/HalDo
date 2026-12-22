@@ -10,6 +10,8 @@ assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
 const fitnessSource=fs.readFileSync(path.join(root,'HalDo/apps/fitness/haldo-fitness.js'),'utf8');
+const professionalSuite=fs.readFileSync(path.join(root,'HalDo/apps/professional/haldo-professional-app-suite.js'),'utf8');
+const dataVault=fs.readFileSync(path.join(root,'HalDo/apps/shared/haldo-data-vault.js'),'utf8');
 const travelSource=fs.readFileSync(path.join(root,'HalDo/apps/travel/haldo-travel-planner.js'),'utf8');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const anatomyAudit=catalog.anatomyProfileAudit;
@@ -83,24 +85,24 @@ assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
 assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
-assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,24);
-assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,24);
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,96);
+assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,28);
+assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,28);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,100);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
-assert.equal(new Set(registryIds).size,96,'Registry IDs must be unique.');
-assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,96);
+assert.equal(new Set(registryIds).size,100,'Registry IDs must be unique.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,100);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
 assert.equal(staticIds.length,120);
 assert.equal(new Set(staticIds).size,120,'Static A-Z app IDs must not repeat.');
 const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
 const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
-assert.equal(moduleIds.length,10);
+assert.equal(moduleIds.length,14);
 assert.equal(systemIds.length,1);
 const mappedIds=staticIds.concat(moduleIds,systemIds);
-assert.equal(mappedIds.length,131);
-assert.equal(new Set(mappedIds).size,131,'All category assignments must be unique.');
-assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,131);
+assert.equal(mappedIds.length,135);
+assert.equal(new Set(mappedIds).size,135,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,135);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
@@ -156,8 +158,24 @@ assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook',
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
 assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,35);
-assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,96);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,244);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,100);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,240);
+
+for (const [categoryCode,id,name] of [
+  ['A','anwaelte-pro','HalDo Anwälte App Pro'],
+  ['D','data-vault','HalDo DataVault Pro'],
+  ['G','gesetze-pro','HalDo Gesetze App Pro'],
+  ['L','logo-patent-pro','HalDo Logo & Patent App Pro']
+]) {
+  const category=catalog.categories.find(c=>c.code===categoryCode);
+  assert.ok(category.moduleOwnedIds.includes(id),id+' must have a module-owned A-Z category.');
+  assert.equal(category.registeredApps.filter(app=>app.id===id).length,1);
+  assert.equal(category.registeredApps.find(app=>app.id===id).registrationSource,'dynamic-module');
+  assert.ok(!category.unresolvedPlannedApps.some(app=>app.id===id));
+  assert.ok(catalog.runtimeRegistry.dynamicModuleApps.some(app=>app.id===id));
+  assert.ok((id==='data-vault'?dataVault:professionalSuite).includes(id),'The owning module source must register '+id);
+}
+
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
 assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
@@ -204,4 +222,4 @@ assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR 
   'The dated 92-app candidate snapshot must not be presented as current.');
 console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 96 runtime app IDs / 131 unique category mappings / 35 unresolved plans / 244 unspecified slots.');
+console.log('26 categories / 375 planned slots / 100 runtime app IDs / 135 unique category mappings / 35 unresolved plans / 244 unspecified slots.');
