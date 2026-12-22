@@ -1136,28 +1136,34 @@ try{
 
   const appStoreDispatch=await page.evaluate(()=>{
     const H=window.HalDo,app=H.Registry.featured.find(item=>item&&item.id==='app-registry');
-    const before=[...document.querySelectorAll('.window,.win-pro')].length;
+    const beforeWindows=[...document.querySelectorAll('.window,.win-pro')];
+    const beforeIds=new Set(beforeWindows.map(win=>win.id));
+    const before=beforeWindows.length;
     const browserOpen=typeof H.AppBrowser?.open==='function';
     const registeredOpen=typeof H['app-registry']?.open==='function';
     const sameHandler=browserOpen&&registeredOpen&&H.AppBrowser.open===H['app-registry'].open;
     const result=H.Launch(app);
     const windows=[...document.querySelectorAll('.window,.win-pro')].map(win=>({
-      id:win.id,title:win.querySelector('.win-title')?.textContent||'',
+      id:win.id,title:win.querySelector('.win-title-pro,.win-title')?.textContent.trim()||'',
       visible:!!(win.getClientRects().length&&getComputedStyle(win).display!=='none')
     }));
+    const openedWindows=windows.filter(win=>!beforeIds.has(win.id));
+    const openedWindow=openedWindows[openedWindows.length-1]||null;
     return {before,after:windows.length,browserOpen,registeredOpen,sameHandler,
+      openedWindowId:openedWindow?.id||null,openedWindowTitle:openedWindow?.title||null,
       launchType:typeof H.Launch,resultType:typeof result,windows};
   });
   console.log('APPSTORE_DISPATCH_DIAGNOSTIC '+JSON.stringify(appStoreDispatch));
   assert.equal(appStoreDispatch.browserOpen,true,'The canonical AppBrowser must expose an open() handler.');
   assert.equal(appStoreDispatch.registeredOpen,true,'The registered app-registry entry must expose its existing open() handler.');
   assert.equal(appStoreDispatch.sameHandler,true,'The AppStore registry route must share the canonical AppBrowser handler.');
+  assert.ok(appStoreDispatch.openedWindowId,'Launching the canonical AppStore must create a new shared-manager window.');
+  assert.ok((appStoreDispatch.openedWindowTitle||'').includes('HalDo App-Registry Pro'),
+    'The newly created window must be the canonical HalDo App-Registry Pro: '+JSON.stringify(appStoreDispatch));
   await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
-  // Scope the assertion to the existing shared window manager, not an
-  // unrelated .hdx-root that may belong to another still-open app window.
-  const storeWindow=page.locator('.window,.win-pro').filter({
-    has:page.locator('.win-title',{hasText:'App-Registry Pro'})
-  }).last();
+  // H.Win.open uses .win-pro / .win-title-pro; target the exact window
+  // created by this dispatch instead of assuming the legacy .win-title DOM.
+  const storeWindow=page.locator('#'+appStoreDispatch.openedWindowId);
   await storeWindow.waitFor({state:'visible',timeout:15000});
   const store=storeWindow.locator('.hdx-root').last();
   await store.waitFor({state:'visible',timeout:15000});
