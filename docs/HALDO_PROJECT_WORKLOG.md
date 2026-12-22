@@ -708,3 +708,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der sichtbare Anatomy-Lernzugriff für Neugeborene, Säuglinge, Kleinkinder und Kinder bleibt offen. Der vollständige Cross-Profile-Audit belegt für 178/178 Baby-Verzeichnisdateien gleiche lokale POSITION- und Dreiecksflächen-Signaturen wie die gleichnamigen adult_male-Assets; 178/178 Welt-Geometrien unterscheiden sich nach gespeicherten glTF-Node-Transformationen. Das ist kein Alters- oder Präparatnachweis.
 - Coverage-Karte und Neugeborenen-Lernkarte nennen den Befund ausdrücklich. Alle Einträge bleiben `not_age_verified`; es werden keine ungeprüften GLBs geladen. Chromium prüft die Provenienz-Anzeige und dass alle vier Lernzugänge den geladenen Layer-Bestand unverändert lassen.
 - Keine pädiatrische Modellfreigabe, medizinische Validierung oder Änderung an vorhandenen 3D-Geometriedaten.
+
+
+### Live-Pages-Anatomie-Smoke an Startup-only-Welcome angeglichen – 22.12.2026
+- Der erste Main-Push nach PR #306 hat gezeigt, dass `scripts/test-anatomy-pages.mjs` noch ein zweites App-Welcome erwartete, obwohl der freigegebene Anatomie-Startpfad seit PR #306 direkt den Viewer öffnet. Der Live-Pages-Smoke erhält jetzt die Startup-Welcome-Behandlung nur einmal und prüft nach Klick auf den Anatomie-Pin den direkten Viewer-Start ohne erneutes Overlay.
+- Dies behebt eine veraltete Testannahme; der fehlgeschlagene Run hatte die benötigten Anatomie-/Arztbuch-JS- und GLB-Katalogdateien bereits mit HTTP 200 geladen. Ein neuer Main-Workflow muss den korrigierten Smoke auf der veröffentlichten Seite erneut bestätigen.
