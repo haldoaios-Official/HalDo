@@ -60,8 +60,11 @@ try{
   pass('Die Live-Registry enthält 100 eindeutige Apps einschließlich Jarvis, Foto-Galerie, Fitness, Reiseplaner, Packliste und API Tester.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Jarvis must not reopen the full-screen OS startup welcome.');
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='jarvis';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const appRoot=page.locator('.hdj-root').last();
   await appRoot.waitFor({state:'visible',timeout:10000});
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
