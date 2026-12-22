@@ -231,7 +231,51 @@ try{
     delete window.HalDo['welcome-launch-probe'];
     delete window.__haldoWelcomeLaunchProbeCalls;
   },probeWindowId);
-  pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; erst nach Bestätigung wird der App-Adapter genau einmal gestartet.');
+
+  // The secondary action must skip only the app greeting and still dispatch
+  // the same real app adapter exactly once, without waiting for the exit animation.
+  const skipLaunchProbe=await page.evaluate(()=>{
+    const H=window.HalDo;
+    window.__haldoWelcomeSkipProbeCalls=0;
+    H['welcome-skip-launch-probe']={
+      open:function(){
+        window.__haldoWelcomeSkipProbeCalls+=1;
+        return H.Win.open('HalDo Welcome skip probe',
+          '<div class="haldo-welcome-skip-launch-probe">Skip launcher probe</div>',{w:420,h:320});
+      }
+    };
+    H.Launch({id:'welcome-skip-launch-probe',n:'HalDo Welcome skip probe'});
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return {appId:overlay&&overlay.dataset.haldoWelcomeAppId,appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
+      calls:window.__haldoWelcomeSkipProbeCalls};
+  });
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
+      overlay.dataset.haldoWelcomeAppId==='welcome-skip-launch-probe';
+  },null,{timeout:10000});
+  assert.equal(skipLaunchProbe.appId,'welcome-skip-launch-probe');
+  assert.equal(skipLaunchProbe.appWelcome,'true');
+  assert.equal(skipLaunchProbe.calls,0,'Skipping must not dispatch the app before the user activates the skip action.');
+  const skipAction=page.locator('#haldo-v161-welcome .h161-skip');
+  await skipAction.waitFor({state:'visible',timeout:5000});
+  assert.equal(await skipAction.getAttribute('aria-label'),'App-Begrüßung überspringen und App öffnen');
+  await skipAction.click();
+  await page.waitForFunction(()=>!document.getElementById('haldo-v161-welcome')&&
+    window.__haldoWelcomeSkipProbeCalls===1&&
+    document.querySelectorAll('#winLayer .haldo-welcome-skip-launch-probe').length===1,
+    null,{timeout:10000});
+  const skipProbeRoot=page.locator('#winLayer .haldo-welcome-skip-launch-probe').last();
+  const skipProbeWindowId=await skipProbeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
+  assert.ok(skipProbeWindowId,'Skipping the app Welcome must open a real app workspace.');
+  await page.evaluate(id=>{
+    window.HalDo.Win.close(id);
+    delete window.HalDo['welcome-skip-launch-probe'];
+    delete window.__haldoWelcomeSkipProbeCalls;
+  },skipProbeWindowId);
+  pass('App-Welcome ist überspringbar: der echte App-Adapter öffnet direkt und genau einmal.');
+
+  pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; Bestätigung und Überspringen starten den echten App-Adapter jeweils genau einmal.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
   // Reset the selected asset explicitly so the shared shell portrait assertion is deterministic.
   await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
