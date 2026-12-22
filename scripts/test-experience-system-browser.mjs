@@ -214,6 +214,39 @@ try{
   assert.ok(mobileViewportProbe.left>=-1&&mobileViewportProbe.top>=-1&&mobileViewportProbe.right<=mobileViewportProbe.viewportWidth+1&&mobileViewportProbe.bottom<=mobileViewportProbe.viewportHeight+1,
     'The active Pro window manager must clamp oversized app windows to a narrow phone viewport: '+JSON.stringify(mobileViewportProbe));
   pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster auch auf 390 × 844 px.');
+  // Exercise the same oversized-window contract across common phone, tablet and desktop widths.
+  // The viewport is changed before each open so positioning uses the live dimensions.
+  const viewportMatrix=[];
+  for(const viewport of [
+    {width:320,height:740},
+    {width:360,height:780},
+    {width:768,height:900},
+    {width:1024,height:900},
+    {width:1440,height:1000}
+  ]){
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(({width,height})=>window.innerWidth===width&&window.innerHeight===height,
+      viewport,{timeout:5000});
+    const bounds=await page.evaluate(()=>{
+      const id=window.HalDo.Win.open('Viewport matrix probe','<div>Bounds probe</div>',{w:4000,h:4000});
+      const node=document.getElementById(id);
+      const rect=node.getBoundingClientRect();
+      const header=node.querySelector('.win-header').getBoundingClientRect();
+      const result={left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,
+        headerLeft:header.left,headerRight:header.right,viewportWidth:innerWidth,viewportHeight:innerHeight};
+      node.remove();
+      return result;
+    });
+    assert.ok(bounds.left>=-1&&bounds.top>=-1&&bounds.right<=bounds.viewportWidth+1&&bounds.bottom<=bounds.viewportHeight+1,
+      'Oversized app window escaped '+viewport.width+' × '+viewport.height+' viewport: '+JSON.stringify(bounds));
+    assert.ok(bounds.headerLeft>=-1&&bounds.headerRight<=bounds.viewportWidth+1,
+      'Window controls/header escaped '+viewport.width+' px viewport: '+JSON.stringify(bounds));
+    viewportMatrix.push(viewport.width+' × '+viewport.height);
+  }
+  pass('Viewport-Matrix: übergroße App-Fenster und Fensterkopf bleiben bei '+viewportMatrix.join(', ')+' vollständig im sichtbaren Bereich.');
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>window.innerWidth===390&&window.innerHeight===844,null,{timeout:5000});
+
   await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
     document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
   await page.locator('#logo-btn').click();
