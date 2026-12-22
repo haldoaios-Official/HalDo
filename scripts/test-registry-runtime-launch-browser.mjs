@@ -56,47 +56,55 @@ try{
     for(const [appIndex,app] of registry.entries()){
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
-      // Reset all app windows, then open the same Registry surface used by the OS.
+      // H.Win.close removes windows after its 220-ms transition. Wait for actual
+      // removal before opening the next Registry so an old 80-tile window cannot
+      // satisfy the new window's selectors.
       await page.evaluate(()=>{
         const H=window.HalDo;
         const nodes=[...document.querySelectorAll('#winLayer .win-pro,#winLayer .window')];
         for(const node of nodes){if(node.id&&H?.Win&&typeof H.Win.close==='function')H.Win.close(node.id);}
       });
-      await sleep(50);
+      await page.waitForFunction(
+        ()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length===0,
+        null,
+        {timeout:7000}
+      );
       try{
         await page.evaluate(()=>{
           const H=window.HalDo;
           if(!H.AppBrowser||typeof H.AppBrowser.open!=='function')throw new Error('The live AppBrowser entry point is unavailable.');
           H.AppBrowser.open();
         });
-        await page.waitForFunction(()=>!!document.querySelector('#winLayer [data-launch], #winLayer [data-app], #winLayer [data-registry-search]'),null,{timeout:6000});
-        let launchSelector='#winLayer [data-launch="'+app.id+'"]';
-        const tileCountAtOpen=await page.locator('#winLayer [data-launch]').count();
-        let launchTile=page.locator(launchSelector+':visible').last();
+        // Scope every lookup to the newly created Registry body. The OS may have
+        // older AppBrowser implementations in other modules/windows.
+        await page.waitForFunction(
+          ()=>!!document.querySelector('#winLayer [id^="registry-"] [data-registry-search]'),
+          null,
+          {timeout:9000}
+        );
+        const registryRoot=page.locator('#winLayer [id^="registry-"]').last();
+        const launchSelector='[data-launch="'+app.id+'"]';
+        const tileCountAtOpen=await registryRoot.locator('[data-launch]').count();
+        let launchTile=registryRoot.locator(launchSelector+':visible').last();
         if(!(await launchTile.count())){
-          const searchBox=page.locator('#winLayer [data-registry-search]:visible').last();
+          const searchBox=registryRoot.locator('[data-registry-search]:visible').last();
           if(await searchBox.count()){
             await searchBox.fill(app.id);
             result.registrySearchFallbacks++;
-            await page.waitForFunction(id=>[...document.querySelectorAll('#winLayer [data-launch]')].some(node=>{
-              if(node.getAttribute('data-launch')!==id)return false;
-              const style=getComputedStyle(node),rect=node.getBoundingClientRect();
-              return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
-            }),app.id,{timeout:6000});
-            launchTile=page.locator(launchSelector+':visible').last();
+            await registryRoot.locator(launchSelector+':visible').last().waitFor({state:'visible',timeout:6000});
+            launchTile=registryRoot.locator(launchSelector+':visible').last();
           }
         }
         if(!(await launchTile.count())){
-          const legacySelector='#winLayer [data-app="'+app.id+'"]';
-          const legacyTile=page.locator(legacySelector+':visible').last();
+          const legacySelector='[data-app="'+app.id+'"]';
+          const legacyTile=registryRoot.locator(legacySelector+':visible').last();
           if(await legacyTile.count()){
-            launchSelector=legacySelector;
             launchTile=legacyTile;
             result.legacyTileFallbacks++;
           }
         }
         if(!(await launchTile.count())){
-          throw new Error('Registry entry is in the canonical Registry but has no reachable tile in the live AppBrowser. Initial rendered launch tiles: '+tileCountAtOpen+'; search field: '+(await page.locator('#winLayer [data-registry-search]').count())+'; legacy tile: '+(await page.locator('#winLayer [data-app="'+app.id+'"]').count())+'.');
+          throw new Error('Registry entry is in the canonical Registry but has no reachable tile in the newly opened AppBrowser. Initial rendered launch tiles: '+tileCountAtOpen+'; search field: '+(await registryRoot.locator('[data-registry-search]').count())+'; legacy tile: '+(await registryRoot.locator('[data-app="'+app.id+'"]').count())+'.');
         }
         await launchTile.waitFor({state:'visible',timeout:3000});
         await page.evaluate(()=>{
