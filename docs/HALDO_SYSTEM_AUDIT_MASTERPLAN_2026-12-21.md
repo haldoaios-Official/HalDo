@@ -1,8 +1,8 @@
 # HalDo AI OS Pro Max Professional – Gesamtprüfung und neuer Masterplan
 
-**Prüfdatum:** 21.12.2026  
+**Aktualisiert:** 22.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, Merge-Commit ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 (PR #297)  
+**Prüfbasis:** main, Merge-Commit 6c98be69fa558876ba70e0248b1c45cc28180f29 (PR #304, Welcome)  
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -25,11 +25,11 @@ Das verbindliche Ziel:
 
 ## 2. Verifizierter Bestand auf main
 
-Die Zahlen stammen aus dem A–Z-Katalog, der Registry-Inventur und dem nach PR #297 ausgeführten Main-Prüflauf. Sie beschreiben den technischen Bestand, nicht die Fertigstellungsquote.
+Die Zahlen beschreiben den Registry-/A–Z-Basisstand von `main` nach PR #304 und sind keine Fertigstellungsquote. Der PR #305-Kandidat wird separat ausgewiesen; seine zusätzlichen vier IDs dürfen nicht rückwirkend dem Main-Bestand zugerechnet werden. Ein neuer vollständiger Main-Abnahmelauf ist von den PR-Kandidatenprüfungen zu unterscheiden.
 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
-| Geprüfter main-Commit | ac4bfbe7a7379b06e9a2e15170e0db4ee4397bc0 | Main nach PR #297 |
+| Main-Basis-Commit | 6c98be69fa558876ba70e0248b1c45cc28180f29 | Main nach PR #304 (Welcome) |
 | Registry | 96 eindeutige Apps | 72 Basis-Einträge + 24 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
 | Eindeutige Kategorie-Zuordnungen | 131 | 120 statische + 10 modul-eigene + 1 System-Center-Zuordnung |
