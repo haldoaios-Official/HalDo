@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f7fc3207175e9325b4fa0f88a5d2de506b52e09e",
+    "commit": "68dbc024a8c25dd27268a9a57b90c1c42cd95cab",
     "ref": "main"
   },
   "fileCount": 1025,
@@ -934,7 +934,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 121777
+      "size": 123514
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1613,7 +1613,7 @@
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
-      "size": 87271
+      "size": 87418
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -1816,7 +1816,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1105621
+      "size": 1105150
     },
     {
       "path": "init.js",
@@ -6737,7 +6737,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 18103
+      "size": 18157
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
@@ -6765,7 +6765,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23124
+      "size": 24708
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
