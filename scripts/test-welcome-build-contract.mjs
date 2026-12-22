@@ -84,19 +84,20 @@ const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');
 const appWelcomeRouter = read('js/haldo-app-welcome-router.js');
-assert.match(html, /<script src="\\.\\/js\\/haldo-app-welcome-router\\.js"><\\/script>/,
+assert.ok(html.includes('<script src="./js/haldo-app-welcome-router.js"></script>'),
   'The shared app Welcome router must be loaded into the real shell.');
 assert.ok(html.indexOf('haldo-app-welcome-router.js') > html.indexOf('HalDo/apps/developer-workbench/haldo-developer-workbench.js'),
   'The app Welcome router must load after all app modules and their final launcher wrappers.');
-assert.match(appWelcomeRouter, /H\\.WelcomeExperience/);
-assert.match(appWelcomeRouter, /H\\.LaunchDirect=function/);
-assert.match(appWelcomeRouter, /data-haldo-app-welcome/);
-assert.match(appWelcomeRouter, /request\\.dispatched=true/);
-assert.match(appWelcomeRouter, /function canLaunch\\(app\\)/,
-  'Only apps with a real route or app adapter may receive an app Welcome.');
-assert.match(appWelcomeRouter, /existing\\.dataset\\.haldoAppWelcome==='true'/,
-  'Repeated app launches must not stack full-screen Welcome overlays.');
-
+for (const [token, message] of [
+  ['H.WelcomeExperience','The router must delegate to the existing shared Welcome API.'],
+  ['H.LaunchDirect=function','The original direct dispatcher must remain available.'],
+  ['data-haldo-app-welcome','App Welcome overlays must be marked for duplicate prevention.'],
+  ['request.dispatched=true','The real app dispatcher must be invoked at most once.'],
+  ['function canLaunch(app)','Only apps with a real route or app adapter may receive an app Welcome.'],
+  ["existing.dataset.haldoAppWelcome==='true'","Repeated app launches must not stack full-screen Welcome overlays."]
+]) {
+  assert.ok(appWelcomeRouter.includes(token), message);
+}
 assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
   'The shared personal photo library must be loaded before the universal welcome');
 assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),
