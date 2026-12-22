@@ -6695,7 +6695,7 @@
       "type": "Browser-Test",
       "area": "Professional Suite und DataVault",
       "status": "quality-tooling",
-      "size": 105610
+      "size": 107025
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
