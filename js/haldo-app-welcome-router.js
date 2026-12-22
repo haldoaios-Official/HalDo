@@ -51,6 +51,7 @@
       if(request.dispatched)return;
       request.dispatched=true;
       if(activeRequest===request)activeRequest=null;
+      if(request.overlay&&request.overlay.isConnected)request.overlay.remove();
       return dispatchDirect(app,H,[app]);
     }
 
