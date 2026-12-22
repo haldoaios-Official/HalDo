@@ -98,6 +98,10 @@ for (const [token, message] of [
 ]) {
   assert.ok(appWelcomeRouter.includes(token), message);
 }
+assert.ok(html.includes('canLaunch:function(appId)'),
+  'The canonical dispatcher must expose whether an app has a real, loaded implementation.');
+assert.ok(appWelcomeRouter.includes("H.SystemV157&&typeof H.SystemV157.canLaunch==='function'"),
+  'The Welcome router must consult the canonical dispatcher rather than treating every registry route as implemented.');
 assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
   'The shared personal photo library must be loaded before the universal welcome');
 assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),
