@@ -693,3 +693,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der NVDA-Test erzwingt diese Grenzen statisch und verlangt 31 Gesamtprüfungen: 29 echte Sprachansagen, eine Reader-Sicherheitsprüfung und einen JavaScript-Fehlercheck. Auf dem Quellcode-Head `4a89e8ddeeda002fb852aef41f372486fcfec9a3` bestand der vollständige PR-CI-Lauf 19/19; der NVDA-Job bestätigte 29/29 Ansagen und 31/31 Gesamtprüfungen.
 - Die Änderung wird bewusst isoliert gegen `main` geprüft; es werden keine der 160 PR-#288-Commits, App-Funktionen, Registry-Änderungen oder UI-Änderungen mitportiert. Der Projektkatalog wurde für die geänderten Dateigrößen synchronisiert.
 - Dieser Branch benötigt einen eigenen vollständigen CI-Lauf gegen `main`, bevor ein Merge in Frage kommt. Das CI belegt die NVDA-Sprachausgabe, ersetzt aber nicht die manuelle Bestätigung des physischen Lautsprecher-/Kopfhörer-Hörtests. Keine App-Freigabe oder Produktabnahme wird dadurch automatisch erteilt.
+
+### Shell-Identität und direkter App-Start – 22.12.2026
+- Auf dem aktuellen Main-Stand `b5b7be3ba4706b57951f4cde3d8a71c906f5687b` wird das Original-Logo `logo.png` im Loader, Menüschalter und Welcome separat vom persönlichen Porträt angezeigt; der vollständige Produktname wird in der OS-Leiste verwendet.
+- Nicht implementierte Registry-Einträge öffnen kein generisches Begrüßungs-/Ersatzfenster mehr. Das OS-Welcome bleibt ein Startup-Erlebnis; Anatomie startet direkt den bestehenden 3D-Einstieg.
+- Die gemeinsamen App-Fenster begrenzen angeforderte Maße auf den Viewport; das persönliche Porträt wird als ein einziges sichtbares Element mit 44 px (mobil 36 px) gerendert, ohne doppeltes CSS-Pseudo-Porträt.
+- Browserverträge für Experience, Welcome und Anatomie werden entsprechend verschärft. Diese Änderungen bleiben bis zu einem grünen CI-Lauf auf dem neuen Head und der Produktprüfung ein Draft; keine allgemeine App-Freigabe wird behauptet.

@@ -68,16 +68,8 @@ try {
     if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
     window.HalDo.Launch(app);
   });
-  const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:10000});
-  await appWelcome.click();
-  // The app welcome marks its exit synchronously; app creation follows after
-  // the overlay's 460 ms removal timer. Wait for the real exit state here, then
-  // let the subsequent assembledRoot assertion verify that the app opened.
-  await page.waitForFunction(() => {
-    const overlay = document.getElementById('haldo-v161-welcome');
-    return !overlay || overlay.classList.contains('h161-leaving');
-  }, null, {timeout:5000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Anatomy after OS startup must not create another full-screen Welcome.');
 
   // The canonical app route now opens the assembled source-space skeleton.
   // Its root is intentionally distinct from the legacy single-model viewer.
@@ -1906,13 +1898,8 @@ try {
     if(!app)throw new Error('The Anatomy registry entry is missing during cold-start test.');
     window.HalDo.Launch(app);
   });
-  const coldAppWelcome=coldPage.locator('#haldo-v161-welcome .h161-button');
-  await coldAppWelcome.waitFor({state:'visible',timeout:10000});
-  await coldAppWelcome.click();
-  await coldPage.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !overlay || overlay.classList.contains('h161-leaving');
-  },null,{timeout:5000});
+  assert.equal(await coldPage.locator('#haldo-v161-welcome').count(),0,
+    'The Anatomy launcher must not create a second full-screen Welcome after cold OS startup.');
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {

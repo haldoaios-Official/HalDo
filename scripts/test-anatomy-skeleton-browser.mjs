@@ -56,11 +56,9 @@ try{
  assert.match(pinnedLabel,/Persönliches Porträt · 3D-Referenzen/,
   'The fixed main-sidebar launch must describe the personal portrait and 3D references without claiming the navigation label is the model catalog.');
  await pinned.click();
- const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
- await appWelcome.waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/Farbige Anatomie Pro Max Professionell/);
- await appWelcome.click();
- // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
+ assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+  'Opening Anatomy from the sidebar after OS startup must not create another full-screen Welcome.');
+ // The direct app route opens the actual viewer; the root assertion below verifies the real workspace.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
  const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
@@ -2620,7 +2618,7 @@ try{
   'The skeleton must return to the exact original HalDo OS window.');
 
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
- console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
+ console.log('PASS Main sidebar opens the assembled Anatomy viewer directly without an app-specific full-screen Welcome.');
  console.log('PASS Skelett und Human-Atlas wechseln mit Cleanup im selben OS-Fenster; Renderer und Canvas werden nicht verdoppelt.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
  console.log('PASS Body-frame transforms and the unregistered skull preview stay isolated.');
