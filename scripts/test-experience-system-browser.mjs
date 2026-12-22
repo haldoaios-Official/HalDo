@@ -1678,6 +1678,11 @@ try{
   const touchPage=await touchContext.newPage();
   const touchErrors=[];
   touchPage.on('pageerror',error=>touchErrors.push(error.message));
+  await touchPage.addInitScript(()=>{
+    localStorage.setItem('haldo_personal_photo_v1','side-profile');
+    localStorage.setItem('haldo_welcome_persona','ai');
+    localStorage.removeItem('haldo_welcome_persona_photos_v1');
+  });
   await touchPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await dismissWelcome(touchPage);
   await touchPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win),null,{timeout:30000});
