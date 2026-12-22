@@ -260,7 +260,8 @@ try{
   const skipAction=page.locator('#haldo-v161-welcome .h161-skip');
   await skipAction.waitFor({state:'visible',timeout:5000});
   assert.equal(await skipAction.getAttribute('aria-label'),'App-Begrüßung überspringen und App öffnen');
-  await skipAction.click();
+  await skipAction.focus();
+  await skipAction.press('Enter');
   await page.waitForFunction(()=>!document.getElementById('haldo-v161-welcome')&&
     window.__haldoWelcomeSkipProbeCalls===1&&
     document.querySelectorAll('#winLayer .haldo-welcome-skip-launch-probe').length===1,
