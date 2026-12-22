@@ -203,6 +203,32 @@ try {
   assert.ok(appStoreMetrics[2].includes('35'));
   assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
+  const restoredVoiceAndDiagnosticsRoutes = await page.evaluate(() => {
+    const H = window.HalDo;
+    const ids = ['language-voice','ai-voice-core','system-diagnostics'];
+    const modules = {
+      'language-voice':typeof H.LanguageVoiceStudio?.open === 'function',
+      'ai-voice-core':typeof H.AIVoiceCore?.open === 'function' && typeof H.VoiceCore?.open === 'function',
+      'system-diagnostics':typeof H.SystemDiagnostics?.open === 'function'
+    };
+    return ids.map(id => {
+      const card = document.querySelector('.hsc-product-card[data-product-id="' + id + '"]');
+      const button = card && card.querySelector('button[data-launch="' + id + '"]');
+      return {
+        id,
+        canonicalRoute:H.SystemV157.routes().includes(id),
+        module:modules[id],
+        startEnabled:!!button && !button.disabled,
+        status:(card?.querySelector('.hsc-product-status')?.textContent || '').trim()
+      };
+    });
+  });
+  assert.deepEqual(restoredVoiceAndDiagnosticsRoutes, [
+    {id:'language-voice',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'},
+    {id:'ai-voice-core',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'},
+    {id:'system-diagnostics',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'}
+  ], 'Existing Language Voice Studio, AI Voice Core and System Diagnostics modules must have truthful canonical AppStore routes.');
+  pass('Three existing voice/diagnostic modules now use the canonical dispatcher and expose active AppStore routes.');
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
   assert.equal(await plannedChat.locator('button[data-launch]').count(),0,

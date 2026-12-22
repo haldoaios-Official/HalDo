@@ -14717,7 +14717,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     });
   }
   var ROUTES={
-    'jarvis':'Jarvis','settings':'MasterSettings','email':'EmailPro','chat-pro':'ChatPro','phone':'PhonePro','avatar':'Chat','chat':'ChatPro','weather':'Weather','calculator':'Calc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
+    'jarvis':'Jarvis','settings':'MasterSettings','email':'EmailPro','chat-pro':'ChatPro','phone':'PhonePro','avatar':'Chat','chat':'ChatPro','weather':'Weather','calculator':'Calc','language-voice':'LanguageVoiceStudio','ai-voice-core':'AIVoiceCore','system-diagnostics':'SystemDiagnostics','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
     'tasks':'Tasks','calendar':'Calendar','habits':'Habits','goals':'Goals','journal':'Journal','ezidi':'Ezidi','fahrschule':'Fahrschule','traffic':'Blitzer','navigation':'Navigation',
     'music':'Music','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
     'filemanager':'FileManager','camera':'Camera','voicememo':'VoiceMemos','clipboard':'Clipboard','vocab':'Vocab','flashcards':'Flashcards','ptable':'PeriodicTable','mathsolver':'MathSolver','stats':'Stats','stats2':'Stats',
@@ -14930,11 +14930,6 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var seen=new Set();
     H.Registry.featured=H.Registry.featured.filter(function(item){if(!item||!item.id||seen.has(item.id))return false;seen.add(item.id);if(!/^HalDo\b/i.test(String(item.n||'')))item.n='HalDo '+String(item.n||item.id);return true;});
   }
-  var previousLaunch=H.Launch;
-  H.Launch=function(app){
-    if(app&&app.id==='language-voice')return H.LanguageVoiceStudio.open();
-    if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);
-  };
   try{if(H.AppVoice&&typeof H.AppVoice.command==='function'){
     H.AppVoice.command('haldo-open-language-voice',['öffne haldo sprachstudio','öffne stimmenstudio','öffne haldo sprach und stimmenstudio'],function(){H.LanguageVoiceStudio.open();return 'HalDo Sprach- und Stimmenstudio wird geöffnet.';});
   }}catch(error){console.warn('[HalDo v158] Voice command:',error);}
@@ -14984,7 +14979,6 @@ el('[data-save]').onclick=function(){setConfig({endpoint:el('[data-endpoint]').v
 function open(){if(!H.Win||typeof H.Win.open!=='function'){console.warn('[HalDo Voice Core] Fensterverwaltung nicht verfügbar.');return;}var id='haldo-v159-voice-core-'+Date.now();H.Win.open('🎙️ HalDo AI Voice Core Pro','<div id="'+id+'"></div>',{w:850,h:850});window.setTimeout(function(){windowRoot=document.getElementById(id);if(windowRoot&&windowRoot.isConnected)render();},90);}
 H.VoiceCore={version:BUILD,speak:speak,listen:listen,stop:stop,on:on,emit:emit,setConfig:setConfig,getConfig:getConfig,status:status,open:open,languages:languages.slice()};H.AIVoiceCore=H.VoiceCore;
 if(H.Registry&&Array.isArray(H.Registry.featured)){var app=H.Registry.featured.find(function(x){return x.id==='ai-voice-core';});if(!app)H.Registry.featured.push({id:'ai-voice-core',n:'HalDo AI Voice Core Pro',i:'🎙️'});else{app.n='HalDo AI Voice Core Pro';app.i='🎙️';}}
-var oldLaunch=H.Launch;H.Launch=function(app){if(app&&app.id==='ai-voice-core')return open();if(typeof oldLaunch==='function')return oldLaunch.apply(this,arguments);};
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-ai-voice-core',['öffne haldo voice core','öffne haldo ai voice core','starte haldo sprachkern'],function(){open();return 'HalDo AI Voice Core Pro wird geöffnet.';});}catch(e){console.warn('[HalDo Voice Core] Sprachbefehl:',e);}
 if(H.Master)H.Master.version=BUILD;console.info('HalDo AI Voice Core Pro v'+BUILD+' bereit.');
 })();
@@ -15027,8 +15021,6 @@ root.innerHTML='<style>.hd160{color:var(--text,#eaf2ff);font:13px/1.5 system-ui;
 }
 H.SystemDiagnostics={version:BUILD,collect:collect,summary:summary,open:open};
 if(H.Registry&&Array.isArray(H.Registry.featured)&&!H.Registry.featured.some(function(x){return x&&x.id==='system-diagnostics';}))H.Registry.featured.push({id:'system-diagnostics',n:'HalDo System Diagnostics Pro',i:'🛡️'});
-var previousLaunch=H.Launch;
-H.Launch=function(app){if(app&&app.id==='system-diagnostics')return open();if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);};
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-system-diagnostics',['öffne haldo systemdiagnose','öffne systemdiagnose','prüfe haldo system'],function(){open();return summary();});}catch(e){console.warn('[HalDo v160] Sprachbefehl:',e);}
 H.Master=H.Master||{};H.Master.version=BUILD;
 console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');

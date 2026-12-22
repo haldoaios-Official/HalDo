@@ -224,7 +224,7 @@ try{
   // These five modules were confirmed present by the canonical AppStore audit,
   // but their central dispatcher aliases were missing. They must now open on
   // both desktop and mobile, not be counted as "explicitly unavailable".
-  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'];
+  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics'];
   const missingRestoredDispatcherRoutes=[];
   for(const viewportName of ['desktop','mobile']){
     for(const id of restoredDispatcherRouteIds){
