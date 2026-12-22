@@ -203,6 +203,44 @@ try {
   assert.ok(appStoreMetrics[2].includes('35'));
   assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
+
+  const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
+  assert.equal(await scientificButton.count(),1,'Scientific Calc must have one canonical AppStore launch action.');
+  await scientificButton.click();
+  const scientificWindow = page.locator('#winLayer .win-pro').last();
+  await scientificWindow.locator('[data-calc-pad-sci]').waitFor({state:'visible',timeout:5000});
+  assert.ok((await scientificWindow.locator('.win-title-pro').innerText()).includes('Scientific Calc'));
+  assert.equal(await scientificWindow.locator('[data-calc-pad-sci]').evaluate(node => getComputedStyle(node).display),'grid');
+  assert.equal(await scientificWindow.locator('[data-calc-pad-std]').evaluate(node => getComputedStyle(node).display),'none');
+  const scientificWindowId = await scientificWindow.getAttribute('id');
+  await page.waitForFunction(id => {
+    const root=document.getElementById(id);
+    return typeof root?.querySelector('[data-calc-input]')?.oninput === 'function';
+  },scientificWindowId);
+  const scientificInput = scientificWindow.locator('[data-calc-input]');
+  await scientificInput.fill('sin(0)');
+  assert.equal((await scientificWindow.locator('[data-calc-result]').innerText()).trim(),'= 0');
+  await scientificInput.fill('√(81)');
+  assert.equal((await scientificWindow.locator('[data-calc-result]').innerText()).trim(),'= 9');
+  await scientificInput.fill('π');
+  assert.equal((await scientificWindow.locator('[data-calc-result]').innerText()).trim(),'= 3.1415926536');
+  const standardWindowId = await page.evaluate(() => window.HalDo.Calc.open());
+  const standardWindow = page.locator('#winLayer .win-pro').last();
+  await standardWindow.locator('[data-calc-pad-std]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await standardWindow.getAttribute('id'),standardWindowId);
+  await page.waitForFunction(id => {
+    const root=document.getElementById(id);
+    return typeof root?.querySelector('[data-calc-input]')?.oninput === 'function';
+  },standardWindowId);
+  await standardWindow.locator('[data-calc-input]').fill('2+3*4');
+  assert.equal((await standardWindow.locator('[data-calc-result]').innerText()).trim(),'= 14');
+  assert.equal((await scientificWindow.locator('[data-calc-result]').innerText()).trim(),'= 3.1415926536',
+    'Opening a second calculator must not overwrite the scientific calculator display.');
+  await page.evaluate(ids => ids.forEach(id => window.HalDo.Win.close(id)),[scientificWindowId,standardWindowId]);
+  await page.locator('#' + scientificWindowId).waitFor({state:'detached',timeout:5000});
+  await page.locator('#' + standardWindowId).waitFor({state:'detached',timeout:5000});
+  pass('Scientific Calc opens in scientific mode, evaluates SafeMath expressions, and remains isolated from a second calculator window.');
+
   const restoredVoiceAndDiagnosticsRoutes = await page.evaluate(() => {
     const H = window.HalDo;
     const ids = ['language-voice','ai-voice-core','system-diagnostics'];

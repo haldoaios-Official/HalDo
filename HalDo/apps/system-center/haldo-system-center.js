@@ -43,6 +43,7 @@
     'finance': ['Finance'],
     'music': ['Music'],
     'calculator': ['Calc'],
+    'scientific': ['ScientificCalc', 'Calc'],
     'recipes': ['Recipes'],
     'shopping': ['Shopping'],
     'timer': ['TimerApp'],

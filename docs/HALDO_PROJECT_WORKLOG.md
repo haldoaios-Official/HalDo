@@ -794,3 +794,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Diese drei Einträge sind jetzt sowohl in `HalDo/apps/system-center/haldo-system-center.js` als Modul-Kandidaten als auch in der zentralen `ROUTES`-Tabelle von `index.html` registriert. Die überflüssigen lokalen Launcher-Wrapper sind entfernt; Sprachbefehle und Modul-APIs bleiben erhalten.
 - Der System-Center-Browservertrag prüft für alle drei IDs: Handler vorhanden, zentrale Route vorhanden, aktive AppStore-Schaltfläche und Status `Startweg + Modul gefunden`. Die vollständige Registry-Chromium-Regressionssuite verlangt zusätzlich einen realen Fensterstart auf Desktop und Mobilgerät.
 - Der vorherige Registry-Bericht (PR #316) wies 85/100 reale Starts je Viewport aus. Die nächste Prüfung muss alle acht inzwischen reparierten Routen auf beiden Viewports real öffnen. Die übrigen Einträge bleiben nur dann deaktiviert, wenn weder eigenständiger Handler noch bestätigter AppStore-Startweg nachgewiesen ist; alte Runtime-Skripte oder Masterplan-Ideen werden nicht als Live-Module ausgegeben.
+
+
+### Scientific Calc – barrierefeste Fensterbindung und vollständiger Wissenschaftsmodus – 22.12.2026
+- PR #318 wurde nach PR #317 auf dem neuen `main`-Commit `26895cdb0b4e66faeb3f2cfed87c828f7747448f` neu aufgebaut, damit keine Dispatcher-Änderungen aus dem Voice-/Diagnostik-PR verloren gehen und der Branch nicht hinter `main` zurückbleibt.
+- Die Calculator-Eingabe und zugehörigen Ergebnis-/History-/Pad-Elemente besitzen stabile `data-calc-*`-Selektoren. Die gemeinsame App-Fenster-/Barrierefreiheitsschicht darf die sichtbaren DOM-IDs normalisieren, ohne dass dadurch die initiale Rechnerbindung ausfällt.
+- Das Wissenschafts-Tastenfeld erhält eine eigene `=`-Taste für die History; beide Rechner-Modi verwenden dieselbe SafeMath-Engine und jeweils fenstergebundene Handler.
+- Chromium-Verträge prüfen Standard- und Wissenschaftsmodus, `sin(0)`, `√(81)`, `π`, Prozent, History, Code-Injection-Abweisung und die Isolation zweier gleichzeitig geöffneter Rechnerfenster.
+- A–Z-Triage-Quellenlinien, Dokumentationsverweise, Projekt-Worklog und bytegenauer Projektkatalog werden mit dem aktuellen Main-Stand synchronisiert. Keine neue Registry-ID und keine zweite Rechner-App.
