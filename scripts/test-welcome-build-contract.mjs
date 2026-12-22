@@ -193,28 +193,31 @@ for (const [name, source] of [
 }
 
 
-assert.match(html, /<div id="loader-logo"><img src="logo\\.png" alt="HalDo Original-Logo"><\\/div>/,
+assert.ok(html.includes('<div id="loader-logo"><img src="logo.png" alt="HalDo Original-Logo"></div>'),
   'The OS loading screen must show the original HalDo logo asset');
-assert.match(html, /id="logo-btn"[^>]*><img src="logo\\.png"/,
+assert.ok(html.includes('id="logo-btn" title="Menü öffnen oder schließen" aria-label="Menü öffnen oder schließen" aria-controls="sidebar" aria-expanded="true"><img src="logo.png"'),
   'The OS menu button must show the original HalDo logo asset');
-assert.match(html, /id="topbar-title">HalDo AI OS Pro Max Professional<\\/div>/,
+assert.ok(html.includes('id="topbar-title">HalDo AI OS Pro Max Professional</div>'),
   'The shell header must show the complete HalDo product name');
-assert.match(welcome, /class="h161-brand-logo" src="logo\\.png" alt="HalDo Original-Logo"/,
+assert.ok(welcome.includes('class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"'),
   'The full-screen Welcome must show the original logo separately from the personal portrait');
-assert.doesNotMatch(html, /\\.window \\.win-header:before|\\.win-pro \\.win-header-pro:before/,
+assert.ok(!html.includes('.window .win-header:before') && !html.includes('.win-pro .win-header-pro:before'),
   'Window headers must not create a second CSS-background portrait beside the shared photo element');
-const anatomyRouteMatch = html.match(/<script id="haldo-anatomy-final-launch-route">([\\s\\S]*?)<\\/script>/);
-assert.ok(anatomyRouteMatch, 'The final Anatomy launcher route must remain present');
-assert.doesNotMatch(anatomyRouteMatch[1], /WelcomeExperience\\.openApp/,
+const anatomyRouteStart = html.indexOf('<script id="haldo-anatomy-final-launch-route">');
+const anatomyRouteEnd = html.indexOf('</script>', anatomyRouteStart);
+assert.ok(anatomyRouteStart >= 0 && anatomyRouteEnd > anatomyRouteStart,
+  'The final Anatomy launcher route must remain present');
+const anatomyRoute = html.slice(anatomyRouteStart, anatomyRouteEnd);
+assert.ok(!anatomyRoute.includes('WelcomeExperience.openApp'),
   'Anatomy must not schedule a second full-screen Welcome after the OS startup Welcome');
 const dispatcherStart = html.indexOf('  function launch(app){', html.indexOf('REGISTRY + SINGLE ACTIVE LAUNCH DISPATCHER'));
 const dispatcherEnd = html.indexOf('  H.Launch=launch;', dispatcherStart);
 assert.ok(dispatcherStart >= 0 && dispatcherEnd > dispatcherStart,
   'The canonical final app dispatcher must remain present');
 const canonicalDispatcher = html.slice(dispatcherStart, dispatcherEnd);
-assert.doesNotMatch(canonicalDispatcher, /H\\.Win\\.open|H\\.Greeting/,
+assert.ok(!canonicalDispatcher.includes('H.Win.open') && !canonicalDispatcher.includes('H.Greeting'),
   'Apps without an implementation must not open a generic fake greeting window');
-assert.match(canonicalDispatcher, /kein generisches Begrüßungsfenster geöffnet/,
+assert.ok(canonicalDispatcher.includes('kein generisches Begrüßungsfenster geöffnet'),
   'Unimplemented apps must disclose their status without a placeholder window');
 
 const runtimeEvents = [];
@@ -233,7 +236,7 @@ assert.deepEqual(runtimeEvents, ['launch:tasks']);
 assert.deepEqual(scheduledTimers.map(timer=>timer.delay), [260],
   'Only the OS bootstrap schedules the full-screen Welcome');
 fakeWindow.HalDo.Anatomy3D = {open3D:function(){runtimeEvents.push('anatomy:open3D');return 'anatomy-opened';}};
-vm.runInContext(anatomyRouteMatch[1], runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
+vm.runInContext(anatomyRoute, runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
 assert.equal(fakeWindow.HalDo.Launch({id:'anatomy'}), 'anatomy-opened',
   'Anatomy must open its 3D workspace directly');
 assert.deepEqual(runtimeEvents, ['launch:tasks','anatomy:open3D'],
