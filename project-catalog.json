@@ -6520,7 +6520,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 160542
+      "size": 162637
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
