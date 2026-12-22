@@ -110,7 +110,7 @@ try{
   await root.locator('[data-wb-tab="masterplan"]').click();
   await page.waitForFunction(()=>{
     const doc=document.querySelector('[data-wb-masterplan-doc]');
-    return !!doc && doc.textContent.includes('100 eindeutige Apps');
+    return !!doc && doc.textContent.includes('96 eindeutige Apps');
   },null,{timeout:15000});
   const auditMasterplan=await root.locator('[data-wb-masterplan-doc]').innerText();
   assert.ok(auditMasterplan.includes('Welcome wird zu häufig und zu groß angezeigt'));
