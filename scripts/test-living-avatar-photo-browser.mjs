@@ -127,9 +127,14 @@ try{
   const photoWindow=page.locator('#'+photoWindowId);
   const photoWindowHeader=photoWindow.locator('.win-header-pro');
   await photoWindowHeader.waitFor({state:'visible',timeout:10000});
-  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
-  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
-    'The modern .win-pro titlebar must show the selected personal portrait.');
+  const headerPhoto=()=>photoWindowHeader.locator('.hdx-app-persona-photo');
+  const headerPhotoPath=()=>headerPhoto().evaluate(image=>new URL(image.currentSrc).pathname);
+  await headerPhoto().waitFor({state:'visible',timeout:10000});
+  await headerPhoto().evaluate(image=>image.decode());
+  assert.equal(await photoWindowHeader.locator('.hdx-app-persona-photo').count(),1,
+    'The modern .win-pro titlebar must show exactly one real personal portrait image.');
+  assert.equal(await headerPhotoPath(),'/assets/avatars/personal/haldo-portrait.webp',
+    'The modern .win-pro titlebar must show the selected original portrait through the shared photo element.');
   await page.evaluate(()=>window.HalDo.LivingAvatar.open('ai'));
   let root=page.locator('[data-avatar-persona-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -167,8 +172,8 @@ try{
     await companionPhoto.evaluate(image=>image.decode());
     assert.equal(await companionPhoto.evaluate(image=>new URL(image.currentSrc).pathname),expectedPath,
       'The shared app companion must follow the selected portrait across windows.');
-    assert.ok((await headerPhoto()).includes(expectedPath.split('/').pop()),
-      'The modern app-window titlebar must follow the selected portrait: '+id);
+    assert.equal(await headerPhotoPath(),expectedPath,
+      'The real titlebar portrait image must follow the selected persona photo: '+id);
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'three-quarter-profile',
     'The last selected personal photo id must persist locally.');
