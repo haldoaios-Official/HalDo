@@ -37,7 +37,7 @@
     fitness:'side-profile',workout:'side-profile',music:'side-profile',
     'music-studio':'side-profile','video-studio':'side-profile',
     video:'side-profile','router-ai-pro':'side-profile',
-    'security-camera-ai-pro':'side-profile','network-info':'side-profile',
+    'security-camera-ai-pro':'side-profile','network-info':'side-profile','documents':'selfie',
     'app-registry':'portrait',
     'reminders':'selfie',
     'weather':'three-quarter-profile',
