@@ -112,12 +112,10 @@ try{
   const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
   await pinned.waitFor({state:'visible',timeout:15000});
   await pinned.click();
-  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:15000});
-  await appWelcome.click();
-
   const root=page.locator('.hsa-root').last();
   await root.waitFor({state:'visible',timeout:30000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Opening Anatomy from the published OS sidebar must use the direct app route, without a second app-specific Welcome.');
   const personalPortrait=root.locator('[data-hsa-persona-portrait]');
   await personalPortrait.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>{

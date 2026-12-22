@@ -594,6 +594,17 @@ try {
     'The optional pregnancy source group must be identified as manifest-only until separately loaded.');
   console.log('PASS Source coverage matrix: all 15 male systems / 2,234 parts and 18 female provenance groups / 1,220 parts; manifest-only status is not misreported as loaded geometry.');
 
+  const pediatricLayerCountBeforePreview=await root.getAttribute('data-atlas-layer-count');
+  const pediatricCoverageCard=root.locator('.hdx-profile-availability [data-pediatric-asset-provenance]');
+  assert.equal(await pediatricCoverageCard.count(),1,
+    'The visible Anatomy coverage card must disclose the completed 178-file pediatric asset audit.');
+  const pediatricCoverageText=await pediatricCoverageCard.innerText();
+  assert.match(pediatricCoverageText,/178\/178 Einzeldateien/);
+  assert.match(pediatricCoverageText,/POSITION-Punktwolke.*Dreiecksflächen-Signatur/s);
+  assert.match(pediatricCoverageText,/adult_male/);
+  assert.match(pediatricCoverageText,/178\/178 Welt-Geometrien/);
+  assert.match(pediatricCoverageText,/not_age_verified/);
+
   const pediatricProfiles=['neonate','infant','toddler','child'];
   for(const profile of pediatricProfiles){
     const button=root.locator('[data-human-atlas-profile-preview="'+profile+'"]');
@@ -601,6 +612,18 @@ try {
     assert.equal(await button.isDisabled(),false,'Pediatric learning access must not be locked: '+profile);
     await button.click();
     assert.match(await root.locator('[data-pediatric-learning-card]').innerText(),/Lernmodus geöffnet/);
+    assert.equal(await root.getAttribute('data-atlas-layer-count'),pediatricLayerCountBeforePreview,
+      'Pediatric learning previews must not load or swap adult-derived or unvalidated GLB geometry.');
+    if(profile==='neonate'){
+      const neonateProvenance=root.locator('[data-pediatric-learning-card] [data-pediatric-asset-provenance]');
+      assert.equal(await neonateProvenance.count(),1);
+      const neonateProvenanceText=await neonateProvenance.innerText();
+      assert.match(neonateProvenanceText,/178 Einzeldateien/);
+      assert.match(neonateProvenanceText,/178\/178.*POSITION-Punktwolke.*Dreiecksflächen-Signatur/s);
+      assert.match(neonateProvenanceText,/adult_male/);
+      assert.match(neonateProvenanceText,/not_age_verified/);
+      assert.match(neonateProvenanceText,/kein Ganzkörper-GLB/);
+    }
     const sourcePanel=root.locator('[data-pediatric-source-candidates]');
     assert.match(await sourcePanel.innerText(),/Externe Forschungsquellen · nicht in HalDo geladen/);
     const expectedSources={
