@@ -4728,30 +4728,34 @@ HalDo.Music = {
 };
 
 HalDo.Calc = {
-  open() {
-    let scientific = false;
+  open(options) {
+    const initialScientific = options === 'scientific' || !!(options && options.scientific);
+    let scientific = initialScientific;
     const html = `
       <div style="padding:8px">
         <div style="display:flex;gap:6px;margin-bottom:8px">
-          <div class="chip active" data-calc-mode="std" style="flex:1;text-align:center">Standard</div>
-          <div class="chip" data-calc-mode="sci" style="flex:1;text-align:center">Wissenschaftlich</div>
+          <div class="chip ${initialScientific ? '' : 'active'}" data-calc-mode="std" style="flex:1;text-align:center">Standard</div>
+          <div class="chip ${initialScientific ? 'active' : ''}" data-calc-mode="sci" style="flex:1;text-align:center">Wissenschaftlich</div>
         </div>
         <input id="calc-input" placeholder="z.B. 2+2*3" style="width:100%;padding:14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:22px;margin-bottom:8px;text-align:right;font-family:monospace">
         <div id="calc-result" style="text-align:right;font-size:18px;color:var(--accent);min-height:28px;margin-bottom:10px;font-family:monospace"></div>
         <div id="calc-history" style="text-align:right;font-size:11px;opacity:.5;min-height:20px;margin-bottom:8px;max-height:60px;overflow-y:auto"></div>
-        <div id="calc-pad-std" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <div id="calc-pad-std" style="display:${initialScientific ? 'none' : 'grid'};grid-template-columns:repeat(4,1fr);gap:6px">
           ${['C','⌫','%','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','='].map(k => `<button class="chip calc-btn" data-k="${k}" style="height:52px;font-size:16px">${k}</button>`).join('')}
         </div>
-        <div id="calc-pad-sci" style="display:none;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px">
+        <div id="calc-pad-sci" style="display:${initialScientific ? 'grid' : 'none'};grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px">
           ${['sin','cos','tan','log','ln','√','x²','π','e','!','(' ,')'].map(k => `<button class="chip calc-btn" data-k="${k}" style="height:40px;font-size:12px">${k}</button>`).join('')}
         </div>
       </div>
     `;
-    HalDo.Win.open('🧮 Calculator Pro', html, { w: 380, h: 620 });
+    const windowId = HalDo.Win.open(initialScientific ? '🔬 HalDo Scientific Calc' : '🧮 Calculator Pro', html, { w: 380, h: 620 });
     setTimeout(() => {
-      const inp = document.getElementById('calc-input');
-      const res = document.getElementById('calc-result');
-      const hist = document.getElementById('calc-history');
+      const calcWindow = windowId ? document.getElementById(windowId) : null;
+      if (!calcWindow) return;
+      const inp = calcWindow.querySelector('#calc-input');
+      const res = calcWindow.querySelector('#calc-result');
+      const hist = calcWindow.querySelector('#calc-history');
+      if (!inp || !res || !hist) return;
       const historyList = [];
       const evalExpr = () => {
         try {
@@ -4762,13 +4766,16 @@ HalDo.Calc = {
         } catch(e) { res.textContent = 'Ungültiger Ausdruck'; }
       };
       inp.oninput = evalExpr;
-      document.querySelectorAll('[data-calc-mode]').forEach(el => el.onclick = () => {
-        document.querySelectorAll('[data-calc-mode]').forEach(x => x.classList.remove('active'));
+      calcWindow.querySelectorAll('[data-calc-mode]').forEach(el => el.onclick = () => {
+        calcWindow.querySelectorAll('[data-calc-mode]').forEach(x => x.classList.remove('active'));
         el.classList.add('active');
         scientific = el.dataset.calcMode === 'sci';
-        document.getElementById('calc-pad-sci').style.display = scientific ? 'grid' : 'none';
+        const scientificPad = calcWindow.querySelector('#calc-pad-sci');
+        const standardPad = calcWindow.querySelector('#calc-pad-std');
+        if (scientificPad) scientificPad.style.display = scientific ? 'grid' : 'none';
+        if (standardPad) standardPad.style.display = scientific ? 'none' : 'grid';
       });
-      document.querySelectorAll('.calc-btn').forEach(b => b.onclick = () => {
+      calcWindow.querySelectorAll('.calc-btn').forEach(b => b.onclick = () => {
         const k = b.dataset.k;
         HalDo.Sound.play('tap');
         if (k === 'C') { inp.value = ''; res.textContent = ''; }
@@ -4792,7 +4799,12 @@ HalDo.Calc = {
         else { inp.value += k; evalExpr(); }
       });
     }, 100);
+    return windowId;
   }
+};
+HalDo.ScientificCalc = {
+  version: '1.0.0',
+  open: function () { return HalDo.Calc.open({ scientific:true }); }
 };
 
 HalDo.Weather = {
@@ -14717,12 +14729,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     });
   }
   var ROUTES={
-    'jarvis':'Jarvis','settings':'MasterSettings','email':'EmailPro','chat-pro':'ChatPro','phone':'PhonePro','avatar':'Chat','chat':'ChatPro','weather':'Weather','calculator':'Calc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
-    'tasks':'Tasks','calendar':'Calendar','habits':'Habits','goals':'Goals','journal':'Journal','ezidi':'Ezidi','fahrschule':'Fahrschule','traffic':'Blitzer','navigation':'Navigation',
+    'jarvis':'Jarvis','settings':'MasterSettings','email':'EmailPro','chat-pro':'ChatPro','phone':'PhonePro','avatar':'Chat','chat':'ChatPro','weather':'Weather','calculator':'Calc','scientific':'ScientificCalc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
+    'tasks':'Tasks','calendar':'Calendar','habits':'Habits','goals':'Goals','journal':'Journal','ezidi':'Ezidi','fahrschule':'Fahrschule','traffic':'Blitzer','navigation':'Navigation','router-ai-pro':'RouterAIPro','car-kitt-ai-pro':'CarKITT',
     'music':'Music','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
     'filemanager':'FileManager','camera':'Camera','voicememo':'VoiceMemos','clipboard':'Clipboard','vocab':'Vocab','flashcards':'Flashcards','ptable':'PeriodicTable','mathsolver':'MathSolver','stats':'Stats','stats2':'Stats',
     'health':'Health','finance':'Finance','travel':'Travel','devtools':'DevTools','code-editor':'CodeEditor','terminal':'Terminal','api-tester':'ApiTester','debugger':'Debugger','budget':'Budget','crypto':'Crypto','currency':'Currency','loan':'Loan','tax':'Tax',
-    'trip':'TripPlanner','packing':'Packing','phrasebook':'Phrasebook','wonders':'Wonders','symptom':'SymptomChecker','meds':'Meds','emergency':'Emergency','anatomy':'Anatomy','fitness':'Fitness','nutrition':'Nutrition','impfungen':'Impfungen','lab':'Lab','mental':'MentalHealth','breathing':'Breathing','healthcalc':'Nutrition',
+    'trip':'TripPlanner','packing':'Packing','phrasebook':'Phrasebook','wonders':'Wonders','symptom':'SymptomChecker','meds':'Meds','emergency':'Emergency','anatomy':'Anatomy','fitness':'Fitness','workout':'Fitness','nutrition':'Nutrition','impfungen':'Impfungen','lab':'Lab','mental':'MentalHealth','breathing':'Breathing','healthcalc':'Nutrition',
     'bildung':'Bildung','arbeit':'Arbeit','medien':'Medien','notizen':'Notizen','online':'Online','mathe':'MatheTrainer','deutsch':'DeutschTrainer','geschichte':'GeschichteQuiz','physik':'Physik','biologie':'Biologie','geoquiz':'GeoQuiz','geo-quiz':'GeoQuiz','rechtschreibung':'Rechtschreibung','iq':'IQTest','lesen':'Leseverstehen','geometrie':'Geometrie',
     'job-search':'JobSearch','bewerbung':'Bewerbung','zeiterfassung':'Zeiterfassung','projekte':'Projekte','meeting':'MeetingNotizen','gehalt':'Gehalt','report':'ReportGen','absence':'Absence','podcasts':'Podcasts','radio':'Radio','mediathek':'Mediathek','streaming':'Streaming','video':'VideoPlayer','gallery':'Gallery','sticky':'StickyNotes','bookmarks':'Bookmarks','reading':'ReadingList','browser':'Browser','cloud':'Cloud','downloads':'Downloads','search':'Search','social':'Social','news':'News','network-info':'NetworkInfo',
     'contacts':'KontaktePro','documents':'DokumentePro','dokumente':'DokumentePro','reminders':'Reminders','shopping':'Shopping','update-center':'UpdateCenter','backup-recovery':'BackupRecovery',

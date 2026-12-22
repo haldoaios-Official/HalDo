@@ -203,6 +203,45 @@ try {
   assert.ok(appStoreMetrics[2].includes('35'));
   assert.ok(appStoreMetrics[3].includes('240'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
+  const repairedLaunchRoutes = await page.evaluate(() => {
+    const H = window.HalDo;
+    const ids = ['workout','scientific','router-ai-pro','car-kitt-ai-pro'];
+    const modules = {
+      workout:typeof H.Fitness?.open === 'function',
+      scientific:typeof H.ScientificCalc?.open === 'function' && typeof H.Calc?.open === 'function',
+      'router-ai-pro':typeof H.RouterAIPro?.open === 'function',
+      'car-kitt-ai-pro':typeof H.CarKITT?.open === 'function'
+    };
+    return ids.map(id => {
+      const card = document.querySelector('.hsc-product-card[data-product-id="' + id + '"]');
+      const button = card && card.querySelector('button[data-launch="' + id + '"]');
+      return {
+        id,
+        canonicalRoute:H.SystemV157.routes().includes(id),
+        module:modules[id],
+        startEnabled:!!button && !button.disabled,
+        status:(card?.querySelector('.hsc-product-status')?.textContent || '').trim()
+      };
+    });
+  });
+  assert.deepEqual(repairedLaunchRoutes, [
+    {id:'workout',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'},
+    {id:'scientific',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'},
+    {id:'router-ai-pro',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'},
+    {id:'car-kitt-ai-pro',canonicalRoute:true,module:true,startEnabled:true,status:'Startweg + Modul gefunden'}
+  ], 'Existing Fitness, scientific calculator, Router AI and K.I.T.T. modules must expose truthful active AppStore routes.');
+  pass('Four existing modules now have canonical A–Z launch routes: Workout/Fitness, Scientific Calc, Router AI and K.I.T.T.');
+  const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
+  await scientificButton.click();
+  const scientificWindow = page.locator('#winLayer .win-pro').last();
+  await scientificWindow.locator('#calc-pad-sci').waitFor({state:'visible',timeout:5000});
+  assert.ok((await scientificWindow.locator('.win-title-pro').innerText()).includes('Scientific Calc'));
+  assert.equal(await scientificWindow.locator('#calc-pad-sci').evaluate(node => getComputedStyle(node).display),'grid');
+  assert.equal(await scientificWindow.locator('#calc-pad-std').evaluate(node => getComputedStyle(node).display),'none');
+  const scientificWindowId = await scientificWindow.getAttribute('id');
+  await page.evaluate(id => window.HalDo.Win.close(id),scientificWindowId);
+  await page.locator('#' + scientificWindowId).waitFor({state:'detached',timeout:5000});
+  pass('Scientific Calc opens directly in its scientific keypad mode and keeps its controls scoped to its own window.');
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
   assert.equal(await plannedChat.locator('button[data-launch]').count(),0,
