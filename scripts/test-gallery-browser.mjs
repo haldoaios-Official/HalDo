@@ -27,6 +27,14 @@ let browser;
 const errors=[];
 const checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
+async function confirmAppWelcome(page,appId){
+  const welcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(id=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
+  },appId,{timeout:10000});
+  await welcome.locator('.h161-button').click();
+}
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const address=server.address();
@@ -70,8 +78,7 @@ try{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening the Gallery must not reopen the full-screen OS startup welcome.');
+  await confirmAppWelcome(page,'gallery');
 
   let root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -159,8 +166,7 @@ try{
     const app=window.HalDo.Registry.featured.find(item=>item.id==='gallery');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Reopening the Gallery after reload must not reopen the full-screen OS startup welcome.');
+  await confirmAppWelcome(page,'gallery');
   root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
