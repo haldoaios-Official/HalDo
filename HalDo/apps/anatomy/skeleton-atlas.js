@@ -129,8 +129,8 @@ function open(existingRoot){
  var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
  var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
  H.Win.open('🎨 Farbige Anatomie Pro Max Professionell · 3D-Referenzen',markup,{w:windowWidth,h:windowHeight});
- /* The shared window manager may append its DOM on the next task. Wait for
-    the owner window and root to exist before mounting WebGL into the real host. */
+ /* Preserve the established deferred viewer mount: let the shared window
+    complete its first layout turn before allocating the WebGL renderer. */
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
   if(!root||!root.isConnected){
