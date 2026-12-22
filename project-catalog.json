@@ -5,11 +5,11 @@
     "commit": "86811ff3a9a86fbb4af815cecdeb7119cbbf0f94",
     "ref": "main"
   },
-  "fileCount": 1020,
+  "fileCount": 1022,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 130,
+    "quality-tooling": 132,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -193,6 +193,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 6132
+    },
+    {
+      "path": ".github/workflows/validate-professional-suite.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1482
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
@@ -6682,6 +6689,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 33994
+    },
+    {
+      "path": "scripts/test-professional-suite-browser.mjs",
+      "type": "Browser-Test",
+      "area": "Professional Suite und DataVault",
+      "status": "quality-tooling",
+      "size": 105590
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
