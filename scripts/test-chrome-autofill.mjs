@@ -37,11 +37,21 @@ async function dismissWelcome(page){
   }
 }
 async function launch(page,appId,selector){
+  await page.waitForTimeout(350);
+  const startupWelcome=page.locator('#haldo-v161-welcome');
+  if(await startupWelcome.count()&&!(await startupWelcome.getAttribute('data-haldo-app-welcome'))){
+    await startupWelcome.locator('.h161-button').first().click();
+  }
   await page.evaluate(id=>{
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
     window.HalDo.Launch({id:id,n:'HalDo '+id});
   },appId);
-  await dismissWelcome(page);
+  const appWelcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(id=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
+  },appId,{timeout:10000});
+  await appWelcome.locator('.h161-button').click();
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   const windowId=await target.evaluate(el=>{
