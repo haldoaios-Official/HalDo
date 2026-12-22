@@ -11,6 +11,7 @@ assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
 const fitnessSource=fs.readFileSync(path.join(root,'HalDo/apps/fitness/haldo-fitness.js'),'utf8');
 const professionalSuite=fs.readFileSync(path.join(root,'HalDo/apps/professional/haldo-professional-app-suite.js'),'utf8');
+const dataVault=fs.readFileSync(path.join(root,'HalDo/apps/shared/haldo-data-vault.js'),'utf8');
 const travelSource=fs.readFileSync(path.join(root,'HalDo/apps/travel/haldo-travel-planner.js'),'utf8');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const anatomyAudit=catalog.anatomyProfileAudit;
@@ -172,7 +173,7 @@ for (const [categoryCode,id,name] of [
   assert.equal(category.registeredApps.find(app=>app.id===id).registrationSource,'dynamic-module');
   assert.ok(!category.unresolvedPlannedApps.some(app=>app.id===id));
   assert.ok(catalog.runtimeRegistry.dynamicModuleApps.some(app=>app.id===id));
-  assert.ok(professionalSuite.includes(id),'Professional Suite source must register '+id);
+  assert.ok((id==='data-vault'?dataVault:professionalSuite).includes(id),'The owning module source must register '+id);
 }
 
 
