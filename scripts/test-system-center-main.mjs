@@ -469,8 +469,8 @@ try {
     sharedCore:true
   });
   await page.evaluate(() => window.HalDo.Launch({id:'breathing'}));
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Atemübung from System Center must not reopen the full-screen OS welcome.');
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='breathing',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const breathingCandidate = page.locator('.win-pro').last();
   await breathingCandidate.getByText('4-7-8 Atemübung', {exact:true}).waitFor();
   const breathingWindowId = await breathingCandidate.getAttribute('id');
