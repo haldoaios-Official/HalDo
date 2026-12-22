@@ -1162,7 +1162,6 @@ try{
   assert.ok(appStoreDispatch.openedWindowId,'Launching the canonical AppStore must create a new shared-manager window.');
   assert.ok((appStoreDispatch.openedWindowTitle||'').includes('HalDo System Center Pro'),
     'The canonical AppStore entry must open the existing System Center host: '+JSON.stringify(appStoreDispatch));
-  await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
   // The canonical AppStore is the catalog tab inside the existing System Center.
   // Do not recreate or assert a second App-Registry window.
   const storeWindow=page.locator('#'+appStoreDispatch.openedWindowId);
