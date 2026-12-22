@@ -71,8 +71,16 @@ try{
     if(await button.count()){await button.click();await welcome.waitFor({state:'detached',timeout:10000});}
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'router-ai-pro',n:'HalDo Router AI Pro Max Professional',i:'🌐'}));
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
+      overlay.dataset.haldoWelcomeAppId==='router-ai-pro';
+  },null,{timeout:10000});
+  assert.equal(await page.locator('.hrp').count(),0,
+    'Router AI workspace must remain closed until the user confirms its app Welcome.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const root=page.locator('.hrp').last();
-  await root.waitFor({state:'visible',timeout:10000});
+  await root.waitFor({state:'visible',timeout:15000});
   await root.locator('.hrp-title').filter({hasText:'HalDo Router AI Pro Max Professional'}).waitFor();
   pass('App startet über den echten HalDo-Hauptlauncher.');
 
