@@ -459,8 +459,11 @@
 
   var apps = [];
   // The existing stable app-registry ID is upgraded rather than duplicated.
+  var canonicalAppStoreOpen = H.AppBrowser && typeof H.AppBrowser.open === 'function'
+    ? H.AppBrowser.open
+    : openAppStore;
   apps.push(registerApp('app-registry', 'HalDo AppStore Pro Max Professional', '🛍️', 'A',
-    'Zentrale App-Übersicht, Suche, Kategorien und Startstatus.', openAppStore));
+    'Zentrale App-Übersicht, Suche, Kategorien und Startstatus.', canonicalAppStoreOpen));
   apps.push(registerApp('anwaelte-pro', 'HalDo Anwälte App Pro', '⚖️', 'A',
     'Mandanten- und Aktenorganisation im verschlüsselten DataVault.', function () {
       openVaultWorkspace({
