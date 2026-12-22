@@ -2121,6 +2121,42 @@ try{
     'The Anatomy route must not add a second full-screen Welcome.');
   pass('HalDo PersonalPhotoLibrary zeigt genau ein persönliches 44-px-Porträt; Anatomie startet direkt ohne zweites Welcome.');
 
+  // A few app adapters append their window shell before rendering its header.
+  // The shared Experience System must retry decoration when that header arrives.
+  const lateHeaderWindowId=await page.evaluate(()=>{
+    const node=document.createElement('section');
+    node.id='haldo-late-header-window-probe';
+    node.className='window';
+    node.dataset.haldoAppId='music-studio';
+    document.getElementById('winLayer').appendChild(node);
+    return node.id;
+  });
+  const lateHeaderWindow=page.locator('#'+lateHeaderWindowId);
+  await page.waitForTimeout(80);
+  assert.notEqual(await lateHeaderWindow.getAttribute('data-haldo-experience-decorated'),'true',
+    'An empty app shell must not be marked fully decorated before its header exists.');
+  await page.evaluate(id=>{
+    const node=document.getElementById(id);
+    node.innerHTML='<div class="win-header"><span class="win-title">Music Studio</span><div class="win-controls"><button type="button" data-act="close" aria-label="Schließen">×</button></div></div><div class="win-body">Late header fixture</div>';
+  },lateHeaderWindowId);
+  const lateHeaderPhoto=lateHeaderWindow.locator('.hdx-app-persona-photo');
+  await lateHeaderPhoto.waitFor({state:'visible',timeout:10000});
+  await lateHeaderPhoto.evaluate(image=>image.decode());
+  const lateHeaderPhotoState=await lateHeaderPhoto.evaluate(image=>({
+    app:image.dataset.avatarApp,
+    photoId:image.dataset.personalPhotoId,
+    path:new URL(image.currentSrc).pathname
+  }));
+  assert.deepEqual(lateHeaderPhotoState,{
+    app:'music-studio',
+    photoId:'side-profile',
+    path:'/assets/avatars/personal/haldo-side-profile.webp'
+  },'A late-created header must receive its app-specific personal photo.');
+  assert.equal(await lateHeaderWindow.locator('.hdx-app-persona-photo').count(),1,
+    'Late window decoration must add exactly one personal photo.');
+  await lateHeaderWindow.evaluate(node=>node.remove());
+  pass('Auch nachträglich gerenderte App-Fenster erhalten genau einmal ihre gemeinsame Steuerung und das passende persönliche Foto.');
+
   // Dedicated Emoji Pro Max vault regression: migrate legacy plaintext only after
   // explicit consent, preserve old bytes on failure, reject wrong passphrases,
   // encrypt new writes, roll back failed writes, delete scenes, and lock on close.
