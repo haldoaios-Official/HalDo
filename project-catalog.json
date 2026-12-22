@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5756ad76e1d5f69e4bdb617797270bb56d7f7bbe",
+    "commit": "9b81883e35dfadba6c83a24cc2293db7361f6c33",
     "ref": "main"
   },
-  "fileCount": 1022,
+  "fileCount": 1023,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 132,
+    "quality-tooling": 133,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
@@ -81,6 +81,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 571
+    },
+    {
+      "path": ".github/workflows/validate-account-tenant-contract.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 2696
     },
     {
       "path": ".github/workflows/validate-active-storage-callers.yml",

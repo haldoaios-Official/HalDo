@@ -92,7 +92,7 @@ Vollständiger Zielvertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md.
 
 ## 7. D1 Identity-/Provider-Schema – erster kontrollierter Entwurf (17.12.2026)
 
-Im Feature-Branch `feat/haldo-account-api-platform-20261217` liegt die erste D1-/SQLite-kompatible Migration unter `migrations/0001_identity_sessions.sql`. Sie beschreibt Nutzerkonten, Passwort-Hash-Metadaten, Passkeys, Einmal-Challenges, Tenants/Memberships, widerrufbare Sessions mit Hashwerten, Consents, verschlüsselte BYOK-Verbindungen, Betreiber-Secret-Referenzen, gehashte interne HalDo-API-Tokens, private Medienmetadaten, Usage-Ledger und Audit-Ereignisse.
+Die D1-/SQLite-kompatible Migration dieses Repositorys liegt unter `migrations/0001_identity_sessions.sql`. Sie beschreibt Nutzerkonten, Passwort-Hash-Metadaten, Passkeys, Einmal-Challenges, Tenants/Memberships, widerrufbare Sessions mit Hashwerten, Consents, verschlüsselte BYOK-Verbindungen, Betreiber-Secret-Referenzen, gehashte interne HalDo-API-Tokens, private Medienmetadaten, Usage-Ledger und Audit-Ereignisse.
 
 Die BYOK-Zeilen verlangen strukturell AES-256-GCM-Ciphertext, einen gewrappten Datenverschlüsselungsschlüssel, einen 12-Byte-Nonce und eine Schlüsselversion. Betreiberzugänge enthalten nur einen Secret-Binding-Verweis. Die Migration enthält kein Feld für einen Klartext-Provider-Key. Interne HalDo-Tokens werden als 32-Byte-Hash gespeichert; der Rohwert soll nur einmal bei der Ausgabe erscheinen.
 
@@ -113,7 +113,7 @@ Noch nicht vorhanden sind Upload-/Delete-Endpunkte, R2-Bucket-/Lifecycle-Konfigu
 
 ## 9. Schema-Härtung: Owner-Mitgliedschaft und Consent-Lifecycle (17.12.2026)
 
-Die aktuelle Branch-Migration ergänzt über einfache Fremdschlüssel hinaus Datenbanktrigger:
+Die aktuelle Repository-Migration ergänzt über einfache Fremdschlüssel hinaus Datenbanktrigger:
 
 - Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft; der Tenant-Owner muss ein aktives Konto sein.
 - Owner-Wechsel, Löschen, Demotion oder Suspendierung der Owner-Mitgliedschaft werden in diesem Schemaentwurf zurückgewiesen.
@@ -136,3 +136,59 @@ Challenge-Konsum, Passkey-Identität, Session-Identität, Consent-Zweck, Provide
 Der Worker-Workflow führt jetzt nach dem Python-/SQLite-Vertragstest auch einen echten Wrangler-D1-Migrationslauf mit temporärer CI-Konfiguration und explizitem --local aus. Danach wird PRAGMA foreign_key_check ausgeführt. Die Testkonfiguration enthält eine synthetische UUID und wird nach dem Job entfernt. Der existierende Produktiv-Worker erhält weiterhin keine D1-Bindung; es wird keine Cloudflare-Datenbank erstellt oder remote verändert.
 
 SQL-Migrationen erhalten über .gitattributes LF-Zeilenenden. Das ist bei Trigger-Migrationsdateien wichtig, weil Cloudflare-D1s trigger-aware Migration-Splitting von den BEGIN/END-Markern und den Zeilenenden abhängt.
+
+## 11. Tenant-Offboarding: tenantgebundene Grants bei Membership-Widerruf stilllegen
+
+Die D1-/SQLite-Migration ergänzt einen Schema-Trigger für den Übergang einer aktiven Tenant-Mitgliedschaft zu `suspended`, `revoked` oder `invited`:
+
+- HalDo-API-Tokens des betroffenen Users in genau diesem Tenant erhalten einen irreversiblen Widerrufszeitstempel.
+- Tenant-scoped Einwilligungen desselben Users werden widerrufen. Der bestehende Consent-Lifecycle widerruft dadurch die verknüpften Provider-Verbindungen und deaktiviert die dazugehörigen Identity-/Voice-Profile; Freigaben werden privat gesetzt.
+- Eine Mitgliedschaft in einem anderen Tenant und die accountweite Session werden bewusst nicht widerrufen. Der Worker muss bei **jeder** geschützten Anfrage weiterhin Userstatus, aktuelle Tenant-Mitgliedschaft, Rolle, Tenantstatus, App-Scope und Ressourceneigentum aus der validierten Session serverseitig prüfen.
+- Eine erneute Einladung oder Reaktivierung der Membership reaktiviert keine alten API-Tokens, Consents, Provider-Verbindungen oder Profile. Neuanschluss und erneute Freigabe müssen neue, auditierte Vorgänge sein.
+
+Der lokale SQLite-/Wrangler-D1-Vertragstest prüft zwei Tenants desselben synthetischen Testusers und alle drei Offboarding-Zustände `suspended`, `revoked` und `invited`: Die Übergänge widerrufen nur die API-Tokens, Provider-Verbindungen und Consent-Grants in Tenant 1; Session und Token in Tenant 2 bleiben unangetastet. Eine spätere Reaktivierung stellt die widerrufenen Grants nicht wieder her.
+
+**Wichtige Grenze:** Das ist Defense-in-Depth im noch nicht angewendeten Schemaentwurf. Es gibt weiterhin keine produktive D1-Bindung, keine Auth-/Session-Laufzeit und keine Worker-Autorisierung. Der Worker bleibt fail-closed; der Test beweist keine produktive Tenant-Isolation.
+
+## 12. Read-only tenant-context guard – first request-time authorization layer (21.12.2026)
+
+The Worker now contains a deliberately narrow read-only route:
+
+- `GET /api/haldo/account/v1/tenants/{tenantId}`
+- Requires the exact same-origin `Origin` header and a single syntactically valid `__Host-haldo_session` cookie.
+- Hashes the opaque session token with SHA-256 and looks up only the hash in D1. The session query requires an unrevoked, unexpired session and an active user account.
+- Derives `user_id` only from the matched server-side session row. The client-supplied tenant ID is only a lookup selector, never an authorization claim.
+- The second D1 query requires an active membership for that authenticated user and an active tenant. Unknown and unauthorized tenant IDs both return 404.
+- Returns only the tenant ID, type, display name and the current membership role. Responses are `no-store`; no credential or session value is returned.
+
+The Worker CI tests this route with a D1 test double and checks the query predicates and bind parameters, same-origin rejection before database access, missing/malformed/duplicate cookies, invalid sessions, cross-user tenant IDs, revoked membership, suspended tenants, method handling, backend errors and absence of static-asset fall-through.
+
+**Still deliberately not live:** `wrangler.jsonc` has no D1 binding; this branch has no provisioned D1 database, applied remote migration, login/registration route, session issuer, cookie-setting response or logout/revocation UI. A valid session must already exist in D1 before this route can return tenant data. Without the D1 binding it responds with HTTP 503. The route does not establish a complete login system, CSRF-token lifecycle, write authorization, resource-level permissions, production tenant isolation or a deployed backend. Jarvis and Music routes remain fail-closed.
+
+Before enabling a D1 binding, add and independently test the complete session-issuance and CSRF-token bootstrap flow, a user-facing logout integration, role-specific action permissions, resource ownership checks, deployment origin/cookie policy, real two-user/two-tenant D1 tests and a reviewed staging deployment. The session-bound logout handler is only a server-side revocation building block. The in-memory D1 test double is contract evidence only, not a penetration test or a substitute for a real Cloudflare D1 integration test.
+
+## 13. Session-bound logout and CSRF revocation guard (21.12.2026)
+
+The Worker now also supports:
+
+- `POST /api/haldo/account/v1/session/logout`
+- Requires the exact same-origin `Origin` header and the authenticated `__Host-haldo_session` cookie.
+- The active session query retrieves the stored `csrf_token_hash`. The caller supplies its CSRF token only in `X-HalDo-CSRF`; the Worker SHA-256-hashes it and compares the 32-byte value without an early-exit byte comparison.
+- A successful request revokes only the `session_id` and `user_id` already obtained from the authenticated session row, with a conditional update that requires the session to remain unrevoked and unexpired. It does not accept a session ID or user ID from the request.
+- Success returns `no-store` JSON and expires the `__Host-haldo_session` cookie using `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`; no Domain attribute is set.
+- Worker tests verify valid logout, that the revoked cookie can no longer read tenant context, and that missing/malformed/mismatched CSRF, foreign/origin-less requests, missing sessions, wrong methods and D1 failures do not perform an unauthorized revocation.
+
+**Still deliberately not live:** there is no D1 binding, provisioned database, login/session issuer, CSRF-token issuer, UI logout action or remote migration. The CSRF header can only be obtained from a future reviewed login/session bootstrap flow. Without the D1 binding this route remains HTTP 503. This does not complete account authentication or production tenant isolation; Jarvis and Music remain fail-closed.
+
+
+## 14. Separater Account-/Tenant-Contract auf dem aktuellen Main – 22.12.2026
+
+Der Worker enthält zusätzlich einen eng begrenzten, fail-closed Account-Kontext:
+- `GET /api/haldo/account/v1/tenants/{tenantId}` prüft einen einzelnen `__Host-haldo_session`-Cookie, hasht das opaque Session-Token serverseitig, ermittelt User und Session ausschließlich aus D1 und prüft die aktive Mitgliedschaft des Users im angegebenen aktiven Tenant.
+- `POST /api/haldo/account/v1/session/logout` verlangt dieselbe Origin, die bestehende Session und einen gegen den gespeicherten SHA-256-CSRF-Hash geprüften Header. Widerrufen wird nur die authentifizierte Session; die Host-only-Cookie wird abgelaufen gesetzt.
+- Ohne D1-Binding liefern die Routen `503 backend_not_configured`. Fehlende oder ungültige Session-/Origin-/CSRF-Daten werden abgewiesen. Unbekannte und fremde Tenants liefern dieselbe 404-Antwort.
+- Der Membership-Offboarding-Trigger widerruft API-Tokens und Consent-Grants nur im betroffenen Tenant für die betroffene User-ID. Die kontoweite Session und Memberships in anderen Tenants bleiben davon unberührt. Die vorhandenen Consent-Trigger deaktivieren abhängige Provider-/Identity-/Voice-Grants; Reaktivierung stellt alte Grants nicht wieder her.
+
+Der neue Workflow `.github/workflows/validate-account-tenant-contract.yml` führt drei getrennte Ebenen aus: Python/SQLite-Schema-Invarianten, Worker-Request-/D1-Testdouble-Verträge und eine lokale Wrangler-D1-Migration mit synthetischer UUID sowie explizitem `--local`. Die lokale D1-Persistenz liegt außerhalb des Repository-Checkouts. Es gibt keinen Remote-Aufruf zum Erstellen oder Ändern einer Cloudflare-Datenbank.
+
+**Nicht implementiert und ausdrücklich nicht freigegeben:** Registrierung, Passwort-/Passkey-Prüfung, Sessionausgabe, CSRF-Ausstellung, Recovery/MFA, user-facing Logout-UI, Rollen-/Ressourcen-Write-Autorisierung, echte D1-Bindung, angewendete Remote-Migration, Worker-Domain/Origin/Cookie-Umstellung, R2-Upload, Secret-Vault-Laufzeit und produktive Tenant-Isolation. `wrangler.jsonc` bleibt unverändert ohne D1-Binding; GitHub Pages bleibt der veröffentlichte Origin. Die neuen Endpunkte sind kein fertiger Login und kein aktivierter Account-Service.

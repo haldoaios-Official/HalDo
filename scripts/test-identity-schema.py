@@ -786,6 +786,222 @@ def main():
         "UPDATE voice_profiles SET profile_status='active' WHERE voice_profile_id='voice-1'"
     )
 
+    # Offboarding from one tenant retires only that tenant's credentials and consents.
+    # A user-level session and memberships in other tenants remain separate.
+    db.execute(
+        "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t2", "u2", "member", "active", now, now)
+    )
+    db.execute(
+        "INSERT INTO sessions(session_id,user_id,session_token_hash,csrf_token_hash,created_at_ms,expires_at_ms,last_seen_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("s-u2", "u2", b"2" * 32, b"3" * 32, now, now + 3_600_000, now)
+    )
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,provider_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("consent-provider-u2", "u2", "t1", "elevenlabs", "speech", "provider-connection",
+         '["provider_credential","provider_data"]', "v1", now, now)
+    )
+    db.execute(
+        """INSERT INTO provider_connections(
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
+           credential_kind,connection_status,operator_secret_ref,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc-u2", "t1", "u2", "consent-provider-u2", "elevenlabs", "speech",
+         "operator_secret", "verified", "HALDO_TEST_ELEVENLABS_KEY", now, now)
+    )
+    db.execute(
+        """INSERT INTO api_tokens(
+           api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+           scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("at-u2-t1", "t1", "u2", b"m" * 32, "hdo_u2t1", "Tenant one test token",
+         '["apps:read"]', '["chat-pro"]', now, now + 86_400_000)
+    )
+    db.execute(
+        """INSERT INTO api_tokens(
+           api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+           scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("at-u2-t2", "t2", "u2", b"n" * 32, "hdo_u2t2", "Other tenant test token",
+         '["apps:read"]', '["chat-pro"]', now, now + 86_400_000)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("portrait-u2", "t1", "u2", "private/t1/u2/original.webp", "photo", "image/webp",
+         1234, "a" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,profile_metadata_json,
+           visibility,consent_id,is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-u2", "t1", "u2", "personal_human", "User Two",
+         "portrait-u2", "photo", "{}", "private", "consent-identity-u2", 0, "active", now, now)
+    )
+    db.execute(
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,provider_connection_id,
+           provider_voice_ref,provider_model_id,locale_codes_json,verification_status,
+           profile_status,visibility,consent_id,is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-u2", "t1", "u2", "User Two Speech", "speech", "voice-sample-2", "audio_sample",
+         "pc-u2", "user-two-voice-ref", "test-model", "[]", "unverified",
+         "active", "private", "consent-voice-u2", 0, now, now)
+    )
+
+    db.execute(
+        "UPDATE tenant_memberships SET membership_status='revoked',updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+        (now + 9,)
+    )
+    assert db.execute(
+        "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t1' AND user_id='u2'"
+    ).fetchone() == ("revoked",)
+    assert db.execute(
+        "SELECT connection_status,revoked_at_ms FROM provider_connections WHERE connection_id='pc-u2'"
+    ).fetchone() == ("revoked", now + 9)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id='at-u2-t1'"
+    ).fetchone() == (now + 9,)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM consents WHERE consent_id='consent-provider-u2'"
+    ).fetchone() == (now + 9,)
+    assert db.execute(
+        "SELECT profile_status,visibility,share_consent_id,is_default,revoked_at_ms FROM identity_profiles WHERE identity_profile_id='identity-u2'"
+    ).fetchone() == ("revoked", "private", None, 0, now + 9)
+    assert db.execute(
+        "SELECT profile_status,visibility,share_consent_id,is_default,revoked_at_ms FROM voice_profiles WHERE voice_profile_id='voice-u2'"
+    ).fetchone() == ("revoked", "private", None, 0, now + 9)
+
+    # The same user can still use their account in another tenant; session validity
+    # does not replace the per-request tenant-membership check required in the Worker.
+    assert db.execute(
+        "SELECT revoked_at_ms FROM sessions WHERE session_id='s-u2'"
+    ).fetchone() == (None,)
+    assert db.execute(
+        "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t2' AND user_id='u2'"
+    ).fetchone() == ("active",)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id='at-u2-t2'"
+    ).fetchone() == (None,)
+
+    # Re-adding the membership does not silently reactivate the old grants.
+    db.execute(
+        "UPDATE tenant_memberships SET membership_status='active',updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+        (now + 10,)
+    )
+    assert db.execute(
+        "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id='at-u2-t1'"
+    ).fetchone() == (now + 9,)
+    assert db.execute(
+        "SELECT connection_status,revoked_at_ms FROM provider_connections WHERE connection_id='pc-u2'"
+    ).fetchone() == ("revoked", now + 9)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM consents WHERE consent_id='consent-provider-u2'"
+    ).fetchone() == (now + 9,)
+    assert db.execute(
+        "SELECT profile_status FROM identity_profiles WHERE identity_profile_id='identity-u2'"
+    ).fetchone() == ("revoked",)
+    assert db.execute(
+        "SELECT profile_status FROM voice_profiles WHERE voice_profile_id='voice-u2'"
+    ).fetchone() == ("revoked",)
+    expect_integrity_error(
+        db,
+        "UPDATE api_tokens SET revoked_at_ms=NULL WHERE api_token_id='at-u2-t1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE provider_connections SET connection_status='verified',revoked_at_ms=NULL WHERE connection_id='pc-u2'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE consents SET revoked_at_ms=NULL WHERE consent_id='consent-provider-u2'"
+    )
+
+
+    # The other supported non-active transitions must retire fresh tenant grants too.
+    # This exercises suspended and invited separately after reactivating only the
+    # membership row; previously revoked records stay revoked.
+    for status, suffix, issued_at, token_byte in (
+        ("suspended", "susp", now + 20, b"p"),
+        ("invited", "invite", now + 30, b"q"),
+    ):
+        token_id = "at-u2-t1-" + suffix
+        consent_id = "consent-provider-u2-" + suffix
+        connection_id = "pc-u2-" + suffix
+        revoked_at = issued_at + 1
+        db.execute(
+            """INSERT INTO api_tokens(
+               api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+               scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+               ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            (token_id, "t1", "u2", token_byte * 32, "hdo_" + suffix,
+             "Tenant one " + status + " token", '["apps:read"]', '["chat-pro"]',
+             issued_at, issued_at + 86_400_000)
+        )
+        db.execute(
+            "INSERT INTO consents(consent_id,user_id,tenant_id,provider_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (consent_id, "u2", "t1", "elevenlabs", "speech", "provider-connection",
+             '["provider_credential","provider_data"]', "v1", issued_at, issued_at)
+        )
+        db.execute(
+            """INSERT INTO provider_connections(
+               connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
+               credential_kind,connection_status,operator_secret_ref,created_at_ms,last_tested_at_ms
+               ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (connection_id, "t1", "u2", consent_id, "elevenlabs", "speech",
+             "operator_secret", "verified", "HALDO_TEST_ELEVENLABS_KEY_" + suffix.upper(),
+             issued_at, issued_at)
+        )
+        db.execute(
+            "UPDATE tenant_memberships SET membership_status=?,updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+            (status, revoked_at)
+        )
+        assert db.execute(
+            "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t1' AND user_id='u2'"
+        ).fetchone() == (status,)
+        assert db.execute(
+            "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id=?",
+            (token_id,)
+        ).fetchone() == (revoked_at,)
+        assert db.execute(
+            "SELECT revoked_at_ms FROM consents WHERE consent_id=?",
+            (consent_id,)
+        ).fetchone() == (revoked_at,)
+        assert db.execute(
+            "SELECT connection_status,revoked_at_ms FROM provider_connections WHERE connection_id=?",
+            (connection_id,)
+        ).fetchone() == ("revoked", revoked_at)
+        if status != "invited":
+            db.execute(
+                "UPDATE tenant_memberships SET membership_status='active',updated_at_ms=? WHERE tenant_id='t1' AND user_id='u2'",
+                (revoked_at + 1,)
+            )
+            assert db.execute(
+                "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id=?",
+                (token_id,)
+            ).fetchone() == (revoked_at,)
+            assert db.execute(
+                "SELECT revoked_at_ms FROM consents WHERE consent_id=?",
+                (consent_id,)
+            ).fetchone() == (revoked_at,)
+            assert db.execute(
+                "SELECT connection_status FROM provider_connections WHERE connection_id=?",
+                (connection_id,)
+            ).fetchone() == ("revoked",)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM sessions WHERE session_id='s-u2'"
+    ).fetchone() == (None,)
+    assert db.execute(
+        "SELECT membership_status FROM tenant_memberships WHERE tenant_id='t2' AND user_id='u2'"
+    ).fetchone() == ("active",)
+    assert db.execute(
+        "SELECT revoked_at_ms FROM api_tokens WHERE api_token_id='at-u2-t2'"
+    ).fetchone() == (None,)
+
+    print("PASS tenant membership revocation retires only tenant-scoped API tokens, provider links and consent-backed profiles; account sessions and other tenants remain separate.")
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
@@ -804,7 +1020,7 @@ def main():
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS audit events are append-only and cannot be changed or deleted.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 12/12 assertion groups passed.")
+    print("HalDo identity schema: 13/13 assertion groups passed.")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,68 @@
+name: Validate HalDo account and tenant contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'worker/index.js'
+      - 'migrations/**'
+      - 'scripts/test-cloudflare-worker.mjs'
+      - 'scripts/test-identity-schema.py'
+      - 'docs/CLOUDFLARE_WORKER_BACKEND_FOUNDATION.md'
+      - '.github/workflows/validate-account-tenant-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'worker/index.js'
+      - 'migrations/**'
+      - 'scripts/test-cloudflare-worker.mjs'
+      - 'scripts/test-identity-schema.py'
+      - 'docs/CLOUDFLARE_WORKER_BACKEND_FOUNDATION.md'
+      - '.github/workflows/validate-account-tenant-contract.yml'
+permissions:
+  contents: read
+jobs:
+  account-tenant-contract:
+    name: Worker, SQLite identity and local D1 migration contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Worker test syntax
+        run: |
+          node --check worker/index.js
+          node --check scripts/test-cloudflare-worker.mjs
+      - name: Test identity schema and tenant offboarding in SQLite
+        run: python3 scripts/test-identity-schema.py
+      - name: Test Worker session, tenant and fail-closed request contracts
+        run: node scripts/test-cloudflare-worker.mjs
+      - name: Apply migrations using Wrangler D1 local mode only
+        shell: bash
+        run: |
+          set -euo pipefail
+          config="${RUNNER_TEMP}/wrangler.haldo-identity-contract.jsonc"
+          persist="${RUNNER_TEMP}/haldo-identity-d1-local"
+          mkdir -p "$persist"
+          trap 'rm -f "$config"' EXIT
+          cat > "$config" <<EOF
+          {
+            "name": "haldo-identity-contract-test",
+            "main": "${GITHUB_WORKSPACE}/worker/index.js",
+            "compatibility_date": "2026-12-16",
+            "d1_databases": [
+              {
+                "binding": "DB",
+                "database_name": "haldo-identity-contract-test",
+                "database_id": "00000000-0000-4000-8000-000000000001",
+                "migrations_dir": "${GITHUB_WORKSPACE}/migrations"
+              }
+            ]
+          }
+          EOF
+          npx --yes wrangler@4 d1 migrations apply haldo-identity-contract-test --local --config "$config" --persist-to "$persist"
+          npx --yes wrangler@4 d1 execute haldo-identity-contract-test --local --config "$config" --persist-to "$persist" --command "PRAGMA foreign_key_check;"
+          echo "PASS local-only D1 migration and foreign-key query; no remote database was configured or contacted."

@@ -713,3 +713,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 ### Live-Pages-Anatomie-Smoke an Startup-only-Welcome angeglichen – 22.12.2026
 - Der erste Main-Push nach PR #306 hat gezeigt, dass `scripts/test-anatomy-pages.mjs` noch ein zweites App-Welcome erwartete, obwohl der freigegebene Anatomie-Startpfad seit PR #306 direkt den Viewer öffnet. Der Live-Pages-Smoke erhält jetzt die Startup-Welcome-Behandlung nur einmal und prüft nach Klick auf den Anatomie-Pin den direkten Viewer-Start ohne erneutes Overlay.
 - Dies behebt eine veraltete Testannahme; der fehlgeschlagene Run hatte die benötigten Anatomie-/Arztbuch-JS- und GLB-Katalogdateien bereits mit HTTP 200 geladen. Ein neuer Main-Workflow muss den korrigierten Smoke auf der veröffentlichten Seite erneut bestätigen.
+
+
+### Account-/Tenant-Contract – lokaler D1-Vertrag, nicht live – 22.12.2026
+- Auf dem aktuellen Main wurde der additive Worker-Account-Kontext aus dem älteren PR #288 selektiv auf einen eigenen PR portiert: Read-only Tenant-Kontext aus einer gehashten existierenden Session und sessiongebundener Logout mit CSRF-Hash-Prüfung.
+- Membership-Offboarding widerruft tenantbezogene API-Tokens und Consents in genau diesem Tenant; kontoweite Sessions und andere Tenants bleiben getrennt. SQLite-/D1-Vertragstests decken `revoked`, `suspended` und `invited` sowie fehlgeschlagene Reaktivierung ab.
+- Eigener CI-Vertrag: Node Worker-Testdouble, Python/SQLite-Schema- und Foreign-Key-Test sowie temporäre synthetische Wrangler-D1-Konfiguration mit ausschließlich `--local`. Kein Secret, kein Cloudflare Remote-DB-Aufruf, keine Remote-Migration.
+- `wrangler.jsonc` wurde nicht geändert und enthält weiterhin keine D1-Bindung. Keine Registrierung, Login-/Sessionausgabe, CSRF-Ausstellung, MFA/Recovery, Logout-UI oder produktive Tenant-Autorisierung; alle Auth-/Provider-Grenzen bleiben fail-closed.
