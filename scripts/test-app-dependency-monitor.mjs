@@ -113,4 +113,25 @@ assert.equal(H.Master, originalMaster);
 assert.equal(H.Launch, originalLaunch);
 assert.ok(!JSON.stringify(report).includes('do-not-expose'));
 assert.ok(!JSON.stringify(report).includes('api_key'));
-console.log('HalDo App Dependency Monitor contract: PASS – same-origin HEAD only, query stripping, duplicate detection, registry/dispatcher inventory and no global launcher/registry/category mutation.');
+const savedAbortController = window.AbortController;
+const savedSetTimeout = window.setTimeout;
+const savedClearTimeout = window.clearTimeout;
+const savedFetch = window.fetch;
+let hangingCalls = 0;
+window.AbortController = undefined;
+window.setTimeout = callback => { callback(); return 1; };
+window.clearTimeout = () => {};
+window.fetch = () => {
+  hangingCalls += 1;
+  return new Promise(() => {});
+};
+const noAbortControllerReport = await service.scan({ checkLocalResources: true });
+assert.equal(hangingCalls, 2, 'The same-origin probes remain deduplicated when AbortController is unavailable.');
+assert.equal(noAbortControllerReport.summary.unknownLocalScripts, 3,
+  'A request that exceeds the timeout must be classified as unknown even without AbortController.');
+window.AbortController = savedAbortController;
+window.setTimeout = savedSetTimeout;
+window.clearTimeout = savedClearTimeout;
+window.fetch = savedFetch;
+
+console.log('HalDo App Dependency Monitor contract: PASS – same-origin HEAD only, query stripping, duplicate detection, no global mutation, and bounded timeout with or without AbortController.');
