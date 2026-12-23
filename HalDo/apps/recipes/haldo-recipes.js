@@ -76,7 +76,7 @@
 
   function saveUserRecipes(recipes) {
     var payload = {schemaVersion:1,updatedAt:Date.now(),recipes:recipes.map(normaliseStoredRecipe)};
-    if (JSON.stringify(payload).length > MAX_STORAGE_CHARS) throw new Error('Der Rezeptbestand überschreitet das lokale Speicherlimit von 1 MiB.');
+    if (new Blob([JSON.stringify(payload)]).size > MAX_STORAGE_CHARS) throw new Error('Der Rezeptbestand überschreitet das lokale Speicherlimit von 1 MiB.');
     if (!H.Store) throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
     if (typeof H.Store.setOrThrow === 'function') {
       H.Store.setOrThrow(STORAGE_KEY, payload);
@@ -106,7 +106,11 @@
     var source = String(ingredient);
     // Fractions and ranges stay as authored; scaling a partial quantity without
     // a proper unit parser could silently produce a misleading measurement.
-    if (/^\s*\d+\s*\/\s*\d+/.test(source) || /^\s*\d+(?:[.,]\d+)?\s*[-–]\s*\d/.test(source)) return source;
+    if (/^\s*\d+\s+\d+\s*\/\s*\d+/.test(source) ||
+        /^\s*\d+\s*\/\s*\d+/.test(source) ||
+        /^\s*\d+(?:[.,]\d+)?\s*[-–]\s*\d/.test(source) ||
+        /^\s*\d+(?:[.,]\d+)?\s*°\s*[CF]/i.test(source) ||
+        /^\s*\d+(?:[.,]\d+)?\s*%/.test(source)) return source;
     var match = source.match(/^(\s*)(\d+(?:[.,]\d+)?)(\s*)(.*)$/);
     if (!match) return source;
     var amount = Number(match[2].replace(',', '.'));
@@ -254,7 +258,7 @@
         '<label>Rezept<select data-rs-scale-recipe>' + options + '</select></label>' +
         '<div class="hrs-two"><label>Ausgangsportionen<input type="number" min="1" max="1000" step="1" value="' + esc(selected ? selected.portions : 1) + '" disabled></label>' +
         '<label>Gewünschte Portionen<input type="number" data-rs-target-portions min="1" max="1000" step="1" value="' + esc(target) + '"></label></div>' +
-        '<div class="hrs-muted" data-rs-scale-summary>' + (selected ? 'Faktor ' + esc(scaledQuantity(factor, 1)) + ' · Mengen mit führender Zahl werden rechnerisch angepasst; Freitext, Brüche und Mengenbereiche bleiben unverändert.' : 'Kein Rezept ausgewählt.') + '</div>' +
+        '<div class="hrs-muted" data-rs-scale-summary>' + (selected ? 'Faktor ' + esc(scaledQuantity(factor, 1)) + ' · Mengen mit führender Zahl werden rechnerisch angepasst; Freitext, Brüche, Mengenbereiche, Temperaturen und Prozentwerte bleiben unverändert.' : 'Kein Rezept ausgewählt.') + '</div>' +
         '<div class="hrs-panel"><h4>Skalierte Zutaten</h4><ul data-rs-scale-output>' +
         (selected ? selected.ingredients.map(function (item) { return '<li>' + esc(scaleIngredient(item, factor)) + '</li>'; }).join('') : '') +
         '</ul></div></div>';
@@ -297,7 +301,7 @@
         }
         var factor = target / selected.portions;
         output.innerHTML = selected.ingredients.map(function (item) { return '<li>' + esc(scaleIngredient(item, factor)) + '</li>'; }).join('');
-        summary.textContent = 'Faktor ' + scaledQuantity(factor, 1) + ' · Ausgang: ' + selected.portions + ' · Ziel: ' + target + ' Portionen. Mengen mit führender Zahl werden angepasst; Freitext bleibt unverändert.';
+        summary.textContent = 'Faktor ' + scaledQuantity(factor, 1) + ' · Ausgang: ' + selected.portions + ' · Ziel: ' + target + ' Portionen. Mengen mit führender Zahl werden angepasst; Freitext, Brüche, Mengenbereiche, Temperaturen und Prozentwerte bleiben unverändert.';
       } catch (error) {
         output.textContent = '';
         summary.textContent = 'Skalierung nicht möglich: ' + (error.message || error);
