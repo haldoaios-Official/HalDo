@@ -203,7 +203,26 @@ try{
       stageBeforeTitle:stageRect.top<titleRect.top,
       photoColumns:getComputedStyle(element.querySelector('.h161-photo-grid')).gridTemplateColumns.trim().split(/\s+/).length,
       personaColumns:getComputedStyle(element.querySelector('.h161-personas')).gridTemplateColumns.trim().split(/\s+/).length,
-      horizontalOverflow:shell.scrollWidth>shell.clientWidth+2||element.scrollWidth>element.clientWidth+2
+      horizontalOverflow:shell.scrollWidth>shell.clientWidth+2||element.scrollWidth>element.clientWidth+2,
+      overflowDiagnostics:(()=>{
+        const rootRect=element.getBoundingClientRect(),shellRect=shell.getBoundingClientRect();
+        const offenders=[...element.querySelectorAll('*')].map(node=>{
+          const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
+          return {
+            tag:node.tagName.toLowerCase(),className:typeof node.className==='string'?node.className:'',
+            left:Math.round(rect.left*10)/10,right:Math.round(rect.right*10)/10,width:Math.round(rect.width*10)/10,
+            scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,overflowX:style.overflowX,
+            position:style.position
+          };
+        }).filter(item=>item.right>rootRect.right+2||item.left<rootRect.left-2)
+          .sort((a,b)=>(b.right-rootRect.right)-(a.right-rootRect.right)).slice(0,12);
+        return {
+          viewport:{width:innerWidth,scrollWidth:document.documentElement.scrollWidth},
+          root:{left:rootRect.left,right:rootRect.right,width:rootRect.width,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth},
+          shell:{left:shellRect.left,right:shellRect.right,width:shellRect.width,scrollWidth:shell.scrollWidth,clientWidth:shell.clientWidth},
+          offenders
+        };
+      })()
     };
   });
   assert.equal(mobileWelcomeLayout.columns,1,
@@ -215,7 +234,7 @@ try{
   assert.equal(mobileWelcomeLayout.personaColumns,2,
     'The six HalDo persona choices must form a legible two-column mobile grid.');
   assert.equal(mobileWelcomeLayout.horizontalOverflow,false,
-    'The phone Welcome must not create horizontal scrolling.');
+    'The phone Welcome must not create horizontal scrolling: '+JSON.stringify(mobileWelcomeLayout.overflowDiagnostics));
   pass('Welcome Mobile: einspaltig, Foto- und Rollenwahl zweispaltig, 390-px-Ansicht ohne horizontalen Überlauf.');
   await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
   await page.setViewportSize({width:1440,height:1000});
