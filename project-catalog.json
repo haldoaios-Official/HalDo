@@ -6737,7 +6737,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33994
+      "size": 33997
     },
     {
       "path": "scripts/test-professional-suite-browser.mjs",
