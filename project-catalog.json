@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "22414f27a5451dd3f3b634e8232bad8f902a1a1e",
+    "commit": "d5e0085a4d87f0a027c9ed02340d18e7d58d50bd",
     "ref": "main"
   },
   "fileCount": 1030,
@@ -472,7 +472,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 7184
+      "size": 8388
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -486,7 +486,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 113190
+      "size": 117569
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -6702,7 +6702,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 37931
+      "size": 44146
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
