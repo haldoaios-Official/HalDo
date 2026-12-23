@@ -48,7 +48,7 @@ Der vorgesehene Pfad für spätere Originaldateien bleibt `assets/avatars/origin
 | IMG-006 | Musikstudio-Performer | Sänger/Produzent/Band | Geplant |
 | IMG-007 | Videostudio-Performer | Darsteller/Moderator/Regie | Geplant |
 | IMG-008 | Anatomie-HalDo-Human | männlicher anatomischer Lernbegleiter | Geplant; persönliche Gesichtsschicht von medizinischem Modell getrennt halten |
-| IMG-009 | App-spezifische Welcome-Bilder | individuelle App-Starts | geplant; vorhandener v161-Welcome nutzt bereits eine dynamische App-Begrüßung |
+| IMG-009 | App-spezifische Welcome-Bilder | individuelle App-Starts | Der dynamische App-Welcome-Text und gemeinsame Start-Router sind auf `main`; individuelle 16:9-App-Bilder bleiben offen |
 
 ### 4.1 Fehlende 16:9-Welcome-Bühnenbilder
 
