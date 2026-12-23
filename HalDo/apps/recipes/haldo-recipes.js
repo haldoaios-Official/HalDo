@@ -157,7 +157,8 @@
       scaleId:'r1',
       targetPortions:6,
       message:'',
-      messageType:'info'
+      messageType:'info',
+      editId:''
     };
 
     function userRecipes() { return readUserRecipes(); }
@@ -202,7 +203,7 @@
             '<h4>Zutaten</h4><ul>' + selected.ingredients.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ul>' +
             '<h4>Zubereitung</h4><ol>' + selected.steps.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ol>' +
             '<div class="hrs-actions"><button type="button" data-rs-scale-selected="' + esc(selected.id) + '">⚖️ Portionen skalieren</button>' +
-            (selected.id.indexOf('custom-') === 0 ? '<button type="button" class="hrs-danger" data-rs-delete="' + esc(selected.id) + '">Eigenes Rezept löschen</button>' : '') + '</div>';
+            (selected.id.indexOf('custom-') === 0 ? '<button type="button" data-rs-edit="' + esc(selected.id) + '">Eigenes Rezept bearbeiten</button><button type="button" class="hrs-danger" data-rs-delete="' + esc(selected.id) + '">Eigenes Rezept löschen</button>' : '') + '</div>';
         } else {
           state.selectedId = '';
         }
@@ -214,16 +215,23 @@
     }
 
     function renderAddForm() {
-      return '<div class="hrs-form-wrap"><h3>Eigenes Rezept anlegen</h3>' +
+      var editing = null;
+      if (state.editId) {
+        try { editing = userRecipes().find(function (recipe) { return recipe.id === state.editId; }) || null; }
+        catch (error) { return '<div class="hrs-error" role="alert">' + esc(error.message || error) + '</div>'; }
+        if (!editing) state.editId = '';
+      }
+      return '<div class="hrs-form-wrap"><h3>' + (editing ? 'Eigenes Rezept bearbeiten' : 'Eigenes Rezept anlegen') + '</h3>' +
         '<form data-rs-add-form>' +
-        '<label>Titel<input name="title" data-rs-field="title" maxlength="120" required></label>' +
+        '<label>Titel<input name="title" data-rs-field="title" maxlength="120" required value="' + esc(editing ? editing.title : '') + '"></label>' +
         '<div class="hrs-two"><label>Kategorie<select name="category" data-rs-field="category">' +
-        CATEGORIES.map(function (category) { return '<option value="' + esc(category) + '">' + esc(category) + '</option>'; }).join('') +
-        '</select></label><label>Zubereitungszeit in Minuten<input name="time" data-rs-field="time" type="number" min="0" max="1440" step="1" value="30" required></label>' +
-        '<label>Portionen<input name="portions" data-rs-field="portions" type="number" min="1" max="1000" step="1" value="4" required></label></div>' +
-        '<label>Zutaten – eine pro Zeile<textarea name="ingredients" data-rs-field="ingredients" rows="6" maxlength="12000" required></textarea></label>' +
-        '<label>Zubereitung – ein Schritt pro Zeile<textarea name="steps" data-rs-field="steps" rows="6" maxlength="16000" required></textarea></label>' +
-        '<div class="hrs-actions"><button type="submit" class="hrs-primary">Rezept speichern</button></div>' +
+        CATEGORIES.map(function (category) { return '<option value="' + esc(category) + '"' + (editing && editing.category === category ? ' selected' : '') + '>' + esc(category) + '</option>'; }).join('') +
+        '</select></label><label>Zubereitungszeit in Minuten<input name="time" data-rs-field="time" type="number" min="0" max="1440" step="1" value="' + esc(editing ? editing.time : 30) + '" required></label>' +
+        '<label>Portionen<input name="portions" data-rs-field="portions" type="number" min="1" max="1000" step="1" value="' + esc(editing ? editing.portions : 4) + '" required></label></div>' +
+        '<label>Zutaten – eine pro Zeile<textarea name="ingredients" data-rs-field="ingredients" rows="6" maxlength="12000" required>' + esc(editing ? editing.ingredients.join('\n') : '') + '</textarea></label>' +
+        '<label>Zubereitung – ein Schritt pro Zeile<textarea name="steps" data-rs-field="steps" rows="6" maxlength="16000" required>' + esc(editing ? editing.steps.join('\n') : '') + '</textarea></label>' +
+        '<div class="hrs-actions"><button type="submit" class="hrs-primary">' + (editing ? 'Änderungen speichern' : 'Rezept speichern') + '</button>' +
+        (editing ? '<button type="button" data-rs-cancel-edit>Abbrechen</button>' : '') + '</div>' +
         '</form></div>';
     }
 
@@ -322,6 +330,12 @@
         state.tab = 'scale';
         render();
       });
+      var editButton = root.querySelector('[data-rs-edit]');
+      if (editButton) editButton.addEventListener('click', function () {
+        state.editId = editButton.getAttribute('data-rs-edit');
+        state.tab = 'add';
+        render();
+      });
       root.querySelectorAll('[data-rs-delete]').forEach(function (button) {
         button.addEventListener('click', function () {
           var id = button.getAttribute('data-rs-delete');
@@ -348,6 +362,12 @@
       });
       bindLibraryControls();
       bindLibraryContent();
+      var cancelEdit = root.querySelector('[data-rs-cancel-edit]');
+      if (cancelEdit) cancelEdit.addEventListener('click', function () {
+        state.editId = '';
+        state.tab = 'library';
+        render();
+      });
       var addForm = root.querySelector('[data-rs-add-form]');
       if (addForm) addForm.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -364,14 +384,22 @@
           if (!Number.isInteger(portions) || portions < 1 || portions > 1000) throw new Error('Die Portionszahl muss zwischen 1 und 1.000 liegen.');
           if (!ingredients.length || !steps.length) throw new Error('Bitte mindestens eine Zutat und einen Zubereitungsschritt eintragen.');
           var users = userRecipes();
-          if (users.length >= MAX_CUSTOM_RECIPES) throw new Error('Die lokale Grenze von 300 eigenen Rezepten ist erreicht.');
+          var existing = state.editId ? users.find(function (recipe) { return recipe.id === state.editId; }) || null : null;
+          if (state.editId && !existing) throw new Error('Das zu bearbeitende Rezept wurde nicht gefunden.');
+          if (!existing && users.length >= MAX_CUSTOM_RECIPES) throw new Error('Die lokale Grenze von 300 eigenen Rezepten ist erreicht.');
           var now = Date.now();
-          var record = normaliseStoredRecipe({id:uid(),title:title,category:categoryValue,time:time,portions:portions,ingredients:ingredients,steps:steps,createdAt:now,updatedAt:now});
-          var next = users.concat([record]);
+          var record = normaliseStoredRecipe({
+            id:existing ? existing.id : uid(),title:title,category:categoryValue,time:time,portions:portions,
+            ingredients:ingredients,steps:steps,createdAt:existing ? existing.createdAt : now,updatedAt:now
+          });
+          var next = existing
+            ? users.map(function (recipe) { return recipe.id === existing.id ? record : recipe; })
+            : users.concat([record]);
           saveUserRecipes(next);
           state.selectedId = record.id;
+          state.editId = '';
           state.tab = 'library';
-          showMessage('Rezept wurde lokal gespeichert.', 'success');
+          showMessage(existing ? 'Rezeptänderungen lokal gespeichert.' : 'Rezept wurde lokal gespeichert.', 'success');
           render();
         } catch (error) {
           showMessage('Speichern fehlgeschlagen: ' + (error.message || error), 'error');
