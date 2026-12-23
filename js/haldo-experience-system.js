@@ -85,7 +85,7 @@
       return {
         style: Object.prototype.hasOwnProperty.call(PRESETS, saved.style) ? saved.style : DEFAULTS.style,
         density: saved.density === "comfortable" ? "comfortable" : "compact",
-        windowFill: saved.windowFill === "balanced" ? "balanced" : "roomy",
+        windowFill: ["compact","balanced","focus"].indexOf(saved.windowFill) >= 0 ? saved.windowFill : "roomy",
         windowDock: saved.windowDock === "left" || saved.windowDock === "right" ? saved.windowDock : DEFAULTS.windowDock,
         windowRail: saved.windowRail === "right" ? "right" : DEFAULTS.windowRail,
         fontFamily: Object.prototype.hasOwnProperty.call(FONT_FAMILIES,saved.fontFamily) ? saved.fontFamily : DEFAULTS.fontFamily,
