@@ -15,8 +15,11 @@ for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
 const liveWorldCount = productionHtml.split('haldo-live-production-world.js').length - 1;
 assert.equal(liveWorldCount, 1, 'Die gemeinsame Live Production World muss die Haupt-Shell genau einmal laden.');
 const mediaWorkflow = await fs.readFile(path.join(ROOT, '.github/workflows/validate-media-studios.yml'), 'utf8');
+const pushPaths = mediaWorkflow.match(/push:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\n  pull_request:)/)?.[1] || '';
 const pullRequestPaths = mediaWorkflow.match(/pull_request:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\npermissions:)/)?.[1] || '';
-assert.match(pullRequestPaths, /HalDo\/apps\/shared\/haldo-live-production-world\.js/, 'Reine Änderungen an der gemeinsamen Live Production World müssen den PR-Medienworkflow auslösen.');
+const liveWorldPathPattern = /HalDo\/apps\/shared\/haldo-live-production-world\.js/;
+assert.match(pushPaths, liveWorldPathPattern, 'Reine Änderungen an der gemeinsamen Live Production World müssen den Push-Medienworkflow auslösen.');
+assert.match(pullRequestPaths, liveWorldPathPattern, 'Reine Änderungen an der gemeinsamen Live Production World müssen den PR-Medienworkflow auslösen.');
 
 const server = http.createServer((_req, res) => {
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
