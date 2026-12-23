@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1d52f68e876572cfb09d1e982a34d223bd82b573",
+    "commit": "a821a663a3542cae344d34f55a68eabe78b2b224",
     "ref": "main"
   },
-  "fileCount": 1026,
+  "fileCount": 1028,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 134,
+    "quality-tooling": 135,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
     "asset-unverified": 554,
-    "loaded-in-shell": 39,
+    "loaded-in-shell": 40,
     "main-entry": 1,
     "backend-scaffold": 3
   },
@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 18722
+      "size": 19079
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1312,7 +1312,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 35000
+      "size": 35454
     },
     {
       "path": "HalDo/apps/developer-workbench/README.md",
@@ -1595,6 +1595,13 @@
       "size": 2793
     },
     {
+      "path": "HalDo/apps/shared/haldo-app-dependency-monitor.js",
+      "type": "JavaScript-Modul",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 19236
+    },
+    {
       "path": "HalDo/apps/shared/haldo-assistant-core.js",
       "type": "JavaScript",
       "area": "HalDo Shared Assistant Core",
@@ -1816,7 +1823,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1108004
+      "size": 1108080
     },
     {
       "path": "init.js",
@@ -6341,6 +6348,13 @@
       "size": 34646
     },
     {
+      "path": "scripts/test-app-dependency-monitor.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6497
+    },
+    {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6506,7 +6520,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11593
+      "size": 13179
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
