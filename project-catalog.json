@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5498
+      "size": 5557
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -6730,7 +6730,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 84580
+      "size": 85034
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
