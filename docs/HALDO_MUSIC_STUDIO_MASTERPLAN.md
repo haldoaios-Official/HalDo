@@ -301,3 +301,99 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Der Test in `scripts/test-native-media-studios.mjs` wurde auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` erfolgreich ausgeführt: Der Media-Workflow bestand 23/23 Schritte, die aktive Media-Studio-Chromium-Suite 26/26 Checks; der neue Textabhängigkeitsfall meldete seinen eigenen PASS-Block.
 - Run: https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
 - Der Nachweis bleibt eine lokale, regelbasierte Instrumental-/Melodieskizze; KI-Gesang, echte Vocals und ein produktiver Text-to-Music-Provider sind damit nicht nachgewiesen.
+
+
+## Arbeitsstand 23.12.2026 – Langform-Composer und Künstlerprofil
+
+**Arbeitszweig:** feature/music-studio-longform-ai-workflow-20261223  
+**Basis:** main SHA 71e8c70218de540aca458c60df5f4eb9287ff41f  
+**Status:** Implementierung im Feature-Branch; noch nicht nach main übernommen und noch nicht live veröffentlicht.
+
+### In diesem Zweig ergänzt
+
+- Songdauer als Auswahl von 0:30 bis 10:00 Minuten; normalisierte Songparameter werden auf maximal 600 Sekunden begrenzt.
+- Audioimport, Mikrofonaufnahme und ZIP-Projektvertrag akzeptieren bis zu 600 Sekunden pro Datei bei weiterhin höchstens 20 MiB pro Datei. ZIP-Export/-Import validiert Dauer und Binärdaten separat.
+- Langform-Audio-Clips werden nach den acht Pattern-Takten vollständig abgespielt und starten nicht nach acht Takten erneut. Die Originaldatei kann aus der lokalen Audio-Bibliothek unverändert heruntergeladen werden.
+- Der vorhandene Pattern-/Synth-Mixdown bleibt im Browser aus Speicherschutzgründen auf höchstens 180 Sekunden beschränkt. Ein mehrminütiger Master-WAV-Renderer, Stem-Render und Langform-DAW-Timeline sind eigene offene Ausbaustufen.
+- Song-Composer: Startwege, regionale Stil-/Formauswahl, Stimmlage, Klangfarbe, Gesangstechnik, Stimmenanzahl, gezielter Songabschnitt, Songstruktur, Tonart, Taktart und automatische Arrangement-Wünsche.
+- Produktionsprofile: Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic; ein eigenes Profil kann unter Namen gespeichert, angewendet und im Projekt weiterverwendet werden.
+- Künstlerdarstellung: Auswahl der vier freigegebenen persönlichen HalDo-Porträts aus der gemeinsamen PersonalPhotoLibrary; dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung.
+
+**Grenze:** Ein animierter Porträt-Rahmen ist noch keine echte Gesichtsanimation. Fotorealistische Kopf-/Augen-/Mund-Rigging, Blicksteuerung, Phonem-/Visem-Mapping und Audio-Lippensynchronisation sind nicht umgesetzt.
+
+### A–Z Masterliste – verbindliche Produktspezifikation
+
+Die folgenden Punkte sind Produktziele. Eine Metadatenauswahl gilt nicht als abgeschlossene Funktion, solange das Studio keine echte, prüfbare Ausgabe und einen wiederherstellbaren Projektzustand liefert.
+
+#### 1. Songstart und Generierungswege
+
+- Beschreibung zu Song; eigener Text zu Song; Instrumental zuerst; Gesang zuerst; Summen/Humming als Melodievorlage; einzelne Instrumentenspur als Ausgangspunkt; MIDI/Noten als Ausgangspunkt.
+- Vorhandenen Song weiterentwickeln; nur Intro, Strophe, Pre-Chorus, Refrain, Bridge, Solo, Break oder Outro neu erzeugen; Stilvarianten vergleichen; Karaoke/Begleitversion; Song gezielt verlängern oder kürzen.
+- Songteile, vorhandene Takes und Nutzertext müssen erhalten bleiben, sofern der Nutzer sie nicht ausdrücklich ersetzt. Vor destruktiven Ersetzungen immer Vorschau/Bestätigung und Undo-/Versionspfad bereitstellen.
+
+#### 2. Gesang und Stimmen
+
+- Instrumental; weibliche oder männliche Lead-Stimme; gemischte, gleichgeschlechtliche Duette; Gruppen; Frauen-, Männer- und gemischter Chor; Lead plus Background; Call-and-response; wechselnde Hauptstimmen; mehrstimmige Harmonien.
+- Geschlecht/Rollen, Stimmlage, Umfang, Klangfarbe, Ausdruck, Gesangstechnik, Stimmenanzahl, Rollenverteilung, Lautstärke, Timing und Stereoposition getrennt modellieren.
+- Rap, Sprechgesang, Rezitation, Summen, Jodeln, Rufgesang und traditionelle Verzierungen als separate Darstellungswünsche anbieten.
+- Kein Provider darf eine UI-Auswahl als garantierte Stimme ausgeben. Jede Kombination wird mit realen Hörproben und Sprach-/Gesangsprüfungen einzeln freigegeben.
+
+#### 3. Eigene Stimme, Aufnahme und Berechtigungen
+
+- Mikrofonaufnahme ist vorhanden; offen sind Mehrfach-Takes, Vergleich, Comping, Punch-in/out, Timing-/Pitch-Korrektur, Rauschminderung, Atembearbeitung und sichere Stimmprofilverwaltung.
+- Voice-Vorlagen nur nach konkreter Einwilligung und Identitäts-/Rechteprüfung. Herkunft, Nutzungszweck, Modell-/Providerbindung, Widerruf, Deaktivierung und Löschung nachvollziehbar speichern.
+- Eigene Stimme, generische KI-Stimme, TTS und Voice-Clone klar voneinander unterscheiden. Fremde reale Stimmen und Künstlerstimmen nicht ohne passende Erlaubnis nachbilden.
+
+#### 4. Lyrics und Songwriting
+
+- Songtexte schreiben, überarbeiten, kürzen, verlängern, übersetzen und auf Bedeutung, Reim, Silben, Betonung und Aussprache abstimmen.
+- Intro, Verse/Strophe, Pre-Chorus, Hook, Chorus/Refrain, Bridge, Solo, Break und Outro als editierbare Songmarker führen.
+- Mehrsprachige Zeilen, Dialekte, Aussprachehilfen, Alternativzeilen und Varianten vergleichen. Nutzereigene Lyrics nicht ohne Bestätigung überschreiben.
+
+#### 5. Musikalische Parameter und Struktur
+
+- BPM, Tempoverlauf, Taktart, Tonart, Skala, Groove, Swing/Shuffle, Quantisierung, menschliches Timing, Dynamik und Abschnittslängen steuerbar machen.
+- Akkorde, Melodie, Gegenmelodie, Bass, Drum-/Percussion-Groove und Übergänge als getrennte musikalische Ebenen bearbeiten.
+- Regionale Modi, Skalen, Intonation, Verzierungen und ungerade/wechselnde Takte nicht auf westliche Standardtonleitern reduzieren.
+
+#### 6. Genre-, Regional- und Kulturatlas
+
+- Türkische/Anatolische Formen: Türküler, Arabesk, Halay, Zeybek, Horon, Bar, Karşılama, Uzun Hava, Kırık Hava, Bozlak, Hoyrat, Gurbet Havası, ağıt, ninni, deyiş, semah, Çiftetelli, Oyun Havası, Teke Zortlatması, Makam, Fasıl, Taksim, Peşrev und regionale Varianten.
+- Kurdische Musik: regionale Volks-/Tanz-/Hochzeitsmusik, Dengbêj, Kilam, Stran, Govend; Kurmancî, Soranî und weitere Dialekte getrennt prüfen.
+- Êzîdî-Musik: weltliche und gemeinschaftliche Musik separat von sakralem Repertoire halten. Qewl und Beyt sind geschützte sakrale Formen und benötigen kulturelle Prüfung sowie angemessene Zustimmung; keine automatische Generierung sakraler Inhalte aus beliebigen Prompts.
+- Arabische Regionen: Maqam/Maqamat, Tarab, Muwashshah, Qudud Halabiya, Mawwal, Shaabi, Baladi, Dabke, Zajal, Iraqi Maqam, Khaleeji, Malouf, Raï, Chaabi, Gnawa sowie regionale Pop-/Rap-/Elektronikformen.
+- Weitere Atlasfamilien: Persisch/Kaukasus/Mugham; Südasien (Hindustani, Carnatic, Ghazal, Qawwali, Bhangra); Ost-/Südostasien (Gagaku, Min'yō, Pansori, Gugak, K-Pop, Gamelan, Dangdut); Balkan (Sevdalinka, Kolo, Čoček, Iso-Polyphonie); Europa (Flamenco, Fado, Folk); Afrika (Highlife, Mbalax, Soukous, Amapiano); Lateinamerika/Karibik (Salsa, Son Cubano, Cumbia, Samba, Tango, Mariachi, Reggae, Dancehall, Calypso, Soca, Kompa).
+- Katalogfilter nach Region, lokaler Tradition, Epoche, Rhythmus, Sprache, Instrumenten, Gesang, Stimmung und Verwendungszweck. Gemeinschaften und Fachleute müssen Inhalte ergänzen und prüfen können. Ein Name im Katalog ist noch kein authentischer Klang.
+
+#### 7. Instrumente, Samples und Beats
+
+- Akustische, elektrische und elektronische Instrumente; Orchester, Keyboards, Gitarre/Bass, Drums, Percussion, Sampler, Synthesizer, Drumcomputer und Sounddesign.
+- Regionale Instrumente wie Tembûr, Saz/Bağlama, Daf, Bilûr, Kaval, Zurna, Oud, Kanun, Ney, Darbuka, Tabla, Erhu, Koto, Kora und Gamelan als eigene Instrument-/Sampleprofile verwalten.
+- Quellen, Lizenz, Region, Originalaufnahme, Sample-Rate und Nutzungsrechte pro Asset dokumentieren; Einzelinstrumente austauschen und Stems/Spuren separat neu erzeugen können.
+
+#### 8. Professionelle DAW-Bearbeitung
+
+- Langform-Mehrspur-Timeline ohne starres Acht-Takt-Limit; Audio-, MIDI-, Vocal-, Gruppen-, Bus-, Instrument- und Effektspuren mit Markern, Loops, Snap und Tempo-/Taktwechseln.
+- Waveform/Spektrum; Schneiden, Splitten, Fade, Trim, Verschieben, Loopen und nichtdestruktive Bearbeitung; MIDI-Import, Controller, Velocity und Automation.
+- Monitoring, Latenz, Ein-/Ausgabegeräte, externe MIDI-Geräte, Metronom, Count-in, Mehrfach-Takes, Comping, Undo/Redo, Autosave, Crash-Recovery und Projektversionen.
+
+#### 9. Mixing, Mastering und Export
+
+- Mixer mit Kanälen, Gruppen, Sends, EQ, Kompressor, Gate, Limiter, Reverb, Delay, Chorus, Flanger, Saturation, Filter, Automation, Metering und Master-Bus.
+- Vergleichbare Mix-/Master-Versionen; Export von Song, Instrumental, Vocal-/Karaoke-Version, Stems und MIDI; Format, Samplerate, Bittiefe, Stereo/Mono und Dateiname.
+- KI-Mix-/Mastering-Vorschläge dürfen nur Vorschläge sein und müssen manuell änderbar bleiben.
+
+#### 10. Geräte, Rechte und Nutzeroberfläche
+
+- Ohne Studio-Hardware nutzbar; Mikrofon, Audiointerface, Kopfhörer, Monitore und MIDI-Controller erweitern die Möglichkeiten, dürfen aber kein Zwang sein.
+- Samples, Modellgewichte, Voice-Vorlagen, Lyrics, Beiträge und KI-Bearbeitung mit Herkunft, Einwilligung und Rechtehinweisen versehen.
+- Einsteiger-/Profi-Ansicht, mehrsprachige Oberfläche, RTL-Schrift, Katalogsuche, Vorhören, Projektordner, Versionsvergleich, Notizen, Teilen, Kommentare, Tastatur- und Barrierefreiheit.
+
+### Freigabe-Checkliste
+
+- Ein kompletter Song aus Beschreibung und einer aus eigenem Text lässt sich als echtes, hörbares Audio generieren.
+- Instrumental, Voice-first, eigene Mikrofonaufnahme und mindestens ein Importweg (MIDI/Audio) funktionieren auf echten Geräten oder bleiben sichtbar als offen gekennzeichnet.
+- 5- und 10-Minuten-Audio kann importiert, lokal gespeichert, im Arrangement vollständig abgespielt, als Original exportiert und über ZIP wiederhergestellt werden.
+- Ein Abschnitt kann unabhängig neu generiert werden, ohne unbeteiligte Spuren/Abschnitte zu überschreiben.
+- Stimmen-, Sprach- und regionale Ausgaben werden durch echte Audioproben und menschliche Prüfer bewertet; keine bloßen Metadatenfreigaben.
+- Datenschutz, Einwilligung, Provider-Sicherheit, Fehler, Abbruch, Timeout, Offlinezustand und Ressourcen-Cleanup bestehen positive und negative Tests.
