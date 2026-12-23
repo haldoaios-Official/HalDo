@@ -5,6 +5,8 @@ on:
     branches:
       - main
     paths:
+      - 'project-catalog.json'
+      - 'scripts/test-project-catalog-snapshot.mjs'
       - 'visual-assets.json'
       - 'assets/avatars/personal/**'
       - 'assets/images/cosmic-wallpapers/**'
@@ -27,6 +29,8 @@ on:
     branches:
       - main
     paths:
+      - 'project-catalog.json'
+      - 'scripts/test-project-catalog-snapshot.mjs'
       - 'visual-assets.json'
       - 'assets/avatars/personal/**'
       - 'assets/images/cosmic-wallpapers/**'
@@ -63,3 +67,5 @@ jobs:
           node-version: 22
       - name: Verify tracked asset integrity and usage boundaries
         run: node scripts/test-visual-assets-contract.mjs
+      - name: Verify Project Explorer inventory and byte sizes
+        run: node scripts/test-project-catalog-snapshot.mjs
