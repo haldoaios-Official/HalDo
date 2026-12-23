@@ -640,7 +640,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 15111
+      "size": 15614
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -6730,7 +6730,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 85034
+      "size": 85374
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
