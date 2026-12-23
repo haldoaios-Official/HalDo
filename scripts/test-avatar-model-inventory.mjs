@@ -11,6 +11,21 @@ assert.equal(manifest.schemaVersion, 1, 'Avatar model manifest schema must be ve
 
 const human = manifest.primaryHuman;
 assert.ok(human, 'A primary human model record must exist.');
+const human3dEnginePath = path.join(root, 'js/haldo-human-3d-engine.js');
+const human3dEngine = readFileSync(human3dEnginePath, 'utf8');
+function configuredModelPath(key) {
+  const block = human3dEngine.match(new RegExp('(?:^|\\n)\\s*' + key + '\\s*:\\s*\\{([^}]*)\\}'));
+  assert.ok(block, 'Human3D engine must declare the canonical model slot: ' + key);
+  const modelPath = block[1].match(/\\bpath\\s*:\\s*['\"]([^'\"]+)['\"]/);
+  assert.ok(modelPath, 'Human3D model slot needs a concrete path: ' + key);
+  return modelPath[1];
+}
+assert.equal(configuredModelPath('human'), human.targetPath,
+  'Human3D must use the exact male source target path recorded in the canonical manifest.');
+for (const variant of ['cyborg', 'android', 'robot']) {
+  assert.equal(configuredModelPath(variant), manifest.variants[variant].targetPath,
+    'Human3D ' + variant + ' path must match the canonical manifest target.');
+}
 assert.equal(human.status, 'source-and-license-verified-download-pending',
   'The male source must remain explicitly pending until its GLB bytes are present.');
 assert.equal(human.license.identifier, 'CC0-1.0');
