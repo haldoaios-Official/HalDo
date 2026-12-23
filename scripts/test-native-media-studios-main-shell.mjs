@@ -196,6 +196,11 @@ try {
   assert.equal(await liveMusicWorld.getAttribute('data-phase'),'generating');
   assert.match(await liveMusicWorld.locator('[data-live-phase]').innerText(),/KI-Auftrag/);
   assert.match(await liveMusicWorld.locator('[data-live-detail]').innerText(),/Test:/);
+  assert.ok(await liveMusicWorld.locator('.hd-live-member.is-active').count()>0,
+    'Crew movement must be active while music generation is actually running.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','ready','Test: Produktion abgeschlossen.'));
+  assert.equal(await liveMusicWorld.locator('.hd-live-member.is-active').count(),0,
+    'Crew movement must stop after the production result is ready.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','idle','Zurück im Bereitschaftsmodus.'));
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('[data-tab="arrangement"]').click();
