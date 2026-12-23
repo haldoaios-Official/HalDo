@@ -147,6 +147,13 @@
       var directTarget = modules[id];
       var status = 'no-dispatcher-route';
       var resolvedModule = '';
+      var specialDispatch = false;
+      var canLaunch = false;
+      try {
+        canLaunch = typeof input.canLaunch === 'function' && input.canLaunch(id) === true;
+      } catch (_) {
+        canLaunch = false;
+      }
 
       if (moduleName && launchable(target)) {
         status = 'resolved';
@@ -154,6 +161,11 @@
       } else if (launchable(directTarget)) {
         status = 'resolved';
         resolvedModule = id;
+      } else if (canLaunch) {
+        // Some supported routes intentionally use a special handler (for
+        // example Anatomy3D.open3D) rather than a module with .open().
+        status = 'resolved';
+        specialDispatch = true;
       } else if (moduleName) {
         status = 'missing-target';
       } else if (routeSet[id]) {
@@ -163,14 +175,16 @@
       var record = {
         id: id,
         name: name,
-        module: resolvedModule || moduleName,
+        module: resolvedModule || (specialDispatch ? 'SystemV157 special handler' : moduleName),
         status: status
       };
       appDependencies.push(record);
 
       if (status === 'resolved') {
-        if (!moduleUsers[resolvedModule]) moduleUsers[resolvedModule] = [];
-        moduleUsers[resolvedModule].push(id);
+        if (resolvedModule) {
+          if (!moduleUsers[resolvedModule]) moduleUsers[resolvedModule] = [];
+          moduleUsers[resolvedModule].push(id);
+        }
       } else {
         routeIssues.push(record);
       }
@@ -327,6 +341,10 @@
       moduleFor: function (id) {
         return H.SystemV157 && typeof H.SystemV157.moduleFor === 'function'
           ? H.SystemV157.moduleFor(id) : null;
+      },
+      canLaunch: function (id) {
+        return H.SystemV157 && typeof H.SystemV157.canLaunch === 'function'
+          ? H.SystemV157.canLaunch(id) === true : false;
       },
       modules: H
     });

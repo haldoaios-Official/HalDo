@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "8a4d845d26c66b194f426f9d637d169c3fd4801d",
+    "commit": "06e59acddf08e76ae20411d1d60479c5949a259e",
     "ref": "main"
   },
   "fileCount": 1030,
@@ -612,7 +612,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 19236
+      "size": 19965
     },
     {
       "path": "HalDo/apps/shared/haldo-assistant-core.js",
@@ -1830,7 +1830,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1108142
+      "size": 1108239
     },
     {
       "path": "index_alt.html",
@@ -6359,14 +6359,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6497
+      "size": 6840
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21573
+      "size": 22042
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6527,7 +6527,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 13179
+      "size": 14215
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -6772,7 +6772,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 19252
+      "size": 19186
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",

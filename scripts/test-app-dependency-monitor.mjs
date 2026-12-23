@@ -12,6 +12,7 @@ const appRegistry = [
   { id: 'mapped', n: 'Mapped app' },
   { id: 'missing', n: 'Missing target' },
   { id: 'unrouted', n: 'Unrouted app' },
+  { id: 'special', n: 'Special dispatcher app' },
   { id: 'direct', n: 'Duplicate direct app' }
 ];
 const modules = {
@@ -27,7 +28,8 @@ const H = {
     routes() { return ['mapped', 'missing']; },
     moduleFor(id) {
       return ({ mapped: 'MappedModule', missing: 'MissingModule' })[id] || null;
-    }
+    },
+    canLaunch(id) { return id === 'special'; }
   },
   ...modules
 };
@@ -78,6 +80,7 @@ const analysis = service.analyze({
   apps: appRegistry,
   routes: ['mapped', 'missing'],
   moduleFor: id => ({ mapped: 'MappedModule', missing: 'MissingModule' })[id] || null,
+  canLaunch: id => id === 'special',
   modules: H
 });
 assert.equal(analysis.summary.localScripts, 3);
@@ -86,11 +89,13 @@ assert.equal(analysis.summary.duplicateLocalScripts, 1);
 assert.equal(analysis.summary.loadedLocalScripts, 2);
 assert.equal(analysis.summary.missingLocalScripts, 1);
 assert.equal(analysis.summary.duplicateAppIds, 1);
-assert.equal(analysis.summary.resolvedAppTargets, 3);
+assert.equal(analysis.summary.resolvedAppTargets, 4);
 assert.equal(analysis.routeIssues.length, 2);
 assert.equal(analysis.routeIssues[0].id, 'missing');
 assert.equal(analysis.routeIssues[1].id, 'unrouted');
 assert.equal(analysis.appDependencies.find(item => item.id === 'mapped').module, 'MappedModule');
+assert.equal(analysis.appDependencies.find(item => item.id === 'special').status, 'resolved');
+assert.equal(analysis.appDependencies.find(item => item.id === 'special').module, 'SystemV157 special handler');
 assert.equal(JSON.stringify(analysis).includes('secret'), false, 'Query strings and credential-like values must not enter the report.');
 
 const report = await service.scan({ checkLocalResources: true });
@@ -104,9 +109,9 @@ assert.equal(report.summary.externalScripts, 1);
 assert.equal(report.summary.loadedLocalScripts, 2, 'The summary counts both loaded local references while HEAD requests stay deduplicated.');
 assert.equal(report.summary.missingLocalScripts, 1);
 assert.equal(report.summary.duplicateLocalScripts, 1);
-assert.equal(report.summary.registryApps, 5);
+assert.equal(report.summary.registryApps, 6);
 assert.equal(report.summary.duplicateAppIds, 1);
-assert.equal(report.summary.resolvedAppTargets, 3);
+assert.equal(report.summary.resolvedAppTargets, 4);
 assert.deepEqual(calls.map(call => new URL(call.url).pathname).sort(), ['/missing.js', '/ok.js']);
 assert.equal(H.Registry.featured, originalRegistry);
 assert.equal(H.Master, originalMaster);
