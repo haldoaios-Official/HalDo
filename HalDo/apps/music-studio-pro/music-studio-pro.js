@@ -15,14 +15,28 @@
     {id:'vocal',name:'Vocal Synth',kind:'synth',color:'#f97316',vol:.32,pan:0},
     {id:'piano',name:'Piano Roll',kind:'synth',color:'#60a5fa',vol:.48,pan:0}
   ];
+  var MAX_SONG_DURATION_SECONDS = 600;
+  var MAX_AUDIO_ASSET_BYTES = 20*1024*1024;
   var SONG_INSTRUMENTS = [
     {id:'tembur',name:'Tembûr'},{id:'daf',name:'Daf'},{id:'duduk',name:'Duduk'},
     {id:'saz',name:'Saz / Bağlama'},{id:'piano',name:'Klavier'},{id:'strings',name:'Streicher'},
-    {id:'guitar',name:'Gitarre'},{id:'synth',name:'Synthesizer'},{id:'drums',name:'Schlagzeug'}
+    {id:'guitar',name:'Gitarre'},{id:'synth',name:'Synthesizer'},{id:'drums',name:'Schlagzeug'},
+    {id:'oud',name:'Oud'},{id:'qanun',name:'Kanun'},{id:'ney',name:'Ney'},
+    {id:'darbuka',name:'Darbuka'},{id:'zurna',name:'Zurna'},{id:'kaval',name:'Kaval'},
+    {id:'flute',name:'Querflöte'},{id:'violin',name:'Violine'},{id:'cello',name:'Cello'},
+    {id:'bass',name:'E-Bass'},{id:'electric-guitar',name:'E-Gitarre'},
+    {id:'percussion',name:'Percussion'},{id:'tabla',name:'Tabla'},{id:'frame-drum',name:'Rahmentrommel'}
   ];
+  var SONG_PROFILE_PRESETS = {
+    'ezidi-fusion':{language:'ku-kmr',genre:'ezidi',mood:'spiritual',voice:'female',creationMode:'with-vocals',style:'traditional',regionalForm:'ezidi-folk',structure:'verse-chorus-bridge',instruments:['tembur','daf','duduk','saz','strings']},
+    'pop-vocal':{language:'de',genre:'pop',mood:'hopeful',voice:'female',creationMode:'with-vocals',style:'modern',regionalForm:'none',structure:'verse-chorus-bridge',instruments:['piano','guitar','strings','drums','synth']},
+    'cinematic':{language:'en',genre:'cinematic',mood:'epic',voice:'instrumental',creationMode:'instrumental-first',style:'orchestral',regionalForm:'none',structure:'cinematic-journey',instruments:['strings','piano','synth','cello','violin']},
+    'electronic':{language:'en',genre:'electronic',mood:'energetic',voice:'instrumental',creationMode:'instrumental-first',style:'electronic',regionalForm:'none',structure:'instrumental-build',instruments:['synth','drums','bass','percussion']}
+  };
   var DEFAULT = {
     projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
-    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',duration:120,bpm:110,instruments:['tembur','daf','duduk']},
+    artistPhotoId:'side-profile', customSongProfile:null,
+    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',profile:'auto',creationMode:'auto',style:'auto',regionalForm:'none',customStyle:'',structure:'auto',editSection:'full-song',voiceRange:'medium',voiceTone:'natural',voiceDelivery:'singing',voiceCount:1,keyScale:'auto',timeSignature:'auto',autoArrange:true,duration:180,bpm:110,instruments:['tembur','daf','duduk']},
     tracks: TRACKS.reduce(function (a,t) {
       a[t.id] = {steps:Array.from({length:16},function(){return false;}),vol:t.vol,pan:t.pan,mute:false,solo:false,send:.35};
       return a;
@@ -45,9 +59,20 @@
   function cleanSongDraft(raw){
     raw=raw&&typeof raw==='object'?raw:{};
     var languages=['de','en','ku-kmr','ku-sor','bad','gor','he','ar','fr','tr','es','it','la','ru'];
-    var genres=['world','ezidi','kurdish','pop','rock','rap','hiphop','rnb','classical','folk','electronic','cinematic','acoustic','jazz'];
+    var genres=['world','ezidi','kurdish','pop','rock','rap','hiphop','rnb','classical','folk','electronic','cinematic','acoustic','jazz','metal','reggae','blues','country','house','techno','ambient','orchestral','soundtrack','soul','gospel','latin','arabic','persian','lofi'];
     var moods=['emotional','hopeful','joyful','romantic','melancholic','epic','calm','dark','energetic','spiritual'];
-    var voices=['female','male','duet','choir','instrumental'];
+    var voices=['female','male','duet','duet-female-female','duet-male-male','duet-mixed','group-female','group-male','group-mixed','choir','call-response','lead-backing','instrumental'];
+    var profiles=['auto','ezidi-fusion','pop-vocal','cinematic','electronic','custom'];
+    var creationModes=['auto','description-to-song','lyrics-to-song','instrumental-first','voice-first','hummed-melody','single-track','midi-notes','develop-existing','section-replace','style-variants','karaoke','extend-song','with-vocals'];
+    var styles=['auto','traditional','modern','world-fusion','acoustic','orchestral','cinematic','electronic','live-band','lofi','minimal','dance','arabesk','turku','halay','zeybek','horon','makam','fasıl','dengbej','kilam','govend','dabke','maqam','tarab','flamenco','fado','sevdalinka','salsa','cumbia','samba','tango','highlife','amapiano','gamelan','qawwali','bhajan','k-pop'];
+    var regionalForms=['none','turku','arabesk','halay','zeybek','horon','uzun-hava','kirik-hava','bozlak','hoyrat','gurbet-havasi','agıt','ninni','deyis','semah','bar','karsilama','bengi','ciftetelli','oyun-havasi','teke-zortlatmasi','makam','fasıl','taksim','pesrev','saz-semaisi','sufi','mehter','dengbej','kilam','stran','govend','qewl','beyt','dabke','zajal','iraqi-maqam','khaleeji','malouf','rai','chaabi','gnawa','mugham','sevdalinka','kolo','cocek','iso-polyphony','flamenco','fado','gamelan','dangdut','pansori','qawwali','bhangra','salsa','son-cubano','cumbia','vallenato','merengue','bossa-nova','tango','mariachi','reggae','dancehall','calypso','soca','kompa','blues','jazz','gospel','country','bluegrass','funk','disco','house','techno','trance','drum-and-bass','dubstep','uk-garage'];
+    var structures=['auto','verse-chorus','verse-chorus-bridge','instrumental-build','cinematic-journey','ambient-evolving'];
+    var editSections=['full-song','intro','verse','pre-chorus','chorus','bridge','solo','break','outro'];
+    var voiceRanges=['low','medium','high','custom'];
+    var voiceTones=['natural','soft','powerful','raspy','clear','airy','warm','bright','dark','emotional','restrained'];
+    var voiceDeliveries=['singing','rap','spoken','humming','yodel','call-response','traditional-ornamentation'];
+    var keys=['auto','C major','G major','D major','A major','E major','F major','Bb major','A minor','E minor','D minor','G minor','C minor'];
+    var timeSignatures=['auto','4/4','3/4','6/8','2/4'];
     var selected=Array.isArray(raw.instruments)?raw.instruments.filter(function(id){return SONG_INSTRUMENTS.some(function(item){return item.id===id;});}):DEFAULT.songDraft.instruments.slice();
     return {
       prompt:String(raw.prompt||'').slice(0,4000),
@@ -56,12 +81,39 @@
       genre:genres.indexOf(raw.genre)>=0?raw.genre:'world',
       mood:moods.indexOf(raw.mood)>=0?raw.mood:'emotional',
       voice:voices.indexOf(raw.voice)>=0?raw.voice:'female',
-      duration:Math.max(10,Math.min(180,Number(raw.duration)||120)),
+      profile:profiles.indexOf(raw.profile)>=0?raw.profile:'auto',
+      creationMode:creationModes.indexOf(raw.creationMode)>=0?raw.creationMode:'auto',
+      style:styles.indexOf(raw.style)>=0?raw.style:'auto',
+      regionalForm:regionalForms.indexOf(raw.regionalForm)>=0?raw.regionalForm:'none',
+      customStyle:String(raw.customStyle||'').slice(0,500),
+      structure:structures.indexOf(raw.structure)>=0?raw.structure:'auto',
+      editSection:editSections.indexOf(raw.editSection)>=0?raw.editSection:'full-song',
+      voiceRange:voiceRanges.indexOf(raw.voiceRange)>=0?raw.voiceRange:'medium',
+      voiceTone:voiceTones.indexOf(raw.voiceTone)>=0?raw.voiceTone:'natural',
+      voiceDelivery:voiceDeliveries.indexOf(raw.voiceDelivery)>=0?raw.voiceDelivery:'singing',
+      voiceCount:Math.max(1,Math.min(16,Math.floor(Number(raw.voiceCount)||1))),
+      keyScale:keys.indexOf(raw.keyScale)>=0?raw.keyScale:'auto',
+      timeSignature:timeSignatures.indexOf(raw.timeSignature)>=0?raw.timeSignature:'auto',
+      autoArrange:raw.autoArrange!==false,
+      duration:Math.max(30,Math.min(MAX_SONG_DURATION_SECONDS,Number(raw.duration)||180)),
       bpm:Math.max(40,Math.min(240,Number(raw.bpm)||110)),
       instruments:selected.slice(0,SONG_INSTRUMENTS.length),
       lastMode:['local-instrumental','ai-lyrics','ai-audio'].indexOf(raw.lastMode)>=0?raw.lastMode:'',
       lastGeneratedAt:String(raw.lastGeneratedAt||'').slice(0,40),
       lastGeneratedAudioAssetId:String(raw.lastGeneratedAudioAssetId||'').slice(0,100)
+    };
+  }
+  function cleanSongProfile(raw){
+    if(!raw||typeof raw!=='object')return null;
+    var draft=cleanSongDraft(raw);
+    return {
+      name:String(raw.name||'Mein Klangprofil').trim().slice(0,60)||'Mein Klangprofil',
+      language:draft.language,genre:draft.genre,mood:draft.mood,voice:draft.voice,
+      creationMode:draft.creationMode,style:draft.style,regionalForm:draft.regionalForm,
+      customStyle:draft.customStyle,structure:draft.structure,editSection:draft.editSection,
+      voiceRange:draft.voiceRange,voiceTone:draft.voiceTone,voiceDelivery:draft.voiceDelivery,
+      voiceCount:draft.voiceCount,keyScale:draft.keyScale,timeSignature:draft.timeSignature,
+      autoArrange:draft.autoArrange,duration:draft.duration,bpm:draft.bpm,instruments:draft.instruments.slice()
     };
   }
   function load(source){
@@ -71,6 +123,8 @@
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
       state.selected=['song','sequencer','arrangement','piano','mixer','master','audio'].indexOf(saved.selected)>=0?saved.selected:'sequencer';
       state.songDraft=cleanSongDraft(saved.songDraft);
+      state.artistPhotoId=['portrait','side-profile','selfie','three-quarter-profile'].indexOf(saved.artistPhotoId)>=0?saved.artistPhotoId:'side-profile';
+      state.customSongProfile=cleanSongProfile(saved.customSongProfile);
       state.audioAssets=Array.isArray(saved.audioAssets)?saved.audioAssets.filter(function(a){return a&&typeof a.id==='string'&&typeof a.name==='string';}).slice(0,200).map(function(a){return {id:a.id.slice(0,100),name:a.name.slice(0,180),type:String(a.type||'audio/*').slice(0,100),size:Math.max(0,Number(a.size)||0),duration:Math.max(0,Number(a.duration)||0),channels:Math.max(0,Number(a.channels)||0),sampleRate:Math.max(0,Number(a.sampleRate)||0)};}):[];
       state.audioClips=Array.isArray(saved.audioClips)?saved.audioClips.filter(function(c){return c&&typeof c.id==='string'&&typeof c.assetId==='string'&&state.audioAssets.some(function(a){return a.id===c.assetId;});}).slice(0,64).map(function(c){var asset=state.audioAssets.find(function(a){return a.id===c.assetId;});var duration=asset?Math.max(0.01,Number(asset.duration)||0.01):0.01;var trimStart=Math.max(0,Math.min(duration-0.01,Number.isFinite(Number(c.trimStart))?Number(c.trimStart):0));var trimEnd=Math.max(trimStart+0.01,Math.min(duration,Number.isFinite(Number(c.trimEnd))?Number(c.trimEnd):duration));return {id:c.id.slice(0,100),assetId:c.assetId.slice(0,100),bar:Math.max(0,Math.min(7,Math.floor(Number(c.bar)||0))),gain:Math.max(0,Math.min(1,Number.isFinite(Number(c.gain))?Number(c.gain):0.8)),pan:Math.max(-1,Math.min(1,Number.isFinite(Number(c.pan))?Number(c.pan):0)),trimStart:trimStart,trimEnd:trimEnd};}):[];
       state.bars=[1,2,4,8].indexOf(Number(saved.bars))>=0?Number(saved.bars):4;
@@ -329,14 +383,14 @@
         if(ArrayBuffer.isView(data))return Promise.resolve(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
         return Promise.reject(new Error('Gespeicherte Audio-Daten haben ein unbekanntes Format.'));
       }
-      function addAudioClip(assetId){
+      function addAudioClip(assetId,preferredBar){
         if(!isWindowActive())return false;
         var asset=state.audioAssets.find(function(a){return a.id===assetId;});
         if(!asset){say('Audiodatei nicht gefunden.');return false;}
         if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return false;}
         var used=state.audioClips.map(function(c){return c.bar;}),bar=0;
-        while(bar<8&&used.indexOf(bar)>=0)bar++;
-        if(bar>=8)bar=0;
+        if(Number.isInteger(preferredBar))bar=Math.max(0,Math.min(7,preferredBar));
+        else{while(bar<8&&used.indexOf(bar)>=0)bar++;if(bar>=8)bar=0;}
         var clip={id:'clip-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),assetId:assetId,bar:bar,gain:.8,pan:0,trimStart:0,trimEnd:Math.max(.01,Number(asset.duration)||.01)};
         state.audioClips.push(clip);
         if(!save()){
@@ -377,7 +431,7 @@
         var allowed=/\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm)$/i.test(file.name||'');
         if(!(String(file.type||'').toLowerCase().startsWith('audio/')||allowed)){say('Nicht unterstütztes Audioformat. Bitte WAV, MP3, M4A, AAC, OGG, OPUS oder FLAC wählen.');return;}
         if(file.size<44){say('Die Audiodatei ist leer oder beschädigt.');return;}
-        if(file.size>20*1024*1024){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
+        if(file.size>MAX_AUDIO_ASSET_BYTES){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
         var decodeCtx=null,assetId=null,mediaStored=false;
         try{
           if(!isWindowActive())return;
@@ -388,7 +442,7 @@
           if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
           decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
           if(!isWindowActive())return;
-          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
+          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
 
           assetId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
           var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
@@ -399,7 +453,7 @@
           if(!isWindowActive())throw new Error('Das Studiofenster wurde während der Audio-Speicherung geschlossen.');
           state.audioAssets.push({id:assetId,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           if(options.addToArrangement){
-            if(!addAudioClip(assetId))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
+            if(!addAudioClip(assetId,options.arrangementBar))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
           }else{
             if(!save())throw new Error('Die Audiodatei konnte nicht dauerhaft im Musikprojekt gespeichert werden.');
             render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
@@ -487,7 +541,7 @@
           active.ondataavailable=function(event){
             if(!event.data||event.data.size<=0||token!==recordingToken)return;
             recordingBytes+=event.data.size;
-            if(recordingBytes>20*1024*1024){
+            if(recordingBytes>MAX_AUDIO_ASSET_BYTES){
               cancelMicrophoneRecording();
               say('Mikrofonaufnahme verworfen: Die lokale Audio-Grenze von 20 MiB wurde erreicht.');
               return;
@@ -525,12 +579,12 @@
           recordingStarting=false;
           updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
           say('Mikrofonaufnahme läuft. Mit „Aufnahme beenden“ wird sie lokal gespeichert.');
-          // Stop automatically before the existing 180-second import limit.
+          // Stop automatically before the 10-minute long-form import limit.
           recordingGuardTimer=setTimeout(function(){
             if(token!==recordingToken)return;
             say('Maximale Aufnahmelänge erreicht; die Aufnahme wird lokal abgeschlossen.');
             stopMicrophoneRecording(false);
-          },178500);
+          },598500);
         }catch(error){
           if(active){active.ondataavailable=null;active.onstop=null;active.onerror=null;}
           stopStreamTracks(stream);
@@ -620,7 +674,7 @@
             decodeCtx=new AC();
             for(var i=0;i<records.length;i++){
               var media=records[i],decoded=await decodeCtx.decodeAudioData(await mediaToArrayBuffer(media.data));
-              if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)
+              if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)
                 throw new Error('Audio-Dauer ist ungültig oder überschreitet 180 Sekunden: '+media.name);
               if(Math.abs(decoded.duration-media.duration)>Math.max(.15,media.duration*.02))
                 throw new Error('Audio-Dauer stimmt nicht mit dem Manifest überein: '+media.name);
