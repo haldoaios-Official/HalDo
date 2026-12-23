@@ -758,7 +758,7 @@ try{
   assert.equal(await win.getAttribute('data-haldo-app-window-rail'),null);
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   assert.deepEqual(await page.evaluate(key=>window.HalDo.Experience.getAppSettings(key),appKey),{
-    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global',windowRail:'global'
+    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global',windowRail:'global',fontFamily:'global',fontSize:'global',iconSize:'global',accentColor:''
   });
   await prefsAppPanel.locator('[data-hde-app-close]').click();
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
