@@ -1333,7 +1333,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 99787
+      "size": 100104
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -6366,7 +6366,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 40258
+      "size": 40237
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
