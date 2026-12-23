@@ -213,7 +213,7 @@
       "type": "GitHub Actions Workflow",
       "area": "Visual Asset Integrity",
       "status": "quality-tooling",
-      "size": 1856
+      "size": 2145
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
