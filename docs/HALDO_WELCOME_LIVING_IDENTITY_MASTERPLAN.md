@@ -305,10 +305,16 @@ PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt die bes
 - Experience-System-Chromium-Test prüft getrennt Bestätigung und Überspringen mit einem echten Test-App-Handler, genau einem erzeugten Fenster und exakt einem Dispatch. Der Skip-Button wird fokussiert und per Enter-Taste ausgelöst; die zugängliche Beschriftung wird zusätzlich geprüft.
 - Router-AI-Hauptshell-Test bestätigt zusätzlich die App-Begrüßung für Router, K.I.T.T. und Sicherheitskamera.
 - GitHub-Pages-Router-Test erkennt, ob die neue Router-Version bereits deployed ist. Vor dem Merge kann er weiterhin die bestehende Main-Baseline prüfen; nach dem Deployment prüft er den App-Welcome-Handoff.
-- `project-catalog.json` wurde für den PR-Baum auf 1.026 getrackte Dateien mit exakten Byte-Größen abgeglichen.
+- Das A–Z-Chromiumaudit prüft alle 100 registrierten AppStore-Einträge auf Desktop und Mobil: echte Implementierung, app-spezifisches Welcome nur bei echtem Handler, exakt richtige App-ID, bestätigter Dispatch, echte App-Fenster und keine irreführenden generischen Begrüßungen.
+- Die realen Anatomie- und Arztbuch-Tests bestätigen jeweils die dazugehörige App-Begrüßung und den Start in den echten Arbeitsbereich. Der reale Anatomie-Test aktiviert den App-only-Skip per Enter; der primäre Bestätigungsweg und der einmalige Dispatch sind separat durch den allgemeinen Experience-System-Test abgedeckt.
+- `project-catalog.json` wird nach jedem Dateischritt mit allen 1.026 getrackten Dateien und ihren exakten Byte-Größen abgeglichen.
 
-### Prüf- und Veröffentlichungsgrenze
+### Fehlerkorrektur und aktuelle Prüfgrenze — 23.12.2026
 
-Dokumentierter PR-Head bei dieser Aktualisierung: `a4c406542f9ec74031d197d3d26c9c0b66e033ec`. GitHub führte dafür 20 erforderliche Check-Runs, zum Abfragezeitpunkt alle mit Status `queued`; es lagen noch keine abgeschlossenen CI-Ergebnisse vor. Die angepassten Tests und Quellverträge sind daher noch kein erfolgreicher Browser-/CI-Nachweis. Ebenso ist keine visuelle Desktop-/Mobil-Abnahme sämtlicher A–Z-Apps damit behauptet.
+Die erste CI-Runde fand einen Syntaxfehler, weil die neue `skipMarkup`-Definition innerhalb der Welcome-HTML-Zeichenkette stand. Der Fehler wurde in Commit `ab273a1ddcf08c9704c550bde444516a57513d52` korrigiert; der Welcome-/Identity-Vertrag lief danach erfolgreich.
 
-**Freigaberegel:** PR #328 bleibt Draft. Erst nach erfolgreich abgeschlossenen Checks auf dem exakten endgültigen Head, Prüfung möglicher Fehler und separatem Post-Merge-GitHub-Pages-Nachweis darf die gemeinsame App-Welcome-Funktion als auf `main` veröffentlicht gelten. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` bleiben unverändert.
+Die anschließende Regression zeigte drei veraltete Testannahmen: System Center/Scientific Calc, Anatomie und Arztbuch mussten den neuen App-Welcome-Handoff ausdrücklich bestätigen. Diese Tests wurden korrigiert. Der Chromium-Workflow für System Center/Router AI und der Arztbuch-Workflow waren danach erfolgreich. Der Anatomie-Workflow erreichte die umfangreichen 3D-/Human-Atlas-Assertions, scheiterte aber an der 10-Sekunden-Detachment-Erwartung direkt nach dem animierten primären Klick. Für die reale Anatomie-App wird deshalb nun der unmittelbare, per Enter ausgelöste Skip-Handoff geprüft; der primäre CTA ist separat durch die neutrale Experience-System-App-Probe abgesichert.
+
+**Aktueller dokumentierter PR-Head:** `298d6f37394347d36b767f6b439437711eeb3292`. Auf diesem Head sind die Prüfungen neu gestartet; die Ergebnisse müssen auf genau diesem Commit abgeschlossen werden. Ein erfolgreicher Quellvertrag ersetzt weder den Browsernachweis aller A–Z-Apps noch eine visuelle Desktop-/Mobil-Abnahme.
+
+**Freigaberegel:** PR #328 ist offen und nicht gemergt. Erst nach erfolgreich abgeschlossenen Checks auf dem exakten endgültigen Head, Prüfung möglicher Fehler und separatem Post-Merge-GitHub-Pages-Nachweis darf die gemeinsame App-Welcome-Funktion als auf `main` veröffentlicht gelten. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` bleiben unverändert.

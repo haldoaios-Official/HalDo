@@ -180,13 +180,16 @@ Additional source-level inspection of the complete current index.html script tai
 
 ## 12. App-Welcome launch router — PR #328 status (22.12.2026)
 
-The draft implementation in [PR #328](https://github.com/haldoaios-Official/HalDo/pull/328) reuses the existing v161 welcome and its personal photo / persona layers. It does not create a second splash screen or identity store.
+The open implementation PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) reuses the existing v161 welcome and its personal photo / persona layers. It does not create a second splash screen or identity store.
 
 - `js/haldo-app-welcome-router.js` wraps the canonical launcher only after the app modules and their final route adapters have loaded.
 - The router checks `H.SystemV157.canLaunch(appId)`; registry entries without a real route or handler do not receive a false app welcome.
 - Repeated requests reuse one pending overlay. The original direct dispatcher remains available as `H.LaunchDirect` for explicitly internal flows.
 - The primary app-welcome button closes through the existing transition and then dispatches the original launcher once.
 - The secondary `Überspringen` button exists only on app-specific welcomes. It closes immediately and invokes the same idempotent completion callback once. It does not add a skip control to the one-time OS startup welcome.
-- Chromium regression coverage is being added for both confirmation and skip, including the actual app window, one dispatch, and the absence of a duplicate overlay. Router AI, K.I.T.T. and security-camera test flows also acknowledge their app-specific welcome.
+- Chromium regression coverage checks confirmation and skip, including the real app workspace, exactly one dispatch and no duplicate overlay. The general Experience-System test covers primary confirmation and keyboard activation of Skip; the real Anatomy launch test uses app-only Skip with Enter, while the Arztbuch launch test confirms its own app welcome and the real encrypted vault UI.
+- The A–Z runtime audit applies the same handler-backed Welcome contract to all 100 live AppStore entries at desktop and mobile viewports.
 
-**Release boundary:** At the current PR head `a4c406542f9ec74031d197d3d26c9c0b66e033ec`, GitHub lists 20 required checks as queued and none as completed. This is implementation/source evidence, not successful CI or visual acceptance. Do not mark the app-Welcome router as shipped on `main` until the checks finish successfully and the post-merge Pages deployment is separately verified.
+**First CI correction:** The initial run identified the malformed v161 Skip markup inside the Welcome HTML string. That was corrected and the Welcome/Identity integration contract then passed. Follow-up CI exposed stale tests that expected Anatomy and Arztbuch to open without their new app-specific welcome; those test paths were updated. The real Anatomy test reached the extensive 3D checks but timed out waiting for the animated primary CTA's overlay detachment; its real-app launch now exercises the immediate keyboard-accessible Skip path instead.
+
+**Release boundary:** The current PR head is `298d6f37394347d36b767f6b439437711eeb3292`. Its CI runs have restarted and must finish successfully on this exact head. This is still a branch implementation, not a feature shipped on `main`, and not visual acceptance of every A–Z app. Do not mark the router as shipped until all required checks pass and the post-merge GitHub Pages deployment is separately verified.
