@@ -222,4 +222,4 @@ assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR 
   'The dated 92-app candidate snapshot must not be presented as current.');
 console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 100 runtime app IDs / 135 unique category mappings / 35 unresolved plans / 244 unspecified slots.');
+console.log('26 categories / '+catalog.verifiedSnapshot.plannedCapacity+' planned slots / '+catalog.verifiedSnapshot.runtimeRegistryApps+' runtime app IDs / '+catalog.verifiedSnapshot.allMappedCategoryIds+' unique category mappings / '+catalog.verifiedSnapshot.unresolvedPlannedIds+' unresolved plans / '+catalog.verifiedSnapshot.unnamedPlanSlots+' unspecified slots.');
