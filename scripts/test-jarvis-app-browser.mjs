@@ -77,7 +77,7 @@ try{
   });
   assert.equal(jarvisPhoto.app,'jarvis');
   assert.ok(['portrait','side-profile','selfie','three-quarter-profile'].includes(jarvisPhoto.photoId));
-  assert.match(jarvisPhoto.path,/^\\/assets\\/avatars\\/personal\\/haldo-(portrait|side-profile|selfie|three-quarter-profile)\\.webp$/);
+  assert.equal(jarvisPhoto.path,'/assets/avatars/personal/haldo-'+jarvisPhoto.photoId+'.webp');
   assert.ok(jarvisPhoto.width>=56&&jarvisPhoto.height>=56,'Jarvis must show a readable personal profile photo inside its app workspace.');
   assert.ok(jarvisPhoto.alt.length>0,'Jarvis personal photo must have an accessible alternative text.');
   pass('Jarvis zeigt das persönliche Foto aus der gemeinsamen PersonalPhotoLibrary groß im App-Arbeitsbereich.');
