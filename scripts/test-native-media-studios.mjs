@@ -77,6 +77,15 @@ try {
         }
       },
       Toast: {show() {}},
+      PersonalPhotoLibrary: {
+        sync(root, appId) {
+          window.__hldpPhotoSyncCalls = window.__hldpPhotoSyncCalls || [];
+          root.querySelectorAll('img[data-avatar-photo]').forEach(image => {
+            image.dataset.hldpPhotoSynced = appId;
+          });
+          window.__hldpPhotoSyncCalls.push({appId, count:root.querySelectorAll('img[data-avatar-photo]').length});
+        }
+      },
       Registry: {featured:[]},
       Launch(app) { if (app && app.open) app.open(); }
     };
@@ -100,6 +109,21 @@ try {
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
+  const musicCyborgPhoto = musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await musicCyborgPhoto.waitFor({state:'attached'});
+  assert.equal(await musicCyborgPhoto.getAttribute('data-avatar-app'),'music-studio');
+  assert.equal(await musicCyborgPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  const musicStageToggle = musicWorld.locator('[data-hldp-toggle]');
+  await musicStageToggle.click();
+  assert.equal(await musicStageToggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await musicWorld.locator('[data-hldp-body]').evaluate(node=>node.hidden),true);
+  await musicStageToggle.click();
+  assert.equal(await musicWorld.locator('[data-hldp-body]').evaluate(node=>node.hidden),false);
+  await page.setViewportSize({width:390,height:844});
+  const mobileMusicStage = await musicWorld.evaluate(node=>({clientWidth:node.clientWidth,scrollWidth:node.scrollWidth}));
+  assert.ok(mobileMusicStage.scrollWidth<=mobileMusicStage.clientWidth+1,'Live Production World must not overflow at 390px: '+JSON.stringify(mobileMusicStage));
+  await page.setViewportSize({width:1440,height:1000});
+  pass('Music Live Stage: persönliches Cyborg-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
@@ -253,6 +277,10 @@ try {
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reducedMotionAnimation = await musicCyborgPhoto.evaluate(image=>getComputedStyle(image).animationName);
+  assert.equal(reducedMotionAnimation,'none','Studio-Cyborg darf bei reduzierter Bewegung keine Animation starten.');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
@@ -985,6 +1013,14 @@ try {
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
   assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
+  const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await videoCyborgPhoto.waitFor({state:'attached'});
+  assert.equal(await videoCyborgPhoto.getAttribute('data-avatar-app'),'video-studio');
+  assert.equal(await videoCyborgPhoto.getAttribute('data-hldp-photo-synced'),'video-studio');
+  const photoSyncCalls = await page.evaluate(()=>window.__hldpPhotoSyncCalls);
+  assert.ok(photoSyncCalls.some(call=>call.appId==='music-studio'&&call.count===1));
+  assert.ok(photoSyncCalls.some(call=>call.appId==='video-studio'&&call.count===1));
+  pass('Video Live Stage: persönliche Cyborg-Identität verwendet das bestehende appbezogene Video-Studio-Fotoprofil.');
   // The host window is inserted before the production module's 60 ms listener setup.
   await page.waitForTimeout(140);
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
