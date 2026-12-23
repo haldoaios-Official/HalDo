@@ -12,7 +12,7 @@
 | Originales Markenporträt | 1 | `logo.png`, unverändert; wird in der Haupt-Shell und als Fallback verwendet |
 | Persönliche Fotoansichten | 4 | WebP-Anzeigederivate, jeweils 240 × 320 px |
 | Cyborg-Konzeptbild | 1 | `cyborg.png`, im Git-Baum vorhanden, aber nicht direkt im aktuellen Haupt-`index.html` referenziert |
-| Kosmische Hintergrund-SVGs | 4 | Lokale 16:9-SVG-Dateien, katalogisiert; nicht direkt in den Haupt-Welcome eingebunden |
+| Kosmische Hintergrund-SVGs | 4 | Lokale 16:9-SVG-Dateien, als vier auswählbare Motive im gemeinsamen Live-Wallpaper-Dialog integriert |
 | Quarantänisierte Dateien | 2 | `earth.png` (JPEG-Signatur trotz PNG-Endung) und `haldo-face.jpg` (ISO-BMFF-/HEIC-ähnlicher Header) – beide nicht im Hauptindex oder in der PersonalPhotoLibrary |
 
 Die vier persönlichen Ansichten sind:
@@ -38,11 +38,13 @@ Unter `assets/images/cosmic-wallpapers/` liegen vier selbstenthaltende SVG-Datei
 - Goldene Nebelwelt.
 - Milchstraße mit Ringwelt.
 
-Der Integrity-Test prüft exakte Dateigröße und Git-Blob-SHA sowie SVG-Sicherheit: kein `script`, kein `foreignObject` und keine externen `href`-/Bild-Referenzen. Diese Dateien sind lokal verfügbar, aber nicht durch diesen Katalog als bereits im Welcome sichtbare Hintergründe freigegeben.
+Die vier Motive sind in `js/haldo-live-wallpaper.js` als echte Auswahloptionen der gemeinsamen Wallpaper-Galerie registriert. Der unveränderte Standard bleibt `original`: das animierte HalDo-3D-Sonnensystem. Ein Nutzer kann stattdessen eine der vier lokalen Bildwelten auswählen; die Auswahl wird auf diesem Gerät gespeichert. Die Dateien werden daher als integrierte, auswählbare Wallpaper geführt – nicht als automatisch aktives Welcome-Hintergrundbild.
+
+Der Integrity-Test prüft exakte Dateigröße und Git-Blob-SHA sowie SVG-Sicherheit: kein `script`, kein `foreignObject` und keine externen `href`-/Bild-Referenzen. Der vorhandene Playwright-/Chromium-Test für Live Wallpaper prüft zusätzlich, dass alle vier lokalen Dateien geladen werden, alle fünf Optionen (einschließlich Original-Kosmos) einzeln auswählbar sind, die Wahl nach Reload erhalten bleibt, der transparente 3D-Canvas über dem Bildmotiv liegt, `prefers-reduced-motion` greift und ein lokal importiertes Galerie-Bild ebenfalls persistent auswählbar ist.
 
 ## 4. Gemeinsame Welcome- und Identitätsmodule
 
-Diese sechs JavaScript-Module werden durch die aktuelle Haupt-`index.html` geladen und sind mit Größe und Git-Blob-SHA im Manifest verankert:
+Diese sieben JavaScript-Module werden durch die aktuelle Haupt-`index.html` geladen und sind mit Größe und Git-Blob-SHA im Manifest verankert:
 
 | Modul | Aufgabe | Grenze |
 |---|---|---|
@@ -52,6 +54,7 @@ Diese sechs JavaScript-Module werden durch die aktuelle Haupt-`index.html` gelad
 | `haldo-living-identity.js` | Identitätsrollen und animierte Avatar-Oberfläche | Kein vollständiger rigged 3D-Körper |
 | `haldo-identity-bridge.js` | Gemeinsame Identitätsereignisse | Keine zweite AI-/Voice-Engine |
 | `haldo-app-welcome-router.js` | Gemeinsamer App-Welcome-Router | Keine zweite Welcome-Implementierung |
+| `haldo-live-wallpaper.js` | Gemeinsamer Live-Wallpaper-Auswahldialog mit vier lokalen Bildwelten und lokalem Galerie-Import | Originaler 3D-Kosmos bleibt Standard; Auswahl bleibt lokal auf dem Gerät |
 
 Die beiden Welcome-Bewegungsmodule und Living Identity enthalten `prefers-reduced-motion`-Rücksichtnahme. Der Test prüft die tatsächliche Referenz aus der Haupt-Shell und nicht nur die Dateiexistenz.
 
@@ -71,8 +74,8 @@ sind auf dem geprüften Main-Stand nicht im Git-Baum vorhanden. Sie werden nicht
 1. Existenz, exakte Byte-Länge und Git-Blob-SHA für alle aktiven und quarantänisierten Bild- sowie JavaScript-Dateien.
 2. PNG-/WebP-Dateisignaturen und 16:9-SVG-Struktur.
 3. Das Vier-Foto-Verzeichnis der PersonalPhotoLibrary, seine App-Profile und den unveränderten Logo-Fallback.
-4. Die sechs tatsächlichen Script-Referenzen in `index.html`.
-5. Reduced-Motion-Regeln und den Ausschluss externer SVG-Referenzen.
+4. Die sieben tatsächlichen Script-Referenzen in `index.html`, darunter den registrierten Live-Wallpaper-Auswahlpfad für alle vier SVG-Motive.
+5. Reduced-Motion-Regeln und den Ausschluss externer SVG-Referenzen; der separate Live-Wallpaper-Chromium-Test prüft darüber hinaus Auswahl, Persistenz, Galerie-Import und 3D-Hintergrund-Ebenen.
 6. Das Quarantäne- und Fehlend-Register für `earth.png`, `haldo-face.jpg`, beide Welcome-Referenzen und die noch fehlende männliche GLB-Datei.
 
 **Nicht behauptet werden:** visuelle Abnahme auf jedem Desktop-/Mobilgerät, perfekte Bildausschnitte in jeder App, ein fertiger persönlicher 3D-Körper, fotorealistische Cyborg-/Android-Modelle oder klinisch geprüfte Anatomie. Der Dateiintegritätstest ersetzt keinen Screenshot- und Bedienungstest.
