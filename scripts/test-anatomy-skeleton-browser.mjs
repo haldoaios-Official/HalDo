@@ -61,8 +61,10 @@ try{
   const node=document.getElementById('haldo-v161-welcome');
   return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='anatomy';
  },null,{timeout:10000});
- await anatomyWelcome.locator('.h161-button').click();
- await anatomyWelcome.waitFor({state:'detached',timeout:10000});
+ const anatomySkip=anatomyWelcome.locator('.h161-skip');
+ await anatomySkip.focus();
+ await anatomySkip.press('Enter');
+ await anatomyWelcome.waitFor({state:'detached',timeout:5000});
  // The direct app route opens the actual viewer; the root assertion below verifies the real workspace.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
