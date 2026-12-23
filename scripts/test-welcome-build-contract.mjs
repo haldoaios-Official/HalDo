@@ -90,6 +90,14 @@ assert.ok(welcome.includes('if(skipEl)skipEl.disabled=true;')&&welcome.includes(
 
 
 const motion = read('js/haldo-welcome-motion.js');
+assert.ok(motion.includes('grid-template-areas:')&&motion.includes('"brand brand"')&&motion.includes('"portrait tawusi"'),
+  'The existing shared Welcome motion module must provide the modern desktop split composition.');
+assert.ok(motion.includes('@media(max-width:920px)')&&motion.includes('grid-template-columns:minmax(0,1fr)')&&motion.includes('"portrait"'),
+  'The same Welcome must collapse into a single-column mobile composition.');
+assert.ok(motion.includes('grid-template-columns:repeat(2,minmax(0,1fr))')&&motion.includes('max-width:360px'),
+  'Photo and persona controls must remain legible on narrow mobile screens.');
+assert.ok(motion.includes('prefers-reduced-motion:reduce'),
+  'The modern Welcome layout must keep its reduced-motion support.');
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');
