@@ -101,7 +101,7 @@ assert.ok(calls.every(call => new URL(call.url).origin === window.location.origi
 assert.ok(calls.every(call => !new URL(call.url).search));
 assert.equal(report.summary.localScripts, 3);
 assert.equal(report.summary.externalScripts, 1);
-assert.equal(report.summary.loadedLocalScripts, 1);
+assert.equal(report.summary.loadedLocalScripts, 2, 'The summary counts both loaded local references while HEAD requests stay deduplicated.');
 assert.equal(report.summary.missingLocalScripts, 1);
 assert.equal(report.summary.duplicateLocalScripts, 1);
 assert.equal(report.summary.registryApps, 5);
