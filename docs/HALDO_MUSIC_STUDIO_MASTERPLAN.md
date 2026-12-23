@@ -317,9 +317,9 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Der vorhandene Pattern-/Synth-Mixdown bleibt im Browser aus Speicherschutzgründen auf höchstens 180 Sekunden beschränkt. Ein mehrminütiger Master-WAV-Renderer, Stem-Render und Langform-DAW-Timeline sind eigene offene Ausbaustufen.
 - Song-Composer: Startwege, regionale Stil-/Formauswahl, Stimmlage, Klangfarbe, Gesangstechnik, Stimmenanzahl, gezielter Songabschnitt, Songstruktur, Tonart, Taktart und automatische Arrangement-Wünsche.
 - Produktionsprofile: Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic; ein eigenes Profil kann unter Namen gespeichert, angewendet und im Projekt weiterverwendet werden.
-- Künstlerdarstellung: Auswahl der vier freigegebenen persönlichen HalDo-Porträts aus der gemeinsamen PersonalPhotoLibrary; dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung.
+- Künstlerdarstellung: Auswahl der vier freigegebenen persönlichen HalDo-Porträts aus der gemeinsamen PersonalPhotoLibrary; dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung. Ein zusätzlicher Studio-Button öffnet die gemeinsame `HalDo.LivingIdentity`-Engine für die vorhandene Human-/Cyborg-Figur mit Atmung, Blinzeln und animiertem Sprechmund.
 
-**Grenze:** Ein animierter Porträt-Rahmen ist noch keine echte Gesichtsanimation. Fotorealistische Kopf-/Augen-/Mund-Rigging, Blicksteuerung, Phonem-/Visem-Mapping und Audio-Lippensynchronisation sind nicht umgesetzt.
+**Grenze:** Die eigene Fotografie wird nicht zu einem fotorealistischen 3D-Kopf rigged und erhält selbst noch keine Augen-/Mundbewegung oder Audio-Lippensynchronisation. Diese Animationen gehören aktuell zur separaten, gemeinsamen Human-/Cyborg-Figur in `HalDo.LivingIdentity`.
 
 ### A–Z Masterliste – verbindliche Produktspezifikation
 
