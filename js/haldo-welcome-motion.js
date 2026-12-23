@@ -225,6 +225,8 @@
       #${OVERLAY_ID} .h161-skip{grid-area:skip;justify-self:start;margin:0}
       #${OVERLAY_ID} .h161-small{grid-area:small;margin:0;text-align:left}
       @media(max-width:920px){
+        /* The legacy root starfield used inset:-20%, widening the overlay scroll box. */
+        #${OVERLAY_ID}::before{inset:0!important;animation:none!important}
         #${OVERLAY_ID} .h161-shell{
           width:min(100%,760px);max-height:calc(100dvh - 24px);
           grid-template-columns:minmax(0,1fr);
