@@ -6247,7 +6247,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7053
+      "size": 7054
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
