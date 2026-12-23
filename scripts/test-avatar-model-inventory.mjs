@@ -16,7 +16,7 @@ const human3dEngine = readFileSync(human3dEnginePath, 'utf8');
 function configuredModelPath(key) {
   const block = human3dEngine.match(new RegExp('(?:^|\\n)\\s*' + key + '\\s*:\\s*\\{([^}]*)\\}'));
   assert.ok(block, 'Human3D engine must declare the canonical model slot: ' + key);
-  const modelPath = block[1].match(/\\bpath\\s*:\\s*['\"]([^'\"]+)['\"]/);
+  const modelPath = block[1].match(/path\s*:\s*["']([^"']+)["']/);
   assert.ok(modelPath, 'Human3D model slot needs a concrete path: ' + key);
   return modelPath[1];
 }
