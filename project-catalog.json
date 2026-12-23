@@ -59,7 +59,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 845
+      "size": 1017
     },
     {
       "path": ".github/workflows/test-human-atlas-contract.yml",
