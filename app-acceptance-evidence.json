@@ -1040,30 +1040,76 @@
         }
       ],
       "note": "Begrenzte Browser-Teilevidenz. Szenen werden im lokalen Browser nach Einrichtung bzw. ausdrücklich bestätigter Migration mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und AES-GCM-256 verschlüsselt gespeichert. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Die Passphrase wird nicht übertragen und kann nicht zurückgesetzt werden; ohne gesonderten Recovery-Weg sind verlorene Passphrasen nicht wiederherstellbar. Die Porträts bleiben öffentliche Website-Dateien. Kein produktiver KI-Bildprovider, kein privater Foto-Upload und keine Cloud-/Mehrgeräte-Synchronisierung. Alle neun App-Release-Gates bleiben offen; Emoji Pro Max bleibt partial. Zusätzlicher NVDA-Teilnachweis: Die lokale Szenenstatusmeldung wird nach der Textkomposition über role=status / aria-live=polite tatsächlich gesprochen; dies ist keine KI-Bildgenerierung."
+    },
+    {
+      "appId": "gallery",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Die kanonische Galerie besitzt weiterhin genau eine Registry-ID und verwendet den bestehenden IndexedDB-Bildspeicher.",
+        "Sechs kreative Bildwelten (Musikstudio, Videostudio, lebendige Menschen, Android-Labor, Cyborg-Welt und Hologramm-Bühne) sind in derselben Galerie auswählbar.",
+        "Prompt-Vorlagen lassen sich bearbeiten und lokal kopieren; der Browser-Fallback markiert den Text für manuelles Kopieren.",
+        "Der Test bestätigt, dass Auswahl und Kopieren keinen nicht eingerichteten /api/creative-images/generate-Endpunkt aufrufen.",
+        "Zwei gleichzeitig geöffnete Galerie-Fenster behalten getrennte Auswahl- und Promptzustände.",
+        "Lokaler Bildimport, MIME-/Dateisignaturprüfung, Vorschau, Download, Löschen nach Bestätigung und IndexedDB-Persistenz funktionieren.",
+        "Vorhandene HalDo-Kamera-Daten werden erst nach erfolgreicher Migration in die bestehende Galerie übernommen.",
+        "Desktop-Drei-Zonen-Layout sowie mobiles 390-px-Layout ohne horizontalen Überlauf sind geprüft.",
+        "Der Browserlauf endet ohne ungefangene Seitenfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "gallery-creative-worlds-local-library-browser",
+          "name": "HalDo Foto-Galerie: sechs kreative Bildwelten, lokale Bildbibliothek, Fensterisolation und Mobile-Regression",
+          "testFile": "scripts/test-gallery-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 13,
+          "totalChecks": 13,
+          "verifiedScopes": [
+            "Sechs kreative Welten, bearbeitbare Prompts und Kopieren der Promptvorlage bestehen im echten HalDo-Hauptsystem.",
+            "Mehrere geöffnete Galerie-Fenster behalten unabhängige Zustände.",
+            "Der Test erkennt und verbietet Netzwerkanfragen an den nicht eingerichteten Generator-Endpunkt.",
+            "Lokale IndexedDB-Migration, Bildimport, sichere Signaturprüfung, Vorschau, Download, Löschung und Reload-Persistenz bestehen.",
+            "Die Galerie bleibt bei 390 px ohne horizontalen Überlauf bedienbar."
+          ],
+          "lastSuccessfulCommit": "d5e0085a4d87f0a027c9ed02340d18e7d58d50bd",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207",
+          "note": "13/13 Gallery-Browserchecks auf dem aktuellen main-Commit d5e0085a4d87f0a027c9ed02340d18e7d58d50bd. Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
+        }
+      ],
+      "note": "Teilweise browsergeprüfte lokale Bildbibliothek mit sechs kreativen Prompt-Welten. Es gibt keinen konfigurierten KI-Bildprovider und keinen Aufruf eines fehlenden Generierungsdienstes. Alle neun App-Release-Gates bleiben offen; die Galerie ist nicht vollständig freigegeben."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-18",
   "currentMainVerification": {
     "sourceBranch": "main",
-    "testedCommit": "54b62b3a52a6fd8479648f215224ce70fe2b25b1",
-    "testedOn": "2026-12-19",
-    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227142",
-    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512226313",
-    "routerAiRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227180",
-    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227171",
+    "testedCommit": "d5e0085a4d87f0a027c9ed02340d18e7d58d50bd",
+    "testedOn": "2026-12-23",
+    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207",
+    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313822776",
+    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824156",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 134,
-      "configuredUniqueIds": 134,
-      "renderedPlacements": 95,
-      "renderedUniqueAppIds": 95,
-      "unresolvedCategoryReferences": 39,
+      "configuredPlacements": 135,
+      "configuredUniqueIds": 135,
+      "renderedPlacements": 100,
+      "renderedUniqueAppIds": 100,
+      "unresolvedCategoryReferences": 35,
       "registryAppsWithoutCategory": 0
     },
     "acceptanceSnapshot": {
       "fullyAccepted": 0,
-      "partiallyBrowserTested": 8,
-      "appSpecificAcceptanceOpen": 87,
+      "partiallyBrowserTested": 11,
+      "appSpecificAcceptanceOpen": 89,
       "requiredReleaseGatesPerPartialApp": 9
     },
     "livePagesSmokes": {
@@ -1080,30 +1126,23 @@
         "totalChecks": 6
       }
     },
-    "routerAiVerifiedCommit": "54b62b3a52a6fd8479648f215224ce70fe2b25b1",
     "mainPushWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227244",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227262",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227128",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227161",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227180",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227109",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227135",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227149",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227142",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227215",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227171",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227164",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227106"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824156"
     ],
-    "mainPushWorkflowCount": 13,
+    "mainPushWorkflowCount": 2,
     "mainPushWorkflowConclusion": "success",
     "mainPagesDeploymentConclusion": "success",
-    "mainCommitWorkflowCount": 14,
+    "mainCommitWorkflowCount": 3,
     "mainCommitWorkflowConclusion": "success",
-    "note": "Aktueller veröffentlichter main-Stand nach PR #294. Auf exakt diesem Commit bestanden 13/13 Push-Workflows sowie der separate GitHub-Pages-Build/Deploy (14/14 Commit-gebundene Läufe insgesamt). Runtime: 95/95 sichtbare Registry-Apps in 26 Kategorien; 134 eindeutige konfigurierte Platzierungen, 39 nicht registrierte Planverweise, 0 nicht zugeordnete Registry-Apps. Die konservative Abnahme bleibt 0 vollständig akzeptierte Apps, 8 teilweise browsergeprüfte Apps und 87 Apps mit individuellen Abnahmepunkten offen; je Teilnachweis bleiben neun Freigabe-Gates offen. Main-Anatomie: 34/34 Browserchecks und 179/179 GLB-Teile; das ist keine klinische Validierung."
+    "inventoryWorkflowSteps": 92,
+    "projectCatalogTrackedFiles": 1030,
+    "projectCatalogByteSizesVerified": true,
+    "galleryBrowserChecks": 13,
+    "galleryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207",
+    "note": "Aktueller veröffentlichter main-Stand auf exakt d5e0085a4d87f0a027c9ed02340d18e7d58d50bd. App Inventory Audit: 92/92 Schritte erfolgreich, 0 Fehler; Shared Control Contract erfolgreich; GitHub-Pages-Build/Deployment erfolgreich. Laufzeit: 100/100 sichtbare Registry-Apps in 26 Kategorien, 135 eindeutige A–Z-Zuordnungen, 35 benannte Plan-IDs ohne Registry und 240 unbenannte Sollplätze bei einer Zielkapazität von 375; 0 unzugeordnete oder doppelte Platzierungen. Galerie: 13/13 Browserchecks auf diesem Commit einschließlich sechs kreativer Bildwelten, Prompt-Kopie, isolierter Fensterzustände, lokaler IndexedDB-Import/Persistenz, Signaturprüfung und responsivem 390-px-Layout. Live-Pages-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Konservative Abnahme: 0 vollständig freigegebene, 11 teilweise browsergeprüfte und 89 Apps mit offener individueller Abnahme; alle neun Release-Gates bleiben für sämtliche Teilnachweis-Apps offen. Die Galerie hat keinen aktiven KI-Bildgenerator. Ein grüner Workflow ist keine Produktfreigabe."
   },
-  "currentPrCandidateVerification": {
+  "historicalPr289Verification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
     "codeTestedCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
@@ -1126,7 +1165,7 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Exakter inhaltlich geprüfter PR-Code-Head: 892e923126c6198c89b621cf176bfa9cd1febdd3. Auf diesem synchronisierten Head sind alle 19/19 Pull-Request-Workflows erfolgreich abgeschlossen; 0 fehlgeschlagen und 0 aktiv. Der Branch liegt 563 Commits vor und 0 hinter main; GitHub meldet mergeable=true und mergeable_state=clean. Die vier Überschneidungen mit dem vorherigen main wurden gezielt integriert; keine Force-Push-Aktion. Experience System: 40/40 Haupt-Shell-Chromium-, 45/45 dynamische Accessibility-, 3/3 Basis-Accessibility- und 5/5 native Autofillchecks. NVDA: 29/29 Speech-Viewer-Ansagen und 30/30 Gesamtprüfungen über acht Apps; dies bestätigt die vom NVDA-Sprachmodul ausgegebenen Ansagen, nicht den physischen Hörtest über private Lautsprecher/Kopfhörer. Media Studios: neuer Workflow auf dem PR-Head erfolgreich; lokale Audio-/Video-Workflows und Portabilitätsregression wurden erneut geprüft. Colorful Anatomy: 34/34 Browserchecks, 179/179 GLB-Teile, 4 Becken-GLBs getrennt im Quellraum; 123/123 Positionsreferenzen, kein medizinisch-klinischer Validierungsnachweis. App Inventory: 80/80 Workflow-Schritte; enthalten sind unter anderem Fitness JSON Restore 11/11, Breathing 8/8, Travel/Packing 17/17, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8, Arztbuch Dokumente/Einwilligungen/Überweisungen 10/10 und read-only Main-Pages-Smokes Anatomie 7/7, QR 9/9 und Sticker 6/6. Diese Pages-Smokes prüfen die schon veröffentlichte main-Seite, nicht den PR-Branch. PR-Kandidat: 96 Registry-Apps, 135 A–Z-Zuordnungen, 96 gerenderte Apps, 39 nicht registrierte Planverweise, 240 unbenannte Sollplätze. Produktabnahme bleibt konservativ: 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps, 86 mit individuellen Abnahmepunkten offene Apps; alle neun individuellen Release-Gates für die zehn Teilnachweise bleiben offen. Chat Pro hat keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung. Emoji Pro Max hat keinen produktiven KI-Bildprovider und keinen Passwort-Wiederherstellungsweg. Music Studio hat keinen produktiven KI-Musik-/Gesangsprovider. Die Music-API-Routen bleiben ohne authentifizierte Sessions/CSRF/Provider fail-closed. Die neuen lokalen Chat- und Emoji-Tresore verschlüsseln gespeicherte Inhalte, ersetzen aber keinen Schutz vor Schadcode im selben Website-Ursprung. PR #289 bleibt Open · Draft · ungemergt; der PR-Branch wurde nicht deployed.",
+    "note": "Historischer Vor-Merge-Prüfstand von PR #289: 96 Registry-Apps, 135 A–Z-Zuordnungen, 10 teilweise browsergeprüfte Apps und 86 offene App-Abnahmen. Für den exakten PR-Testkopf 892e923126c6198c89b621cf176bfa9cd1febdd3 waren 19/19 Pull-Request-Workflows erfolgreich. PR #289 wurde am 19.12.2026 um 17:14:09 UTC in main gemergt (Merge-Commit cabee8ea91a4524326e20091360e0d7cf5a46088). Der damalige Kandidaten-Snapshot bleibt historische Evidenz und ist nicht der aktuelle Main-Stand. PR-Branch wurde nicht deployed; die übernommenen Änderungen wurden später als Teil des Main-Branches veröffentlicht. Die Produktabnahme bleibt konservativ: 0 vollständig akzeptierte Apps, 10 Teilnachweise und 86 offene App-Abnahmen auf dem damaligen Kandidatenstand; alle neun individuellen Release-Gates blieben offen.",
     "musicStudioLyricsTestCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
     "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207",
     "latestFullPrCiCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
@@ -1212,6 +1251,9 @@
       "requiredReleaseGatesPerPartialApp": 9
     },
     "metadataRefreshParentCommit": "892e923126c6198c89b621cf176bfa9cd1febdd3",
-    "metadataRefreshNote": "Diese strukturierte Snapshot-Datei und der Projektkatalog werden als reine Evidenz-/Bytegrößenaktualisierung in einem Nachfolge-Commit geändert. Die 19/19-CI-Belege oben beziehen sich auf den exakt angegebenen Code-Head; die vollständige CI wird nach der Metadatenaktualisierung auf dem neuen Commit erneut ausgeführt."
+    "metadataRefreshNote": "Diese strukturierte Snapshot-Datei und der Projektkatalog werden als reine Evidenz-/Bytegrößenaktualisierung in einem Nachfolge-Commit geändert. Die 19/19-CI-Belege oben beziehen sich auf den exakt angegebenen Code-Head; die vollständige CI wird nach der Metadatenaktualisierung auf dem neuen Commit erneut ausgeführt.",
+    "status": "merged",
+    "mergedAt": "2026-12-19T17:14:09Z",
+    "mergeCommitSha": "cabee8ea91a4524326e20091360e0d7cf5a46088"
   }
 }
