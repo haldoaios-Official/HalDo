@@ -12,18 +12,20 @@
 | Noch nicht registrierte A–Z-Planverweise | **35** |
 | Registrierte Apps ohne A–Z-Zuordnung | **0** |
 | Vollständig freigegeben | **0** |
-| Teilweise browsergeprüft | **11** |
-| Individuelle App-Abnahme noch offen | **89** |
+| Teilweise browsergeprüft | **10** |
+| Individuelle App-Abnahme noch offen | **90** |
 
-Die elf Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `gallery`, `music-studio`, `qr`, `qr-sticker`, `system-center`, `video-studio`, `chat-pro` und `emoji-pro`. Alle neun individuellen Release-Gates bleiben für jede dieser Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
+Die zehn Teilnachweise auf dem Main-Basis-Commit gehören zu `anatomy`, `arztbuch`, `chat-pro`, `emoji-pro`, `fitness`, `music-studio`, `qr`, `qr-sticker`, `system-center` und `video-studio`. Alle neun individuellen Release-Gates bleiben für jede dieser Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
+
+**PR-#336-Kandidat, noch nicht in main:** Der Branch ergänzt `gallery` als elften Teilnachweis mit 13/13 Chromium-Prüfungen. Auf dem Kandidatenstand lauten die Zahlen 0 vollständig / 11 teilweise / 89 offen. Diese Kandidatenwerte werden erst nach Merge und erfolgreicher Main-Nachprüfung zum aktuellen Main-Bestand.
 
 **CI-Belege:** Der vollständige Main-Vorgängerstand `a1bb8e150849c97445985dade72db1ad6b0a9afa` bestand in [Run #51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) mit **92/92 Schritten**; die 14 zugehörigen Main-Push-Workflows waren erfolgreich. Der Lauf prüfte 100 Registry-Apps, 100/100 sichtbare Platzierungen, 135 A–Z-IDs, 35 offene Planverweise und 0 unzugeordnete Apps.
 
 PR #334 wurde auf dem exakten Head `f5d55fdf6964a3ed2566bcbd0f2da961dc1fa00a` geprüft; sein Inventarworkflow bestand mit 92/92 Schritten, die Galerie-Browserprüfung mit **13/13** und die beiden übrigen PR-Workflows ebenfalls erfolgreich. Der PR wurde anschließend als Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` in main integriert. Der commitgenaue Post-Merge-Inventarlauf [#51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) läuft zum Zeitpunkt dieses Berichts noch; sein Ergebnis wird nicht vorweggenommen.
 
-**Galerie-Grenze:** Die 13/13 Assertions belegen die vorhandene lokale Galerie, sechs kreative Bildwelten, bearbeitbare Prompt-Vorlagen, lokale Zwischenablage, Fensterisolation und die bestehenden Import-/IndexedDB-/Mobilregressionen. Sie belegen keine KI-Bildgenerierung: `/api/creative-images/generate` ist nicht eingerichtet und wird nicht aufgerufen. Alle neun vollständigen App-Release-Gates bleiben für `gallery` offen.
+**Galerie-Grenze (PR-#336-Kandidat):** Die 13/13 Assertions auf dem PR-#334-Head belegen die vorhandene lokale Galerie, sechs kreative Bildwelten, bearbeitbare Prompt-Vorlagen, lokale Zwischenablage, Fensterisolation und die bestehenden Import-/IndexedDB-/Mobilregressionen. Sie belegen keine KI-Bildgenerierung: `/api/creative-images/generate` ist nicht eingerichtet und wird nicht aufgerufen. Alle neun vollständigen App-Release-Gates bleiben für `gallery` offen. Gallery ist noch nicht Teil des auf main liegenden Evidenzregisters, solange PR #336 nicht gemergt ist.
 
-**Abnahmegrenze:** Die 0/11/89-Zählung beschreibt den zentralen Teilevidenz-Status, nicht 11 fertiggestellte Apps. Kein Testlauf schließt automatisch die neun individuellen Release-Gates.
+**Abnahmegrenze:** Main-Basis 22414f27 steht bei 0/10/90; PR #336 schlägt 0/11/89 vor. Beide Zählungen beschreiben nur teilweise technische Evidenz, keine fertiggestellten Apps. Kein Testlauf schließt automatisch die neun individuellen Release-Gates.
 
 **Farbige Anatomie und persönliches Porträt:** Der spezialisierte Workflow [Colorful Anatomy #49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand. Der aktuelle Live-Pages-Smoke-Test im Main-Lauf [#49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) bestand mit **7/7 Assertions**: veröffentlichte Hauptseite, 179-Einträge-Anatomiekatalog, Start aus dem angehefteten Launcher, dekodiertes persönliches 2D-Porträt aus der PersonalPhotoLibrary, Landmarken-Editor mit drei manuellen Paaren und sichtbarer 3D-Canvas, Arztbuch-Sperrbildschirm sowie die Übersicht „Farbige Anatomie“ mit funktionierendem Startweg. Das beweist keinen vollständigen persönlichen 3D-Körper, keine vollständigen Muskel-/Organ-/Nerven-/Gefäßlayer und keine klinische Vollständigkeit.
 
