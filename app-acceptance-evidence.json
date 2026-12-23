@@ -1103,7 +1103,7 @@
           ],
           "lastSuccessfulCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
-          "note": "13/13 Gallery-Browserchecks auf dem aktuellen Main-Basis-Commit 7392ecd6def3c80da8e3977cb042c691131c247a (App-Inventory-Run #51317750656). Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
+          "note": "13/13 Gallery-Browserchecks auf dem aktuellen Main-Commit f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd (App-Inventory-Run #51335097623). Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
         }
       ],
       "note": "Teilweise browsergeprüfte lokale Bildbibliothek mit sechs kreativen Prompt-Welten. Es gibt keinen konfigurierten KI-Bildprovider und keinen Aufruf eines fehlenden Generierungsdienstes. Alle neun App-Release-Gates bleiben offen; die Galerie ist nicht vollständig freigegeben."
@@ -1116,7 +1116,7 @@
     "testedOn": "2026-12-23",
     "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
     "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657",
-    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750608",
+    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097596",
     "mediaStudiosPushRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611",
     "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784",
     "runtimeCategorySnapshot": {
@@ -1182,7 +1182,10 @@
     "lastSuccessfulPagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657",
     "fitnessBrowserChecks": 13,
     "fitnessBackupRestoreChecks": 11,
-    "qrKeyboardAccessibilityChecks": 6
+    "qrKeyboardAccessibilityChecks": 6,
+    "sharedControlTestedCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+    "mediaStudiosTestedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+    "nvdaTestedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a"
   },
   "historicalPr289Verification": {
     "prNumber": 289,
