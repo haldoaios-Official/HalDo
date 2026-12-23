@@ -6737,7 +6737,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 17702
+      "size": 18211
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
