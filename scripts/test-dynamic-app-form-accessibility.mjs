@@ -44,7 +44,7 @@ async function assertPersonalIdentity(scope,appId,label){
   });
   assert.equal(state.app,appId,label+': das Profilbild muss zur kanonischen App-ID gehören.');
   assert.ok(['portrait','side-profile','selfie','three-quarter-profile'].includes(state.photoId),label+': es muss eine echte freigegebene persönliche Fotoansicht sein.');
-  assert.match(state.path,/^\\/assets\\/avatars\\/personal\\/haldo-(portrait|side-profile|selfie|three-quarter-profile)\\.webp$/,label+': es darf nur ein freigegebenes lokales Profilbild verwendet werden.');
+  assert.equal(state.path,'/assets/avatars/personal/haldo-'+state.photoId+'.webp',label+': die Dateiquelle muss exakt zur freigegebenen persönlichen Foto-ID passen.');
   assert.ok(state.width>=56&&state.height>=56,label+': das Profilbild muss im Arbeitsbereich deutlich sichtbar sein.');
   assert.ok(state.alt.length>0,label+': das persönliche Profilbild benötigt einen zugänglichen Alternativtext.');
   pass(label+': großes persönliches Profilbild wird aus der gemeinsamen PersonalPhotoLibrary geladen und dekodiert.');
