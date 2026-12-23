@@ -397,3 +397,8 @@ Die folgenden Punkte sind Produktziele. Eine Metadatenauswahl gilt nicht als abg
 - Ein Abschnitt kann unabhängig neu generiert werden, ohne unbeteiligte Spuren/Abschnitte zu überschreiben.
 - Stimmen-, Sprach- und regionale Ausgaben werden durch echte Audioproben und menschliche Prüfer bewertet; keine bloßen Metadatenfreigaben.
 - Datenschutz, Einwilligung, Provider-Sicherheit, Fehler, Abbruch, Timeout, Offlinezustand und Ressourcen-Cleanup bestehen positive und negative Tests.
+
+
+## 15. Gemeinsame HALDO LIVE PRODUCTION WORLD (23.12.2026)
+
+Die gemeinsamen Rollen und Statusverträge für Musik- und Videostudio sind in [HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md](HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md) dokumentiert. Das Musikstudio bindet Komponist, Sänger/in, Musiker, Produzent und HalDo Cyborg an echte Song-/DAW-Ereignisse. Die Crew ist eine gemeinsame 2D-Statusansicht und wird nicht als fotorealistische 3D-Simulation beworben. Der zentrale Foto-Avatar wird ausschließlich über `H.LivingAvatar` geöffnet; `logo.png` bleibt das unveränderte Original.
