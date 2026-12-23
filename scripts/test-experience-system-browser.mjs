@@ -591,7 +591,8 @@ try{
   await appSettingsButton.click();
   const prefsAppPanel=win.locator('[data-hde-app-settings-panel]');
   await prefsAppPanel.waitFor({state:'visible'});
-  assert.equal(await prefsAppPanel.locator('select[data-hde-app-setting]').count(),5);
+  assert.equal(await prefsAppPanel.locator('select[data-hde-app-setting]').count(),8);
+  assert.equal(await prefsAppPanel.locator('input[data-hde-app-setting="accentColor"]').count(),1);
   assert.equal(await prefsAppPanel.locator('[data-hde-app-setting="style"] option').count(),12);
   for (const [style,accent] of [['glass','#81e7ff'],['glassLight','#3d82b7'],['ocean','#39c7d7'],['rose','#ff8cb8']]) {
     await prefsAppPanel.locator('[data-hde-app-setting="style"]').selectOption(style);
