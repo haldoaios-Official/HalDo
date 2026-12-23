@@ -1,8 +1,8 @@
 # HalDo Welcome, Golden Angel & Living Identity – dauerhafter Bild-, Begrüßungs- und Sprach-Masterplan
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
-**Stand:** 22.12.2026  
-**Status:** Universeller Welcome-Kern, kosmische Bewegung, Golden-Angel-Emblem und vier freigegebene lokale WebP-Fotoansichten sind auf `main`. Persona-spezifische Fotozuordnungen und der gemeinsame 2D-Foto-Avatar sind durch frühere Chromium-Nachweise belegt. PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt auf einem noch nicht gemergten Branch einen zentralen App-Start-Router sowie einen zugänglichen Skip-Pfad für App-Begrüßungen; seine CI ist noch nicht abgeschlossen. Vollständige persönliche 3D-Figuren, Gesichtsrig, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-/App-Abnahme bleiben offen.
+**Stand:** 23.12.2026  
+**Status:** Der universelle Welcome-Kern, die kosmische Bewegung, das Golden-Angel-Emblem und vier lokale WebP-Fotoansichten sind auf `main`. Der gemeinsame App-Welcome-Router wurde mit PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) am 23.12.2026 gemergt (Merge-Commit `1210bcd2dc012828ad7ad52a708113e283360ea1`); der zugehörige Anatomy-Pages-Smoke-Fix aus PR [#329](https://github.com/haldoaios-Official/HalDo/pull/329) ist ebenfalls gemergt (Merge-Commit `185d3fcc1e56abf8fcefffb0330fbe2b165804e0`). Der Router prüft echte App-Startfähigkeit, verwendet dieselbe v161-Welcome-Experience, verhindert gestapelte Overlays und dispatcht nach Bestätigung genau einmal. Vier persönliche WebP-Anzeigederivate sowie persona-spezifische Fotozuordnungen sind in der Haupt-Shell integriert. Vollständige persönliche 3D-Figuren, Gesichtsrig, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-/App-Abnahme bleiben offen.
 
 ## 1. Nutzerwunsch
 
@@ -24,9 +24,9 @@ Die Hauptdatei \`index.html\` enthält den Welcome-Kern:
 - Begrüßung „Willkommen bei …“ mit Button für den App-Start;
 - ausgewähltes persönliches Foto aus \`HalDo.PersonalPhotoLibrary\` als Porträtbild im Welcome; \`logo.png\` bleibt Fallback;
 - SVG-Flügel, Halo, goldene Schrift, dunkle kosmische Bühne und einen klaren Enter-Button;
-- Hook auf \`H.Launch\`, der Launcher-Aufrufe über \`showWelcome(app, callback)\` führt und erst nach Klick den ursprünglichen Launcher aufruft.
+- Das v161-Skript stellt `H.WelcomeExperience` mit `open()`, `openApp(app, callback)` und `close()` bereit. Der gemeinsame App-Start-Wrapper liegt separat in `js/haldo-app-welcome-router.js` und wird in `index.html` nach den App-Modulen geladen.
 
-Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, der direkt \`H.Win.open\` oder einen internen Modulaufruf ohne \`H.Launch\` nutzt, muss separat geprüft werden; nicht jede programminterne Navigation ist automatisch ein neuer Welcome-Start.
+Beim regulären Start über `H.Launch` prüft der Router `H.SystemV157.canLaunch(appId)` (bzw. einen vorhandenen echten `open()`-Adapter, wenn der System-Dispatcher nicht verfügbar ist). Nur eine tatsächlich implementierte Route erhält eine App-Begrüßung. Der Router öffnet dafür die vorhandene v161-Experience, verhindert parallele/gestapelte Overlays und ruft den ursprünglichen Dispatcher erst nach der Bestätigung bzw. dem zugänglichen Überspringen genau einmal auf. Solange das einmalige OS-Startup-Welcome noch sichtbar ist, wird kein zweites Vollbild-Welcome darübergelegt. Direkte interne Aufrufe wie `H.Win.open` außerhalb von `H.Launch` müssen separat geprüft werden.
 
 ### 2.2 Goldene kosmische Bewegung v163
 \`js/haldo-welcome-motion.js\` ist in \`index.html\` geladen und ergänzt:
@@ -317,4 +317,4 @@ Die anschließende Regression zeigte drei veraltete Testannahmen: System Center/
 
 **Aktueller dokumentierter PR-Head:** `298d6f37394347d36b767f6b439437711eeb3292`. Auf diesem Head sind die Prüfungen neu gestartet; die Ergebnisse müssen auf genau diesem Commit abgeschlossen werden. Ein erfolgreicher Quellvertrag ersetzt weder den Browsernachweis aller A–Z-Apps noch eine visuelle Desktop-/Mobil-Abnahme.
 
-**Freigaberegel:** PR #328 ist offen und nicht gemergt. Erst nach erfolgreich abgeschlossenen Checks auf dem exakten endgültigen Head, Prüfung möglicher Fehler und separatem Post-Merge-GitHub-Pages-Nachweis darf die gemeinsame App-Welcome-Funktion als auf `main` veröffentlicht gelten. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` bleiben unverändert.
+**Abschluss der früheren Freigaberegel (23.12.2026):** PR #328 wurde mit Merge-Commit `1210bcd2dc012828ad7ad52a708113e283360ea1` in `main` übernommen; der zugehörige Pages-Smoke-Fix aus PR #329 wurde mit `185d3fcc1e56abf8fcefffb0330fbe2b165804e0` gemergt. Der gemeinsame App-Welcome-Router ist damit auf `main` und wurde in der Experience-Chromium-Regressionsprüfung 56/56 erfolgreich geprüft (Run #1770 auf PR #344 bestätigt denselben unveränderten Runtime-Stand). Der separate Pages-Deploy nach dem späteren Evidenz-Merge #342 ist für Commit `29de75b6ca7337eb78244bee3421263611bad9b5` in Run #51342781037 erfolgreich bestätigt. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` blieben unverändert.

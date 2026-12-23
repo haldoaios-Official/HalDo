@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max Professional – Visual Identity & Asset Audit
 
 **Prüfdatum:** 23.12.2026  
-**Prüfbasis:** `main` auf `b42439277ebc58f1b1f32d5b2f020790f76564f8`  
+**Prüfbasis:** Asset-/Runtime-Stand auf `main` nach PR #340: `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd`; aktueller Evidenzstand auf `main`: `29de75b6ca7337eb78244bee3421263611bad9b5` (PR #342 ändert nur Nachweis-/Dokumentationsdateien, keine der hier geprüften Assets oder Shell-Module).  
 **Manifest:** `visual-assets.json`  
 **Zweck:** Tatsächlich versionierte Bilddateien und die zugehörigen Haupt-Shell-Module getrennt von geplanten, quarantänisierten oder nicht eingebundenen Motiven erfassen.
 
@@ -81,3 +81,10 @@ sind auf dem geprüften Main-Stand nicht im Git-Baum vorhanden. Sie werden nicht
 **Nicht behauptet werden:** visuelle Abnahme auf jedem Desktop-/Mobilgerät, perfekte Bildausschnitte in jeder App, ein fertiger persönlicher 3D-Körper, fotorealistische Cyborg-/Android-Modelle oder klinisch geprüfte Anatomie. Der Dateiintegritätstest ersetzt keinen Screenshot- und Bedienungstest.
 
 **Leitlinie:** FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## 7. Main-/Pages-Abgleich nach PR #342 (23.12.2026)
+
+- PR [#342](https://github.com/haldoaios-Official/HalDo/pull/342) wurde am 23.12.2026 gemergt. Der aktuelle `main`-Commit ist `29de75b6ca7337eb78244bee3421263611bad9b5`. Der Merge aktualisiert die Acceptance-Evidenz, die Abnahme-Dokumentation und den Projektkatalog; die oben geprüften Bild-/Shell-Dateien wurden dabei nicht verändert.
+- GitHub Pages Build/Deployment [Run #51342781037](https://github.com/haldoaios-Official/HalDo/actions/runs/51342781037) wurde für exakt diesen Commit erfolgreich abgeschlossen. Build, Deploy und Statusbericht meldeten Erfolg; der Deploy-Job bestätigt `pages_build_version=29de75b6ca7337eb78244bee3421263611bad9b5` und die veröffentlichte URL `https://haldoaios-official.github.io/HalDo/`.
+- Die zwei gewünschten Welcome-Bühnenbilder und das männliche persönliche rigged GLB-Modell bleiben weiterhin fehlend. Der erfolgreiche Pages-Deploy bestätigt ihre Verfügbarkeit nicht.
