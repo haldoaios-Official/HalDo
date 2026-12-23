@@ -13,6 +13,20 @@ const human = manifest.primaryHuman;
 assert.ok(human, 'A primary human model record must exist.');
 const human3dEnginePath = path.join(root, 'js/haldo-human-3d-engine.js');
 const human3dEngine = readFileSync(human3dEnginePath, 'utf8');
+const avatarWorkflow = readFileSync(path.join(root, '.github/workflows/test-avatar-model-inventory.yml'), 'utf8');
+function configuredWorkflowPathCount(block) {
+  return block.split(/\r?\n/).filter(line =>
+    line.trim() === "- 'js/haldo-human-3d-engine.js'"
+  ).length;
+}
+const pushPaths = avatarWorkflow.match(/push:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\n  pull_request:)/)?.[1] || '';
+const pullRequestPaths = avatarWorkflow.match(/pull_request:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\n\npermissions:)/)?.[1] || '';
+assert.equal(configuredWorkflowPathCount(pushPaths), 1,
+  'Human3D engine must trigger avatar validation exactly once on main pushes.');
+assert.equal(configuredWorkflowPathCount(pullRequestPaths), 1,
+  'Human3D engine must trigger avatar validation exactly once on PRs.');
+assert.match(avatarWorkflow, /node --check js\/haldo-human-3d-engine\.js/,
+  'Avatar workflow must syntax-check the Human3D engine.');
 function configuredModelPath(key) {
   const block = human3dEngine.match(new RegExp('(?:^|\\n)\\s*' + key + '\\s*:\\s*\\{([^}]*)\\}'));
   assert.ok(block, 'Human3D engine must declare the canonical model slot: ' + key);
