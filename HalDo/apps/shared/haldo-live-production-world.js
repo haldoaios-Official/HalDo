@@ -127,7 +127,11 @@ function scanAdded(records){
  });
  candidates.forEach(scan);
 }
-H.LiveProductionWorld={__version:'1.0.0',publish:publish,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe};
+function setActivity(studio,phase,detail){
+ var normalized=phase==='idle'?'stopped':(phase==='writing'||phase==='generating'?'composing':phase);
+ return publish(studio,normalized,{detail:detail});
+}
+H.LiveProductionWorld={__version:'1.1.0',publish:publish,setActivity:setActivity,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe};
 scan(document.documentElement);
 if(typeof MutationObserver==='function'&&document.documentElement){
  var observer=new MutationObserver(scanAdded);
