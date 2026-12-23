@@ -28,6 +28,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'assets/avatars/personal/**'
+      - 'js/haldo-personal-photo-library.js'
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
