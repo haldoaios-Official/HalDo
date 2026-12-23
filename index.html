@@ -10741,7 +10741,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const alt = photo ? photo.alt : 'HalDo Original-Logo; persönliches Profilbild nicht verfügbar';
     const photoLabel = photo ? photo.label : 'Persönliches Profilbild nicht verfügbar';
     return '<section class="hdx-app-identity" data-haldo-identity-strip data-haldo-identity-app="' + esc(appId) + '" aria-label="Persönliches HalDo-Profil">' +
-      '<img class="hdx-app-identity-photo" data-avatar-photo data-avatar-app="' + esc(appId) + '" data-personal-photo src="' + esc(src) + '" alt="' + esc(alt) + '" loading="eager" decoding="async">' +
+      '<img class="hdx-app-identity-photo" data-avatar-photo data-avatar-app="' + esc(appId) + '" data-personal-photo data-personal-photo-id="' + (photo ? esc(photo.id) : 'logo') + '" src="' + esc(src) + '" alt="' + esc(alt) + '" loading="eager" decoding="async">' +
       '<div class="hdx-app-identity-copy"><span class="hdx-app-identity-eyebrow">PERSÖNLICHE HALDO-IDENTITÄT</span><strong>' + esc(title) + '</strong><small>' + esc(detail) + '</small><span class="hdx-app-identity-credit">HalDo AI OS Pro Max Professional</span></div>' +
       '<span class="hdx-app-identity-photo-label">' + esc(photoLabel) + '</span></section>';
   };
