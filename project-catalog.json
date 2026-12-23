@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1d52f68e876572cfb09d1e982a34d223bd82b573",
+    "commit": "185d3fcc1e56abf8fcefffb0330fbe2b165804e0",
     "ref": "main"
   },
-  "fileCount": 1026,
+  "fileCount": 1028,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 134,
+    "quality-tooling": 135,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 89,
     "asset-unverified": 554,
-    "loaded-in-shell": 39,
+    "loaded-in-shell": 40,
     "main-entry": 1,
     "backend-scaffold": 3
   },
@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 18722
+      "size": 19148
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1553,6 +1553,13 @@
       "size": 6747
     },
     {
+      "path": "HalDo/apps/recipes/haldo-recipes.js",
+      "type": "JavaScript-Modul",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 29527
+    },
+    {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
       "type": "Datei",
       "area": "Projektdateien",
@@ -1816,7 +1823,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1108004
+      "size": 1108066
     },
     {
       "path": "init.js",
@@ -6738,6 +6745,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 18211
+    },
+    {
+      "path": "scripts/test-recipes-browser.mjs",
+      "type": "Browser-Test",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 10645
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
