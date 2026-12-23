@@ -18,6 +18,8 @@
 
 **Visual Identity:** PR #340 wurde am 23.12.2026 in `main` übernommen. Der byte-/blobgeprüfte Asset-Katalog, die vier persönlichen Fotoansichten, die lokalen Wallpaper-Optionen und die erweiterten Push-/PR-Pfadtrigger für Visual Assets, Avatar, Wallpaper und Experience-System liegen jetzt im Hauptzweig. Das ist ein geprüfter Identitäts-/Asset-Vertrag; es behauptet weder ein vollständiges 3D-Personalmodell noch eine klinische Freigabe.
 
+**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt ausschließlich historisch; die damaligen 19/19 PR-Workflows sind kein aktueller Main-Zähler.
+
 **Grenze der Freigabe:** CI-Erfolg ist keine vollständige App-Abnahme. Kein App-Status wird auf `accepted` gesetzt; alle neun Pflichtgates bleiben für jeden Teilnachweis offen. Die Galerie hat weiterhin keinen produktiven KI-Bildprovider und keinen Cloud-Sync.
 
 ## 1. Grundsatz: Sichtbar ist nicht fertig
