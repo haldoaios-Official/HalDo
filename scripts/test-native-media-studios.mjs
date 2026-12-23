@@ -128,6 +128,7 @@ try {
   }));
   assert.deepEqual(registered, {music:true, video:true});
   assert.equal(await page.evaluate(() => typeof HalDo.LiveProductionWorld?.publish), 'function', 'Gemeinsamer Live-Production-Statusdienst muss registriert sein.');
+  assert.equal(await page.evaluate(() => typeof HalDo.LiveProductionWorld?.setActivity), 'function', 'Der kompatible Live-Production-Statusadapter muss vorhanden sein.');
   pass('Aktive Music-/Video-Module und gemeinsamer Live-Production-Statusdienst registrieren.');
 
   // MUSIC STUDIO — actual sequencer, arrangement, song-composer contract and media exports.
@@ -158,11 +159,11 @@ try {
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('[data-tab="song"]').click();
   const songControlAudit=await musicRoot.evaluate(node=>{
-    const controls=Array.from(node.querySelectorAll('[data-song-field],[data-song-instrument]'));
+    const controls=Array.from(node.querySelectorAll('[data-artist-profile-field],[data-song-field],[data-song-instrument]'));
     const missing=controls.filter(control=>{
       const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
       return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
-    }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
+    }).map(control=>({tag:control.tagName,field:control.getAttribute('data-artist-profile-field')||control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
     const selectors=controls.map(control=>{
       if(control.hasAttribute('data-artist-profile-field'))return 'data-artist-profile-field='+control.getAttribute('data-artist-profile-field');
       if(control.hasAttribute('data-song-field'))return 'data-song-field='+control.getAttribute('data-song-field');
