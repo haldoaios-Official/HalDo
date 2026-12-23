@@ -33,6 +33,22 @@ async function expectTab(page,first,nextField,name){
   assert.ok(focused,name+': Tab muss das nächste sinnvolle Formularfeld fokussieren.');
   pass(name+': Tab-Reihenfolge ist nachvollziehbar und per Tastatur erreichbar.');
 }
+async function assertPersonalIdentity(scope,appId,label){
+  const strip=scope.locator('[data-haldo-identity-strip][data-haldo-identity-app="'+appId+'"]').last();
+  await strip.waitFor({state:'visible',timeout:10000});
+  const image=strip.locator('img.hdx-app-identity-photo');
+  const state=await image.evaluate(async node=>{
+    await node.decode();
+    const rect=node.getBoundingClientRect();
+    return {app:node.dataset.avatarApp,photoId:node.dataset.personalPhotoId,path:new URL(node.currentSrc).pathname,width:rect.width,height:rect.height,alt:node.alt};
+  });
+  assert.equal(state.app,appId,label+': das Profilbild muss zur kanonischen App-ID gehören.');
+  assert.ok(['portrait','side-profile','selfie','three-quarter-profile'].includes(state.photoId),label+': es muss eine echte freigegebene persönliche Fotoansicht sein.');
+  assert.equal(state.path,'/assets/avatars/personal/haldo-'+state.photoId+'.webp',label+': die Dateiquelle muss exakt zur freigegebenen persönlichen Foto-ID passen.');
+  assert.ok(state.width>=56&&state.height>=56,label+': das Profilbild muss im Arbeitsbereich deutlich sichtbar sein.');
+  assert.ok(state.alt.length>0,label+': das persönliche Profilbild benötigt einen zugänglichen Alternativtext.');
+  pass(label+': großes persönliches Profilbild wird aus der gemeinsamen PersonalPhotoLibrary geladen und dekodiert.');
+}
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
@@ -197,7 +213,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio&&window.HalDo.EmojiPro&&window.HalDo.MusicStudio),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.VideoCalls&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio&&window.HalDo.EmojiPro&&window.HalDo.MusicStudio),null,{timeout:30000});
   await dismissWelcome(page);
 
   // Arztbuch: use the real launcher, create a synthetic vault, and inspect both states.
@@ -247,6 +263,7 @@ try{
   const email=await launch(page,'email','[data-tab="accounts"]');
   await email.locator('[data-tab="accounts"]').click();
   await email.locator('[data-acc-email]').waitFor({state:'visible',timeout:10000});
+  await assertPersonalIdentity(email,'email','HalDo E-Mail Pro');
   await audit(email,'E-Mail Konten');
   assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
   assert.equal(await email.locator('[data-acc-email]').getAttribute('autocomplete'),'email');
@@ -277,6 +294,7 @@ try{
   await page.evaluate(()=>{window.__haldoPromptFixture=['Accessibility Test Chat','privat'];window.prompt=()=>window.__haldoPromptFixture.shift()||'';});
   await chat.locator('[data-action="new-chat"]').click();
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
+  await assertPersonalIdentity(chat,'chat-pro','HalDo Chat Pro');
   await audit(chat,'Chat');
   assert.equal(await chat.getByLabel('Nachricht schreiben …').count(),1);
   assert.equal(await chat.locator('[data-chat-input]').getAttribute('autocomplete'),'off');
@@ -294,6 +312,7 @@ try{
 
   // Phone: test the actual dial field and the non-secret SIP profile form.
   const phone=await launch(page,'phone','[data-phone-number]');
+  await assertPersonalIdentity(phone,'phone','HalDo Phone Pro');
   await audit(phone,'Telefon Wählfeld');
   assert.equal(await phone.getByLabel('Telefonnummer oder SIP-Adresse').count(),1);
   assert.equal(await phone.locator('[data-phone-number]').getAttribute('autocomplete'),'off','The dial field is a destination, not the user profile phone number.');
@@ -310,6 +329,15 @@ try{
   assert.equal(await page.evaluate(()=>window.HalDo.Store.get('master150_sip_server','')),'sip.example.invalid');
   pass('Telefon: Wählfeld und SIP-Profil sind beschriftet; nicht geheime Verbindungsdaten werden lokal gespeichert.');
   await closeWindow(page,phone);
+
+  // Video Calls: display the same approved personal identity without requesting camera or microphone access.
+  await page.evaluate(()=>window.HalDo.VideoCalls.open());
+  const videoStrip=page.locator('[data-haldo-identity-strip][data-haldo-identity-app="videocall"]').last();
+  await assertPersonalIdentity(page.locator('#winLayer'),'videocall','HalDo Video Calls Pro');
+  const videoWindowId=await videoStrip.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
+  assert.ok(videoWindowId,'The video identity strip must belong to a real shared HalDo app window.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),videoWindowId);
+  await page.waitForFunction(()=>!document.querySelector('[data-haldo-identity-app="videocall"]'),null,{timeout:10000});
 
   // Settings: labels are now real <label for> relations; Space changes a toggle.
   const settings=await launch(page,'settings','[data-setting]');

@@ -465,7 +465,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 49011
+      "size": 49207
     },
     {
       "path": "HalDo/apps/keyboard-pro/keyboard-studio-pro.js",
@@ -1354,7 +1354,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22554
+      "size": 22547
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1732,7 +1732,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26380
+      "size": 26384
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1844,7 +1844,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1108239
+      "size": 1112039
     },
     {
       "path": "index_alt.html",
@@ -6387,7 +6387,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8331
+      "size": 8334
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6555,7 +6555,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27967
+      "size": 30316
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -6653,7 +6653,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16520
+      "size": 17665
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",

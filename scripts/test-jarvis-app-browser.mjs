@@ -6,7 +6,7 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT=process.cwd();
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'};
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
@@ -68,6 +68,19 @@ try{
   const appRoot=page.locator('.hdj-root').last();
   await appRoot.waitFor({state:'visible',timeout:10000});
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
+  const jarvisIdentity=appRoot.locator('[data-haldo-identity-strip][data-haldo-identity-app="jarvis"]');
+  await jarvisIdentity.waitFor({state:'visible',timeout:10000});
+  const jarvisPhoto=await jarvisIdentity.locator('img.hdx-app-identity-photo').evaluate(async image=>{
+    await image.decode();
+    const rect=image.getBoundingClientRect();
+    return {app:image.dataset.avatarApp,photoId:image.dataset.personalPhotoId,path:new URL(image.currentSrc).pathname,width:rect.width,height:rect.height,alt:image.alt};
+  });
+  assert.equal(jarvisPhoto.app,'jarvis');
+  assert.ok(['portrait','side-profile','selfie','three-quarter-profile'].includes(jarvisPhoto.photoId));
+  assert.equal(jarvisPhoto.path,'/assets/avatars/personal/haldo-'+jarvisPhoto.photoId+'.webp');
+  assert.ok(jarvisPhoto.width>=56&&jarvisPhoto.height>=56,'Jarvis must show a readable personal profile photo inside its app workspace.');
+  assert.ok(jarvisPhoto.alt.length>0,'Jarvis personal photo must have an accessible alternative text.');
+  pass('Jarvis zeigt das persönliche Foto aus der gemeinsamen PersonalPhotoLibrary groß im App-Arbeitsbereich.');
   const jarvisWorkspace=appRoot.locator('[data-jarvis-workspace]');
   await jarvisWorkspace.waitFor({state:'visible',timeout:10000});
   await appRoot.evaluate(async root=>{

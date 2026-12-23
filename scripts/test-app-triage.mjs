@@ -10,8 +10,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When source markers move or an app is consolidated, refresh the manifest and documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/haldo-developer-workbench-main-20261221');
-assert.equal(triage.source.commit, '547cb788b0e6f4a28199a9afee69a8205c552a04');
+assert.equal(triage.source.branch, 'feat/communication-app-identity-strips-20261223');
+assert.equal(triage.source.commit, 'a607a509d739f0dc38f396cf906507331f1c2ed6');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
