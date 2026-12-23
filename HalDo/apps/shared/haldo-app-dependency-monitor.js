@@ -252,17 +252,22 @@
         return Object.assign({}, item, { status: 'external' });
       }
 
-      if (controller) {
-        timer = window.setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
-      }
+      var timeout = new Promise(function (resolve) {
+        timer = window.setTimeout(function () {
+          if (controller) controller.abort();
+          resolve(null);
+        }, REQUEST_TIMEOUT_MS);
+      });
 
-      var response = await window.fetch(parsed.href, {
+      var request = window.fetch(parsed.href, {
         method: 'HEAD',
         credentials: 'same-origin',
         cache: 'no-store',
         redirect: 'manual',
         signal: controller ? controller.signal : undefined
       });
+      var response = await Promise.race([request, timeout]);
+      if (!response) return Object.assign({}, item, { status: 'unknown' });
 
       return Object.assign({}, item, {
         status: response && response.ok ? 'loaded'
