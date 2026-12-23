@@ -6450,7 +6450,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5295
+      "size": 6267
     },
     {
       "path": "scripts/test-az-product-catalog.mjs",
