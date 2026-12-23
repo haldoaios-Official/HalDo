@@ -51,19 +51,6 @@
       ]
     },
     {
-      "id": "earth-concept",
-      "path": "earth.png",
-      "format": "image/png",
-      "role": "earth-and-space-concept-art",
-      "status": "repository-only-not-directly-referenced-by-main-shell",
-      "byteLength": 106764,
-      "gitBlobSha1": "8506ef533de512a751b7af4b18c40bcd5ee8fc35",
-      "alt": "Erde als kosmisches Motiv",
-      "usage": [
-        "Katalogisierte Konzeptgrafik; keine aktive UI-Integration behauptet"
-      ]
-    },
-    {
       "id": "personal-portrait",
       "path": "assets/avatars/personal/haldo-portrait.webp",
       "format": "image/webp",
@@ -236,6 +223,14 @@
       "byteLength": 99113,
       "gitBlobSha1": "3fdc948b6c9d7800d786e11bd39ed842e6641757",
       "reason": "The earlier byte-level audit recorded an ISO-BMFF/HEIC-like header despite the .jpg suffix. Keep out of automatic photo selection until format, content and provenance are independently confirmed."
+    },
+    {
+      "path": "earth.png",
+      "status": "quarantined-file-extension-mismatch",
+      "byteLength": 106764,
+      "gitBlobSha1": "8506ef533de512a751b7af4b18c40bcd5ee8fc35",
+      "actualSignature": "ffd8ff (JPEG)",
+      "reason": "The GitHub Actions byte-signature check proved that this file contains JPEG data although its tracked filename ends in .png. Keep it out of the active image catalogue until a separately reviewed rename/copy and reference update is made; do not alter the original bytes in this audit."
     }
   ],
   "pendingAssets": [
@@ -257,9 +252,11 @@
   ],
   "boundaries": [
     "The four personal WebP files are optimized display derivatives; the high-resolution original JPEG sources are not published in this repository.",
-    "cyborg.png and earth.png are tracked repository assets but are not directly referenced by the current main-shell index.",
     "The four cosmic SVG wallpapers are tracked and locally self-contained; they are not directly wired into the main Welcome by this catalog.",
     "A portrait, concept image, avatar UI or individual anatomy bone is not a complete personal 3D avatar.",
-    "No screenshot-based desktop/mobile visual acceptance is claimed by this integrity manifest."
+    "No screenshot-based desktop/mobile visual acceptance is claimed by this integrity manifest.",
+    "cyborg.png is a tracked repository concept image and is not directly referenced by the current main-shell index.",
+    "earth.png is quarantined: its first bytes are JPEG signature FFD8FF although the extension is .png. It is not referenced by the current main shell or PersonalPhotoLibrary and must not be treated as a verified PNG.",
+    "haldo-face.jpg remains separately quarantined because a prior byte-level audit recorded an ISO-BMFF/HEIC-like header despite its .jpg suffix."
   ]
 }
