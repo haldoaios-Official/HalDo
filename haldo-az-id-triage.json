@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "source": {
-    "branch": "feat/haldo-developer-workbench-main-20261221",
-    "commit": "547cb788b0e6f4a28199a9afee69a8205c552a04",
+    "branch": "feat/communication-app-identity-strips-20261223",
+    "commit": "a607a509d739f0dc38f396cf906507331f1c2ed6",
     "file": "index.html"
   },
-  "scope": "35 current category IDs remain absent from the 96-ID live Registry in the 120-ID static A–Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) are now consolidated under the single canonical devtools Workbench; their findings are retained below as resolved/consolidated subtools. Fitness, Trip Planner and Packing remain canonical live modules.",
+  "scope": "35 current category IDs remain absent from the 100-ID live Registry in the 120-ID static A–Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) are now consolidated under the single canonical devtools Workbench; their findings are retained below as resolved/consolidated subtools. Fitness, Trip Planner and Packing remain canonical live modules.",
   "records": [
     {
       "id": "chat",
