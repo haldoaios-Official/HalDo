@@ -26,6 +26,7 @@ const server=http.createServer(async(req,res)=>{
 let browser;
 const errors=[];
 const checks=[];
+const creativeApiRequests=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function confirmAppWelcome(page,appId){
   const welcome=page.locator('#haldo-v161-welcome');
@@ -42,6 +43,9 @@ try{
   const context=await browser.newContext({acceptDownloads:true});
   const page=await context.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{
+    if(request.url().includes('/api/creative-images/generate'))creativeApiRequests.push(request.url());
+  });
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Gallery&&typeof window.HalDo.Gallery.open==='function'),null,{timeout:30000});
   pass('HalDo Gallery module loads and exposes its dedicated API.');
@@ -99,6 +103,45 @@ try{
   assert.equal(await root.locator('[data-hgal-detail]').isVisible(),false);
   assert.equal(await root.locator('[data-hgal-empty-detail]').isVisible(),true);
   pass('Gallery desktop workspace places navigation and import/search on the left, image collection in the center and preview/context on the right.');
+
+  await root.locator('[data-hgal-action="worlds"]').click();
+  assert.equal(await root.locator('[data-hgal-world]').count(),6,'Exactly six creative image worlds must be integrated into the canonical Gallery.');
+  assert.equal(await root.locator('[data-hgal-world="music"]').getAttribute('aria-pressed'),'true');
+  await root.locator('[data-hgal-world="human"]').click();
+  assert.ok((await root.locator('[data-hgal-prompt]').inputValue()).includes('Authentic human creative team'));
+  await root.locator('[data-hgal-world="android"]').click();
+  assert.equal(await root.locator('[data-hgal-world="android"]').getAttribute('aria-pressed'),'true');
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{
+      configurable:true,
+      value:{writeText:async value=>{window.__haldoCopiedCreativePrompt=value;}}
+    });
+  });
+  await root.locator('[data-hgal-action="copy-prompt"]').click();
+  await page.waitForFunction(()=>!!window.__haldoCopiedCreativePrompt);
+  assert.equal(await page.evaluate(()=>window.__haldoCopiedCreativePrompt),await root.locator('[data-hgal-prompt]').inputValue());
+  assert.equal(await root.locator('[data-hgal-world-status]').innerText(),'Prompt wurde in die Zwischenablage kopiert.');
+  assert.equal(creativeApiRequests.length,0,'Prompt presets must not call an absent image-generation backend.');
+
+  const firstGalleryRoot=root;
+  await page.evaluate(()=>window.HalDo.Gallery.open());
+  await page.waitForFunction(()=>document.querySelectorAll('.hgal-root').length===2,null,{timeout:10000});
+  const secondGalleryRoot=page.locator('.hgal-root').nth(1);
+  await secondGalleryRoot.locator('[data-hgal-action="worlds"]').click();
+  assert.equal(await secondGalleryRoot.locator('[data-hgal-world="music"]').getAttribute('aria-pressed'),'true',
+    'A new Gallery window must start with its own default creative world.');
+  assert.equal(await firstGalleryRoot.locator('[data-hgal-world="android"]').getAttribute('aria-pressed'),'true',
+    'Selecting a world in another Gallery window must not change this window state.');
+  const secondWindowId=await secondGalleryRoot.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
+  assert.ok(secondWindowId,'The second Gallery instance must use the shared window manager.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),secondWindowId);
+  await secondGalleryRoot.waitFor({state:'detached',timeout:10000});
+  assert.equal(creativeApiRequests.length,0);
+  pass('Six creative worlds and editable prompts work in one Gallery ID; copy is local, unconfigured generation sends no network request, and window state is isolated.');
+
+  await root.locator('[data-hgal-action="library"]').click();
+  assert.equal(await root.locator('[data-hgal-worlds-view]').isVisible(),false);
+  assert.equal(await root.locator('[data-hgal-library-view]').isVisible(),true);
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
   assert.equal(await page.locator('.hgal-root [data-hgal-open]').count(),1);
   assert.match(await root.locator('.hgal-card .hgal-name').first().innerText(),/\.png$/,
@@ -191,8 +234,9 @@ try{
   pass('At 390 px the Gallery zones stack cleanly with no horizontal overflow while retaining the image preview area.');
   pass('The remaining gallery image persists across a full page reload and a fresh app launch.');
 
+  assert.equal(creativeApiRequests.length,0,'The Gallery must not contact a missing creative-image endpoint.');
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
-  pass('No uncaught browser page errors.');
+  pass('No uncaught browser page errors and no creative-image backend request.');
   console.log('HalDo Foto-Galerie Pro browser: '+checks.length+'/'+checks.length+' checks passed.');
 }finally{
   if(browser)await browser.close();
