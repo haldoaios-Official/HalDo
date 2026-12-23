@@ -8,7 +8,6 @@ on:
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
       - 'HalDo/apps/shared/haldo-live-production-world.js'
-      - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
@@ -29,6 +28,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'HalDo/apps/music-studio-pro/**'
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
