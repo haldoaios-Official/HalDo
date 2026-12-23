@@ -349,7 +349,8 @@ assert.equal(gallerySuite.testFile,'scripts/test-gallery-browser.mjs');
 assert.equal(gallerySuite.workflowFile,'.github/workflows/validate-app-inventory-audit.yml');
 assert.equal(gallerySuite.lastSuccessfulCommit,'7392ecd6def3c80da8e3977cb042c691131c247a');
 assert.equal(gallerySuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656');
-assert.ok(gallerySuite.note.includes('kein'));
+assert.ok(gallerySuite.note.includes('KI-Bildgenerierung'));
+assert.ok(gallerySuite.note.includes('Cloud-Sync'));
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
 const anatomyCanonicalSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-canonical-viewer-personal-portrait-chromium');
