@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "d5e0085a4d87f0a027c9ed02340d18e7d58d50bd",
+    "commit": "7392ecd6def3c80da8e3977cb042c691131c247a",
     "ref": "main"
   },
   "fileCount": 1030,
@@ -815,7 +815,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 94153
+      "size": 99502
     },
     {
       "path": "app-manager.js",
@@ -1326,14 +1326,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 106373
+      "size": 100707
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 89672
+      "size": 86904
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1522,7 +1522,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 33991
+      "size": 31873
     },
     {
       "path": "docs/HALDO_TAWUSI_MELEK_BRANDING_SPEC.md",
@@ -6352,7 +6352,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 34646
+      "size": 37675
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
