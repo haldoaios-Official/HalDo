@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b60123c9b2edde0f563b8eff12788a3787708597",
+    "commit": "f5bea02c76b28730329ac65919f22348ac535dff",
     "ref": "main"
   },
   "fileCount": 1035,
@@ -59,7 +59,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 845
+      "size": 1017
     },
     {
       "path": ".github/workflows/test-human-atlas-contract.yml",
@@ -1907,7 +1907,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "repository-source",
-      "size": 53558
+      "size": 53606
     },
     {
       "path": "js/haldo-identity-bridge.js",
@@ -6450,7 +6450,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4396
+      "size": 6267
     },
     {
       "path": "scripts/test-az-product-catalog.mjs",

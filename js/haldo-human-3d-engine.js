@@ -80,25 +80,25 @@
 
             human: {
                 name: "HalDo Human",
-                path: "assets/avatars/haldo-human.glb",
+                path: "assets/avatars/models/source/male-base-mesh-base_male.glb",
                 mode: "human"
             },
 
             cyborg: {
                 name: "HalDo Cyborg",
-                path: "assets/avatars/haldo-cyborg.glb",
+                path: "assets/avatars/models/haldo-cyborg.glb",
                 mode: "cyborg"
             },
 
             android: {
                 name: "HalDo Android",
-                path: "assets/avatars/haldo-android.glb",
+                path: "assets/avatars/models/haldo-android.glb",
                 mode: "android"
             },
 
             robot: {
                 name: "HalDo Robot",
-                path: "assets/avatars/haldo-robot.glb",
+                path: "assets/avatars/models/haldo-robot.glb",
                 mode: "robot"
             }
 
