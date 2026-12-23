@@ -168,8 +168,8 @@
       "path": "js/haldo-welcome-motion.js",
       "role": "welcome-cosmic-motion",
       "status": "loaded-by-main-shell",
-      "byteLength": 15240,
-      "gitBlobSha1": "b1487f56ab35c7baafb460058584252b24aba72c",
+      "byteLength": 23671,
+      "gitBlobSha1": "909dd52118c48bdfba3f5ca4afcb9ddc360ce5b0",
       "reducedMotionSupported": true,
       "description": "Sonne, Lichtkranz, Partikel und programmatische Galaxie; ersetzt das Originalporträt nicht."
     },

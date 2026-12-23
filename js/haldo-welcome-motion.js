@@ -146,6 +146,141 @@
     var style=document.createElement("style");
     style.id=STYLE_ID;
     style.textContent=`
+      /* Modern HalDo Welcome: a cinematic portrait stage and a readable control column. */
+      #${OVERLAY_ID} .h161-shell{
+        box-sizing:border-box;min-width:0;
+        width:min(1320px,calc(100vw - 40px));
+        max-height:calc(100dvh - 32px);
+        display:grid;
+        grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+        grid-template-areas:
+          "brand brand"
+          "portrait tawusi"
+          "portrait title"
+          "portrait copy"
+          "portrait photos"
+          "portrait personas"
+          "portrait persona-note"
+          "portrait meta"
+          "portrait enter"
+          "portrait skip"
+          "portrait small";
+        column-gap:clamp(22px,4vw,60px);
+        row-gap:clamp(4px,.9vh,10px);
+        align-items:center;
+        text-align:left;
+        padding:clamp(18px,3vw,34px);
+        background:
+          radial-gradient(ellipse at 24% 48%,rgba(255,199,97,.16),transparent 42%),
+          radial-gradient(ellipse at 78% 12%,rgba(87,147,255,.14),transparent 36%),
+          linear-gradient(145deg,rgba(5,13,34,.91),rgba(17,12,34,.88));
+        border-color:rgba(255,223,157,.42);
+        box-shadow:0 28px 110px rgba(0,0,0,.62),0 0 70px rgba(245,181,83,.15),inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      #${OVERLAY_ID} .h161-brand{grid-area:brand;justify-content:flex-start;margin:0 0 4px;max-width:none}
+      #${OVERLAY_ID} .h161-stage{
+        box-sizing:border-box;min-width:0;
+        grid-area:portrait;width:100%;height:auto;min-height:clamp(480px,65vh,620px);
+        margin:0;align-self:stretch;display:grid;place-items:center;
+        border:1px solid rgba(255,222,151,.14);border-radius:28px;
+        background:radial-gradient(ellipse at 50% 48%,rgba(255,210,133,.10),rgba(10,18,42,.14) 47%,transparent 72%);
+        box-shadow:inset 0 0 48px rgba(255,218,155,.055),0 18px 48px rgba(0,0,0,.18);
+      }
+      #${OVERLAY_ID} .h161-stage:after{
+        content:"HALDO · DEINE PERSÖNLICHE IDENTITÄT";
+        position:absolute;left:12px;right:12px;bottom:15px;z-index:5;
+        color:rgba(255,231,184,.66);font:800 9px/1.3 system-ui,sans-serif;
+        letter-spacing:.18em;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8);
+        pointer-events:none;
+      }
+      #${OVERLAY_ID} .h161-portrait{width:clamp(220px,25vw,310px);height:clamp(220px,25vw,310px)}
+      #${OVERLAY_ID} .h161-stage .h164-emblem{width:clamp(230px,27vw,320px)!important}
+      #${OVERLAY_ID} .h164-peacock-fan{width:clamp(360px,43vw,540px);max-width:112%}
+      #${OVERLAY_ID} .h163-sun{width:clamp(210px,27vw,350px)}
+      #${OVERLAY_ID} .h161-tawusi{grid-area:tawusi;margin:0;text-align:left}
+      #${OVERLAY_ID} .h161-title{
+        grid-area:title;margin:0;text-align:left;
+        font-size:clamp(32px,3.8vw,52px);line-height:1.08;max-width:760px
+      }
+      #${OVERLAY_ID} .h161-copy{
+        grid-area:copy;max-width:760px;margin:0;text-align:left;
+        font-size:clamp(14px,1.25vw,17px);line-height:1.65
+      }
+      #${OVERLAY_ID} .h161-photo-picker{grid-area:photos;width:100%;max-width:none;margin:7px 0 0}
+      #${OVERLAY_ID} .h161-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+      #${OVERLAY_ID} .h161-photo-choice{min-height:62px;padding:7px 6px;font-size:10px}
+      #${OVERLAY_ID} .h161-personas{
+        grid-area:personas;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:7px;max-width:none;margin:7px 0 0;justify-content:stretch
+      }
+      #${OVERLAY_ID} .h161-persona{
+        display:flex;align-items:center;justify-content:flex-start;gap:7px;
+        min-width:0;min-height:48px;padding:7px 9px;border-radius:12px;
+        font-size:11px;line-height:1.25;text-align:left;white-space:normal
+      }
+      #${OVERLAY_ID} .h163-persona-photo-thumb{width:30px;height:30px;flex:0 0 30px}
+      #${OVERLAY_ID} .h161-persona-note{grid-area:persona-note;margin:0;text-align:left}
+      #${OVERLAY_ID} .h161-meta{grid-area:meta;margin:0;text-align:left}
+      #${OVERLAY_ID} .h161-button{grid-area:enter;justify-self:start;margin:5px 0 0;min-height:50px;padding:14px 30px}
+      #${OVERLAY_ID} .h161-skip{grid-area:skip;justify-self:start;margin:0}
+      #${OVERLAY_ID} .h161-small{grid-area:small;margin:0;text-align:left}
+      @media(max-width:920px){
+        /* The legacy root starfield used inset:-20%, widening the overlay scroll box. */
+        #${OVERLAY_ID}::before{inset:0!important;animation:none!important}
+        #${OVERLAY_ID} .h161-shell{
+          width:min(100%,760px);max-height:calc(100dvh - 24px);
+          grid-template-columns:minmax(0,1fr);
+          grid-template-areas:
+            "brand"
+            "portrait"
+            "tawusi"
+            "title"
+            "copy"
+            "photos"
+            "personas"
+            "persona-note"
+            "meta"
+            "enter"
+            "skip"
+            "small";
+          row-gap:8px;padding:clamp(14px,3vw,22px);text-align:center
+        }
+        #${OVERLAY_ID} .h161-brand{justify-content:center;margin:0 auto 2px}
+        #${OVERLAY_ID} .h161-stage{
+          width:100%;height:clamp(240px,36vh,340px);min-height:240px;
+          margin:0 auto;border-radius:22px;overflow:hidden
+        }
+        /* Keep the decorative atmosphere inside the phone-sized portrait stage. */
+        #${OVERLAY_ID} .h163-stars{inset:0!important;width:100%!important;height:100%!important}
+        #${OVERLAY_ID} .h163-galaxy{inset:0!important;transform:none!important}
+        #${OVERLAY_ID} .h161-portrait{width:clamp(170px,42vw,240px);height:clamp(170px,42vw,240px)}
+        #${OVERLAY_ID} .h161-stage .h164-emblem{width:clamp(180px,46vw,250px)!important}
+        #${OVERLAY_ID} .h164-peacock-fan{width:min(95vw,450px);max-width:100%}
+        #${OVERLAY_ID} .h163-sun{width:clamp(180px,48vw,280px)}
+        #${OVERLAY_ID} .h161-tawusi,#${OVERLAY_ID} .h161-title,#${OVERLAY_ID} .h161-copy,
+        #${OVERLAY_ID} .h161-persona-note,#${OVERLAY_ID} .h161-meta,#${OVERLAY_ID} .h161-small{text-align:center}
+        #${OVERLAY_ID} .h161-title{font-size:clamp(27px,6.2vw,38px)}
+        #${OVERLAY_ID} .h161-copy{margin:0 auto}
+        #${OVERLAY_ID} .h161-photo-picker{margin:4px 0 0}
+        #${OVERLAY_ID} .h161-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
+        #${OVERLAY_ID} .h161-photo-choice{min-height:56px;flex-direction:row;gap:7px;padding:7px 8px;font-size:10px}
+        #${OVERLAY_ID} .h161-photo-choice img{width:36px;height:36px;flex-basis:36px}
+        #${OVERLAY_ID} .h161-personas{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px;margin:4px 0 0}
+        #${OVERLAY_ID} .h161-persona{min-height:48px;font-size:11px}
+        #${OVERLAY_ID} .h161-persona-note{margin-top:0}
+        #${OVERLAY_ID} .h161-button,#${OVERLAY_ID} .h161-skip{justify-self:center}
+        #${OVERLAY_ID} .h161-button{width:min(100%,380px);margin:7px auto 0}
+        #${OVERLAY_ID} .h161-skip{margin:0 auto}
+      }
+      @media(max-width:360px){
+        #${OVERLAY_ID} .h161-shell{padding:12px}
+        #${OVERLAY_ID} .h161-stage{height:240px;min-height:240px}
+        #${OVERLAY_ID} .h161-persona{padding:6px;font-size:10px}
+        #${OVERLAY_ID} .h161-photo-choice{padding:6px;font-size:9px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #${OVERLAY_ID} .h161-stage:after{transition:none}
+      }
       #${OVERLAY_ID} .h161-stage{isolation:isolate}
       #${OVERLAY_ID} .h163-stars{
         position:absolute;inset:-5% -3%;width:106%;height:110%;
@@ -256,12 +391,35 @@
     document.head.appendChild(style);
   }
 
+  function syncChoiceGridLayout(root){
+    if(!root)return;
+    var compact=window.matchMedia("(max-width:920px)").matches;
+    var photoGrid=root.querySelector(".h161-photo-grid");
+    var personas=root.querySelector(".h161-personas");
+    if(photoGrid){
+      photoGrid.style.setProperty("display","grid","important");
+      photoGrid.style.setProperty("grid-template-columns",
+        compact?"repeat(2,minmax(0,1fr))":"repeat(4,minmax(0,1fr))");
+    }
+    if(personas){
+      personas.style.setProperty("display","grid","important");
+      personas.style.setProperty("grid-template-columns",
+        compact?"repeat(2,minmax(0,1fr))":"repeat(3,minmax(0,1fr))");
+    }
+  }
+  function syncVisibleWelcomeChoiceGrid(){
+    var root=document.getElementById(OVERLAY_ID);
+    if(root)syncChoiceGridLayout(root);
+  }
+  window.addEventListener("resize",syncVisibleWelcomeChoiceGrid,{passive:true});
+
   function decorate(root){
     if(!root||root.dataset.h163Decorated==="1") return;
     var stage=root.querySelector(".h161-stage");
     if(!stage) return;
     root.dataset.h163Decorated="1";
     addStyles();
+    syncChoiceGridLayout(root);
     installPersonaPhotoBindings(root);
 
     var galaxy=document.createElement("div");
@@ -286,14 +444,16 @@
     var rect,ratio= Math.min(window.devicePixelRatio||1,2),particles=[],frame=0,stopped=false;
     function resize(){
       rect=stage.getBoundingClientRect();
-      canvas.width=Math.max(1,Math.floor(rect.width*ratio));
-      canvas.height=Math.max(1,Math.floor(rect.height*ratio));
-      canvas.style.width=rect.width+"px";
-      canvas.style.height=rect.height+"px";
+      var stageWidth=stage.clientWidth||rect.width;
+      var stageHeight=stage.clientHeight||rect.height;
+      canvas.width=Math.max(1,Math.floor(stageWidth*ratio));
+      canvas.height=Math.max(1,Math.floor(stageHeight*ratio));
+      canvas.style.width=stageWidth+"px";
+      canvas.style.height=stageHeight+"px";
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      var count=Math.max(34,Math.min(88,Math.round(rect.width/8)));
+      var count=Math.max(34,Math.min(88,Math.round(stageWidth/8)));
       particles=Array.from({length:count},function(){
-        return {x:Math.random()*rect.width,y:Math.random()*rect.height,
+        return {x:Math.random()*stageWidth,y:Math.random()*stageHeight,
           r:.45+Math.random()*1.55,a:.18+Math.random()*.65,
           v:.08+Math.random()*.32,phase:Math.random()*Math.PI*2,
           gold:Math.random()>.42};
@@ -301,7 +461,7 @@
     }
     function draw(){
       if(stopped||!root.isConnected){stopped=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);return;}
-      var w=rect.width,h=rect.height;
+      var w=stage.clientWidth||rect.width,h=stage.clientHeight||rect.height;
       ctx.clearRect(0,0,w,h);
       var t=performance.now()/1000;
       particles.forEach(function(p){
