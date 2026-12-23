@@ -815,7 +815,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 97915
+      "size": 97826
     },
     {
       "path": "app-manager.js",
@@ -1326,14 +1326,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 107509
+      "size": 107853
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 90867
+      "size": 91076
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1522,7 +1522,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 35348
+      "size": 35079
     },
     {
       "path": "docs/HALDO_TAWUSI_MELEK_BRANDING_SPEC.md",
@@ -6352,7 +6352,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 35624
+      "size": 37632
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
