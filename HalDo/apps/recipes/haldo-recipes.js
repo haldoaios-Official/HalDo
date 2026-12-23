@@ -471,6 +471,7 @@
   var API = {version:VERSION,open:function(){return open('library');}};
   var SCALER = {version:VERSION,open:function(){return open('scale');}};
   H.Recipes = API;
+  H['recipes'] = API;
   H.RecipeScaler = SCALER;
   H['recipe-scaler'] = SCALER;
   console.info('[HalDo Recipe Studio] Gemeinsame Rezepte-/Portionsskalierungs-App bereit; lokale Datenhaltung, kein externer Dienst.');
