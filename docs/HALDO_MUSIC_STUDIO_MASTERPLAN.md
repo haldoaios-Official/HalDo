@@ -402,3 +402,15 @@ Die folgenden Punkte sind Produktziele. Eine Metadatenauswahl gilt nicht als abg
 ## 15. Gemeinsame HALDO LIVE PRODUCTION WORLD (23.12.2026)
 
 Die gemeinsamen Rollen und Statusverträge für Musik- und Videostudio sind in [HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md](HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md) dokumentiert. Das Musikstudio bindet Komponist, Sänger/in, Musiker, Produzent und HalDo Cyborg an echte Song-/DAW-Ereignisse. Die Crew ist eine gemeinsame 2D-Statusansicht und wird nicht als fotorealistische 3D-Simulation beworben. Der zentrale Foto-Avatar wird ausschließlich über `H.LivingAvatar` geöffnet; `logo.png` bleibt das unveränderte Original.
+
+
+## 16. Bearbeitbares Künstlerprofil – Ergänzung 23.12.2026
+
+Das Musikstudio speichert jetzt ein vollständiges bearbeitbares Künstlerprofil im bestehenden `music_studio_pro_v1`-Projektdatensatz:
+- Künstlername (maximal 80 Zeichen)
+- Künstler-Slogan (maximal 160 Zeichen)
+- Biografie / Künstlerbeschreibung (maximal 1.200 Zeichen)
+- Avatar-Rolle: HalDo AI, KI, Jarvis, Cyborg, Roboter oder Hologramm
+- Persönliches Porträt separat über die gemeinsame `PersonalPhotoLibrary`-Foto-ID
+
+Änderungen werden über den bestehenden HalDo-Projektspeicher bestätigt; bei Speicherfehlern zeigt die UI den Fehlerstatus. Der gemeinsame Avatar-Button verwendet die gespeicherte Fotoauswahl und die ausgewählte Avatar-Rolle. Das Profil enthält keine privaten Rohbilder, Stimme oder API-Schlüssel.
