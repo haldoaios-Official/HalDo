@@ -34,7 +34,7 @@ for (const persona of ['ai','ki','jarvis','cyborg','robot','hologram']) {
 assert.match(welcome, /data-haldo-persona-choice/,
   'Welcome persona choices must be interactive buttons');
 assert.match(welcome, /buttonEl=root\.querySelector\('\.h161-button'\)/,
-  'The primary welcome action must remain the only dialog-dismiss control');
+  'The primary launch action must remain the main explicit Welcome action; the skip action is secondary');
 assert.match(welcome, /var known=\{'jarvis':'HalDo Jarvis AI Pro Max'/,
   'The existing Jarvis app title contract must remain compatible');
 assert.match(welcome, /localStorage\.setItem\('haldo_welcome_persona'/,
@@ -77,11 +77,41 @@ assert.equal((welcome.match(/window\.setTimeout\(openSystem,260\)/g)||[]).length
   'The system welcome must be scheduled exactly once at startup');
 assert.match(welcome, /buttonEl\.disabled=true/,
   'The welcome action must prevent duplicate activation');
+assert.ok(welcome.includes('var welcomeCompleted=false;')&&welcome.includes('function completeWelcome(){'),
+  'Welcome dismissal must use one idempotent completion path.');
+assert.ok(welcome.includes("root.addEventListener('transitionend'")&&welcome.includes('window.setTimeout(completeWelcome,520)'),
+  'Welcome dismissal must clean up on transitionend and keep a time-based fallback.');
+assert.ok(welcome.includes("var skipMarkup=isApp?'<button class=\"h161-skip\" type=\"button\" aria-label=\"App-Begrüßung überspringen und App öffnen\">Überspringen</button>':'';"),
+  'Only app-specific Welcome overlays must show an accessible skip action.');
+assert.ok(welcome.includes("var skipEl=root.querySelector('.h161-skip');")&&welcome.includes("if(skipEl)skipEl.addEventListener('click',function(){completeWelcome();});"),
+  'The skip action must use the same idempotent completion path as the primary launch action.');
+assert.ok(welcome.includes('if(skipEl)skipEl.disabled=true;')&&welcome.includes('buttonEl.disabled=true;'),
+  'Completing Welcome must disable both actions to prevent duplicate launches.');
+
 
 const motion = read('js/haldo-welcome-motion.js');
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');
+const appWelcomeRouter = read('js/haldo-app-welcome-router.js');
+assert.ok(html.includes('<script src="./js/haldo-app-welcome-router.js"></script>'),
+  'The shared app Welcome router must be loaded into the real shell.');
+assert.ok(html.indexOf('haldo-app-welcome-router.js') > html.indexOf('HalDo/apps/developer-workbench/haldo-developer-workbench.js'),
+  'The app Welcome router must load after all app modules and their final launcher wrappers.');
+for (const [token, message] of [
+  ['H.WelcomeExperience','The router must delegate to the existing shared Welcome API.'],
+  ['H.LaunchDirect=function','The original direct dispatcher must remain available.'],
+  ['data-haldo-app-welcome','App Welcome overlays must be marked for duplicate prevention.'],
+  ['request.dispatched=true','The real app dispatcher must be invoked at most once.'],
+  ['function canLaunch(app)','Only apps with a real route or app adapter may receive an app Welcome.'],
+  ["existing.dataset.haldoAppWelcome==='true'","Repeated app launches must not stack full-screen Welcome overlays."]
+]) {
+  assert.ok(appWelcomeRouter.includes(token), message);
+}
+assert.ok(html.includes('canLaunch:function(appId)'),
+  'The canonical dispatcher must expose whether an app has a real, loaded implementation.');
+assert.ok(appWelcomeRouter.includes("H.SystemV157&&typeof H.SystemV157.canLaunch==='function'"),
+  'The Welcome router must consult the canonical dispatcher rather than treating every registry route as implemented.');
 assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
   'The shared personal photo library must be loaded before the universal welcome');
 assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),
@@ -193,7 +223,8 @@ for (const [name, source] of [
   ['haldo-v161-global-welcome.js', welcome],
   ['haldo-welcome-motion.js', motion],
   ['haldo-angel-emblem.js', emblem],
-  ['haldo-identity-bridge.js', bridge]
+  ['haldo-identity-bridge.js', bridge],
+  ['haldo-app-welcome-router.js', appWelcomeRouter]
 ]) {
   new vm.Script(source, { filename: name });
 }
@@ -238,10 +269,10 @@ const fakeConsole = { info:function(){},warn:function(){},error:function(){} };
 const runtimeContext = vm.createContext({window:fakeWindow,document:fakeDocument,console:fakeConsole});
 vm.runInContext(welcome, runtimeContext, {filename:'haldo-v161-global-welcome-runtime.js'});
 assert.equal(fakeWindow.HalDo.Launch({id:'tasks'}), 'opened:tasks',
-  'A normal app launch must execute immediately without waiting for a full-screen Welcome');
+  'Loading the v161 Welcome core alone must not intercept the app launcher; the separate shared router owns app-specific greetings');
 assert.deepEqual(runtimeEvents, ['launch:tasks']);
 assert.deepEqual(scheduledTimers.map(timer=>timer.delay), [260],
-  'Only the OS bootstrap schedules the full-screen Welcome');
+  'Only the OS bootstrap schedules the one-time system Welcome');
 fakeWindow.HalDo.Anatomy3D = {open3D:function(){runtimeEvents.push('anatomy:open3D');return 'anatomy-opened';}};
 vm.runInContext(anatomyRoute, runtimeContext, {filename:'haldo-anatomy-final-launch-route.js'});
 assert.equal(fakeWindow.HalDo.Launch({id:'anatomy'}), 'anatomy-opened',
@@ -250,4 +281,4 @@ assert.deepEqual(runtimeEvents, ['launch:tasks','anatomy:open3D'],
   'Anatomy must not re-open the full-screen Welcome');
 
 console.log('Welcome + identity integration contract: PASS');
-console.log('Welcome launch flow: OS bootstrap only; app launches and Anatomy route do not create extra full-screen overlays.');
+console.log('Welcome v161 core: one system-start schedule; app-specific launch handling lives in the separately loaded shared router.');

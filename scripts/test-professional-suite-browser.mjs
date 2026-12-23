@@ -1143,7 +1143,7 @@ try{
     const registeredOpen=typeof H['app-registry']?.open==='function';
     const sameHandler=browserOpen&&registeredOpen&&H.AppBrowser.open===H['app-registry'].open;
     const unifiedStore=typeof H.AppStore?.open==='function'&&typeof H.SystemCenter?.open==='function';
-    const result=H.Launch(app);
+    const result=H.LaunchDirect(app);
     const windows=[...document.querySelectorAll('.window,.win-pro')].map(win=>({
       id:win.id,title:win.querySelector('.win-title-pro,.win-title')?.textContent.trim()||'',
       visible:!!(win.getClientRects().length&&getComputedStyle(win).display!=='none')
@@ -1162,7 +1162,6 @@ try{
   assert.ok(appStoreDispatch.openedWindowId,'Launching the canonical AppStore must create a new shared-manager window.');
   assert.ok((appStoreDispatch.openedWindowTitle||'').includes('HalDo System Center Pro'),
     'The canonical AppStore entry must open the existing System Center host: '+JSON.stringify(appStoreDispatch));
-  await acceptAppWelcome(page,'HalDo AppStore Pro Max Professional');
   // The canonical AppStore is the catalog tab inside the existing System Center.
   // Do not recreate or assert a second App-Registry window.
   const storeWindow=page.locator('#'+appStoreDispatch.openedWindowId);

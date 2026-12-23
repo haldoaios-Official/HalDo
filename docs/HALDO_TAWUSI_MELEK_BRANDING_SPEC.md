@@ -2,7 +2,7 @@
 
 **Project:** HalDo AI OS Pro Max Professional  
 **Brand owner:** Halil Donma · HalDo  
-**Status (16.12.2026):** Teilweise implementiert und browserverifiziert. Der gemeinsame Welcome nutzt vier freigegebene lokale Fotoansichten, persona-spezifische Fotozuordnungen und ein separates goldenes Pfauenfächer-Emblem. Ein vollständiger persönlicher 3D-Körper, Gesichtsrig, eine verifizierte persönliche Stimme und echte Lippen-Synchronisation sind nicht vorhanden.
+**Status (22.12.2026):** Die gemeinsame Welcome-/Fotoidentität, vier freigegebene lokale Fotoansichten, persona-spezifische Zuordnungen und das separate goldene Pfauenfächer-Emblem sind auf `main`. PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) ergänzt auf einem noch nicht gemergten Branch einen gemeinsamen App-Start-Router sowie einen zugänglichen „Überspringen“-Weg für App-Begrüßungen. Die PR-CI ist zum dokumentierten Prüfzeitpunkt noch nicht abgeschlossen. Ein vollständiger persönlicher 3D-Körper, Gesichtsrig, eine verifizierte persönliche Stimme und echte Lippen-Synchronisation sind nicht vorhanden.
 **Target:** Shared identity used by the OS welcome and every HalDo app
 
 ## 1. Purpose
@@ -45,7 +45,7 @@ Use the same identity and visual system, changing only the app name and relevant
 
 > Willkommen bei HalDo 3D Anatomie Pro Max.
 
-The welcome must not block the actual app indefinitely. The user's explicit launch action opens the real app. Provide a clear close / continue path and handle failed app launches honestly.
+The welcome must not block the actual app indefinitely. The user's explicit launch action must open the real app exactly once. Provide a clear primary continue action and an accessible secondary skip action for app-specific greetings; both must use the same idempotent completion path. The OS startup welcome remains distinct and does not receive the app-only skip control. A single shared router must dispatch only apps with a real implementation, avoid stacked overlays, and report failures honestly. PR #328 currently implements this contract on its branch; it is not yet a `main` feature until the PR is validated and merged.
 
 ## 5. Living animation requirements
 
@@ -176,3 +176,20 @@ Additional source-level inspection of the complete current index.html script tai
 - Validated facial rigging, eye/mouth blend shapes and phoneme-level lip synchronization.
 - A verified personal voice model and end-to-end multilingual TTS/STT coverage.
 - Browser proof for every A–Z app-specific welcome route, not just the shared shell.
+
+
+## 12. App-Welcome launch router — PR #328 status (22.12.2026)
+
+The open implementation PR [#328](https://github.com/haldoaios-Official/HalDo/pull/328) reuses the existing v161 welcome and its personal photo / persona layers. It does not create a second splash screen or identity store.
+
+- `js/haldo-app-welcome-router.js` wraps the canonical launcher only after the app modules and their final route adapters have loaded.
+- The router checks `H.SystemV157.canLaunch(appId)`; registry entries without a real route or handler do not receive a false app welcome.
+- Repeated requests reuse one pending overlay. The original direct dispatcher remains available as `H.LaunchDirect` for explicitly internal flows.
+- The primary app-welcome button closes through the existing transition and then dispatches the original launcher once.
+- The secondary `Überspringen` button exists only on app-specific welcomes. It closes immediately and invokes the same idempotent completion callback once. It does not add a skip control to the one-time OS startup welcome.
+- Chromium regression coverage checks confirmation and skip, including the real app workspace, exactly one dispatch and no duplicate overlay. The general Experience-System test covers primary confirmation and keyboard activation of Skip; the real Anatomy launch test uses app-only Skip with Enter, while the Arztbuch launch test confirms its own app welcome and the real encrypted vault UI.
+- The A–Z runtime audit applies the same handler-backed Welcome contract to all 100 live AppStore entries at desktop and mobile viewports.
+
+**First CI correction:** The initial run identified the malformed v161 Skip markup inside the Welcome HTML string. That was corrected and the Welcome/Identity integration contract then passed. Follow-up CI exposed stale tests that expected Anatomy and Arztbuch to open without their new app-specific welcome; those test paths were updated. The real Anatomy test reached the extensive 3D checks but timed out waiting for the animated primary CTA's overlay detachment; its real-app launch now exercises the immediate keyboard-accessible Skip path instead.
+
+**Release boundary:** The current PR head is `298d6f37394347d36b767f6b439437711eeb3292`. Its CI runs have restarted and must finish successfully on this exact head. This is still a branch implementation, not a feature shipped on `main`, and not visual acceptance of every A–Z app. Do not mark the router as shipped until all required checks pass and the post-merge GitHub Pages deployment is separately verified.

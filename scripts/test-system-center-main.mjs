@@ -162,6 +162,8 @@ try {
   pass('AppBrowser compatibility route opens the single canonical AppStore, validates its 26 categories and cleans up its test window.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='system-center',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const center = page.locator('.hsc').last();
   await center.waitFor({ state:'visible', timeout:10000 });
   await center.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
@@ -207,6 +209,13 @@ try {
   const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
   assert.equal(await scientificButton.count(),1,'Scientific Calc must have one canonical AppStore launch action.');
   await scientificButton.click();
+  const scientificWelcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='scientific';
+  },null,{timeout:10000});
+  await scientificWelcome.locator('.h161-button').click();
+  await scientificWelcome.waitFor({state:'detached',timeout:10000});
   const scientificWindowCandidate = page.locator('#winLayer .win-pro').last();
   await scientificWindowCandidate.locator('[data-calc-pad-sci]').waitFor({state:'visible',timeout:5000});
   const scientificWindowId = await scientificWindowCandidate.getAttribute('id');
@@ -467,8 +476,8 @@ try {
     sharedCore:true
   });
   await page.evaluate(() => window.HalDo.Launch({id:'breathing'}));
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Atemübung from System Center must not reopen the full-screen OS welcome.');
+  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='breathing',null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const breathingCandidate = page.locator('.win-pro').last();
   await breathingCandidate.getByText('4-7-8 Atemübung', {exact:true}).waitFor();
   const breathingWindowId = await breathingCandidate.getAttribute('id');

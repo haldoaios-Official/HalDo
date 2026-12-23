@@ -35,6 +35,14 @@ async function dismissGlobalWelcome(page){
   });
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
+async function confirmAppWelcome(page,appId){
+  const welcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(id=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
+  },appId,{timeout:10000});
+  await welcome.locator('.h161-button').click();
+}
 async function failNextWrite(page,key){
   await page.evaluate(storageKey=>{
     const store=window.HalDo&&window.HalDo.Store;
@@ -75,14 +83,14 @@ try{
   assert.deepEqual(registry,{fitnessEntries:1,category:1,route:true,version:'2.0.0'});
   pass('Fitness keeps exactly one existing Registry ID and its D-category placement.');
 
+  await dismissGlobalWelcome(page);
   const legacy=[{t:'pushups',n:10,ts:1733500000000}];
   await page.evaluate(items=>localStorage.setItem('haldo_haldo_fitness_v1',JSON.stringify(items)),legacy);
   await page.evaluate(()=>{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Opening Fitness must not reopen the full-screen OS startup welcome.');
+  await confirmAppWelcome(page,'fitness');
   const root=page.locator('.hfit-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>window.HalDo.Fitness.summary().activities===1,null,{timeout:10000});
@@ -176,8 +184,7 @@ try{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
   });
-  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'Reopening Fitness must not reopen the full-screen OS startup welcome.');
+  await confirmAppWelcome(page,'fitness');
   await page.locator('.hfit-root').last().waitFor({state:'visible',timeout:10000});
   const summary=await page.evaluate(()=>window.HalDo.Fitness.summary());
   assert.deepEqual(summary,{activities:2,weights:1,stepsToday:1200,waterToday:2});

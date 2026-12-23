@@ -74,6 +74,11 @@ try{
     if(!app)throw new Error('Canonical devtools Registry entry is missing.');
     window.HalDo.Launch(app);
   });
+  await page.waitForFunction(()=>{
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='devtools';
+  },null,{timeout:10000});
+  await page.locator('#haldo-v161-welcome .h161-button').click();
   const root=page.locator('.haldo-developer-workbench-root');
   await root.waitFor({state:'visible',timeout:10000});
   await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});

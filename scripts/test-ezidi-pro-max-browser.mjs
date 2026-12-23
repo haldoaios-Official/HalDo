@@ -118,6 +118,11 @@ async function main() {
       const app = window.HalDo.Registry.featured.find(item => item && item.id === "ezidi");
       window.HalDo.Launch(app);
     });
+    await page.waitForFunction(()=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoWelcomeAppId==='ezidi';
+    },null,{timeout:10000});
+    await page.locator('#haldo-v161-welcome .h161-button').click();
     const root = page.locator(".hepm-root");
     await root.waitFor({ state:"visible", timeout:10000 });
     console.log("NOTE HalDo Êzîdî App-Fenster erscheint; Inhalt wird auf volle Funktionsansicht geprüft.");

@@ -57,13 +57,32 @@ async function closeWindow(root){
   await root.waitFor({state:'detached',timeout:5000});
 }
 async function launch(page,id){
+  await page.waitForTimeout(350);
+  const startupWelcome=page.locator('#haldo-v161-welcome');
+  if(await startupWelcome.count()&&!(await startupWelcome.getAttribute('data-haldo-app-welcome'))){
+    await startupWelcome.locator('.h161-button').first().click();
+  }
+  const hasSharedAppWelcomeRouter=await page.evaluate(()=>!!(
+    window.HalDo?.AppWelcomeRouter&&window.HalDo.AppWelcomeRouter.version==='1.0.0'
+  ));
   await page.evaluate(appId=>{
     const H=window.HalDo;
     const app=H.Registry.featured.find(item=>item&&item.id===appId);
     if(!app)throw new Error('Registry entry missing: '+appId);
     H.Launch(app);
   },id);
-  await dismissWelcome(page);
+  const appWelcome=page.locator('#haldo-v161-welcome');
+  if(hasSharedAppWelcomeRouter){
+    await page.waitForFunction(appId=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+    },id,{timeout:10000});
+    await appWelcome.locator('.h161-button').click();
+  }
+  // The PR browser run serves the candidate branch (and must exercise its
+  // shared app Welcome). The published-Pages smoke run targets current main,
+  // which may not have that PR-only router yet; there we verify the existing
+  // direct app launch instead of waiting for an overlay the page cannot show.
   const root=page.locator('[data-qr-app="'+id+'"]').last();
   await root.waitFor({state:'visible',timeout:15000});
   return root;

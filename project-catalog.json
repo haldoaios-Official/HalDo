@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "26895cdb0b4e66faeb3f2cfed87c828f7747448f",
+    "commit": "1d52f68e876572cfb09d1e982a34d223bd82b573",
     "ref": "main"
   },
-  "fileCount": 1025,
+  "fileCount": 1026,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -14,7 +14,7 @@
     "standalone-entry": 23,
     "documentation": 89,
     "asset-unverified": 554,
-    "loaded-in-shell": 38,
+    "loaded-in-shell": 39,
     "main-entry": 1,
     "backend-scaffold": 3
   },
@@ -864,7 +864,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 12844
+      "size": 14543
     },
     {
       "path": "docs/HALDO_JARVIS_APP_MASTERPLAN.md",
@@ -983,7 +983,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 14341
+      "size": 17608
     },
     {
       "path": "docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md",
@@ -1004,7 +1004,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 25688
+      "size": 32562
     },
     {
       "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
@@ -1816,7 +1816,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1106416
+      "size": 1108004
     },
     {
       "path": "init.js",
@@ -1833,6 +1833,13 @@
       "size": 9501
     },
     {
+      "path": "js/haldo-app-welcome-router.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 3613
+    },
+    {
       "path": "js/haldo-control.js",
       "type": "JavaScript-Modul",
       "area": "Gemeinsame HalDo-Kernmodule",
@@ -1844,7 +1851,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 94947
+      "size": 95547
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1886,14 +1893,14 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 7244
+      "size": 9979
     },
     {
       "path": "js/haldo-welcome-motion.js",
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 12709
+      "size": 15240
     },
     {
       "path": "js/HeadTTS-main.zip",
@@ -6233,7 +6240,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 158303
+      "size": 158924
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6303,7 +6310,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 183069
+      "size": 183364
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6373,7 +6380,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20060
+      "size": 20323
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
@@ -6415,7 +6422,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 7784
+      "size": 8933
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6457,7 +6464,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7263
+      "size": 8057
     },
     {
       "path": "scripts/test-clone-cloud-safety-browser.mjs",
@@ -6499,14 +6506,14 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11288
+      "size": 11593
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14752
+      "size": 14811
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
@@ -6520,35 +6527,35 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 163016
+      "size": 176913
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18495
+      "size": 18756
     },
     {
       "path": "scripts/test-fitness-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13663
+      "size": 13865
     },
     {
       "path": "scripts/test-fitness-json-import-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12380
+      "size": 12649
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12875
+      "size": 13020
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",
@@ -6611,7 +6618,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14736
+      "size": 14896
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",
@@ -6702,7 +6709,7 @@
       "type": "Browser-Test",
       "area": "Professional Suite und DataVault",
       "status": "quality-tooling",
-      "size": 107932
+      "size": 107868
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
@@ -6723,35 +6730,35 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13984
+      "size": 14549
     },
     {
       "path": "scripts/test-qr-apps-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 17137
+      "size": 18211
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 18157
+      "size": 19252
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 25653
+      "size": 27077
     },
     {
       "path": "scripts/test-router-ai-pro-pages.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6436
+      "size": 7176
     },
     {
       "path": "scripts/test-safe-math-engine.mjs",
@@ -6765,7 +6772,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27624
+      "size": 28308
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
@@ -6779,7 +6786,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 17635
+      "size": 17930
     },
     {
       "path": "scripts/test-update-center-version.mjs",
@@ -6800,7 +6807,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15788
+      "size": 18924
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
