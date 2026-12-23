@@ -1,7 +1,7 @@
 # HalDo A–Z – offene Prüfungen und konsolidierte Entwicklerwerkzeuge
 
-Prüfstand: 21.12.2026 · A–Z-Abgleich auf dem PR-Kandidaten für die Entwickler-Workbench  
-Geprüfte Basis: `feat/haldo-developer-workbench-main-20261221` · `547cb788b0e6f4a28199a9afee69a8205c552a04`  
+Prüfstand: 23.12.2026 · aktualisierter A–Z-Quellabgleich auf dem PR-Kandidaten  
+Geprüfte Basis: `feat/communication-app-identity-strips-20261223` · `a607a509d739f0dc38f396cf906507331f1c2ed6`  
 Quelldateien: `index.html`, `backup.js` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
