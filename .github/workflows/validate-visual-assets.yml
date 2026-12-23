@@ -1,0 +1,65 @@
+name: Validate HalDo Visual Assets
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'visual-assets.json'
+      - 'assets/avatars/personal/**'
+      - 'assets/images/cosmic-wallpapers/**'
+      - 'assets/avatars/README.md'
+      - 'assets/avatars/models/manifest.json'
+      - 'logo.png'
+      - 'cyborg.png'
+      - 'earth.png'
+      - 'haldo-face.jpg'
+      - 'index.html'
+      - 'js/haldo-welcome-motion.js'
+      - 'js/haldo-angel-emblem.js'
+      - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-living-identity.js'
+      - 'js/haldo-identity-bridge.js'
+      - 'js/haldo-app-welcome-router.js'
+      - 'scripts/test-visual-assets-contract.mjs'
+      - '.github/workflows/validate-visual-assets.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'visual-assets.json'
+      - 'assets/avatars/personal/**'
+      - 'assets/images/cosmic-wallpapers/**'
+      - 'assets/avatars/README.md'
+      - 'assets/avatars/models/manifest.json'
+      - 'logo.png'
+      - 'cyborg.png'
+      - 'earth.png'
+      - 'haldo-face.jpg'
+      - 'index.html'
+      - 'js/haldo-welcome-motion.js'
+      - 'js/haldo-angel-emblem.js'
+      - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-living-identity.js'
+      - 'js/haldo-identity-bridge.js'
+      - 'js/haldo-app-welcome-router.js'
+      - 'scripts/test-visual-assets-contract.mjs'
+      - '.github/workflows/validate-visual-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-assets:
+    name: Visual asset integrity contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify tracked asset integrity and usage boundaries
+        run: node scripts/test-visual-assets-contract.mjs
