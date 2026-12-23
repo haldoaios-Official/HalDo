@@ -78,6 +78,21 @@ try {
         open(){window.__haldoLivingIdentityOpenCount=(window.__haldoLivingIdentityOpenCount||0)+1;return true;},
         setActivity(activity){window.__haldoLivingIdentityActivity=activity;return true;}
       },
+      LivingAvatar: {
+        open(persona){window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;window.__haldoLivingAvatarPersona=persona;return true;},
+        setState(state){window.__haldoLivingAvatarState=state;return true;}
+      },
+      LiveProductionWorld: {
+        mount(container,options){
+          if(container){container.innerHTML='<section data-live-production-world="'+options.studio+'"><span data-live-phase>Bereit</span></section>';window.__haldoLiveProductionMounts=(window.__haldoLiveProductionMounts||[]).concat(options.studio);}
+          return {studio:options.studio};
+        },
+        setActivity(studio,phase,detail){
+          window.__haldoLiveProductionState={studio:studio,phase:phase,detail:detail};
+          document.querySelectorAll('[data-live-production-world]').forEach(root=>{if(root.getAttribute('data-live-production-world')===studio){root.setAttribute('data-phase',phase);root.querySelector('[data-live-phase]').textContent=phase;}});
+          return window.__haldoLiveProductionState;
+        }
+      },
       PersonalPhotoLibrary: {
         list(){return [
           {id:'portrait',label:'Originalporträt',alt:'HalDo persönliches Porträt',src:'assets/avatars/personal/haldo-portrait.webp'},
@@ -86,7 +101,9 @@ try {
           {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp'}
         ];},
         getAsset(id){return this.list().find(photo=>photo.id===id)||null;},
-        getForApp(){return this.getAsset('side-profile');}
+        getForApp(){return this.getAsset('side-profile');},
+        select(id){var photo=this.getAsset(id);if(photo)window.__haldoSelectedPersonalPhotoId=id;return photo;},
+        getSelected(){return this.getAsset(window.__haldoSelectedPersonalPhotoId||'portrait');}
       },
       Toast: {show() {}},
       Registry: {featured:[]},
@@ -155,14 +172,17 @@ try {
   pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-side-profile.webp',
     'The artist avatar must use the personal HalDo portrait selected for the music app.');
+  assert.equal(await musicRoot.locator('[data-live-production-mount="music"] [data-live-production-world="music"]').count(),1,
+    'Song Studio must mount the shared Music Live Production crew.');
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
   assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
   await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
   await musicRoot.locator('[data-living-avatar-open]').click();
-  assert.equal(await page.evaluate(()=>window.__haldoLivingIdentityOpenCount),1);
-  assert.equal(await page.evaluate(()=>window.__haldoLivingIdentityActivity),'friendly');
-  pass('Music Studio: personal HalDo artist portrait can be switched and persisted; the shared living avatar engine opens from the music workspace.');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1);
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
+  assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
+  pass('Music Studio: the saved artist portrait opens in the canonical photo-backed LivingAvatar.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
     'The AI song composer must expose five-minute and ten-minute durations.');
@@ -230,6 +250,10 @@ try {
   pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const liveCrewAfterComposition=await page.evaluate(()=>window.__haldoLiveProductionState);
+  assert.equal(liveCrewAfterComposition.studio,'music');
+  assert.equal(liveCrewAfterComposition.phase,'ready',
+    'The shared music crew must move to ready only after the local arrangement was saved.');
   const localInstrumental=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     const byId=new Map(project.patterns.map(pattern=>[pattern.id,pattern.name]));
