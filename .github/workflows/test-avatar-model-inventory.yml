@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'assets/avatars/**'
+      - 'js/haldo-human-3d-engine.js'
+      - 'js/haldo-human-3d-engine.js'
       - 'female-base-mesh-base_female.glb'
       - 'scripts/test-avatar-model-inventory.mjs'
       - '.github/workflows/test-avatar-model-inventory.yml'
@@ -27,5 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Human3D engine syntax
+        run: node --check js/haldo-human-3d-engine.js
       - name: Validate avatar model source records and binary GLB contract
         run: node scripts/test-avatar-model-inventory.mjs
