@@ -107,10 +107,30 @@ try{
   pass('Projektdatei-Inventur unterstützt Suche und zeigt katalogisierte Pfade.');
 
   await root.locator('[data-wb-tab="tools"]').click();
-  for(const id of ['code','terminal','api','debugger','system','update','recovery']){
+  for(const id of ['code','terminal','api','debugger','system','dependencies','update','recovery']){
     assert.equal(await root.locator('[data-wb-tool="'+id+'"]').count(),1);
   }
-  pass('Vorhandene Code-, Terminal-, API-, Debug-, System-, Update- und Recovery-Werkzeuge sind einmalig eingebunden.');
+  pass('Vorhandene Code-, Terminal-, API-, Debug-, System-, Abhängigkeits-, Update- und Recovery-Werkzeuge sind einmalig eingebunden.');
+
+  const registryCountBeforeDependencyTool=await page.evaluate(()=>window.HalDo.Registry.featured.length);
+  await root.locator('[data-wb-tool="dependencies"]').click();
+  const dependencyRoot=page.locator('.haldo-dependency-monitor-root').last();
+  await dependencyRoot.waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(()=>{
+    const node=document.querySelector('.haldo-dependency-monitor-root [data-hdm-status]');
+    return !!node&&node.textContent.includes('Prüfung abgeschlossen:');
+  },null,{timeout:30000});
+  const dependencySummary=await dependencyRoot.locator('[data-hdm-stats]').innerText();
+  assert.ok(dependencySummary.includes('Lokale Skripte'));
+  assert.ok(dependencySummary.includes('Registry-Apps'));
+  assert.ok(dependencySummary.includes('Externe Skripte (nicht abgefragt)'));
+  const registryCountAfterDependencyTool=await page.evaluate(()=>window.HalDo.Registry.featured.length);
+  assert.equal(registryCountAfterDependencyTool,registryCountBeforeDependencyTool,
+    'The dependency monitor must remain a Workbench subtool and must not add a second AppStore tile.');
+  const dependencyWindowId=await dependencyRoot.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
+  assert.ok(dependencyWindowId,'Dependency monitor must run inside the shared HalDo window manager.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),dependencyWindowId);
+  pass('Abhängigkeitsprüfung läuft als schreibgeschütztes Workbench-Unterwerkzeug, prüft Registry/Skriptpfade und erzeugt keine zusätzliche App-ID.');
 
   await root.locator('[data-wb-tab="masterplan"]').click();
   await page.waitForFunction(()=>{

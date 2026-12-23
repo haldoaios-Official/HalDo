@@ -77,6 +77,7 @@ on:
       - 'HalDo/apps/**'
       - 'scripts/test-developer-workbench-browser.mjs'
       - 'scripts/test-recipes-browser.mjs'
+      - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
@@ -133,6 +134,7 @@ on:
       - 'HalDo/apps/**'
       - 'scripts/test-developer-workbench-browser.mjs'
       - 'scripts/test-recipes-browser.mjs'
+      - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
@@ -222,6 +224,10 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Check shared App Dependency Monitor syntax
+        run: node --check HalDo/apps/shared/haldo-app-dependency-monitor.js
+      - name: Run App Dependency Monitor read-only contract tests
+        run: node scripts/test-app-dependency-monitor.mjs
       - name: Check Developer Workbench syntax
         run: node --check HalDo/apps/developer-workbench/haldo-developer-workbench.js
       - name: Check Developer Workbench browser test syntax
