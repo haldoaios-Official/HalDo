@@ -30,7 +30,7 @@
 
 **Vorgeschlagener Stand nach diesem Evidenz-PR:** Die Galerie wird zum elften teilweise browsergeprüften Eintrag. Der Kandidatenstand beträgt dann **0 vollständig freigegeben, 11 teilweise browsergeprüft, 89 individuell offen**. Die neun Freigabe-Gates bleiben für alle elf Teilnachweis-Apps offen. Dieser Kandidatenwert ist noch kein Main-Status und darf erst nach Merge und erfolgreichem Main-CI-Lauf als aktueller Stand bezeichnet werden.
 
-**Historische PR-#289-Evidenz:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt als historische, commitgebundene Evidenz erhalten; die damaligen 19/19 erfolgreichen PR-Workflows sind kein aktueller Main-Zähler.
+**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt als historische, commitgebundene Evidenz erhalten; die damaligen 19/19 erfolgreichen PR-Workflows sind kein aktueller Main-Zähler.
 
 **Acceptance-Grenze:** Kein grüner CI-Lauf oder Launcher-Eintrag ersetzt die neun Pflichtfreigaben. Der aktuelle Basis-Main hat 0 vollständig freigegebene Apps; die hinzugefügte Galerie bleibt `partial`, ohne KI-Bildgenerierung oder Cloud-Sync.
 
