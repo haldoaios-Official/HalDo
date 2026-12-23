@@ -116,31 +116,23 @@ assert.ok(!JSON.stringify(report).includes('api_key'));
 const savedAbortController = window.AbortController;
 const savedFetch = window.fetch;
 const savedXMLHttpRequest = window.XMLHttpRequest;
-const xhrCalls = [];
+let unsupportedFetchCalls = 0;
+let unsupportedXhrCalls = 0;
 window.AbortController = undefined;
 window.fetch = () => {
-  throw new Error('Fetch must not be used without AbortController in the bounded fallback.');
+  unsupportedFetchCalls += 1;
+  return new Promise(() => {});
 };
 window.XMLHttpRequest = class {
-  open(method, url, async) {
-    this.method = method;
-    this.url = String(url);
-    this.async = async;
-  }
-  send() {
-    xhrCalls.push({method:this.method,url:this.url,async:this.async,timeout:this.timeout});
-    // Native XMLHttpRequest timeout aborts the underlying request and fires this event.
-    if (typeof this.ontimeout === 'function') this.ontimeout();
-  }
+  constructor() { unsupportedXhrCalls += 1; }
 };
 const noAbortControllerReport = await service.scan({ checkLocalResources: true });
-assert.equal(xhrCalls.length, 2, 'Repeated local script paths are probed once through the bounded XHR fallback.');
-assert.ok(xhrCalls.every(call => call.method === 'HEAD' && call.async === true));
-assert.ok(xhrCalls.every(call => call.timeout === 5000), 'Every legacy-browser XHR must have the five-second native timeout.');
-assert.ok(xhrCalls.every(call => new URL(call.url).origin === window.location.origin));
-assert.ok(xhrCalls.every(call => !new URL(call.url).search));
+assert.equal(unsupportedFetchCalls, 0,
+  'Browsers without AbortController must not start a fetch that cannot be cancelled.');
+assert.equal(unsupportedXhrCalls, 0,
+  'Browsers without AbortController must not use XHR because it cannot prevent cross-origin redirects.');
 assert.equal(noAbortControllerReport.summary.unknownLocalScripts, 3,
-  'Timed-out legacy-browser requests must be classified as unknown.');
+  'Unsupported legacy browsers keep local script availability unknown without sending network requests.');
 window.AbortController = savedAbortController;
 window.fetch = savedFetch;
 window.XMLHttpRequest = savedXMLHttpRequest;
