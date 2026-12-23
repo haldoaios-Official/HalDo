@@ -99,12 +99,23 @@ try{
   assert.ok((await root.locator('[data-rs-detail]').innerText()).includes('Test Kräuterbrot'));
   pass('Eigene Rezepte lassen sich validiert anlegen und werden lokal gespeichert.');
 
+  await root.locator('[data-rs-edit]').click();
+  await root.locator('[data-rs-field="title"]').fill('Test Kräuterbrot aktualisiert');
+  await root.locator('[data-rs-field="ingredients"]').fill('250g Mehl\n1 TL Salz\n1/2 Tasse Milch\n1-2 Zwiebeln');
+  await root.locator('[data-rs-add-form] button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-rs-message]')?.textContent.includes('Rezeptänderungen lokal gespeichert'));
+  assert.ok((await root.locator('[data-rs-detail]').innerText()).includes('Test Kräuterbrot aktualisiert'));
+  pass('Eigene Rezepte lassen sich bearbeiten; die bestehende Rezept-ID und ursprüngliche Anlage bleiben erhalten.');
+
   await root.locator('[data-rs-tab="scale"]').click();
-  await root.locator('[data-rs-scale-recipe]').selectOption({label:'Test Kräuterbrot'});
+  await root.locator('[data-rs-scale-recipe]').selectOption({label:'Test Kräuterbrot aktualisiert'});
   await root.locator('[data-rs-target-portions]').fill('4');
-  assert.ok((await root.locator('[data-rs-scale-output]').innerText()).includes('400g Mehl'));
-  assert.ok((await root.locator('[data-rs-scale-output]').innerText()).includes('2 TL Salz'));
-  pass('Auch eigene gespeicherte Rezepte sind in der gemeinsamen Portionsskalierung auswählbar.');
+  const scaledCustom=(await root.locator('[data-rs-scale-output]').innerText());
+  assert.ok(scaledCustom.includes('500g Mehl'));
+  assert.ok(scaledCustom.includes('2 TL Salz'));
+  assert.ok(scaledCustom.includes('1/2 Tasse Milch'),'Fractions must not be scaled with an incorrect parser.');
+  assert.ok(scaledCustom.includes('1-2 Zwiebeln'),'Quantity ranges must remain unchanged.');
+  pass('Eigene gespeicherte Rezepte skalieren numerische Mengen; Brüche und Mengenbereiche bleiben unverändert.');
 
   const [download]=await Promise.all([
     page.waitForEvent('download'),
@@ -116,7 +127,7 @@ try{
   assert.equal(backup.schemaVersion,1);
   assert.equal(backup.format,'haldo-recipes-backup');
   assert.equal(backup.recipes.length,1);
-  assert.equal(backup.recipes[0].title,'Test Kräuterbrot');
+  assert.equal(backup.recipes[0].title,'Test Kräuterbrot aktualisiert');
   pass('Eigene Rezepte können als versionierte JSON-Sicherung exportiert werden.');
 
   await page.evaluate(()=>{
@@ -165,10 +176,17 @@ try{
   const reopened=page.locator('.haldo-recipes-root').last();
   await reopened.waitFor({state:'visible',timeout:10000});
   await reopened.locator('[data-rs-tab="library"]').click();
-  await reopened.locator('[data-rs-search]').fill('Test Kräuterbrot');
+  await reopened.locator('[data-rs-search]').fill('Test Kräuterbrot aktualisiert');
   await page.waitForFunction(()=>document.querySelectorAll('.haldo-recipes-root [data-rs-recipe]').length===1);
-  assert.ok((await reopened.locator('.hrs-recipe-card').innerText()).includes('Test Kräuterbrot'));
+  assert.ok((await reopened.locator('.hrs-recipe-card').innerText()).includes('Test Kräuterbrot aktualisiert'));
   pass('Eigene Rezepte bleiben nach vollständigem Reload und erneutem Launcher-Start erhalten.');
+
+  await reopened.locator('[data-rs-recipe]').click();
+  await reopened.locator('[data-rs-delete]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-rs-message]')?.textContent.includes('Eigenes Rezept gelöscht'));
+  await reopened.locator('[data-rs-search]').fill('Test Kräuterbrot aktualisiert');
+  await page.waitForFunction(()=>document.querySelectorAll('.haldo-recipes-root [data-rs-recipe]').length===0);
+  pass('Eigene Rezepte lassen sich nach Bestätigung löschen; der gespeicherte Datensatz verschwindet aus der Liste.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   pass('Keine ungefangenen Browserfehler im Recipe Studio.');
