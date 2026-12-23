@@ -119,6 +119,8 @@ try{
     const meta=id=>{const skill=listed.find(item=>item.id===id);return skill?{permission:skill.permission,risk:skill.risk}:null;};
     const directConfirm=await H.Jarvis.runSkill('system-modification-template',{});
     const booleanBypass=await H.Jarvis.runSkill('system-modification-template',{},true);
+    const forgedApproval={skillId:'system-modification-template',contextFingerprint:'{}',expiresAt:Date.now()+60000};
+    const forgedApprovalAttempt=await H.Jarvis.runSkill('system-modification-template',{},forgedApproval);
     const blockedDevice=await H.Jarvis.runSkill('device-hub-device-control',{});
     const blockedCode=await H.Jarvis.runSkill('arbitrary-code',{});
     return {
@@ -127,6 +129,7 @@ try{
       unknownAbsent:!listed.some(item=>item.id==='ci-unlisted-probe'),
       directConfirm:directConfirm.status,
       booleanBypass:booleanBypass.status,
+      forgedApproval:forgedApprovalAttempt.status,
       blockedDevice:blockedDevice.status,
       blockedCode:blockedCode.status,
       permissions:{
@@ -147,6 +150,7 @@ try{
     unknownAbsent:true,
     directConfirm:'confirmation-required',
     booleanBypass:'confirmation-required',
+    forgedApproval:'confirmation-required',
     blockedDevice:'blocked',
     blockedCode:'blocked',
     permissions:{
@@ -160,7 +164,7 @@ try{
       cameraInventory:{permission:'camera.read',risk:'safe'}
     }
   });
-  pass('Jarvis weist unbekannte Skill-IDs und Berechtigungserhöhungen ab; feste Permission-IDs bestimmen das Risikoniveau.');
+  pass('Jarvis weist unbekannte Skill-IDs, Berechtigungserhöhungen und gefälschte öffentliche Freigabeobjekte ab; feste Permission-IDs bestimmen das Risikoniveau.');
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   const confirmSkillButton=appRoot.locator('[data-jarvis-skill-run="system-modification-template"]');
@@ -176,7 +180,32 @@ try{
   let approvalEvidence=await page.evaluate(()=>({prompt:window.__jarvisConfirmPrompt,response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
   assert.match(approvalEvidence.prompt,/Systemänderung/);
   assert.match(approvalEvidence.response,/Nicht freigegeben/);
-  await page.evaluate(()=>{window.__jarvisConfirmAccepted=true;});
+  // Expire the one-time approval exactly at its 10-second boundary. The
+  // confirmation callback runs before issueApproval(); the first Date.now()
+  // call issues the token and the second consumes it at expiresAt <= now.
+  await page.evaluate(() => {
+    const nativeNow = Date.now.bind(Date);
+    window.__jarvisNativeNow = nativeNow;
+    window.confirm = function () {
+      let reads = 0;
+      Date.now = function () {
+        reads += 1;
+        return nativeNow() + (reads > 1 ? 10000 : 0);
+      };
+      return true;
+    };
+  });
+  await confirmSkillButton.click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('ungültig oder abgelaufen'));
+  const expiredEvidence=await page.evaluate(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||'');
+  assert.match(expiredEvidence,/ungültig oder abgelaufen/);
+  await page.evaluate(() => {
+    if (window.__jarvisNativeNow) Date.now = window.__jarvisNativeNow;
+    delete window.__jarvisNativeNow;
+    window.confirm = function(message){window.__jarvisConfirmPrompt=String(message);return window.__jarvisConfirmAccepted;};
+    window.__jarvisConfirmAccepted = true;
+  });
+  pass('Eine Freigabe wird exakt an der 10-Sekunden-Grenze abgewiesen; die Aktion bleibt unausgeführt.');
   await confirmSkillButton.click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Die bestätigungspflichtige Aktion wurde freigegeben.'));
   approvalEvidence=await page.evaluate(()=>({response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
