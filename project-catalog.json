@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 10673
+      "size": 12021
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -493,7 +493,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 144245
+      "size": 147881
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -661,14 +661,14 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 1053
+      "size": 2101
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 41281
+      "size": 42954
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -1459,7 +1459,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 38805
+      "size": 39392
     },
     {
       "path": "docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md",
@@ -1844,7 +1844,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1112039
+      "size": 1112099
     },
     {
       "path": "index_alt.html",
@@ -6716,14 +6716,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 44146
+      "size": 46173
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 85380
+      "size": 87199
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -7256,6 +7256,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "js/haldo-live-production-world.js",
+      "type": "JavaScript",
+      "area": "HalDo Shared Identity & Production",
+      "status": "loaded-in-shell",
+      "size": 15554
+    },
+    {
+      "path": "docs/HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 7330
     }
   ]
 }
