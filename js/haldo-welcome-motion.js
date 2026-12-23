@@ -384,12 +384,35 @@
     document.head.appendChild(style);
   }
 
+  function syncChoiceGridLayout(root){
+    if(!root)return;
+    var compact=window.matchMedia("(max-width:920px)").matches;
+    var photoGrid=root.querySelector(".h161-photo-grid");
+    var personas=root.querySelector(".h161-personas");
+    if(photoGrid){
+      photoGrid.style.setProperty("display","grid","important");
+      photoGrid.style.setProperty("grid-template-columns",
+        compact?"repeat(2,minmax(0,1fr))":"repeat(4,minmax(0,1fr))","important");
+    }
+    if(personas){
+      personas.style.setProperty("display","grid","important");
+      personas.style.setProperty("grid-template-columns",
+        compact?"repeat(2,minmax(0,1fr))":"repeat(3,minmax(0,1fr))","important");
+    }
+  }
+  function syncVisibleWelcomeChoiceGrid(){
+    var root=document.getElementById(OVERLAY_ID);
+    if(root)syncChoiceGridLayout(root);
+  }
+  window.addEventListener("resize",syncVisibleWelcomeChoiceGrid,{passive:true});
+
   function decorate(root){
     if(!root||root.dataset.h163Decorated==="1") return;
     var stage=root.querySelector(".h161-stage");
     if(!stage) return;
     root.dataset.h163Decorated="1";
     addStyles();
+    syncChoiceGridLayout(root);
     installPersonaPhotoBindings(root);
 
     var galaxy=document.createElement("div");
