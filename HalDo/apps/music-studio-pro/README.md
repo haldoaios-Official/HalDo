@@ -10,6 +10,12 @@ Kanonischer Quellordner der eigenständigen Musikstudio-App im HalDo-Projekt.
 
 Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Pages im Projektpfad \`/HalDo/\` lädt sie die Module relativ über \`./HalDo/apps/music-studio-pro/...\`; die Dateien liegen im Repository unter \`HalDo/apps/music-studio-pro/\`. Die ZIP-Bibliothek wird lokal aus dem Repository geladen, nicht von einem CDN.
 
+## Arbeitslayout (23.12.2026)
+
+Die Musikstudio-Oberfläche nutzt einen gemeinsamen dreizonigen Arbeitsbereich im bestehenden HalDo-Fenster: links die einmalige Navigation zwischen Song, Sequencer, Arrangement, Piano Roll, Mixer, Master und Audio-Dateien; in der Mitte den jeweils aktiven Editor samt Visualizer; rechts Projektname, Tempo/Takte, Projekttransfer und Transportstatus. Bei schmalen Viewports werden die Bereiche gestapelt. Die bestehenden Editor-IDs und Aktionen bleiben einmalig erhalten; es entsteht kein zweiter Fenster-, Audio- oder Speicher-Dienst.
+
+Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die einmalige Zuordnung der Projekt-/Transportaktionen und kontrolliert das 390-px-Mobile-Layout ohne horizontale Überbreite. Zusätzlich bleiben die bestehenden Speicherfehler-, Web-Audio-, Fenster-Cleanup-, ZIP-Portabilitäts- und Audio-Bibliotheksprüfungen aktiv.
+
 ## Tatsächlich vorhandener Funktionsumfang auf main
 
 - Acht Synth-/Drum-Spuren: Kick, Snare, Hi-Hat, Bass, Chords, Lead, Vocal Synth und Piano Roll.
