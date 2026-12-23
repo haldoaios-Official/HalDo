@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f5bea02c76b28730329ac65919f22348ac535dff",
+    "commit": "395a0bce202f174fcf3353b1fb990d8ecabbbcfd",
     "ref": "main"
   },
   "fileCount": 1035,
@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 8388
+      "size": 8671
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -493,14 +493,14 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 119189
+      "size": 151165
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "repository-source",
-      "size": 18484
+      "size": 18606
     },
     {
       "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
@@ -640,7 +640,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 15614
+      "size": 15837
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -1459,7 +1459,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 12695
+      "size": 12843
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -6716,21 +6716,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 28050
+      "size": 28400
     },
     {
       "path": "scripts/test-native-media-studios-main-shell.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 44146
+      "size": 49199
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 85374
+      "size": 92393
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
