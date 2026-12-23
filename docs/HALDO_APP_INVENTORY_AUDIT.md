@@ -1,14 +1,19 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-## Aktueller Main-Prüfstand – 17.12.2026
+## Aktueller Main-Prüfstand – 23.12.2026
 
-**Geprüfter Main-Commit:** `3871ce5485600397a3512a0022b386666274152d` (PR #283; aktualisierte Evidenz-/Qualitätsdokumentation, keine Laufzeit- oder Registryänderung).
+**Aktueller Main-Commit:** `22414f27a5451dd3f3b634e8232bad8f902a1a1e` (Merge PR #334; die sechs kreativen Bildwelten sind Teil der bestehenden Galerie und erzeugen keine neue Registry-ID).
 
-- **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
-- **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
-- **0 vollständig freigegeben**, **8 teilweise browsergeprüft**, **87** Apps mit offener individueller Abnahme. Die acht Teilnachweise sind Anatomie, Arztbuch, Fitness, Music Studio, QR Studio, QR Sticker, System Center und Video Studio; alle neun Release-Gates bleiben für die acht Teilnachweis-Apps offen.
+- **100 aktive Registry-Apps** und **100/100 sichtbare Apps / Platzierungen**.
+- **26 A–Z-Kategorien**, **135 eindeutige A–Z-Zuordnungen**, **35** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
+- **0 vollständig freigegeben**, **11 teilweise browsergeprüft**, **89** Apps mit offener individueller Abnahme. Teilnachweise: Anatomie, Arztbuch, Fitness, Galerie, Music Studio, QR Studio, QR Sticker, System Center, Video Studio, Chat Pro und Emoji Pro Max. Alle neun Release-Gates bleiben für jede Teilnachweis-App offen.
 
-**Nachweisstand:** Der aktuelle Main-Push nach PR #283 auf dem exakten Commit `3871ce5485600397a3512a0022b386666274152d` bestand in [Run #49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) vollständig mit **77/77 Schritten und 0 Fehlern**. Verifiziert wurden 95 Registry-Apps, 95/95 sichtbare Platzierungen, 134 A–Z-Zuordnungen, 39 ungeklärte Planreferenzen, 0 unzugeordnete Apps, 8 teilweise geprüfte Apps, 87 offene Einzelabnahmen und der bytegenaue Projektkatalog mit 1.003/1.003 Einträgen. Enthalten waren u. a. Fitness 13/13, System Center 10/10, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch 10/10 sowie Live-Smoke-Tests der veröffentlichten Anatomie- und QR-Seiten. GitHub Pages Build/Deployment bestand separat mit [#49960841377](https://github.com/haldoaios-Official/HalDo/actions/runs/49960841377); Router AI/System Center bestand mit 16/16 in [#49960842331](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842331), Shared Control mit 10/10 in [#49960842262](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842262).
+**Nachweisstand:** Der vollständige Main-Vorgängerstand `a1bb8e150849c97445985dade72db1ad6b0a9afa` bestand den Inventarlauf [#51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) mit **92/92 Schritten**; alle 14 zugehörigen Main-Push-Workflows waren erfolgreich. Damit sind 100 Registry-Apps, 100/100 sichtbare Platzierungen, 135 A–Z-Zuordnungen, 35 benannte offene Planreferenzen und 0 unzugeordnete Apps belegt.
+
+PR #334 wurde nach drei erfolgreichen PR-Workflows in main gemergt. Sein Gallery-Inventarlauf [#51305943124](https://github.com/haldoaios-Official/HalDo/actions/runs/51305943124) bestand mit 92/92 Schritten; die Galerie selbst bestand **13/13** Browserprüfungen. Der Post-Merge-Inventarlauf für den aktuellen Main-Commit `22414f27...` ist [#51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) und läuft zum Zeitpunkt dieser Aktualisierung noch. Das Ergebnis wird nicht vorweggenommen.
+
+
+**Galerie / kreative Bildwelten:** PR #334 integriert sechs auswählbare Prompt-Welten (Musikstudio, Videostudio, lebendige Menschen, Android-Labor, Cyborg-Welt und Hologramm-Bühne) in die vorhandene Foto-Galerie. Der exakte PR-Head bestand mit **13/13** Gallery-Chromium-Assertions: Registry-/Launcher-Start, dreiteiliger Desktop-Arbeitsbereich, Prompts und lokale Zwischenablage, Fensterisolation, kein Aufruf eines fehlenden Bildgenerierungs-Endpunkts, Kamera-Altbestandsmigration, Signaturprüfung, IndexedDB-Persistenz, Löschen und 390-px-Layout. Die Bildgenerierung bleibt nicht verbunden; alle neun Produktfreigabe-Gates der Gallery bleiben offen.
 
 **Veröffentlichte Farbige Anatomie:** Der aktuelle Live-Pages-Smoke-Test in Run #49960842489 bestand mit **7/7 Assertions**. Bestätigt wurden die veröffentlichte Hauptseite, der Live-Anatomiekatalog mit 179 Einträgen, der echte Launcher, das dekodierte persönliche 2D-Porträt, der Landmarken-Editor mit sichtbarer 3D-Canvas, der kanonische Arztbuch-Sperrbildschirm und die separate Übersicht „Farbige Anatomie“ mit funktionierendem Startweg. Diese Nachweise belegen Darstellung und Startpfad, aber keine Umwandlung des Porträts in ein vollständiges 3D-Modell. Der spezialisierte Workflow [#49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand ebenfalls.
 
