@@ -102,6 +102,7 @@
     placements.forEach(function(item) { counts[item.id] = (counts[item.id] || 0) + 1; });
     return {
       apps: Object.keys(seen).length,
+      ids: Object.keys(seen).sort(),
       duplicates: duplicates,
       duplicatePlacements: Object.keys(counts).filter(function(id) { return counts[id] > 1; }),
       placements: placements.length,
@@ -181,6 +182,7 @@
       systemOwnedCategoryIds: systemOwnedCategoryIds,
       uniqueMappedIds: mappedCount,
       registeredApps: registeredCount,
+      registeredAppIds: Object.keys(registeredIds).sort(),
       unresolvedPlanIds: unresolvedCount,
       unnamedPlanSlots: unnamedPlanSlots,
       duplicates: duplicates,
@@ -379,9 +381,13 @@
     function renderMasterplan() {
       var live = state.registry || auditRegistry();
       var az = state.azAudit;
+      var liveIds = live.ids || [];
+      var catalogRegisteredIds = az && az.registeredAppIds || [];
+      var identityMatches = liveIds.length === catalogRegisteredIds.length &&
+        liveIds.every(function(id, index) { return id === catalogRegisteredIds[index]; });
       var aligned = !!(az && az.valid &&
         live.apps === az.registeredApps &&
-        live.uniqueMappedIds === az.registeredApps &&
+        identityMatches &&
         live.duplicates.length === 0 &&
         live.duplicatePlacements.length === 0);
       var statusText = !az
