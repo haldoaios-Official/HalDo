@@ -224,7 +224,9 @@
     }
 
     function renderScale() {
-      var users = userRecipes();
+      var users;
+      try { users = userRecipes(); }
+      catch (error) { return '<div class="hrs-error" role="alert">' + esc(error.message || error) + '</div>'; }
       var all = allRecipes(users);
       if (!recipeFor(state.scaleId, users)) state.scaleId = all[0] ? all[0].id : '';
       var selected = recipeFor(state.scaleId, users);
@@ -288,19 +290,25 @@
       }
     }
 
-    function bind() {
-      root.querySelectorAll('[data-rs-tab]').forEach(function (button) {
+    function bindLibraryControls() {
+      var search = root.querySelector('[data-rs-search]');
+      if (search) search.addEventListener('input', function () {
+        state.search = search.value;
+        renderLibraryInPlace();
+      });
+      var category = root.querySelector('[data-rs-category]');
+      if (category) category.addEventListener('change', function () {
+        state.category = category.value;
+        render();
+      });
+    }
+
+    function bindLibraryContent() {
+      root.querySelectorAll('[data-rs-recipe]').forEach(function (button) {
         button.addEventListener('click', function () {
-          state.tab = button.getAttribute('data-rs-tab');
+          state.selectedId = button.getAttribute('data-rs-recipe');
           render();
         });
-      });
-      var search = root.querySelector('[data-rs-search]');
-      if (search) search.addEventListener('input', function () { state.search = search.value; renderLibraryInPlace(); });
-      var category = root.querySelector('[data-rs-category]');
-      if (category) category.addEventListener('change', function () { state.category = category.value; render(); });
-      root.querySelectorAll('[data-rs-recipe]').forEach(function (button) {
-        button.addEventListener('click', function () { state.selectedId = button.getAttribute('data-rs-recipe'); render(); });
       });
       var scaleSelected = root.querySelector('[data-rs-scale-selected]');
       if (scaleSelected) scaleSelected.addEventListener('click', function () {
@@ -310,6 +318,32 @@
         state.tab = 'scale';
         render();
       });
+      root.querySelectorAll('[data-rs-delete]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var id = button.getAttribute('data-rs-delete');
+          if (!window.confirm('Dieses eigene Rezept wirklich löschen?')) return;
+          try {
+            var next = userRecipes().filter(function (recipe) { return recipe.id !== id; });
+            saveUserRecipes(next);
+            state.selectedId = '';
+            showMessage('Eigenes Rezept gelöscht.', 'success');
+            render();
+          } catch (error) {
+            showMessage('Löschen fehlgeschlagen: ' + (error.message || error), 'error');
+          }
+        });
+      });
+    }
+
+    function bind() {
+      root.querySelectorAll('[data-rs-tab]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.tab = button.getAttribute('data-rs-tab');
+          render();
+        });
+      });
+      bindLibraryControls();
+      bindLibraryContent();
       var addForm = root.querySelector('[data-rs-add-form]');
       if (addForm) addForm.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -339,21 +373,6 @@
           showMessage('Speichern fehlgeschlagen: ' + (error.message || error), 'error');
         }
       });
-      root.querySelectorAll('[data-rs-delete]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          var id = button.getAttribute('data-rs-delete');
-          if (!window.confirm('Dieses eigene Rezept wirklich löschen?')) return;
-          try {
-            var next = userRecipes().filter(function (recipe) { return recipe.id !== id; });
-            saveUserRecipes(next);
-            state.selectedId = '';
-            showMessage('Eigenes Rezept gelöscht.', 'success');
-            render();
-          } catch (error) {
-            showMessage('Löschen fehlgeschlagen: ' + (error.message || error), 'error');
-          }
-        });
-      });
       var scalerRecipe = root.querySelector('[data-rs-scale-recipe]');
       if (scalerRecipe) scalerRecipe.addEventListener('change', function () {
         state.scaleId = scalerRecipe.value;
@@ -379,7 +398,8 @@
       var main = root.querySelector('.hrs-main');
       if (!main) return;
       main.innerHTML = renderLibrary();
-      bind();
+      bindLibraryControls();
+      bindLibraryContent();
       var search = root.querySelector('[data-rs-search]');
       if (search) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
     }
