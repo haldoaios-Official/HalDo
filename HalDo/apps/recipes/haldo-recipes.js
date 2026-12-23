@@ -11,6 +11,7 @@
   var VERSION = '1.0.0';
   var STORAGE_KEY = 'recipes_pro_v1';
   var MAX_CUSTOM_RECIPES = 300;
+  var MAX_STORAGE_CHARS = 1024 * 1024;
   var MAX_INGREDIENTS = 80;
   var MAX_STEPS = 80;
   var instanceSequence = 0;
@@ -75,6 +76,7 @@
 
   function saveUserRecipes(recipes) {
     var payload = {schemaVersion:1,updatedAt:Date.now(),recipes:recipes.map(normaliseStoredRecipe)};
+    if (JSON.stringify(payload).length > MAX_STORAGE_CHARS) throw new Error('Der Rezeptbestand überschreitet das lokale Speicherlimit von 1 MiB.');
     if (!H.Store) throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
     if (typeof H.Store.setOrThrow === 'function') {
       H.Store.setOrThrow(STORAGE_KEY, payload);
@@ -260,7 +262,7 @@
 
     function render() {
       if (!root.isConnected) return;
-      var nav = '<div class="hrs-head"><div><h2>🍳 HalDo Recipe Studio</h2><p>Rezepte, eigene Einträge und Portionsskalierung · lokal im Browser gespeichert</p></div>' +
+      var nav = '<div class="hrs-head"><div><h2>🍳 HalDo Recipe Studio</h2><p>10 Beispielrezepte, eigene Einträge und Portionsskalierung · lokal im Browser gespeichert; nicht verschlüsselt oder synchronisiert</p></div>' +
         '<button type="button" data-rs-export>JSON exportieren</button></div>' +
         '<nav class="hrs-tabs" aria-label="Recipe Studio">' +
         '<button type="button" data-rs-tab="library"' + (state.tab === 'library' ? ' aria-current="page"' : '') + '>Rezepte</button>' +
