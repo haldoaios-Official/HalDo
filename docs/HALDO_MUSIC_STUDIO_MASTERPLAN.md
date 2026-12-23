@@ -414,3 +414,15 @@ Das Musikstudio speichert jetzt ein vollständiges bearbeitbares Künstlerprofil
 - Persönliches Porträt separat über die gemeinsame `PersonalPhotoLibrary`-Foto-ID
 
 Änderungen werden über den bestehenden HalDo-Projektspeicher bestätigt; bei Speicherfehlern zeigt die UI den Fehlerstatus. Der gemeinsame Avatar-Button verwendet die gespeicherte Fotoauswahl und die ausgewählte Avatar-Rolle. Das Profil enthält keine privaten Rohbilder, Stimme oder API-Schlüssel.
+
+
+## 17. KI-Musikprovider – Vorauswahl und Rechteprüfung (23.12.2026)
+
+- **Erster Integrationskandidat:** Eleven Music API `music_v2_5`, weil die API einen einfachen Prompt oder einen strukturierten Kompositionsplan sowie 3 Sekunden bis 10 Minuten Audio unterstützt. Für section-basierte Pläne sind maximal 30 Chunks mit je 3–120 Sekunden dokumentiert. `music_v1` wird laut Anbieter am 31.01.2027 entfernt; die Integration muss deshalb `music_v2_5` explizit festlegen.
+- **Sprachprüfung:** Deutsch ist als Vocal-Sprache genannt. Die 59 genannten Vocal-Sprachen sind nicht gleichbedeutend mit muttersprachlicher Qualität in allen Dialekten. Kurmancî, Soranî, Badînî, Goranî/Hawramî, êzîdî-spezifische Aussprache und jede gewünschte Duett-/Chorform benötigen echte Audio-Proben und menschliche Prüfungen.
+- **Zweitkandidat:** Google Lyria 4 für Audio-Referenz und Abschnitt-/Instrument-Bearbeitung; die offizielle Modellkarte nennt etwa 45 Sekunden bis circa fünf Minuten pro Track, daher allein kein Ersatz für HalDos 10-Minuten-Ziel.
+- **Lokale Forschung:** ACE-Step 1.5 erst nach Messung von Hardware/VRAM und genauer Lizenzprüfung der verwendeten Gewichte, VAE und Drittmodelle. GitHub-MIT-Hinweis und eine separate Hosted-Space-Lizenz mit Anti-SaaS-Klausel sind nicht austauschbar.
+- **Backend-Regel:** Browser nur gleich-origin HalDo Worker-Routen; Provider-Secrets serverseitig; Authentifizierung, Session, Tenant, CSRF, Quotas, Rate-Limits, Timeout/Abbruch und vollständige Audio-Verifikation zuerst.
+- **Ist-Zustand:** Der Worker bleibt fail-closed mit `backend_not_configured`; es ist kein Anbieter verbunden. Daher dürfen KI-Tasten keinen Generator-Erfolg melden.
+
+Details und Quellen: [HALDO_MUSIC_AI_ADAPTER.md](HALDO_MUSIC_AI_ADAPTER.md), Abschnitte 8–9.
