@@ -17,6 +17,9 @@
 
 **Abnahmegrenze:** Ein grüner Workflow oder sichtbarer Launcher ersetzt keine App-spezifische Freigabe. Kein Eintrag ist vollständig akzeptiert; alle neun Pflichtgates bleiben je Teilnachweis offen.
 
+**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt ausschließlich historische, commitgebundene Evidenz; die damaligen 19/19 PR-Workflows sind kein aktueller Main-Zähler.
+
+
 Historischer Ausgangsprüfstand: 30.11.2026
 Historischer Hauptzweig-Snapshot: main
 Historischer Ausgangs-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
