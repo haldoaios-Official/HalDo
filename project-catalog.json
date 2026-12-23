@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a1bb8e150849c97445985dade72db1ad6b0a9afa",
+    "commit": "22414f27a5451dd3f3b634e8232bad8f902a1a1e",
     "ref": "main"
   },
   "fileCount": 1030,
@@ -332,7 +332,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 35454
+      "size": 45916
     },
     {
       "path": "HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md",
@@ -1522,7 +1522,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 32019
+      "size": 33991
     },
     {
       "path": "docs/HALDO_TAWUSI_MELEK_BRANDING_SPEC.md",
@@ -6527,7 +6527,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14215
+      "size": 17656
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
