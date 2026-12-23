@@ -410,7 +410,7 @@ try{
     ['language','Sprache'],
     ['genre','Genre'],
     ['mood','Stimmung'],
-    ['voice','Gesang']
+    ['voice','Gesangsbesetzung']
   ]){
     assert.equal(await music.locator('[data-song-field="'+field+'"]').getAttribute('id')!==null,true,
       'Music Studio '+field+' must have a stable control ID.');
