@@ -204,6 +204,12 @@ try {
   assert.ok(appStoreMetrics[1].includes('100'));
   assert.ok(appStoreMetrics[2].includes('35'));
   assert.ok(appStoreMetrics[3].includes('240'));
+  const productNote = await center.locator('.hsc-product-note').innerText();
+  assert.ok(productNote.includes('240 unbenannte Sollplätze'),
+    'The AppStore note must use the canonical 240-slot snapshot instead of stale 241/244 values.');
+  assert.doesNotMatch(productNote,/24[14]/,
+    'The AppStore note must not publish the stale 241 or 244 value.');
+  pass('AppStore unbenannte Sollplätze follow the canonical JSON snapshot (240), not stale hard-coded counts.');
   assert.equal(await center.locator('.hsc-product-category').count(),26);
 
   const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
