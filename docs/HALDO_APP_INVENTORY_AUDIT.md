@@ -23,7 +23,7 @@
 
 **Vorgeschlagene Evidenz nach diesem PR:** 0 vollständig freigegebene, 11 teilweise browsergeprüfte, 89 Apps mit individueller Abnahme offen. Die Galerie ist der elfte Teilnachweis; alle neun individuellen Release-Gates bleiben für alle elf Apps offen. Die Zahlen 11/89 sind Kandidatenwerte und werden erst nach Merge sowie erfolgreichem Main-CI zum aktuellen Main-Stand.
 
-**Merge-Historie:** PR #334 (Galerie) und PR #338 (dreizoniger Musikstudio-Editor) sind bereits in main integriert und auf GitHub Pages gebaut. PR #289 wurde am 19.12.2026 gemergt; seine alten 96/10/86-Zahlen bleiben historisch.
+**Merge-Historie:** PR #334 (Galerie) und PR #338 (dreizoniger Musikstudio-Editor) sind bereits in main integriert und auf GitHub Pages gebaut. **Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt; seine alten 96/10/86-Zahlen bleiben historisch.
 
 Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Für den Main-Basisstand gelten diese Kopfzusammenfassung und der exakt commitgebundene Nachweis in `app-acceptance-evidence.json`.
 
