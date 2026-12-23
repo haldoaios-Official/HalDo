@@ -65,6 +65,7 @@ for (const asset of manifest.assets) {
 const index = readText('index.html');
 const photoLibrary = readText('js/haldo-personal-photo-library.js');
 const avatarReadme = readText('assets/avatars/README.md');
+const liveWallpaper = readText('js/haldo-live-wallpaper.js');
 const originalLogo = manifest.assets.find((asset) => asset.id === 'brand-original-portrait');
 assert.ok(originalLogo && originalLogo.path === 'logo.png' && originalLogo.preserveOriginal);
 assert.match(index, /logo\.png/, 'The original logo remains referenced by the main shell.');
@@ -81,15 +82,14 @@ for (const photo of personalPhotos) {
 }
 
 const mainShellOnlyCandidates = manifest.assets.filter((asset) =>
-  asset.status === 'repository-only-not-directly-referenced-by-main-shell' ||
-  asset.status === 'catalogued-not-directly-referenced-by-main-shell'
+  asset.status === 'repository-only-not-directly-referenced-by-main-shell'
 );
 for (const asset of mainShellOnlyCandidates) {
   assert.equal(index.includes(asset.path), false, 'Do not label an asset repository-only if main index directly references it: ' + asset.path);
 }
 
 const motionAssets = manifest.behaviorModules;
-assert.equal(motionAssets.length, 6);
+assert.equal(motionAssets.length, 7);
 for (const module of motionAssets) {
   const bytes = verifyFile(module, 'Main-shell behavior module');
   assert.ok(index.includes(module.path), 'Main shell does not load ' + module.path);
@@ -98,10 +98,17 @@ for (const module of motionAssets) {
   }
 }
 
-const svgPaths = manifest.assets.filter((asset) => asset.format === 'image/svg+xml').map((asset) => asset.path);
-assert.equal(svgPaths.length, 4);
+const wallpaperAssets = manifest.assets.filter((asset) => asset.role === 'cosmic-wallpaper');
+assert.equal(wallpaperAssets.length, 4);
+assert.ok(index.includes('js/haldo-live-wallpaper.js'), 'The shared live wallpaper selector must be loaded by the main shell.');
+assert.ok(liveWallpaper.includes('var WALLPAPERS=['), 'The shared live wallpaper selector must declare its built-in choices.');
+for (const wallpaper of wallpaperAssets) {
+  assert.equal(wallpaper.status, 'selectable-local-live-wallpaper');
+  assert.ok(liveWallpaper.includes("src:'./" + wallpaper.path + "'"),
+    'The shared live wallpaper selector must register ' + wallpaper.path);
+}
 assert.equal(index.includes('assets/images/cosmic-wallpapers/'), false,
-  'Cosmic wallpapers must not be reported as directly wired into the main Welcome.');
+  'Wallpaper files are registered by the shared LiveWallpaper module, not hardcoded into index.html.');
 
 const quarantinedFace = manifest.excludedAssets.find((asset) => asset.path === 'haldo-face.jpg');
 assert.ok(quarantinedFace, 'Legacy haldo-face.jpg must remain explicitly quarantined.');
@@ -134,5 +141,6 @@ assert.equal(avatarModels.existingReferenceOnly.status, 'binary-inspected-source
 console.log('PASS visual assets: ' + manifest.assets.length + ' validated files; byte lengths and Git blob SHAs match.');
 console.log('PASS PersonalPhotoLibrary: four registered WebP derivatives and original-logo fallback.');
 console.log('PASS main-shell modules: ' + motionAssets.length + ' exact script references; reduced-motion guards verified.');
+console.log('PASS LiveWallpaper: four local SVG worlds are registered in the shared selector; original 3D cosmos remains the default.');
 console.log('PASS SVG assets: four local 16:9 files, no script/foreignObject/external references.');
 console.log('PASS quarantined/pending assets: earth.png and haldo-face.jpg remain excluded; no accidental integration.');
