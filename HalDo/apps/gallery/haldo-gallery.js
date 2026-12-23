@@ -314,7 +314,7 @@
       '<section class="hgal-worlds" data-hgal-worlds-view hidden aria-label="Kreative Bildwelten">',
       '<div class="hgal-main-head"><strong>SECHS KREATIVE BILDWELTEN</strong><span>Prompt-Vorlagen · lokal im Fenster</span></div>',
       '<div class="hgal-world-grid" data-hgal-world-grid></div>',
-      '<div class="hgal-prompt-panel"><strong>Bildbeschreibung</strong><label class="hgal-small" for="hgal-creative-prompt">Die Vorlage kann frei bearbeitet und kopiert werden.</label><textarea class="hgal-prompt" id="hgal-creative-prompt" data-hgal-prompt></textarea><div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="copy-prompt">Prompt kopieren</button></div><div class="hgal-world-warning" data-hgal-world-status role="status">KI-Bildgenerierung ist noch nicht verbunden. Diese Ansicht erstellt oder überträgt keine Bilder.</div></div>',
+      '<div class="hgal-prompt-panel"><strong>Bildbeschreibung</strong><label class="hgal-small">Die Vorlage kann frei bearbeitet und kopiert werden.<textarea class="hgal-prompt" data-hgal-prompt></textarea></label><div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="copy-prompt">Prompt kopieren</button></div><div class="hgal-world-warning" data-hgal-world-status role="status">KI-Bildgenerierung ist noch nicht verbunden. Diese Ansicht erstellt oder überträgt keine Bilder.</div></div>',
       '</section>',
       '</main>',
       '<aside class="hgal-right" data-hgal-area="details" aria-label="Bildvorschau und Details">',
