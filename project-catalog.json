@@ -640,7 +640,7 @@
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
-      "size": 87464
+      "size": 87517
     },
     {
       "path": "HalDo/apps/travel/haldo-travel-planner.js",
@@ -1354,7 +1354,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 70700
+      "size": 71433
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1725,7 +1725,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99680
+      "size": 99635
     },
     {
       "path": "haldo-clone.html",
@@ -6436,7 +6436,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14163
+      "size": 14384
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
@@ -6800,7 +6800,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 28308
+      "size": 28778
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
