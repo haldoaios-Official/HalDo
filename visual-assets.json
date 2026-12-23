@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 2,
+  "product": "HalDo AI OS Pro Max Professional",
+  "snapshot": {
+    "ref": "main",
+    "commit": "b42439277ebc58f1b1f32d5b2f020790f76564f8",
+    "verifiedAt": "2026-12-23",
+    "integrity": "Git blob SHA-1 plus exact byte length from the tracked Git tree."
+  },
+  "policy": {
+    "preserveOriginalPortrait": true,
+    "originalPortraitAsset": "logo.png",
+    "neverReplaceOriginalPortraitWithGeneratedAvatar": true,
+    "personalSourcePhotosStoredAsPublicOriginals": false,
+    "personalPhotoDisplayDerivatives": 4,
+    "personalPhotoSelectionStorage": "localStorage:haldo_personal_photo_v1",
+    "noAutomaticRemotePhotoUpload": true,
+    "useOnlyRepositoryTrackedAssets": true,
+    "catalogPresenceDoesNotProveUiUsage": true,
+    "assetPresenceDoesNotProveAppAcceptance": true,
+    "reducedMotionRequired": true
+  },
+  "assets": [
+    {
+      "id": "brand-original-portrait",
+      "path": "logo.png",
+      "format": "image/png",
+      "role": "original-brand-portrait",
+      "status": "used-in-main-shell",
+      "byteLength": 3511637,
+      "gitBlobSha1": "a745f1bd698f4824ab769b906000d24f1ae2efe6",
+      "alt": "HalDo Original-Logo mit persönlichem Porträt",
+      "preserveOriginal": true,
+      "usage": [
+        "OS-Ladebild",
+        "Hauptmenü-Logo",
+        "Fallback der PersonalPhotoLibrary"
+      ]
+    },
+    {
+      "id": "cyborg-concept",
+      "path": "cyborg.png",
+      "format": "image/png",
+      "role": "cyborg-concept-art",
+      "status": "repository-only-not-directly-referenced-by-main-shell",
+      "byteLength": 1191645,
+      "gitBlobSha1": "205f0500eec66af712220d557722c3c7ac60eb58",
+      "alt": "HalDo-Cyborg-Konzeptbild",
+      "usage": [
+        "Katalogisierte Konzeptgrafik; keine aktive UI-Integration behauptet"
+      ]
+    },
+    {
+      "id": "earth-concept",
+      "path": "earth.png",
+      "format": "image/png",
+      "role": "earth-and-space-concept-art",
+      "status": "repository-only-not-directly-referenced-by-main-shell",
+      "byteLength": 106764,
+      "gitBlobSha1": "8506ef533de512a751b7af4b18c40bcd5ee8fc35",
+      "alt": "Erde als kosmisches Motiv",
+      "usage": [
+        "Katalogisierte Konzeptgrafik; keine aktive UI-Integration behauptet"
+      ]
+    },
+    {
+      "id": "personal-portrait",
+      "path": "assets/avatars/personal/haldo-portrait.webp",
+      "format": "image/webp",
+      "role": "personal-photo-display-derivative",
+      "status": "loaded-by-personal-photo-library",
+      "byteLength": 14520,
+      "gitBlobSha1": "c53f3bc72b9d7a2250a4d02ed338fcfd3bf4d295",
+      "alt": "HalDo – persönliches Originalporträt, frontal",
+      "sourceReference": "IMG-001",
+      "photoId": "portrait",
+      "dimensions": {
+        "width": 240,
+        "height": 320
+      },
+      "originalHighResolutionPhotoInPublicRepository": false
+    },
+    {
+      "id": "personal-side-profile",
+      "path": "assets/avatars/personal/haldo-side-profile.webp",
+      "format": "image/webp",
+      "role": "personal-photo-display-derivative",
+      "status": "loaded-by-personal-photo-library",
+      "byteLength": 7614,
+      "gitBlobSha1": "81accf4f0927e1961aa3f4f54f16957dd46d7fe9",
+      "alt": "HalDo – persönliches Seitenprofil",
+      "sourceReference": "IMG-002",
+      "photoId": "side-profile",
+      "dimensions": {
+        "width": 240,
+        "height": 320
+      },
+      "originalHighResolutionPhotoInPublicRepository": false
+    },
+    {
+      "id": "personal-selfie",
+      "path": "assets/avatars/personal/haldo-selfie.webp",
+      "format": "image/webp",
+      "role": "personal-photo-display-derivative",
+      "status": "loaded-by-personal-photo-library",
+      "byteLength": 8952,
+      "gitBlobSha1": "3e25332177d91687a9e1bc4904e67c4cef57f724",
+      "alt": "HalDo – persönliches Selfie, frontal",
+      "sourceReference": "IMG-003",
+      "photoId": "selfie",
+      "dimensions": {
+        "width": 240,
+        "height": 320
+      },
+      "originalHighResolutionPhotoInPublicRepository": false
+    },
+    {
+      "id": "personal-three-quarter",
+      "path": "assets/avatars/personal/haldo-three-quarter-profile.webp",
+      "format": "image/webp",
+      "role": "personal-photo-display-derivative",
+      "status": "loaded-by-personal-photo-library",
+      "byteLength": 10174,
+      "gitBlobSha1": "926aae76bff89e324acce983a1ea52ca337dbe31",
+      "alt": "HalDo – persönliches Dreiviertelprofil",
+      "sourceReference": "IMG-004",
+      "photoId": "three-quarter-profile",
+      "dimensions": {
+        "width": 240,
+        "height": 320
+      },
+      "originalHighResolutionPhotoInPublicRepository": false
+    },
+    {
+      "id": "wallpaper-blue-galaxy-earthrise",
+      "path": "assets/images/cosmic-wallpapers/blue-galaxy-earthrise.svg",
+      "format": "image/svg+xml",
+      "role": "cosmic-wallpaper",
+      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "byteLength": 20311,
+      "gitBlobSha1": "3529f6506fe46b834692a05493816825703815a9",
+      "alt": "Blaue Galaxie und Erde bei einem kosmischen Sonnenaufgang",
+      "viewBox": "0 0 1920 1080"
+    },
+    {
+      "id": "wallpaper-earth-galaxy-horizon",
+      "path": "assets/images/cosmic-wallpapers/earth-galaxy-horizon.svg",
+      "format": "image/svg+xml",
+      "role": "cosmic-wallpaper",
+      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "byteLength": 20458,
+      "gitBlobSha1": "dc490d290acaa0279b0dfb32cce3a5f03ee39634",
+      "alt": "Erde und Galaxie über einem leuchtenden Horizont",
+      "viewBox": "0 0 1920 1080"
+    },
+    {
+      "id": "wallpaper-golden-nebula-world",
+      "path": "assets/images/cosmic-wallpapers/golden-nebula-world.svg",
+      "format": "image/svg+xml",
+      "role": "cosmic-wallpaper",
+      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "byteLength": 20520,
+      "gitBlobSha1": "b0b686f78c309b912bf851d992b3498c72069d7a",
+      "alt": "Goldene Nebel und kosmische Welt",
+      "viewBox": "0 0 1920 1080"
+    },
+    {
+      "id": "wallpaper-milky-way-ringworld",
+      "path": "assets/images/cosmic-wallpapers/milky-way-ringworld.svg",
+      "format": "image/svg+xml",
+      "role": "cosmic-wallpaper",
+      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "byteLength": 20510,
+      "gitBlobSha1": "e2c2f6386fa473f8cf185499f94c136bd9120e25",
+      "alt": "Milchstraße mit Ringwelt",
+      "viewBox": "0 0 1920 1080"
+    }
+  ],
+  "behaviorModules": [
+    {
+      "path": "js/haldo-welcome-motion.js",
+      "role": "welcome-cosmic-motion",
+      "status": "loaded-by-main-shell",
+      "byteLength": 15240,
+      "gitBlobSha1": "b1487f56ab35c7baafb460058584252b24aba72c",
+      "reducedMotionSupported": true,
+      "description": "Sonne, Lichtkranz, Partikel und programmatische Galaxie; ersetzt das Originalporträt nicht."
+    },
+    {
+      "path": "js/haldo-angel-emblem.js",
+      "role": "welcome-golden-emblem",
+      "status": "loaded-by-main-shell",
+      "byteLength": 9501,
+      "gitBlobSha1": "d1ba4fc5769c092b68a47295a25e434957220f97",
+      "reducedMotionSupported": true,
+      "description": "SVG-/CSS-Flügel- und Aura-Overlay um das vorhandene Porträt."
+    },
+    {
+      "path": "js/haldo-personal-photo-library.js",
+      "role": "shared-personal-photo-library",
+      "status": "loaded-by-main-shell",
+      "byteLength": 9979,
+      "gitBlobSha1": "47e42a490aa704f351bf79184a98bd751bc4d711",
+      "description": "Vier freigegebene WebP-Ansichten, appbezogene Profile und lokale Auswahl; kein automatischer Remote-Upload."
+    },
+    {
+      "path": "js/haldo-living-identity.js",
+      "role": "living-identity-ui",
+      "status": "loaded-by-main-shell",
+      "byteLength": 33604,
+      "gitBlobSha1": "6d31bd7db57b924c9926d3bdf12d3f32e826828d",
+      "reducedMotionSupported": true,
+      "description": "Rollen-/Emotionszustände und CSS-Avataroberfläche; kein Nachweis eines vollständigen rigged 3D-Körpers."
+    },
+    {
+      "path": "js/haldo-identity-bridge.js",
+      "role": "identity-event-bridge",
+      "status": "loaded-by-main-shell",
+      "byteLength": 5026,
+      "gitBlobSha1": "4c1f43a7963f3cbd441a831294c3569fd6c1781f",
+      "description": "Verbindet vorhandene Identitätsereignisse; erzeugt keine zweite Sprach- oder Avatar-Engine."
+    },
+    {
+      "path": "js/haldo-app-welcome-router.js",
+      "role": "single-app-welcome-router",
+      "status": "loaded-by-main-shell",
+      "byteLength": 3613,
+      "gitBlobSha1": "19d2e8e1c0dc647bcf2ccf0e9256f6c4e404ea44",
+      "description": "Gemeinsamer App-Start-Router; verhindert gestapelte Welcome-Overlays."
+    }
+  ],
+  "excludedAssets": [
+    {
+      "path": "haldo-face.jpg",
+      "status": "quarantined-format-extension-unverified",
+      "byteLength": 99113,
+      "gitBlobSha1": "3fdc948b6c9d7800d786e11bd39ed842e6641757",
+      "reason": "The earlier byte-level audit recorded an ISO-BMFF/HEIC-like header despite the .jpg suffix. Keep out of automatic photo selection until format, content and provenance are independently confirmed."
+    }
+  ],
+  "pendingAssets": [
+    {
+      "path": "assets/images/welcome/haldo-ai-os-overview.webp",
+      "status": "not-present-in-tracked-main-tree",
+      "purpose": "16:9 system overview reference HALDO-ART-001"
+    },
+    {
+      "path": "assets/images/welcome/haldo-golden-angel-cosmos.webp",
+      "status": "not-present-in-tracked-main-tree",
+      "purpose": "16:9 personal golden-angel welcome reference HALDO-ART-002"
+    },
+    {
+      "path": "assets/avatars/models/source/male-base-mesh-base_male.glb",
+      "status": "download-pending",
+      "purpose": "Licensed adult male base rig; source/licence is documented but no binary is integrated."
+    }
+  ],
+  "boundaries": [
+    "The four personal WebP files are optimized display derivatives; the high-resolution original JPEG sources are not published in this repository.",
+    "cyborg.png and earth.png are tracked repository assets but are not directly referenced by the current main-shell index.",
+    "The four cosmic SVG wallpapers are tracked and locally self-contained; they are not directly wired into the main Welcome by this catalog.",
+    "A portrait, concept image, avatar UI or individual anatomy bone is not a complete personal 3D avatar.",
+    "No screenshot-based desktop/mobile visual acceptance is claimed by this integrity manifest."
+  ]
+}
