@@ -1,31 +1,21 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-## Aktueller Main-Basisstand – 23.12.2026
+## Aktueller Main-Prüfstand – 23.12.2026
 
-**Exakt geprüfter und veröffentlichter Main-Commit:** `7392ecd6def3c80da8e3977cb042c691131c247a`.
+**Exakt geprüfter Main-Commit:** `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd`. PR #339 und PR #340 sind integriert.
 
-- **100 aktive Registry-Apps** und **100/100 sichtbare Apps / A–Z-Platzierungen**.
-- **26 A–Z-Kategorien**, **135 eindeutige A–Z-Zuordnungen**, **35 benannte Plan-IDs ohne Registry**, **240 unbenannte Sollplätze** von 375.
-- **0** registrierte Apps ohne Kategorie; **0** doppelte Zuordnungen.
-- Basis-Evidenzmanifest: **0 vollständig freigegeben**, **10 teilweise browsergeprüft**, **90** Apps mit offener individueller Abnahme.
+- **100 aktive Registry-Apps**, **100/100 sichtbare Apps/A–Z-Platzierungen**, **26 Kategorien**.
+- **135 eindeutige Zuordnungen**, **35 benannte Plan-IDs ohne Registry**, **240 unbenannte Sollplätze** von 375.
+- **0 doppelte Zuordnungen**, **0 Apps ohne Kategorie**.
+- Desktop und Mobil: jeweils **100/100 Registry-IDs** geprüft; `launchExceptions: []`, `launchFailures: []`. Neun AppStore-Einträge sind absichtlich deaktivierte Startwege, keine ungefangenen Laufzeitfehler.
+- Acceptance: **0 vollständig akzeptiert, 11 teilweise browsergeprüft, 89 individuell offen**; alle neun Release-Gates bleiben für die elf Teilnachweise offen.
+- App Inventory Audit [Run #51335097623](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623): **92/92 Schritte erfolgreich**. Zusammen mit Visual Assets, Shared Control, Living Personal Photo Avatar, Live Wallpapers und Experience System sind **6/6 Main-Push-Workflows erfolgreich**.
+- Project Explorer: **1.034/1.034 getrackte Dateien** mit bytegenau geprüften Größen und eindeutigen Pfaden.
+- Galerie **13/13**, Fitness **13/13**, Fitness JSON Backup/Restore **11/11**, QR Studio **9/9**, QR Sticker **6/6**, QR Keyboard/Accessibility **6/6**.
+- Live-Pages-Smokes: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
+- PR #340 ergänzt den geprüften Visual-Asset-Katalog und die CI-Pfadtrigger. Für diesen Commit wurde kein eigener Pages-Deployment-Lauf ausgelöst; der letzte separat bestätigte Deployment-Lauf bleibt Run #51317748657 auf Commit `7392ecd6def3c80da8e3977cb042c691131c247a`.
 
-**Main-CI und Veröffentlichung auf dem exakten Commit `7392ecd6def3c80da8e3977cb042c691131c247a`:**
-- App Inventory Audit [Run #51317750656](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656): **92/92 Schritte erfolgreich, 0 Fehler**.
-- Shared Control [Run #51317750608](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750608), Media Studios [Run #51317750611](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611) und NVDA [Run #51317750784](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784): erfolgreich.
-- GitHub Pages Build/Deployment [Run #51317748657](https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657): erfolgreich.
-- Der bytegenaue Projektkatalog enthält **1.030/1.030** getrackte Dateien.
-
-**Galerie – aktueller Main-Teilnachweis:** 13/13 Chromium-Checks im Main-Inventarlauf: sechs kreative Bildwelten, bearbeitbare/kopierbare Prompts, parallele Fensterisolation, lokaler Bildimport und IndexedDB-Persistenz, Legacy-Migration, Signaturprüfung, Preview/Download/Delete und 390-px-Layout. Kein Generator-Backend wird aufgerufen oder als verfügbar ausgegeben. Dieser Evidenz-PR ergänzt die Galerie erstmals als formalen partial-Eintrag.
-
-**Musikstudio – aktueller Main-Teilnachweis:** Der dreizonige Editor und die Haupt-Shell-Interaktionen bestanden **18/18** Checks auf dem PR-338-Head. Die betreffenden Modul-/Test-Blobs sind bytegleich mit dem gemergten Main-Stand. Das ist ein zusätzlicher Funktionsnachweis innerhalb des bestehenden partial-Eintrags, keine vollständige App-Freigabe.
-
-**Live-Pages-Smokes:** Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Diese Prüfungen sind begrenzte, schreibgeschützte Veröffentlichungstests.
-
-**Vorgeschlagene Evidenz nach diesem PR:** 0 vollständig freigegebene, 11 teilweise browsergeprüfte, 89 Apps mit individueller Abnahme offen. Die Galerie ist der elfte Teilnachweis; alle neun individuellen Release-Gates bleiben für alle elf Apps offen. Die Zahlen 11/89 sind Kandidatenwerte und werden erst nach Merge sowie erfolgreichem Main-CI zum aktuellen Main-Stand.
-
-**Merge-Historie:** PR #334 (Galerie) und PR #338 (dreizoniger Musikstudio-Editor) sind bereits in main integriert und auf GitHub Pages gebaut. **Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt; seine alten 96/10/86-Zahlen bleiben historisch.
-
-Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Für den Main-Basisstand gelten diese Kopfzusammenfassung und der exakt commitgebundene Nachweis in `app-acceptance-evidence.json`.
+**Abnahmegrenze:** Ein grüner Workflow oder sichtbarer Launcher ersetzt keine App-spezifische Freigabe. Kein Eintrag ist vollständig akzeptiert; alle neun Pflichtgates bleiben je Teilnachweis offen.
 
 Historischer Ausgangsprüfstand: 30.11.2026
 Historischer Hauptzweig-Snapshot: main
