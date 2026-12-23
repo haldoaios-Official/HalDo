@@ -61,7 +61,7 @@ Im Integrationszweig `feat/haldo-chat-emoji-pro-max-20261217` wird die vorhanden
 - Songidee und eigener Liedtext (editierbar, bis 30.000 Zeichen).
 - Auswahl im gespeicherten Songentwurf für Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch, Arabisch, Französisch, Türkisch, Spanisch, Italienisch, Latein und Russisch. Diese Auswahlwerte sind Sprachwünsche/Metadaten und keine Provider- oder Qualitätsfreigabe.
 - Genre, Stimmung, weibliche/männliche Stimme, Duett, Chor oder Instrumental sowie Instrumentenauswahl (u. a. Tembûr, Daf und Duduk).
-- HalDo-Porträt aus `PersonalPhotoLibrary.getForApp('music-studio')` als lokale Künstlerdarstellung.
+- Projektbezogene Porträtauswahl aus `PersonalPhotoLibrary.list()` / `getAsset()` mit `getForApp('music-studio')` als Fallback.
 - Ohne Adapter sind beide KI-Schaltflächen deaktiviert. Es wird keine lokale Song- oder KI-Simulation als echte Generierung ausgegeben.
 
 ### Sicherer Backend-Vertrag
