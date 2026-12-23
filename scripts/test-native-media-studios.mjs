@@ -591,6 +591,8 @@ try {
   assert.equal(lyricPayload.style,'world-fusion');
   assert.equal(lyricPayload.regionalForm,'dengbej');
   assert.ok(lyricPayload.instruments.includes('tembur'));
+  await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
+  await reopenedWithAudio.locator('[data-song-field="lyrics"]').fill('');
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
   await reopenedWithAudio.locator('#hdms-panel').filter({hasText:'HalDo-Backend-TestSong.wav'}).waitFor();
@@ -601,6 +603,10 @@ try {
     clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  const audioPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='audio').payload);
+  assert.equal(audioPayload.creationMode,'description-to-song');
+  assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
+  assert.equal(audioPayload.durationSeconds,300);
   assert.ok(generatedSongState.assets.includes('HalDo-Backend-TestSong.wav'));
   assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
   assert.equal(generatedSongState.draft.language,'ku-kmr');
