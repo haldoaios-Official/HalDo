@@ -854,6 +854,9 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
           out+='<div class="hdms-card"><b>Master-Kanal</b><div class="hdms-mixrow"><b>Master</b><label class="hdms-muted">LEVEL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.master*100)+'" data-master></label><span></span><span></span></div><div class="hdms-mixrow"><b>Reverb</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.reverb*100)+'" data-reverb></label><span></span><span></span></div><div class="hdms-mixrow"><b>Delay</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.delay*100)+'" data-delay></label><span></span><span></span></div><div class="hdms-muted">WAV Export rendert die vollständige 8-Takt-Arrangement-Timeline einschließlich der gewählten Patterns und Piano-Noten.</div><button class="hdms-btn active" id="hdms-export" style="margin-top:12px;width:100%">⬇ WAV exportieren</button></div>';
         }
         panel.innerHTML=out;
+        if(tab==='song')panel.querySelectorAll('[data-song-field]').forEach(function(el){
+          if(!el.id)el.id=root.id+'-song-'+el.getAttribute('data-song-field');
+        });
       }
       function makeGraph(ctx){
         var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),tracks={};
