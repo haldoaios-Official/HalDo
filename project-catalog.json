@@ -6555,7 +6555,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30316
+      "size": 30326
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
