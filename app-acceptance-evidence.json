@@ -1095,25 +1095,31 @@
   "lastAnatomyEvidenceUpdate": "2026-12-18",
   "currentMainVerification": {
     "sourceBranch": "main",
-    "testedCommit": "54b62b3a52a6fd8479648f215224ce70fe2b25b1",
-    "testedOn": "2026-12-19",
-    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227142",
-    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512226313",
+    "testedCommit": "22414f27a5451dd3f3b634e8232bad8f902a1a1e",
+    "testedOn": "2026-12-23",
+    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463",
+    "pagesDeploymentRunUrl": null,
+    "previousPagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512226313",
     "routerAiRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227180",
-    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227171",
+    "routerAiVerifiedCommit": "54b62b3a52a6fd8479648f215224ce70fe2b25b1",
+    "routerAiRunIsHistorical": true,
+    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51309077540",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 134,
-      "configuredUniqueIds": 134,
-      "renderedPlacements": 95,
-      "renderedUniqueAppIds": 95,
-      "unresolvedCategoryReferences": 39,
+      "baseFeaturedRegistryApps": 72,
+      "dynamicRegistryApps": 28,
+      "renderedPlacements": 100,
+      "renderedUniqueAppIds": 100,
+      "configuredPlacements": 135,
+      "configuredUniqueIds": 135,
+      "registeredAppsMapped": 100,
+      "unresolvedCategoryReferences": 35,
       "registryAppsWithoutCategory": 0
     },
     "acceptanceSnapshot": {
       "fullyAccepted": 0,
-      "partiallyBrowserTested": 8,
-      "appSpecificAcceptanceOpen": 87,
+      "partiallyBrowserTested": 10,
+      "appSpecificAcceptanceOpen": 90,
       "requiredReleaseGatesPerPartialApp": 9
     },
     "livePagesSmokes": {
@@ -1128,30 +1134,19 @@
       "qrSticker": {
         "passedChecks": 6,
         "totalChecks": 6
-      }
+      },
+      "mode": "read-only against currently published GitHub Pages; this main commit was not deployed by a Pages workflow"
     },
-    "routerAiVerifiedCommit": "54b62b3a52a6fd8479648f215224ce70fe2b25b1",
     "mainPushWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227244",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227262",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227128",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227161",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227180",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227109",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227135",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227149",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227142",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227215",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227171",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227164",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/50512227106"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51309077540"
     ],
-    "mainPushWorkflowCount": 13,
+    "mainPushWorkflowCount": 2,
     "mainPushWorkflowConclusion": "success",
-    "mainPagesDeploymentConclusion": "success",
-    "mainCommitWorkflowCount": 14,
+    "mainPagesDeploymentConclusion": "not-triggered",
+    "mainCommitWorkflowCount": 2,
     "mainCommitWorkflowConclusion": "success",
-    "note": "Aktueller veröffentlichter main-Stand nach PR #294. Auf exakt diesem Commit bestanden 13/13 Push-Workflows sowie der separate GitHub-Pages-Build/Deploy (14/14 Commit-gebundene Läufe insgesamt). Runtime: 95/95 sichtbare Registry-Apps in 26 Kategorien; 134 eindeutige konfigurierte Platzierungen, 39 nicht registrierte Planverweise, 0 nicht zugeordnete Registry-Apps. Die konservative Abnahme bleibt 0 vollständig akzeptierte Apps, 8 teilweise browsergeprüfte Apps und 87 Apps mit individuellen Abnahmepunkten offen; je Teilnachweis bleiben neun Freigabe-Gates offen. Main-Anatomie: 34/34 Browserchecks und 179/179 GLB-Teile; das ist keine klinische Validierung."
+    "note": "Commitgenauer Main-Stand nach PR #334: Der A–Z-/Inventarworkflow 51309077463 bestand mit 92/92 Schritten; der Shared-Control-Workflow 51309077540 bestand ebenfalls. Zusammen waren die beiden für diesen Main-Push ausgelösten Workflows erfolgreich. Der Inventarlauf prüfte 100/100 Registry-App-Starts in Desktop- und Mobile-Chromium, 135 A–Z-Zuordnungen, 35 benannte offene Plan-IDs, 0 nicht zugeordnete Registry-Apps sowie den Projektkatalog mit 1.030 Dateien und exakten Byte-Größen. Die bestehende Evidenz auf diesem Main-Commit lautet 0 vollständig akzeptiert, 10 teilweise browsergeprüft, 90 Apps mit offener Einzelabnahme; je Teilnachweis bleiben neun Freigabe-Gates offen. Die drei GitHub-Pages-Smokes (Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6) waren rein lesende Prüfungen der damals veröffentlichten Seite. Für Commit 22414f27 wurde kein neuer Pages-Build-/Deploy-Workflow ausgelöst; Veröffentlichung dieses Commits ist damit nicht bestätigt. Der dedizierte Router-AI-Lauf bleibt als historischer separater Nachweis auf Commit 54b62b3 dokumentiert und ist kein exakter Main-Commit-Workflow."
   },
   "currentPrCandidateVerification": {
     "prNumber": 289,
