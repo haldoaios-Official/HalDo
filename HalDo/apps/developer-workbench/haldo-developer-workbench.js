@@ -102,9 +102,174 @@
     placements.forEach(function(item) { counts[item.id] = (counts[item.id] || 0) + 1; });
     return {
       apps: Object.keys(seen).length,
+      appIds: Object.keys(seen),
       duplicates: duplicates,
       duplicatePlacements: Object.keys(counts).filter(function(id) { return counts[id] > 1; }),
-      placements: placements.length
+      placements: placements.length,
+      uniqueMappedIds: Object.keys(counts).length
+    };
+  }
+  function auditAzCatalog(catalog) {
+    var categories = catalog && Array.isArray(catalog.categories) ? catalog.categories : [];
+    var mappedIds = Object.create(null);
+    var registeredIds = Object.create(null);
+    var unresolvedIds = Object.create(null);
+    var runtimeIds = Object.create(null);
+    var topLevelUnresolvedIds = Object.create(null);
+    var duplicates = [];
+    var invalid = [];
+    var plannedCapacity = 0;
+    var staticCategoryIds = 0;
+    var moduleOwnedCategoryIds = 0;
+    var systemOwnedCategoryIds = 0;
+    var categoryCodes = [];
+
+    function addIds(target, values, categoryCode, label, objectEntries) {
+      if (!Array.isArray(values)) {
+        invalid.push(categoryCode + ': ' + label + ' fehlt');
+        return;
+      }
+      values.forEach(function (item) {
+        var id = objectEntries ? (item && item.id) : item;
+        if (typeof id !== 'string' || !id.trim()) {
+          invalid.push(categoryCode + ': ungültige ID in ' + label);
+          return;
+        }
+        id = id.trim();
+        if (target[id]) duplicates.push(categoryCode + ': doppelte ID ' + id + ' in ' + label);
+        target[id] = true;
+      });
+    }
+
+    categories.forEach(function (category) {
+      if (!category || typeof category.code !== 'string' ||
+          !/^[A-Z]$/.test(category.code) ||
+          !Number.isSafeInteger(category.plannedSlots) || category.plannedSlots < 0) {
+        invalid.push('Ungültige Kategorie oder Sollplatz-Anzahl');
+        return;
+      }
+      if (categoryCodes.indexOf(category.code) !== -1) {
+        invalid.push('Doppelter A–Z-Kategoriecode: ' + category.code);
+      }
+      categoryCodes.push(category.code);
+      plannedCapacity += category.plannedSlots;
+      staticCategoryIds += Array.isArray(category.staticIds) ? category.staticIds.length : 0;
+      moduleOwnedCategoryIds += Array.isArray(category.moduleOwnedIds) ? category.moduleOwnedIds.length : 0;
+      systemOwnedCategoryIds += Array.isArray(category.systemOwnedIds) ? category.systemOwnedIds.length : 0;
+      addIds(mappedIds, category.staticIds, category.code, 'staticIds', false);
+      addIds(mappedIds, category.moduleOwnedIds, category.code, 'moduleOwnedIds', false);
+      addIds(mappedIds, category.systemOwnedIds, category.code, 'systemOwnedIds', false);
+      addIds(registeredIds, category.registeredApps, category.code, 'registeredApps', true);
+      addIds(unresolvedIds, category.unresolvedPlannedApps, category.code, 'unresolvedPlannedApps', true);
+    });
+
+    var mappedCount = Object.keys(mappedIds).length;
+    var registeredCount = Object.keys(registeredIds).length;
+    var unresolvedCount = Object.keys(unresolvedIds).length;
+    var unnamedPlanSlots = plannedCapacity - mappedCount;
+    var runtimeRegistry = catalog && catalog.runtimeRegistry;
+    var baseRuntimeCount = 0;
+    var dynamicRuntimeCount = 0;
+
+    function addRuntimeIds(values, label) {
+      if (!Array.isArray(values)) {
+        invalid.push('Runtime-Registry ' + label + ' fehlt');
+        return;
+      }
+      values.forEach(function (item) {
+        var id = item && item.id;
+        if (typeof id !== 'string' || !id.trim()) {
+          invalid.push('Ungültige Runtime-ID in ' + label);
+          return;
+        }
+        id = id.trim();
+        if (runtimeIds[id]) invalid.push('Doppelte Runtime-ID: ' + id);
+        runtimeIds[id] = true;
+        if (!registeredIds[id]) invalid.push('Runtime-App ist keiner registrierten A–Z-ID zugeordnet: ' + id);
+      });
+    }
+
+    if (runtimeRegistry) {
+      baseRuntimeCount = Array.isArray(runtimeRegistry.baseFeaturedApps) ? runtimeRegistry.baseFeaturedApps.length : 0;
+      dynamicRuntimeCount = Array.isArray(runtimeRegistry.dynamicModuleApps) ? runtimeRegistry.dynamicModuleApps.length : 0;
+      addRuntimeIds(runtimeRegistry.baseFeaturedApps, 'baseFeaturedApps');
+      addRuntimeIds(runtimeRegistry.dynamicModuleApps, 'dynamicModuleApps');
+    } else {
+      invalid.push('Runtime-Registry fehlt');
+    }
+    Object.keys(registeredIds).forEach(function (id) {
+      if (!runtimeIds[id]) invalid.push('Registrierte A–Z-ID fehlt in der Runtime-Registry: ' + id);
+      if (unresolvedIds[id]) invalid.push('ID ist gleichzeitig registriert und geplant: ' + id);
+      if (!mappedIds[id]) invalid.push('Registrierte A–Z-ID fehlt in den Kategoriezuordnungen: ' + id);
+    });
+    Object.keys(unresolvedIds).forEach(function (id) {
+      if (!mappedIds[id]) invalid.push('Plan-ID fehlt in den Kategoriezuordnungen: ' + id);
+    });
+    Object.keys(mappedIds).forEach(function (id) {
+      if (!registeredIds[id] && !unresolvedIds[id]) {
+        invalid.push('Kategorie-ID ist weder registriert noch als Plan-ID markiert: ' + id);
+      }
+    });
+
+    if (!catalog || !Array.isArray(catalog.unresolvedPlannedIds)) {
+      invalid.push('Globale Liste der offenen Plan-IDs fehlt');
+    } else {
+      catalog.unresolvedPlannedIds.forEach(function (item) {
+        var id = item && item.id;
+        if (typeof id !== 'string' || !id.trim()) {
+          invalid.push('Ungültige ID in der globalen Planliste');
+          return;
+        }
+        id = id.trim();
+        if (topLevelUnresolvedIds[id]) duplicates.push('Doppelte globale Plan-ID: ' + id);
+        topLevelUnresolvedIds[id] = true;
+        if (!unresolvedIds[id]) invalid.push('Globale Plan-ID fehlt in den A–Z-Kategorien: ' + id);
+      });
+    }
+    Object.keys(unresolvedIds).forEach(function (id) {
+      if (!topLevelUnresolvedIds[id]) invalid.push('Kategorie-Plan-ID fehlt in der globalen Planliste: ' + id);
+    });
+
+    var snapshot = catalog && catalog.verifiedSnapshot || {};
+    var snapshotMatches = snapshot.categoryCount === categories.length &&
+      snapshot.plannedCapacity === plannedCapacity &&
+      snapshot.staticCategoryIds === staticCategoryIds &&
+      snapshot.staticCategoryIdsUnique === staticCategoryIds &&
+      snapshot.moduleOwnedCategoryIds === moduleOwnedCategoryIds &&
+      snapshot.systemOwnedCategoryIds === systemOwnedCategoryIds &&
+      snapshot.allMappedCategoryIds === mappedCount &&
+      snapshot.mappedCategoryDuplicates === 0 &&
+      snapshot.runtimeRegistryApps === registeredCount &&
+      snapshot.registeredAppsMapped === registeredCount &&
+      snapshot.baseFeaturedRegistryApps === baseRuntimeCount &&
+      snapshot.dynamicRegistryApps === dynamicRuntimeCount &&
+      snapshot.unresolvedPlannedIds === unresolvedCount &&
+      snapshot.unnamedPlanSlots === unnamedPlanSlots &&
+      topLevelUnresolvedIds && Object.keys(topLevelUnresolvedIds).length === unresolvedCount;
+
+    return {
+      valid: !!catalog && catalog.schemaVersion === 1 &&
+        categoryCodes.join('') === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' &&
+        categories.length === 26 && plannedCapacity === 375 &&
+        duplicates.length === 0 && invalid.length === 0 &&
+        unnamedPlanSlots >= 0 &&
+        registeredCount + unresolvedCount === mappedCount &&
+        Object.keys(runtimeIds).length === registeredCount &&
+        Object.keys(topLevelUnresolvedIds).length === unresolvedCount &&
+        snapshotMatches,
+      categoryCount: categories.length,
+      plannedCapacity: plannedCapacity,
+      staticCategoryIds: staticCategoryIds,
+      moduleOwnedCategoryIds: moduleOwnedCategoryIds,
+      systemOwnedCategoryIds: systemOwnedCategoryIds,
+      uniqueMappedIds: mappedCount,
+      registeredApps: registeredCount,
+      registeredAppIds: Object.keys(registeredIds),
+      unresolvedPlanIds: unresolvedCount,
+      unnamedPlanSlots: unnamedPlanSlots,
+      duplicates: duplicates,
+      invalid: invalid,
+      snapshotMatches: snapshotMatches
     };
   }
   function auditCatalog(catalog) {
@@ -168,6 +333,7 @@
     var content = root.querySelector('[data-wb-content]');
     var state = {
       tab: 'overview', catalog: null, audit: null, registry: auditRegistry(),
+      azAudit: null, azCatalogError: '',
       statusLine: 'Lädt Projektinventar …', loadError: '', query: '', fileStatus: 'all',
       limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.',
       masterplanText: '', masterplanError: ''
@@ -295,15 +461,38 @@
     }
 
     function renderMasterplan() {
+      var live = state.registry || auditRegistry();
+      var az = state.azAudit;
+      var liveIds = (live.appIds || []).slice().sort();
+      var catalogIds = (az && az.registeredAppIds || []).slice().sort();
+      var liveIdsMatch = liveIds.length === catalogIds.length &&
+        liveIds.every(function (id, index) { return id === catalogIds[index]; });
+      var aligned = !!(az && az.valid &&
+        live.apps === az.registeredApps &&
+        live.uniqueMappedIds === az.registeredApps &&
+        liveIdsMatch &&
+        live.duplicates.length === 0 &&
+        live.duplicatePlacements.length === 0);
+      var statusText = !az
+        ? (state.azCatalogError || 'A–Z-Produktkatalog wird geladen …')
+        : (!az.valid
+          ? 'A–Z-Katalogprüfung meldet Befunde. Die Zähler werden nicht als freigegeben angezeigt.'
+          : (aligned
+            ? 'Live-Registry und A–Z-Katalog stimmen überein: ' + live.apps + ' aktive Apps; Plan-IDs bleiben getrennt.'
+            : 'Abweichung zwischen Live-Registry und A–Z-Katalog. Registry: ' + live.apps +
+              ', Katalog: ' + az.registeredApps + '. Vor Änderungen zuerst die Quellen prüfen.'));
       content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Gesamtprüfung & Masterplan</h3>' +
-        '<div class="hdw-muted">Versionierter Projektbericht · 21.12.2026 · docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md</div>' +
-        '<section class="hdw-grid" style="margin-top:10px">' +
-        '<article class="hdw-card"><small>Registry auf main</small><strong>96</strong><small>72 Basis + 24 dynamische Einträge</small></article>' +
-        '<article class="hdw-card"><small>A–Z-Struktur</small><strong>26</strong><small>Kategorien · 131 eindeutige Zuordnungen</small></article>' +
-        '<article class="hdw-card"><small>Offene Plan-IDs</small><strong>35</strong><small>Zusätzlich 244 unbenannte Sollplätze</small></article>' +
+        '<div class="hdw-muted">Live-Werte aus der geladenen Registry und dem kanonischen A–Z-Produktkatalog · Bericht: 23.12.2026</div>' +
+        '<section class="hdw-grid" data-wb-masterplan-stats style="margin-top:10px">' +
+        '<article class="hdw-card"><small>Live-Registry</small><strong data-wb-masterplan-stat="registry">' + live.apps + '</strong><small>' + (live.duplicates.length ? live.duplicates.length + ' doppelte IDs' : 'Keine doppelten App-IDs') + '</small></article>' +
+        '<article class="hdw-card"><small>A–Z-Index</small><strong data-wb-masterplan-stat="mapped">' + (az && az.valid ? az.uniqueMappedIds : '—') + '</strong><small>' + (az && az.valid ? az.categoryCount + ' Kategorien · ' + az.registeredApps + ' live + ' + az.unresolvedPlanIds + ' Plan-IDs' : 'Katalogwerte noch nicht bestätigt') + '</small></article>' +
+        '<article class="hdw-card"><small>Offene Planung</small><strong data-wb-masterplan-stat="unresolved">' + (az && az.valid ? az.unresolvedPlanIds : '—') + '</strong><small><span data-wb-masterplan-stat="unnamed">' + (az && az.valid ? az.unnamedPlanSlots : '—') + '</span> unbenannte von <span data-wb-masterplan-stat="capacity">' + (az && az.valid ? az.plannedCapacity : '—') + '</span> Sollplätzen</small></article>' +
         '<article class="hdw-card"><small>Kanonische Entwickler-App</small><strong>devtools</strong><small>Eine Werkstatt · keine zweite App</small></article></section>' +
-        '<div class="hdw-warning" style="margin-top:10px">Eine Registry-Kachel ist keine Funktionsfreigabe. Alte Abnahmesnapshots unterscheiden sich und müssen vor einer Produktfreigabe auf exakt denselben main-Commit synchronisiert werden.</div>' +
+        '<div class="hdw-warning" data-wb-masterplan-status role="status" style="margin-top:10px"></div>' +
+        '<div class="hdw-warning" style="margin-top:10px">Eine Registry-Kachel oder ein grüner Workflow ist keine Produktfreigabe. Die App-spezifischen Release-Gates bleiben separat nachzuweisen.</div>' +
         '<pre class="hdw-document" data-wb-masterplan-doc aria-label="Gesamtprüfung und Masterplan"></pre>';
+      var statusNode = content.querySelector('[data-wb-masterplan-status]');
+      if (statusNode) statusNode.textContent = statusText;
       var documentNode = content.querySelector('[data-wb-masterplan-doc]');
       documentNode.textContent = state.masterplanText || state.masterplanError ||
         'Der versionierte Gesamtprüfungsbericht wird geladen …';
@@ -442,6 +631,19 @@
       if (state.tab === 'masterplan') renderMasterplan();
     }).catch(function(error) {
       state.masterplanError = 'Gesamtprüfungsbericht nicht verfügbar: ' + (error && error.message || error);
+      if (state.tab === 'masterplan') renderMasterplan();
+    });
+
+    window.fetch(assetUrl('haldo-az-product-catalog.json'), { cache: 'no-store' }).then(function(response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function(catalog) {
+      state.azAudit = auditAzCatalog(catalog);
+      state.azCatalogError = state.azAudit.valid ? '' : 'A–Z-Katalog ist strukturell nicht konsistent.';
+      if (state.tab === 'masterplan') renderMasterplan();
+    }).catch(function(error) {
+      state.azAudit = null;
+      state.azCatalogError = 'A–Z-Produktkatalog nicht verfügbar: ' + (error && error.message || error);
       if (state.tab === 'masterplan') renderMasterplan();
     });
 

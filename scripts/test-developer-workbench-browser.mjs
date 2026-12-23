@@ -156,8 +156,20 @@ try{
   await root.locator('[data-wb-tab="masterplan"]').click();
   await page.waitForFunction(()=>{
     const doc=document.querySelector('[data-wb-masterplan-doc]');
-    return !!doc && doc.textContent.includes('96 eindeutige Apps');
-  },null,{timeout:15000});
+    const status=document.querySelector('[data-wb-masterplan-status]');
+    return !!doc && doc.textContent.includes('100 eindeutige Apps') &&
+      !!status && status.textContent.includes('Live-Registry und A–Z-Katalog stimmen überein');
+  },null,{timeout:20000});
+  const liveMasterplanStats=await root.locator('[data-wb-masterplan-stats]').evaluate(node=>{
+    const value=name=>node.querySelector('[data-wb-masterplan-stat="'+name+'"]')?.textContent.trim()||null;
+    return {
+      registry:value('registry'),mapped:value('mapped'),unresolved:value('unresolved'),
+      unnamed:value('unnamed'),capacity:value('capacity')
+    };
+  });
+  assert.deepEqual(liveMasterplanStats,{
+    registry:'100',mapped:'135',unresolved:'35',unnamed:'240',capacity:'375'
+  },'Masterplan cards must be derived from the current runtime registry and canonical A-Z catalog, not stale hard-coded counts.');
   const auditMasterplan=await root.locator('[data-wb-masterplan-doc]').innerText();
   assert.ok(auditMasterplan.includes('Welcome wird zu häufig und zu groß angezeigt'));
   assert.ok(auditMasterplan.includes('Persönliche Bilder sind vorhanden'));
@@ -231,6 +243,41 @@ try{
     return output.includes('Hallo HalDo!') && output.includes('2+3 = 5');
   },null,{timeout:10000});
   pass('Workbench öffnet den Code-Editor; der Beispielcode läuft im isolierten Sandbox-Frame.');
+
+  const invalidCatalogPage=await context.newPage();
+  invalidCatalogPage.on('pageerror',error=>errors.push(error.message));
+  await invalidCatalogPage.route('**/haldo-az-product-catalog.json',async route=>{
+    const catalog=JSON.parse(await fs.readFile(path.join(ROOT,'haldo-az-product-catalog.json'),'utf8'));
+    const categoryA=catalog.categories.find(item=>item.code==='A');
+    const categoryD=catalog.categories.find(item=>item.code==='D');
+    const registeredId=categoryA.registeredApps[0].id;
+    categoryD.unresolvedPlannedApps[0]=Object.assign({},categoryD.unresolvedPlannedApps[0],{id:registeredId});
+    categoryD.unresolvedPlannedApps[1]=Object.assign({},categoryD.unresolvedPlannedApps[1],{id:'workbench-unmapped-plan-fixture'});
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(catalog)});
+  });
+  await invalidCatalogPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await invalidCatalogPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DeveloperWorkbench),null,{timeout:30000});
+  const invalidWelcome=invalidCatalogPage.locator('#haldo-v161-welcome');
+  if(await invalidWelcome.count()){
+    await invalidWelcome.locator('.h161-button').waitFor({state:'visible',timeout:10000});
+    await invalidWelcome.locator('.h161-button').click();
+    await invalidWelcome.waitFor({state:'detached',timeout:10000});
+  }
+  await invalidCatalogPage.evaluate(()=>window.HalDo.DeveloperWorkbench.open());
+  const invalidRoot=invalidCatalogPage.locator('.haldo-developer-workbench-root').last();
+  await invalidRoot.waitFor({state:'visible',timeout:10000});
+  await invalidRoot.locator('[data-wb-tab="masterplan"]').click();
+  await invalidCatalogPage.waitForFunction(()=>{
+    const status=document.querySelector('.haldo-developer-workbench-root [data-wb-masterplan-status]');
+    const mapped=document.querySelector('.haldo-developer-workbench-root [data-wb-masterplan-stat="mapped"]');
+    return !!status&&status.textContent.includes('A–Z-Katalogprüfung meldet Befunde')&&
+      !!mapped&&mapped.textContent.trim()==='—';
+  },null,{timeout:15000});
+  assert.equal(await invalidRoot.locator('[data-wb-masterplan-status]').innerText(),
+    'A–Z-Katalogprüfung meldet Befunde. Die Zähler werden nicht als freigegeben angezeigt.',
+    'An overlapping registered/planned ID and an unmapped plan ID must fail closed even when aggregate counts still match.');
+  await invalidCatalogPage.close();
+  pass('Masterplan-Audit erkennt überlappende Registry-/Plan-IDs und nicht zugeordnete Plan-IDs und zeigt dafür keine freigegebenen A–Z-Zähler.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join('; '));
   pass('Keine ungefangenen Browserfehler.');
