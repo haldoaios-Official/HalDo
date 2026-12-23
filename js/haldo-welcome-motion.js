@@ -258,7 +258,7 @@
         #${OVERLAY_ID} .h161-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
         #${OVERLAY_ID} .h161-photo-choice{min-height:56px;flex-direction:row;gap:7px;padding:7px 8px;font-size:10px}
         #${OVERLAY_ID} .h161-photo-choice img{width:36px;height:36px;flex-basis:36px}
-        #${OVERLAY_ID} .h161-personas{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:4px 0 0}
+        #${OVERLAY_ID} .h161-personas{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px;margin:4px 0 0}
         #${OVERLAY_ID} .h161-persona{min-height:48px;font-size:11px}
         #${OVERLAY_ID} .h161-persona-note{margin-top:0}
         #${OVERLAY_ID} .h161-button,#${OVERLAY_ID} .h161-skip{justify-self:center}
