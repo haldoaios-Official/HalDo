@@ -1557,7 +1557,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 31496
+      "size": 32022
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -6751,7 +6751,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12159
+      "size": 12700
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
