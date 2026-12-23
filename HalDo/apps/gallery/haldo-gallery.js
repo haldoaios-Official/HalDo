@@ -9,6 +9,14 @@
   var STORE_NAME = 'images';
   var MAX_FILE_BYTES = 20 * 1024 * 1024;
   var ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+  var CREATIVE_WORLDS = [
+    { id: 'music', title: 'Musikstudio', description: 'Musikproduktion, Instrumente und kreatives Team', prompt: 'Professional music production studio, musicians performing, mixing console, cinematic editorial photography' },
+    { id: 'video', title: 'Videostudio', description: 'Filmset, Regie, Kamera und Lichtgestaltung', prompt: 'Professional film production stage, director, camera crew, cinema camera, cinematic editorial photography' },
+    { id: 'human', title: 'Lebendige Menschen', description: 'Authentische Menschen und kreative Zusammenarbeit', prompt: 'Authentic human creative team, natural expressions, realistic skin, documentary photography' },
+    { id: 'android', title: 'Android-Labor', description: 'Humanoide Androiden und moderne Robotik', prompt: 'Premium humanoid android creative assistant, refined industrial design, studio environment' },
+    { id: 'cyborg', title: 'Cyborg-Welt', description: 'Menschliche und kybernetische Zusammenarbeit', prompt: 'Human and cyborg creative collaborators, sophisticated cybernetic details, cinematic studio lighting' },
+    { id: 'hologram', title: 'Hologramm-Bühne', description: 'Holografische Performances und futuristische Bühnen', prompt: 'Elegant holographic creative performer on futuristic stage, volumetric light, premium visual design' }
+  ];
   var dbPromise = null;
 
   function makeId() {
@@ -256,6 +264,8 @@
       objectUrls: new Map(),
       selectedId: null,
       query: '',
+      view: 'library',
+      activeWorld: 'music',
       observer: null
     };
 
@@ -274,6 +284,9 @@
       '.hgal-main-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 9px;border-bottom:1px solid rgba(0,220,255,.13);margin-bottom:9px}.hgal-main-head strong{font-size:12px}.hgal-main-head span{font-size:10px;opacity:.65}',
       '.hgal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}.hgal-card{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:7px;border:1px solid rgba(0,220,255,.16);background:rgba(255,255,255,.035);border-radius:11px;color:inherit;cursor:pointer}.hgal-card:hover,.hgal-card:focus-visible{border-color:rgba(0,220,255,.68);outline:2px solid rgba(0,220,255,.22)}',
       '.hgal-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;background:#071426}.hgal-name{font-size:11px;overflow-wrap:anywhere}.hgal-meta{font-size:9px;opacity:.62}',
+      '.hgal-world-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:10px 0 14px}.hgal-world-card{display:flex;min-width:0;min-height:88px;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid rgba(0,220,255,.2);border-radius:11px;background:rgba(255,255,255,.035);color:inherit;text-align:left;cursor:pointer;font:inherit}.hgal-world-card strong{font-size:12px}.hgal-world-card span{font-size:10px;line-height:1.4;opacity:.7}.hgal-world-card[aria-pressed=true]{border-color:rgba(0,220,255,.8);background:rgba(0,180,220,.15)}',
+      '.hgal-prompt-panel{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid rgba(0,220,255,.18);border-radius:12px;background:rgba(0,18,38,.44)}.hgal-prompt{width:100%;min-height:125px;resize:vertical;padding:10px;border:1px solid rgba(0,220,255,.25);border-radius:9px;background:rgba(0,0,0,.24);color:inherit;font:12px/1.5 system-ui,sans-serif}.hgal-world-warning{font-size:10px;line-height:1.5;opacity:.75}.hgal-library[hidden],.hgal-worlds[hidden],[data-hgal-library-tools][hidden],[data-hgal-library-actions][hidden]{display:none!important}',
+      '.hgal-btn[aria-pressed=true]{border-color:rgba(0,220,255,.7);background:rgba(0,180,220,.18)}',
       '.hgal-empty{padding:42px 14px;text-align:center;border:1px dashed rgba(0,220,255,.25);border-radius:12px;opacity:.8}.hgal-detail-heading{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:2px 2px 8px;border-bottom:1px solid rgba(0,220,255,.13)}.hgal-detail-empty{display:flex;flex:1;min-height:180px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;border:1px dashed rgba(0,220,255,.2);border-radius:11px;opacity:.7}.hgal-detail-empty[hidden]{display:none}',
       '.hgal-detail{display:flex;flex-direction:column;gap:12px;min-width:0;padding:10px;border:1px solid rgba(0,220,255,.22);border-radius:12px;background:rgba(0,18,38,.68)}.hgal-detail[hidden]{display:none}.hgal-detail img{width:100%;height:auto;max-height:min(46vh,390px);object-fit:contain;background:#020b16;border-radius:8px}.hgal-detail-side{display:flex;flex-direction:column;gap:9px;min-width:0}.hgal-detail-side h3{margin:0;overflow-wrap:anywhere;font-size:12px}.hgal-small{font-size:10px;line-height:1.45;opacity:.7}',
       '@media(max-width:900px){.hgal-workspace{grid-template-columns:minmax(180px,205px) minmax(0,1fr);grid-template-areas:"nav main" "context context";grid-template-rows:minmax(0,1fr) minmax(190px,auto);overflow:auto}.hgal-right{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr);align-items:start}.hgal-detail-heading{grid-column:1/-1}.hgal-detail-empty,.hgal-detail{min-width:0}.hgal-main{overflow:visible}}',
@@ -282,16 +295,27 @@
       '<div class="hgal-workspace" data-hgal-workspace>',
       '<aside class="hgal-left" data-hgal-area="navigation" aria-label="Galerienavigation">',
       '<div class="hgal-brand"><img class="hgal-logo" src="./logo.png" alt="HalDo"><div class="hgal-brand-copy"><div class="hgal-title">HalDo Foto-Galerie Pro</div><div class="hgal-sub">Deine lokale Bildbibliothek</div></div></div>',
+      '<div class="hgal-rail-label">ARBEITSBEREICH</div>',
+      '<div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="library" aria-pressed="true">▦ Bildsammlung</button><button type="button" class="hgal-btn" data-hgal-action="worlds" aria-pressed="false">✧ Kreative Bildwelten</button></div>',
       '<div class="hgal-rail-label">BIBLIOTHEK</div>',
-      '<div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="import">＋ Bilder importieren</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple data-hgal-file hidden><button type="button" class="hgal-btn" data-hgal-action="refresh">↻ Aktualisieren</button></div>',
+      '<div class="hgal-actions" data-hgal-library-actions><button type="button" class="hgal-btn primary" data-hgal-action="import">＋ Bilder importieren</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple data-hgal-file hidden><button type="button" class="hgal-btn" data-hgal-action="refresh">↻ Aktualisieren</button></div>',
+      '<div data-hgal-library-tools>',
       '<input type="search" class="hgal-search" data-hgal-search placeholder="Bilder und Dateinamen suchen …" aria-label="Bilder suchen">',
       '<div class="hgal-count" data-hgal-count>0 Bilder</div>',
+      '</div>',
       '<div class="hgal-status" data-hgal-status role="status" aria-live="polite">Öffne lokale Bilddatenbank …</div>',
       '<div class="hgal-privacy">Datenschutz: Bilder bleiben in der IndexedDB dieses Browsers auf diesem Gerät. Es gibt keinen Upload und keine Cloud-Synchronisierung. Unterstützt werden JPEG, PNG, WebP, GIF und AVIF bis 20 MB pro Datei.</div>',
       '</aside>',
-      '<main class="hgal-main" data-hgal-area="library" aria-label="Gespeicherte Bilder">',
+      '<main class="hgal-main" data-hgal-area="library" aria-label="Bildsammlung und kreative Bildwelten">',
+      '<section class="hgal-library" data-hgal-library-view>',
       '<div class="hgal-main-head"><strong>DEINE BILDSAMMLUNG</strong><span>Lokale Originale · keine Cloud</span></div>',
       '<div class="hgal-grid" data-hgal-grid><div class="hgal-empty">Die Galerie wird geladen …</div></div>',
+      '</section>',
+      '<section class="hgal-worlds" data-hgal-worlds-view hidden aria-label="Kreative Bildwelten">',
+      '<div class="hgal-main-head"><strong>SECHS KREATIVE BILDWELTEN</strong><span>Prompt-Vorlagen · lokal im Fenster</span></div>',
+      '<div class="hgal-world-grid" data-hgal-world-grid></div>',
+      '<div class="hgal-prompt-panel"><strong>Bildbeschreibung</strong><label class="hgal-small" for="hgal-creative-prompt">Die Vorlage kann frei bearbeitet und kopiert werden.</label><textarea class="hgal-prompt" id="hgal-creative-prompt" data-hgal-prompt></textarea><div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="copy-prompt">Prompt kopieren</button></div><div class="hgal-world-warning" data-hgal-world-status role="status">KI-Bildgenerierung ist noch nicht verbunden. Diese Ansicht erstellt oder überträgt keine Bilder.</div></div>',
+      '</section>',
       '</main>',
       '<aside class="hgal-right" data-hgal-area="details" aria-label="Bildvorschau und Details">',
       '<div class="hgal-detail-heading">VORSCHAU & BILDDATEN</div>',
@@ -305,6 +329,12 @@
     var status = root.querySelector('[data-hgal-status]');
     var fileInput = root.querySelector('[data-hgal-file]');
     var searchInput = root.querySelector('[data-hgal-search]');
+    var libraryView = root.querySelector('[data-hgal-library-view]');
+    var worldsView = root.querySelector('[data-hgal-worlds-view]');
+    var libraryTools = root.querySelector('[data-hgal-library-tools]');
+    var libraryActions = root.querySelector('[data-hgal-library-actions]');
+    var worldGrid = root.querySelector('[data-hgal-world-grid]');
+    var promptInput = root.querySelector('[data-hgal-prompt]');
     var detail = root.querySelector('[data-hgal-detail]');
     var preview = root.querySelector('[data-hgal-preview]');
     var emptyDetail = root.querySelector('[data-hgal-empty-detail]');
@@ -313,6 +343,69 @@
       if (!status) return;
       status.textContent = message;
       status.className = 'hgal-status' + (isError ? ' error' : '');
+    }
+
+    function setView(view) {
+      state.view = view === 'worlds' ? 'worlds' : 'library';
+      libraryView.hidden = state.view !== 'library';
+      worldsView.hidden = state.view !== 'worlds';
+      libraryTools.hidden = state.view !== 'library';
+      libraryActions.hidden = state.view !== 'library';
+      root.querySelectorAll('[data-hgal-action="library"],[data-hgal-action="worlds"]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(
+          (button.getAttribute('data-hgal-action') === 'worlds') === (state.view === 'worlds')
+        ));
+      });
+    }
+
+    function selectCreativeWorld(id) {
+      var selected = CREATIVE_WORLDS.find(function (item) { return item.id === id; }) || CREATIVE_WORLDS[0];
+      state.activeWorld = selected.id;
+      promptInput.value = selected.prompt;
+      worldGrid.querySelectorAll('[data-hgal-world]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute('data-hgal-world') === selected.id));
+      });
+    }
+
+    function renderCreativeWorlds() {
+      worldGrid.replaceChildren();
+      CREATIVE_WORLDS.forEach(function (item) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'hgal-world-card';
+        button.setAttribute('data-hgal-world', item.id);
+        button.setAttribute('aria-pressed', String(item.id === state.activeWorld));
+        var title = document.createElement('strong');
+        title.textContent = item.title;
+        var description = document.createElement('span');
+        description.textContent = item.description;
+        button.appendChild(title);
+        button.appendChild(description);
+        worldGrid.appendChild(button);
+      });
+      selectCreativeWorld(state.activeWorld);
+    }
+
+    function copyCreativePrompt() {
+      var value = String(promptInput.value || '').trim();
+      var worldStatus = root.querySelector('[data-hgal-world-status]');
+      if (!value) {
+        worldStatus.textContent = 'Bitte zuerst eine Bildbeschreibung eingeben.';
+        return;
+      }
+      if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') {
+        promptInput.focus();
+        promptInput.select();
+        worldStatus.textContent = 'Die Zwischenablage ist hier nicht verfügbar. Der Prompt ist markiert und kann manuell kopiert werden.';
+        return;
+      }
+      window.navigator.clipboard.writeText(value).then(function () {
+        worldStatus.textContent = 'Prompt wurde in die Zwischenablage kopiert.';
+      }).catch(function () {
+        worldStatus.textContent = 'Kopieren wurde vom Browser nicht erlaubt. Der Prompt ist markiert und kann manuell kopiert werden.';
+        promptInput.focus();
+        promptInput.select();
+      });
     }
 
     function revokeUrls() {
@@ -476,6 +569,9 @@
       var button = event.target.closest('[data-hgal-action]');
       if (button) {
         var action = button.getAttribute('data-hgal-action');
+        if (action === 'library') { setView('library'); return; }
+        if (action === 'worlds') { setView('worlds'); return; }
+        if (action === 'copy-prompt') { copyCreativePrompt(); return; }
         if (action === 'import') fileInput.click();
         if (action === 'refresh') loadAndRender();
         if (action === 'download') downloadSelected();
@@ -484,6 +580,11 @@
           state.selectedId = null;
           renderDetail();
         }
+        return;
+      }
+      var creativeWorld = event.target.closest('[data-hgal-world]');
+      if (creativeWorld) {
+        selectCreativeWorld(creativeWorld.getAttribute('data-hgal-world'));
         return;
       }
       var card = event.target.closest('[data-hgal-open]');
@@ -499,6 +600,10 @@
     searchInput.addEventListener('input', function () {
       state.query = searchInput.value || '';
       render();
+    });
+    promptInput.addEventListener('input', function () {
+      var worldStatus = root.querySelector('[data-hgal-world-status]');
+      worldStatus.textContent = 'Eigene Prompt-Änderung für dieses Galerie-Fenster.';
     });
     root.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && state.selectedId) {
@@ -519,6 +624,8 @@
       revokeUrls();
     }
 
+    renderCreativeWorlds();
+    setView('library');
     loadAndRender();
   }
 
@@ -544,7 +651,9 @@
       storage: 'local IndexedDB; no cloud sync',
       formats: ALLOWED_MIME.slice(),
       maxFileBytes: MAX_FILE_BYTES,
-      actions: ['import', 'search', 'preview', 'download', 'delete'],
+      actions: ['import', 'search', 'preview', 'download', 'delete', 'creative-world-prompts', 'copy-prompt'],
+      creativeWorldCount: CREATIVE_WORLDS.length,
+      generationBackend: 'not-configured',
       legacyCameraMigration: true
     };
     return report;
