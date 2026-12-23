@@ -54,6 +54,7 @@
       '<button class="hdvs-btn primary" id="hdvs-add">＋ Videos importieren</button><input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple>' +
       '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
       '<div class="hdvs-muted" style="margin-top:7px">Videodateien werden lokal im Browser verarbeitet. Für ein exportiertes Projekt müssen die Quelldateien beim nächsten Öffnen erneut importiert werden.</div></div>' +
+      '<div data-live-production-mount="video"></div>' +
       '<div class="hdvs-stage"><video id="hdvs-preview" aria-label="Videovorschau" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
       '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
       '<div class="hdvs-progress" id="hdvs-progress" role="progressbar" aria-label="Videoexport-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" role="status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
@@ -72,6 +73,12 @@
       var status = root.querySelector('#hdvs-status');
       var clipsNode = root.querySelector('#hdvs-clips');
       var progress = root.querySelector('#hdvs-progress-fill');
+      if(H.LiveProductionWorld&&typeof H.LiveProductionWorld.mount==='function')
+        H.LiveProductionWorld.mount(root.querySelector('[data-live-production-mount="video"]'),{studio:'video'});
+      function setProductionActivity(phase,detail){
+        if(H.LiveProductionWorld&&typeof H.LiveProductionWorld.setActivity==='function')
+          H.LiveProductionWorld.setActivity('video',phase,detail);
+      }
       var clips = [];
       var selectedId = null;
       var objectUrls = [];
@@ -174,6 +181,7 @@
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
+          setProductionActivity('ready','Videoclip wurde im Browser decodiert und der Timeline hinzugefügt.');
           persist();
           renderClips();
         };
@@ -185,6 +193,7 @@
           probe.removeAttribute('src');
           probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
+          setProductionActivity('error','Videodatei konnte nicht decodiert werden: '+clip.name);
           renderClips();
         };
         probe.src = url;
@@ -193,6 +202,7 @@
       function importFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
         if (!files.length) return;
+        setProductionActivity('importing',files.length+' Videodatei(en) werden lokal eingelesen.');
         files.forEach(function (file) {
           if (clips.length >= MAX_CLIPS) { say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt.'); return; }
           if (!file.type || file.type.indexOf('video/') !== 0) { say('Übersprungen: ' + file.name + ' ist keine erkannte Videodatei.'); return; }
@@ -264,7 +274,7 @@
         });
       }
       async function playClip(index, asPlaylist) {
-        if (index >= clips.length) { playlist = false; playingIndex = -1; say('Filmvorschau beendet.'); return; }
+        if (index >= clips.length) { playlist = false; playingIndex = -1; say('Filmvorschau beendet.'); setProductionActivity('ready','Die gesamte Filmvorschau wurde abgespielt.'); return; }
         var c = clips[index];
         if (!c || !c.url || c.missing) {
           if (asPlaylist) return playClip(index + 1, true);
@@ -284,16 +294,19 @@
                 window.setTimeout(function () { advancing = false; playClip(index + 1, true); }, 80);
               } else {
                 advancing = false; say('Clip-Vorschau beendet: ' + c.name);
+                setProductionActivity('ready','Die Clip-Vorschau wurde abgeschlossen: '+c.name);
               }
             }
           };
           await video.play();
+          setProductionActivity('preview',(playlist?'Die Filmvorschau':'Die Clip-Vorschau')+' läuft tatsächlich: '+c.name);
           say((playlist ? 'Filmvorschau' : 'Clip-Vorschau') + ': ' + c.name);
-        } catch (e) { playlist = false; say('Wiedergabe nicht möglich: ' + e.message); }
+        } catch (e) { playlist = false; say('Wiedergabe nicht möglich: ' + e.message); setProductionActivity('error','Videovorschau fehlgeschlagen: '+e.message); }
       }
       function stopPreview() {
         playlist = false; advancing = false; playingIndex = -1;
         video.pause(); video.ontimeupdate = null; video.onended = null;
+        setProductionActivity('idle','Videowiedergabe wurde gestoppt.');
       }
       function ensureAudioGraph() {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -406,6 +419,7 @@
         exporting = true;
         button.disabled = true;
         stopPreview();
+        setProductionActivity('rendering','Canvas/MediaRecorder-Export wurde gestartet; die Crew zeigt den tatsächlichen Renderstatus.');
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
         var exportController = null, exportSignal = null;
         try {
@@ -500,9 +514,11 @@
           if (closed) throw new Error('Das Studiofenster wurde vor dem Download geschlossen.');
           download(safeName(root.querySelector('#hdvs-project-name').value, 'HalDo-Video') + '.webm', blob);
           say('Export abgeschlossen: ' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB · WebM.');
+          setProductionActivity('ready','Die WebM-Ausgabedatei wurde erfolgreich erstellt und heruntergeladen.');
         } catch (e) {
           if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (ignore) {} }
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
+          setProductionActivity('error','Videoexport fehlgeschlagen: '+(e&&e.message?e.message:'unbekannter Fehler'));
         } finally {
           window.cancelAnimationFrame(exportRaf);
           try { video.pause(); } catch (e) {}
@@ -632,6 +648,7 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
+            setProductionActivity('idle','Videostudio wurde geschlossen.');
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
             stopPreview();
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
