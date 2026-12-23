@@ -51,8 +51,11 @@ try{
   page.on('dialog',dialog=>dialog.accept().catch(()=>{}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Recipes&&window.HalDo.RecipeScaler&&window.HalDo.Registry&&window.HalDo.SystemV157,null,{timeout:30000});
-  assert.equal(window.HalDo.Recipes.version,'1.0.0');
-  assert.equal(window.HalDo.RecipeScaler.version,'1.0.0');
+  const moduleVersions=await page.evaluate(()=>({
+    recipes:window.HalDo.Recipes&&window.HalDo.Recipes.version,
+    scaler:window.HalDo.RecipeScaler&&window.HalDo.RecipeScaler.version
+  }));
+  assert.deepEqual(moduleVersions,{recipes:'1.0.0',scaler:'1.0.0'});
   const registry=await page.evaluate(()=>{
     const ids=window.HalDo.Registry.featured.map(item=>item&&item.id).filter(Boolean);
     return {
