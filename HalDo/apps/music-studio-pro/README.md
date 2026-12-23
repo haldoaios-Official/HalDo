@@ -83,3 +83,22 @@ Diese lokale Funktion erzeugt **keinen KI-Gesang** und nutzt keine echten Tembû
 
 Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in [HALDO_MUSIC_AI_ADAPTER.md](../../../docs/HALDO_MUSIC_AI_ADAPTER.md) dokumentiert.
 
+
+## Feature-Branch-Erweiterung 23.12.2026
+
+**Branch:** feature/music-studio-longform-ai-workflow-20261223  
+**Basis:** main SHA 71e8c70218de540aca458c60df5f4eb9287ff41f  
+**Freigabe:** noch nicht nach main übernommen; nicht live veröffentlicht.
+
+Dieser Zweig ergänzt den bestehenden Song-Composer und das lokale DAW-Projekt um:
+
+- Songziel-Auswahl von 0:30 bis 10:00 Minuten sowie Audioimport, Mikrofonabschluss und ZIP-Metadatenvalidierung bis maximal 600 Sekunden pro Datei (20 MiB pro Datei bleiben als Größenlimit bestehen).
+- Einmalige Langform-Wiedergabe über die acht Pattern-Takte hinaus; der vollständige lange Audio-Clip wird nicht am Acht-Takt-Ende neu gestartet.
+- Originaldatei-Download für importierte und generierte Audio-Assets.
+- Bearbeitungsprofile (Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic, Electronic) und speicherbares eigenes Profil.
+- Erweiterte Erstellungswege, regionale Musikformen, getrennte Stimmlage/Klangfarbe/Gesangstechnik, Gesangsbesetzungen, Abschnittsauswahl und Musikparameter.
+- Persönliches Künstlerporträt auswählbar aus den vier freigegebenen PersonalPhotoLibrary-Profilen, ergänzt um dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung.
+
+**Grenzen:** Der lokale Text-zu-Instrumental-Entwurf bleibt eine editierbare Acht-Takt-Skizze. Der Browser-WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt; längere Audio-Clips können als unveränderte Originaldatei heruntergeladen werden. Die animierte Fotopräsentation ist noch keine geriggte Gesichtsanimation oder Lippensynchronisation.
+
+**KI-Status:** Es ist weiterhin kein produktiver Lyrics-/Text-to-Music-Provider verbunden. Die KI-Schaltflächen bleiben ohne den sicheren Serveradapter deaktiviert. Der Chromium-Testadapter prüft nur das Schnittstellenverhalten und ist kein echter KI-Musikdienst. Keine Provider-Verbindung, Deployment oder Live-Veröffentlichung wird durch diesen Zweig behauptet.
