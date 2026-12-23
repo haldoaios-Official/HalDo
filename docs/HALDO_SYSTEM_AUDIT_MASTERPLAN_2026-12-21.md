@@ -64,13 +64,13 @@ Der erfolgreiche Vorgänger-Inventarlauf vom 23.12. (Commit `a1bb8e...`) bestät
 
 Das vorhandene Abnahmemanifest muss vor einer Release-Entscheidung synchronisiert werden:
 
-- Das Feld currentMainVerification in app-acceptance-evidence.json enthält noch einen historischen Snapshot vom 19.12.2026 mit 95 Apps, 8 teilweise geprüften Apps und 87 Apps mit offener Abnahme. Dieser Snapshot ist nicht der aktuelle Main-Stand: Der Inventarlauf vom 23.12. weist 100 Registry-Apps sowie 0 vollständig freigegebene, 10 teilweise browsergetestete und 90 noch offene App-Abnahmen aus.
+- Das Feld `currentMainVerification` in `app-acceptance-evidence.json` enthält noch den historischen Snapshot vom 19.12.2026 mit 95 Apps, 8 teilweise geprüften Apps und 87 Apps mit offener Abnahme. Dieser Snapshot ist nicht der aktuelle Main-Stand. Das zentrale Evidenzregister nach dem Gallery-Teilnachweis weist 100 Registry-Apps sowie 0 vollständig freigegebene, 11 teilweise browsergetestete und 89 noch offene App-Abnahmen aus. Der genaue Post-Merge-Inventarlauf auf `22414f27...` ist noch nicht abgeschlossen; erst danach darf `currentMainVerification` commitgenau ersetzt werden.
 - Ein später gespeicherter PR-Kandidatssnapshot verweist auf PR #289 und zählt 96 Apps, 10 teilweise geprüfte Apps und 86 offene Apps. Das ist kein neuer aktueller Main-Snapshot.
 - Das Evidenzregister enthält jetzt elf partielle App-Datensätze einschließlich `gallery`; die sechs kreativen Bildwelten besitzen 13/13 Galerie-Browserprüfungen. devtools hat einen eigenen Browsernachweis, ist aber noch nicht als vollständiger App-Abnahmedatensatz verankert.
-- Das Acceptance-Gate enthält noch historische Aussagen wie „main bleibt 95 bis zum Merge“. Diese Aussage ist veraltet und muss mit dem aktuellen Main-Commit synchronisiert werden.
+- Im Acceptance-Gate bleiben ältere, datierte Abschnitte mit Formulierungen wie „main bleibt 95 bis zum Merge“ als historische Prüfnotizen erhalten. Die aktuelle Kopfzusammenfassung ist bereits auf 100/100 Registry-/Launcher-Sichtbarkeit und 0/11/89 Abnahmestatus aktualisiert; historische Absätze dürfen nicht als heutiger Stand gelesen werden.
 - Der Projektkatalog auf main enthält 1.030 Dateien. Der erfolgreiche Vorgänger-Inventarlauf vom 23.12. prüfte jede getrackte Datei genau einmal sowie alle Bytegrößen und Statussummen. PR #334 aktualisierte vier Galerie-/Test-/Dokumentationsdateien im Projektkatalog; dessen Größen wurden in demselben PR neu berechnet. Die genaue Wiederholungsprüfung auf dem Merge-Commit läuft in Run 51309077463.
 
-**Entscheidung:** Vor einer Produktfreigabe muss ein einziger aktueller Main-Snapshot erzeugt werden. Registry, A–Z, partielle Apps, vollständig akzeptierte Apps und offene Gates müssen aus exakt demselben Commit stammen. Alte PR-Kandidaten bleiben historische Evidenz und dürfen nicht als aktueller Main-Stand ausgegeben werden.
+**Entscheidung:** Der commitgenaue Post-Merge-Inventarlauf muss zuerst erfolgreich enden. Danach werden `currentMainVerification` und die Kopfzusammenfassung aus exakt demselben Main-Commit synchronisiert. Registry, A–Z, partielle Apps, vollständig akzeptierte Apps und offene Gates dürfen nicht aus unterschiedlichen Snapshots zusammengemischt werden. Alte PR-Kandidaten bleiben historische Evidenz.
 
 ## 3. Gesamtbefund: Welcome, Fenster, Bilder und Identität
 
