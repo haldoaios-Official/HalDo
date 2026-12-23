@@ -399,9 +399,11 @@
         '<article class="hdw-card"><small>A–Z-Index</small><strong data-wb-masterplan-stat="mapped">' + (az && az.valid ? az.uniqueMappedIds : '—') + '</strong><small>' + (az && az.valid ? az.categoryCount + ' Kategorien · ' + az.registeredApps + ' live + ' + az.unresolvedPlanIds + ' Plan-IDs' : 'Katalogwerte noch nicht bestätigt') + '</small></article>' +
         '<article class="hdw-card"><small>Offene Planung</small><strong data-wb-masterplan-stat="unresolved">' + (az && az.valid ? az.unresolvedPlanIds : '—') + '</strong><small><span data-wb-masterplan-stat="unnamed">' + (az && az.valid ? az.unnamedPlanSlots : '—') + '</span> unbenannte von <span data-wb-masterplan-stat="capacity">' + (az && az.valid ? az.plannedCapacity : '—') + '</span> Sollplätzen</small></article>' +
         '<article class="hdw-card"><small>Kanonische Entwickler-App</small><strong>devtools</strong><small>Eine Werkstatt · keine zweite App</small></article></section>' +
-        '<div class="hdw-warning" data-wb-masterplan-status role="status" style="margin-top:10px">' + statusText + '</div>' +
+        '<div class="hdw-warning" data-wb-masterplan-status role="status" style="margin-top:10px"></div>' +
         '<div class="hdw-warning" style="margin-top:10px">Eine Registry-Kachel oder ein grüner Workflow ist keine Produktfreigabe. Die App-spezifischen Release-Gates bleiben separat nachzuweisen.</div>' +
         '<pre class="hdw-document" data-wb-masterplan-doc aria-label="Gesamtprüfung und Masterplan"></pre>';
+      var statusNode = content.querySelector('[data-wb-masterplan-status]');
+      if (statusNode) statusNode.textContent = statusText;
       var documentNode = content.querySelector('[data-wb-masterplan-doc]');
       documentNode.textContent = state.masterplanText || state.masterplanError ||
         'Der versionierte Gesamtprüfungsbericht wird geladen …';
