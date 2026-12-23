@@ -10,7 +10,7 @@ const manifest = JSON.parse(readText('visual-assets.json'));
 
 function gitBlobSha1(bytes) {
   return createHash('sha1')
-    .update('blob ' + bytes.length + '\\0', 'utf8')
+    .update('blob ' + bytes.length + '\0', 'utf8')
     .update(bytes)
     .digest('hex');
 }
@@ -51,10 +51,10 @@ for (const asset of manifest.assets) {
     assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP', 'WebP signature mismatch: ' + asset.path);
   } else if (asset.format === 'image/svg+xml') {
     const svg = bytes.toString('utf8');
-    assert.match(svg, /^\\s*<svg\\b/i, 'SVG root missing: ' + asset.path);
+    assert.match(svg, /^\s*<svg\b/i, 'SVG root missing: ' + asset.path);
     assert.match(svg, /viewBox=["']0 0 1920 1080["']/i, 'Expected 16:9 cosmic viewBox: ' + asset.path);
-    assert.doesNotMatch(svg, /<script\\b|<foreignObject\\b/i, 'Active SVG content is not allowed: ' + asset.path);
-    assert.doesNotMatch(svg, /(?:href|src)\\s*=\\s*["'](?:https?:)?\\/\\//i, 'External SVG references are not allowed: ' + asset.path);
+    assert.doesNotMatch(svg, /<script\b|<foreignObject\b/i, 'Active SVG content is not allowed: ' + asset.path);
+    assert.doesNotMatch(svg, /(?:href|src)\s*=\s*["'](?:https?:)?\/\//i, 'External SVG references are not allowed: ' + asset.path);
   } else {
     assert.fail('Unexpected visual asset format: ' + asset.format);
   }
@@ -65,8 +65,8 @@ const photoLibrary = readText('js/haldo-personal-photo-library.js');
 const avatarReadme = readText('assets/avatars/README.md');
 const originalLogo = manifest.assets.find((asset) => asset.id === 'brand-original-portrait');
 assert.ok(originalLogo && originalLogo.path === 'logo.png' && originalLogo.preserveOriginal);
-assert.match(index, /logo\\.png/, 'The original logo remains referenced by the main shell.');
-assert.match(photoLibrary, /src:'logo\\.png'/, 'Personal photo library must retain the original logo fallback.');
+assert.match(index, /logo\.png/, 'The original logo remains referenced by the main shell.');
+assert.match(photoLibrary, /src:'logo\.png'/, 'Personal photo library must retain the original logo fallback.');
 assert.match(photoLibrary, /haldo_personal_photo_v1/, 'Photo selection storage contract changed unexpectedly.');
 
 const personalPhotos = manifest.assets.filter((asset) => asset.role === 'personal-photo-display-derivative');
@@ -92,7 +92,7 @@ for (const module of motionAssets) {
   const bytes = verifyFile(module, 'Main-shell behavior module');
   assert.ok(index.includes(module.path), 'Main shell does not load ' + module.path);
   if (module.reducedMotionSupported) {
-    assert.match(bytes.toString('utf8'), /prefers-reduced-motion\\s*:\\s*reduce/i, 'Reduced-motion guard missing: ' + module.path);
+    assert.match(bytes.toString('utf8'), /prefers-reduced-motion\s*:\s*reduce/i, 'Reduced-motion guard missing: ' + module.path);
   }
 }
 
