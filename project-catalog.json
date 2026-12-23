@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "06e59acddf08e76ae20411d1d60479c5949a259e",
+    "commit": "a1bb8e150849c97445985dade72db1ad6b0a9afa",
     "ref": "main"
   },
   "fileCount": 1030,
@@ -437,14 +437,14 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 3859
+      "size": 5193
     },
     {
       "path": "HalDo/apps/gallery/haldo-gallery.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 28302
+      "size": 36384
     },
     {
       "path": "HalDo/apps/jarvis/README.md",
@@ -6576,7 +6576,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13020
+      "size": 16223
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",

@@ -45,3 +45,14 @@ Die Galerie verwendet einen dreiteiligen Arbeitsbereich:
 Der frühere breite Kopfbereich entfällt. Aktionen werden nicht doppelt angeboten. Die OS-Titelleiste bleibt für Fensterbewegung, Minimieren, Maximieren und Schließen zuständig. Bei schmalen Viewports werden die drei Arbeitsbereiche untereinander angeordnet, statt die Galerie in schmale Spalten zu quetschen.
 
 Die Galerie-Browserprüfung kontrolliert die reale Desktop-Geometrie, die Position der Aktionen, die Bildvorschau rechts und das mobile Layout bei 390 px. Die lokale IndexedDB, Bildsignaturprüfung, Kamera-Altbestandsmigration und Originaldatei-Download bleiben unverändert.
+
+
+## Kreative Bildwelten und Prompt-Vorlagen (23.12.2026)
+
+Die vorhandene Foto-Galerie enthält zusätzlich sechs auswählbare kreative Bildwelten: Musikstudio, Videostudio, lebendige Menschen, Android-Labor, Cyborg-Welt und Hologramm-Bühne. Jede Welt bringt eine bearbeitbare englische Prompt-Vorlage mit; der Prompt kann über die Browser-Zwischenablage kopiert werden.
+
+Die Bildwelten sind eine Funktion innerhalb derselben Galerie und verwenden keine zweite Registry-ID, keine zusätzliche Galerie und keinen zweiten Bildspeicher. Eigene Bilddateien werden weiterhin über den bestehenden Signatur-Validator in dieselbe lokale IndexedDB importiert.
+
+**KI-Bildgenerierung ist nicht eingerichtet.** Es gibt keinen aktiven `/api/creative-images/generate`-Dienst; die Galerie sendet beim Auswählen oder Kopieren eines Prompts keine Netzwerkanfrage und behauptet keine Bildgenerierung. Eine spätere Aktivierung benötigt einen authentifizierten serverseitigen Anbieteradapter mit Limits, Moderation, Timeouts und sicherer Bildspeicherung.
+
+Der Chromium-Test prüft die sechs Welten, Prompt-Wechsel und -Kopie, keine Anfrage an einen nicht vorhandenen Generator-Endpunkt, isolierten Zustand mehrerer Galerie-Fenster sowie weiterhin Import, Signaturprüfung, IndexedDB-Persistenz, Download, Löschen und das mobile Drei-Zonen-Layout.
