@@ -596,7 +596,7 @@
             try{file=new File([recordingBlob],'HalDo-Mikrofon-'+stamp+'.'+extension,{type:recordingBlob.type||'audio/'+extension,lastModified:Date.now()});}
             catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);return;}
             importAudioFile(file).then(function(assetId){
-              if(H.LiveProductionWorld)H.LiveProductionWorld.setActivity('music',assetId?'ready':'error',assetId?'Die Mikrofonaufnahme wurde decodiert und lokal als Audiodatei übernommen.':'Die Mikrofonaufnahme konnte nicht in der Audio-Bibliothek gespeichert werden.');
+              if(H.LiveProductionWorld)H.LiveProductionWorld.setActivity('music',assetId?'recorded':'error',assetId?'Die Mikrofonaufnahme wurde decodiert und lokal als Audiodatei übernommen.':'Die Mikrofonaufnahme konnte nicht in der Audio-Bibliothek gespeichert werden.');
             }).catch(function(error){
               if(H.LiveProductionWorld)H.LiveProductionWorld.setActivity('music','error','Lokaler Audio-Import fehlgeschlagen: '+String(error&&error.message||error));
             });
@@ -1083,7 +1083,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         say(projectSaved
           ? 'Lokaler Instrumental-Entwurf erstellt und gespeichert: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.'
           : 'Lokaler Instrumental-Entwurf ist im offenen Fenster erstellt, aber NICHT dauerhaft gespeichert. Bitte exportiere das Projekt, bevor du das Fenster schließt. Es wurde keine KI-Singstimme erzeugt.');
-        if(H.LiveProductionWorld)H.LiveProductionWorld.setActivity('music',projectSaved?'ready':'error',projectSaved?'Die lokale Instrumental-Skizze wurde im Projekt gespeichert.':'Die lokale Skizze konnte nicht dauerhaft gespeichert werden.');
+        if(H.LiveProductionWorld)H.LiveProductionWorld.setActivity('music',projectSaved?'drafted':'error',projectSaved?'Die lokale Instrumental-Skizze wurde im Projekt gespeichert.':'Die lokale Skizze konnte nicht dauerhaft gespeichert werden.');
       }
       function collectArtistProfile(){
         var profile=Object.assign({},state.artistProfile||DEFAULT.artistProfile||{});
