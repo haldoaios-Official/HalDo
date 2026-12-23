@@ -589,12 +589,13 @@ try{
   const appSettingsButton=win.locator('[data-hde-app-settings-button]');
   await appSettingsButton.waitFor({state:'visible'});
   await appSettingsButton.click();
-  const appPanel=win.locator('[data-hde-app-settings-panel]');
-  await appPanel.waitFor({state:'visible'});
-  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),5);
-  assert.equal(await appPanel.locator('[data-hde-app-setting="style"] option').count(),12);
+  const prefsAppPanel=win.locator('[data-hde-app-settings-panel]');
+  await prefsAppPanel.waitFor({state:'visible'});
+  assert.equal(await prefsAppPanel.locator('select[data-hde-app-setting]').count(),8);
+  assert.equal(await prefsAppPanel.locator('input[data-hde-app-setting="accentColor"]').count(),1);
+  assert.equal(await prefsAppPanel.locator('[data-hde-app-setting="style"] option').count(),12);
   for (const [style,accent] of [['glass','#81e7ff'],['glassLight','#3d82b7'],['ocean','#39c7d7'],['rose','#ff8cb8']]) {
-    await appPanel.locator('[data-hde-app-setting="style"]').selectOption(style);
+    await prefsAppPanel.locator('[data-hde-app-setting="style"]').selectOption(style);
     const glassState=await win.evaluate(node=>({
       accent:getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim(),
       surface:getComputedStyle(node).getPropertyValue('--haldo-style-surface').trim(),
@@ -606,19 +607,19 @@ try{
     assert.ok(Number.isFinite(alpha)&&alpha>0&&alpha<1,'Glass window surface must be translucent: '+style+' '+JSON.stringify(glassState));
     assert.ok(glassState.filter.includes('blur'),'Glass window must activate backdrop blur: '+style+' '+JSON.stringify(glassState));
   }
-  await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
+  await prefsAppPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
   const appKey=await win.getAttribute('data-haldo-app-key');
   assert.equal(appKey,'window:experience-layout-test');
-  await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
-  await appPanel.locator('[data-hde-app-setting="density"]').selectOption('comfortable');
-  await appPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('focus');
-  await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('right');
+  await prefsAppPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
+  await prefsAppPanel.locator('[data-hde-app-setting="density"]').selectOption('comfortable');
+  await prefsAppPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('focus');
+  await prefsAppPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('right');
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'right');
   const appRightControls=await win.evaluate(node=>({controlsOrder:getComputedStyle(node.querySelector('.win-controls')).order,
     titleOrder:getComputedStyle(node.querySelector('.win-title-pro')).order,
     headerDirection:getComputedStyle(node.querySelector('.win-header-pro')).flexDirection}));
   assert.deepEqual(appRightControls,{controlsOrder:'2',titleOrder:'1',headerDirection:'row'});
-  await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('left');
+  await prefsAppPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('left');
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   const appDisplayState=await win.evaluate(node=>({
     appStyle:node.dataset.haldoAppStyle||null,
@@ -689,7 +690,7 @@ try{
   assert.equal(globalRightDock.active,'right');
   assert.ok(globalRightDock.rect.right>=globalRightDock.layer.right-10,
     'Global right docking must pin the app window to the right workspace edge: '+JSON.stringify(globalRightDock));
-  await appPanel.locator('[data-hde-app-setting="windowDock"]').selectOption('left');
+  await prefsAppPanel.locator('[data-hde-app-setting="windowDock"]').selectOption('left');
   await settleWindowAnimations(win);
   const leftDock=await win.evaluate(node=>({
     appDock:node.dataset.haldoAppWindowDock||null,
@@ -748,7 +749,7 @@ try{
   // Remove later-created overlapping windows before clicking controls in the original app.
   await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
-  await appPanel.locator('[data-hde-app-reset]').click();
+  await prefsAppPanel.locator('[data-hde-app-reset]').click();
   assert.equal(await win.getAttribute('data-haldo-app-style'),null);
   assert.equal(await win.getAttribute('data-haldo-app-density'),null);
   assert.equal(await win.getAttribute('data-haldo-app-window-fill'),null);
@@ -757,9 +758,9 @@ try{
   assert.equal(await win.getAttribute('data-haldo-app-window-rail'),null);
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   assert.deepEqual(await page.evaluate(key=>window.HalDo.Experience.getAppSettings(key),appKey),{
-    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global',windowRail:'global'
+    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global',windowRail:'global',fontFamily:'global',fontSize:'global',iconSize:'global',accentColor:''
   });
-  await appPanel.locator('[data-hde-app-close]').click();
+  await prefsAppPanel.locator('[data-hde-app-close]').click();
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('floating')),true);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
@@ -992,8 +993,114 @@ try{
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
   pass('Stil, Leistenmodus und die frei schwebende globale Fensterposition bleiben nach einem vollständigen Seitenneustart erhalten.');
 
+  // The shared Design Studio must expose real, persistent typography, color,
+  // menu, icon and per-app window controls instead of decorative selectors.
+  await page.evaluate(()=>window.HalDo.Experience.open());
+  const haldoNewPrefsDesignPanel=page.locator('#haldo-display-overlay');
+  await haldoNewPrefsDesignPanel.waitFor({state:'visible',timeout:10000});
+  assert.equal(await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="fontFamily"] option').count(),4);
+  assert.equal(await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="fontSize"] option').count(),4);
+  assert.equal(await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="menuSize"] option').count(),3);
+  assert.equal(await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="iconSize"] option').count(),3);
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="fontFamily"]').selectOption('serif');
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="fontSize"]').selectOption('large');
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="menuSize"]').selectOption('large');
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-global-setting="iconSize"]').selectOption('small');
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-global-accent]').evaluate(input=>{
+    input.value='#b65cdd';
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  assert.equal(await page.locator('body').getAttribute('data-haldo-font-family'),'serif');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-font-size'),'large');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-menu-size'),'large');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-icon-size'),'small');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.getSettings().accentColor),'#b65cdd');
+  const haldoNewPrefsMenuWidth=await page.locator('#sidebar').evaluate(node=>getComputedStyle(node).width);
+  assert.equal(haldoNewPrefsMenuWidth,'236px','Large menu mode must change the actual shared navigation width.');
+  await haldoNewPrefsDesignPanel.locator('[data-haldo-window-fill-choice="compact"]').click();
+  await haldoNewPrefsDesignPanel.locator("[data-haldo-display-close]").click();
+  const haldoNewPrefsProbeId=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Display preferences probe','<div class="ico">✦</div><p>Design control test</p>',{w:840,h:760});
+    const node=document.getElementById(id);
+    if(!node)throw new Error('Display control probe window was not created.');
+    node.dataset.haldoAppId='display-preferences-probe';
+    window.HalDo.Experience.bindWindow(node,'display-preferences-probe');
+    return id;
+  });
+  const haldoNewPrefsDesignProbe=page.locator('#'+haldoNewPrefsProbeId);
+  await haldoNewPrefsDesignProbe.locator('.hde-app-settings-button').click();
+  const haldoNewPrefsAppPanel=haldoNewPrefsDesignProbe.locator('[data-hde-app-settings-panel]');
+  await haldoNewPrefsAppPanel.waitFor({state:'visible'});
+  assert.equal(await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="windowFill"] option[value="compact"]').count(),1,
+    'Per-app settings must offer a genuinely compact window size.');
+  await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('compact');
+  await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="fontFamily"]').selectOption('mono');
+  await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="fontSize"]').selectOption('xlarge');
+  await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="iconSize"]').selectOption('large');
+  await haldoNewPrefsAppPanel.locator('[data-hde-app-setting="accentColor"]').evaluate(input=>{
+    input.value='#dc7950';
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  const haldoNewPrefsAppState=await page.evaluate(id=>{
+    const node=document.getElementById(id);
+    return {
+      appId:node.dataset.haldoAppKey,
+      fontFamily:node.dataset.haldoAppFontFamily,
+      fontSize:node.dataset.haldoAppFontSize,
+      iconSize:node.dataset.haldoAppIconSize,
+      accent:node.dataset.haldoAppAccentColor,
+      width:node.getBoundingClientRect().width
+    };
+  },haldoNewPrefsProbeId);
+  assert.equal(haldoNewPrefsAppState.appId,'display-preferences-probe');
+  assert.equal(haldoNewPrefsAppState.fontFamily,'mono');
+  assert.equal(haldoNewPrefsAppState.fontSize,'xlarge');
+  assert.equal(haldoNewPrefsAppState.iconSize,'large');
+  assert.equal(haldoNewPrefsAppState.accent,'#dc7950');
+  assert.ok(haldoNewPrefsAppState.width<=540,
+    'The compact per-app window choice must resize the actual app window, not only change a label.');
+  const haldoNewPrefsSavedAppSettings=await page.evaluate(()=>window.HalDo.Experience.getAppSettings('display-preferences-probe'));
+  assert.equal(haldoNewPrefsSavedAppSettings.fontFamily,'mono');
+  assert.equal(haldoNewPrefsSavedAppSettings.fontSize,'xlarge');
+  assert.equal(haldoNewPrefsSavedAppSettings.iconSize,'large');
+  assert.equal(haldoNewPrefsSavedAppSettings.accentColor,'#dc7950');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.getSettings().fontFamily),'serif');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience),null,{timeout:30000});
+  await dismissWelcome(page);
+  const haldoNewPrefsRestored=await page.evaluate(()=>({
+    fontFamily:window.HalDo.Experience.getSettings().fontFamily,
+    fontSize:window.HalDo.Experience.getSettings().fontSize,
+    menuSize:window.HalDo.Experience.getSettings().menuSize,
+    iconSize:window.HalDo.Experience.getSettings().iconSize,
+    windowFill:window.HalDo.Experience.getSettings().windowFill,
+    accentColor:window.HalDo.Experience.getSettings().accentColor,
+    app:window.HalDo.Experience.getAppSettings('display-preferences-probe')
+  }));
+  assert.equal(haldoNewPrefsRestored.fontFamily,'serif');
+  assert.equal(haldoNewPrefsRestored.fontSize,'large');
+  assert.equal(haldoNewPrefsRestored.menuSize,'large');
+  assert.equal(haldoNewPrefsRestored.iconSize,'small');
+  assert.equal(haldoNewPrefsRestored.windowFill,'compact');
+  assert.equal(haldoNewPrefsRestored.accentColor,'#b65cdd');
+  assert.equal(haldoNewPrefsRestored.app.fontFamily,'mono');
+  assert.equal(haldoNewPrefsRestored.app.fontSize,'xlarge');
+  assert.equal(haldoNewPrefsRestored.app.iconSize,'large');
+  assert.equal(haldoNewPrefsRestored.app.accentColor,'#dc7950');
+  await page.evaluate(()=>window.HalDo.Experience.open());
+  await page.locator('#haldo-display-overlay [data-haldo-display-reset]').click();
+  assert.equal(await page.locator('body').getAttribute('data-haldo-font-family'),'system');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-font-size'),'normal');
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.HalDo.Experience.open());
+  await page.locator('#haldo-display-overlay').waitFor({state:'visible'});
+  const haldoNewPrefsMobileBounds=await haldoNewPrefsDesignPanel.evaluate(panel=>({width:panel.getBoundingClientRect().width,scrollWidth:panel.scrollWidth,clientWidth:panel.clientWidth}));
+  assert.ok(haldoNewPrefsMobileBounds.width<=390&&haldoNewPrefsMobileBounds.scrollWidth<=haldoNewPrefsMobileBounds.clientWidth+1,
+    'The expanded Design Studio must remain horizontally usable on a 390px mobile viewport.');
+  await page.locator('#haldo-display-overlay [data-haldo-display-close]').click();
+  pass('Display Studio: Schriftfamilie/-größe, Menü-/Symbolgröße, eigene Farben und kleine/große Fenster wirken global und pro App, bleiben nach Reload gespeichert und passen mobil ohne horizontalen Überlauf.');
 
-  // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
+  // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged. keep the legacy Chat AI regression above unchanged.
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
   const kCategoryApps=await page.evaluate(()=>window.HalDo.Master.getCategoryApps('K').map(item=>item.id));

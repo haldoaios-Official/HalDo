@@ -14,7 +14,9 @@
   var STYLE_ID = "haldo-experience-system-styles-v1";
   var OVERLAY_ID = "haldo-display-overlay";
   var PREF_KEY = "haldo_experience_system_v1";
-  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy", windowDock: "floating", windowRail: "left" };
+  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy", windowDock: "floating", windowRail: "left", fontFamily: "system", fontSize: "normal", menuSize: "normal", iconSize: "normal", accentColor: "" };
+  var FONT_FAMILIES = { system:"-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif", arial:"Arial,Helvetica,sans-serif", serif:"Georgia,Times New Roman,serif", mono:"ui-monospace,SFMono-Regular,Consolas,monospace" };
+  var FONT_SIZES = { small:"13px", normal:"14px", large:"16px", xlarge:"18px" };
 
   var PRESETS = {
     cosmos: ["Kosmos Glass","🌌","Kosmisches Glas, klare Leuchtkanten und tiefe Ebenen."],
@@ -71,7 +73,11 @@
         var clean = {};
         if (item.style === "global" || Object.prototype.hasOwnProperty.call(PRESETS, item.style)) clean.style = item.style;
         if (item.density === "global" || item.density === "compact" || item.density === "comfortable") clean.density = item.density;
-        if (item.windowFill === "global" || item.windowFill === "roomy" || item.windowFill === "balanced" || item.windowFill === "focus") clean.windowFill = item.windowFill;
+        if (item.windowFill === "global" || item.windowFill === "compact" || item.windowFill === "roomy" || item.windowFill === "balanced" || item.windowFill === "focus") clean.windowFill = item.windowFill;
+        if (item.fontFamily === "global" || Object.prototype.hasOwnProperty.call(FONT_FAMILIES,item.fontFamily)) clean.fontFamily = item.fontFamily;
+        if (item.fontSize === "global" || Object.prototype.hasOwnProperty.call(FONT_SIZES,item.fontSize)) clean.fontSize = item.fontSize;
+        if (item.iconSize === "global" || item.iconSize === "small" || item.iconSize === "normal" || item.iconSize === "large") clean.iconSize = item.iconSize;
+        if (typeof item.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(item.accentColor)) clean.accentColor = item.accentColor.toLowerCase();
         if (item.windowDock === "global" || item.windowDock === "floating" || item.windowDock === "left" || item.windowDock === "right") clean.windowDock = item.windowDock;
         if (item.windowRail === "global" || item.windowRail === "left" || item.windowRail === "right") clean.windowRail = item.windowRail;
         if (Object.keys(clean).length) cleanOverrides[key] = clean;
@@ -79,12 +85,17 @@
       return {
         style: Object.prototype.hasOwnProperty.call(PRESETS, saved.style) ? saved.style : DEFAULTS.style,
         density: saved.density === "comfortable" ? "comfortable" : "compact",
-        windowFill: saved.windowFill === "balanced" ? "balanced" : "roomy",
+        windowFill: ["compact","balanced","focus"].indexOf(saved.windowFill) >= 0 ? saved.windowFill : "roomy",
         windowDock: saved.windowDock === "left" || saved.windowDock === "right" ? saved.windowDock : DEFAULTS.windowDock,
         windowRail: saved.windowRail === "right" ? "right" : DEFAULTS.windowRail,
+        fontFamily: Object.prototype.hasOwnProperty.call(FONT_FAMILIES,saved.fontFamily) ? saved.fontFamily : DEFAULTS.fontFamily,
+        fontSize: Object.prototype.hasOwnProperty.call(FONT_SIZES,saved.fontSize) ? saved.fontSize : DEFAULTS.fontSize,
+        menuSize: ["compact","normal","large"].indexOf(saved.menuSize) >= 0 ? saved.menuSize : DEFAULTS.menuSize,
+        iconSize: ["small","normal","large"].indexOf(saved.iconSize) >= 0 ? saved.iconSize : DEFAULTS.iconSize,
+        accentColor: typeof saved.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor.toLowerCase() : "",
         appOverrides: cleanOverrides
       };
-    } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,windowRail:DEFAULTS.windowRail,appOverrides:{}}; }
+    } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,windowRail:DEFAULTS.windowRail,fontFamily:DEFAULTS.fontFamily,fontSize:DEFAULTS.fontSize,menuSize:DEFAULTS.menuSize,iconSize:DEFAULTS.iconSize,accentColor:"",appOverrides:{}}; }
   }
   var settings = readPrefs();
 
@@ -118,6 +129,14 @@
       "body[data-haldo-style]{--accent:var(--haldo-style-accent);--accent2:var(--haldo-style-accent);--accent3:var(--haldo-style-accent);--p1:var(--haldo-style-accent);--p2:var(--haldo-style-accent);--p3:var(--haldo-style-accent);--border:var(--haldo-style-line);--border-soft:1px solid var(--haldo-style-line);--glow:var(--haldo-style-glow);--text:var(--haldo-style-text);--text-dim:var(--haldo-style-muted);--text-mute:var(--haldo-style-muted);color:var(--haldo-style-text)}body[data-haldo-style=light]{background:var(--haldo-style-page)}",
       "#topbar{height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));min-height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));padding-top:var(--haldo-safe-top);background:var(--haldo-style-chrome);border-bottom:1px solid var(--haldo-style-line)}",
       "#topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topbar-actions{align-items:center;gap:6px;min-width:0}",
+      "body[data-haldo-font-family=system]{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif}body[data-haldo-font-family=arial]{font-family:Arial,Helvetica,sans-serif}body[data-haldo-font-family=serif]{font-family:Georgia,Times New Roman,serif}body[data-haldo-font-family=mono]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}",
+      "#winLayer .window,#winLayer .win-pro{font-family:var(--haldo-ui-font-family,inherit)}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{font-size:var(--haldo-ui-font-size,14px)}",
+      "body[data-haldo-font-size=small] #winLayer .window .win-body,body[data-haldo-font-size=small] #winLayer .win-pro .win-body-pro{font-size:13px!important}body[data-haldo-font-size=normal] #winLayer .window .win-body,body[data-haldo-font-size=normal] #winLayer .win-pro .win-body-pro{font-size:14px!important}body[data-haldo-font-size=large] #winLayer .window .win-body,body[data-haldo-font-size=large] #winLayer .win-pro .win-body-pro{font-size:16px!important}body[data-haldo-font-size=xlarge] #winLayer .window .win-body,body[data-haldo-font-size=xlarge] #winLayer .win-pro .win-body-pro{font-size:18px!important}",
+      "body[data-haldo-menu-size=compact] #sidebar{width:176px!important}body[data-haldo-menu-size=normal] #sidebar{width:204px!important}body[data-haldo-menu-size=large] #sidebar{width:236px!important}body[data-haldo-menu-size=compact] #sidebar .side-item{min-height:36px;padding:7px 8px;font-size:12px}body[data-haldo-menu-size=large] #sidebar .side-item{min-height:52px;padding:12px 12px;font-size:15px}",
+      "body[data-haldo-icon-size=small] .app-tile .ico,body[data-haldo-icon-size=small] #sidebar .side-item .icon{font-size:24px!important}body[data-haldo-icon-size=normal] .app-tile .ico{font-size:32px!important}body[data-haldo-icon-size=large] .app-tile .ico{font-size:42px!important}body[data-haldo-icon-size=large] #sidebar .side-item .icon{font-size:26px!important}",
+      "#winLayer .window[data-haldo-app-font-family=arial],#winLayer .win-pro[data-haldo-app-font-family=arial]{font-family:Arial,Helvetica,sans-serif!important}#winLayer .window[data-haldo-app-font-family=serif],#winLayer .win-pro[data-haldo-app-font-family=serif]{font-family:Georgia,Times New Roman,serif!important}#winLayer .window[data-haldo-app-font-family=mono],#winLayer .win-pro[data-haldo-app-font-family=mono]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}#winLayer .window[data-haldo-app-font-family=system],#winLayer .win-pro[data-haldo-app-font-family=system]{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif!important}",
+      "#winLayer .window[data-haldo-app-font-size=small] .win-body,#winLayer .win-pro[data-haldo-app-font-size=small] .win-body-pro{font-size:13px!important}#winLayer .window[data-haldo-app-font-size=normal] .win-body,#winLayer .win-pro[data-haldo-app-font-size=normal] .win-body-pro{font-size:14px!important}#winLayer .window[data-haldo-app-font-size=large] .win-body,#winLayer .win-pro[data-haldo-app-font-size=large] .win-body-pro{font-size:16px!important}#winLayer .window[data-haldo-app-font-size=xlarge] .win-body,#winLayer .win-pro[data-haldo-app-font-size=xlarge] .win-body-pro{font-size:18px!important}",
+      "#winLayer .window[data-haldo-app-icon-size=small] .win-body .ico,#winLayer .win-pro[data-haldo-app-icon-size=small] .win-body-pro .ico{font-size:24px!important}#winLayer .window[data-haldo-app-icon-size=large] .win-body .ico,#winLayer .win-pro[data-haldo-app-icon-size=large] .win-body-pro .ico{font-size:42px!important}",
       "#topbar .top-icon{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
       "#winLayer .hdx-app-persona-photo{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid var(--haldo-style-accent);box-shadow:0 0 14px color-mix(in srgb,var(--haldo-style-accent) 34%,transparent);pointer-events:none}",
       "#bottombar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;pointer-events:none;background:transparent}",
@@ -154,7 +173,7 @@
       ".hde-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.hde-style,.hde-persona,.hde-choice{min-width:0;text-align:left;color:inherit;cursor:pointer;border:1px solid var(--haldo-style-line);border-radius:13px;background:color-mix(in srgb,var(--haldo-style-accent) 7%,transparent);padding:11px;font:inherit;transition:transform .16s ease,border-color .16s ease,background .16s ease}",
       ".hde-style[aria-pressed=true],.hde-persona[aria-pressed=true],.hde-choice[aria-pressed=true]{border-color:var(--haldo-style-accent);box-shadow:inset 0 0 0 1px var(--haldo-style-accent),var(--haldo-style-glow);background:color-mix(in srgb,var(--haldo-style-accent) 15%,transparent)}",
       ".hde-style strong,.hde-persona strong{display:block;font-size:12px;margin-top:5px}.hde-style small,.hde-persona small{display:block;margin-top:4px;color:var(--haldo-style-muted);font-size:10px;line-height:1.4}.hde-style-icon{display:block;font-size:22px}.hde-style-swatch{display:block;width:100%;height:13px;margin-bottom:6px;border:1px solid var(--hde-preview-accent,var(--haldo-style-accent));border-radius:7px;background:var(--hde-preview-surface,var(--haldo-style-surface));box-shadow:inset 0 0 12px var(--hde-preview-accent,var(--haldo-style-accent))}",
-      ".hde-choice-row{display:flex;flex-wrap:wrap;gap:8px}.hde-choice{min-height:42px;padding:9px 13px;font-size:11px;font-weight:800}.hde-persona-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.hde-persona{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:90px}.hde-persona-icon{font-size:22px}",
+      ".hde-choice-row{display:flex;flex-wrap:wrap;gap:8px}.hde-choice{min-height:42px;padding:9px 13px;font-size:11px;font-weight:800}.hde-controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:end}.hde-controls-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--haldo-style-muted);font-size:10px;font-weight:800}.hde-controls-grid select,.hde-controls-grid input[type=color]{width:100%;min-width:0;min-height:40px;padding:8px;border:1px solid var(--haldo-style-line);border-radius:9px;background:var(--haldo-style-chrome);color:var(--haldo-style-text);font:inherit}.hde-controls-grid input[type=color]{padding:4px}.hde-accent-control{grid-column:span 1}.hde-persona-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.hde-persona{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:90px}.hde-persona-icon{font-size:22px}",
       ".hde-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid var(--haldo-style-line)}.hde-note{color:var(--haldo-style-muted);font-size:10px;line-height:1.5}.hde-reset{border:1px solid var(--haldo-style-line);background:transparent;color:inherit;border-radius:11px;min-height:40px;padding:8px 12px;cursor:pointer;font:inherit;font-size:11px;font-weight:800}",
       "body[data-haldo-style=light] #haldo-display-overlay,body[data-haldo-style=light] #haldo-display-panel{color:#17243a}body[data-haldo-style=light] #topbar-title{color:#17243a;text-shadow:none}body[data-haldo-style=light] #sidebar .side-item{color:#17243a;background:rgba(23,60,100,.045);border-color:rgba(23,60,100,.15)}body[data-haldo-style=light] #bottombar .bottom-btn{color:#17243a}body[data-haldo-style=light] #winLayer .window .win-header,body[data-haldo-style=light] #winLayer .win-pro .win-header-pro{background:rgba(23,60,100,.06)}body[data-haldo-style=light] #winLayer .window .win-title,body[data-haldo-style=light] #winLayer .win-pro .win-title-pro{color:#17243a;text-shadow:none}body[data-haldo-style=light] #winLayer .window .win-btn,body[data-haldo-style=light] #winLayer .win-pro .wc-btn,body[data-haldo-style=light] #winLayer .window .win-body,body[data-haldo-style=light] #winLayer .win-pro .win-body-pro{color:#17243a}",
       "#winLayer .window[data-haldo-app-density=compact] .win-body,#winLayer .win-pro[data-haldo-app-density=compact] .win-body-pro{padding:7px!important}#winLayer .window[data-haldo-app-density=comfortable] .win-body,#winLayer .win-pro[data-haldo-app-density=comfortable] .win-body-pro{padding:18px!important}",
@@ -163,7 +182,7 @@
       ".hde-app-settings-button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--haldo-style-line);border-radius:10px;background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:var(--haldo-style-text);font:inherit;font-size:16px;cursor:pointer}",
       ".hde-app-settings-panel{position:absolute;top:54px;right:8px;z-index:90;width:min(330px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;padding:13px;border:1px solid var(--haldo-style-line);border-radius:15px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(16px)}.hde-app-settings-panel[hidden]{display:none!important}.hde-app-settings-panel h3{margin:0 0 5px;font-size:13px}.hde-app-settings-panel p{margin:0 0 10px;color:var(--haldo-style-muted);font-size:10px;line-height:1.45}.hde-app-settings-panel label{display:block;margin:10px 0 4px;font-size:10px;font-weight:800}.hde-app-settings-panel select{display:block;width:100%;min-height:38px;padding:8px 9px;border:1px solid var(--haldo-style-line);border-radius:9px;background:var(--haldo-style-chrome);color:var(--haldo-style-text);font:inherit;font-size:11px}.hde-app-settings-panel .hde-app-settings-actions{display:flex;justify-content:space-between;gap:7px;margin-top:12px}.hde-app-settings-panel button{min-height:36px;padding:7px 10px;border:1px solid var(--haldo-style-line);border-radius:9px;background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}",
       "body[data-haldo-style=light] #winLayer .window .hde-app-settings-panel,body[data-haldo-style=light] #winLayer .win-pro .hde-app-settings-panel{color:#17243a}",
-      "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+      "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.hde-controls-grid{grid-template-columns:1fr}.hde-accent-control{grid-column:auto}}",
       "@media(max-width:620px){#winLayer .hdx-app-persona-photo{width:36px;height:36px;flex-basis:36px}#winLayer .window,#winLayer .win-pro{max-width:none!important}#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       /* Shared compact horizontal window controls on the top edge. */
       "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{display:flex!important;flex-direction:column!important;min-width:280px;min-height:180px}",
@@ -242,7 +261,11 @@
       density: override.density && override.density !== "global" ? override.density : "global",
       windowFill: override.windowFill && override.windowFill !== "global" ? override.windowFill : "global",
       windowDock: override.windowDock && override.windowDock !== "global" ? override.windowDock : "global",
-      windowRail: override.windowRail && override.windowRail !== "global" ? override.windowRail : "global"
+      windowRail: override.windowRail && override.windowRail !== "global" ? override.windowRail : "global",
+      fontFamily: override.fontFamily && override.fontFamily !== "global" ? override.fontFamily : "global",
+      fontSize: override.fontSize && override.fontSize !== "global" ? override.fontSize : "global",
+      iconSize: override.iconSize && override.iconSize !== "global" ? override.iconSize : "global",
+      accentColor: typeof override.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(override.accentColor) ? override.accentColor : ""
     };
   }
   function saveAppSettings(key, partial) {
@@ -264,7 +287,7 @@
     }
     if (Object.prototype.hasOwnProperty.call(partial,"windowFill")) {
       if (partial.windowFill === "global" || partial.windowFill === "") delete next.windowFill;
-      else if (partial.windowFill === "roomy" || partial.windowFill === "balanced" || partial.windowFill === "focus") next.windowFill = partial.windowFill;
+      else if (partial.windowFill === "compact" || partial.windowFill === "roomy" || partial.windowFill === "balanced" || partial.windowFill === "focus") next.windowFill = partial.windowFill;
       else return false;
     }
     if (Object.prototype.hasOwnProperty.call(partial,"windowDock")) {
@@ -275,6 +298,26 @@
     if (Object.prototype.hasOwnProperty.call(partial,"windowRail")) {
       if (partial.windowRail === "global" || partial.windowRail === "") delete next.windowRail;
       else if (partial.windowRail === "left" || partial.windowRail === "right") next.windowRail = partial.windowRail;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"fontFamily")) {
+      if (partial.fontFamily === "global" || partial.fontFamily === "") delete next.fontFamily;
+      else if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES,partial.fontFamily)) next.fontFamily = partial.fontFamily;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"fontSize")) {
+      if (partial.fontSize === "global" || partial.fontSize === "") delete next.fontSize;
+      else if (Object.prototype.hasOwnProperty.call(FONT_SIZES,partial.fontSize)) next.fontSize = partial.fontSize;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"iconSize")) {
+      if (partial.iconSize === "global" || partial.iconSize === "") delete next.iconSize;
+      else if (["small","normal","large"].indexOf(partial.iconSize)>=0) next.iconSize = partial.iconSize;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"accentColor")) {
+      if (partial.accentColor === "global" || partial.accentColor === "") delete next.accentColor;
+      else if (typeof partial.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(partial.accentColor)) next.accentColor = partial.accentColor.toLowerCase();
       else return false;
     }
     if (Object.keys(next).length) settings.appOverrides[key] = next;
@@ -310,6 +353,10 @@
       WINDOW_STYLE_PROPERTIES.forEach(function (property) { win.style.removeProperty(property); });
       delete win.dataset.haldoAppStyleApplied;
     }
+    if (win.dataset.haldoAppAccentApplied === "true") {
+      ["--haldo-style-accent","--haldo-style-line","--haldo-style-glow"].forEach(function(property){win.style.removeProperty(property);});
+      delete win.dataset.haldoAppAccentApplied;
+    }
     if (tokens) {
       win.dataset.haldoAppStyle = styleId;
       win.dataset.haldoAppStyleApplied = "true";
@@ -329,6 +376,20 @@
     }
     if (override.density && override.density !== "global") win.dataset.haldoAppDensity = override.density;
     else delete win.dataset.haldoAppDensity;
+    if (override.fontFamily && override.fontFamily !== "global") win.dataset.haldoAppFontFamily = override.fontFamily;
+    else delete win.dataset.haldoAppFontFamily;
+    if (override.fontSize && override.fontSize !== "global") win.dataset.haldoAppFontSize = override.fontSize;
+    else delete win.dataset.haldoAppFontSize;
+    if (override.iconSize && override.iconSize !== "global") win.dataset.haldoAppIconSize = override.iconSize;
+    else delete win.dataset.haldoAppIconSize;
+    if (override.accentColor && /^#[0-9a-f]{6}$/i.test(override.accentColor)) {
+      var appAccent=override.accentColor.toLowerCase();
+      win.dataset.haldoAppAccentColor=appAccent;
+      win.dataset.haldoAppAccentApplied="true";
+      win.style.setProperty("--haldo-style-accent",appAccent);
+      win.style.setProperty("--haldo-style-line","color-mix(in srgb,"+appAccent+" 42%,transparent)");
+      win.style.setProperty("--haldo-style-glow","0 0 22px color-mix(in srgb,"+appAccent+" 24%,transparent)");
+    } else delete win.dataset.haldoAppAccentColor;
     if (override.windowFill && override.windowFill !== "global") win.dataset.haldoAppWindowFill = override.windowFill;
     else delete win.dataset.haldoAppWindowFill;
     if (override.windowDock && override.windowDock !== "global") win.dataset.haldoAppWindowDock = override.windowDock;
@@ -368,19 +429,25 @@
       '<h3>Darstellung dieser App</h3><p>Diese Auswahl gilt nur für dieses Fenster. Andere HalDo-Fenster behalten ihre eigenen Einstellungen oder den Systemstandard.</p>' +
       '<label for="' + fieldPrefix + '-style">Oberflächenstil</label><select id="' + fieldPrefix + '-style" aria-label="Oberflächenstil dieser App" data-hde-app-setting="style">' + styleOptions + '</select>' +
       '<label for="' + fieldPrefix + '-density">Abstände und Dichte</label><select id="' + fieldPrefix + '-density" aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
-      '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
+      '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="compact">Kleines Fenster</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
       '<label for="' + fieldPrefix + '-window-dock">Fensterposition</label><select id="' + fieldPrefix + '-window-dock" aria-label="Fensterposition dieser App" data-hde-app-setting="windowDock"><option value="global">Systemstandard übernehmen</option><option value="floating">Frei schwebend</option><option value="left">Am linken Rand andocken</option><option value="right">Am rechten Rand andocken</option></select>' +
       '<label for="' + fieldPrefix + '-window-rail">Fenstersteuerung oben</label><select id="' + fieldPrefix + '-window-rail" aria-label="Position der Fenstersteuerung dieser App" data-hde-app-setting="windowRail"><option value="global">Systemstandard übernehmen</option><option value="left">Oben links</option><option value="right">Oben rechts</option></select>' +
+      '<label for="' + fieldPrefix + '-font-family">Schriftart</label><select id="' + fieldPrefix + '-font-family" aria-label="Schriftart dieser App" data-hde-app-setting="fontFamily"><option value="global">Systemstandard übernehmen</option><option value="system">Systemschrift</option><option value="arial">Arial</option><option value="serif">Serifenschrift</option><option value="mono">Monospace</option></select>' +
+      '<label for="' + fieldPrefix + '-font-size">Schriftgröße</label><select id="' + fieldPrefix + '-font-size" aria-label="Schriftgröße dieser App" data-hde-app-setting="fontSize"><option value="global">Systemstandard übernehmen</option><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option><option value="xlarge">Extra groß</option></select>' +
+      '<label for="' + fieldPrefix + '-icon-size">Symbolgröße</label><select id="' + fieldPrefix + '-icon-size" aria-label="Symbolgröße dieser App" data-hde-app-setting="iconSize"><option value="global">Systemstandard übernehmen</option><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option></select>' +
+      '<label for="' + fieldPrefix + '-accent">Eigene Akzentfarbe</label><input id="' + fieldPrefix + '-accent" type="color" aria-label="Eigene Akzentfarbe dieser App" data-hde-app-setting="accentColor" value="#48d9ff">' +
       '<div class="hde-app-settings-actions"><button type="button" data-hde-app-reset>Zurücksetzen</button><button type="button" data-hde-app-close>Schließen</button></div></aside>';
   }
   function syncAppSettingsPanel(win) {
     var panel = win && win.querySelector("[data-hde-app-settings-panel]");
     if (!panel) return;
     var values = getAppSettings(win.dataset.haldoAppKey);
-    ["style","density","windowFill","windowDock","windowRail"].forEach(function (name) {
+    ["style","density","windowFill","windowDock","windowRail","fontFamily","fontSize","iconSize"].forEach(function (name) {
       var select = panel.querySelector('[data-hde-app-setting="' + name + '"]');
       if (select) select.value = values[name];
     });
+    var accentField=panel.querySelector('[data-hde-app-setting="accentColor"]');
+    if(accentField) accentField.value=values.accentColor || (STYLE_TOKENS[settings.style]&&STYLE_TOKENS[settings.style].accent) || STYLE_TOKENS.cosmos.accent;
   }
   function bindAppSettings(win) {
     if (!win) return;
@@ -509,7 +576,23 @@
     document.body.dataset.haldoDensity = settings.density;
     document.body.dataset.haldoWindowDock = settings.windowDock;
     document.body.dataset.haldoWindowRail = settings.windowRail;
-    document.documentElement.style.setProperty("--haldo-window-fill", settings.windowFill === "balanced" ? "0.76" : "0.88");
+    document.body.dataset.haldoFontFamily = settings.fontFamily;
+    document.body.dataset.haldoFontSize = settings.fontSize;
+    document.body.dataset.haldoMenuSize = settings.menuSize;
+    document.body.dataset.haldoIconSize = settings.iconSize;
+    document.documentElement.style.setProperty("--haldo-ui-font-family",FONT_FAMILIES[settings.fontFamily] || FONT_FAMILIES.system);
+    document.documentElement.style.setProperty("--haldo-ui-font-size",FONT_SIZES[settings.fontSize] || FONT_SIZES.normal);
+    if(settings.accentColor){
+      document.body.style.setProperty("--haldo-style-accent",settings.accentColor);
+      document.body.style.setProperty("--haldo-style-line","color-mix(in srgb,"+settings.accentColor+" 42%,transparent)");
+      document.body.style.setProperty("--haldo-style-glow","0 0 22px color-mix(in srgb,"+settings.accentColor+" 24%,transparent)");
+    }else{
+      document.body.style.removeProperty("--haldo-style-accent");
+      document.body.style.removeProperty("--haldo-style-line");
+      document.body.style.removeProperty("--haldo-style-glow");
+    }
+    var fillScale = settings.windowFill === "compact" ? "0.62" : settings.windowFill === "balanced" ? "0.76" : settings.windowFill === "focus" ? "1" : "0.88";
+    document.documentElement.style.setProperty("--haldo-window-fill",fillScale);
     var layer = document.getElementById("winLayer");
     if (layer) layer.querySelectorAll(".window,.win-pro").forEach(applyWindowSettings);
     return Object.assign({}, settings);
@@ -517,11 +600,23 @@
   function updatePanelSelection() {
     var panel = document.getElementById(OVERLAY_ID);
     if (!panel) return;
+    panel.querySelectorAll("[data-haldo-global-setting]").forEach(function (field) { field.value = settings[field.getAttribute("data-haldo-global-setting")] || ""; });
+    var accentField=panel.querySelector("[data-haldo-global-accent]");
+    if(accentField) accentField.value=settings.accentColor || (STYLE_TOKENS[settings.style]&&STYLE_TOKENS[settings.style].accent) || STYLE_TOKENS.cosmos.accent;
     panel.querySelectorAll("[data-haldo-style-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-style-choice") === settings.style)); });
     panel.querySelectorAll("[data-haldo-density-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-density-choice") === settings.density)); });
     panel.querySelectorAll("[data-haldo-window-fill-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-fill-choice") === settings.windowFill)); });
     panel.querySelectorAll("[data-haldo-window-dock-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-dock-choice") === settings.windowDock)); });
     panel.querySelectorAll("[data-haldo-window-rail-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-rail-choice") === settings.windowRail)); });
+  }
+  function setGlobalPreference(name,value) {
+    var allowed={fontFamily:Object.keys(FONT_FAMILIES),fontSize:Object.keys(FONT_SIZES),menuSize:["compact","normal","large"],iconSize:["small","normal","large"]};
+    if(name==="accentColor"){
+      if(value!==""&&(typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return false;
+    }else if(!allowed[name]||allowed[name].indexOf(value)===-1)return false;
+    var previous=settings[name];settings[name]=name==="accentColor"?String(value||"").toLowerCase():value;
+    if(!savePrefs()){settings[name]=previous;applySettings();updatePanelSelection();return false;}
+    applySettings();updatePanelSelection();reflowWindows();return true;
   }
   function setStyle(id) {
     if (!Object.prototype.hasOwnProperty.call(PRESETS, id)) return false;
@@ -532,7 +627,7 @@
     settings.density = id; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return true;
   }
   function setWindowFill(id) {
-    if (id !== "roomy" && id !== "balanced") return false;
+    if (["compact","roomy","balanced","focus"].indexOf(id) === -1) return false;
     settings.windowFill = id; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return true;
   }
   function setWindowDock(id) {
@@ -597,8 +692,10 @@
       + '<button type="button" class="hde-choice" data-haldo-density-choice="compact" aria-pressed="' + String(settings.density === "compact") + '">Kompakte Leisten · mehr Platz</button>'
       + '<button type="button" class="hde-choice" data-haldo-density-choice="comfortable" aria-pressed="' + String(settings.density === "comfortable") + '">Komfort-Leisten</button></div>'
       + '<div class="hde-choice-row" style="margin-top:8px">'
+      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="compact" aria-pressed="' + String(settings.windowFill === "compact") + '">Kleine Fenster</button>'
+      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="balanced" aria-pressed="' + String(settings.windowFill === "balanced") + '">Ausgewogene Fenster</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="roomy" aria-pressed="' + String(settings.windowFill === "roomy") + '">Große App-Fenster</button>'
-      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="balanced" aria-pressed="' + String(settings.windowFill === "balanced") + '">Ausgewogene Fenster</button></div></div>'
+      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="focus" aria-pressed="' + String(settings.windowFill === "focus") + '">Maximaler Arbeitsbereich</button></div></div>'
       + '<div class="hde-section"><h3>🧭 Fensterpositionen</h3><div class="hde-choice-row">'
       + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="floating" aria-pressed="' + String(settings.windowDock === "floating") + '">Frei schwebend</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="left" aria-pressed="' + String(settings.windowDock === "left") + '">Linker Rand</button>'
@@ -606,11 +703,24 @@
       + '<div class="hde-section"><h3>🧭 Fenstersteuerung oben</h3><div class="hde-choice-row">'
       + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="left" aria-pressed="' + String(settings.windowRail === "left") + '">Oben links</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="right" aria-pressed="' + String(settings.windowRail === "right") + '">Oben rechts</button></div><p class="hde-note">Menü, Darstellung, Minimieren, Maximieren und Schließen liegen kompakt am oberen Fensterrand. Jede App kann die globale Position übernehmen oder abweichend einstellen.</p></div>'
+      + '<div class="hde-section"><h3>🔤 Schrift, Farben, Menüs & Symbole</h3><div class="hde-controls-grid">'
+      + '<label>Schriftfamilie<select data-haldo-global-setting="fontFamily"><option value="system">Systemschrift</option><option value="arial">Arial</option><option value="serif">Serifenschrift</option><option value="mono">Monospace</option></select></label>'
+      + '<label>Schriftgröße<select data-haldo-global-setting="fontSize"><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option><option value="xlarge">Extra groß</option></select></label>'
+      + '<label>Menü- und Leistenbreite<select data-haldo-global-setting="menuSize"><option value="compact">Schmal</option><option value="normal">Standard</option><option value="large">Groß</option></select></label>'
+      + '<label>App-Symbolgröße<select data-haldo-global-setting="iconSize"><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option></select></label>'
+      + '<label class="hde-accent-control">Eigene Akzentfarbe<input type="color" data-haldo-global-accent value="' + ((settings.accentColor || (STYLE_TOKENS[settings.style]&&STYLE_TOKENS[settings.style].accent)) || STYLE_TOKENS.cosmos.accent) + '" aria-label="Eigene globale Akzentfarbe"></label>'
+      + '<button type="button" class="hde-choice" data-haldo-accent-reset>Themefarbe wiederherstellen</button></div><p class="hde-note">Die Schrift- und Menüeinstellungen gelten für das ganze System. Jede App kann Schrift, Symbolgröße und Akzentfarbe im eigenen Fenstermenü abweichend speichern.</p></div>'
       + '<div class="hde-section"><h3>🤖 Lebendige HalDo-Identität</h3><p class="hde-note" style="margin-bottom:9px">Dein unverändertes Originalporträt <strong>logo.png</strong> bleibt die gemeinsame Foto-Identität. Öffne dieselbe HalDo-Living-Avatar- und Voice-Hub-Engine in verschiedenen Rollen.</p>'
       + '<div class="hde-persona-grid">' + ROLES.map(roleCard).join("") + '</div></div>'
       + '<div class="hde-footer"><span class="hde-note">Fenster passen sich an den sichtbaren Arbeitsbereich an. Einstellungen werden lokal gespeichert, soweit der Browser-Speicher verfügbar ist.</span>'
       + '<button type="button" class="hde-reset" data-haldo-display-reset>Anzeige zurücksetzen</button></div></section>';
     panel.addEventListener("click", handlePanelClick);
+    panel.addEventListener("change",function(event){
+      var field=event.target&&event.target.closest?event.target.closest("[data-haldo-global-setting]"):null;
+      if(field){var name=field.getAttribute("data-haldo-global-setting");if(!setGlobalPreference(name,field.value)){updatePanelSelection();notify("Diese Anzeigeeinstellung konnte nicht gespeichert werden.","warning");}return;}
+      var accent=event.target&&event.target.closest?event.target.closest("[data-haldo-global-accent]"):null;
+      if(accent&&!setGlobalPreference("accentColor",accent.value)){updatePanelSelection();notify("Die Akzentfarbe konnte nicht gespeichert werden.","warning");}
+    });
     panel.addEventListener("click", function (event) { if (event.target === panel) closePanel(); });
     document.body.appendChild(panel);
     return panel;
@@ -638,8 +748,9 @@
     if (dock) { if (!setWindowDock(dock)) notify("Fensterposition wurde nicht geändert.", "warning"); return; }
     var rail = button.getAttribute("data-haldo-window-rail-choice");
     if (rail) { if (!setWindowRail(rail)) notify("Fensterleiste wurde nicht geändert.", "warning"); return; }
+    if (button.hasAttribute("data-haldo-accent-reset")) { setGlobalPreference("accentColor",""); return; }
     if (button.hasAttribute("data-haldo-display-reset")) {
-      settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,windowRail:DEFAULTS.windowRail,appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
+      settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,windowRail:DEFAULTS.windowRail,fontFamily:DEFAULTS.fontFamily,fontSize:DEFAULTS.fontSize,menuSize:DEFAULTS.menuSize,iconSize:DEFAULTS.iconSize,accentColor:"",appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
     }
     var persona = button.getAttribute("data-haldo-persona-choice");
     if (persona) {
@@ -747,7 +858,7 @@
     var override = getAppOverride(appKeyForWindow(win));
     var appFill = override.windowFill && override.windowFill !== "global" ? override.windowFill : settings.windowFill;
     var appDock = override.windowDock && override.windowDock !== "global" ? override.windowDock : settings.windowDock;
-    var fill = appFill === "balanced" ? 0.76 : 0.88;
+    var fill = appFill === "compact" ? 0.62 : appFill === "balanced" ? 0.76 : appFill === "focus" ? 1 : 0.88;
     var mobile = area.width < 680;
     var tablet = area.width >= 680 && area.width < 980;
     var docked = !maximized && !mobile && !tablet && (appDock === "left" || appDock === "right");
@@ -767,6 +878,11 @@
       win.dataset.haldoDockActive = appDock;
     } else if (appFill === "focus") {
       width = availableWidth; height = availableHeight; left = area.left + 8; top = area.top;
+    } else if (appFill === "compact") {
+      width = Math.min(availableWidth, Math.max(360, Math.min(rect.width || 480, 520)));
+      height = Math.min(availableHeight, Math.max(360, availableHeight * fill));
+      left = area.left + Math.max(8, (area.workWidth - width) / 2);
+      top = area.top + Math.max(0, (availableHeight - height) / 2);
     } else {
       width = Math.min(availableWidth, Math.max(rect.width || 540, 520));
       height = Math.min(availableHeight, Math.max(rect.height || 560, availableHeight * fill));
@@ -1092,10 +1208,11 @@
   }
 
   var API = {
-    version: "1.3.0", open: openPanel, close: closePanel, setStyle: setStyle,
+    version: "1.4.0", open: openPanel, close: closePanel, setStyle: setStyle,
     setDensity: setDensity, setWindowFill: setWindowFill, setWindowDock: setWindowDock,
     getSettings: function () { return Object.assign({}, settings, {appOverrides:Object.assign({},settings.appOverrides)}); },
     setWindowRail: setWindowRail,
+    setGlobalPreference: setGlobalPreference,
     getAppSettings: getAppSettings,
     setAppSettings: saveAppSettings,
     resetAppSettings: resetAppSettings,
