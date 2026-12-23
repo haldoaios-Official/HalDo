@@ -600,6 +600,8 @@
             catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:error.message});return;}
             importAudioFile(file).then(function(assetId){
               if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',assetId?'recorded':'error',{detail:assetId?'Mikrofonaufnahme lokal in der Audio-Bibliothek gespeichert.':'Mikrofonaufnahme konnte nicht dauerhaft gespeichert werden.'});
+            }).catch(function(error){
+              if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Lokaler Audio-Import fehlgeschlagen: '+String(error&&error.message||error)});
             });
           };
           active.start(250);
@@ -975,17 +977,21 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
       }
       async function exportWav(){
         var btn=root.querySelector('#hdms-export');if(!btn)return;btn.disabled=true;btn.textContent='Rendere WAV…';
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','rendering',{detail:'Der vorhandene Arrangement-Mix wird als WAV gerendert.'});
         try{
           var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('OfflineAudioContext wird nicht unterstützt.');
-          var stepDur=60/state.bpm/4,total=stepDur*16*8,rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
+          var renderDuration=getArrangementDurationSeconds();
+          if(renderDuration>180.05)throw new Error('Der Arrangement-Mixdown ist länger als 180 Sekunden. Nutze „Originaldatei“ im Audio-Tab für den vollständigen Langform-Song.');
+          var stepDur=60/state.bpm/4,total=Math.max(stepDur*16*8,renderDuration),renderBars=Math.max(8,Math.ceil(total/(stepDur*16))),rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
           await loadAudioClipBuffers(ctx);
-          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
+          for(var bar=0;bar<renderBars;bar++){var pattern=bar<8?patternById(state.arrangement[bar]):null;if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);if(bar<8)scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
           var buffer=await ctx.startRendering(),channels=buffer.numberOfChannels,length=buffer.length,dataSize=length*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
           function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
           str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);
           var ch=[];for(var c=0;c<channels;c++)ch.push(buffer.getChannelData(c));var off=44;for(var n=0;n<length;n++)for(var cc=0;cc<channels;cc++){var sample=Math.max(-1,Math.min(1,ch[cc][n]));v.setInt16(off,sample<0?sample*32768:sample*32767,true);off+=2;}
           download('HalDo-Music-Studio-'+state.bpm+'BPM.wav',new Blob([ab],{type:'audio/wav'}));say('WAV erfolgreich gerendert und exportiert.');
-        }catch(e){say('Exportfehler: '+e.message);}finally{btn.disabled=false;btn.textContent='⬇ WAV exportieren';}
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','exported',{detail:'Der WAV-Mixdown wurde erfolgreich erstellt.'});
+        }catch(e){say('Exportfehler: '+e.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'WAV-Export fehlgeschlagen: '+String(e&&e.message||e)});}finally{btn.disabled=false;btn.textContent='⬇ WAV exportieren';}
       }
       function exportMidi(){
         try{
