@@ -27,7 +27,8 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Web Audio Wiedergabe mit programmierter Oszillator-/Drum-Synthese.
 - Track-Mixer mit Volume, Pan, Mute, Solo und Effekt-Sends.
 - Master-Routing mit Delay und Convolution-Reverb.
-- Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MB und 180 Sekunden; lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
+- Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MB und 600 Sekunden; lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
+- Der integrierte speichersichere WAV-Mixdown bleibt bewusst auf 180 Sekunden begrenzt; längere Songs können als Originaldatei aus dem Audio-Tab exportiert werden. Ein längerer WAV-Mixdown wird erst freigegeben, wenn Streaming-Rendering und Speichergrenzen separat geprüft sind.
 - Browser-Mikrofonaufnahme über getUserMedia/MediaRecorder mit manueller Start-/Stop-/Verwerfen-Steuerung; Aufnahmen werden nach dem Stoppen decodiert und lokal als Audio-Asset gespeichert (kein Upload).
 - WAV-Export des aktuell unterstützten 8-Takt-Arrangements.
 - MIDI-Export der vorhandenen Piano-Roll-/Pattern-Daten.
