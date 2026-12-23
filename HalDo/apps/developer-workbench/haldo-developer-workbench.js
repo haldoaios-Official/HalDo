@@ -257,6 +257,7 @@
         '<article class="hdw-card"><strong>🔌 API-Tester</strong><div class="hdw-tool-desc">Bestehenden API-Tester als Unterwerkzeug öffnen.</div><button class="hdw-btn" data-wb-tool="api">API-Tester öffnen</button></article>' +
         '<article class="hdw-card"><strong>🐛 Debugger</strong><div class="hdw-tool-desc">Vorhandene isolierte Debug-Konsole öffnen.</div><button class="hdw-btn" data-wb-tool="debugger">Debugger öffnen</button></article>' +
         '<article class="hdw-card"><strong>🖥️ System Center</strong><div class="hdw-tool-desc">Zentrale App-Inventur, Funktionsprüfung und Akzeptanzmatrix.</div><button class="hdw-btn" data-wb-tool="system">System Center öffnen</button></article>' +
+        '<article class="hdw-card"><strong>🧩 Abhängigkeitsprüfung</strong><div class="hdw-tool-desc">Lokale Skriptpfade, doppelte Einbindungen und Registry-Startziele lesen; externe Skripte werden nicht abgefragt.</div><button class="hdw-btn" data-wb-tool="dependencies">Abhängigkeiten prüfen</button></article>' +
         '<article class="hdw-card"><strong>🆙 Update Center</strong><div class="hdw-tool-desc">Vorhandenes Update-Modul öffnen; kein automatisches Deployment.</div><button class="hdw-btn" data-wb-tool="update">Update Center öffnen</button></article>' +
         '<article class="hdw-card"><strong>💾 Backup & Recovery</strong><div class="hdw-tool-desc">Vorhandenes OS-Backup-Modul öffnen. Workbench-Notizen separat sichern.</div><button class="hdw-btn" data-wb-tool="recovery">Backup & Recovery öffnen</button></article>' +
         '<article class="hdw-card"><strong>📋 GitHub</strong><div class="hdw-tool-desc">Quellcode, PRs und Actions prüfen; Änderungen nur über überprüfte PRs.</div><a class="hdw-btn" href="https://github.com/haldoaios-Official/HalDo" target="_blank" rel="noopener noreferrer">Repository öffnen</a></article>' +
@@ -341,6 +342,7 @@
         else if (key === 'api') openTool(H.ApiTester && H.ApiTester.open, 'API-Tester');
         else if (key === 'debugger') openTool(H.Debugger && H.Debugger.open, 'Debugger');
         else if (key === 'system') openTool(H.SystemCenter && H.SystemCenter.open, 'System Center');
+        else if (key === 'dependencies') openTool(H.AppDependencyMonitor && H.AppDependencyMonitor.open, 'Abhängigkeitsprüfung');
         else if (key === 'update') openTool(function() { H.Launch({ id: 'update-center' }); }, 'Update Center');
         else if (key === 'recovery') openTool(function() { H.Launch({ id: 'backup-recovery' }); }, 'Backup & Recovery');
         return;
