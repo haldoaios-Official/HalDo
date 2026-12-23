@@ -167,6 +167,31 @@ try {
     'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
   assert.equal(await liveMusicWorld.locator('[data-live-member="cyborg"] img').count(),2,
     'The HalDo Cyborg card must preserve the personal photo and the original HalDo logo.');
+  await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
+  await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
+  await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Künstlerprofil mit eigener Musikidentität.');
+  await musicRoot.locator('[data-artist-profile-field="avatarMode"]').selectOption('cyborg');
+  const persistedArtistProfile=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1').artistProfile);
+  assert.deepEqual(persistedArtistProfile,{
+    name:'HalDo Live Studio',
+    tagline:'Eine Stimme, viele Klangwelten.',
+    bio:'Künstlerprofil mit eigener Musikidentität.',
+    avatarMode:'cyborg'
+  });
+  await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
+  await musicRoot.locator('[data-living-avatar-open]').click();
+  const personalArtistAvatar=page.locator('[data-avatar-persona-root]').last();
+  await personalArtistAvatar.waitFor({state:'visible',timeout:10000});
+  const personalArtistAvatarPhoto=personalArtistAvatar.locator('[data-avatar-photo]');
+  await personalArtistAvatarPhoto.evaluate(image=>image.decode());
+  assert.equal(await personalArtistAvatarPhoto.evaluate(image=>new URL(image.currentSrc).pathname),'/assets/avatars/personal/haldo-selfie.webp');
+  const personalAvatarStage=personalArtistAvatar.locator('[data-avatar-stage]');
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-persona'),'cyborg');
+  const personalAvatarWindowId=await personalArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(personalAvatarWindowId,'The artist avatar must open through the shared window manager.');
+  await page.locator('.win-pro[id="'+personalAvatarWindowId+'"] .wc-close').click();
+  await personalArtistAvatar.waitFor({state:'detached'});
+  pass('Music Studio: editable artist profile persists and the selected personal portrait opens in the real shared Cyborg Avatar.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','generating','Test: verbundener KI-Auftrag wurde gestartet.'));
   assert.equal(await liveMusicWorld.getAttribute('data-phase'),'generating');
   assert.match(await liveMusicWorld.locator('[data-live-phase]').innerText(),/KI-Auftrag/);
