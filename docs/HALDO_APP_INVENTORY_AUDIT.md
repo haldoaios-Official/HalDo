@@ -1,35 +1,25 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-## Aktueller Main-Prüfstand – 17.12.2026
+## Aktueller Main-Prüfstand – 23.12.2026
 
-**Geprüfter Main-Commit:** `3871ce5485600397a3512a0022b386666274152d` (PR #283; aktualisierte Evidenz-/Qualitätsdokumentation, keine Laufzeit- oder Registryänderung).
+**Geprüfter Main-Commit:** `d5e0085a4d87f0a027c9ed02340d18e7d58d50bd`.
 
-- **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
-- **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
-- **0 vollständig freigegeben**, **8 teilweise browsergeprüft**, **87** Apps mit offener individueller Abnahme. Die acht Teilnachweise sind Anatomie, Arztbuch, Fitness, Music Studio, QR Studio, QR Sticker, System Center und Video Studio; alle neun Release-Gates bleiben für die acht Teilnachweis-Apps offen.
+- **100 aktive Registry-Apps** und **100/100 sichtbare Apps / A–Z-Platzierungen**.
+- **26 A–Z-Kategorien**, **135 eindeutige A–Z-Zuordnungen**, **35 benannte Plan-IDs ohne Registry**, **240 unbenannte Sollplätze** von 375 und **0** registrierte Apps ohne Kategorie.
+- **0 vollständig freigegeben**, **11 teilweise browsergeprüft**, **89** Apps mit offener individueller Abnahme. Teilnachweise: Anatomie, Arztbuch, Fitness, Galerie, QR Studio, QR Sticker, System Center, Music Studio, Video Studio, Chat Pro und Emoji Pro Max. Alle neun App-Release-Gates bleiben je Teilnachweis offen.
 
-**Nachweisstand:** Der aktuelle Main-Push nach PR #283 auf dem exakten Commit `3871ce5485600397a3512a0022b386666274152d` bestand in [Run #49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) vollständig mit **77/77 Schritten und 0 Fehlern**. Verifiziert wurden 95 Registry-Apps, 95/95 sichtbare Platzierungen, 134 A–Z-Zuordnungen, 39 ungeklärte Planreferenzen, 0 unzugeordnete Apps, 8 teilweise geprüfte Apps, 87 offene Einzelabnahmen und der bytegenaue Projektkatalog mit 1.003/1.003 Einträgen. Enthalten waren u. a. Fitness 13/13, System Center 10/10, QR Studio 9/9, QR Sticker 6/6, Documents Pro 8/8 und Arztbuch 10/10 sowie Live-Smoke-Tests der veröffentlichten Anatomie- und QR-Seiten. GitHub Pages Build/Deployment bestand separat mit [#49960841377](https://github.com/haldoaios-Official/HalDo/actions/runs/49960841377); Router AI/System Center bestand mit 16/16 in [#49960842331](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842331), Shared Control mit 10/10 in [#49960842262](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842262).
+**Main-CI und Veröffentlichung auf dem exakten Commit `d5e0085a4d87f0a027c9ed02340d18e7d58d50bd`:**
+- App Inventory Audit [Run #51313824207](https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207): **92/92 Schritte erfolgreich, 0 Fehler**; der Projektkatalog wurde mit 1.030/1.030 getrackten Dateien und bytegenauen Größen geprüft.
+- Shared Control [Run #51313824156](https://github.com/haldoaios-Official/HalDo/actions/runs/51313824156): erfolgreich.
+- GitHub Pages Build/Deployment [Run #51313822776](https://github.com/haldoaios-Official/HalDo/actions/runs/51313822776): erfolgreich.
 
-**Veröffentlichte Farbige Anatomie:** Der aktuelle Live-Pages-Smoke-Test in Run #49960842489 bestand mit **7/7 Assertions**. Bestätigt wurden die veröffentlichte Hauptseite, der Live-Anatomiekatalog mit 179 Einträgen, der echte Launcher, das dekodierte persönliche 2D-Porträt, der Landmarken-Editor mit sichtbarer 3D-Canvas, der kanonische Arztbuch-Sperrbildschirm und die separate Übersicht „Farbige Anatomie“ mit funktionierendem Startweg. Diese Nachweise belegen Darstellung und Startpfad, aber keine Umwandlung des Porträts in ein vollständiges 3D-Modell. Der spezialisierte Workflow [#49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand ebenfalls.
+**Galerie – aktueller Teilnachweis:** Die kanonische Foto-Galerie besteht im aktuellen Main-Inventarlauf mit **13/13 Chromium-Checks**: sechs kreative Bildwelten, bearbeitbare/kopierbare Prompts, parallele Fensterisolation, lokaler Bildimport und IndexedDB-Persistenz, Legacy-Migration, Dateisignaturprüfung, Preview/Download/Delete und 390-px-Layout. Kein Generator-Backend wird aufgerufen oder als verfügbar ausgegeben. Die Galerie bleibt partial.
 
-**Fitness:** **13/13** Haupt-Shell-Prüfungen im aktuellen Main-Lauf #49960842489 bestanden. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand auf dem aktuellen Main-Commit mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
+**Weitere Live-Pages-Smokes:** Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Sie sind begrenzte, schreibgeschützte Veröffentlichungstests.
 
-**System Center:** **10/10** Main-Shell-Assertions; AppStore-/Systembereiche, die aktuelle 95/95-A–Z-Sichtbarkeit, Evidenzmatrix, Funktionsaudit, Diagnosen, Geo-Quiz und Atemübungs-Start/-Stopp geprüft.
+**PR #334** wurde mit Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` in main integriert und auf GitHub Pages gebaut. **Historischer PR-Kandidat #289** wurde bereits am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`); ältere Abschnitte mit dem damaligen Status „Open/Draft“ sind zeitgebundene historische Prüfprotokolle. Der dort dokumentierte Vor-Merge-Kandidat mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps ist nicht der aktuelle Main-Stand.
 
-**QR Studio / QR Sticker:** **9/9** und **6/6** Haupt-Shell-Checks bestanden; die beiden veröffentlichten Live-Pages-Smokes bestanden ebenfalls. Lokal gerenderte QR-Payloads, PNG-Download, Grenzen/Sicherheitsfälle, Sticker-Validierung, Drucken und responsives Layout sind geprüft.
-
-**Documents Pro:** **8/8** IndexedDB-/Blob-Szenarien bestanden, einschließlich Preview, bytegenauem Download, fehlgeschlagenem Upload, Schreibfehler-Rollback, Retry und Wiederherstellung nach Reload.
-
-**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
-
-**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
-
-
-**Anatomie-Grenze:** Die 179 lokalen GLB-Skelettteile und ihre Quellraum-/SHA-Prüfungen sind technisch belegt. Vollständige Muskel-, Organ-, Nerven- und Gefäßlayer, vollständige pädiatrische Ganzkörpermodelle sowie fachliche/klinische Validierung sind dadurch nicht nachgewiesen.
-
-**Worker-Grenze:** PR #282 ergänzt statische Asset-Ausschlüsse und einen CI-Dry-Run. Der Worker bleibt absichtlich fail-closed; kein produktiver Worker-Deploy und kein aktives KI-Backend sind nachgewiesen.
-
-> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps sowie ältere Einzelteststände vor Run #49960842489 dürfen nicht als aktueller Main-Bestand gelesen werden. Musik-/Videostudio-Nachweise #49860829090 bleiben für die dort separat geprüften Media-Suites maßgeblich.
+Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Für den aktuellen Registry-, A–Z- und Acceptance-Stand ist ausschließlich diese Kopfzusammenfassung plus der aktuelle Nachweis in `app-acceptance-evidence.json` maßgeblich.
 
 Historischer Ausgangsprüfstand: 30.11.2026
 Historischer Hauptzweig-Snapshot: main
@@ -666,7 +656,7 @@ Der Musikstudio-Evidenzeintrag enthält zusätzlich die gezielte Regression `mus
 
 - Chat Pro / Emoji Pro Max: Experience-Run `50030049869` auf Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist erfolgreich; app-spezifische Browser-PASS-Blöcke 5/5 bzw. 3/3.
 - Music Studio: Media-Run `50030428230` auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` ist erfolgreich (23/23 Workflow-Schritte); der zusätzliche Text-abhängige lokale Melodietest ist 1/1 bestanden.
-- Die unterschiedlichen Test-Commits werden in `currentPrCandidateVerification` getrennt ausgewiesen. Dies ist kein Nachweis, dass der aktuelle PR-Head bereits alle 19 Workflows bestanden hat.
+- Die unterschiedlichen Test-Commits werden in `historicalPr289Verification` getrennt ausgewiesen. Dies ist kein Nachweis, dass der aktuelle PR-Head bereits alle 19 Workflows bestanden hat.
 
 
 ## PR #289 – Feldbeschriftungs-Regressionen und vollständiger CI-Nachweis (17.12.2026)
