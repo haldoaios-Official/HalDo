@@ -171,6 +171,11 @@ Die universelle HalDo-Shell stellt die freigegebenen persönlichen Fotoansichten
 
 Die Auswahl wird im universellen Welcome, im HalDo Living Avatar und im globalen HalDo-Begleiter sichtbar. Gemeinsame App-Fenster können dieselbe aktive Ansicht über `img[data-personal-photo]` und die CSS-Variable `--haldo-personal-photo-image` verwenden. Die Avatar-Oberfläche bietet vier auswählbare Ansichten; die Rollen bleiben visuelle Licht-/Farbvarianten.
 
+
+**App-Fenster – tatsächlich sichtbarer Umfang (23.12.2026):** `js/haldo-experience-system.js` ergänzt bei jedem dekorierten `.window`-/`.win-pro`-Fenster genau ein `.hdx-app-persona-photo`-Bild in der Titelleiste und synchronisiert es über `HalDo.PersonalPhotoLibrary`. Die geprüften CSS-Maße sind **44 × 44 px am Desktop** und **36 × 36 px bis 620 px Viewportbreite**. `appKeyForWindow()` verwendet zuerst eine explizite Fenster-App-ID (`data-haldo-app-id`, `data-app-id` oder `data-app`), danach einen kanonischen Registry-Namenstreffer und zuletzt einen normalisierten Fenstertitel als Kompatibilitäts-Fallback.
+
+Diese Einbindung ist eine kompakte persönliche Titel-Identität, kein großes Foto-/Avatar-Panel innerhalb des eigentlichen Arbeitsbereichs jeder App. Die größere, app-gerechte Präsenz bleibt ein eigener offener Entwicklungsschritt. Die zentrale Foto-Bibliothek und die vorhandene Experience-Engine bleiben dabei die einzigen Quellen; es wird kein zweiter Avatar- oder Fenstermanager eingeführt.
+
 **Abgrenzung:** Dies ist die gemeinsame, echte Foto-Bibliothek mit vorhandener 2D-Bewegung. Sie ist noch kein vollständiger fotorealistischer 3D-Körper, kein Gesichtsrigger und keine präzise Lippen-/Sprachsynchronisation. Diese Fähigkeiten dürfen nicht als fertig bezeichnet werden, bevor ein geprüftes Rig, echte Laufzeitanimation und Browser-Nachweise vorhanden sind.
 
 ## Foto-Galerie – seitlicher Bildarbeitsplatz (13.12.2026)
