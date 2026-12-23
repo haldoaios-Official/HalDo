@@ -14,6 +14,8 @@ Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Page
 
 Die Musikstudio-Oberfläche nutzt einen gemeinsamen dreizonigen Arbeitsbereich im bestehenden HalDo-Fenster: links die einmalige Navigation zwischen Song, Sequencer, Arrangement, Piano Roll, Mixer, Master und Audio-Dateien; in der Mitte den jeweils aktiven Editor samt Visualizer; rechts Projektname, Tempo/Takte, Projekttransfer und Transportstatus. Bei schmalen Viewports werden die Bereiche gestapelt. Die bestehenden Editor-IDs und Aktionen bleiben einmalig erhalten; es entsteht kein zweiter Fenster-, Audio- oder Speicher-Dienst.
 
+Die linken Editor-Schaltflächen sind native Tastatur-Buttons und weisen ihren aktuellen Bereich über `aria-pressed` aus. Die Hauptshell-Browserprüfung wechselt Sequencer/Arrangement per Maus sowie per Leertaste und Enter und kontrolliert, dass immer genau der aktive Bereich markiert ist.
+
 Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die einmalige Zuordnung der Projekt-/Transportaktionen und kontrolliert das 390-px-Mobile-Layout ohne horizontale Überbreite. Zusätzlich bleiben die bestehenden Speicherfehler-, Web-Audio-, Fenster-Cleanup-, ZIP-Portabilitäts- und Audio-Bibliotheksprüfungen aktiv.
 
 ## Tatsächlich vorhandener Funktionsumfang auf main
