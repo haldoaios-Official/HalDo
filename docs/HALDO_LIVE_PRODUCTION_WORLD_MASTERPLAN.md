@@ -38,6 +38,7 @@ Das Original `logo.png` bleibt unverändert erhalten. Der HalDo-Cyborg kombinier
 
 - Ein zentraler Dienst `H.LiveProductionWorld` wird vor den beiden nativen Studio-Modulen geladen.
 - Beide Apps mounten denselben Crew-Baustein mit unterschiedlichen Rollen.
+- Aktive Crew-Karten erhalten dezente rollenbezogene Bewegung nur während tatsächlicher Arbeitszustände; `prefers-reduced-motion` schaltet diese Animationen aus.
 - Zustände wie Import, Schreiben, Komposition, KI-Anfrage, Mikrofonaufnahme, Wiedergabe, Vorschau, Rendern, Erfolg und Fehler werden zentral dargestellt.
 - Musikstatus wird an echte Lyrics-/Song-Provider-Aufrufe, lokale Pattern-Erstellung, Web-Audio-Wiedergabe, Mikrofonaufnahme und WAV-Export angebunden.
 - Videostatus wird an tatsächlichen Clip-Import, Clip-/Filmvorschau, Canvas-/MediaRecorder-Export und Fehlerpfade angebunden.
