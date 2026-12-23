@@ -15,6 +15,8 @@
 - Live-Pages-Smokes: Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**.
 - PR #340 ergänzt den geprüften Visual-Asset-Katalog und die CI-Pfadtrigger. Für diesen Commit wurde kein eigener Pages-Deployment-Lauf ausgelöst; der letzte separat bestätigte Deployment-Lauf bleibt Run #51317748657 auf Commit `7392ecd6def3c80da8e3977cb042c691131c247a`.
 
+**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt ausschließlich historisch; die damaligen 19/19 PR-Workflows sind kein aktueller Main-Zähler.
+
 **Abnahmegrenze:** Ein grüner Workflow oder sichtbarer Launcher ersetzt keine App-spezifische Freigabe. Kein Eintrag ist vollständig akzeptiert; alle neun Pflichtgates bleiben je Teilnachweis offen.
 
 Historischer Ausgangsprüfstand: 30.11.2026
