@@ -130,12 +130,13 @@ try {
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('[data-tab="song"]').click();
   const songControlAudit=await musicRoot.evaluate(node=>{
-    const controls=Array.from(node.querySelectorAll('[data-song-field],[data-song-instrument]'));
+    const controls=Array.from(node.querySelectorAll('[data-artist-profile-field],[data-song-field],[data-song-instrument]'));
     const missing=controls.filter(control=>{
       const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
       return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
     }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
     const selectors=controls.map(control=>{
+      if(control.hasAttribute('data-artist-profile-field'))return 'data-artist-profile-field='+control.getAttribute('data-artist-profile-field');
       if(control.hasAttribute('data-song-field'))return 'data-song-field='+control.getAttribute('data-song-field');
       if(control.hasAttribute('data-song-instrument'))return 'data-song-instrument='+control.getAttribute('data-song-instrument');
       return 'unmapped';
@@ -149,6 +150,7 @@ try {
   });
   assert.deepEqual(songControlAudit.selectors,
     [
+     'data-artist-profile-field=name','data-artist-profile-field=tagline','data-artist-profile-field=avatarMode','data-artist-profile-field=bio',
      'data-song-field=profile', 'data-song-field=prompt', 'data-song-field=lyrics', 'data-song-field=language',
      'data-song-field=genre', 'data-song-field=mood', 'data-song-field=voice', 'data-song-field=creationMode',
      'data-song-field=style', 'data-song-field=regionalForm', 'data-song-field=voiceRange', 'data-song-field=voiceTone',
