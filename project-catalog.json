@@ -6751,7 +6751,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 13389
+      "size": 13463
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
