@@ -908,6 +908,18 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
           var source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();source.buffer=buffer;gain.gain.value=clip.gain;pan.pan.value=clip.pan;source.connect(gain);gain.connect(pan);pan.connect(g.master);var start=Math.max(0,Math.min(buffer.duration-0.01,Number(clip.trimStart)||0)),end=Math.max(start+0.01,Math.min(buffer.duration,Number(clip.trimEnd)||buffer.duration));source.start(when,start,end-start);
         });
       }
+      function getArrangementDurationSeconds(){
+        var barSeconds=60/state.bpm*4,duration=barSeconds*8;
+        state.audioClips.forEach(function(clip){
+          var asset=state.audioAssets.find(function(item){return item.id===clip.assetId;});
+          if(!asset)return;
+          var assetDuration=Math.max(.01,Number(asset.duration)||.01);
+          var trimStart=Math.max(0,Math.min(assetDuration-.01,Number(clip.trimStart)||0));
+          var trimEnd=Math.max(trimStart+.01,Math.min(assetDuration,Number(clip.trimEnd)||assetDuration));
+          duration=Math.max(duration,Math.max(0,Number(clip.bar)||0)*barSeconds+(trimEnd-trimStart));
+        });
+        return duration;
+      }
       function stop(){
         playing=false;if(timer){clearInterval(timer);timer=null;}if(raf){cancelAnimationFrame(raf);raf=0;}if(playBtn)playBtn.textContent='▶ Wiedergabe';
         if(audio){var old=audio;audio=null;graph=null;try{old.close();}catch(e){}}
@@ -918,10 +930,20 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         var AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Dieser Browser unterstützt Web Audio nicht.');return;}
         try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);await loadAudioClipBuffers(audio);if(audio.state==='suspended')await audio.resume();}catch(e){if(audio){try{audio.close();}catch(ignore){}audio=null;graph=null;}say('Audio konnte nicht gestartet werden: '+e.message);return;}
         playing=true;step=0;var interval=(60/state.bpm)/4,started=audio.currentTime+.04;
+        var arrangementDuration=getArrangementDurationSeconds(),patternLoopDuration=interval*128,longForm=arrangementDuration>patternLoopDuration+.05;
+        var totalSteps=Math.max(128,Math.ceil(arrangementDuration/interval));
         if(playBtn)playBtn.textContent='⏸ Pause';
-        timer=setInterval(function(){if(!playing||!audio||!graph)return;var at=started+step*interval,barIndex=Math.floor(step/16),pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);if(step%16===0)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));step++;if(step>=128){step=0;started=audio.currentTime+.04;}},Math.max(20,interval*1000));
+        timer=setInterval(function(){
+          if(!playing||!audio||!graph)return;
+          var at=started+step*interval,barIndex=Math.floor(step/16);
+          if(step<128){var pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);}
+          if(step%16===0&&barIndex<8)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));
+          step++;
+          if(longForm&&step>=totalSteps){stop();say('Langform-Wiedergabe vollständig beendet · '+(arrangementDuration/60).toFixed(1)+' Minuten.');}
+          else if(!longForm&&step>=128){step=0;started=audio.currentTime+.04;}
+        },Math.max(20,interval*1000));
         function draw(){if(!playing||!graph)return;raf=requestAnimationFrame(draw);var canvas=root.querySelector('#hdms-viz');if(!canvas)return;var c=canvas.getContext('2d'),arr=new Uint8Array(graph.analyser.frequencyBinCount);graph.analyser.getByteFrequencyData(arr);c.clearRect(0,0,canvas.width,canvas.height);var w=canvas.width/arr.length;for(var i=0;i<arr.length;i++){var h=arr[i]/255*canvas.height;c.fillStyle='#22d3ee';c.fillRect(i*w,canvas.height-h,Math.max(1,w-2),h);}}
-        draw();say('Arrangement läuft · '+state.bpm+' BPM · 8 Takte');
+        draw();say('Arrangement läuft · '+state.bpm+' BPM · '+(longForm?(arrangementDuration/60).toFixed(1)+' Minuten Langform':'8 Takte'));
       }
       function renderExportGraph(ctx){
         var g=makeGraph(ctx);syncGraph(g);return g;
@@ -930,9 +952,11 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         var btn=root.querySelector('#hdms-export');if(!btn)return;btn.disabled=true;btn.textContent='Rendere WAV…';
         try{
           var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('OfflineAudioContext wird nicht unterstützt.');
-          var stepDur=60/state.bpm/4,total=stepDur*16*8,rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
+          var renderDuration=getArrangementDurationSeconds();
+          if(renderDuration>180.05)throw new Error('Der Arrangement-Mixdown ist länger als 180 Sekunden. Nutze „Originaldatei“ im Audio-Tab für den vollständigen 5-/10-Minuten-Song. Ein speichersicherer Langform-WAV-Mixdown ist noch nicht freigegeben.');
+          var stepDur=60/state.bpm/4,barDuration=stepDur*16,total=Math.max(barDuration*8,renderDuration),renderBars=Math.max(8,Math.ceil(total/barDuration)),rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
           await loadAudioClipBuffers(ctx);
-          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
+          for(var bar=0;bar<renderBars;bar++){var pattern=bar<8?patternById(state.arrangement[bar]):null;if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);if(bar<8)scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
           var buffer=await ctx.startRendering(),channels=buffer.numberOfChannels,length=buffer.length,dataSize=length*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
           function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
           str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);
