@@ -74,6 +74,10 @@ try {
           return win;
         }
       },
+      LivingIdentity: {
+        open(){window.__haldoLivingIdentityOpenCount=(window.__haldoLivingIdentityOpenCount||0)+1;return true;},
+        setActivity(activity){window.__haldoLivingIdentityActivity=activity;return true;}
+      },
       PersonalPhotoLibrary: {
         list(){return [
           {id:'portrait',label:'Originalporträt',alt:'HalDo persönliches Porträt',src:'assets/avatars/personal/haldo-portrait.webp'},
@@ -155,7 +159,10 @@ try {
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
   assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
   await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
-  pass('Music Studio: personal HalDo artist portrait can be switched and persisted.');
+  await musicRoot.locator('[data-living-avatar-open]').click();
+  assert.equal(await page.evaluate(()=>window.__haldoLivingIdentityOpenCount),1);
+  assert.equal(await page.evaluate(()=>window.__haldoLivingIdentityActivity),'friendly');
+  pass('Music Studio: personal HalDo artist portrait can be switched and persisted; the shared living avatar engine opens from the music workspace.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
     'The AI song composer must expose five-minute and ten-minute durations.');
