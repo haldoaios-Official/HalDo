@@ -41,6 +41,7 @@ async function launchAndAccept(page,id){
     return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
   },id,{timeout:10000});
   await welcome.locator('.h161-button').click();
+  await welcome.waitFor({state:'detached',timeout:10000});
 }
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -179,7 +180,7 @@ try{
   assert.equal(await scalerRoot.locator('[data-rs-tab="scale"]').getAttribute('aria-current'),'page',
     'The recipe-scaler registry ID must open with the portions tab active.');
   assert.ok((await scalerRoot.locator('[data-rs-scale-recipe]').inputValue()).length>0);
-  const scalerWindowTitle=await scalerRoot.evaluate(node=>node.closest('.win-pro,.window')?.querySelector('.win-title,.window-title')?.textContent||'');
+  const scalerWindowTitle=await scalerRoot.evaluate(node=>node.closest('.win-pro,.window')?.querySelector('.win-title,.win-title-pro,.window-title')?.textContent||'');
   assert.match(scalerWindowTitle,/Portionsskalierung/,'The scaler route must open the correct managed window title.');
   pass('Die bestehende recipe-scaler-ID startet direkt denselben Workspace im Portionsmodus.');
 
