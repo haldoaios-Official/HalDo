@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 22.12.2026 · DataVault- und Professional-Suite-Integration in PR #305 (Draft-Kandidat)  
+**Stand:** 23.12.2026 · PR #305 (DataVault/Professional Suite) und PR #334 (Galerie-Bildwelten) sind in `main` integriert  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,9 +25,9 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter Bestand des PR #305 Kandidaten (nicht main)
+## 2. Verifizierter Bestand auf main – nach PR #305 und PR #334
 
-Prüfbasis: aktueller `main`-Ausgangsstand `6c98be69fa558876ba70e0248b1c45cc28180f29`; Kandidatenstand ist PR #305 auf `integration/professional-suite-on-current-main-20261222`. Die 100 Registry-Apps und 135 Kategorie-Zuordnungen gelten ausschließlich für diesen offenen Draft, nicht für `main`. Die A–Z-Konsolidierung wird im CI-Inventarvertrag geprüft; die Funktionen von Code-Editor, Terminal, API-Tester und Debugger bleiben als Werkzeuge in der zentralen Entwickler-Workbench erhalten.
+Prüfbasis: `main`-Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` (PR #334, 23.12.2026). PR #305 wurde bereits am 22.12.2026 mit Merge-Commit `b5b7be3ba4706b57951f4cde3d8a71c906f5687b` in `main` integriert. Der aktuelle Main-Inventarlauf [#51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) bestand mit 92/92 Schritten. Die hier aufgeführten 100 Registry-Apps, 135 eindeutigen Kategorie-Zuordnungen und 35 benannten offenen Plan-IDs sind damit Main-Bestand, nicht bloß ein PR-Kandidat. Die Funktionen von Code-Editor, Terminal, API-Tester und Debugger bleiben Werkzeuge in der zentralen Entwickler-Workbench und sind keine separaten App-IDs.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -45,6 +45,8 @@ Prüfbasis: aktueller `main`-Ausgangsstand `6c98be69fa558876ba70e0248b1c45cc2818
 | Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
 **Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+
+**Galerie-Update (PR #334):** Die vorhandene Galerie-App enthält jetzt sechs kreative Bildwelten mit bearbeitbaren Prompt-Vorlagen. PR #334 wurde in denselben Main-Commit `22414f27...` integriert und bestand die Galerie-Chromium-Regressionssuite mit 13/13 sowie den vollständigen Inventarworkflow mit 92/92 Schritten. Es wurde keine zweite Galerie-ID und keine neue A–Z-Zuordnung angelegt. Eine KI-Bildgenerierung ist weiterhin nicht konfiguriert; die Galerie ruft keinen nicht vorhandenen Generator-Endpunkt auf.
 
 ### Kategorien – Soll und aktueller Abgleich
 
