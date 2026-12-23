@@ -609,7 +609,7 @@
           updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
           say('Mikrofonaufnahme läuft. Mit „Aufnahme beenden“ wird sie lokal gespeichert.');
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','recording',{detail:'MediaRecorder · lokale Mikrofonspur'});
-          // Stop automatically before the existing 180-second import limit.
+          // Stop automatically before the 600-second (10-minute) local audio import limit.
           recordingGuardTimer=setTimeout(function(){
             if(token!==recordingToken)return;
             say('Maximale Aufnahmelänge erreicht; die Aufnahme wird lokal abgeschlossen.');
