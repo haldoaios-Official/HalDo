@@ -150,10 +150,69 @@ Die UI auf dem Arbeitszweig ergänzt den bestehenden music_studio_pro_v1-Entwurf
 - **Gesangswünsche:** Lead, Duett, Gruppen-/Chorvarianten, Call-and-response, Lead/Backing; Stimmlage, Klangfarbe, Technik und Stimmenanzahl sind separate Felder. Diese Felder sind kreative Metadaten und keine Garantie, dass ein Provider alle Varianten erzeugt.
 - **Regionale Katalogstruktur:** u. a. Arabesk, Türküler, Halay, Zeybek, Horon, Uzun Hava, Bozlak, Makam, Fasıl, Dengbêj, Kilam, Govend, Dabke, Tarab, Maqam, Sevdalinka und weitere globale Beispiele. Weltliche êzîdî-/gemeinschaftliche Musik ist als eigene Form getrennt; Qewl und Beyt sind ausdrücklich als sakral/geschützt markiert und benötigen angemessene fachliche Prüfung und Nutzungserlaubnis. Ein Katalogeintrag ist keine akustische Qualitäts- oder Authentizitätsfreigabe.
 - **Bearbeitungsprofile:** vorhandene Presets für Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic; Nutzer können die aktuelle Auswahl unter eigenem Namen speichern, erneut anwenden und im Projekt mitführen.
-- **Künstlerbild:** wählbares persönliches Porträt aus PersonalPhotoLibrary mit dezenter Atem-/Lichtringanimation und Reduced-Motion-Unterstützung; der Studio-Button startet zusätzlich die gemeinsame `HalDo.LivingIdentity`-Engine mit animierter Human-/Cyborg-Figur (Atmung, Blinzeln, Sprechmund). Das Originalfoto selbst ist noch keine geriggte Gesichtsanimation und erhält keine Audio-/Phonem-Lippensynchronisation.
+- **Künstleridentität:** bearbeitbarer Künstlername, Slogan, Biografie und Avatar-Rolle werden im bestehenden Musikprojekt gespeichert. Die Foto-ID wird aus `PersonalPhotoLibrary` gewählt; der Studio-Button öffnet den zentralen foto-basierten `H.LivingAvatar`. Das Foto erhält die vorhandenen 2D-Atem-/Licht- und Sprachstatusanimationen, aber noch keine eigenen Gesichts-Morph-Targets oder phonemgenaue Lippen-Synchronisation.
 
 Die Audio-Import-/ZIP-Strecke akzeptiert im Arbeitszweig Audiodateien bis 20 MiB und 600 Sekunden. Die Langform-Wiedergabe behandelt den vollständigen Audio-Clip als einmaligen Abspielvorgang über die acht Pattern-Takte hinaus; sie startet einen fünf- oder zehnminütigen Song nicht nach acht Takten neu. Die lokale acht-taktige Synth-/Drum-Skizze bleibt dagegen begrenzt. Der Browser-WAV-Master-Render bleibt vorerst auf höchstens 180 Sekunden begrenzt; längere Songs können in der Audio-Bibliothek als unveränderte Originaldatei heruntergeladen werden.
 
 **Nicht implementiert / nicht freigegeben:** Ein produktiver KI-Provider, echte neue KI-Gesangs- und Instrumental-Ausgaben, vollständige regionale Instrument-Samples, Abschnitts-/Instrument-Stem-Neugenerierung, MIDI-Import, Echtzeit-Voice-Conversion, Comping und echte Mehrspur-DAW-Automation. Die Provider-Schaltflächen bleiben ohne window.HalDoServices.music deaktiviert. Die Cloudflare-Worker-Routen bleiben im aktuellen Repository-Stand backend_not_configured; keine KI-Verbindung oder Veröffentlichung wird durch diese UI-Arbeit vorgetäuscht.
 
 Vor einer echten Stimmvorlage/Voice-Cloning-Funktion sind konkrete Einwilligung, Herkunft, widerrufbare Speicherung, sicherer Zugriff und Löschpfad erforderlich. Eine reale Stimme einer anderen Person oder einer bekannten Sängerin/eines bekannten Sängers darf nicht ohne passende Erlaubnis nachgebildet werden.
+
+
+## 8. Provider-Recherche und sichere Auswahl (23.12.2026)
+
+### 8.1 Prioritätskandidat: Eleven Music API – `music_v2_5`
+
+Die aktuelle offizielle ElevenLabs-Dokumentation passt derzeit am besten zu HalDos Ziel einer vollständigen Songgenerierung bis 10 Minuten:
+
+- `POST /v1/music` nimmt entweder einen einfachen Textprompt **oder** einen strukturierten `composition_plan` an. Beide Eingabearten dürfen nicht gleichzeitig gesendet werden.
+- Ein Prompt kann `music_length_ms` von 3.000 bis 600.000 ms (3 Sekunden bis 10 Minuten) vorgeben.
+- Ein `composition_plan` für `music_v2` / `music_v2_5` kann bis zu 30 Abschnitte enthalten. Jeder Abschnitt bekommt eigene Lyrics/Anweisungen, positive und negative Stilvorgaben sowie eine Dauer von 3 bis 120 Sekunden; die Gesamtdauer bleibt auf 10 Minuten begrenzt.
+- Die API bietet Vocal- und Instrumental-Ausgabe. ElevenLabs nennt 59 Vocal-Sprachen, aber „native-like“ Qualität nur für einen kleineren Teil. Deutsch wird als unterstützte Gesangssprache aufgeführt; Kurmancî, Soranî, Badînî und Goranî/Hawramî sind damit **nicht** automatisch bestätigt.
+- Die Musikdokumentation markiert `music_v1` als veraltet und nennt den 31.01.2027 als Entfernungstermin. Neue Integrationen müssen `model_id: "music_v2_5"` explizit setzen, statt einen veralteten Default zu übernehmen.
+- Die API ist zahlenden Abonnenten vorbehalten. Die Anbieterangaben nennen breite kommerzielle Nutzungsrechte in bezahlten Tarifen; einzelne Film-/TV-/Game-Rechte, Beta-Dienste, Attribution und übrige Bedingungen müssen aber anhand des konkreten Tarifs und der Music Terms geprüft werden. Der kostenlose Tarif ist keine kommerzielle Freigabe.
+
+**HalDo-Entscheidung:** Eleven Music v2.5 ist der erste Integrationskandidat für einen serverseitigen Provideradapter, sobald ein bezahltes Konto, die geltenden Musikrechte und ein geschütztes Backend vorhanden sind. Das ist eine technische Vorauswahl, noch keine Provider-Verbindung, kein API-Key-Setup und keine Qualitätsfreigabe für jede Sprache oder Gesangsrolle.
+
+### 8.2 Zweitkandidat: Google Lyria 4
+
+Googles Lyria 4 ist für section-basierte Co-Produktion interessant: Die öffentliche Modellkarte beschreibt Audioeingabe, strukturierte Songplanung sowie Änderungen einzelner Abschnitte und Instrument-Stems. Die dokumentierte Tracklänge liegt jedoch bei etwa 45 Sekunden bis ungefähr 5 Minuten. Damit erfüllt Lyria 4 die derzeitige HalDo-Maximaldauer von 10 Minuten nicht allein in einer einzelnen Ausgabe. Für die spätere Auswahl ist es ein zweiter Benchmark-Kandidat, nicht der primäre 10-Minuten-Adapter.
+
+### 8.3 ACE-Step 1.5 – Lizenz und Betriebsmodus getrennt behandeln
+
+Das offizielle GitHub-Repository führt eine MIT-Lizenz; die offizielle Hugging-Face-Modellkarte markiert das Modell ebenfalls als MIT und beschreibt kommerziell gedachte lokale Musikgenerierung. Trotzdem darf HalDo daraus keine pauschale Lizenzfreigabe aller Checkpoints, VAEs, Sprachmodelle, Ableitungen und Hosted-Demos ableiten:
+
+- Die öffentliche Diskussion des Modell-Repositories enthält weiterhin eine Anfrage zur schriftlichen Bestätigung, dass der MIT-Text ausdrücklich alle separat veröffentlichten Gewichte und Zusatzmodelle umfasst.
+- Eine separat versionierte Hosted-Space-Lizenz für `ACE-Music/Ace-Step-v1.5` enthält eine Anti-SaaS-Klausel, die für genau diesen Space-/Lizenzstand einen kommerziell gehosteten Generierungsdienst untersagt. Diese Bedingung darf nicht mit der MIT-Datei im Haupt-Repository gleichgesetzt werden.
+- Vor einem lokalen ACE-Step-Prototyp müssen die exakten Modell- und VAE-Revisionen, alle Gewichte, Drittmodelle, Abhängigkeiten, abgeleiteten Modelle und die jeweilige Lizenzdatei mit Commit/Hash eingefroren und einzeln geprüft werden. Die Lizenzfrage ist für einen HalDo-gehosteten kommerziellen Generator nicht als erledigt anzusehen.
+
+**HalDo-Entscheidung:** ACE-Step bleibt eine mögliche lokale/on-device Forschungsoption nach Hardware-Benchmark und Lizenzfreigabe. Die genannte Hosted-Space-Revision wird nicht als kommerzieller HalDo-SaaS-Provider eingeplant.
+
+### 8.4 Zielarchitektur für die erste echte Verbindung
+
+1. Browseroberfläche ruft ausschließlich gleich-origin HalDo-Routen auf: `/api/haldo/music/v1/lyrics` und `/api/haldo/music/v1/songs`.
+2. Der Cloudflare Worker authentifiziert Sitzung, Benutzer, Tenant und CSRF, begrenzt Prompt-/Audio-/Zeit-/Kostenkontingente und prüft die erlaubte Provider-/Modell-ID.
+3. Der Worker liest den Provider-Key nur aus einem serverseitigen Cloudflare Secret (z. B. `ELEVENLABS_API_KEY`); der Schlüssel darf niemals in `index.html`, App-JavaScript, LocalStorage, Projekt-JSON oder Logs gelangen.
+4. Der Backendadapter mappt HalDo-internes `durationSeconds` auf `music_length_ms` beziehungsweise Abschnittsdauern des Plans, setzt `model_id: "music_v2_5"` explizit und validiert die komplette Antwort.
+5. Nur fertige Audio-Bytes mit Audio-MIME-Type und korrekter Dateiendung werden an den Browser zurückgegeben. Browserimport prüft erneut 20 MiB und 600 Sekunden und speichert nur vollständig decodierte Assets lokal in IndexedDB.
+6. Ein Provider-Ergebnis gilt erst dann als erfolgreich, wenn das vollständige Audio decodiert, lokal gespeichert und dem Projekt zugeordnet wurde. Providerfehler, leere Bytes, Timeout, Abbruch, Übergröße, überlange Ausgabe und Speicherausfall müssen sichtbar fehlschlagen.
+
+### 8.5 Gegenwärtiger Status – Worker bleibt geschlossen
+
+Der vorhandene `worker/index.js` liefert für Music-Health und Music-POST-Routen weiterhin absichtlich `503 backend_not_configured`; fremde oder fehlende Origin-Header erhalten `403`. Die Bodies werden vor Authentifizierung/CSRF nicht gelesen und es erfolgt kein Provider-Aufruf. Es gibt aktuell keine Session-Ausgabe, keine vollständige Musik-Provider-Authentifizierung, keine konfigurierte D1-/Quota-Kette und keinen Provider-Secret-Binding.
+
+**Daher bleibt `window.HalDoServices.music` nicht verbunden und die Song-KI-Schaltflächen bleiben deaktiviert.** Es wird kein künstlicher Erfolg vorgetäuscht und keine unsichere direkte Browserverbindung zu ElevenLabs, Google oder ACE-Step eingerichtet.
+
+### Offizielle Anbieter- und Lizenzreferenzen
+
+- Eleven Music API: https://elevenlabs.io/eleven-music-api
+- ElevenLabs Music compose API: https://elevenlabs.io/docs/api-reference/music/compose
+- ElevenLabs Composition Plans: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+- ElevenLabs Music overview/model deprecation: https://elevenlabs.io/docs/overview/capabilities/music
+- ElevenLabs commercial-use terms explainer: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+- Google DeepMind Lyria 4 model card: https://deepmind.google/models/model-cards/lyria-4/
+- Google Lyria 4 launch / co-production overview: https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/
+- ACE-Step GitHub MIT license: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE
+- ACE-Step Hugging Face model card: https://huggingface.co/ACE-Music/Ace-Step1.5
+- ACE-Step open weights license discussion: https://huggingface.co/ACE-Music/Ace-Step1.5/discussions/27
+- Separate ACE-Step hosted Space license snapshot with Anti-SaaS clause: https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5/blob/0228d482b4800ab116879e76d7ce85f1b034cb04/LICENSE
