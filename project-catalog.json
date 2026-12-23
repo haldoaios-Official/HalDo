@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 8388
+      "size": 10346
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -493,14 +493,14 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 117569
+      "size": 143161
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "repository-source",
-      "size": 18484
+      "size": 18606
     },
     {
       "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
@@ -1452,14 +1452,14 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 12695
+      "size": 17074
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 28793
+      "size": 38571
     },
     {
       "path": "docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md",
@@ -6709,7 +6709,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 28050
+      "size": 28400
     },
     {
       "path": "scripts/test-native-media-studios-main-shell.mjs",
@@ -6723,7 +6723,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 78759
+      "size": 84239
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",

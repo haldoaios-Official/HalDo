@@ -45,7 +45,7 @@ Rückgabe ist ein nichtleerer String oder ein Objekt { lyrics: string }. Der Bro
 
 ### generateSong(request)
 
-Der Browser übergibt dieselben kreativen Parameter sowie instrumental und audioFormat: 'mp3'. Die Dauer liegt im UI zwischen 10 und 180 Sekunden. Die ausgewählten Instrumente werden als Liste stabiler IDs übergeben.
+Der Browser übergibt dieselben kreativen Parameter sowie profile, creationMode, style, regionalForm, customStyle, structure, editSection, voiceRange, voiceTone, voiceDelivery, voiceCount, keyScale, timeSignature, autoArrange, instrumental und audioFormat: 'mp3'. Die Wunschdauer liegt im UI zwischen 30 und 600 Sekunden (0:30 bis 10:00 Minuten). Die ausgewählten Instrumente werden als Liste stabiler IDs übergeben. Diese Parameter beschreiben Nutzerwünsche; eine Gesangsbesetzung oder ein regionaler Stil gilt erst nach realen Ausgaben und Hörprüfungen als unterstützt.
 
 Zulässige Antworten:
 - { audioBlob: Blob, fileName?: string }
@@ -54,14 +54,14 @@ Zulässige Antworten:
 
 Der Dienst muss die Generierung und das serverseitige Warten/Polling abschließen und fertige Audio-Bytes zurückgeben. Eine Task-ID, ein Fortschrittsobjekt oder ein „queued“-Status ist kein fertiger Song und darf nicht als Erfolg gemeldet werden.
 
-Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Audio-URLs werden mit `redirect: 'error'` geladen; auch die finale Response-URL muss denselben Origin behalten. Weiterleitungen werden vor einem Abruf des fremden Ziels abgewiesen. Die 20-MiB-Grenze wird über `Content-Length` und zusätzlich beim Stream-Lesen durchgesetzt, bevor der vollständige Download als Blob materialisiert wird. Die aktuelle Grenze bleibt 20 MiB und maximal 180 Sekunden. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als Audio-Clip in das Arrangement eingefügt. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen.
+Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Audio-URLs werden mit `redirect: 'error'` geladen; auch die finale Response-URL muss denselben Origin behalten. Weiterleitungen werden vor einem Abruf des fremden Ziels abgewiesen. Die 20-MiB-Grenze wird über `Content-Length` und zusätzlich beim Stream-Lesen durchgesetzt, bevor der vollständige Download als Blob materialisiert wird. Die aktuelle Audio-Asset-Grenze beträgt 20 MiB und maximal 600 Sekunden pro Datei; Mikrofonaufnahmen stoppen spätestens nach 10 Minuten. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als vollständiger Audio-Clip in das Arrangement eingefügt. Die Langform-Wiedergabe darf nicht nach acht Pattern-Takten erneut von vorne beginnen. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen. Die vorhandene Browser-WAV-Mischung bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden beschränkt; längere generierte Songs bleiben als Originaldatei vollständig herunterladbar.
 
 ## 3. Backend-Pflichten
 
 1. Provider-URL, Zugangsdaten und API-Schlüssel bleiben ausschließlich serverseitig. Keine Secrets in index.html, App-JavaScript, LocalStorage, öffentlichen Branches oder Projekt-JSON.
 2. Prompts und Liedtexte werden nur nach explizitem Klick an einen sichtbaren, verbundenen Dienst übermittelt.
 3. Task-IDs serverseitig bis succeeded oder failed verfolgen. Timeout, Abbruch, Providerfehler und leere Audiodaten müssen als Fehler sichtbar bleiben.
-4. Eine fertige Audiodatei mit korrekten Bytes, MIME-Type, Länge und Dauer zurückgeben. Die vorhandenen Grenzen 20 MiB und 180 Sekunden respektieren.
+4. Eine fertige Audiodatei mit korrekten Bytes, MIME-Type, Länge und Dauer zurückgeben. Die HalDo-Importgrenzen von 20 MiB und 600 Sekunden respektieren; bei Größen-/Dauerüberschreitung sichtbar fehlschlagen, niemals still schneiden.
 5. Nutzerdaten und Outputs nicht ohne ausdrückliche Zustimmung für Voice-Training, Voice-Cloning oder andere Zwecke wiederverwenden.
 6. Sprachunterstützung separat messen. Eine Modellangabe „50+ Sprachen“ ist kein Beweis für Kurmancî, Soranî, Badînî oder Goranî/Hawramî. Gesangsform (weiblich, männlich, Duett, Chor) ist zunächst eine Anforderung, keine garantierte Ausgabe.
 
@@ -96,7 +96,7 @@ Die ACE-Step-API dokumentiert unter anderem:
 - optionales use_format zur Verbesserung/Formatierung von Prompt/Lyrics;
 - optionale API-Key-Authentifizierung, die ausschließlich serverseitig konfiguriert werden darf.
 
-**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Browserimport akzeptiert derzeit aber nur maximal 180 Sekunden und 20 MiB; längere ACE-Step-Ausgaben müssen serverseitig begrenzt oder vor Übergabe kontrolliert abgewiesen werden.
+**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Song-Composer wählt 30–600 Sekunden; der Browserimport nimmt maximal 600 Sekunden und 20 MiB an. Ein Provider-Ergebnis über 20 MiB oder 10 Minuten muss kontrolliert abgewiesen werden. Ein gerendertes WAV-Master aus dem acht-taktigen Pattern-Mixdown bleibt derzeit auf höchstens 180 Sekunden beschränkt; das ist nicht dieselbe Grenze wie für importierte vollständige KI-Audiodateien.
 
 ### 4.3 Lyrics-Generierung und Stimme – keine falsche Gleichsetzung
 
@@ -140,3 +140,20 @@ Wichtige Grenze: Diese Routen sind noch keine Authentifizierung und kein produkt
 - [ ] Persönliche Stimmgenerierung und Voice-Cloning bleiben bis zu gesonderter Einwilligungs-/Identitätsprüfung deaktiviert.
 
 Bis diese Gates erfüllt sind, bleibt der Status sichtbar „KI-Audio-Dienst nicht verbunden“. Der lokale Instrumental-Entwurf bleibt als eigenständige, ehrliche Funktion verfügbar.
+
+## 7. Song Studio Erweiterung: lange Songs, Profile und Künstleridentität (23.12.2026)
+
+Die UI auf dem Arbeitszweig ergänzt den bestehenden music_studio_pro_v1-Entwurf um:
+
+- **Erstellungswege:** automatisch aus einer Idee, Beschreibung/Text zu Song, zuerst Instrumental, zuerst Stimme, gesummte Melodie, Einzelspur-/MIDI-Vorlage, vorhandenen Song weiterentwickeln, einen Abschnitt ersetzen, Stilvarianten, Karaoke/Begleitung und Song verlängern/kürzen.
+- **Musikbrief:** Stilrichtung, regionale Form, benutzerdefinierte Stilbeschreibung, Songaufbau, Abschnitt, Tonart, Taktart, Tempo und automatische Arrangement-Wünsche.
+- **Gesangswünsche:** Lead, Duett, Gruppen-/Chorvarianten, Call-and-response, Lead/Backing; Stimmlage, Klangfarbe, Technik und Stimmenanzahl sind separate Felder. Diese Felder sind kreative Metadaten und keine Garantie, dass ein Provider alle Varianten erzeugt.
+- **Regionale Katalogstruktur:** u. a. Arabesk, Türküler, Halay, Zeybek, Horon, Uzun Hava, Bozlak, Makam, Fasıl, Dengbêj, Kilam, Govend, Dabke, Tarab, Maqam, Sevdalinka und weitere globale Beispiele. Weltliche êzîdî-/gemeinschaftliche Musik ist als eigene Form getrennt; Qewl und Beyt sind ausdrücklich als sakral/geschützt markiert und benötigen angemessene fachliche Prüfung und Nutzungserlaubnis. Ein Katalogeintrag ist keine akustische Qualitäts- oder Authentizitätsfreigabe.
+- **Bearbeitungsprofile:** vorhandene Presets für Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic; Nutzer können die aktuelle Auswahl unter eigenem Namen speichern, erneut anwenden und im Projekt mitführen.
+- **Künstlerbild:** wählbares persönliches Porträt aus PersonalPhotoLibrary mit dezenter Atem-/Lichtringanimation und Reduced-Motion-Unterstützung. Das ist eine animierte Foto-Präsentation, noch keine geriggte Gesichtsanimation, kein Blinzeln im Originalfoto und keine Audio-/Phonem-Lippensynchronisation.
+
+Die Audio-Import-/ZIP-Strecke akzeptiert im Arbeitszweig Audiodateien bis 20 MiB und 600 Sekunden. Die Langform-Wiedergabe behandelt den vollständigen Audio-Clip als einmaligen Abspielvorgang über die acht Pattern-Takte hinaus; sie startet einen fünf- oder zehnminütigen Song nicht nach acht Takten neu. Die lokale acht-taktige Synth-/Drum-Skizze bleibt dagegen begrenzt. Der Browser-WAV-Master-Render bleibt vorerst auf höchstens 180 Sekunden begrenzt; längere Songs können in der Audio-Bibliothek als unveränderte Originaldatei heruntergeladen werden.
+
+**Nicht implementiert / nicht freigegeben:** Ein produktiver KI-Provider, echte neue KI-Gesangs- und Instrumental-Ausgaben, vollständige regionale Instrument-Samples, Abschnitts-/Instrument-Stem-Neugenerierung, MIDI-Import, Echtzeit-Voice-Conversion, Comping und echte Mehrspur-DAW-Automation. Die Provider-Schaltflächen bleiben ohne window.HalDoServices.music deaktiviert. Die Cloudflare-Worker-Routen bleiben im aktuellen Repository-Stand backend_not_configured; keine KI-Verbindung oder Veröffentlichung wird durch diese UI-Arbeit vorgetäuscht.
+
+Vor einer echten Stimmvorlage/Voice-Cloning-Funktion sind konkrete Einwilligung, Herkunft, widerrufbare Speicherung, sicherer Zugriff und Löschpfad erforderlich. Eine reale Stimme einer anderen Person oder einer bekannten Sängerin/eines bekannten Sängers darf nicht ohne passende Erlaubnis nachgebildet werden.
