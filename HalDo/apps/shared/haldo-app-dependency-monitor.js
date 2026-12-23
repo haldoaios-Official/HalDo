@@ -237,46 +237,81 @@
   }
 
   async function checkLocalResource(item) {
-    if (!window.fetch || typeof window.fetch !== 'function') {
-      return Object.assign({}, item, { status: 'unknown' });
-    }
-
-    var controller = typeof window.AbortController === 'function'
-      ? new window.AbortController() : null;
-    var timer = null;
+    var parsed;
     try {
-      var parsed = new URL(item.url);
+      parsed = new URL(item.url);
       parsed.search = '';
       parsed.hash = '';
       if (parsed.origin !== currentOrigin()) {
         return Object.assign({}, item, { status: 'external' });
       }
 
-      var timeout = new Promise(function (resolve) {
-        timer = window.setTimeout(function () {
-          if (controller) controller.abort();
-          resolve(null);
-        }, REQUEST_TIMEOUT_MS);
-      });
+      // Without AbortController, use XMLHttpRequest's native timeout. A
+      // Promise.race around fetch would stop waiting but leave the request live.
+      if (typeof window.AbortController !== 'function') {
+        if (typeof window.XMLHttpRequest !== 'function') {
+          return Object.assign({}, item, { status: 'unknown' });
+        }
+        return await new Promise(function (resolve) {
+          var xhr;
+          var settled = false;
+          function finish(status) {
+            if (settled) return;
+            settled = true;
+            resolve(Object.assign({}, item, { status: status }));
+          }
+          try {
+            xhr = new window.XMLHttpRequest();
+            xhr.open('HEAD', parsed.href, true);
+            xhr.timeout = REQUEST_TIMEOUT_MS;
+            xhr.onload = function () {
+              var code = Number(xhr.status) || 0;
+              finish(code >= 200 && code < 400 ? 'loaded'
+                : code >= 400 ? 'missing' : 'unknown');
+            };
+            xhr.onerror = function () { finish('unknown'); };
+            xhr.ontimeout = function () { finish('unknown'); };
+            xhr.onabort = function () { finish('unknown'); };
+            xhr.send();
+          } catch (_) {
+            finish('unknown');
+          }
+        });
+      }
 
-      var request = window.fetch(parsed.href, {
-        method: 'HEAD',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        redirect: 'manual',
-        signal: controller ? controller.signal : undefined
-      });
-      var response = await Promise.race([request, timeout]);
-      if (!response) return Object.assign({}, item, { status: 'unknown' });
+      if (!window.fetch || typeof window.fetch !== 'function') {
+        return Object.assign({}, item, { status: 'unknown' });
+      }
 
-      return Object.assign({}, item, {
-        status: response && response.ok ? 'loaded'
-          : response && Number(response.status) >= 400 ? 'missing' : 'unknown'
-      });
+      var controller = new window.AbortController();
+      var timer = null;
+      try {
+        var timeout = new Promise(function (resolve) {
+          timer = window.setTimeout(function () {
+            controller.abort();
+            resolve(null);
+          }, REQUEST_TIMEOUT_MS);
+        });
+
+        var request = window.fetch(parsed.href, {
+          method: 'HEAD',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          redirect: 'manual',
+          signal: controller.signal
+        });
+        var response = await Promise.race([request, timeout]);
+        if (!response) return Object.assign({}, item, { status: 'unknown' });
+
+        return Object.assign({}, item, {
+          status: response && response.ok ? 'loaded'
+            : response && Number(response.status) >= 400 ? 'missing' : 'unknown'
+        });
+      } finally {
+        if (timer !== null) window.clearTimeout(timer);
+      }
     } catch (_) {
       return Object.assign({}, item, { status: 'unknown' });
-    } finally {
-      if (timer !== null) window.clearTimeout(timer);
     }
   }
 
