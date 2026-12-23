@@ -148,6 +148,7 @@
     style.textContent=`
       /* Modern HalDo Welcome: a cinematic portrait stage and a readable control column. */
       #${OVERLAY_ID} .h161-shell{
+        box-sizing:border-box;min-width:0;
         width:min(1320px,calc(100vw - 40px));
         max-height:calc(100dvh - 32px);
         display:grid;
@@ -178,6 +179,7 @@
       }
       #${OVERLAY_ID} .h161-brand{grid-area:brand;justify-content:flex-start;margin:0 0 4px;max-width:none}
       #${OVERLAY_ID} .h161-stage{
+        box-sizing:border-box;min-width:0;
         grid-area:portrait;width:100%;height:auto;min-height:clamp(480px,65vh,620px);
         margin:0;align-self:stretch;display:grid;place-items:center;
         border:1px solid rgba(255,222,151,.14);border-radius:28px;
