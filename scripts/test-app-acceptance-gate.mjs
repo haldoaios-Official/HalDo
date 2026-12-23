@@ -239,7 +239,7 @@ assert.equal(manifest.currentMainVerification.inventoryRunUrl,'https://github.co
 assert.equal(manifest.currentMainVerification.inventoryWorkflowSteps,92);
 assert.equal(manifest.currentMainVerification.projectCatalogTrackedFiles,1030);
 assert.equal(manifest.currentMainVerification.projectCatalogByteSizesVerified,true);
-assert.deepEqual(manifest.currentMainVerification.runtimeCategorySnapshot,{categories:26,configuredPlacements:135,configuredUniqueIds:135,renderedPlacements:100,renderedUniqueAppIds:100,unresolvedCategoryReferences:35,registryAppsWithoutCategory:0});
+assert.deepEqual(manifest.currentMainVerification.runtimeCategorySnapshot,{categories:26,configuredPlacements:135,configuredUniqueIds:135,renderedPlacements:100,renderedUniqueAppIds:100,unresolvedCategoryReferences:35,unnamedTargetSlots:240,totalPlannedSlots:375,registryAppsWithoutCategory:0,duplicatePlacements:0});
 assert.deepEqual(manifest.currentMainVerification.acceptanceSnapshot,{fullyAccepted:0,partiallyBrowserTested:10,appSpecificAcceptanceOpen:90,requiredReleaseGatesPerPartialApp:9});
 assert.equal(manifest.currentMainVerification.galleryBrowserChecks,13);
 assert.equal(manifest.currentMainVerification.inventoryWorkflowSteps,92);
@@ -248,7 +248,7 @@ assert.equal(manifest.currentMainVerification.mainCommitWorkflowCount,5);
 assert.equal(manifest.currentMainVerification.mainPushWorkflowConclusion,'success');
 assert.equal(manifest.currentMainVerification.mainPagesDeploymentConclusion,'success');
 assert.equal(manifest.currentMainVerification.projectCatalogTrackedFiles,1030);
-assert.deepEqual(manifest.currentMainVerification.runtimeCategorySnapshot,{categories:26,configuredPlacements:135,configuredUniqueIds:135,renderedPlacements:100,renderedUniqueAppIds:100,unresolvedCategoryReferences:35,unnamedTargetSlots:240,totalPlannedSlots:375,registryAppsWithoutCategory:0,duplicatePlacements:0});
+
 assert.deepEqual(manifest.evidenceUpdateCandidate.acceptanceSnapshot,{fullyAccepted:0,partiallyBrowserTested:11,appSpecificAcceptanceOpen:89,requiredReleaseGatesPerPartialApp:9});
 assert.equal(manifest.evidenceUpdateCandidate.baseMainCommit,'7392ecd6def3c80da8e3977cb042c691131c247a');
 
