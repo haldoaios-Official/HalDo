@@ -246,40 +246,10 @@
         return Object.assign({}, item, { status: 'external' });
       }
 
-      // Without AbortController, use XMLHttpRequest's native timeout. A
-      // Promise.race around fetch would stop waiting but leave the request live.
-      if (typeof window.AbortController !== 'function') {
-        if (typeof window.XMLHttpRequest !== 'function') {
-          return Object.assign({}, item, { status: 'unknown' });
-        }
-        return await new Promise(function (resolve) {
-          var xhr;
-          var settled = false;
-          function finish(status) {
-            if (settled) return;
-            settled = true;
-            resolve(Object.assign({}, item, { status: status }));
-          }
-          try {
-            xhr = new window.XMLHttpRequest();
-            xhr.open('HEAD', parsed.href, true);
-            xhr.timeout = REQUEST_TIMEOUT_MS;
-            xhr.onload = function () {
-              var code = Number(xhr.status) || 0;
-              finish(code >= 200 && code < 400 ? 'loaded'
-                : code >= 400 ? 'missing' : 'unknown');
-            };
-            xhr.onerror = function () { finish('unknown'); };
-            xhr.ontimeout = function () { finish('unknown'); };
-            xhr.onabort = function () { finish('unknown'); };
-            xhr.send();
-          } catch (_) {
-            finish('unknown');
-          }
-        });
-      }
-
-      if (!window.fetch || typeof window.fetch !== 'function') {
+      // Fail closed on browsers without AbortController. Fetch cannot be
+      // reliably cancelled there, and XHR follows redirects automatically.
+      if (typeof window.AbortController !== 'function' ||
+          !window.fetch || typeof window.fetch !== 'function') {
         return Object.assign({}, item, { status: 'unknown' });
       }
 
