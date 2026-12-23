@@ -124,6 +124,27 @@ try{
   assert.ok(dependencySummary.includes('Lokale Skripte'));
   assert.ok(dependencySummary.includes('Registry-Apps'));
   assert.ok(dependencySummary.includes('Externe Skripte (nicht abgefragt)'));
+  const dispatcherDiagnostics=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const report=await H.AppDependencyMonitor.scan({checkLocalResources:false});
+    const byId=id=>report.appDependencies.find(item=>item.id===id)||null;
+    return {
+      videoCallModule:H.SystemV157.moduleFor('videocall'),
+      videoCallCanLaunch:H.SystemV157.canLaunch('videocall'),
+      videoCallStatus:byId('videocall')?.status||null,
+      anatomyCanLaunch:H.SystemV157.canLaunch('anatomy'),
+      anatomyStatus:byId('anatomy')?.status||null,
+      launchableButUnresolved:report.appDependencies.filter(item=>H.SystemV157.canLaunch(item.id)&&item.status!=='resolved').map(item=>item.id)
+    };
+  });
+  assert.deepEqual(dispatcherDiagnostics,{
+    videoCallModule:'VideoCalls',
+    videoCallCanLaunch:true,
+    videoCallStatus:'resolved',
+    anatomyCanLaunch:true,
+    anatomyStatus:'resolved',
+    launchableButUnresolved:[]
+  },'Dependency diagnostics must use the live dispatcher, including Video Calls and special Anatomy handlers.');
   const registryCountAfterDependencyTool=await page.evaluate(()=>window.HalDo.Registry.featured.length);
   assert.equal(registryCountAfterDependencyTool,registryCountBeforeDependencyTool,
     'The dependency monitor must remain a Workbench subtool and must not add a second AppStore tile.');

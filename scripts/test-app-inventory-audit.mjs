@@ -76,6 +76,12 @@ const dispatcherRoutesBlock = sourceBlock(
 );
 assert.match(dispatcherRoutesBlock, /'geo-quiz'\s*:\s*'GeoQuiz'/,
   'The canonical geo-quiz Registry ID must route to the real Quiz module');
+assert.match(dispatcherRoutesBlock, /'videocall'\s*:\s*'VideoCalls'/,
+  'The existing Video Calls module must be reachable through the canonical dispatcher');
+assert.match(html, /H\.VideoCalls\s*=\s*\(\(\)\s*=>/,
+  'Video Calls must be a real module, not a generic launcher placeholder');
+assert.match(html, /moduleFor:function\(appId\)\{return ROUTES\[String\(appId\|\|'\s*'\)\]\|\|null;\}/,
+  'SystemV157 must expose a read-only route-to-module lookup for diagnostic tools');
 assert.match(genericFallbackBlock, /'breathing'/,
   'The implemented breathing app must not receive the generic factory fallback');
 assert.match(dispatcherRoutesBlock, /'breathing'\s*:\s*'Breathing'/,
