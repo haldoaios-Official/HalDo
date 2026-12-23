@@ -127,18 +127,20 @@ try {
     };
   });
   assert.deepEqual(songControlAudit.selectors,
-    'data-song-field=profile','data-song-field=prompt','data-song-field=lyrics','data-song-field=language',
-    'data-song-field=genre','data-song-field=mood','data-song-field=voice','data-song-field=creationMode',
-    'data-song-field=style','data-song-field=regionalForm','data-song-field=voiceRange','data-song-field=voiceTone',
-    'data-song-field=voiceDelivery','data-song-field=voiceCount','data-song-field=editSection','data-song-field=customStyle',
-    'data-song-field=structure','data-song-field=keyScale','data-song-field=timeSignature','data-song-field=duration',
-    'data-song-field=bpm','data-song-field=autoArrange'
-    'data-song-instrument=tembur','data-song-instrument=daf','data-song-instrument=duduk','data-song-instrument=saz',
-    'data-song-instrument=piano','data-song-instrument=strings','data-song-instrument=guitar','data-song-instrument=synth',
-    'data-song-instrument=drums','data-song-instrument=oud','data-song-instrument=qanun','data-song-instrument=ney',
-    'data-song-instrument=darbuka','data-song-instrument=zurna','data-song-instrument=kaval','data-song-instrument=flute',
-    'data-song-instrument=violin','data-song-instrument=cello','data-song-instrument=bass','data-song-instrument=electric-guitar',
-    'data-song-instrument=percussion','data-song-instrument=tabla','data-song-instrument=frame-drum'
+    [
+     'data-song-field=profile', 'data-song-field=prompt', 'data-song-field=lyrics', 'data-song-field=language',
+     'data-song-field=genre', 'data-song-field=mood', 'data-song-field=voice', 'data-song-field=creationMode',
+     'data-song-field=style', 'data-song-field=regionalForm', 'data-song-field=voiceRange', 'data-song-field=voiceTone',
+     'data-song-field=voiceDelivery', 'data-song-field=voiceCount', 'data-song-field=editSection', 'data-song-field=customStyle',
+     'data-song-field=structure', 'data-song-field=keyScale', 'data-song-field=timeSignature', 'data-song-field=duration',
+     'data-song-field=bpm', 'data-song-field=autoArrange', 'data-song-instrument=tembur', 'data-song-instrument=daf',
+     'data-song-instrument=duduk', 'data-song-instrument=saz', 'data-song-instrument=piano', 'data-song-instrument=strings',
+     'data-song-instrument=guitar', 'data-song-instrument=synth', 'data-song-instrument=drums', 'data-song-instrument=oud',
+     'data-song-instrument=qanun', 'data-song-instrument=ney', 'data-song-instrument=darbuka', 'data-song-instrument=zurna',
+     'data-song-instrument=kaval', 'data-song-instrument=flute', 'data-song-instrument=violin', 'data-song-instrument=cello',
+     'data-song-instrument=bass', 'data-song-instrument=electric-guitar', 'data-song-instrument=percussion', 'data-song-instrument=tabla',
+     'data-song-instrument=frame-drum'
+    ],
     'The Song Studio must expose every expected metadata field and instrument control exactly once.');
   assert.deepEqual(songControlAudit.missingIds,[],
     'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
