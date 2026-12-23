@@ -101,19 +101,36 @@ function enhance(root,studio){
   }
   root.setAttribute('data-hldp-enhanced','true');
 }
+function enhanceRoot(root){
+ if(root.matches&&root.matches('.hdms-root'))enhance(root,'music');
+ else if(root.matches&&root.matches('.hdvs-root'))enhance(root,'video');
+}
 function scan(node){
  if(!node||node.nodeType!==1)return;
- if(node.matches&&node.matches('.hdms-root'))enhance(node,'music');
- if(node.matches&&node.matches('.hdvs-root'))enhance(node,'video');
+ enhanceRoot(node);
  if(node.querySelectorAll){
-  Array.prototype.forEach.call(node.querySelectorAll('.hdms-root'),function(r){enhance(r,'music');});
-  Array.prototype.forEach.call(node.querySelectorAll('.hdvs-root'),function(r){enhance(r,'video');});
+  Array.prototype.forEach.call(node.querySelectorAll('.hdms-root, .hdvs-root'),enhanceRoot);
  }
+}
+function scanAdded(records){
+ var candidates=[];
+ records.forEach(function(record){
+  Array.prototype.forEach.call(record.addedNodes,function(node){
+   if(!node||node.nodeType!==1)return;
+   // Keep only the outermost inserted subtrees in this mutation batch. A
+   // window manager often inserts a full app tree and then hydrates children;
+   // rescanning every nested node makes discovery unnecessarily quadratic.
+   if(candidates.some(function(parent){return parent===node||parent.contains(node);}))return;
+   candidates=candidates.filter(function(child){return !node.contains(child);});
+   candidates.push(node);
+  });
+ });
+ candidates.forEach(scan);
 }
 H.LiveProductionWorld={__version:'1.0.0',publish:publish,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe};
 scan(document.documentElement);
 if(typeof MutationObserver==='function'&&document.documentElement){
- var observer=new MutationObserver(function(records){records.forEach(function(record){Array.prototype.forEach.call(record.addedNodes,scan);});});
+ var observer=new MutationObserver(scanAdded);
  observer.observe(document.documentElement,{childList:true,subtree:true});
 }
 console.info('HalDo Live Production World: shared status-driven studio stage registered.');
