@@ -11,9 +11,9 @@
 |---|---:|---|
 | Originales Markenporträt | 1 | `logo.png`, unverändert; wird in der Haupt-Shell und als Fallback verwendet |
 | Persönliche Fotoansichten | 4 | WebP-Anzeigederivate, jeweils 240 × 320 px |
-| Cyborg-/Erd-Konzeptbilder | 2 | Im Git-Baum vorhanden, aber nicht direkt im aktuellen Haupt-`index.html` referenziert |
+| Cyborg-Konzeptbild | 1 | `cyborg.png`, im Git-Baum vorhanden, aber nicht direkt im aktuellen Haupt-`index.html` referenziert |
 | Kosmische Hintergrund-SVGs | 4 | Lokale 16:9-SVG-Dateien, katalogisiert; nicht direkt in den Haupt-Welcome eingebunden |
-| Quarantänisiertes Altbild | 1 | `haldo-face.jpg`; nicht in der PersonalPhotoLibrary und nicht im Hauptindex |
+| Quarantänisierte Dateien | 2 | `earth.png` (JPEG-Signatur trotz PNG-Endung) und `haldo-face.jpg` (ISO-BMFF-/HEIC-ähnlicher Header) – beide nicht im Hauptindex oder in der PersonalPhotoLibrary |
 
 Die vier persönlichen Ansichten sind:
 - `assets/avatars/personal/haldo-portrait.webp` – Frontalportrait.
@@ -23,11 +23,12 @@ Die vier persönlichen Ansichten sind:
 
 Die vier WebP-Dateien sind optimierte Anzeigevarianten. Die hochauflösenden Original-JPEG-Dateien liegen **nicht** als Originaldateien im öffentlichen Repository. Die gemeinsame `js/haldo-personal-photo-library.js` verwaltet die Auswahl appbezogen und lokal unter `haldo_personal_photo_v1`; `logo.png` bleibt der unveränderte Rückfallpfad.
 
-## 2. Root-Konzeptbilder – vorhanden ist nicht gleich eingebunden
+## 2. Root-Konzeptbilder – Dateiinhalt vor Dateiendung prüfen
 
-- `cyborg.png` und `earth.png` sind echte, getrackte Binärdateien.
-- Beide werden vom aktuellen `index.html` nicht direkt referenziert.
-- Der Katalog führt sie deshalb nur als verfügbare Repository-Konzeptgrafiken. Er behauptet weder einen sichtbaren Cyborg-Avatar noch eine aktive 3D-Erde.
+- `cyborg.png` ist eine getrackte PNG-Konzeptgrafik. Sie wird vom aktuellen `index.html` nicht direkt referenziert und bleibt deshalb ein Repository-only-Asset.
+- `earth.png` ist ebenfalls getrackt, aber die Byte-Signaturprüfung in GitHub Actions ergab `FFD8FF` – eine JPEG-Signatur – statt der erwarteten PNG-Signatur. Die Datei ist daher trotz `.png`-Endung **kein verifiziertes PNG** und wurde in `visual-assets.json` quarantänisiert.
+- `earth.png` wird nicht im Hauptindex oder in der PersonalPhotoLibrary verwendet. Die Originalbytes bleiben unverändert; eine spätere Korrektur muss als eigener, kontrollierter Rename-/Kopier- und Referenzschritt erfolgen.
+- Weder das vorhandene Cyborg-Bild noch `earth.png` werden als Nachweis eines aktiven Cyborg-Avatars oder einer interaktiven 3D-Erde ausgegeben.
 
 ## 3. Kosmische Hintergrundmotive
 
@@ -56,7 +57,7 @@ Die beiden Welcome-Bewegungsmodule und Living Identity enthalten `prefers-reduce
 
 ## 5. Ausgeschlossene und noch fehlende Dateien
 
-**`haldo-face.jpg` bleibt gesperrt.** Ein früherer Byte-Audit hat einen ISO-BMFF-/HEIC-ähnlichen Dateiheader trotz der Endung `.jpg` dokumentiert. Die Datei wird deshalb nicht automatisch als Foto oder Avatar verwendet, bis Format, Inhalt und Herkunft unabhängig geklärt sind. Ihr aktueller Git-Blob ist im Manifest festgehalten.
+**Zwei Dateien bleiben gesperrt.** `earth.png` beginnt mit der JPEG-Signatur `FFD8FF`, obwohl die Dateiendung `.png` lautet. `haldo-face.jpg` hat laut früherem Byte-Audit einen ISO-BMFF-/HEIC-ähnlichen Dateiheader trotz `.jpg`-Endung. Beide Dateien werden nicht automatisch als Foto, Wallpaper oder Avatar verwendet, bis Format, Inhalt, korrekte Endung und Herkunft unabhängig geklärt sind. Byte-Längen und Git-Blobs sind im Manifest festgehalten.
 
 Die zwei gewünschten 16:9-Bilder
 - `assets/images/welcome/haldo-ai-os-overview.webp`
@@ -67,12 +68,12 @@ sind auf dem geprüften Main-Stand nicht im Git-Baum vorhanden. Sie werden nicht
 ## 6. Prüfumfang und Grenzen
 
 `scripts/test-visual-assets-contract.mjs` prüft:
-1. Existenz, exakte Byte-Länge und Git-Blob-SHA für alle katalogisierten Bild- und JavaScript-Dateien.
+1. Existenz, exakte Byte-Länge und Git-Blob-SHA für alle aktiven und quarantänisierten Bild- sowie JavaScript-Dateien.
 2. PNG-/WebP-Dateisignaturen und 16:9-SVG-Struktur.
 3. Das Vier-Foto-Verzeichnis der PersonalPhotoLibrary, seine App-Profile und den unveränderten Logo-Fallback.
 4. Die sechs tatsächlichen Script-Referenzen in `index.html`.
 5. Reduced-Motion-Regeln und den Ausschluss externer SVG-Referenzen.
-6. Das Quarantäne- und Fehlend-Register für `haldo-face.jpg`, beide Welcome-Referenzen und die noch fehlende männliche GLB-Datei.
+6. Das Quarantäne- und Fehlend-Register für `earth.png`, `haldo-face.jpg`, beide Welcome-Referenzen und die noch fehlende männliche GLB-Datei.
 
 **Nicht behauptet werden:** visuelle Abnahme auf jedem Desktop-/Mobilgerät, perfekte Bildausschnitte in jeder App, ein fertiger persönlicher 3D-Körper, fotorealistische Cyborg-/Android-Modelle oder klinisch geprüfte Anatomie. Der Dateiintegritätstest ersetzt keinen Screenshot- und Bedienungstest.
 
