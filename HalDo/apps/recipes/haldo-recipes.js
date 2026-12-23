@@ -101,8 +101,12 @@
   }
 
   function scaleIngredient(ingredient, factor) {
-    var match = String(ingredient).match(/^(\s*)(\d+(?:[.,]\d+)?)(\s*)(.*)$/);
-    if (!match) return String(ingredient);
+    var source = String(ingredient);
+    // Fractions and ranges stay as authored; scaling a partial quantity without
+    // a proper unit parser could silently produce a misleading measurement.
+    if (/^\s*\d+\s*\/\s*\d+/.test(source) || /^\s*\d+(?:[.,]\d+)?\s*[-–]\s*\d/.test(source)) return source;
+    var match = source.match(/^(\s*)(\d+(?:[.,]\d+)?)(\s*)(.*)$/);
+    if (!match) return source;
     var amount = Number(match[2].replace(',', '.'));
     if (!Number.isFinite(amount)) return String(ingredient);
     return match[1] + scaledQuantity(amount, factor) + match[3] + match[4];
@@ -240,7 +244,7 @@
         '<label>Rezept<select data-rs-scale-recipe>' + options + '</select></label>' +
         '<div class="hrs-two"><label>Ausgangsportionen<input type="number" min="1" max="1000" step="1" value="' + esc(selected ? selected.portions : 1) + '" disabled></label>' +
         '<label>Gewünschte Portionen<input type="number" data-rs-target-portions min="1" max="1000" step="1" value="' + esc(target) + '"></label></div>' +
-        '<div class="hrs-muted" data-rs-scale-summary>' + (selected ? 'Faktor ' + esc(scaledQuantity(factor, 1)) + ' · Mengen mit führender Zahl werden rechnerisch angepasst; Freitext bleibt unverändert.' : 'Kein Rezept ausgewählt.') + '</div>' +
+        '<div class="hrs-muted" data-rs-scale-summary>' + (selected ? 'Faktor ' + esc(scaledQuantity(factor, 1)) + ' · Mengen mit führender Zahl werden rechnerisch angepasst; Freitext, Brüche und Mengenbereiche bleiben unverändert.' : 'Kein Rezept ausgewählt.') + '</div>' +
         '<div class="hrs-panel"><h4>Skalierte Zutaten</h4><ul data-rs-scale-output>' +
         (selected ? selected.ingredients.map(function (item) { return '<li>' + esc(scaleIngredient(item, factor)) + '</li>'; }).join('') : '') +
         '</ul></div></div>';
