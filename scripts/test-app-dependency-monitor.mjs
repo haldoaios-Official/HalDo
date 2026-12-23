@@ -87,7 +87,9 @@ assert.equal(analysis.summary.loadedLocalScripts, 2);
 assert.equal(analysis.summary.missingLocalScripts, 1);
 assert.equal(analysis.summary.duplicateAppIds, 1);
 assert.equal(analysis.summary.resolvedAppTargets, 3);
-assert.deepEqual(analysis.routeIssues.map(item => item.id), ['missing', 'unrouted']);
+assert.equal(analysis.routeIssues.length, 2);
+assert.equal(analysis.routeIssues[0].id, 'missing');
+assert.equal(analysis.routeIssues[1].id, 'unrouted');
 assert.equal(analysis.appDependencies.find(item => item.id === 'mapped').module, 'MappedModule');
 assert.equal(JSON.stringify(analysis).includes('secret'), false, 'Query strings and credential-like values must not enter the report.');
 
