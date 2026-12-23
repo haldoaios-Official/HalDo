@@ -39,7 +39,9 @@ const ids = manifest.assets.map((asset) => asset.id);
 const paths = manifest.assets.map((asset) => asset.path);
 assert.equal(new Set(ids).size, ids.length, 'Visual asset IDs must be unique.');
 assert.equal(new Set(paths).size, paths.length, 'Visual asset paths must be unique.');
-assert.equal(manifest.assets.length, 11, 'Expected exactly 11 active/candidate visual assets.');
+assert.equal(manifest.assets.length, 10, 'Expected exactly 10 byte-validated active/candidate visual assets.');
+assert.equal(manifest.excludedAssets.length, 2, 'Both legacy extension/signature mismatches must remain quarantined.');
+assert.equal(manifest.assets.some((asset) => asset.path === 'earth.png'), false, 'Mislabelled earth.png must not be an active image asset.');
 
 for (const asset of manifest.assets) {
   assert.ok(asset.alt && asset.alt.trim(), 'Missing accessible description: ' + asset.id);
@@ -101,12 +103,22 @@ assert.equal(svgPaths.length, 4);
 assert.equal(index.includes('assets/images/cosmic-wallpapers/'), false,
   'Cosmic wallpapers must not be reported as directly wired into the main Welcome.');
 
-const quarantined = manifest.excludedAssets.find((asset) => asset.path === 'haldo-face.jpg');
-assert.ok(quarantined, 'Legacy haldo-face.jpg must remain explicitly quarantined.');
-const quarantinedBytes = verifyFile(quarantined, 'Quarantined asset');
+const quarantinedFace = manifest.excludedAssets.find((asset) => asset.path === 'haldo-face.jpg');
+assert.ok(quarantinedFace, 'Legacy haldo-face.jpg must remain explicitly quarantined.');
+const quarantinedFaceBytes = verifyFile(quarantinedFace, 'Quarantined personal image');
 assert.equal(index.includes('haldo-face.jpg'), false, 'Unverified legacy file must not be in the main shell.');
 assert.equal(photoLibrary.includes('haldo-face.jpg'), false, 'Unverified legacy file must not enter the personal photo library.');
-assert.equal(quarantinedBytes.length, 99113);
+assert.equal(quarantinedFaceBytes.length, 99113);
+
+const quarantinedEarth = manifest.excludedAssets.find((asset) => asset.path === 'earth.png');
+assert.ok(quarantinedEarth, 'Mislabelled earth.png must remain explicitly quarantined.');
+assert.equal(quarantinedEarth.actualSignature, 'ffd8ff (JPEG)');
+const quarantinedEarthBytes = verifyFile(quarantinedEarth, 'Mislabelled legacy image');
+assert.equal(quarantinedEarthBytes.subarray(0, 3).toString('hex'), 'ffd8ff',
+  'earth.png must continue to be treated as JPEG bytes until a reviewed file correction is made.');
+assert.equal(index.includes('earth.png'), false, 'Mislabelled earth.png must not be in the main shell.');
+assert.equal(photoLibrary.includes('earth.png'), false, 'Mislabelled earth.png must not enter the personal photo library.');
+assert.equal(quarantinedEarthBytes.length, 106764);
 
 for (const pending of manifest.pendingAssets) {
   assert.equal(existsSync(path.join(root, pending.path)), false,
@@ -119,8 +131,8 @@ assert.equal(existsSync(path.join(root, avatarModels.primaryHuman.targetPath)), 
   'Pending male avatar GLB must not be treated as integrated.');
 assert.equal(avatarModels.existingReferenceOnly.status, 'binary-inspected-source-matched-reference-only');
 
-console.log('PASS visual assets: ' + manifest.assets.length + ' files; byte lengths and Git blob SHAs match.');
+console.log('PASS visual assets: ' + manifest.assets.length + ' validated files; byte lengths and Git blob SHAs match.');
 console.log('PASS PersonalPhotoLibrary: four registered WebP derivatives and original-logo fallback.');
 console.log('PASS main-shell modules: ' + motionAssets.length + ' exact script references; reduced-motion guards verified.');
 console.log('PASS SVG assets: four local 16:9 files, no script/foreignObject/external references.');
-console.log('PASS quarantined/pending assets: no accidental main-shell or personal-photo integration.');
+console.log('PASS quarantined/pending assets: earth.png and haldo-face.jpg remain excluded; no accidental integration.');
