@@ -472,7 +472,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 8095
+      "size": 8388
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -6702,7 +6702,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 43377
+      "size": 44146
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
