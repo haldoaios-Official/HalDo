@@ -6422,7 +6422,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 8078
+      "size": 8933
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",

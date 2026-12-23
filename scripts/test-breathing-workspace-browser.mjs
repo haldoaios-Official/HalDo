@@ -116,8 +116,20 @@ try{
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Breathing&&window.HalDo.Breathing.getStatus),null,{timeout:30000});
-  await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
+  // The one-time OS startup Welcome owns the overlay first after a reload.
+  // Complete it before requesting a fresh app-specific Welcome; otherwise
+  // H.Launch correctly leaves the app closed and the test would mistake that
+  // intentional startup priority for a broken persistence/reopen route.
   await dismissWelcome(page);
+  await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
+  },null,{timeout:10000});
+  assert.equal(await page.locator('[data-breathing-root]').count(),0,
+    'The relaunched breathing workspace must remain closed until its own app Welcome is confirmed.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   root=page.locator('[data-breathing-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
   assert.equal(await root.locator('[data-breathing-pattern]').inputValue(),'calm');
