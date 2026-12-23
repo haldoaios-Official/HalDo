@@ -39,6 +39,39 @@ assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+
 assert.equal(manifest.policy.defaultStatus, 'unverified');
 assert.equal(manifest.policy.technicalPresenceIsAcceptance, false);
 
+const mainVerification = manifest.currentMainVerification;
+assert.equal(mainVerification.sourceBranch,'main');
+assert.equal(mainVerification.testedCommit,'22414f27a5451dd3f3b634e8232bad8f902a1a1e');
+assert.equal(mainVerification.testedOn,'2026-12-23');
+assert.equal(mainVerification.inventoryRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463');
+assert.equal(mainVerification.sharedControlRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51309077540');
+assert.deepEqual(mainVerification.mainPushWorkflowRuns,[
+  'https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463',
+  'https://github.com/haldoaios-Official/HalDo/actions/runs/51309077540'
+]);
+assert.equal(mainVerification.mainPushWorkflowCount,2);
+assert.equal(mainVerification.mainPushWorkflowConclusion,'success');
+assert.equal(mainVerification.mainCommitWorkflowCount,2);
+assert.equal(mainVerification.mainCommitWorkflowConclusion,'success');
+assert.equal(mainVerification.mainPagesDeploymentConclusion,'not-triggered');
+assert.equal(mainVerification.pagesDeploymentRunUrl,null);
+assert.equal(mainVerification.routerAiRunIsHistorical,true);
+assert.deepEqual(mainVerification.runtimeCategorySnapshot,{
+  categories:26,baseFeaturedRegistryApps:72,dynamicRegistryApps:28,
+  renderedPlacements:100,renderedUniqueAppIds:100,
+  configuredPlacements:135,configuredUniqueIds:135,registeredAppsMapped:100,
+  unresolvedCategoryReferences:35,registryAppsWithoutCategory:0
+});
+assert.deepEqual(mainVerification.acceptanceSnapshot,{
+  fullyAccepted:0,partiallyBrowserTested:10,appSpecificAcceptanceOpen:90,
+  requiredReleaseGatesPerPartialApp:9
+});
+assert.deepEqual(mainVerification.livePagesSmokes.anatomy,{passedChecks:7,totalChecks:7});
+assert.deepEqual(mainVerification.livePagesSmokes.qrStudio,{passedChecks:9,totalChecks:9});
+assert.deepEqual(mainVerification.livePagesSmokes.qrSticker,{passedChecks:6,totalChecks:6});
+assert.match(mainVerification.note,/kein neuer Pages-Build-\/Deploy-Workflow/);
+
+
 const gates = manifest.policy.requiredReleaseGates;
 assert.equal(gates.length, 9);
 assert.equal(new Set(gates.map((gate) => gate.id)).size, gates.length);
