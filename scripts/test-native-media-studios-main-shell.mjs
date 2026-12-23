@@ -200,6 +200,10 @@ try {
   assert.match(await liveMusicWorld.locator('[data-hldp-detail]').innerText(),/Test:/);
   assert.ok(await liveMusicWorld.locator('.hldp-world-member.is-active').count()>0,
     'Crew movement must be active while music generation is actually running.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','rendering','Test: WAV-Mixdown wird gerendert.'));
+  assert.equal(await liveMusicWorld.getAttribute('data-hldp-phase'),'composing',
+    'The older music renderer must map to the canonical active composition phase.');
+  assert.match(await liveMusicWorld.locator('[data-hldp-detail]').innerText(),/WAV-Mixdown/);
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','ready','Test: Produktion abgeschlossen.'));
   assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0,
     'Crew movement must stop after the production result is ready.');
