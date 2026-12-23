@@ -97,8 +97,17 @@ Dieser Zweig ergänzt den bestehenden Song-Composer und das lokale DAW-Projekt u
 - Originaldatei-Download für importierte und generierte Audio-Assets.
 - Bearbeitungsprofile (Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic, Electronic) und speicherbares eigenes Profil.
 - Erweiterte Erstellungswege, regionale Musikformen, getrennte Stimmlage/Klangfarbe/Gesangstechnik, Gesangsbesetzungen, Abschnittsauswahl und Musikparameter.
-- Persönliches Künstlerporträt auswählbar aus den vier freigegebenen PersonalPhotoLibrary-Profilen, ergänzt um dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung. Eine eigene Schaltfläche öffnet zusätzlich die gemeinsame `HalDo.LivingIdentity`-Engine mit animierter Human-/Cyborg-Figur, Atembewegung, Blinzeln und Sprechmund.
+- Persönliches Künstlerporträt auswählbar aus den vier freigegebenen PersonalPhotoLibrary-Profilen, ergänzt um dezente Atem-/Lichtringanimation und Reduced-Motion-Unterstützung. Eine eigene Schaltfläche übernimmt die ausgewählte Fotoansicht in die gemeinsame Bibliothek und öffnet `H.LivingAvatar` (Foto-Avatar mit Status-/Sprachwellenbewegung); die ältere synthetische `LivingIdentity`-Ansicht wird nicht als persönliches Foto-Avatar ausgegeben.
 
 **Grenzen:** Der lokale Text-zu-Instrumental-Entwurf bleibt eine editierbare Acht-Takt-Skizze. Der Browser-WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt; längere Audio-Clips können als unveränderte Originaldatei heruntergeladen werden. Die animierte Fotopräsentation ist noch keine geriggte Animation des eigenen Fotos und keine Audio-Lippensynchronisation. Die separate zentrale Living-Identity-Figur wird dagegen von der bereits vorhandenen gemeinsamen Engine animiert.
 
 **KI-Status:** Es ist weiterhin kein produktiver Lyrics-/Text-to-Music-Provider verbunden. Die KI-Schaltflächen bleiben ohne den sicheren Serveradapter deaktiviert. Der Chromium-Testadapter prüft nur das Schnittstellenverhalten und ist kein echter KI-Musikdienst. Keine Provider-Verbindung, Deployment oder Live-Veröffentlichung wird durch diesen Zweig behauptet.
+
+
+## HALDO LIVE PRODUCTION WORLD – erste gemeinsame Integration (23.12.2026)
+
+Der Song-Composer zeigt dieselbe zentrale `H.LiveProductionWorld`-Crew wie das Videostudio. Komponist, Sänger/in, Musiker, Produzent und HalDo Cyborg erhalten Zustände aus echten Studioaktionen: Lyrics-Auftrag, lokale Songskizze, laufender KI-Provider-Aufruf, Mikrofonaufnahme, Web-Audio-Wiedergabe, WAV-Rendering, Erfolg oder Fehler. Die Crew ist eine gemeinsame Statusansicht und wird nicht als fotorealistische 3D-Simulation beworben.
+
+Der HalDo-Cyborg-Eintrag verwendet das freigegebene persönliche Porträt aus der gemeinsamen Foto-Bibliothek und zeigt `logo.png` als separates Original-Logo-Zeichen. Der Avatar-Button öffnet den zentralen foto-basierten `H.LivingAvatar`; es wird keine zweite Avatar- oder Voice-Engine gebaut.
+
+**Abgrenzung:** Die Crew ist in dieser Ausbaustufe eine statusgebundene 2D-Studioansicht, keine fotorealistischen 3D-Mitarbeiter. Es gibt noch keine Musiker-/Sänger-Rigs, Motion Capture, Gesichts-Morphs oder phonemgenaue Lippen-Synchronisation. Die lokale Acht-Takt-Skizze bleibt deterministisch und ist keine KI-Singstimme; ein produktiver Musik-Provider muss weiterhin separat bereitgestellt und real geprüft werden.
