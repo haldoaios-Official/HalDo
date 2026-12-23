@@ -45,7 +45,7 @@ Rückgabe ist ein nichtleerer String oder ein Objekt { lyrics: string }. Der Bro
 
 ### generateSong(request)
 
-Der Browser übergibt dieselben kreativen Parameter sowie instrumental und audioFormat: 'mp3'. Die Dauer liegt im UI zwischen 10 und 180 Sekunden. Die ausgewählten Instrumente werden als Liste stabiler IDs übergeben.
+Der Browser übergibt dieselben kreativen Parameter sowie instrumental und audioFormat: 'mp3'. Die Songdauer liegt im UI zwischen 30 und 600 Sekunden; importiertes Originalaudio bleibt auf 20 MiB Dateigröße begrenzt. Die ausgewählten Instrumente werden als Liste stabiler IDs übergeben.
 
 Zulässige Antworten:
 - { audioBlob: Blob, fileName?: string }
@@ -54,14 +54,14 @@ Zulässige Antworten:
 
 Der Dienst muss die Generierung und das serverseitige Warten/Polling abschließen und fertige Audio-Bytes zurückgeben. Eine Task-ID, ein Fortschrittsobjekt oder ein „queued“-Status ist kein fertiger Song und darf nicht als Erfolg gemeldet werden.
 
-Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Audio-URLs werden mit `redirect: 'error'` geladen; auch die finale Response-URL muss denselben Origin behalten. Weiterleitungen werden vor einem Abruf des fremden Ziels abgewiesen. Die 20-MiB-Grenze wird über `Content-Length` und zusätzlich beim Stream-Lesen durchgesetzt, bevor der vollständige Download als Blob materialisiert wird. Die aktuelle Grenze bleibt 20 MiB und maximal 180 Sekunden. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als Audio-Clip in das Arrangement eingefügt. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen.
+Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Audio-URLs werden mit `redirect: 'error'` geladen; auch die finale Response-URL muss denselben Origin behalten. Weiterleitungen werden vor einem Abruf des fremden Ziels abgewiesen. Die 20-MiB-Grenze wird über `Content-Length` und zusätzlich beim Stream-Lesen durchgesetzt, bevor der vollständige Download als Blob materialisiert wird. Die aktuelle Grenze bleibt 20 MiB und maximal 600 Sekunden. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als Audio-Clip in das Arrangement eingefügt. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen.
 
 ## 3. Backend-Pflichten
 
 1. Provider-URL, Zugangsdaten und API-Schlüssel bleiben ausschließlich serverseitig. Keine Secrets in index.html, App-JavaScript, LocalStorage, öffentlichen Branches oder Projekt-JSON.
 2. Prompts und Liedtexte werden nur nach explizitem Klick an einen sichtbaren, verbundenen Dienst übermittelt.
 3. Task-IDs serverseitig bis succeeded oder failed verfolgen. Timeout, Abbruch, Providerfehler und leere Audiodaten müssen als Fehler sichtbar bleiben.
-4. Eine fertige Audiodatei mit korrekten Bytes, MIME-Type, Länge und Dauer zurückgeben. Die vorhandenen Grenzen 20 MiB und 180 Sekunden respektieren.
+4. Eine fertige Audiodatei mit korrekten Bytes, MIME-Type, Länge und Dauer zurückgeben. Die vorhandenen Grenzen 20 MiB und 600 Sekunden respektieren.
 5. Nutzerdaten und Outputs nicht ohne ausdrückliche Zustimmung für Voice-Training, Voice-Cloning oder andere Zwecke wiederverwenden.
 6. Sprachunterstützung separat messen. Eine Modellangabe „50+ Sprachen“ ist kein Beweis für Kurmancî, Soranî, Badînî oder Goranî/Hawramî. Gesangsform (weiblich, männlich, Duett, Chor) ist zunächst eine Anforderung, keine garantierte Ausgabe.
 
@@ -96,7 +96,7 @@ Die ACE-Step-API dokumentiert unter anderem:
 - optionales use_format zur Verbesserung/Formatierung von Prompt/Lyrics;
 - optionale API-Key-Authentifizierung, die ausschließlich serverseitig konfiguriert werden darf.
 
-**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Browserimport akzeptiert derzeit aber nur maximal 180 Sekunden und 20 MiB; längere ACE-Step-Ausgaben müssen serverseitig begrenzt oder vor Übergabe kontrolliert abgewiesen werden.
+**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDo akzeptiert beim Browserimport maximal 600 Sekunden und 20 MiB. Der integrierte speichersichere WAV-Mixdown bleibt vorerst auf 180 Sekunden begrenzt; für längere Ausgaben wird die Originaldatei exportiert, bis ein getesteter Streaming-Mixdown verfügbar ist.
 
 ### 4.3 Lyrics-Generierung und Stimme – keine falsche Gleichsetzung
 
