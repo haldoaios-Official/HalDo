@@ -123,7 +123,7 @@ try{
   assert.equal(await root.locator('[data-hgal-world-status]').innerText(),'Prompt wurde in die Zwischenablage kopiert.');
   assert.equal(creativeApiRequests.length,0,'Prompt presets must not call an absent image-generation backend.');
 
-  const firstGalleryRoot=root;
+  const firstGalleryRoot=page.locator('.hgal-root').first();
   await page.evaluate(()=>window.HalDo.Gallery.open());
   await page.waitForFunction(()=>document.querySelectorAll('.hgal-root').length===2,null,{timeout:10000});
   const secondGalleryRoot=page.locator('.hgal-root').nth(1);
