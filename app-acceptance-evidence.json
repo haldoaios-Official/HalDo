@@ -1101,9 +1101,9 @@
             "Lokale IndexedDB-Migration, Bildimport, sichere Signaturprüfung, Vorschau, Download, Löschung und Reload-Persistenz bestehen.",
             "Die Galerie bleibt bei 390 px ohne horizontalen Überlauf bedienbar."
           ],
-          "lastSuccessfulCommit": "d5e0085a4d87f0a027c9ed02340d18e7d58d50bd",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207",
-          "note": "13/13 Gallery-Browserchecks auf dem aktuellen main-Commit d5e0085a4d87f0a027c9ed02340d18e7d58d50bd. Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
+          "lastSuccessfulCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656",
+          "note": "13/13 Gallery-Browserchecks auf dem aktuellen Main-Basis-Commit 7392ecd6def3c80da8e3977cb042c691131c247a (App-Inventory-Run #51317750656). Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
         }
       ],
       "note": "Teilweise browsergeprüfte lokale Bildbibliothek mit sechs kreativen Prompt-Welten. Es gibt keinen konfigurierten KI-Bildprovider und keinen Aufruf eines fehlenden Generierungsdienstes. Alle neun App-Release-Gates bleiben offen; die Galerie ist nicht vollständig freigegeben."
