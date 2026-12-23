@@ -127,7 +127,7 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','gallery','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '892e923126c6198c89b621cf176bfa9cd1febdd3');
@@ -181,6 +181,16 @@ for (const [suite,appName,testFile,workflowFile,runId,expectedCommit] of [
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/'+runId);
   assert.ok(suite.verifiedScopes.length>=2);
 }
+const musicShellSuite = musicEvidence.testSuites.find((suite)=>suite.id==='music-studio-three-zone-main-shell');
+assert.ok(musicShellSuite,'Music Studio must keep its three-zone shell regression evidence.');
+assert.deepEqual([musicShellSuite.passedChecks,musicShellSuite.totalChecks],[18,18]);
+assert.equal(musicShellSuite.testFile,'scripts/test-native-media-studios-main-shell.mjs');
+assert.equal(musicShellSuite.workflowFile,'.github/workflows/validate-media-studios.yml');
+assert.equal(musicShellSuite.lastSuccessfulCommit,'c8c76558079ecc1b8a96f3891e201695b4491538');
+assert.equal(musicShellSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51314845453');
+assert.ok(musicShellSuite.verifiedScopes.some(scope=>/390 px/.test(scope)));
+assert.ok(musicShellSuite.note.includes('identische Git-Blob-SHAs'));
+
 assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
 
 const chatNvdaSuite = chatEvidence.testSuites.find((suite) => suite.id === 'chat-pro-nvda-speech-labels');
@@ -223,18 +233,42 @@ assert.deepEqual(emojiEvidence.openGates,gates.map((gate)=>gate.id));
 assert.match(emojiEvidence.note,/lost|verlor/i);
 
 
-assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
-assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
-assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
-assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745356');
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiCompletedWorkflows,19);
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiConclusion,'success');
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.length,19);
-assert.equal(new Set(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns).size,19);
-assert.ok(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.every(url => /^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(url)));
-assert.equal(new Set(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns).size,19);
+assert.equal(manifest.currentMainVerification.sourceBranch,'main');
+assert.equal(manifest.currentMainVerification.testedCommit,'7392ecd6def3c80da8e3977cb042c691131c247a');
+assert.equal(manifest.currentMainVerification.inventoryRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656');
+assert.equal(manifest.currentMainVerification.inventoryWorkflowSteps,92);
+assert.equal(manifest.currentMainVerification.projectCatalogTrackedFiles,1030);
+assert.equal(manifest.currentMainVerification.projectCatalogByteSizesVerified,true);
+assert.deepEqual(manifest.currentMainVerification.runtimeCategorySnapshot,{categories:26,configuredPlacements:135,configuredUniqueIds:135,renderedPlacements:100,renderedUniqueAppIds:100,unresolvedCategoryReferences:35,unnamedTargetSlots:240,totalPlannedSlots:375,registryAppsWithoutCategory:0,duplicatePlacements:0});
+assert.deepEqual(manifest.currentMainVerification.acceptanceSnapshot,{fullyAccepted:0,partiallyBrowserTested:10,appSpecificAcceptanceOpen:90,requiredReleaseGatesPerPartialApp:9});
+assert.equal(manifest.currentMainVerification.galleryBrowserChecks,13);
+assert.equal(manifest.currentMainVerification.inventoryWorkflowSteps,92);
+assert.equal(manifest.currentMainVerification.mainPushWorkflowCount,4);
+assert.equal(manifest.currentMainVerification.mainCommitWorkflowCount,5);
+assert.equal(manifest.currentMainVerification.mainPushWorkflowConclusion,'success');
+assert.equal(manifest.currentMainVerification.mainPagesDeploymentConclusion,'success');
+assert.equal(manifest.currentMainVerification.projectCatalogTrackedFiles,1030);
+
+assert.deepEqual(manifest.evidenceUpdateCandidate.acceptanceSnapshot,{fullyAccepted:0,partiallyBrowserTested:11,appSpecificAcceptanceOpen:89,requiredReleaseGatesPerPartialApp:9});
+assert.equal(manifest.evidenceUpdateCandidate.baseMainCommit,'7392ecd6def3c80da8e3977cb042c691131c247a');
+
+assert.equal(manifest.currentMainVerification.galleryRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656');
+assert.equal(manifest.historicalPr289Verification.status,'merged');
+assert.equal(manifest.historicalPr289Verification.mergedAt,'2026-12-19T17:14:09Z');
+assert.equal(manifest.historicalPr289Verification.mergeCommitSha,'cabee8ea91a4524326e20091360e0d7cf5a46088');
+assert.match(manifest.historicalPr289Verification.note,/Historischer Vor-Merge-Prüfstand/);
+assert.equal(manifest.historicalPr289Verification.acceptanceSnapshot.fullyAccepted,0);
+assert.equal(manifest.historicalPr289Verification.acceptanceSnapshot.partiallyBrowserTested,10);
+assert.equal(manifest.historicalPr289Verification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
+assert.equal(manifest.historicalPr289Verification.codeTestedCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
+assert.equal(manifest.historicalPr289Verification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745356');
+assert.equal(manifest.historicalPr289Verification.latestFullPrCiCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
+assert.equal(manifest.historicalPr289Verification.latestFullPrCiCompletedWorkflows,19);
+assert.equal(manifest.historicalPr289Verification.latestFullPrCiConclusion,'success');
+assert.equal(manifest.historicalPr289Verification.latestFullPrCiWorkflowRuns.length,19);
+assert.equal(new Set(manifest.historicalPr289Verification.latestFullPrCiWorkflowRuns).size,19);
+assert.ok(manifest.historicalPr289Verification.latestFullPrCiWorkflowRuns.every(url => /^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(url)));
+assert.equal(new Set(manifest.historicalPr289Verification.latestFullPrCiWorkflowRuns).size,19);
 for (const runUrl of [
   'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745422',
   'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745418',
@@ -256,53 +290,67 @@ for (const runUrl of [
   'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207',
   'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159'
 ]){
-  assert.ok(manifest.currentPrCandidateVerification.latestFullPrCiWorkflowRuns.includes(runUrl),
+  assert.ok(manifest.historicalPr289Verification.latestFullPrCiWorkflowRuns.includes(runUrl),
     'Every named latest PR verification run must also appear in the exact 19-workflow snapshot: '+runUrl);
 }
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemChecks,112);
-assert.equal(manifest.currentPrCandidateVerification.chatProExperienceChecks,3);
-assert.equal(manifest.currentPrCandidateVerification.chatProAdapterContractChecks,2);
-assert.equal(manifest.currentPrCandidateVerification.chatProNvdaAnnouncements,2);
-assert.equal(manifest.currentPrCandidateVerification.experienceSystemChromiumChecks,40);
-assert.equal(manifest.currentPrCandidateVerification.dynamicAccessibilityChecks,45);
-assert.equal(manifest.currentPrCandidateVerification.baseAccessibilityChecks,3);
-assert.equal(manifest.currentPrCandidateVerification.nativeAutofillChecks,5);
-assert.equal(manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements,29);
-assert.equal(manifest.currentPrCandidateVerification.nvdaCoveredApps,8);
-assert.equal(manifest.currentPrCandidateVerification.nvdaEmojiAnnouncements,10);
-assert.equal(manifest.currentPrCandidateVerification.nvdaMusicStudioAnnouncements,9);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioCoreChecks,34);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioMainShellChecks,15);
-assert.equal(manifest.currentPrCandidateVerification.musicProjectPortabilityChecks,12);
-assert.equal(manifest.currentPrCandidateVerification.anatomyAppBrowserChecks,66);
-assert.equal(manifest.currentPrCandidateVerification.anatomyCurrentRunChecks,34);
-assert.equal(manifest.currentPrCandidateVerification.anatomySkeletonParts,179);
-assert.equal(manifest.currentPrCandidateVerification.anatomySkeletonBrowserChecks,11);
-assert.equal(manifest.currentPrCandidateVerification.inventoryAuditPassBlocks,320);
-assert.equal(manifest.currentPrCandidateVerification.cloudflareWorkerContractChecks,7);
-assert.equal(manifest.currentPrCandidateVerification.cloudflareWorkerRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745422');
-assert.equal(manifest.currentPrCandidateVerification.cloudflareWorkerWranglerDryRunSucceeded,true);
-assert.equal(manifest.currentPrCandidateVerification.galleryBrowserChecks,12);
-assert.equal(manifest.currentPrCandidateVerification.galleryRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
-assert.equal(manifest.currentPrCandidateVerification.gallery390pxResponsiveRegressionPassed,true);
-assert.equal(manifest.currentPrCandidateVerification.productionMusicProviderConnected,false);
-assert.equal(manifest.currentPrCandidateVerification.mainShellStructureChecks,3);
-assert.equal(manifest.currentPrCandidateVerification.mainShellStructureTestFile,'scripts/test-index-shell-structure.mjs');
-assert.equal(manifest.currentPrCandidateVerification.mainShellStructureRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
-assert.equal(manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks,7);
-assert.equal(manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks,9);
-assert.equal(manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks,6);
-assert.equal(manifest.currentPrCandidateVerification.latestFullPrCiTestedOn,'2026-12-19');
-assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyPassBlocks,77);
-assert.equal(manifest.currentPrCandidateVerification.videoStudioWindowCloseCancellationChecks,2);
-assert.equal(manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks,1);
-assert.equal(manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks,1);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
-assert.equal(manifest.currentPrCandidateVerification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
-assert.equal(manifest.currentPrCandidateVerification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
-assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
-assert.equal(manifest.currentPrCandidateVerification.nvdaRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745376');
+assert.equal(manifest.historicalPr289Verification.experienceSystemChecks,112);
+assert.equal(manifest.historicalPr289Verification.chatProExperienceChecks,3);
+assert.equal(manifest.historicalPr289Verification.chatProAdapterContractChecks,2);
+assert.equal(manifest.historicalPr289Verification.chatProNvdaAnnouncements,2);
+assert.equal(manifest.historicalPr289Verification.experienceSystemChromiumChecks,40);
+assert.equal(manifest.historicalPr289Verification.dynamicAccessibilityChecks,45);
+assert.equal(manifest.historicalPr289Verification.baseAccessibilityChecks,3);
+assert.equal(manifest.historicalPr289Verification.nativeAutofillChecks,5);
+assert.equal(manifest.historicalPr289Verification.nvdaSpeechAnnouncements,29);
+assert.equal(manifest.historicalPr289Verification.nvdaCoveredApps,8);
+assert.equal(manifest.historicalPr289Verification.nvdaEmojiAnnouncements,10);
+assert.equal(manifest.historicalPr289Verification.nvdaMusicStudioAnnouncements,9);
+assert.equal(manifest.historicalPr289Verification.mediaStudioCoreChecks,34);
+assert.equal(manifest.historicalPr289Verification.mediaStudioMainShellChecks,15);
+assert.equal(manifest.historicalPr289Verification.musicProjectPortabilityChecks,12);
+assert.equal(manifest.historicalPr289Verification.anatomyAppBrowserChecks,66);
+assert.equal(manifest.historicalPr289Verification.anatomyCurrentRunChecks,34);
+assert.equal(manifest.historicalPr289Verification.anatomySkeletonParts,179);
+assert.equal(manifest.historicalPr289Verification.anatomySkeletonBrowserChecks,11);
+assert.equal(manifest.historicalPr289Verification.inventoryAuditPassBlocks,320);
+assert.equal(manifest.historicalPr289Verification.cloudflareWorkerContractChecks,7);
+assert.equal(manifest.historicalPr289Verification.cloudflareWorkerRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745422');
+assert.equal(manifest.historicalPr289Verification.cloudflareWorkerWranglerDryRunSucceeded,true);
+assert.equal(manifest.historicalPr289Verification.galleryBrowserChecks,12);
+assert.equal(manifest.historicalPr289Verification.galleryRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
+assert.equal(manifest.historicalPr289Verification.gallery390pxResponsiveRegressionPassed,true);
+assert.equal(manifest.historicalPr289Verification.productionMusicProviderConnected,false);
+assert.equal(manifest.historicalPr289Verification.mainShellStructureChecks,3);
+assert.equal(manifest.historicalPr289Verification.mainShellStructureTestFile,'scripts/test-index-shell-structure.mjs');
+assert.equal(manifest.historicalPr289Verification.mainShellStructureRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
+assert.equal(manifest.historicalPr289Verification.anatomyPagesSmokeChecks,7);
+assert.equal(manifest.historicalPr289Verification.qrStudioPagesSmokeChecks,9);
+assert.equal(manifest.historicalPr289Verification.qrStickerPagesSmokeChecks,6);
+assert.equal(manifest.historicalPr289Verification.latestFullPrCiTestedOn,'2026-12-19');
+assert.equal(manifest.historicalPr289Verification.colorfulAnatomyPassBlocks,77);
+assert.equal(manifest.historicalPr289Verification.videoStudioWindowCloseCancellationChecks,2);
+assert.equal(manifest.historicalPr289Verification.videoStudioScreenreaderControlsChecks,1);
+assert.equal(manifest.historicalPr289Verification.videoStudioKeyboardClipReorderChecks,1);
+assert.equal(manifest.historicalPr289Verification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
+assert.equal(manifest.historicalPr289Verification.inventoryAuditRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
+assert.equal(manifest.historicalPr289Verification.colorfulAnatomyRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745290');
+assert.equal(manifest.historicalPr289Verification.musicStudioLyricsTestCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
+assert.equal(manifest.historicalPr289Verification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
+assert.equal(manifest.historicalPr289Verification.nvdaRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745376');
+
+const galleryEvidence = evidence.find((entry) => entry.appId === 'gallery');
+assert.ok(galleryEvidence,'Gallery must carry its current Main browser evidence.');
+assert.equal(galleryEvidence.maturity,'partial');
+assert.deepEqual(galleryEvidence.openGates,gates.map((gate)=>gate.id));
+const gallerySuite = galleryEvidence.testSuites.find((suite)=>suite.id==='gallery-creative-worlds-local-library-browser');
+assert.ok(gallerySuite,'Gallery must keep the six-world/local-library Chromium regression.');
+assert.deepEqual([gallerySuite.passedChecks,gallerySuite.totalChecks],[13,13]);
+assert.equal(gallerySuite.testFile,'scripts/test-gallery-browser.mjs');
+assert.equal(gallerySuite.workflowFile,'.github/workflows/validate-app-inventory-audit.yml');
+assert.equal(gallerySuite.lastSuccessfulCommit,'7392ecd6def3c80da8e3977cb042c691131c247a');
+assert.equal(gallerySuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656');
+assert.ok(gallerySuite.note.includes('KI-Bildgenerierung'));
+assert.ok(gallerySuite.note.includes('Cloud-Sync'));
 
 const anatomyEvidence = evidence.find((entry) => entry.appId === 'anatomy');
 const anatomyCanonicalSuite = anatomyEvidence.testSuites.find((suite) => suite.id === 'anatomy-canonical-viewer-personal-portrait-chromium');
@@ -327,8 +375,8 @@ assert.ok(videoAccessibilitySuite,'Video Studio must keep its screenreader/timel
 assert.deepEqual([videoAccessibilitySuite.passedChecks,videoAccessibilitySuite.totalChecks],[1,1]);
 assert.equal(videoAccessibilitySuite.lastSuccessfulCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
 assert.equal(videoAccessibilitySuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioCoreChecks,34);
-assert.equal(manifest.currentPrCandidateVerification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
+assert.equal(manifest.historicalPr289Verification.mediaStudioCoreChecks,34);
+assert.equal(manifest.historicalPr289Verification.mediaStudioRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745207');
 assert.ok(videoCloseSuite,'Video Studio must keep its dedicated window-close cancellation regression.');
 assert.deepEqual([videoCloseSuite.passedChecks,videoCloseSuite.totalChecks],[2,2]);
 assert.equal(videoCloseSuite.lastSuccessfulCommit,'892e923126c6198c89b621cf176bfa9cd1febdd3');
@@ -350,7 +398,7 @@ for(const suite of [qrLiveSuite,stickerLiveSuite]){
   assert.equal(suite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745159');
   assert.match(suite.note,/main-Website/i);
 }
-assert.match(manifest.currentPrCandidateVerification.note,/PR-Branch wurde nicht deployed|PR-Branch nicht deployed|PR branch was not deployed/i);
+assert.match(manifest.historicalPr289Verification.note,/PR-Branch wurde nicht deployed|PR-Branch nicht deployed|PR branch was not deployed/i);
 
 assert.deepEqual(evidence.find((entry) => entry.appId === 'emoji-pro').openGates, gates.map((gate) => gate.id));
 
@@ -395,8 +443,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 10);
-assert.equal(registryIds.length - partial, 90);
+assert.equal(partial, 11);
+assert.equal(registryIds.length - partial, 89);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -423,17 +471,19 @@ assert.ok(securityCamera.includes("var APP_ID = 'security-camera-ai-pro'"));
 assert.ok(routerAI.includes("var appId = 'router-ai-pro'"));
 assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
-assert.ok(gateDoc.includes('95 Platzierungen (95 unterschiedliche Apps)'));
-assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
-assert.ok(auditDoc.includes('**95 aktive Registry-Apps**'));
-assert.ok(auditDoc.includes('PR-Kandidat #289'));
-assert.ok(gateDoc.includes('PR-Kandidat #289'));
+assert.ok(gateDoc.includes('| Sichtbare Apps / A–Z-Platzierungen | **100 / 100** |'));
+assert.ok(gateDoc.includes('| Registrierte Apps ohne Kategorie | **0** |'));
+assert.ok(auditDoc.includes('**100 aktive Registry-Apps**'));
+assert.ok(auditDoc.includes('Historischer PR-Kandidat #289'));
+assert.ok(gateDoc.includes('Historischer PR-Kandidat #289'));
 assert.ok(gateDoc.includes('96 Registry-Apps'));
-assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
+assert.ok(auditDoc.includes('135 eindeutige A–Z-Zuordnungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100; main remains 96 until merge.');
-console.log('Unresolved A-Z plan references: 35; Registry apps without category: 0.');
-console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 90 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
-console.log('Current PR #289 product-code evidence is pinned to '+manifest.currentPrCandidateVerification.codeTestedCommit+': Experience '+manifest.currentPrCandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.currentPrCandidateVerification.mediaStudioCoreChecks+'/'+manifest.currentPrCandidateVerification.mediaStudioMainShellChecks+'/'+manifest.currentPrCandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.currentPrCandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.currentPrCandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.currentPrCandidateVerification.anatomySkeletonParts+'/'+manifest.currentPrCandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.currentPrCandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 90 open; all release gates remain open.');
+console.log('Current main Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100.');
+console.log('Unresolved A-Z plan references: 35 named, 240 unnamed target slots; Registry apps without category: 0.');
+console.log('Base main acceptance: 0 fully accepted; 10 partial; 90 open. This evidence candidate adds Gallery as #11 partial and proposes 89 open; all nine gates remain open.');
+console.log('Gallery: 13/13 current-main browser checks; local image library and six prompt worlds verified; image-generation backend not configured.');
+console.log('Music Studio: three-zone main-shell layout, keyboard navigation and 390px mobile test 18/18 on merged PR #338 head.');
+console.log('Historical PR #289 evidence is pinned to '+manifest.historicalPr289Verification.codeTestedCommit+': 19/19 workflows successful before merge '+manifest.historicalPr289Verification.mergeCommitSha+'.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
