@@ -128,7 +128,7 @@ function scanAdded(records){
  candidates.forEach(scan);
 }
 function setActivity(studio,phase,detail){
- var normalized=phase==='idle'?'stopped':(phase==='writing'||phase==='generating'?'composing':phase);
+ var normalized=phase==='idle'?'stopped':(phase==='writing'||phase==='generating'||(studio==='music'&&phase==='rendering')?'composing':phase);
  return publish(studio,normalized,{detail:detail});
 }
 H.LiveProductionWorld={__version:'1.1.0',publish:publish,setActivity:setActivity,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe};
