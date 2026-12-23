@@ -272,6 +272,15 @@ try {
   assert.equal(savedSongDraft.bpm,103);
   assert.equal(savedSongDraft.language,'ku-kmr');
   assert.equal(savedSongDraft.genre,'ezidi');
+  assert.equal(savedSongDraft.duration,300);
+  assert.equal(savedSongDraft.creationMode,'lyrics-to-song');
+  assert.equal(savedSongDraft.style,'arabesk');
+  assert.equal(savedSongDraft.regionalForm,'halay');
+  assert.equal(savedSongDraft.voiceRange,'high');
+  assert.equal(savedSongDraft.voiceTone,'warm');
+  assert.equal(savedSongDraft.voiceDelivery,'singing');
+  assert.equal(savedSongDraft.voiceCount,1);
+  assert.equal(savedSongDraft.autoArrange,true);
   assert.ok(savedSongDraft.instruments.includes('tembur'));
   pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-song-local').click();
