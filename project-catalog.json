@@ -143,7 +143,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3776
+      "size": 3940
     },
     {
       "path": ".github/workflows/validate-hal-do-control.yml",
