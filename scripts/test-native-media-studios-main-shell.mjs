@@ -160,6 +160,58 @@ try {
       'The existing project/transport control must live exactly once in the right context rail: '+id);
   }
   pass('Music Studio uses a left editor navigator, full central workspace and right project/transport context without duplicated controls.');
+  // Verify that the editable artist identity, personal portrait and shared
+  // production world all work together inside the real HalDo shell.
+  await musicRoot.locator('[data-tab="song"]').click();
+  const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
+  await liveMusicWorld.waitFor({state:'visible'});
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),5,
+    'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
+    'The Music Studio Cyborg card must show the personal portrait.');
+  assert.equal(await liveMusicWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
+    'The shared music stage must retain the original HalDo logo.');
+
+  await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
+  await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
+  await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Künstlerprofil mit eigener Musikidentität.');
+  await musicRoot.locator('[data-artist-profile-field="avatarMode"]').selectOption('cyborg');
+  await musicRoot.locator('[data-artist-profile-status]').filter({hasText:'Künstlerprofil gespeichert'}).waitFor();
+  const persistedArtistProfile=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1').artistProfile);
+  assert.deepEqual(persistedArtistProfile,{
+    name:'HalDo Live Studio',
+    tagline:'Eine Stimme, viele Klangwelten.',
+    bio:'Künstlerprofil mit eigener Musikidentität.',
+    avatarMode:'cyborg'
+  });
+  await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
+  await musicRoot.locator('[data-living-avatar-open]').click();
+  const personalArtistAvatar=page.locator('[data-avatar-persona-root]').last();
+  await personalArtistAvatar.waitFor({state:'visible',timeout:10000});
+  const personalArtistAvatarPhoto=personalArtistAvatar.locator('[data-avatar-photo]');
+  await personalArtistAvatarPhoto.evaluate(image=>image.decode());
+  assert.ok(await personalArtistAvatarPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-selfie.webp')),
+    'The selected personal selfie must load from the real Pages-compatible asset path.');
+  const personalAvatarStage=personalArtistAvatar.locator('[data-avatar-stage]');
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-persona'),'cyborg');
+  const personalAvatarWindowId=await personalArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(personalAvatarWindowId,'The artist avatar must open through the shared window manager.');
+  await page.locator('.win-pro[id="'+personalAvatarWindowId+'"] .wc-close').click();
+  await personalArtistAvatar.waitFor({state:'detached'});
+  pass('Music Studio: artist profile persists and the selected personal portrait opens in the real shared Cyborg Avatar.');
+
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','composing',{detail:'Test: Songbearbeitung läuft.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='composing');
+  assert.match(await liveMusicWorld.locator('[data-hldp-detail]').innerText(),/Test: Songbearbeitung/);
+  assert.ok(await liveMusicWorld.locator('.hldp-world-member.is-active').count()>0,
+    'Music crew activity must follow the canonical composing status.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','ready',{detail:'Test: Produktion abgeschlossen.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='ready');
+  assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0,
+    'Music crew activity must stop when the canonical status returns to ready.');
+  pass('Music Live Production World: the canonical publish contract updates role activity and clears it after completion.');
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+
   await musicRoot.locator('[data-tab="arrangement"]').click();
   assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true');
   assert.ok((await musicRoot.locator('#hdms-panel').innerText()).includes('Arrangement-Timeline'),
@@ -302,6 +354,25 @@ try {
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
   await page.waitForTimeout(120);
+  const liveVideoWorld=videoRoot.locator('[data-live-production-world="video"]');
+  await liveVideoWorld.waitFor({state:'visible'});
+  assert.equal(await liveVideoWorld.locator('[data-hldp-role-card]').count(),5,
+    'Video Live Production World must show director, actors, camera team, editor and HalDo Cyborg.');
+  assert.equal(await liveVideoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
+    'The Video Studio Cyborg card must retain the personal portrait.');
+  assert.equal(await liveVideoWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
+    'The shared video stage must retain the original HalDo logo.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
+  assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
+  assert.match(await liveVideoWorld.locator('[data-hldp-role-card="actors"] [data-hldp-role-status]').innerText(),/Darsteller im Quellvideo/);
+  assert.ok(await liveVideoWorld.locator('.hldp-world-member.is-active').count()>0,
+    'Video preview activity must be reflected by the director, camera and Cyborg roles.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','ready',{detail:'Test: Vorschau abgeschlossen.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='ready');
+  assert.equal(await liveVideoWorld.locator('.hldp-world-member.is-active').count(),0);
+  pass('Video Live Production World: roles, source-only actors, original logo and canonical preview/ready states are verified.');
+
   const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(videoWindowId,'Video Studio root must resolve its actual .win-pro owner.');
   assert.equal(await videoRoot.evaluate(root => !!root.closest('.window')),false);
