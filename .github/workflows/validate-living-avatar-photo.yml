@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'visual-assets.json'
+      - 'assets/avatars/personal/**'
+      - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-living-identity.js'
+      - 'js/haldo-app-welcome-router.js'
       - 'js/haldo-welcome-motion.js'
       - 'scripts/test-living-avatar-photo-browser.mjs'
       - '.github/workflows/validate-living-avatar-photo.yml'
@@ -12,6 +17,11 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'visual-assets.json'
+      - 'assets/avatars/personal/**'
+      - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-living-identity.js'
+      - 'js/haldo-app-welcome-router.js'
       - 'js/haldo-welcome-motion.js'
       - 'scripts/test-living-avatar-photo-browser.mjs'
       - '.github/workflows/validate-living-avatar-photo.yml'

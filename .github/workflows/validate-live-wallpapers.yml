@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'visual-assets.json'
       - 'js/haldo-live-wallpaper.js'
       - 'assets/images/cosmic-wallpapers/**'
       - 'scripts/test-live-wallpaper-browser.mjs'
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'visual-assets.json'
       - 'js/haldo-live-wallpaper.js'
       - 'assets/images/cosmic-wallpapers/**'
       - 'scripts/test-live-wallpaper-browser.mjs'

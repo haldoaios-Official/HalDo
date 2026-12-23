@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+    "commit": "b42439277ebc58f1b1f32d5b2f020790f76564f8",
     "ref": "main"
   },
-  "fileCount": 1030,
+  "fileCount": 1034,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 136,
-    "documentation": 89,
+    "quality-tooling": 139,
+    "documentation": 90,
     "loaded-in-shell": 41,
     "repository-source": 174,
     "asset-unverified": 554,
@@ -143,7 +143,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3776
+      "size": 3940
     },
     {
       "path": ".github/workflows/validate-hal-do-control.yml",
@@ -171,14 +171,14 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1316
+      "size": 1374
     },
     {
       "path": ".github/workflows/validate-living-avatar-photo.yml",
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1267
+      "size": 1647
     },
     {
       "path": ".github/workflows/validate-media-studios.yml",
@@ -207,6 +207,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 4391
+    },
+    {
+      "path": ".github/workflows/validate-visual-assets.yml",
+      "type": "GitHub Actions Workflow",
+      "area": "Visual Asset Integrity",
+      "status": "quality-tooling",
+      "size": 2219
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
@@ -1544,6 +1551,13 @@
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
       "size": 16428
+    },
+    {
+      "path": "docs/HALDO_VISUAL_IDENTITY_AUDIT.md",
+      "type": "Markdown",
+      "area": "Visual Identity & Assets",
+      "status": "documentation",
+      "size": 7672
     },
     {
       "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
@@ -6824,6 +6838,13 @@
       "size": 1527
     },
     {
+      "path": "scripts/test-visual-assets-contract.mjs",
+      "type": "Node.js Test",
+      "area": "Visual Asset Integrity",
+      "status": "quality-tooling",
+      "size": 9089
+    },
+    {
       "path": "scripts/test-voice-memos-storage-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7109,6 +7130,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 6223
+    },
+    {
+      "path": "visual-assets.json",
+      "type": "JSON Asset Manifest",
+      "area": "Visual Identity & Assets",
+      "status": "quality-tooling",
+      "size": 11306
     },
     {
       "path": "voice-kurdisch.js",
