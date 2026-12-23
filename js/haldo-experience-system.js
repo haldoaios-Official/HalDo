@@ -353,6 +353,10 @@
       WINDOW_STYLE_PROPERTIES.forEach(function (property) { win.style.removeProperty(property); });
       delete win.dataset.haldoAppStyleApplied;
     }
+    if (win.dataset.haldoAppAccentApplied === "true") {
+      ["--haldo-style-accent","--haldo-style-line","--haldo-style-glow"].forEach(function(property){win.style.removeProperty(property);});
+      delete win.dataset.haldoAppAccentApplied;
+    }
     if (tokens) {
       win.dataset.haldoAppStyle = styleId;
       win.dataset.haldoAppStyleApplied = "true";
@@ -369,10 +373,6 @@
       Object.keys(values).forEach(function (property) { win.style.setProperty(property,values[property]); });
     } else {
       delete win.dataset.haldoAppStyle;
-    }
-    if (win.dataset.haldoAppAccentApplied === "true") {
-      ["--haldo-style-accent","--haldo-style-line","--haldo-style-glow"].forEach(function(property){win.style.removeProperty(property);});
-      delete win.dataset.haldoAppAccentApplied;
     }
     if (override.density && override.density !== "global") win.dataset.haldoAppDensity = override.density;
     else delete win.dataset.haldoAppDensity;
