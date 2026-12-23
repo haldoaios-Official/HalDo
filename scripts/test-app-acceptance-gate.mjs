@@ -189,7 +189,7 @@ assert.equal(musicShellSuite.workflowFile,'.github/workflows/validate-media-stud
 assert.equal(musicShellSuite.lastSuccessfulCommit,'c8c76558079ecc1b8a96f3891e201695b4491538');
 assert.equal(musicShellSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51314845453');
 assert.ok(musicShellSuite.verifiedScopes.some(scope=>/390 px/.test(scope)));
-assert.ok(musicShellSuite.note.includes('byte'));
+assert.ok(musicShellSuite.note.includes('identische Git-Blob-SHAs'));
 
 assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
 
