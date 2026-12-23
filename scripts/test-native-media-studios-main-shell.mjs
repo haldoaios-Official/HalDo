@@ -160,6 +160,14 @@ try {
       'The existing project/transport control must live exactly once in the right context rail: '+id);
   }
   pass('Music Studio uses a left editor navigator, full central workspace and right project/transport context without duplicated controls.');
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true');
+  assert.ok((await musicRoot.locator('#hdms-panel').innerText()).includes('Arrangement-Timeline'),
+    'The left navigation must switch the real central editor to the selected Arrangement view.');
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'false');
+  pass('Left-rail navigation switches the actual editor and exposes its single selected state.');
   const musicKey = 'music_studio_pro_v1';
   const musicBeforeFailure = await page.evaluate(key => localStorage.getItem(key), 'haldo_' + musicKey);
   await page.evaluate(key => {
