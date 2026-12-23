@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – Bildbriefing und Asset-Register
 
-**Stand:** 04.12.2026  
+**Stand:** 23.12.2026  
 **Zweck:** Dauerhafte Bild- und Stilvorgaben für HalDo OS und alle eigenständigen A–Z-Apps.
 
 ## 1. Verbindliche Markenregeln
@@ -8,7 +8,7 @@
 - Produktname: **HalDo AI OS Pro Max Professional**.
 - Marken-/Entwicklerhinweis: **Halil Donma · HalDo**.
 - Das vorhandene \`logo.png\` bleibt als Original unverändert. Keine neu generierte Illustration ersetzt es.
-- Vier persönliche Referenzbilder sind bereits als gespeicherte Bildreferenzen für künftige HalDo-Avatar-Bearbeitungen zugeordnet. Die Bilddateien selbst wurden noch nicht als Binärdateien in das öffentliche GitHub-Repository übertragen.
+- Vier persönliche Originalreferenzbilder sind als Quellen den HalDo-Avatar-Bearbeitungen zugeordnet. Die unveränderten hochauflösenden Original-JPEGs liegen weiterhin nicht im öffentlichen GitHub-Repository. **Vier separate, weboptimierte WebP-Anzeigederivate** sind dagegen bereits versioniert unter `assets/avatars/personal/` (jeweils 240 × 320 px) und werden von der gemeinsamen PersonalPhotoLibrary verwendet.
 - Die Freigabe zur Verwendung dieser vier Fotos als Avatar-/Bildreferenzen wurde am 03.12.2026 erteilt. Vor einem öffentlichen Upload der unveränderten Originaldateien den vorgesehenen öffentlichen Einsatz und die Ablage nochmals bewusst prüfen.
 - Bearbeitete/optimierte Ableitungen bleiben getrennte Dateien; Originale werden nie überschrieben.
 
@@ -17,7 +17,7 @@
 Die goldene Willkommensgestaltung ist nicht nur geplant, sondern hat bereits Code:
 - \`index.html\` v161 enthält den universellen Welcome-Overlay-Kern mit dynamischem App-Namen, App-Beschreibung und \`logo.png\` als Porträt.
 - Die Funktion \`wingSvg()\` zeichnet goldene Flügel; ein Halo und eine goldene Bühne bilden die Engel-Inszenierung.
-- Das System-Welcome wird beim OS-Start einmalig angezeigt. Normale App-Starts werden auf `main` **nicht global** durch das Welcome abgefangen; ein App-Welcome ist nur über die explizite `WelcomeExperience.openApp(app, callback)`-API möglich. Direkte `H.Launch`-Aufrufe starten die App regulär, ohne ein zweites Vollbild-Welcome.
+- Das System-Welcome wird beim OS-Start einmalig angezeigt. Zusätzlich wird `js/haldo-app-welcome-router.js` nach den App-Modulen geladen und legt sich als gemeinsamer Wrapper um den endgültigen `H.Launch`-Dispatcher. Für echte, startfähige Apps öffnet er dieselbe `WelcomeExperience.openApp(app, callback)`-Experience mit App-Name und Beschreibung; nach Bestätigung oder dem zugänglichen Überspringen wird der ursprüngliche Dispatcher genau einmal ausgeführt. Mehrfachstarts teilen ein einziges sichtbares App-Welcome. Solange das System-Welcome noch angezeigt wird, wird kein zweites Vollbild-Overlay darübergelegt. Nicht implementierte Registry-Einträge erhalten kein vorgeschobenes App-Welcome. Direkte interne Aufrufe außerhalb von `H.Launch` müssen separat geprüft werden.
 - \`js/haldo-welcome-motion.js\` v163 ergänzt eine goldene Sonne, Lichtkranz, Partikel und animierte Flügel.
 - \`js/haldo-angel-emblem.js\` v164 ergänzt einen goldenen Lichtring/Aura um das originale \`logo.png\`.
 
@@ -29,18 +29,18 @@ Die gemeinsame Living Identity/Identity Bridge ist in der Shell geladen; echte 3
 
 | Geplanter Dateiname | Motiv / Ansicht | Status |
 |---|---|---|
-| \`IMG-001-HalDo-Original-Portrait.jpeg\` | Frontalportrait, dunkler gemusterter Pullover | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
-| \`IMG-002-HalDo-Original-Seitenprofil.jpeg\` | Seitenprofil, heller Hoodie | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
-| \`IMG-003-HalDo-Original-Selfie.jpeg\` | Frontal-Selfie, heller gestreifter Hoodie | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
-| \`IMG-004-HalDo-Original-Dreiviertelprofil.jpeg\` | Dreiviertelprofil, dunkler gemusterter Pullover | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
+| `IMG-001-HalDo-Original-Portrait.jpeg` | Frontalportrait | Original-JPEG nicht öffentlich im Repository; WebP-Anzeigederivat `assets/avatars/personal/haldo-portrait.webp` vorhanden |
+| `IMG-002-HalDo-Original-Seitenprofil.jpeg` | Seitenprofil | Original-JPEG nicht öffentlich im Repository; WebP-Anzeigederivat `assets/avatars/personal/haldo-side-profile.webp` vorhanden |
+| `IMG-003-HalDo-Original-Selfie.jpeg` | Frontal-Selfie | Original-JPEG nicht öffentlich im Repository; WebP-Anzeigederivat `assets/avatars/personal/haldo-selfie.webp` vorhanden |
+| `IMG-004-HalDo-Original-Dreiviertelprofil.jpeg` | Dreiviertelprofil | Original-JPEG nicht öffentlich im Repository; WebP-Anzeigederivat `assets/avatars/personal/haldo-three-quarter-profile.webp` vorhanden |
 
-Vorgesehener Pfad für spätere Originaldateien: \`assets/avatars/originals/\`. Die vorhandenen gespeicherten Referenzen sind nicht gleichbedeutend mit vier tatsächlich im GitHub-Dateibaum vorhandenen JPEG-Dateien.
+Der vorgesehene Pfad für spätere Originaldateien bleibt `assets/avatars/originals/`. Die vier WebP-Anzeigederivate ersetzen nicht die unveränderten hochauflösenden Original-JPEG-Dateien; diese liegen weiterhin nicht im öffentlichen GitHub-Dateibaum.
 
 ## 4. Geplante Bildfamilien
 
 | ID | Bildfamilie | Verwendung | Status |
 |---|---|---|---|
-| IMG-001 | HalDo Originalportrait | Referenz, Originalidentität | Referenz gespeichert; Binärdatei nicht auf main |
+| IMG-001 | HalDo Originalportrait | Referenz, Originalidentität | Vier WebP-Anzeigederivate auf `main`; unveränderte hochauflösende Original-JPEGs nicht öffentlich |
 | IMG-002 | Goldener Engel / kosmischer Empfang | OS-Willkommen und App-Begrüßungen | SVG-/CSS-Engel bereits vorhanden; realistische persönliche Ableitung offen |
 | IMG-003 | Menschliche 2D-/3D-Avatar-Variante | Profil, Lernbegleiter, persönliche Präsenz | Geplant |
 | IMG-004 | Android-/Roboter-Variante | Cyborg-System und technische Apps | Geplant |
@@ -49,6 +49,15 @@ Vorgesehener Pfad für spätere Originaldateien: \`assets/avatars/originals/\`. 
 | IMG-007 | Videostudio-Performer | Darsteller/Moderator/Regie | Geplant |
 | IMG-008 | Anatomie-HalDo-Human | männlicher anatomischer Lernbegleiter | Geplant; persönliche Gesichtsschicht von medizinischem Modell getrennt halten |
 | IMG-009 | App-spezifische Welcome-Bilder | individuelle App-Starts | geplant; vorhandener v161-Welcome nutzt bereits eine dynamische App-Begrüßung |
+
+### 4.1 Fehlende 16:9-Welcome-Bühnenbilder
+
+Die folgenden zwei geplanten Bilddateien sind auf dem geprüften Main-Stand **noch nicht vorhanden** und dürfen nicht als integriert behandelt werden:
+
+- `assets/images/welcome/haldo-ai-os-overview.webp` – Gesamtmotiv für HalDo AI OS.
+- `assets/images/welcome/haldo-golden-angel-cosmos.webp` – Golden-Angel-/Kosmos-Motiv.
+
+Die vier vorhandenen 16:9-Kosmos-SVGs sind auswählbare Live-Wallpaper, aber kein Ersatz für diese zwei eigenständigen Welcome-Bühnenbilder. Bis die Bilddateien erstellt, bytegeprüft, in `visual-assets.json` registriert und in einem echten Desktop-/Mobil-Browser-Screenshot geprüft wurden, bleibt der Status offen.
 
 ## 5. Persönlicher Avatar und anatomische Grenze
 
