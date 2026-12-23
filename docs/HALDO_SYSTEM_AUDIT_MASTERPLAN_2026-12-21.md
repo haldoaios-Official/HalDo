@@ -2,7 +2,7 @@
 
 **Aktualisiert:** 23.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, Commit a1bb8e150849c97445985dade72db1ad6b0a9afa (nach PR #333; PR #305 ist bereits enthalten)  
+**Prüfbasis:** main, Commit 22414f27a5451dd3f3b634e8232bad8f902a1a1e (Merge PR #334; PR #305 und PR #334 sind enthalten)  
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -25,11 +25,11 @@ Das verbindliche Ziel:
 
 ## 2. Verifizierter Bestand auf main
 
-Die Zahlen beschreiben den nach PR #305 und den nachfolgenden Integrationen erneut geprüften Registry-/A–Z-Stand von `main`. Sie sind keine Fertigstellungsquote. Maßgeblich ist der Main-Inventarlauf vom 23.12.2026 auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa`; offene PR-Kandidaten werden davon getrennt bewertet.
+Die Zahlen beschreiben den aktuellen Registry-/A–Z-Stand von `main` nach PR #305 und PR #334. Sie sind keine Fertigstellungsquote. Der vollständige Inventarlauf auf dem unmittelbaren Vorgänger `a1bb8e150849c97445985dade72db1ad6b0a9afa` bestätigte den identischen Registry-/A–Z-Bestand; nach dem reinen Galerie-Merge läuft die commitgenaue Main-Wiederholungsprüfung separat. Offene PR-Kandidaten werden davon getrennt bewertet.
 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
-| Main-Prüfbasis | `a1bb8e150849c97445985dade72db1ad6b0a9afa` | Main nach PR #333; PR #305 bereits integriert |
+| Main-Prüfbasis | `22414f27a5451dd3f3b634e8232bad8f902a1a1e` | Main nach PR #334; PR #305 ebenfalls integriert |
 | Registry | 100 eindeutige Apps | 72 Basis-Einträge + 28 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
 | Eindeutige Kategorie-Zuordnungen | 135 | 120 statische + 14 modul-eigene + 1 System-Center-Zuordnung |
@@ -45,12 +45,13 @@ Die Zahlen beschreiben den nach PR #305 und den nachfolgenden Integrationen erne
 
 PR #305 („DataVault und Professional Suite“) wurde am **22.12.2026 um 06:02 UTC** gemergt. Merge-Commit: `b5b7be3ba4706b57951f4cde3d8a71c906f5687b`. Die vier IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` gehören damit zum aktuellen Main-Bestand und dürfen nicht länger als offene Kandidaten geführt werden.
 
-Der aktuelle Main-Inventarlauf vom 23.12. bestätigt 100 eindeutige Registry-Apps und 135 eindeutige A–Z-Zuordnungen. Der alte PR-#305-Kandidatenstatus ist historisch; die oben ausgewiesenen Zahlen stammen aus dem aktuellen Main-Prüflauf.
+Der erfolgreiche Vorgänger-Inventarlauf vom 23.12. (Commit `a1bb8e...`) bestätigt 100 eindeutige Registry-Apps und 135 eindeutige A–Z-Zuordnungen. PR #334 wurde am 23.12.2026 um 10:25:53 UTC gemergt (Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e`). Er ergänzt sechs kreative Bildwelten in der vorhandenen Galerie, ändert aber weder Registry-ID noch Kategoriezuordnung. Die anschließende Main-Inventarwiederholung läuft separat; ihr Ergebnis wird erst nach Abschluss als Nachweis für exakt diesen Merge-Commit eingetragen. Der alte PR-#305-Kandidatenstatus ist historisch.
 
 ### 2.1 Nachweise und Grenzen
 
-- **Aktueller Main-Nachweis 23.12.2026:** GitHub Actions Run [51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa` ist mit **92/92 Schritten erfolgreich**. Der Registry-Audit prüfte alle 100 Live-Apps in Desktop- und Mobile-Chromium; 0 doppelte App-IDs, 0 doppelte A–Z-Platzierungen und 0 Live-Apps ohne Kategorie. Der zugehörige Main-Push hatte 14/14 Projekt-Workflows erfolgreich abgeschlossen.
-- **Aktuelle Abnahmegrenze:** Der gleiche Main-Inventarlauf weist 0 vollständig freigegebene Apps, 10 teilweise browsergetestete Apps und 90 Apps mit offener app-spezifischer Abnahme aus. Alle neun individuellen Release-Gates bleiben offen. Die 92/92 CI-Schritte sind kein pauschaler Produktfreigabenachweis.
+- **Vollständiger Vorgänger-Nachweis 23.12.2026:** GitHub Actions Run [51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa` bestand mit **92/92 Schritten**; alle 14 zugehörigen Main-Push-Workflows waren erfolgreich. Der Registry-Audit prüfte 100 Live-Apps in Desktop- und Mobile-Chromium; 0 doppelte App-IDs, 0 doppelte A–Z-Platzierungen und 0 Live-Apps ohne Kategorie.
+- **Main-Nachprüfung nach PR #334:** Der commitgenaue Inventarlauf ist [51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463). Zum Zeitpunkt dieser Aktualisierung läuft dieser Workflow noch; daher wird sein Ergebnis nicht vorweggenommen. Der Gallery-PR-Head bestand vor dem Merge den Gallery-Browsertest mit 13/13 sowie den vollständigen Inventarworkflow mit 92/92.
+- **Konservative Abnahmegrenze:** Der vollständige Vorgänger-Inventarlauf weist 0 vollständig freigegebene Apps, 10 teilweise browsergetestete Apps und 90 Apps mit offener app-spezifischer Abnahme aus. Die neuen sechs Gallery-Bildwelten erhalten einen eigenen technischen Nachweis, aber keine automatische Hochstufung des gesamten Galerie-Produkts. Alle neun individuellen Release-Gates bleiben offen. CI-Schritte sind keine pauschale Produktfreigabe.
 
 - PR #296 hat die Entwicklerwerkzeuge in die kanonische App **HalDo Entwickler Pro Max** mit der stabilen ID devtools zusammengeführt.
 - Der Workbench-Browservertrag bestand auf dem damaligen PR-Head mit 13/13 Checks; der aktuelle Main-Inventarlauf prüfte die kanonische Workbench erneut.
@@ -67,7 +68,7 @@ Das vorhandene Abnahmemanifest muss vor einer Release-Entscheidung synchronisier
 - Ein später gespeicherter PR-Kandidatssnapshot verweist auf PR #289 und zählt 96 Apps, 10 teilweise geprüfte Apps und 86 offene Apps. Das ist kein neuer aktueller Main-Snapshot.
 - Das Evidenzregister enthält zehn partielle App-Datensätze; devtools hat einen eigenen Browsernachweis, ist aber noch nicht als vollständiger App-Abnahmedatensatz verankert.
 - Das Acceptance-Gate enthält noch historische Aussagen wie „main bleibt 95 bis zum Merge“. Diese Aussage ist veraltet und muss mit dem aktuellen Main-Commit synchronisiert werden.
-- Der Projektkatalog auf main enthält 1.030 Dateien. Der Main-Inventarlauf vom 23.12. prüfte, dass jede getrackte Repository-Datei genau einmal vorhanden ist und alle Bytegrößen sowie Statussummen mit dem Checkout übereinstimmen.
+- Der Projektkatalog auf main enthält 1.030 Dateien. Der erfolgreiche Vorgänger-Inventarlauf vom 23.12. prüfte jede getrackte Datei genau einmal sowie alle Bytegrößen und Statussummen. PR #334 aktualisierte vier Galerie-/Test-/Dokumentationsdateien im Projektkatalog; dessen Größen wurden in demselben PR neu berechnet. Die genaue Wiederholungsprüfung auf dem Merge-Commit läuft in Run 51309077463.
 
 **Entscheidung:** Vor einer Produktfreigabe muss ein einziger aktueller Main-Snapshot erzeugt werden. Registry, A–Z, partielle Apps, vollständig akzeptierte Apps und offene Gates müssen aus exakt demselben Commit stammen. Alte PR-Kandidaten bleiben historische Evidenz und dürfen nicht als aktueller Main-Stand ausgegeben werden.
 
