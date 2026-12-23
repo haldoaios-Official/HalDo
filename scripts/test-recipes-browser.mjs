@@ -172,10 +172,15 @@ try{
   assert.ok(windowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),windowId);
   await launchAndAccept(page,'recipe-scaler');
-  const scalerRoot=page.locator('.haldo-recipes-root').last();
+  // A closed window may remain as a hidden shell node in the shared manager.
+  // Select the live workspace by its scale-panel content, not DOM order.
+  const scalerRoot=page.locator('.haldo-recipes-root').filter({hasText:'Portionen anpassen'}).last();
   await scalerRoot.waitFor({state:'visible',timeout:10000});
-  assert.equal(await scalerRoot.locator('[data-rs-tab="scale"]').getAttribute('aria-current'),'page');
+  assert.equal(await scalerRoot.locator('[data-rs-tab="scale"]').getAttribute('aria-current'),'page',
+    'The recipe-scaler registry ID must open with the portions tab active.');
   assert.ok((await scalerRoot.locator('[data-rs-scale-recipe]').inputValue()).length>0);
+  const scalerWindowTitle=await scalerRoot.evaluate(node=>node.closest('.win-pro,.window')?.querySelector('.win-title,.window-title')?.textContent||'');
+  assert.match(scalerWindowTitle,/Portionsskalierung/,'The scaler route must open the correct managed window title.');
   pass('Die bestehende recipe-scaler-ID startet direkt denselben Workspace im Portionsmodus.');
 
   await page.reload({waitUntil:'domcontentloaded'});
