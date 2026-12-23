@@ -123,7 +123,7 @@
       "path": "assets/images/cosmic-wallpapers/blue-galaxy-earthrise.svg",
       "format": "image/svg+xml",
       "role": "cosmic-wallpaper",
-      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "status": "selectable-local-live-wallpaper",
       "byteLength": 20311,
       "gitBlobSha1": "3529f6506fe46b834692a05493816825703815a9",
       "alt": "Blaue Galaxie und Erde bei einem kosmischen Sonnenaufgang",
@@ -134,7 +134,7 @@
       "path": "assets/images/cosmic-wallpapers/earth-galaxy-horizon.svg",
       "format": "image/svg+xml",
       "role": "cosmic-wallpaper",
-      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "status": "selectable-local-live-wallpaper",
       "byteLength": 20458,
       "gitBlobSha1": "dc490d290acaa0279b0dfb32cce3a5f03ee39634",
       "alt": "Erde und Galaxie über einem leuchtenden Horizont",
@@ -145,7 +145,7 @@
       "path": "assets/images/cosmic-wallpapers/golden-nebula-world.svg",
       "format": "image/svg+xml",
       "role": "cosmic-wallpaper",
-      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "status": "selectable-local-live-wallpaper",
       "byteLength": 20520,
       "gitBlobSha1": "b0b686f78c309b912bf851d992b3498c72069d7a",
       "alt": "Goldene Nebel und kosmische Welt",
@@ -156,7 +156,7 @@
       "path": "assets/images/cosmic-wallpapers/milky-way-ringworld.svg",
       "format": "image/svg+xml",
       "role": "cosmic-wallpaper",
-      "status": "catalogued-not-directly-referenced-by-main-shell",
+      "status": "selectable-local-live-wallpaper",
       "byteLength": 20510,
       "gitBlobSha1": "e2c2f6386fa473f8cf185499f94c136bd9120e25",
       "alt": "Milchstraße mit Ringwelt",
@@ -214,6 +214,15 @@
       "byteLength": 3613,
       "gitBlobSha1": "19d2e8e1c0dc647bcf2ccf0e9256f6c4e404ea44",
       "description": "Gemeinsamer App-Start-Router; verhindert gestapelte Welcome-Overlays."
+    },
+    {
+      "path": "js/haldo-live-wallpaper.js",
+      "role": "shared-live-wallpaper-selector",
+      "status": "loaded-by-main-shell",
+      "byteLength": 14174,
+      "gitBlobSha1": "80f9f1af0b2362fcb8e13377de5f396f269b043a",
+      "reducedMotionSupported": true,
+      "description": "Gemeinsame Wallpaper-Auswahl mit dem originalen 3D-Kosmos als Standard, vier lokalen SVG-Bildwelten, lokaler Galerie-Integration und persistenter Geräteauswahl."
     }
   ],
   "excludedAssets": [
@@ -252,11 +261,11 @@
   ],
   "boundaries": [
     "The four personal WebP files are optimized display derivatives; the high-resolution original JPEG sources are not published in this repository.",
-    "The four cosmic SVG wallpapers are tracked and locally self-contained; they are not directly wired into the main Welcome by this catalog.",
     "A portrait, concept image, avatar UI or individual anatomy bone is not a complete personal 3D avatar.",
     "No screenshot-based desktop/mobile visual acceptance is claimed by this integrity manifest.",
     "cyborg.png is a tracked repository concept image and is not directly referenced by the current main-shell index.",
     "earth.png is quarantined: its first bytes are JPEG signature FFD8FF although the extension is .png. It is not referenced by the current main shell or PersonalPhotoLibrary and must not be treated as a verified PNG.",
-    "haldo-face.jpg remains separately quarantined because a prior byte-level audit recorded an ISO-BMFF/HEIC-like header despite its .jpg suffix."
+    "haldo-face.jpg remains separately quarantined because a prior byte-level audit recorded an ISO-BMFF/HEIC-like header despite its .jpg suffix.",
+    "The four cosmic SVG wallpapers are selectable options in the shared LiveWallpaper picker, not the automatically active default Welcome image; the original generated 3D solar system remains the default."
   ]
 }
