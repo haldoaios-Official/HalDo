@@ -446,6 +446,7 @@
         }
         stopStreamTracks(stream);
         updateMicrophoneUi('idle','Mikrofon ist aus. Nicht gespeicherte Aufnahme wurde verworfen.');
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Mikrofonaufnahme wurde verworfen; es wurde keine Datei gespeichert.'});
       }
       function stopMicrophoneRecording(discard){
         if(recordingStarting&&!mediaRecorder){
@@ -499,6 +500,7 @@
             var error=event&&event.error;
             cancelMicrophoneRecording();
             say('Mikrofonaufnahme fehlgeschlagen: '+String(error&&error.message||'Audioaufnahme wurde vom Browser beendet.'));
+            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:String(error&&error.message||'Audioaufnahme wurde vom Browser beendet.')});
           };
           active.onstop=function(){
             var chunks=recordingChunks.slice(),blobType=active.mimeType||(chunks.find(function(chunk){return chunk.type;})||{}).type||'audio/webm';
@@ -511,6 +513,7 @@
             if(recordingBlob.size<44){
               updateMicrophoneUi('idle','Die Aufnahme enthält zu wenige Audiodaten. Es wurde keine Datei gespeichert.');
               say('Mikrofonaufnahme leer oder zu kurz; bitte erneut aufnehmen.');
+              if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Mikrofonaufnahme leer oder zu kurz.'});
               return;
             }
             var lower=String(recordingBlob.type||'').toLowerCase();
@@ -518,13 +521,16 @@
             var stamp=new Date().toISOString().replace(/[:.]/g,'-');
             var file;
             try{file=new File([recordingBlob],'HalDo-Mikrofon-'+stamp+'.'+extension,{type:recordingBlob.type||'audio/'+extension,lastModified:Date.now()});}
-            catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);return;}
-            importAudioFile(file);
+            catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:error.message});return;}
+            importAudioFile(file).then(function(assetId){
+              if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',assetId?'recorded':'error',{detail:assetId?'Mikrofonaufnahme lokal in der Audio-Bibliothek gespeichert.':'Mikrofonaufnahme konnte nicht dauerhaft gespeichert werden.'});
+            });
           };
           active.start(250);
           recordingStarting=false;
           updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
           say('Mikrofonaufnahme läuft. Mit „Aufnahme beenden“ wird sie lokal gespeichert.');
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','recording',{detail:'MediaRecorder · lokale Mikrofonspur'});
           // Stop automatically before the existing 180-second import limit.
           recordingGuardTimer=setTimeout(function(){
             if(token!==recordingToken)return;
@@ -538,7 +544,7 @@
           if(recordingStream===stream)recordingStream=null;
           recordingChunks=[];recordingBytes=0;recordingStarting=false;clearRecordingGuard();
           var reason=error&&error.name==='NotAllowedError'?'Mikrofonzugriff wurde nicht erlaubt.':error&&error.name==='NotFoundError'?'Kein Mikrofon gefunden.':error&&error.name==='NotReadableError'?'Das Mikrofon ist bereits belegt oder nicht lesbar.':'Mikrofonaufnahme konnte nicht gestartet werden: '+String(error&&error.message||error);
-          if(token===recordingToken&&!closed){updateMicrophoneUi('idle',reason);say(reason);}
+          if(token===recordingToken&&!closed){updateMicrophoneUi('idle',reason);say(reason);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:reason});}
         }finally{
           if(token===recordingToken)recordingStarting=false;
         }
@@ -954,6 +960,7 @@
         say(projectSaved
           ? 'Lokaler Instrumental-Entwurf erstellt und gespeichert: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.'
           : 'Lokaler Instrumental-Entwurf ist im offenen Fenster erstellt, aber NICHT dauerhaft gespeichert. Bitte exportiere das Projekt, bevor du das Fenster schließt. Es wurde keine KI-Singstimme erzeugt.');
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','drafted',{detail:'Vier bearbeitbare Patterns · 8 Takte · Piano-Roll-Noten · kein KI-Gesang'});
       }
       function collectSongDraft(){
         var draft=state.songDraft||cleanSongDraft(null);

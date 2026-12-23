@@ -172,6 +172,8 @@ try {
   pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'drafted');
   const localInstrumental=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     const byId=new Map(project.patterns.map(pattern=>[pattern.id,pattern.name]));
@@ -448,13 +450,19 @@ try {
   const micStop=reopenedWithAudio.locator('#hdms-mic-stop');
   const micCancel=reopenedWithAudio.locator('#hdms-mic-cancel');
   const micFeedback=reopenedWithAudio.locator('#hdms-mic-status');
+  const reopenedWorld=reopenedWithAudio.locator('[data-live-production-world="music"]');
+  await reopenedWorld.waitFor({state:'visible'});
   assert.equal(await micStart.isEnabled(),true);
   await micStart.click();
   await micFeedback.filter({hasText:'Aufnahme läuft'}).waitFor();
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Mikrofonaufnahme läuft'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'recording');
   await page.waitForTimeout(700);
   assert.equal(await micStop.isEnabled(),true);
   await micStop.click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio importiert und lokal gespeichert: HalDo-Mikrofon-'}).waitFor({timeout:20000});
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Mikrofonaufnahme abgeschlossen'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'recorded');
   assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
   const recordedAsset=await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
@@ -483,6 +491,8 @@ try {
   await page.waitForTimeout(300);
   await micCancel.click();
   await micFeedback.filter({hasText:'verworfen'}).waitFor();
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'stopped');
   await page.waitForTimeout(300);
   assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
   const allStreamsEnded=await page.evaluate(()=>window.__haldoMicStreams.length===2&&window.__haldoMicStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended')));
@@ -985,6 +995,8 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Videoquelle importiert'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'imported');
 
 
   try {

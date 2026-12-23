@@ -4,18 +4,18 @@ var H=window.HalDo=window.HalDo||{};
 if(H.LiveProductionWorld&&H.LiveProductionWorld.__version)return;
 var states={music:{studio:'music',phase:'ready',detail:'',updatedAt:Date.now()},video:{studio:'video',phase:'ready',detail:'',updatedAt:Date.now()}};
 var subscribers=[];
-var labels={ready:'Bereit',composing:'Komposition',playing:'Musikwiedergabe',recording:'Aufnahme',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
+var labels={ready:'Bereit',composing:'Komposition',drafted:'Entwurf erstellt',playing:'Musikwiedergabe',recording:'Aufnahme',recorded:'Aufnahme abgeschlossen',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
 var roles={
  music:[
-  {id:'vocals',icon:'🎤',title:'Gesang',role:'Sängerin / Sänger',fallback:'KI-Singstimme ist noch nicht verbunden.',active:['recording'],messages:{recording:'Deine Mikrofonaufnahme läuft. Es ist keine KI-Singstimme.'}},
+  {id:'vocals',icon:'🎤',title:'Mikrofon / Gesang',role:'Lokale Audioaufnahme',fallback:'Eine KI-Singstimme ist noch nicht verbunden.',active:['recording','recorded'],messages:{recording:'Deine echte Mikrofonaufnahme läuft.',recorded:'Deine Aufnahme wurde lokal gespeichert.'}},
   {id:'musicians',icon:'🎹',title:'Musikerinnen & Musiker',role:'Instrumentalspuren',fallback:'Lokale Synth-/Drum-Spuren im Sequencer.',active:['playing'],messages:{playing:'Die lokalen Instrumentalspuren werden abgespielt.'}},
-  {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.'}},
+  {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing','drafted'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.',drafted:'Vier bearbeitbare Patterns und acht Takte wurden erstellt.'}},
   {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing'],messages:{playing:'Der lokale Web-Audio-Mix läuft.'}},
-  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','recording','composing','error'],messages:{playing:'Koordiniert die laufende Musikwiedergabe.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',composing:'Koordiniert den lokalen Songentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','recording','recorded','composing','drafted','error'],messages:{playing:'Koordiniert die laufende Musikwiedergabe.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',recorded:'Die lokale Mikrofonaufnahme wurde gespeichert.',composing:'Koordiniert den lokalen Songentwurf.',drafted:'Koordiniert den fertigen lokalen Instrumentalentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
  ],
  video:[
   {id:'director',icon:'🎬',title:'Regie',role:'Projekt & Szenenfolge',fallback:'Projektname, Clip-Reihenfolge und Schnittplanung.',active:['preview','rendering'],messages:{preview:'Überwacht die aktuelle Clip-Vorschau.',rendering:'Prüft die aktive Exportfolge.'}},
-  {id:'actors',icon:'🎭',title:'Darsteller',role:'Im Quellmaterial',fallback:'Zu sehen sind Figuren aus importierten Videos.',active:[],messages:{preview:'Sichtbar sind ausschließlich Darsteller im Quellvideo.',rendering:'Das importierte Quellmaterial wird verarbeitet.'}},
+  {id:'actors',icon:'🎭',title:'Darsteller',role:'Im Quellmaterial',fallback:'Darsteller aus importiertem Quellmaterial; kein KI-Schauspieler verbunden.',active:[],messages:{preview:'Sichtbar sind ausschließlich Darsteller im Quellvideo.',rendering:'Das importierte Quellmaterial wird verarbeitet.'}},
   {id:'camera',icon:'📹',title:'Kamera',role:'Bild & Vorschau',fallback:'Lokale Videovorschau aus importierten Quelldateien.',active:['preview','rendering'],messages:{preview:'Das Quellvideo läuft in der Vorschau.',rendering:'Quellframes werden in den WebM-Export übernommen.'}},
   {id:'editor',icon:'✂️',title:'Schnitt & Postproduktion',role:'Timeline & Export',fallback:'Clips, Trimmung, Titel und WebM-Export.',active:['rendering'],messages:{rendering:'Der WebM-Export wird tatsächlich gerendert.'}},
   {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['preview','rendering','error'],messages:{preview:'Koordiniert die laufende Videovorschau.',rendering:'Koordiniert den aktiven WebM-Export.',error:'Meldet einen Fehler aus dem Videostudio.'}}
@@ -25,6 +25,8 @@ function statusText(studio,phase){
  if(studio==='music'){
   if(phase==='playing')return'Musikwiedergabe läuft';
   if(phase==='recording')return'Mikrofonaufnahme läuft';
+  if(phase==='recorded')return'Mikrofonaufnahme abgeschlossen';
+  if(phase==='drafted')return'Lokaler Instrumental-Entwurf erstellt';
   if(phase==='composing')return'Lokaler Songentwurf wird erstellt';
   if(phase==='stopped')return'Wiedergabe gestoppt';
   if(phase==='error')return'Musikstudio meldet einen Fehler';
@@ -57,11 +59,12 @@ function publish(studio,phase,options){
  if(!states[studio]||!Object.prototype.hasOwnProperty.call(labels,phase))return false;
  options=options||{};states[studio]={studio:studio,phase:phase,detail:String(options.detail||'').slice(0,180),updatedAt:Date.now()};
  renderAll(studio);var data=snapshot(studio);
- subscribers.slice().forEach(function(fn){try{fn(data);}catch(e){console.error('HalDo Live Production subscriber:',e);}});
+ var all={music:snapshot('music'),video:snapshot('video')};
+ subscribers.slice().forEach(function(fn){try{fn(all,data);}catch(e){console.error('HalDo Live Production subscriber:',e);}});
  try{if(typeof window.CustomEvent==='function')document.dispatchEvent(new CustomEvent('haldo:live-production:update',{detail:data}));}catch(e){}
  return true;
 }
-function subscribe(fn){if(typeof fn!=='function')return function(){};subscribers.push(fn);try{fn({music:snapshot('music'),video:snapshot('video')});}catch(e){}return function(){var i=subscribers.indexOf(fn);if(i>=0)subscribers.splice(i,1);};}
+function subscribe(fn){if(typeof fn!=='function')return function(){};subscribers.push(fn);try{fn({music:snapshot('music'),video:snapshot('video')},null);}catch(e){}return function(){var i=subscribers.indexOf(fn);if(i>=0)subscribers.splice(i,1);};}
 function styles(){
  if(document.getElementById('haldo-live-production-world-style'))return;
  var s=document.createElement('style');s.id='haldo-live-production-world-style';

@@ -174,6 +174,7 @@
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:clip.name});
           persist();
           renderClips();
         };
@@ -185,6 +186,7 @@
           probe.removeAttribute('src');
           probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'Datei kann nicht decodiert werden: ' + clip.name});
           renderClips();
         };
         probe.src = url;
@@ -284,6 +286,7 @@
                 window.setTimeout(function () { advancing = false; playClip(index + 1, true); }, 80);
               } else {
                 advancing = false; say('Clip-Vorschau beendet: ' + c.name);
+                if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Clip-Vorschau beendet: ' + c.name});
               }
             }
           };
