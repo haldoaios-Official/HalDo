@@ -178,11 +178,23 @@ try {
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
   assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
   await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
+  await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Music');
+  await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Musik aus einer gemeinsamen Identität.');
+  await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Persönliches Künstlerprofil für HalDo.');
+  await musicRoot.locator('[data-artist-profile-field="avatarMode"]').selectOption('cyborg');
+  await musicRoot.locator('[data-artist-profile-status]').filter({hasText:'Künstlerprofil gespeichert'}).waitFor();
+  const savedArtistProfile=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistProfile);
+  assert.deepEqual(savedArtistProfile,{
+    name:'HalDo Music',
+    tagline:'Musik aus einer gemeinsamen Identität.',
+    bio:'Persönliches Künstlerprofil für HalDo.',
+    avatarMode:'cyborg'
+  });
   await musicRoot.locator('[data-living-avatar-open]').click();
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1);
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
   assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
-  pass('Music Studio: the saved artist portrait opens in the canonical photo-backed LivingAvatar.');
+  pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
     'The AI song composer must expose five-minute and ten-minute durations.');
