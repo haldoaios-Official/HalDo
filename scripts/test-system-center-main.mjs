@@ -209,6 +209,13 @@ try {
   const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
   assert.equal(await scientificButton.count(),1,'Scientific Calc must have one canonical AppStore launch action.');
   await scientificButton.click();
+  const scientificWelcome=page.locator('#haldo-v161-welcome');
+  await page.waitForFunction(()=>{
+    const node=document.getElementById('haldo-v161-welcome');
+    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='scientific';
+  },null,{timeout:10000});
+  await scientificWelcome.locator('.h161-button').click();
+  await scientificWelcome.waitFor({state:'detached',timeout:10000});
   const scientificWindowCandidate = page.locator('#winLayer .win-pro').last();
   await scientificWindowCandidate.locator('[data-calc-pad-sci]').waitFor({state:'visible',timeout:5000});
   const scientificWindowId = await scientificWindowCandidate.getAttribute('id');

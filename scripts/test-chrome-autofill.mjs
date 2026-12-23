@@ -41,6 +41,9 @@ async function launch(page,appId,selector){
   const startupWelcome=page.locator('#haldo-v161-welcome');
   if(await startupWelcome.count()&&!(await startupWelcome.getAttribute('data-haldo-app-welcome'))){
     await startupWelcome.locator('.h161-button').first().click();
+    // The global startup Welcome owns the shared overlay until its exit completes.
+    // Wait for that handoff before requesting a separate app-specific Welcome.
+    await startupWelcome.waitFor({state:'detached',timeout:10000});
   }
   await page.evaluate(id=>{
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');

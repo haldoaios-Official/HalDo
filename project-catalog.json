@@ -6310,7 +6310,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 183069
+      "size": 183300
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6380,7 +6380,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20060
+      "size": 20323
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
@@ -6464,7 +6464,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7825
+      "size": 8057
     },
     {
       "path": "scripts/test-clone-cloud-safety-browser.mjs",
@@ -6772,7 +6772,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27888
+      "size": 28308
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
