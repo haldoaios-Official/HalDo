@@ -249,8 +249,8 @@
           margin:0 auto;border-radius:22px;overflow:hidden
         }
         /* Keep the decorative atmosphere inside the phone-sized portrait stage. */
-        #${OVERLAY_ID} .h163-stars{inset:0;width:100%;height:100%}
-        #${OVERLAY_ID} .h163-galaxy{inset:0;transform:rotate(-18deg)}
+        #${OVERLAY_ID} .h163-stars{inset:0;width:100%!important;height:100%!important}
+        #${OVERLAY_ID} .h163-galaxy{inset:0;transform:none}
         #${OVERLAY_ID} .h161-portrait{width:clamp(170px,42vw,240px);height:clamp(170px,42vw,240px)}
         #${OVERLAY_ID} .h161-stage .h164-emblem{width:clamp(180px,46vw,250px)!important}
         #${OVERLAY_ID} .h164-peacock-fan{width:min(95vw,450px);max-width:100%}
@@ -442,14 +442,16 @@
     var rect,ratio= Math.min(window.devicePixelRatio||1,2),particles=[],frame=0,stopped=false;
     function resize(){
       rect=stage.getBoundingClientRect();
-      canvas.width=Math.max(1,Math.floor(rect.width*ratio));
-      canvas.height=Math.max(1,Math.floor(rect.height*ratio));
-      canvas.style.width=rect.width+"px";
-      canvas.style.height=rect.height+"px";
+      var stageWidth=stage.clientWidth||rect.width;
+      var stageHeight=stage.clientHeight||rect.height;
+      canvas.width=Math.max(1,Math.floor(stageWidth*ratio));
+      canvas.height=Math.max(1,Math.floor(stageHeight*ratio));
+      canvas.style.width=stageWidth+"px";
+      canvas.style.height=stageHeight+"px";
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      var count=Math.max(34,Math.min(88,Math.round(rect.width/8)));
+      var count=Math.max(34,Math.min(88,Math.round(stageWidth/8)));
       particles=Array.from({length:count},function(){
-        return {x:Math.random()*rect.width,y:Math.random()*rect.height,
+        return {x:Math.random()*stageWidth,y:Math.random()*stageHeight,
           r:.45+Math.random()*1.55,a:.18+Math.random()*.65,
           v:.08+Math.random()*.32,phase:Math.random()*Math.PI*2,
           gold:Math.random()>.42};
@@ -457,7 +459,7 @@
     }
     function draw(){
       if(stopped||!root.isConnected){stopped=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);return;}
-      var w=rect.width,h=rect.height;
+      var w=stage.clientWidth||rect.width,h=stage.clientHeight||rect.height;
       ctx.clearRect(0,0,w,h);
       var t=performance.now()/1000;
       particles.forEach(function(p){
