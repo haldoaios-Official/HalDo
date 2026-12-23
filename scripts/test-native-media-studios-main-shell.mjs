@@ -131,6 +131,35 @@ try {
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
     'The real production host must not be mistaken for the legacy .window host.');
 
+  const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
+    const rect = selector => {
+      const node = shell.querySelector(selector);
+      const box = node.getBoundingClientRect();
+      return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:node.clientWidth};
+    };
+    return {
+      display:getComputedStyle(shell).display,
+      nav:rect('[data-hdms-area="navigation"]'),
+      editor:rect('[data-hdms-area="editor"]'),
+      context:rect('[data-hdms-area="context"]'),
+      shellWidth:shell.clientWidth,
+      shellScrollWidth:shell.scrollWidth
+    };
+  });
+  assert.equal(musicDesktopLayout.display,'grid','Music Studio must use the shared three-zone workspace layout.');
+  assert.ok(musicDesktopLayout.nav.width>=160&&musicDesktopLayout.editor.width>=430&&musicDesktopLayout.context.width>=215,
+    'Music Studio left navigation, central editor and right context must have usable desktop widths: '+JSON.stringify(musicDesktopLayout));
+  assert.ok(musicDesktopLayout.nav.right<=musicDesktopLayout.editor.left+2&&musicDesktopLayout.editor.right<=musicDesktopLayout.context.left+2,
+    'Music Studio zones must remain ordered left-to-right without overlap: '+JSON.stringify(musicDesktopLayout));
+  assert.ok(musicDesktopLayout.shellScrollWidth<=musicDesktopLayout.shellWidth+1,
+    'Music Studio desktop workspace must not overflow horizontally: '+JSON.stringify(musicDesktopLayout));
+  assert.equal(await musicRoot.locator('[data-hdms-area="navigation"] [data-tab]').count(),7,
+    'Every existing editor must be reachable exactly once from the left rail.');
+  for(const id of ['hdms-project-name','hdms-bpm','hdms-bars','hdms-project-export','hdms-project-import-trigger','hdms-portable-export','hdms-portable-import-trigger','hdms-play','hdms-stop','hdms-clear','hdms-demo','hdms-status']){
+    assert.equal(await musicRoot.locator('[data-hdms-area="context"] #'+id).count(),1,
+      'The existing project/transport control must live exactly once in the right context rail: '+id);
+  }
+  pass('Music Studio uses a left editor navigator, full central workspace and right project/transport context without duplicated controls.');
   const musicKey = 'music_studio_pro_v1';
   const musicBeforeFailure = await page.evaluate(key => localStorage.getItem(key), 'haldo_' + musicKey);
   await page.evaluate(key => {
@@ -157,6 +186,42 @@ try {
   await musicRoot.waitFor({state:'detached'});
   await page.locator('.win-pro[id="' + musicWindowId + '"]').waitFor({state:'detached'});
   pass('Music Studio: sein reales HalDo-Fenster kann geschlossen werden; die App-Ansicht wird entfernt.');
+
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(() => window.HalDo.MusicStudio.open());
+  const mobileMusicRoot=page.locator('.hdms-root').last();
+  await mobileMusicRoot.waitFor({state:'visible'});
+  await mobileMusicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  const mobileMusicWindowId=await mobileMusicRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(mobileMusicWindowId,'Mobile Music Studio must remain hosted by the shared window manager.');
+  const musicMobileLayout=await mobileMusicRoot.locator('[data-hdms-shell]').evaluate(shell=>{
+    const rect=selector=>{const box=shell.querySelector(selector).getBoundingClientRect();return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:shell.querySelector(selector).clientWidth};};
+    const box=shell.getBoundingClientRect();
+    return {
+      nav:rect('[data-hdms-area="navigation"]'),
+      editor:rect('[data-hdms-area="editor"]'),
+      context:rect('[data-hdms-area="context"]'),
+      width:shell.clientWidth,
+      scrollWidth:shell.scrollWidth,
+      left:box.left,
+      right:box.right
+    };
+  });
+  const mobileMusicMinimumWidth=Math.max(1,musicMobileLayout.width*.95);
+  for(const [name,area] of Object.entries({navigation:musicMobileLayout.nav,editor:musicMobileLayout.editor,context:musicMobileLayout.context})){
+    assert.ok(area.width>=mobileMusicMinimumWidth,
+      'At 390 px the Music Studio '+name+' must fill the available content width: '+JSON.stringify({musicMobileLayout,area,mobileMusicMinimumWidth}));
+    assert.ok(area.left>=musicMobileLayout.left-8&&area.right<=musicMobileLayout.right+8,
+      'Music Studio '+name+' must remain inside its mobile workspace: '+JSON.stringify({musicMobileLayout,area}));
+  }
+  assert.ok(musicMobileLayout.nav.bottom<=musicMobileLayout.editor.top+3&&musicMobileLayout.editor.bottom<=musicMobileLayout.context.top+3,
+    'At 390 px Music Studio must stack navigation, editor and context in order: '+JSON.stringify(musicMobileLayout));
+  assert.ok(musicMobileLayout.scrollWidth<=musicMobileLayout.width+1,
+    'The Music Studio mobile workspace must not create horizontal overflow: '+JSON.stringify(musicMobileLayout));
+  await page.locator('.win-pro[id="'+mobileMusicWindowId+'"] .wc-close').click();
+  await mobileMusicRoot.waitFor({state:'detached'});
+  await page.setViewportSize({width:1440,height:1000});
+  pass('At 390 px Music Studio stacks navigation, editor and context with no horizontal overflow.');
 
   // Start real Web Audio playback, then close the production window. The studio's
   // MutationObserver must stop the sequencer and close its AudioContext.
