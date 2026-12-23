@@ -1,0 +1,79 @@
+# HalDo AI OS Pro Max Professional – Visual Identity & Asset Audit
+
+**Prüfdatum:** 23.12.2026  
+**Prüfbasis:** `main` auf `b42439277ebc58f1b1f32d5b2f020790f76564f8`  
+**Manifest:** `visual-assets.json`  
+**Zweck:** Tatsächlich versionierte Bilddateien und die zugehörigen Haupt-Shell-Module getrennt von geplanten, quarantänisierten oder nicht eingebundenen Motiven erfassen.
+
+## 1. Tatsächlich versionierte Bilddateien
+
+| Gruppe | Bestand | Befund |
+|---|---:|---|
+| Originales Markenporträt | 1 | `logo.png`, unverändert; wird in der Haupt-Shell und als Fallback verwendet |
+| Persönliche Fotoansichten | 4 | WebP-Anzeigederivate, jeweils 240 × 320 px |
+| Cyborg-/Erd-Konzeptbilder | 2 | Im Git-Baum vorhanden, aber nicht direkt im aktuellen Haupt-`index.html` referenziert |
+| Kosmische Hintergrund-SVGs | 4 | Lokale 16:9-SVG-Dateien, katalogisiert; nicht direkt in den Haupt-Welcome eingebunden |
+| Quarantänisiertes Altbild | 1 | `haldo-face.jpg`; nicht in der PersonalPhotoLibrary und nicht im Hauptindex |
+
+Die vier persönlichen Ansichten sind:
+- `assets/avatars/personal/haldo-portrait.webp` – Frontalportrait.
+- `assets/avatars/personal/haldo-side-profile.webp` – Seitenprofil.
+- `assets/avatars/personal/haldo-selfie.webp` – Frontal-Selfie.
+- `assets/avatars/personal/haldo-three-quarter-profile.webp` – Dreiviertelprofil.
+
+Die vier WebP-Dateien sind optimierte Anzeigevarianten. Die hochauflösenden Original-JPEG-Dateien liegen **nicht** als Originaldateien im öffentlichen Repository. Die gemeinsame `js/haldo-personal-photo-library.js` verwaltet die Auswahl appbezogen und lokal unter `haldo_personal_photo_v1`; `logo.png` bleibt der unveränderte Rückfallpfad.
+
+## 2. Root-Konzeptbilder – vorhanden ist nicht gleich eingebunden
+
+- `cyborg.png` und `earth.png` sind echte, getrackte Binärdateien.
+- Beide werden vom aktuellen `index.html` nicht direkt referenziert.
+- Der Katalog führt sie deshalb nur als verfügbare Repository-Konzeptgrafiken. Er behauptet weder einen sichtbaren Cyborg-Avatar noch eine aktive 3D-Erde.
+
+## 3. Kosmische Hintergrundmotive
+
+Unter `assets/images/cosmic-wallpapers/` liegen vier selbstenthaltende SVG-Dateien mit dem ViewBox-Verhältnis 1920 × 1080:
+- Blaue Galaxie und Erde bei Sonnenaufgang.
+- Erde und Galaxie am Horizont.
+- Goldene Nebelwelt.
+- Milchstraße mit Ringwelt.
+
+Der Integrity-Test prüft exakte Dateigröße und Git-Blob-SHA sowie SVG-Sicherheit: kein `script`, kein `foreignObject` und keine externen `href`-/Bild-Referenzen. Diese Dateien sind lokal verfügbar, aber nicht durch diesen Katalog als bereits im Welcome sichtbare Hintergründe freigegeben.
+
+## 4. Gemeinsame Welcome- und Identitätsmodule
+
+Diese sechs JavaScript-Module werden durch die aktuelle Haupt-`index.html` geladen und sind mit Größe und Git-Blob-SHA im Manifest verankert:
+
+| Modul | Aufgabe | Grenze |
+|---|---|---|
+| `haldo-welcome-motion.js` | Sonne, Licht, Partikel und programmatische Galaxie | CSS-/SVG-Bewegung; kein eigenes Foto |
+| `haldo-angel-emblem.js` | Goldene Aura und Flügel um das Originalporträt | Keine vollständige 3D-Engelfigur |
+| `haldo-personal-photo-library.js` | Vier persönliche Fotoansichten und lokale App-Profile | Keine automatische Remote-Übertragung |
+| `haldo-living-identity.js` | Identitätsrollen und animierte Avatar-Oberfläche | Kein vollständiger rigged 3D-Körper |
+| `haldo-identity-bridge.js` | Gemeinsame Identitätsereignisse | Keine zweite AI-/Voice-Engine |
+| `haldo-app-welcome-router.js` | Gemeinsamer App-Welcome-Router | Keine zweite Welcome-Implementierung |
+
+Die beiden Welcome-Bewegungsmodule und Living Identity enthalten `prefers-reduced-motion`-Rücksichtnahme. Der Test prüft die tatsächliche Referenz aus der Haupt-Shell und nicht nur die Dateiexistenz.
+
+## 5. Ausgeschlossene und noch fehlende Dateien
+
+**`haldo-face.jpg` bleibt gesperrt.** Ein früherer Byte-Audit hat einen ISO-BMFF-/HEIC-ähnlichen Dateiheader trotz der Endung `.jpg` dokumentiert. Die Datei wird deshalb nicht automatisch als Foto oder Avatar verwendet, bis Format, Inhalt und Herkunft unabhängig geklärt sind. Ihr aktueller Git-Blob ist im Manifest festgehalten.
+
+Die zwei gewünschten 16:9-Bilder
+- `assets/images/welcome/haldo-ai-os-overview.webp`
+- `assets/images/welcome/haldo-golden-angel-cosmos.webp`
+
+sind auf dem geprüften Main-Stand nicht im Git-Baum vorhanden. Sie werden nicht als bereits integriert ausgegeben. Ebenso fehlt die geplante männliche rigged GLB-Datei `assets/avatars/models/source/male-base-mesh-base_male.glb`; das Avatar-Quellenmanifest weist sie weiterhin als Download ausstehend aus. Die vorhandene weibliche Base-GLB ist nur eine Referenzdatei und nicht als HalDo-Human-Avatar integriert.
+
+## 6. Prüfumfang und Grenzen
+
+`scripts/test-visual-assets-contract.mjs` prüft:
+1. Existenz, exakte Byte-Länge und Git-Blob-SHA für alle katalogisierten Bild- und JavaScript-Dateien.
+2. PNG-/WebP-Dateisignaturen und 16:9-SVG-Struktur.
+3. Das Vier-Foto-Verzeichnis der PersonalPhotoLibrary, seine App-Profile und den unveränderten Logo-Fallback.
+4. Die sechs tatsächlichen Script-Referenzen in `index.html`.
+5. Reduced-Motion-Regeln und den Ausschluss externer SVG-Referenzen.
+6. Das Quarantäne- und Fehlend-Register für `haldo-face.jpg`, beide Welcome-Referenzen und die noch fehlende männliche GLB-Datei.
+
+**Nicht behauptet werden:** visuelle Abnahme auf jedem Desktop-/Mobilgerät, perfekte Bildausschnitte in jeder App, ein fertiger persönlicher 3D-Körper, fotorealistische Cyborg-/Android-Modelle oder klinisch geprüfte Anatomie. Der Dateiintegritätstest ersetzt keinen Screenshot- und Bedienungstest.
+
+**Leitlinie:** FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
