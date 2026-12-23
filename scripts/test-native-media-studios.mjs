@@ -83,7 +83,21 @@ try {
         }
       },
       Toast: {show() {}},
+      LivingAvatar: {
+        open(persona){window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;window.__haldoLivingAvatarPersona=persona;return true;},
+        setState(state){window.__haldoLivingAvatarState=state;return true;}
+      },
       PersonalPhotoLibrary: {
+        list(){return [
+          {id:'portrait',label:'Originalporträt',alt:'HalDo persönliches Porträt',src:'assets/avatars/personal/haldo-portrait.webp'},
+          {id:'side-profile',label:'Seitenprofil',alt:'HalDo persönliches Seitenprofil',src:'assets/avatars/personal/haldo-side-profile.webp'},
+          {id:'selfie',label:'Selfie',alt:'HalDo persönliches Selfie',src:'assets/avatars/personal/haldo-selfie.webp'},
+          {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp'}
+        ];},
+        getAsset(id){return this.list().find(photo=>photo.id===id)||null;},
+        getForApp(){return this.getAsset('side-profile');},
+        select(id){var photo=this.getAsset(id);if(photo)window.__haldoSelectedPersonalPhotoId=id;return photo;},
+        getSelected(){return this.getAsset(window.__haldoSelectedPersonalPhotoId||'portrait');},
         sync(root, appId) {
           window.__hldpPhotoSyncCalls = window.__hldpPhotoSyncCalls || [];
           root.querySelectorAll('img[data-avatar-photo]').forEach(image => {
@@ -136,12 +150,13 @@ try {
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('[data-tab="song"]').click();
   const songControlAudit=await musicRoot.evaluate(node=>{
-    const controls=Array.from(node.querySelectorAll('[data-song-field],[data-song-instrument]'));
+    const controls=Array.from(node.querySelectorAll('[data-artist-profile-field],[data-song-field],[data-song-instrument]'));
     const missing=controls.filter(control=>{
       const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
       return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
     }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
     const selectors=controls.map(control=>{
+      if(control.hasAttribute('data-artist-profile-field'))return 'data-artist-profile-field='+control.getAttribute('data-artist-profile-field');
       if(control.hasAttribute('data-song-field'))return 'data-song-field='+control.getAttribute('data-song-field');
       if(control.hasAttribute('data-song-instrument'))return 'data-song-instrument='+control.getAttribute('data-song-instrument');
       return 'unmapped';
@@ -154,11 +169,21 @@ try {
     };
   });
   assert.deepEqual(songControlAudit.selectors,
-    ['data-song-field=prompt','data-song-field=lyrics','data-song-field=language','data-song-field=genre',
-     'data-song-field=mood','data-song-field=voice','data-song-field=duration','data-song-field=bpm',
-     'data-song-instrument=tembur','data-song-instrument=daf','data-song-instrument=duduk',
-     'data-song-instrument=saz','data-song-instrument=piano','data-song-instrument=strings',
-     'data-song-instrument=guitar','data-song-instrument=synth','data-song-instrument=drums'],
+    [
+     'data-artist-profile-field=name','data-artist-profile-field=tagline','data-artist-profile-field=avatarMode','data-artist-profile-field=bio',
+     'data-song-field=profile', 'data-song-field=prompt', 'data-song-field=lyrics', 'data-song-field=language',
+     'data-song-field=genre', 'data-song-field=mood', 'data-song-field=voice', 'data-song-field=creationMode',
+     'data-song-field=style', 'data-song-field=regionalForm', 'data-song-field=voiceRange', 'data-song-field=voiceTone',
+     'data-song-field=voiceDelivery', 'data-song-field=voiceCount', 'data-song-field=editSection', 'data-song-field=customStyle',
+     'data-song-field=structure', 'data-song-field=keyScale', 'data-song-field=timeSignature', 'data-song-field=duration',
+     'data-song-field=bpm', 'data-song-field=autoArrange', 'data-song-instrument=tembur', 'data-song-instrument=daf',
+     'data-song-instrument=duduk', 'data-song-instrument=saz', 'data-song-instrument=piano', 'data-song-instrument=strings',
+     'data-song-instrument=guitar', 'data-song-instrument=synth', 'data-song-instrument=drums', 'data-song-instrument=oud',
+     'data-song-instrument=qanun', 'data-song-instrument=ney', 'data-song-instrument=darbuka', 'data-song-instrument=zurna',
+     'data-song-instrument=kaval', 'data-song-instrument=flute', 'data-song-instrument=violin', 'data-song-instrument=cello',
+     'data-song-instrument=bass', 'data-song-instrument=electric-guitar', 'data-song-instrument=percussion', 'data-song-instrument=tabla',
+     'data-song-instrument=frame-drum'
+    ],
     'The Song Studio must expose every expected metadata field and instrument control exactly once.');
   assert.deepEqual(songControlAudit.missingIds,[],
     'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
@@ -167,6 +192,48 @@ try {
   assert.deepEqual(songControlAudit.duplicateIds,[],
     'Song Studio field IDs must be unique within the active studio window.');
   pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
+  assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-side-profile.webp',
+    'The artist avatar must use the personal HalDo portrait selected for the music app.');
+  await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
+  assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
+  await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
+  await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Music');
+  await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Musik aus einer gemeinsamen Identität.');
+  await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Persönliches Künstlerprofil für HalDo.');
+  await musicRoot.locator('[data-artist-profile-field="avatarMode"]').selectOption('cyborg');
+  await musicRoot.locator('[data-artist-profile-status]').filter({hasText:'Künstlerprofil gespeichert'}).waitFor();
+  const savedArtistProfile=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistProfile);
+  assert.deepEqual(savedArtistProfile,{
+    name:'HalDo Music',
+    tagline:'Musik aus einer gemeinsamen Identität.',
+    bio:'Persönliches Künstlerprofil für HalDo.',
+    avatarMode:'cyborg'
+  });
+  await musicRoot.locator('[data-living-avatar-open]').click();
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1);
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
+  assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
+  pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
+  const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
+  assert.ok(durationValues.includes(300)&&durationValues.includes(600),
+    'The AI song composer must expose five-minute and ten-minute durations.');
+  await musicRoot.locator('[data-song-field="duration"]').selectOption('300');
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.duration)),300);
+  await musicRoot.locator('[data-song-field="profile"]').selectOption('ezidi-fusion');
+  await musicRoot.locator('#hdms-song-profile-apply').click();
+  const appliedProfile=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
+  assert.equal(appliedProfile.profile,'ezidi-fusion');
+  assert.equal(appliedProfile.style,'traditional');
+  assert.equal(appliedProfile.creationMode,'with-vocals');
+  await musicRoot.locator('[data-song-profile-name]').fill('Mein eigenes Studio-Profil');
+  await musicRoot.locator('#hdms-song-profile-save').click();
+  const storedProfile=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').customSongProfile);
+  assert.equal(storedProfile.name,'Mein eigenes Studio-Profil');
+  await musicRoot.locator('[data-song-field="profile"]').selectOption('custom');
+  await musicRoot.locator('#hdms-song-profile-apply').click();
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.profile)),'custom');
+  pass('Music Studio: named production profiles save, apply and reload; song targets reach ten minutes.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').count(),1,
     'The Song Studio must expose exactly one unique lyrics-generation control.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
@@ -178,6 +245,13 @@ try {
   const firstLyrics='[Strophe 1] Heimat klingt im Abendwind, unsere Hoffnung trägt uns weiter. [Refrain] Wir bleiben zusammen.';
   await musicRoot.locator('[data-song-field="lyrics"]').fill(firstLyrics);
   await musicRoot.locator('[data-song-field="bpm"]').fill('103');
+  await musicRoot.locator('[data-song-field="duration"]').selectOption('300');
+  await musicRoot.locator('[data-song-field="creationMode"]').selectOption('lyrics-to-song');
+  await musicRoot.locator('[data-song-field="style"]').selectOption('arabesk');
+  await musicRoot.locator('[data-song-field="regionalForm"]').selectOption('halay');
+  await musicRoot.locator('[data-song-field="voiceRange"]').selectOption('high');
+  await musicRoot.locator('[data-song-field="voiceTone"]').selectOption('warm');
+  await musicRoot.locator('[data-song-field="voiceDelivery"]').selectOption('singing');
   const songLanguageOptions=await musicRoot.locator('[data-song-field="language"] option').evaluateAll(options=>options.map(option=>({value:option.value,label:option.textContent.trim()})));
   assert.equal(songLanguageOptions.filter(option=>option.value==='la'&&/Latein/.test(option.label)).length,1,
     'Latin must appear exactly once as a clearly labelled Song Studio language option.');
@@ -198,6 +272,15 @@ try {
   assert.equal(savedSongDraft.bpm,103);
   assert.equal(savedSongDraft.language,'ku-kmr');
   assert.equal(savedSongDraft.genre,'ezidi');
+  assert.equal(savedSongDraft.duration,300);
+  assert.equal(savedSongDraft.creationMode,'lyrics-to-song');
+  assert.equal(savedSongDraft.style,'arabesk');
+  assert.equal(savedSongDraft.regionalForm,'halay');
+  assert.equal(savedSongDraft.voiceRange,'high');
+  assert.equal(savedSongDraft.voiceTone,'warm');
+  assert.equal(savedSongDraft.voiceDelivery,'singing');
+  assert.equal(savedSongDraft.voiceCount,1);
+  assert.equal(savedSongDraft.autoArrange,true);
   assert.ok(savedSongDraft.instruments.includes('tembur'));
   pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-song-local').click();
@@ -560,6 +643,10 @@ try {
   await reopenedWithAudio.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await reopenedWithAudio.locator('[data-song-field="genre"]').selectOption('ezidi');
   await reopenedWithAudio.locator('[data-song-field="voice"]').selectOption('duet');
+  await reopenedWithAudio.locator('[data-song-field="duration"]').selectOption('300');
+  await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('lyrics-to-song');
+  await reopenedWithAudio.locator('[data-song-field="style"]').selectOption('world-fusion');
+  await reopenedWithAudio.locator('[data-song-field="regionalForm"]').selectOption('dengbej');
   await reopenedWithAudio.locator('[data-song-instrument="tembur"]').check();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
   await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
@@ -572,7 +659,13 @@ try {
   assert.equal(lyricPayload.language,'ku-kmr');
   assert.equal(lyricPayload.genre,'ezidi');
   assert.equal(lyricPayload.voice,'duet');
+  assert.equal(lyricPayload.durationSeconds,300);
+  assert.equal(lyricPayload.creationMode,'lyrics-to-song');
+  assert.equal(lyricPayload.style,'world-fusion');
+  assert.equal(lyricPayload.regionalForm,'dengbej');
   assert.ok(lyricPayload.instruments.includes('tembur'));
+  await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
+  await reopenedWithAudio.locator('[data-song-field="lyrics"]').fill('');
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
   await reopenedWithAudio.locator('#hdms-panel').filter({hasText:'HalDo-Backend-TestSong.wav'}).waitFor();
@@ -583,6 +676,10 @@ try {
     clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  const audioPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='audio').payload);
+  assert.equal(audioPayload.creationMode,'description-to-song');
+  assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
+  assert.equal(audioPayload.durationSeconds,300);
   assert.ok(generatedSongState.assets.includes('HalDo-Backend-TestSong.wav'));
   assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
   assert.equal(generatedSongState.draft.language,'ku-kmr');

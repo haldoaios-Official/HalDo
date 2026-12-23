@@ -15,14 +15,28 @@
     {id:'vocal',name:'Vocal Synth',kind:'synth',color:'#f97316',vol:.32,pan:0},
     {id:'piano',name:'Piano Roll',kind:'synth',color:'#60a5fa',vol:.48,pan:0}
   ];
+  var MAX_SONG_DURATION_SECONDS = 600;
+  var MAX_AUDIO_ASSET_BYTES = 20*1024*1024;
   var SONG_INSTRUMENTS = [
     {id:'tembur',name:'Tembûr'},{id:'daf',name:'Daf'},{id:'duduk',name:'Duduk'},
     {id:'saz',name:'Saz / Bağlama'},{id:'piano',name:'Klavier'},{id:'strings',name:'Streicher'},
-    {id:'guitar',name:'Gitarre'},{id:'synth',name:'Synthesizer'},{id:'drums',name:'Schlagzeug'}
+    {id:'guitar',name:'Gitarre'},{id:'synth',name:'Synthesizer'},{id:'drums',name:'Schlagzeug'},
+    {id:'oud',name:'Oud'},{id:'qanun',name:'Kanun'},{id:'ney',name:'Ney'},
+    {id:'darbuka',name:'Darbuka'},{id:'zurna',name:'Zurna'},{id:'kaval',name:'Kaval'},
+    {id:'flute',name:'Querflöte'},{id:'violin',name:'Violine'},{id:'cello',name:'Cello'},
+    {id:'bass',name:'E-Bass'},{id:'electric-guitar',name:'E-Gitarre'},
+    {id:'percussion',name:'Percussion'},{id:'tabla',name:'Tabla'},{id:'frame-drum',name:'Rahmentrommel'}
   ];
+  var SONG_PROFILE_PRESETS = {
+    'ezidi-fusion':{language:'ku-kmr',genre:'ezidi',mood:'spiritual',voice:'female',creationMode:'with-vocals',style:'traditional',regionalForm:'ezidi-folk',structure:'verse-chorus-bridge',instruments:['tembur','daf','duduk','saz','strings']},
+    'pop-vocal':{language:'de',genre:'pop',mood:'hopeful',voice:'female',creationMode:'with-vocals',style:'modern',regionalForm:'none',structure:'verse-chorus-bridge',instruments:['piano','guitar','strings','drums','synth']},
+    'cinematic':{language:'en',genre:'cinematic',mood:'epic',voice:'instrumental',creationMode:'instrumental-first',style:'orchestral',regionalForm:'none',structure:'cinematic-journey',instruments:['strings','piano','synth','cello','violin']},
+    'electronic':{language:'en',genre:'electronic',mood:'energetic',voice:'instrumental',creationMode:'instrumental-first',style:'electronic',regionalForm:'none',structure:'instrumental-build',instruments:['synth','drums','bass','percussion']}
+  };
   var DEFAULT = {
     projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
-    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',duration:120,bpm:110,instruments:['tembur','daf','duduk']},
+    artistPhotoId:'side-profile', artistProfile:{name:'HalDo',tagline:'',bio:'',avatarMode:'cyborg'}, customSongProfile:null,
+    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',profile:'auto',creationMode:'auto',style:'auto',regionalForm:'none',customStyle:'',structure:'auto',editSection:'full-song',voiceRange:'medium',voiceTone:'natural',voiceDelivery:'singing',voiceCount:1,keyScale:'auto',timeSignature:'auto',autoArrange:true,duration:180,bpm:110,instruments:['tembur','daf','duduk']},
     tracks: TRACKS.reduce(function (a,t) {
       a[t.id] = {steps:Array.from({length:16},function(){return false;}),vol:t.vol,pan:t.pan,mute:false,solo:false,send:.35};
       return a;
@@ -45,9 +59,20 @@
   function cleanSongDraft(raw){
     raw=raw&&typeof raw==='object'?raw:{};
     var languages=['de','en','ku-kmr','ku-sor','bad','gor','he','ar','fr','tr','es','it','la','ru'];
-    var genres=['world','ezidi','kurdish','pop','rock','rap','hiphop','rnb','classical','folk','electronic','cinematic','acoustic','jazz'];
+    var genres=['world','ezidi','kurdish','pop','rock','rap','hiphop','rnb','classical','folk','electronic','cinematic','acoustic','jazz','metal','reggae','blues','country','house','techno','ambient','orchestral','soundtrack','soul','gospel','latin','arabic','persian','lofi'];
     var moods=['emotional','hopeful','joyful','romantic','melancholic','epic','calm','dark','energetic','spiritual'];
-    var voices=['female','male','duet','choir','instrumental'];
+    var voices=['female','male','duet','duet-female-female','duet-male-male','duet-mixed','group-female','group-male','group-mixed','choir','call-response','lead-backing','instrumental'];
+    var profiles=['auto','ezidi-fusion','pop-vocal','cinematic','electronic','custom'];
+    var creationModes=['auto','description-to-song','lyrics-to-song','instrumental-first','voice-first','hummed-melody','single-track','midi-notes','develop-existing','section-replace','style-variants','karaoke','extend-song','with-vocals'];
+    var styles=['auto','traditional','modern','world-fusion','acoustic','orchestral','cinematic','electronic','live-band','lofi','minimal','dance','arabesk','turku','halay','zeybek','horon','makam','fasıl','dengbej','kilam','govend','dabke','maqam','tarab','flamenco','fado','sevdalinka','salsa','cumbia','samba','tango','highlife','amapiano','gamelan','qawwali','bhajan','k-pop'];
+    var regionalForms=['none','ezidi-folk','turku','arabesk','halay','zeybek','horon','uzun-hava','kirik-hava','bozlak','hoyrat','gurbet-havasi','agıt','ninni','deyis','semah','bar','karsilama','bengi','ciftetelli','oyun-havasi','teke-zortlatmasi','makam','fasıl','taksim','pesrev','saz-semaisi','sufi','mehter','dengbej','kilam','stran','govend','qewl','beyt','dabke','zajal','iraqi-maqam','khaleeji','malouf','rai','chaabi','gnawa','mugham','sevdalinka','kolo','cocek','iso-polyphony','flamenco','fado','gamelan','dangdut','pansori','qawwali','bhangra','salsa','son-cubano','cumbia','vallenato','merengue','bossa-nova','tango','mariachi','reggae','dancehall','calypso','soca','kompa','blues','jazz','gospel','country','bluegrass','funk','disco','house','techno','trance','drum-and-bass','dubstep','uk-garage'];
+    var structures=['auto','verse-chorus','verse-chorus-bridge','instrumental-build','cinematic-journey','ambient-evolving'];
+    var editSections=['full-song','intro','verse','pre-chorus','chorus','bridge','solo','break','outro'];
+    var voiceRanges=['low','medium','high','custom'];
+    var voiceTones=['natural','soft','powerful','raspy','clear','airy','warm','bright','dark','emotional','restrained'];
+    var voiceDeliveries=['singing','rap','spoken','humming','yodel','call-response','traditional-ornamentation'];
+    var keys=['auto','C major','G major','D major','A major','E major','F major','Bb major','A minor','E minor','D minor','G minor','C minor'];
+    var timeSignatures=['auto','4/4','3/4','6/8','2/4'];
     var selected=Array.isArray(raw.instruments)?raw.instruments.filter(function(id){return SONG_INSTRUMENTS.some(function(item){return item.id===id;});}):DEFAULT.songDraft.instruments.slice();
     return {
       prompt:String(raw.prompt||'').slice(0,4000),
@@ -56,12 +81,49 @@
       genre:genres.indexOf(raw.genre)>=0?raw.genre:'world',
       mood:moods.indexOf(raw.mood)>=0?raw.mood:'emotional',
       voice:voices.indexOf(raw.voice)>=0?raw.voice:'female',
-      duration:Math.max(10,Math.min(180,Number(raw.duration)||120)),
+      profile:profiles.indexOf(raw.profile)>=0?raw.profile:'auto',
+      creationMode:creationModes.indexOf(raw.creationMode)>=0?raw.creationMode:'auto',
+      style:styles.indexOf(raw.style)>=0?raw.style:'auto',
+      regionalForm:regionalForms.indexOf(raw.regionalForm)>=0?raw.regionalForm:'none',
+      customStyle:String(raw.customStyle||'').slice(0,500),
+      structure:structures.indexOf(raw.structure)>=0?raw.structure:'auto',
+      editSection:editSections.indexOf(raw.editSection)>=0?raw.editSection:'full-song',
+      voiceRange:voiceRanges.indexOf(raw.voiceRange)>=0?raw.voiceRange:'medium',
+      voiceTone:voiceTones.indexOf(raw.voiceTone)>=0?raw.voiceTone:'natural',
+      voiceDelivery:voiceDeliveries.indexOf(raw.voiceDelivery)>=0?raw.voiceDelivery:'singing',
+      voiceCount:Math.max(1,Math.min(16,Math.floor(Number(raw.voiceCount)||1))),
+      keyScale:keys.indexOf(raw.keyScale)>=0?raw.keyScale:'auto',
+      timeSignature:timeSignatures.indexOf(raw.timeSignature)>=0?raw.timeSignature:'auto',
+      autoArrange:raw.autoArrange!==false,
+      duration:Math.max(30,Math.min(MAX_SONG_DURATION_SECONDS,Number(raw.duration)||180)),
       bpm:Math.max(40,Math.min(240,Number(raw.bpm)||110)),
       instruments:selected.slice(0,SONG_INSTRUMENTS.length),
       lastMode:['local-instrumental','ai-lyrics','ai-audio'].indexOf(raw.lastMode)>=0?raw.lastMode:'',
       lastGeneratedAt:String(raw.lastGeneratedAt||'').slice(0,40),
       lastGeneratedAudioAssetId:String(raw.lastGeneratedAudioAssetId||'').slice(0,100)
+    };
+  }
+  function cleanSongProfile(raw){
+    if(!raw||typeof raw!=='object')return null;
+    var draft=cleanSongDraft(raw);
+    return {
+      name:String(raw.name||'Mein Klangprofil').trim().slice(0,60)||'Mein Klangprofil',
+      language:draft.language,genre:draft.genre,mood:draft.mood,voice:draft.voice,
+      creationMode:draft.creationMode,style:draft.style,regionalForm:draft.regionalForm,
+      customStyle:draft.customStyle,structure:draft.structure,editSection:draft.editSection,
+      voiceRange:draft.voiceRange,voiceTone:draft.voiceTone,voiceDelivery:draft.voiceDelivery,
+      voiceCount:draft.voiceCount,keyScale:draft.keyScale,timeSignature:draft.timeSignature,
+      autoArrange:draft.autoArrange,duration:draft.duration,bpm:draft.bpm,instruments:draft.instruments.slice()
+    };
+  }
+  function cleanArtistProfile(raw){
+    raw=raw&&typeof raw==='object'?raw:{};
+    var modes=['ai','ki','jarvis','cyborg','robot','hologram'];
+    return {
+      name:String(raw.name||'HalDo').trim().slice(0,80)||'HalDo',
+      tagline:String(raw.tagline||'').trim().slice(0,160),
+      bio:String(raw.bio||'').trim().slice(0,1200),
+      avatarMode:modes.indexOf(raw.avatarMode)>=0?raw.avatarMode:'cyborg'
     };
   }
   function load(source){
@@ -71,6 +133,9 @@
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
       state.selected=['song','sequencer','arrangement','piano','mixer','master','audio'].indexOf(saved.selected)>=0?saved.selected:'sequencer';
       state.songDraft=cleanSongDraft(saved.songDraft);
+      state.artistPhotoId=['portrait','side-profile','selfie','three-quarter-profile'].indexOf(saved.artistPhotoId)>=0?saved.artistPhotoId:'side-profile';
+      state.artistProfile=cleanArtistProfile(saved.artistProfile);
+      state.customSongProfile=cleanSongProfile(saved.customSongProfile);
       state.audioAssets=Array.isArray(saved.audioAssets)?saved.audioAssets.filter(function(a){return a&&typeof a.id==='string'&&typeof a.name==='string';}).slice(0,200).map(function(a){return {id:a.id.slice(0,100),name:a.name.slice(0,180),type:String(a.type||'audio/*').slice(0,100),size:Math.max(0,Number(a.size)||0),duration:Math.max(0,Number(a.duration)||0),channels:Math.max(0,Number(a.channels)||0),sampleRate:Math.max(0,Number(a.sampleRate)||0)};}):[];
       state.audioClips=Array.isArray(saved.audioClips)?saved.audioClips.filter(function(c){return c&&typeof c.id==='string'&&typeof c.assetId==='string'&&state.audioAssets.some(function(a){return a.id===c.assetId;});}).slice(0,64).map(function(c){var asset=state.audioAssets.find(function(a){return a.id===c.assetId;});var duration=asset?Math.max(0.01,Number(asset.duration)||0.01):0.01;var trimStart=Math.max(0,Math.min(duration-0.01,Number.isFinite(Number(c.trimStart))?Number(c.trimStart):0));var trimEnd=Math.max(trimStart+0.01,Math.min(duration,Number.isFinite(Number(c.trimEnd))?Number(c.trimEnd):duration));return {id:c.id.slice(0,100),assetId:c.assetId.slice(0,100),bar:Math.max(0,Math.min(7,Math.floor(Number(c.bar)||0))),gain:Math.max(0,Math.min(1,Number.isFinite(Number(c.gain))?Number(c.gain):0.8)),pan:Math.max(-1,Math.min(1,Number.isFinite(Number(c.pan))?Number(c.pan):0)),trimStart:trimStart,trimEnd:trimEnd};}):[];
       state.bars=[1,2,4,8].indexOf(Number(saved.bars))>=0?Number(saved.bars):4;
@@ -107,7 +172,7 @@
   function open(){
     var state=load(), rootId='haldo-music-'+Date.now()+'-root';
     var html='<div id="'+rootId+'" class="hdms-root" data-studio-version="2026.12.23"><style>'+
-      ".hdms-root{--hdms-bg:#07111d;--hdms-panel:#0d1b2b;--hdms-panel-2:#102338;--hdms-line:rgba(143,190,224,.18);--hdms-accent:#45d8ed;--hdms-gold:#f0c978;color:#edf7ff;font:13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;width:100%;height:100%;min-height:0;overflow:hidden;padding:10px;background:radial-gradient(900px 500px at 10% -10%,rgba(35,128,165,.18),transparent 58%),radial-gradient(700px 420px at 100% 0%,rgba(101,65,161,.18),transparent 55%),#07111d;box-sizing:border-box;scrollbar-color:#34546c transparent}.hdms-root *{box-sizing:border-box}.hdms-root button,.hdms-root input,.hdms-root select{font:inherit}.hdms-shell{display:grid;grid-template-columns:minmax(168px,190px) minmax(0,1fr) minmax(220px,252px);grid-template-areas:\"nav main context\";gap:9px;width:100%;height:100%;min-height:0;overflow:hidden}.hdms-nav,.hdms-context{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;max-height:100%;overflow:auto;padding:10px;border:1px solid var(--hdms-line);border-radius:13px;background:linear-gradient(160deg,rgba(0,18,38,.78),rgba(12,14,34,.58))}.hdms-nav{grid-area:nav}.hdms-main{grid-area:main;min-width:0;min-height:0;overflow:auto;padding:2px}.hdms-context{grid-area:context}.hdms-brand{display:flex;align-items:center;gap:9px;padding:3px 2px 10px;border-bottom:1px solid var(--hdms-line)}.hdms-brand-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(240,201,120,.35);border-radius:11px;background:rgba(240,201,120,.08);font-size:21px}.hdms-brand-copy{display:flex;flex-direction:column;min-width:0;gap:2px}.hdms-brand-copy strong{font-size:12px;line-height:1.3}.hdms-brand-copy span{font-size:9px;opacity:.65}.hdms-rail-label{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:2px 2px 0}.hdms-tabs{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;overflow:visible}.hdms-btn{border:1px solid rgba(137,183,213,.2);background:linear-gradient(180deg,rgba(31,59,80,.82),rgba(17,36,55,.9));color:#dcebf6;border-radius:9px;padding:9px 10px;min-height:39px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;white-space:normal;text-align:left;line-height:1.35}.hdms-btn:hover:not(:disabled){border-color:rgba(69,216,237,.52);background:linear-gradient(180deg,rgba(37,87,108,.9),rgba(20,49,68,.95));transform:translateY(-1px)}.hdms-btn:focus-visible,.hdms-step:focus-visible,.hdms-number:focus-visible{outline:2px solid var(--hdms-accent);outline-offset:2px}.hdms-btn.active{background:linear-gradient(135deg,rgba(23,151,177,.35),rgba(92,75,157,.38));border-color:rgba(69,216,237,.75);color:#fff;box-shadow:inset 0 0 0 1px rgba(69,216,237,.12),0 0 18px rgba(37,183,208,.12)}.hdms-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.hdms-nav-note{margin-top:auto;padding-top:8px;border-top:1px solid var(--hdms-line);font-size:9px;line-height:1.5;opacity:.65}.hdms-main-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 3px 10px;margin-bottom:8px;border-bottom:1px solid var(--hdms-line)}.hdms-title{font-size:16px;line-height:1.25;font-weight:850;letter-spacing:.01em;color:#f5fbff}.hdms-muted{color:#a7bfd2;opacity:.88;font-size:11px;line-height:1.45}.hdms-main-head .hdms-muted{margin-top:3px}.hdms-card{padding:14px;border:1px solid var(--hdms-line);background:linear-gradient(145deg,rgba(14,32,49,.92),rgba(9,24,39,.94));border-radius:13px;margin:9px 0;box-shadow:0 8px 22px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.025)}.hdms-card>b{display:block;color:#f1f8fd;font-size:13px;letter-spacing:.01em;margin-bottom:3px}.hdms-grid{display:grid;grid-template-columns:86px repeat(16,minmax(21px,1fr));gap:5px;min-width:540px}.hdms-step{height:30px;min-width:0;border:1px solid rgba(130,180,220,.2);border-radius:7px;background:linear-gradient(180deg,rgba(4,13,23,.82),rgba(11,25,39,.88));cursor:pointer;transition:filter .12s ease,border-color .12s ease,box-shadow .12s ease}.hdms-step:hover{border-color:rgba(69,216,237,.65);filter:brightness(1.2)}.hdms-step.on{background:linear-gradient(145deg,var(--step),rgba(8,20,34,.72));border-color:var(--step);box-shadow:0 0 13px rgba(69,216,237,.14),inset 0 0 8px rgba(255,255,255,.12)}.hdms-step.play{outline:2px solid #fff;outline-offset:1px;filter:brightness(1.35)}.hdms-label{display:flex;align-items:center;font-size:11px;font-weight:700;color:#c5d9e7;min-height:22px}.hdms-input{accent-color:var(--hdms-accent);max-width:100%;width:100%;cursor:pointer}.hdms-number{width:100%;max-width:100%;padding:8px 9px;border-radius:9px;border:1px solid rgba(137,183,213,.23);background:#091827;color:#eff8ff;min-height:35px}.hdms-number:focus,.hdms-root select:focus{border-color:var(--hdms-accent)}.hdms-root label{color:#c6d9e7;font-size:11px}.hdms-context>section{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border:1px solid var(--hdms-line);border-radius:11px;background:rgba(4,16,27,.38)}.hdms-context-title{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.67}.hdms-context label{display:flex;flex-direction:column;gap:4px;min-width:0}.hdms-context .hdms-number{width:100%}.hdms-context .hdms-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hdms-context .hdms-actions .hdms-btn{width:100%;min-width:0;padding:8px 9px;font-size:11px}.hdms-context [data-hdms-transfer-actions]{grid-template-columns:1fr}.hdms-context .hdms-status{font-size:10px}.hdms-context .hdms-row{display:flex;flex-direction:column;gap:7px;align-items:stretch}.hdms-context .hdms-row>label{display:flex;flex-direction:column;gap:4px;flex-wrap:nowrap}.hdms-mixrow{display:grid;grid-template-columns:82px minmax(70px,1fr) minmax(70px,1fr) 44px;gap:10px;align-items:center;margin:12px 0;padding:10px;border:1px solid rgba(137,183,213,.11);border-radius:11px;background:rgba(4,16,27,.42)}.hdms-status{font-size:11px;color:#a8c3d6;min-height:20px;padding:8px 9px;border:1px solid rgba(137,183,213,.12);border-radius:9px;background:rgba(4,15,25,.5)}#hdms-viz{display:block;flex:0 1 36%;width:36%;max-width:300px;height:46px;margin:0;border:1px solid rgba(137,183,213,.17);background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(19,43,61,.38))!important;border-radius:10px;box-shadow:inset 0 0 22px rgba(0,0,0,.2)}#hdms-panel{min-width:0}.hdms-root .hdms-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hdms-root .hdms-row>label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hdms-root select{color-scheme:dark}.hdms-root input[type=file]{color:#a9c5d7}.hdms-root [aria-live=polite]{overflow-wrap:anywhere}.hdms-song-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hdms-song-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.hdms-song-identity img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 24%;border:2px solid rgba(240,201,120,.72);box-shadow:0 0 22px rgba(69,216,237,.18)}.hdms-song-identity>span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(69,216,237,.12);font-size:30px}.hdms-song-provider{padding:7px 10px;border:1px solid rgba(240,201,120,.32);border-radius:18px;color:#f0c978;font-size:10px;white-space:nowrap}.hdms-song-provider.ready{color:#8ef0c3;border-color:rgba(142,240,195,.4)}.hdms-song-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.hdms-song-grid label{display:flex;flex-direction:column;gap:5px}.hdms-song-text{display:block;width:100%;min-width:0;box-sizing:border-box;padding:11px;border:1px solid rgba(137,183,213,.23);border-radius:10px;background:#091827;color:#eff8ff;font:13px/1.5 system-ui,sans-serif;resize:vertical}.hdms-song-text:focus{outline:2px solid rgba(69,216,237,.55);outline-offset:1px}.hdms-song-instruments{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.hdms-song-instruments label{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid rgba(137,183,213,.14);border-radius:9px;background:rgba(4,16,27,.42)}.hdms-song-instruments input{accent-color:var(--hdms-accent)}.hdms-root button:disabled{opacity:.42;cursor:not-allowed}@media(max-width:900px){.hdms-shell{grid-template-columns:minmax(155px,175px) minmax(0,1fr);grid-template-areas:\"nav main\" \"context context\";grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hdms-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;max-height:300px;overflow:auto}.hdms-context>section:last-of-type{grid-column:1/-1}.hdms-main{overflow:auto}.hdms-root .hdms-row>label{flex:1 1 135px}}@media(max-width:620px){.hdms-root{height:auto;min-height:100%;overflow:auto;padding:7px}.hdms-shell{display:flex;flex-direction:column;height:auto;min-height:0;overflow:visible}.hdms-nav,.hdms-main,.hdms-context{width:100%;max-width:none;min-width:0;flex:0 0 auto;align-self:stretch;overflow:visible}.hdms-nav{padding:9px}.hdms-tabs{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 5px}.hdms-tabs .hdms-btn{width:auto;flex:0 0 auto}.hdms-main{min-height:320px}.hdms-context{display:flex;flex-direction:column;max-height:none}.hdms-main-head{align-items:flex-start;flex-wrap:wrap}.hdms-title{font-size:16px}.hdms-main-head>div{min-width:0}#hdms-viz{width:34%;min-width:92px;height:38px}}@media(prefers-reduced-motion:reduce){.hdms-root *{transition:none!important;scroll-behavior:auto!important}}" +
+      ".hdms-root{--hdms-bg:#07111d;--hdms-panel:#0d1b2b;--hdms-panel-2:#102338;--hdms-line:rgba(143,190,224,.18);--hdms-accent:#45d8ed;--hdms-gold:#f0c978;color:#edf7ff;font:13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;width:100%;height:100%;min-height:0;overflow:hidden;padding:10px;background:radial-gradient(900px 500px at 10% -10%,rgba(35,128,165,.18),transparent 58%),radial-gradient(700px 420px at 100% 0%,rgba(101,65,161,.18),transparent 55%),#07111d;box-sizing:border-box;scrollbar-color:#34546c transparent}.hdms-root *{box-sizing:border-box}.hdms-root button,.hdms-root input,.hdms-root select{font:inherit}.hdms-shell{display:grid;grid-template-columns:minmax(168px,190px) minmax(0,1fr) minmax(220px,252px);grid-template-areas:\"nav main context\";gap:9px;width:100%;height:100%;min-height:0;overflow:hidden}.hdms-nav,.hdms-context{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;max-height:100%;overflow:auto;padding:10px;border:1px solid var(--hdms-line);border-radius:13px;background:linear-gradient(160deg,rgba(0,18,38,.78),rgba(12,14,34,.58))}.hdms-nav{grid-area:nav}.hdms-main{grid-area:main;min-width:0;min-height:0;overflow:auto;padding:2px}.hdms-context{grid-area:context}.hdms-brand{display:flex;align-items:center;gap:9px;padding:3px 2px 10px;border-bottom:1px solid var(--hdms-line)}.hdms-brand-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(240,201,120,.35);border-radius:11px;background:rgba(240,201,120,.08);font-size:21px}.hdms-brand-copy{display:flex;flex-direction:column;min-width:0;gap:2px}.hdms-brand-copy strong{font-size:12px;line-height:1.3}.hdms-brand-copy span{font-size:9px;opacity:.65}.hdms-rail-label{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:2px 2px 0}.hdms-tabs{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;overflow:visible}.hdms-btn{border:1px solid rgba(137,183,213,.2);background:linear-gradient(180deg,rgba(31,59,80,.82),rgba(17,36,55,.9));color:#dcebf6;border-radius:9px;padding:9px 10px;min-height:39px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;white-space:normal;text-align:left;line-height:1.35}.hdms-btn:hover:not(:disabled){border-color:rgba(69,216,237,.52);background:linear-gradient(180deg,rgba(37,87,108,.9),rgba(20,49,68,.95));transform:translateY(-1px)}.hdms-btn:focus-visible,.hdms-step:focus-visible,.hdms-number:focus-visible{outline:2px solid var(--hdms-accent);outline-offset:2px}.hdms-btn.active{background:linear-gradient(135deg,rgba(23,151,177,.35),rgba(92,75,157,.38));border-color:rgba(69,216,237,.75);color:#fff;box-shadow:inset 0 0 0 1px rgba(69,216,237,.12),0 0 18px rgba(37,183,208,.12)}.hdms-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.hdms-nav-note{margin-top:auto;padding-top:8px;border-top:1px solid var(--hdms-line);font-size:9px;line-height:1.5;opacity:.65}.hdms-main-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 3px 10px;margin-bottom:8px;border-bottom:1px solid var(--hdms-line)}.hdms-title{font-size:16px;line-height:1.25;font-weight:850;letter-spacing:.01em;color:#f5fbff}.hdms-muted{color:#a7bfd2;opacity:.88;font-size:11px;line-height:1.45}.hdms-main-head .hdms-muted{margin-top:3px}.hdms-card{padding:14px;border:1px solid var(--hdms-line);background:linear-gradient(145deg,rgba(14,32,49,.92),rgba(9,24,39,.94));border-radius:13px;margin:9px 0;box-shadow:0 8px 22px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.025)}.hdms-card>b{display:block;color:#f1f8fd;font-size:13px;letter-spacing:.01em;margin-bottom:3px}.hdms-grid{display:grid;grid-template-columns:86px repeat(16,minmax(21px,1fr));gap:5px;min-width:540px}.hdms-step{height:30px;min-width:0;border:1px solid rgba(130,180,220,.2);border-radius:7px;background:linear-gradient(180deg,rgba(4,13,23,.82),rgba(11,25,39,.88));cursor:pointer;transition:filter .12s ease,border-color .12s ease,box-shadow .12s ease}.hdms-step:hover{border-color:rgba(69,216,237,.65);filter:brightness(1.2)}.hdms-step.on{background:linear-gradient(145deg,var(--step),rgba(8,20,34,.72));border-color:var(--step);box-shadow:0 0 13px rgba(69,216,237,.14),inset 0 0 8px rgba(255,255,255,.12)}.hdms-step.play{outline:2px solid #fff;outline-offset:1px;filter:brightness(1.35)}.hdms-label{display:flex;align-items:center;font-size:11px;font-weight:700;color:#c5d9e7;min-height:22px}.hdms-input{accent-color:var(--hdms-accent);max-width:100%;width:100%;cursor:pointer}.hdms-number{width:100%;max-width:100%;padding:8px 9px;border-radius:9px;border:1px solid rgba(137,183,213,.23);background:#091827;color:#eff8ff;min-height:35px}.hdms-number:focus,.hdms-root select:focus{border-color:var(--hdms-accent)}.hdms-root label{color:#c6d9e7;font-size:11px}.hdms-context>section{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border:1px solid var(--hdms-line);border-radius:11px;background:rgba(4,16,27,.38)}.hdms-context-title{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.67}.hdms-context label{display:flex;flex-direction:column;gap:4px;min-width:0}.hdms-context .hdms-number{width:100%}.hdms-context .hdms-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hdms-context .hdms-actions .hdms-btn{width:100%;min-width:0;padding:8px 9px;font-size:11px}.hdms-context [data-hdms-transfer-actions]{grid-template-columns:1fr}.hdms-context .hdms-status{font-size:10px}.hdms-context .hdms-row{display:flex;flex-direction:column;gap:7px;align-items:stretch}.hdms-context .hdms-row>label{display:flex;flex-direction:column;gap:4px;flex-wrap:nowrap}.hdms-mixrow{display:grid;grid-template-columns:82px minmax(70px,1fr) minmax(70px,1fr) 44px;gap:10px;align-items:center;margin:12px 0;padding:10px;border:1px solid rgba(137,183,213,.11);border-radius:11px;background:rgba(4,16,27,.42)}.hdms-status{font-size:11px;color:#a8c3d6;min-height:20px;padding:8px 9px;border:1px solid rgba(137,183,213,.12);border-radius:9px;background:rgba(4,15,25,.5)}#hdms-viz{display:block;flex:0 1 36%;width:36%;max-width:300px;height:46px;margin:0;border:1px solid rgba(137,183,213,.17);background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(19,43,61,.38))!important;border-radius:10px;box-shadow:inset 0 0 22px rgba(0,0,0,.2)}#hdms-panel{min-width:0}.hdms-root .hdms-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hdms-root .hdms-row>label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hdms-root select{color-scheme:dark}.hdms-root input[type=file]{color:#a9c5d7}.hdms-root [aria-live=polite]{overflow-wrap:anywhere}.hdms-song-avatar{position:relative;display:grid;place-items:center;flex:0 0 74px;width:74px;height:74px;border-radius:50%;isolation:isolate;animation:hdmsAvatarBreathe 4.8s ease-in-out infinite}.hdms-song-avatar-photo{width:64px!important;height:64px!important;border-radius:50%;object-fit:cover;object-position:50% 24%;border:2px solid rgba(240,201,120,.82);box-shadow:0 0 22px rgba(69,216,237,.25);animation:hdmsPhotoGlow 5s ease-in-out infinite}.hdms-song-avatar-ring{position:absolute;inset:0;border:1px solid rgba(69,216,237,.55);border-radius:50%;box-shadow:0 0 16px rgba(69,216,237,.2);animation:hdmsAvatarRing 6s linear infinite;pointer-events:none}.hdms-song-avatar-live{position:absolute;right:4px;bottom:5px;width:10px;height:10px;border:2px solid #07111d;border-radius:50%;background:#7ae7b2;box-shadow:0 0 9px rgba(122,231,178,.85)}.hdms-song-identity-copy{display:flex;flex-direction:column;gap:6px;min-width:0}.hdms-photo-choice{display:flex;align-items:center;gap:8px;max-width:250px}.hdms-photo-choice select{min-width:0}.hdms-song-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hdms-song-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.hdms-song-identity img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 24%;border:2px solid rgba(240,201,120,.72);box-shadow:0 0 22px rgba(69,216,237,.18)}.hdms-song-identity>span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(69,216,237,.12);font-size:30px}.hdms-song-provider{padding:7px 10px;border:1px solid rgba(240,201,120,.32);border-radius:18px;color:#f0c978;font-size:10px;white-space:nowrap}.hdms-song-provider.ready{color:#8ef0c3;border-color:rgba(142,240,195,.4)}.hdms-song-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.hdms-song-grid label{display:flex;flex-direction:column;gap:5px}.hdms-song-text{display:block;width:100%;min-width:0;box-sizing:border-box;padding:11px;border:1px solid rgba(137,183,213,.23);border-radius:10px;background:#091827;color:#eff8ff;font:13px/1.5 system-ui,sans-serif;resize:vertical}.hdms-song-text:focus{outline:2px solid rgba(69,216,237,.55);outline-offset:1px}.hdms-song-instruments{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.hdms-song-instruments label{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid rgba(137,183,213,.14);border-radius:9px;background:rgba(4,16,27,.42)}.hdms-song-instruments input{accent-color:var(--hdms-accent)}.hdms-root button:disabled{opacity:.42;cursor:not-allowed}@media(max-width:900px){.hdms-shell{grid-template-columns:minmax(155px,175px) minmax(0,1fr);grid-template-areas:\"nav main\" \"context context\";grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hdms-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;max-height:300px;overflow:auto}.hdms-context>section:last-of-type{grid-column:1/-1}.hdms-main{overflow:auto}.hdms-root .hdms-row>label{flex:1 1 135px}}@media(max-width:620px){.hdms-root{height:auto;min-height:100%;overflow:auto;padding:7px}.hdms-shell{display:flex;flex-direction:column;height:auto;min-height:0;overflow:visible}.hdms-nav,.hdms-main,.hdms-context{width:100%;max-width:none;min-width:0;flex:0 0 auto;align-self:stretch;overflow:visible}.hdms-nav{padding:9px}.hdms-tabs{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 5px}.hdms-tabs .hdms-btn{width:auto;flex:0 0 auto}.hdms-main{min-height:320px}.hdms-context{display:flex;flex-direction:column;max-height:none}.hdms-main-head{align-items:flex-start;flex-wrap:wrap}.hdms-title{font-size:16px}.hdms-main-head>div{min-width:0}#hdms-viz{width:34%;min-width:92px;height:38px}}@keyframes hdmsAvatarBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.018)}}@keyframes hdmsPhotoGlow{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.08) saturate(1.06)}}@keyframes hdmsAvatarRing{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.hdms-root *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}" +
       '</style>' +
       '<div class="hdms-shell" data-hdms-shell>' +
         '<aside class="hdms-nav" data-hdms-area="navigation" aria-label="Musikstudio-Navigation">' +
@@ -329,14 +394,14 @@
         if(ArrayBuffer.isView(data))return Promise.resolve(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
         return Promise.reject(new Error('Gespeicherte Audio-Daten haben ein unbekanntes Format.'));
       }
-      function addAudioClip(assetId){
+      function addAudioClip(assetId,preferredBar){
         if(!isWindowActive())return false;
         var asset=state.audioAssets.find(function(a){return a.id===assetId;});
         if(!asset){say('Audiodatei nicht gefunden.');return false;}
         if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return false;}
         var used=state.audioClips.map(function(c){return c.bar;}),bar=0;
-        while(bar<8&&used.indexOf(bar)>=0)bar++;
-        if(bar>=8)bar=0;
+        if(Number.isInteger(preferredBar))bar=Math.max(0,Math.min(7,preferredBar));
+        else{while(bar<8&&used.indexOf(bar)>=0)bar++;if(bar>=8)bar=0;}
         var clip={id:'clip-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),assetId:assetId,bar:bar,gain:.8,pan:0,trimStart:0,trimEnd:Math.max(.01,Number(asset.duration)||.01)};
         state.audioClips.push(clip);
         if(!save()){
@@ -367,6 +432,16 @@
           say('Wiedergabe: '+record.name+' · '+decoded.duration.toFixed(1)+' s');
         }catch(e){say('Audio-Wiedergabe fehlgeschlagen: '+e.message);}
       }
+      async function downloadAudioAsset(id){
+        try{
+          var record=await mediaRequest('readonly',function(store){return store.get(id);});
+          if(!record||!record.data)throw new Error('Originaldatei fehlt im lokalen Audiospeicher.');
+          var blob=record.data instanceof Blob?record.data:new Blob([await mediaToArrayBuffer(record.data)],{type:record.type||'audio/mpeg'});
+          if(blob.size!==Number(record.size))throw new Error('Die gespeicherte Originaldatei hat eine abweichende Größe.');
+          download(record.name,blob);
+          say('Original-Audio zum Download bereitgestellt: '+record.name);
+        }catch(error){say('Original-Audio konnte nicht exportiert werden: '+String(error&&error.message||error));}
+      }
       async function importAudioFile(file,options){
         options=options||{};
         if(!file)return;
@@ -377,7 +452,7 @@
         var allowed=/\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm)$/i.test(file.name||'');
         if(!(String(file.type||'').toLowerCase().startsWith('audio/')||allowed)){say('Nicht unterstütztes Audioformat. Bitte WAV, MP3, M4A, AAC, OGG, OPUS oder FLAC wählen.');return;}
         if(file.size<44){say('Die Audiodatei ist leer oder beschädigt.');return;}
-        if(file.size>20*1024*1024){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
+        if(file.size>MAX_AUDIO_ASSET_BYTES){say('Audiodatei zu groß: maximal 20 MiB pro Import.');return;}
         var decodeCtx=null,assetId=null,mediaStored=false;
         try{
           if(!isWindowActive())return;
@@ -388,7 +463,7 @@
           if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
           decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
           if(!isWindowActive())return;
-          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
+          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)throw new Error('Audiodauer muss zwischen 0 und 600 Sekunden (10 Minuten) liegen.');
 
           assetId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
           var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
@@ -399,7 +474,7 @@
           if(!isWindowActive())throw new Error('Das Studiofenster wurde während der Audio-Speicherung geschlossen.');
           state.audioAssets.push({id:assetId,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
           if(options.addToArrangement){
-            if(!addAudioClip(assetId))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
+            if(!addAudioClip(assetId,options.arrangementBar))throw new Error('Der generierte Song konnte nicht dauerhaft im Arrangement gespeichert werden.');
           }else{
             if(!save())throw new Error('Die Audiodatei konnte nicht dauerhaft im Musikprojekt gespeichert werden.');
             render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
@@ -438,6 +513,7 @@
       function cancelMicrophoneRecording(){
         recordingToken++;
         recordingStarting=false;recordingBytes=0;clearRecordingGuard();
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','idle',{detail:'Mikrofonaufnahme wurde verworfen oder beendet.'});
         var active=mediaRecorder,stream=recordingStream;
         mediaRecorder=null;recordingStream=null;recordingChunks=[];
         if(active){
@@ -488,7 +564,7 @@
           active.ondataavailable=function(event){
             if(!event.data||event.data.size<=0||token!==recordingToken)return;
             recordingBytes+=event.data.size;
-            if(recordingBytes>20*1024*1024){
+            if(recordingBytes>MAX_AUDIO_ASSET_BYTES){
               cancelMicrophoneRecording();
               say('Mikrofonaufnahme verworfen: Die lokale Audio-Grenze von 20 MiB wurde erreicht.');
               return;
@@ -524,6 +600,8 @@
             catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:error.message});return;}
             importAudioFile(file).then(function(assetId){
               if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',assetId?'recorded':'error',{detail:assetId?'Mikrofonaufnahme lokal in der Audio-Bibliothek gespeichert.':'Mikrofonaufnahme konnte nicht dauerhaft gespeichert werden.'});
+            }).catch(function(error){
+              if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Lokaler Audio-Import fehlgeschlagen: '+String(error&&error.message||error)});
             });
           };
           active.start(250);
@@ -531,12 +609,12 @@
           updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
           say('Mikrofonaufnahme läuft. Mit „Aufnahme beenden“ wird sie lokal gespeichert.');
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','recording',{detail:'MediaRecorder · lokale Mikrofonspur'});
-          // Stop automatically before the existing 180-second import limit.
+          // Stop automatically before the 600-second (10-minute) local audio import limit.
           recordingGuardTimer=setTimeout(function(){
             if(token!==recordingToken)return;
             say('Maximale Aufnahmelänge erreicht; die Aufnahme wird lokal abgeschlossen.');
             stopMicrophoneRecording(false);
-          },178500);
+          },598500);
         }catch(error){
           if(active){active.ondataavailable=null;active.onstop=null;active.onerror=null;}
           stopStreamTracks(stream);
@@ -626,8 +704,8 @@
             decodeCtx=new AC();
             for(var i=0;i<records.length;i++){
               var media=records[i],decoded=await decodeCtx.decodeAudioData(await mediaToArrayBuffer(media.data));
-              if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)
-                throw new Error('Audio-Dauer ist ungültig oder überschreitet 180 Sekunden: '+media.name);
+              if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)
+                throw new Error('Audio-Dauer ist ungültig oder überschreitet 600 Sekunden (10 Minuten): '+media.name);
               if(Math.abs(decoded.duration-media.duration)>Math.max(.15,media.duration*.02))
                 throw new Error('Audio-Dauer stimmt nicht mit dem Manifest überein: '+media.name);
               if(decoded.numberOfChannels!==media.channels)
@@ -736,15 +814,32 @@
           var songPromptId=songFieldId('prompt'),songLyricsId=songFieldId('lyrics');
           var draft=cleanSongDraft(state.songDraft),musicApi=window.HalDoServices&&window.HalDoServices.music;
           var lyricsReady=typeof musicApi?.generateLyrics==='function',songReady=typeof musicApi?.generateSong==='function';
-          var photo=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getForApp==='function'?H.PersonalPhotoLibrary.getForApp('music-studio'):null;
-          out+='<div class="hdms-card hdms-song-hero"><div class="hdms-song-identity">'+(photo?'<img src="'+esc(photo.src)+'" alt="'+esc(photo.alt||'HalDo Porträt')+'" loading="lazy">':'<span>🎼</span>')+'<div><b>HalDo Song Studio · Text zu Musik</b><div class="hdms-muted">Deine Songidee, dein Liedtext, deine Sprache, deine Instrumente und deine Stimme – anschließend in die vorhandene DAW übernehmen.</div></div></div><div class="hdms-song-provider '+(lyricsReady&&songReady?'ready':'')+'">'+(lyricsReady&&songReady?'HalDo Music Backend verbunden':lyricsReady?'Lyrics-Dienst verbunden · Audio fehlt':songReady?'Audio-Dienst verbunden · Lyrics-Dienst fehlt':'KI-Backend noch nicht verbunden')+'</div></div>';
+          var photoLibrary=H.PersonalPhotoLibrary;
+          var photo=photoLibrary&&typeof photoLibrary.getAsset==='function'?photoLibrary.getAsset(state.artistPhotoId):photoLibrary&&typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):null;
+          var photos=photoLibrary&&typeof photoLibrary.list==='function'?photoLibrary.list():[];
+          var artistProfile=cleanArtistProfile(state.artistProfile);
+          out+='<div class="hdms-card hdms-song-hero"><div class="hdms-song-identity"><div class="hdms-song-avatar" aria-label="Persönlicher HalDo Künstler-Avatar">'+(photo?'<img class="hdms-song-avatar-photo" src="'+esc(photo.src)+'" alt="'+esc(photo.alt||'HalDo persönliches Porträt')+'" loading="lazy">':'<span aria-hidden="true">🎼</span>')+'<span class="hdms-song-avatar-ring" aria-hidden="true"></span><span class="hdms-song-avatar-live" aria-hidden="true"></span></div><div class="hdms-song-identity-copy"><b>HalDo Song Studio · '+esc(artistProfile.name)+'</b><div class="hdms-muted">'+esc(artistProfile.tagline||'Deine Songideen und deine Produktion – alles im selben HalDo-Projekt.')+'</div><label class="hdms-photo-choice">Persönliches Porträt<select class="hdms-number" data-artist-photo>' + photos.map(function(item){return '<option value="'+esc(item.id)+'" '+(item.id===state.artistPhotoId?'selected':'')+'>'+esc(item.label)+'</option>';}).join('') + '</select></label><button class="hdms-btn" type="button" data-living-avatar-open '+(H.LivingAvatar&&typeof H.LivingAvatar.open==='function'?'':'disabled')+'>✧ Persönlichen Foto-Avatar öffnen</button></div></div><div class="hdms-song-provider '+(lyricsReady&&songReady?'ready':'')+'">'+(lyricsReady&&songReady?'HalDo Music Backend verbunden':lyricsReady?'Lyrics-Dienst verbunden · Audio fehlt':songReady?'Audio-Dienst verbunden · Lyrics-Dienst fehlt':'KI-Backend noch nicht verbunden')+'</div></div>';
+          out+='<div class="hdms-card" data-artist-profile-editor><b>🎤 Bearbeitbares Künstlerprofil</b><p class="hdms-muted">Deine Künstleridentität wird zusammen mit diesem Musikprojekt gespeichert und beim Projekttransfer mitgenommen.</p><div class="hdms-song-grid"><label for="hdms-artist-profile-name">Künstlername<input id="hdms-artist-profile-name" class="hdms-number" type="text" maxlength="80" data-artist-profile-field="name" value="'+esc(artistProfile.name)+'"></label><label for="hdms-artist-profile-tagline">Künstler-Slogan<input id="hdms-artist-profile-tagline" class="hdms-number" type="text" maxlength="160" data-artist-profile-field="tagline" value="'+esc(artistProfile.tagline)+'" placeholder="Dein musikalisches Motto"></label><label for="hdms-artist-profile-avatar">HalDo-Avatar-Rolle<select id="hdms-artist-profile-avatar" class="hdms-number" data-artist-profile-field="avatarMode"><option value="ai" '+(artistProfile.avatarMode==='ai'?'selected':'')+'>HalDo AI · Mensch</option><option value="ki" '+(artistProfile.avatarMode==='ki'?'selected':'')+'>HalDo KI</option><option value="jarvis" '+(artistProfile.avatarMode==='jarvis'?'selected':'')+'>Jarvis</option><option value="cyborg" '+(artistProfile.avatarMode==='cyborg'?'selected':'')+'>Cyborg</option><option value="robot" '+(artistProfile.avatarMode==='robot'?'selected':'')+'>Roboter</option><option value="hologram" '+(artistProfile.avatarMode==='hologram'?'selected':'')+'>Hologramm</option></select></label><label for="hdms-artist-profile-bio" style="grid-column:1/-1">Biografie / Künstlerbeschreibung<textarea id="hdms-artist-profile-bio" class="hdms-song-text" rows="3" maxlength="1200" data-artist-profile-field="bio" placeholder="Beschreibe deine Musik, Einflüsse und deine künstlerische Geschichte.">'+esc(artistProfile.bio)+'</textarea></label></div><div class="hdms-status" data-artist-profile-status aria-live="polite">Name, Slogan, Biografie und Avatar-Rolle werden im Musikprojekt gespeichert.</div></div>';
+          out+='<div class="hdms-card"><b>Bearbeitungsprofil</b><div class="hdms-muted">Wähle ein Musik-/Produktionsprofil als Startpunkt. Danach kannst du alle Werte ändern und deine eigene Konfiguration speichern.</div><div class="hdms-song-grid"><label>Profil auswählen<select class="hdms-number" data-song-field="profile"><option value="auto" '+(draft.profile==='auto'?'selected':'')+'>Automatisch / frei bearbeiten</option><option value="ezidi-fusion" '+(draft.profile==='ezidi-fusion'?'selected':'')+'>Êzîdî / Kurdish Fusion</option><option value="pop-vocal" '+(draft.profile==='pop-vocal'?'selected':'')+'>Pop / Vocal Song</option><option value="cinematic" '+(draft.profile==='cinematic'?'selected':'')+'>Cinematic / Orchestral</option><option value="electronic" '+(draft.profile==='electronic'?'selected':'')+'>Electronic / Club</option><option value="custom" '+(draft.profile==='custom'?'selected':'')+' '+(state.customSongProfile?'':'disabled')+'>Eigenes Profil'+(state.customSongProfile?' · '+esc(state.customSongProfile.name):' · noch nicht gespeichert')+'</option></select></label><label>Name des eigenen Profils<input class="hdms-number" maxlength="60" value="'+esc(state.customSongProfile?state.customSongProfile.name:'Mein Klangprofil')+'" data-song-profile-name></label></div><div class="hdms-actions"><button class="hdms-btn" type="button" id="hdms-song-profile-apply">Profil anwenden</button><button class="hdms-btn" type="button" id="hdms-song-profile-save">Aktuelle Auswahl als eigenes Profil speichern</button></div><div class="hdms-muted" aria-live="polite">Eigene Profile werden im Projekt gespeichert und beim Projekttransfer mitgenommen.</div></div>';
           out+='<div class="hdms-card"><b>1 · Songidee und Liedtext</b><label class="hdms-label" for="'+esc(songPromptId)+'" style="margin-top:8px">Beschreibe deinen Song</label><textarea id="'+esc(songPromptId)+'" class="hdms-song-text" data-song-field="prompt" rows="3" maxlength="4000" placeholder="z. B. Ein emotionaler Êzîdî-Song über Liebe, Heimat, Tawûsî Melek, Hoffnung und Zusammenhalt.">'+esc(draft.prompt)+'</textarea><div class="hdms-row" style="margin-top:8px;justify-content:space-between"><label class="hdms-label" for="'+esc(songLyricsId)+'">Liedtext / Lyrics</label><button class="hdms-btn" id="hdms-song-lyrics-generate" '+(lyricsReady?'':'disabled')+'>✨ Liedtext mit KI schreiben</button></div><textarea id="'+esc(songLyricsId)+'" class="hdms-song-text" data-song-field="lyrics" rows="12" maxlength="30000" placeholder="[Strophe 1]&#10;Schreibe oder füge hier deinen eigenen Liedtext ein …">'+esc(draft.lyrics)+'</textarea><div class="hdms-muted">Der Text bleibt als bearbeitbarer Projektentwurf gespeichert. Ohne angeschlossenen Lyrics-Dienst wird kein zufälliger Beispieltext als KI-Ergebnis ausgegeben.</div></div>';
           out+='<div class="hdms-card"><b>2 · Musikalische Gestaltung</b><div class="hdms-song-grid"><label for="'+esc(songFieldId('language'))+'">Sprache<select id="'+esc(songFieldId('language'))+'" class="hdms-number" style="width:100%" data-song-field="language"><option value="de" '+(draft.language==='de'?'selected':'')+'>Deutsch</option><option value="en" '+(draft.language==='en'?'selected':'')+'>English</option><option value="ku-kmr" '+(draft.language==='ku-kmr'?'selected':'')+'>Kurmancî</option><option value="ku-sor" '+(draft.language==='ku-sor'?'selected':'')+'>Soranî</option><option value="bad" '+(draft.language==='bad'?'selected':'')+'>Badînî</option><option value="gor" '+(draft.language==='gor'?'selected':'')+'>Goranî / Hawramî</option><option value="he" '+(draft.language==='he'?'selected':'')+'>עברית / Hebräisch</option><option value="ar" '+(draft.language==='ar'?'selected':'')+'>العربية / Arabisch</option><option value="fr" '+(draft.language==='fr'?'selected':'')+'>Français</option><option value="tr" '+(draft.language==='tr'?'selected':'')+'>Türkçe</option><option value="es" '+(draft.language==='es'?'selected':'')+'>Español</option><option value="it" '+(draft.language==='it'?'selected':'')+'>Italiano</option><option value="la" '+(draft.language==='la'?'selected':'')+'>Latina / Latein</option><option value="ru" '+(draft.language==='ru'?'selected':'')+'>Русский / Russisch</option></select></label>';
           out+='<label for="'+esc(songFieldId('genre'))+'">Genre<select id="'+esc(songFieldId('genre'))+'" class="hdms-number" style="width:100%" data-song-field="genre"><option value="world" '+(draft.genre==='world'?'selected':'')+'>Weltmusik</option><option value="ezidi" '+(draft.genre==='ezidi'?'selected':'')+'>Êzîdî / traditionelle Musik</option><option value="kurdish" '+(draft.genre==='kurdish'?'selected':'')+'>Kurdisch / Folklore</option><option value="pop" '+(draft.genre==='pop'?'selected':'')+'>Pop</option><option value="rock" '+(draft.genre==='rock'?'selected':'')+'>Rock</option><option value="rap" '+(draft.genre==='rap'?'selected':'')+'>Rap</option><option value="hiphop" '+(draft.genre==='hiphop'?'selected':'')+'>Hip-Hop</option><option value="rnb" '+(draft.genre==='rnb'?'selected':'')+'>R&B / Soul</option><option value="classical" '+(draft.genre==='classical'?'selected':'')+'>Klassik</option><option value="folk" '+(draft.genre==='folk'?'selected':'')+'>Folk</option><option value="electronic" '+(draft.genre==='electronic'?'selected':'')+'>Electronic</option><option value="cinematic" '+(draft.genre==='cinematic'?'selected':'')+'>Cinematic</option><option value="acoustic" '+(draft.genre==='acoustic'?'selected':'')+'>Akustisch</option><option value="jazz" '+(draft.genre==='jazz'?'selected':'')+'>Jazz</option></select></label>';
           out+='<label for="'+esc(songFieldId('mood'))+'">Stimmung<select id="'+esc(songFieldId('mood'))+'" class="hdms-number" style="width:100%" data-song-field="mood"><option value="emotional" '+(draft.mood==='emotional'?'selected':'')+'>Emotional</option><option value="hopeful" '+(draft.mood==='hopeful'?'selected':'')+'>Hoffnungsvoll</option><option value="joyful" '+(draft.mood==='joyful'?'selected':'')+'>Fröhlich</option><option value="romantic" '+(draft.mood==='romantic'?'selected':'')+'>Romantisch</option><option value="melancholic" '+(draft.mood==='melancholic'?'selected':'')+'>Melancholisch</option><option value="epic" '+(draft.mood==='epic'?'selected':'')+'>Episch</option><option value="calm" '+(draft.mood==='calm'?'selected':'')+'>Ruhig</option><option value="dark" '+(draft.mood==='dark'?'selected':'')+'>Düster</option><option value="energetic" '+(draft.mood==='energetic'?'selected':'')+'>Energetisch</option><option value="spiritual" '+(draft.mood==='spiritual'?'selected':'')+'>Spirituell</option></select></label>';
-          out+='<label for="'+esc(songFieldId('voice'))+'">Gesang<select id="'+esc(songFieldId('voice'))+'" class="hdms-number" style="width:100%" data-song-field="voice"><option value="female" '+(draft.voice==='female'?'selected':'')+'>Weibliche Stimme</option><option value="male" '+(draft.voice==='male'?'selected':'')+'>Männliche Stimme</option><option value="duet" '+(draft.voice==='duet'?'selected':'')+'>Duett</option><option value="choir" '+(draft.voice==='choir'?'selected':'')+'>Chor</option><option value="instrumental" '+(draft.voice==='instrumental'?'selected':'')+'>Instrumental ohne Gesang</option></select></label>';
-          out+='<label for="'+esc(songFieldId('duration'))+'">Dauer (Sekunden)<input id="'+esc(songFieldId('duration'))+'" class="hdms-number" style="width:100%" type="number" min="10" max="180" step="5" data-song-field="duration" value="'+draft.duration+'"></label>';
-          out+='<label for="'+esc(songFieldId('bpm'))+'">Tempo (BPM)<input id="'+esc(songFieldId('bpm'))+'" class="hdms-number" style="width:100%" type="number" min="40" max="240" step="1" data-song-field="bpm" value="'+draft.bpm+'"></label></div><p class="hdms-muted">Die Wunschdauer gilt für einen verbundenen KI-Audiodienst. Der lokale Kompositionsweg erstellt bewusst einen editierbaren Acht-Takt-Entwurf; seine tatsächliche Dauer ergibt sich aus dem Tempo.</p><div class="hdms-label" style="margin:12px 0 7px">Instrumente für einen KI-Dienst auswählen</div><div class="hdms-song-instruments">'+SONG_INSTRUMENTS.map(function(item){var fieldId=songFieldId('instrument-'+item.id);return '<label for="'+esc(fieldId)+'"><input id="'+esc(fieldId)+'" type="checkbox" data-song-instrument="'+item.id+'" '+(draft.instruments.indexOf(item.id)>=0?'checked':'')+'> '+esc(item.name)+'</label>';}).join('')+'</div><p class="hdms-muted">Der lokale Entwurf nutzt die vorhandenen HalDo Synth-/Drum-Spuren. Tembûr, Daf und Duduk sind hier Instrumentwünsche für einen später verbundenen Audio-Provider, keine bereits installierten Original-Samples.</p></div>';
+          out+='<label for="'+esc(songFieldId('voice'))+'">Gesangsbesetzung<select id="'+esc(songFieldId('voice'))+'" class="hdms-number" style="width:100%" data-song-field="voice"><option value="female" '+(draft.voice==='female'?'selected':'')+'>Weibliche Lead-Stimme</option><option value="male" '+(draft.voice==='male'?'selected':'')+'>Männliche Lead-Stimme</option><option value="duet" '+(draft.voice==='duet'?'selected':'')+'>Duett · gemischt</option><option value="duet-female-female" '+(draft.voice==='duet-female-female'?'selected':'')+'>Duett · zwei Frauen</option><option value="duet-male-male" '+(draft.voice==='duet-male-male'?'selected':'')+'>Duett · zwei Männer</option><option value="group-female" '+(draft.voice==='group-female'?'selected':'')+'>Frauengruppe</option><option value="group-male" '+(draft.voice==='group-male'?'selected':'')+'>Männergruppe</option><option value="group-mixed" '+(draft.voice==='group-mixed'?'selected':'')+'>Gemischte Gruppe</option><option value="choir" '+(draft.voice==='choir'?'selected':'')+'>Chor / mehrstimmig</option><option value="call-response" '+(draft.voice==='call-response'?'selected':'')+'>Call-and-response</option><option value="lead-backing" '+(draft.voice==='lead-backing'?'selected':'')+'>Lead + Background-Gesang</option><option value="instrumental" '+(draft.voice==='instrumental'?'selected':'')+'>Instrumental ohne Gesang</option></select></label>';
+          out+='<label>Erstellungsweg<select class="hdms-number" data-song-field="creationMode">'+[['auto','Automatisch aus Idee'],['description-to-song','Beschreibung zu Song'],['lyrics-to-song','Eigener Text zu Song'],['instrumental-first','Zuerst Instrumental'],['voice-first','Zuerst Gesang / Stimme'],['hummed-melody','Gesummte Melodie als Vorlage'],['single-track','Einzelne Instrumentenspur als Vorlage'],['midi-notes','MIDI / Noten als Vorlage'],['develop-existing','Eigenen Song weiterentwickeln'],['section-replace','Einzelnen Abschnitt neu erzeugen'],['style-variants','Mehrere Stilvarianten'],['karaoke','Karaoke / Begleitversion'],['extend-song','Song verlängern / kürzen']].map(function(option){return '<option value="'+option[0]+'" '+(draft.creationMode===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Stilrichtung<select class="hdms-number" data-song-field="style">'+[['auto','Automatisch passend'],['traditional','Traditionell'],['modern','Modern'],['world-fusion','World Fusion'],['acoustic','Akustisch'],['orchestral','Orchestral'],['cinematic','Filmisch'],['electronic','Elektronisch'],['live-band','Live-Band'],['lofi','Lo-Fi'],['minimal','Minimalistisch'],['dance','Tanz / Club'],['arabesk','Arabesk'],['turku','Türküler'],['halay','Halay'],['zeybek','Zeybek'],['horon','Horon'],['makam','Makam'],['fasıl','Fasıl'],['dengbej','Dengbêj'],['kilam','Kilam'],['govend','Govend'],['dabke','Dabke'],['maqam','Arabische Maqam-Tradition'],['tarab','Tarab'],['flamenco','Flamenco'],['fado','Fado'],['sevdalinka','Sevdalinka'],['salsa','Salsa'],['cumbia','Cumbia'],['samba','Samba'],['tango','Tango'],['highlife','Highlife'],['amapiano','Amapiano'],['gamelan','Gamelan'],['qawwali','Qawwali'],['bhajan','Bhajan'],['k-pop','K-Pop']].map(function(option){return '<option value="'+option[0]+'" '+(draft.style===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Regionale Form<select class="hdms-number" data-song-field="regionalForm">'+[['none','Keine spezielle Form'],['ezidi-folk','Êzîdî weltlich / gemeinschaftliche Musik'],['turku','Türküler'],['arabesk','Arabesk'],['halay','Halay'],['zeybek','Zeybek'],['horon','Horon'],['uzun-hava','Uzun Hava'],['kirik-hava','Kırık Hava'],['bozlak','Bozlak'],['hoyrat','Hoyrat'],['gurbet-havasi','Gurbet Havası'],['agıt','Ağıt'],['ninni','Ninni'],['deyis','Deyiş'],['semah','Semah'],['bar','Bar'],['karsilama','Karşılama'],['bengi','Bengi'],['ciftetelli','Çiftetelli'],['oyun-havasi','Oyun Havası'],['teke-zortlatmasi','Teke Zortlatması'],['makam','Makam'],['fasıl','Fasıl'],['taksim','Taksim'],['pesrev','Peşrev'],['saz-semaisi','Saz Semaisi'],['sufi','Sufi-Musik'],['mehter','Mehter'],['dengbej','Dengbêj'],['kilam','Kilam'],['stran','Stran'],['govend','Govend'],['qewl','Qewl · sakral / geschützt'],['beyt','Beyt · sakral / geschützt'],['dabke','Dabke'],['zajal','Zajal'],['iraqi-maqam','Irakischer Maqam'],['khaleeji','Khaleeji'],['malouf','Malouf'],['rai','Raï'],['chaabi','Chaabi'],['gnawa','Gnawa'],['mugham','Mugham'],['sevdalinka','Sevdalinka'],['kolo','Kolo'],['cocek','Čoček'],['iso-polyphony','Iso-Polyphonie'],['flamenco','Flamenco'],['fado','Fado'],['gamelan','Gamelan'],['dangdut','Dangdut'],['pansori','Pansori'],['qawwali','Qawwali'],['bhangra','Bhangra'],['salsa','Salsa'],['son-cubano','Son Cubano'],['cumbia','Cumbia'],['vallenato','Vallenato'],['merengue','Merengue'],['bossa-nova','Bossa Nova'],['tango','Tango'],['mariachi','Mariachi'],['reggae','Reggae'],['dancehall','Dancehall'],['calypso','Calypso'],['soca','Soca'],['kompa','Kompa'],['blues','Blues'],['jazz','Jazz'],['gospel','Gospel'],['country','Country'],['bluegrass','Bluegrass'],['funk','Funk'],['disco','Disco'],['house','House'],['techno','Techno'],['trance','Trance'],['drum-and-bass','Drum and Bass'],['dubstep','Dubstep'],['uk-garage','UK Garage']].map(function(option){return '<option value="'+option[0]+'" '+(draft.regionalForm===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Stimmlage<select class="hdms-number" data-song-field="voiceRange"><option value="low" '+(draft.voiceRange==='low'?'selected':'')+'>Tief</option><option value="medium" '+(draft.voiceRange==='medium'?'selected':'')+'>Mittel</option><option value="high" '+(draft.voiceRange==='high'?'selected':'')+'>Hoch</option><option value="custom" '+(draft.voiceRange==='custom'?'selected':'')+'>Eigener Umfang / offen</option></select></label>';
+          out+='<label>Stimmklang<select class="hdms-number" data-song-field="voiceTone">'+['natural','soft','powerful','raspy','clear','airy','warm','bright','dark','emotional','restrained'].map(function(value){return '<option value="'+value+'" '+(draft.voiceTone===value?'selected':'')+'>'+({'natural':'Natürlich','soft':'Sanft','powerful':'Kräftig','raspy':'Rau','clear':'Klar','airy':'Hauchig','warm':'Warm','bright':'Hell','dark':'Dunkel','emotional':'Emotional','restrained':'Zurückhaltend'}[value])+'</option>';}).join('')+'</select></label>';
+          out+='<label>Gesangstechnik<select class="hdms-number" data-song-field="voiceDelivery">'+[['singing','Gesang'],['rap','Rap'],['spoken','Rezitation / Sprechgesang'],['humming','Summen'],['yodel','Jodeln'],['call-response','Rufgesang / Wechselgesang'],['traditional-ornamentation','Traditionelle Verzierungen']].map(function(option){return '<option value="'+option[0]+'" '+(draft.voiceDelivery===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Anzahl der Stimmen<input class="hdms-number" type="number" min="1" max="16" data-song-field="voiceCount" value="'+draft.voiceCount+'"></label>';
+          out+='<label>Songabschnitt für gezielte Bearbeitung<select class="hdms-number" data-song-field="editSection">'+[['full-song','Gesamter Song'],['intro','Intro'],['verse','Strophe'],['pre-chorus','Pre-Chorus'],['chorus','Refrain'],['bridge','Bridge'],['solo','Solo'],['break','Break'],['outro','Outro']].map(function(option){return '<option value="'+option[0]+'" '+(draft.editSection===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Eigene Stilbeschreibung<input class="hdms-number" maxlength="500" data-song-field="customStyle" value="'+esc(draft.customStyle)+'" placeholder="Region, Epoche, Rhythmus, Klangfarbe …"></label>';
+          out+='<label>Songaufbau<select class="hdms-number" data-song-field="structure">'+[['auto','Automatisch aufbauen'],['verse-chorus','Strophen + Refrain'],['verse-chorus-bridge','Intro · Strophe · Refrain · Bridge · Outro'],['instrumental-build','Instrumentaler Spannungsbogen'],['cinematic-journey','Filmischer Aufbau'],['ambient-evolving','Atmosphärisch / frei']].map(function(option){return '<option value="'+option[0]+'" '+(draft.structure===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label>Tonart<select class="hdms-number" data-song-field="keyScale">'+['auto','C major','G major','D major','A major','E major','F major','Bb major','A minor','E minor','D minor','G minor','C minor'].map(function(key){return '<option value="'+esc(key)+'" '+(draft.keyScale===key?'selected':'')+'>'+(key==='auto'?'Automatisch erkennen':esc(key))+'</option>';}).join('')+'</select></label>';
+          out+='<label>Taktart<select class="hdms-number" data-song-field="timeSignature"><option value="auto" '+(draft.timeSignature==='auto'?'selected':'')+'>Automatisch</option><option value="4/4" '+(draft.timeSignature==='4/4'?'selected':'')+'>4/4</option><option value="3/4" '+(draft.timeSignature==='3/4'?'selected':'')+'>3/4</option><option value="6/8" '+(draft.timeSignature==='6/8'?'selected':'')+'>6/8</option><option value="2/4" '+(draft.timeSignature==='2/4'?'selected':'')+'>2/4</option></select></label>';
+out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="duration">'+[[30,'0:30'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[210,'3:30'],[240,'4:00'],[300,'5:00'],[360,'6:00'],[420,'7:00'],[480,'8:00'],[540,'9:00'],[600,'10:00']].map(function(option){return '<option value="'+option[0]+'" '+(draft.duration===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          out+='<label for="'+esc(songFieldId('bpm'))+'">Tempo (BPM)<input id="'+esc(songFieldId('bpm'))+'" class="hdms-number" style="width:100%" type="number" min="40" max="240" step="1" data-song-field="bpm" value="'+draft.bpm+'"></label></div><label class="hdms-muted" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-song-field="autoArrange" '+(draft.autoArrange?'checked':'')+'> Automatische Songstruktur / Arrangement verwenden</label><p class="hdms-muted">KI-Zieldauer: 0:30 bis 10:00 Minuten. Der lokale Instrumental-Entwurf bleibt ein eigener 8-Takt-DAW-Sketch. Der Audio-Import erlaubt bis zu 10 Minuten pro Datei; das 20-MiB-Dateilimit bleibt als Browserschutz bestehen. Gesangsbesetzung, Stimmlage und Stimmklang sind getrennte Wünsche und werden erst nach Provider-Hörtests als unterstützte Ausgabe bestätigt. Sakrale Formen wie Qewl und Beyt sind gesondert gekennzeichnet und benötigen kulturelle Prüfung und geeignete Erlaubnis.</p><div class="hdms-label" style="margin:12px 0 7px">Instrumente für einen KI-Dienst auswählen</div><div class="hdms-song-instruments">'+SONG_INSTRUMENTS.map(function(item){var fieldId=songFieldId('instrument-'+item.id);return '<label for="'+esc(fieldId)+'"><input id="'+esc(fieldId)+'" type="checkbox" data-song-instrument="'+item.id+'" '+(draft.instruments.indexOf(item.id)>=0?'checked':'')+'> '+esc(item.name)+'</label>';}).join('')+'</div><p class="hdms-muted">Der lokale Entwurf nutzt die vorhandenen HalDo Synth-/Drum-Spuren. Tembûr, Daf und Duduk sind hier Instrumentwünsche für einen später verbundenen Audio-Provider, keine bereits installierten Original-Samples.</p></div>';
           out+='<div class="hdms-card"><b>3 · Song erstellen und in der DAW bearbeiten</b><p class="hdms-muted">Der lokale Weg erzeugt echte, editierbare Synth-/Drum-Patterns und Piano-Roll-Noten – keine KI-Singstimme. KI-Lyrics und KI-Audio verwenden nur einen verbundenen Backend-Adapter. API-Schlüssel gehören niemals in dieses öffentliche Browser-JavaScript.</p><div class="hdms-row"><button class="hdms-btn active" id="hdms-song-local" type="button">🎹 Instrumental-Entwurf lokal bauen</button><button class="hdms-btn" id="hdms-song-generate" '+(songReady?'':'disabled')+'>🎤 KI-Song-Audio generieren</button><button class="hdms-btn" id="hdms-song-clear">Entwurf leeren</button></div><div class="hdms-status" id="hdms-song-status" aria-live="polite">'+(songReady?'KI-Audio-Generator bereit.':'Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.')+'</div></div>';
         }else if(tab==='sequencer'){
 
@@ -768,10 +863,10 @@
           out+='</div></div><button class="hdms-btn active" id="hdms-midi-export" style="margin-top:10px;width:100%">⬇ MIDI-Datei exportieren</button></div>';
         }else if(tab==='audio'){
           out+='<div class="hdms-card"><b>Mikrofonaufnahme</b><div class="hdms-muted">Nimm Gesang, Sprache oder ein Instrument über das Mikrofon auf. Nach dem Stoppen wird die Aufnahme lokal in deiner Audio-Bibliothek (IndexedDB) gespeichert. Es wird nichts hochgeladen. Beim Wechsel aus diesem Tab wird eine laufende Aufnahme beendet.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-mic-record" type="button">● Mikrofonaufnahme starten</button><button class="hdms-btn" id="hdms-mic-stop" type="button" disabled>■ Aufnahme beenden</button><button class="hdms-btn" id="hdms-mic-cancel" type="button" disabled>✕ Verwerfen</button></div><div id="hdms-mic-status" class="hdms-status" aria-live="polite">Mikrofon ist aus. Du startest jede Aufnahme selbst.</div></div>';
-          out+='<div class="hdms-card"><b>Audio-Dateien importieren</b><div class="hdms-muted">Audiodateien werden decodiert und lokal in IndexedDB gespeichert (max. 20 MB und 180 Sekunden). Projekt-JSON enthält keine Audiodatei.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-audio-import-trigger">＋ Audiodatei importieren</button><input id="hdms-audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac" style="display:none"></div></div>';
+          out+='<div class="hdms-card"><b>Audio-Dateien importieren</b><div class="hdms-muted">Audiodateien werden decodiert und lokal in IndexedDB gespeichert (max. 20 MiB und 10 Minuten pro Datei). Projekt-JSON enthält keine Audiodatei.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-audio-import-trigger">＋ Audiodatei importieren</button><input id="hdms-audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac" style="display:none"></div></div>';
           out+='<div class="hdms-card"><b>Lokale Audio-Bibliothek · '+state.audioAssets.length+'</b>';
           if(!state.audioAssets.length)out+='<div class="hdms-muted">Noch keine Audiodateien importiert.</div>';
-          state.audioAssets.forEach(function(a){out+='<div class="hdms-row" style="justify-content:space-between;border-top:1px solid rgba(120,180,220,.16);padding:9px 0"><div style="min-width:0;flex:1"><b>'+esc(a.name)+'</b><div class="hdms-muted">'+(a.duration||0).toFixed(1)+' s · '+Math.round((a.size||0)/1024)+' KB · '+esc(a.type)+'</div></div><button class="hdms-btn" data-audio-play="'+esc(a.id)+'">▶ Anhören</button><button class="hdms-btn" data-audio-add="'+esc(a.id)+'">＋ Zum Arrangement</button></div>';});
+          state.audioAssets.forEach(function(a){out+='<div class="hdms-row" style="justify-content:space-between;border-top:1px solid rgba(120,180,220,.16);padding:9px 0"><div style="min-width:0;flex:1"><b>'+esc(a.name)+'</b><div class="hdms-muted">'+(a.duration||0).toFixed(1)+' s · '+Math.round((a.size||0)/1024)+' KB · '+esc(a.type)+'</div></div><button class="hdms-btn" data-audio-play="'+esc(a.id)+'">▶ Anhören</button><button class="hdms-btn" data-audio-download="'+esc(a.id)+'">⬇ Originaldatei</button><button class="hdms-btn" data-audio-add="'+esc(a.id)+'">＋ Zum Arrangement</button></div>';});
           out+='<div class="hdms-muted">Die Audiodateien bleiben lokal in IndexedDB. Mit „Projekt + Audio (ZIP)“ kannst du das vollständige Projekt einschließlich dieser Medien exportieren und auf einem anderen Browser wiederherstellen.</div></div>';
         }else if(tab==='mixer'){
           out+='<div class="hdms-card"><b>Spur-Mixer</b><div class="hdms-muted">Lautstärke, Panorama, Stummschaltung und Solo pro Spur</div>';
@@ -781,6 +876,9 @@
           out+='<div class="hdms-card"><b>Master-Kanal</b><div class="hdms-mixrow"><b>Master</b><label class="hdms-muted">LEVEL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.master*100)+'" data-master></label><span></span><span></span></div><div class="hdms-mixrow"><b>Reverb</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.reverb*100)+'" data-reverb></label><span></span><span></span></div><div class="hdms-mixrow"><b>Delay</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.delay*100)+'" data-delay></label><span></span><span></span></div><div class="hdms-muted">WAV Export rendert die vollständige 8-Takt-Arrangement-Timeline einschließlich der gewählten Patterns und Piano-Noten.</div><button class="hdms-btn active" id="hdms-export" style="margin-top:12px;width:100%">⬇ WAV exportieren</button></div>';
         }
         panel.innerHTML=out;
+        if(tab==='song')panel.querySelectorAll('[data-song-field]').forEach(function(el){
+          if(!el.id)el.id=root.id+'-song-'+el.getAttribute('data-song-field');
+        });
       }
       function makeGraph(ctx){
         var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),tracks={};
@@ -835,6 +933,18 @@
           var source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();source.buffer=buffer;gain.gain.value=clip.gain;pan.pan.value=clip.pan;source.connect(gain);gain.connect(pan);pan.connect(g.master);var start=Math.max(0,Math.min(buffer.duration-0.01,Number(clip.trimStart)||0)),end=Math.max(start+0.01,Math.min(buffer.duration,Number(clip.trimEnd)||buffer.duration));source.start(when,start,end-start);
         });
       }
+      function getArrangementDurationSeconds(){
+        var barSeconds=60/state.bpm*4,duration=barSeconds*8;
+        state.audioClips.forEach(function(clip){
+          var asset=state.audioAssets.find(function(item){return item.id===clip.assetId;});
+          if(!asset)return;
+          var assetDuration=Math.max(.01,Number(asset.duration)||.01);
+          var trimStart=Math.max(0,Math.min(assetDuration-.01,Number(clip.trimStart)||0));
+          var trimEnd=Math.max(trimStart+.01,Math.min(assetDuration,Number(clip.trimEnd)||assetDuration));
+          duration=Math.max(duration,Math.max(0,Number(clip.bar)||0)*barSeconds+(trimEnd-trimStart));
+        });
+        return duration;
+      }
       function stop(){
         playing=false;if(timer){clearInterval(timer);timer=null;}if(raf){cancelAnimationFrame(raf);raf=0;}if(playBtn)playBtn.textContent='▶ Wiedergabe';
         if(audio){var old=audio;audio=null;graph=null;try{old.close();}catch(e){}}
@@ -848,26 +958,40 @@
         playing=true;step=0;var interval=(60/state.bpm)/4,started=audio.currentTime+.04;
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','playing',{detail:state.projectName+' · '+state.bpm+' BPM · lokaler Sequencer'});
         if(playBtn)playBtn.textContent='⏸ Pause';
-        timer=setInterval(function(){if(!playing||!audio||!graph)return;var at=started+step*interval,barIndex=Math.floor(step/16),pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);if(step%16===0)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));step++;if(step>=128){step=0;started=audio.currentTime+.04;}},Math.max(20,interval*1000));
+        var arrangementDuration=getArrangementDurationSeconds(),patternLoopDuration=interval*128,longForm=arrangementDuration>patternLoopDuration+.05;
+        var totalSteps=Math.max(128,Math.ceil(arrangementDuration/interval));
+        timer=setInterval(function(){
+          if(!playing||!audio||!graph)return;
+          var at=started+step*interval,barIndex=Math.floor(step/16);
+          if(step<128){var pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);}
+          if(step%16===0&&barIndex<8)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));
+          step++;
+          if(longForm&&step>=totalSteps){stop();say('Langform-Wiedergabe vollständig beendet · '+(arrangementDuration/60).toFixed(1)+' Minuten.');}
+          else if(!longForm&&step>=128){step=0;started=audio.currentTime+.04;}
+        },Math.max(20,interval*1000));
         function draw(){if(!playing||!graph)return;raf=requestAnimationFrame(draw);var canvas=root.querySelector('#hdms-viz');if(!canvas)return;var c=canvas.getContext('2d'),arr=new Uint8Array(graph.analyser.frequencyBinCount);graph.analyser.getByteFrequencyData(arr);c.clearRect(0,0,canvas.width,canvas.height);var w=canvas.width/arr.length;for(var i=0;i<arr.length;i++){var h=arr[i]/255*canvas.height;c.fillStyle='#22d3ee';c.fillRect(i*w,canvas.height-h,Math.max(1,w-2),h);}}
-        draw();say('Arrangement läuft · '+state.bpm+' BPM · 8 Takte');
+        draw();say('Arrangement läuft · '+state.bpm+' BPM · '+(longForm?(arrangementDuration/60).toFixed(1)+' Minuten Langform':'8 Takte'));
       }
       function renderExportGraph(ctx){
         var g=makeGraph(ctx);syncGraph(g);return g;
       }
       async function exportWav(){
         var btn=root.querySelector('#hdms-export');if(!btn)return;btn.disabled=true;btn.textContent='Rendere WAV…';
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','rendering',{detail:'Der vorhandene Arrangement-Mix wird als WAV gerendert.'});
         try{
           var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('OfflineAudioContext wird nicht unterstützt.');
-          var stepDur=60/state.bpm/4,total=stepDur*16*8,rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
+          var renderDuration=getArrangementDurationSeconds();
+          if(renderDuration>180.05)throw new Error('Der Arrangement-Mixdown ist länger als 180 Sekunden. Nutze „Originaldatei“ im Audio-Tab für den vollständigen Langform-Song.');
+          var stepDur=60/state.bpm/4,total=Math.max(stepDur*16*8,renderDuration),renderBars=Math.max(8,Math.ceil(total/(stepDur*16))),rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
           await loadAudioClipBuffers(ctx);
-          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
+          for(var bar=0;bar<renderBars;bar++){var pattern=bar<8?patternById(state.arrangement[bar]):null;if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);if(bar<8)scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
           var buffer=await ctx.startRendering(),channels=buffer.numberOfChannels,length=buffer.length,dataSize=length*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
           function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
           str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);
           var ch=[];for(var c=0;c<channels;c++)ch.push(buffer.getChannelData(c));var off=44;for(var n=0;n<length;n++)for(var cc=0;cc<channels;cc++){var sample=Math.max(-1,Math.min(1,ch[cc][n]));v.setInt16(off,sample<0?sample*32768:sample*32767,true);off+=2;}
           download('HalDo-Music-Studio-'+state.bpm+'BPM.wav',new Blob([ab],{type:'audio/wav'}));say('WAV erfolgreich gerendert und exportiert.');
-        }catch(e){say('Exportfehler: '+e.message);}finally{btn.disabled=false;btn.textContent='⬇ WAV exportieren';}
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','exported',{detail:'Der WAV-Mixdown wurde erfolgreich erstellt.'});
+        }catch(e){say('Exportfehler: '+e.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'WAV-Export fehlgeschlagen: '+String(e&&e.message||e)});}finally{btn.disabled=false;btn.textContent='⬇ WAV exportieren';}
       }
       function exportMidi(){
         try{
@@ -908,6 +1032,7 @@
           say('Es sind höchstens 32 Patterns pro Projekt erlaubt. Bitte lösche zuerst alte Patterns oder exportiere ein neues Projekt.');
           return;
         }
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Die lokale, deterministische Songskizze wird aufgebaut; sie ist keine KI-Singstimme.'});
         var draftText=[draft.prompt,draft.lyrics,draft.genre,draft.mood].join('|');
         var words=(draft.lyrics.match(/[\p{L}\p{N}']+/gu)||draft.prompt.match(/[\p{L}\p{N}']+/gu)||['HalDo','Song']);
         var seed=0;
@@ -962,11 +1087,19 @@
           : 'Lokaler Instrumental-Entwurf ist im offenen Fenster erstellt, aber NICHT dauerhaft gespeichert. Bitte exportiere das Projekt, bevor du das Fenster schließt. Es wurde keine KI-Singstimme erzeugt.');
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','drafted',{detail:'Vier bearbeitbare Patterns · 8 Takte · Piano-Roll-Noten · kein KI-Gesang'});
       }
+      function collectArtistProfile(){
+        var profile=Object.assign({},state.artistProfile||DEFAULT.artistProfile||{});
+        panel.querySelectorAll('[data-artist-profile-field]').forEach(function(el){
+          profile[el.getAttribute('data-artist-profile-field')]=el.value;
+        });
+        state.artistProfile=cleanArtistProfile(profile);
+        return state.artistProfile;
+      }
       function collectSongDraft(){
         var draft=state.songDraft||cleanSongDraft(null);
         panel.querySelectorAll('[data-song-field]').forEach(function(el){
           var key=el.getAttribute('data-song-field');
-          draft[key]=key==='duration'?Number(el.value):String(el.value||'');
+          draft[key]=key==='duration'||key==='voiceCount'?Number(el.value):key==='autoArrange'?!!el.checked:String(el.value||'');
         });
         draft.instruments=Array.from(panel.querySelectorAll('[data-song-instrument]:checked')).map(function(el){return el.getAttribute('data-song-instrument');});
         state.songDraft=cleanSongDraft(draft);
@@ -976,9 +1109,13 @@
         var draft=collectSongDraft();
         return {
           prompt:draft.prompt,lyrics:draft.lyrics,language:draft.language,genre:draft.genre,
-          mood:draft.mood,voice:draft.voice,duration:draft.duration,
-          bpm:draft.bpm,durationSeconds:draft.duration,
-          instrumental:draft.voice==='instrumental',
+          mood:draft.mood,voice:draft.voice,profile:draft.profile,creationMode:draft.creationMode,
+          style:draft.style,regionalForm:draft.regionalForm,customStyle:draft.customStyle,
+          structure:draft.structure,editSection:draft.editSection,voiceRange:draft.voiceRange,
+          voiceTone:draft.voiceTone,voiceDelivery:draft.voiceDelivery,voiceCount:draft.voiceCount,
+          keyScale:draft.keyScale==='auto'?'':draft.keyScale,timeSignature:draft.timeSignature==='auto'?'':draft.timeSignature,
+          autoArrange:draft.autoArrange,duration:draft.duration,bpm:draft.bpm,durationSeconds:draft.duration,
+          instrumental:draft.creationMode==='instrumental-first'||draft.voice==='instrumental',
           instruments:draft.instruments.slice(),audioFormat:'mp3',
           projectName:state.projectName,format:'audio'
         };
@@ -990,6 +1127,7 @@
         if(!payload.prompt.trim()){say('Bitte zuerst eine Songidee beschreiben.');return;}
         if(button){button.disabled=true;button.textContent='KI schreibt …';}
         if(status)status.textContent='Der verbundene Lyrics-Dienst arbeitet …';
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Lyrics-Dienst wurde tatsächlich aufgerufen.'});
         try{
           var result=await api.generateLyrics(payload);
           // A provider may resolve after the user closes the owning studio window.
@@ -1006,10 +1144,12 @@
           say(projectSaved
             ? 'KI-Liedtext übernommen und im Projekt gespeichert.'
             : 'KI-Liedtext empfangen, aber das Speichern ist fehlgeschlagen. Der Text bleibt im offenen Editor; bitte exportiere das Projekt.');
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',projectSaved?'ready':'error',{detail:projectSaved?'Der verbundene Lyrics-Dienst hat Text geliefert und der Projektstand wurde gespeichert.':'Lyrics wurden empfangen, aber das Speichern des Projektstands ist fehlgeschlagen.'});
         }catch(error){
           if(closed)return;
           if(status)status.textContent='Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
         }finally{
           if(!closed){
             var activeButton=root.querySelector('#hdms-song-lyrics-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateLyrics!=='function';activeButton.textContent='✨ Liedtext mit KI schreiben';}
@@ -1021,9 +1161,10 @@
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
         if(!payload.prompt.trim()&&!payload.lyrics.trim()){say('Bitte eine Songidee oder einen Liedtext eingeben.');return;}
-        if(payload.voice!=='instrumental'&&!payload.lyrics.trim()){say('Bitte einen Liedtext eingeben oder den Lyrics-Dienst zuerst ausführen.');return;}
+        if(payload.creationMode==='lyrics-to-song'&&!payload.lyrics.trim()){say('Für „Eigener Text zu Song“ bitte zuerst deinen Liedtext eingeben. Für „Beschreibung zu Song“ genügt deine Songidee.');return;}
         if(button){button.disabled=true;button.textContent='Song wird generiert …';}
-        if(status)status.textContent='Der verbundene Musikdienst generiert Audio. Das kann je nach Backend dauern.';
+        if(status)status.textContent='Der verbundene Musikdienst generiert '+(payload.durationSeconds/60).toFixed(1)+' Minuten Audio. Die Erzeugung kann mehrere Minuten dauern; das Fenster bitte geöffnet lassen.';
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
         try{
           var result=await api.generateSong(payload);
           // Ignore delayed provider responses once the owning window has closed.
@@ -1040,10 +1181,10 @@
             if(!response.ok)throw new Error('Generierte Audiodatei konnte nicht geladen werden ('+response.status+').');
             var finalAudioUrl=new URL(response.url||audioUrl.href,window.location.href);
             if(finalAudioUrl.origin!==window.location.origin)throw new Error('Die geladene Audiodatei wurde auf einen fremden Origin umgeleitet.');
-            var maxAudioBytes=20*1024*1024,contentLength=response.headers.get('content-length');
+            var maxAudioBytes=MAX_AUDIO_ASSET_BYTES,contentLength=response.headers.get('content-length');
             if(contentLength!==null&&Number(contentLength)>maxAudioBytes){
               try{if(response.body)await response.body.cancel();}catch(cancelError){}
-              throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+              throw new Error('Audiodatei zu groß: maximal 20 MiB pro Import.');
             }
             if(!response.body||typeof response.body.getReader!=='function')throw new Error('Sicherer Audio-Download wird von diesem Browser nicht unterstützt.');
             var audioReader=response.body.getReader(),audioChunks=[],audioByteLength=0,audioPart;
@@ -1057,7 +1198,7 @@
               audioByteLength+=audioPart.value.byteLength;
               if(audioByteLength>maxAudioBytes){
                 try{await audioReader.cancel();}catch(cancelError){}
-                throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+                throw new Error('Audiodatei zu groß: maximal 20 MiB pro Import.');
               }
               audioChunks.push(audioPart.value);
             }
@@ -1071,16 +1212,18 @@
           if(!String(blob.type||'').toLowerCase().startsWith('audio/'))blob=new Blob([blob],{type:mime});
           var ext=mime.indexOf('wav')>=0?'wav':mime.indexOf('mpeg')>=0?'mp3':mime.indexOf('ogg')>=0?'ogg':mime.indexOf('mp4')>=0?'m4a':'webm';
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
-          var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true});
+          var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true,arrangementBar:0});
           if(closed)return;
-          if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MB / 180 Sekunden) prüfen.');
+          if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MiB / 10 Minuten) prüfen.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
           tab='arrangement';state.selected='arrangement';save();render();bind();
           say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
         }catch(error){
           if(closed)return;
           if(status)status.textContent='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Song-Generierung fehlgeschlagen: '+String(error&&error.message||error));
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Song-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
         }finally{
           if(!closed){
             var activeButton=root.querySelector('#hdms-song-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateSong!=='function';activeButton.textContent='🎵 Song-Audio generieren';}
@@ -1088,6 +1231,56 @@
         }
       }
       function bind(){
+        var livingAvatarButton=panel.querySelector('[data-living-avatar-open]');
+        if(livingAvatarButton)livingAvatarButton.addEventListener('click',function(){
+          var avatar=H.LivingAvatar,photoLibrary=H.PersonalPhotoLibrary;
+          if(!avatar||typeof avatar.open!=='function'||!photoLibrary||typeof photoLibrary.select!=='function'){
+            say('Der gemeinsame HalDo-Foto-Avatar oder die persönliche Fotobibliothek ist nicht verfügbar.');
+            return;
+          }
+          var selected=photoLibrary.select(state.artistPhotoId);
+          if(!selected){say('Das ausgewählte Künstlerporträt konnte nicht geladen werden.');return;}
+          try{
+            var artist=collectArtistProfile();
+            if(typeof avatar.setState==='function')avatar.setState('idle');
+            avatar.open(artist.avatarMode);
+            say('Dein persönlicher Foto-Avatar wurde mit dem ausgewählten Künstlerporträt geöffnet.');
+          }catch(error){say('HalDo Foto-Avatar konnte nicht geöffnet werden: '+String(error&&error.message||error));}
+        });
+        var artistPhoto=panel.querySelector('[data-artist-photo]');
+        if(artistPhoto)artistPhoto.addEventListener('change',function(){
+          var value=String(artistPhoto.value||'');
+          if(['portrait','side-profile','selfie','three-quarter-profile'].indexOf(value)<0)return;
+          state.artistPhotoId=value;save();render();bind();say('Persönliches HalDo-Künstlerporträt aktualisiert.');
+        });
+        var profileApply=panel.querySelector('#hdms-song-profile-apply');
+        if(profileApply)profileApply.addEventListener('click',function(){
+          var draft=collectSongDraft(),profile=draft.profile,preset=SONG_PROFILE_PRESETS[profile];
+          if(profile==='custom'){
+            if(!state.customSongProfile){say('Speichere zuerst ein eigenes Bearbeitungsprofil.');return;}
+            preset=state.customSongProfile;
+          }
+          if(preset)state.songDraft=cleanSongDraft(Object.assign({},draft,preset,{profile:profile}));
+          else state.songDraft=cleanSongDraft(Object.assign({},draft,{profile:'auto'}));
+          if(!save()){say('Profil konnte nicht dauerhaft angewendet werden.');return;}
+          render();bind();say(profile==='custom'?'Eigenes Bearbeitungsprofil angewendet.':profile==='auto'?'Freies / automatisches Profil aktiviert.':'Bearbeitungsprofil angewendet. Du kannst alle Werte weiter verändern.');
+        });
+        var profileSave=panel.querySelector('#hdms-song-profile-save');
+        if(profileSave)profileSave.addEventListener('click',function(){
+          var draft=collectSongDraft(),name=panel.querySelector('[data-song-profile-name]');
+          state.customSongProfile=cleanSongProfile(Object.assign({},draft,{name:name?name.value:'Mein Klangprofil'}));
+          state.songDraft=cleanSongDraft(Object.assign({},draft,{profile:'custom'}));
+          if(!save()){say('Eigenes Profil konnte nicht gespeichert werden. Der bisherige Stand blieb erhalten.');return;}
+          render();bind();say('Eigenes Bearbeitungsprofil gespeichert: '+state.customSongProfile.name+'.');
+        });
+        panel.querySelectorAll('[data-artist-profile-field]').forEach(function(el){
+          function update(){
+            collectArtistProfile();
+            var saved=save(),status=panel.querySelector('[data-artist-profile-status]');
+            if(status)status.textContent=saved?'Künstlerprofil gespeichert.':'Speichern fehlgeschlagen: Bitte Projekt exportieren, bevor du das Fenster schließt.';
+          }
+          el.addEventListener('input',update);el.addEventListener('change',update);
+        });
         panel.querySelectorAll('[data-song-field]').forEach(function(el){
           function update(){collectSongDraft();save();}
           el.addEventListener('input',update);el.addEventListener('change',update);
@@ -1124,6 +1317,7 @@
         if(audioImport&&audioFile)audioImport.addEventListener('click',function(){audioFile.click();});
         if(audioFile)audioFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importAudioFile(file);});
         panel.querySelectorAll('[data-audio-play]').forEach(function(el){el.addEventListener('click',function(){playAsset(el.getAttribute('data-audio-play'));});});
+        panel.querySelectorAll('[data-audio-download]').forEach(function(el){el.addEventListener('click',function(){downloadAudioAsset(el.getAttribute('data-audio-download'));});});
         panel.querySelectorAll('[data-audio-add]').forEach(function(el){el.addEventListener('click',function(){addAudioClip(el.getAttribute('data-audio-add'));});});
         panel.querySelectorAll('[data-clip-remove]').forEach(function(el){el.addEventListener('click',function(){removeAudioClip(el.getAttribute('data-clip-remove'));});});
         panel.querySelectorAll('[data-clip-bar]').forEach(function(el){el.addEventListener('change',function(){var clip=state.audioClips.find(function(c){return c.id===el.getAttribute('data-clip-bar');});if(clip){clip.bar=Math.max(0,Math.min(7,Number(el.value)||0));save();render();bind();say('Audio-Clip auf Takt '+(clip.bar+1)+' verschoben.');}});});

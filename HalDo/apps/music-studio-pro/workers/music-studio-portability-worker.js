@@ -11,6 +11,7 @@ const MAX_ARCHIVE_BYTES = 96 * 1024 * 1024;
 const MAX_PROJECT_BYTES = 2 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 128 * 1024;
 const MAX_ASSET_BYTES = 20 * 1024 * 1024;
+const MAX_ASSET_DURATION_SECONDS = 600;
 const MAX_TOTAL_MEDIA_BYTES = 80 * 1024 * 1024;
 const MAX_ASSETS = 200;
 const cancelledRequests = new Set();
@@ -105,8 +106,8 @@ function validateAssetMetadata(asset) {
     fail('Audio-Dateigröße überschreitet das Limit von 20 MiB oder ist ungültig.');
   }
   if (typeof asset.duration !== 'number' || !Number.isFinite(asset.duration) ||
-      asset.duration <= 0 || asset.duration > 180) {
-    fail('Audio-Dauer muss größer 0 und höchstens 180 Sekunden sein.');
+      asset.duration <= 0 || asset.duration > MAX_ASSET_DURATION_SECONDS) {
+    fail('Audio-Dauer muss größer 0 und höchstens 600 Sekunden (10 Minuten) sein.');
   }
   if (typeof asset.channels !== 'number' || !Number.isInteger(asset.channels) ||
       asset.channels < 1 || asset.channels > 8) fail('Audio-Kanalanzahl ist ungültig.');
@@ -301,7 +302,7 @@ function checkManifestAsset(asset, projectAsset, index) {
   if (typeof asset.bytes !== 'number' || !Number.isInteger(asset.bytes) ||
       asset.bytes < 44 || asset.bytes > MAX_ASSET_BYTES) fail('Audio-Dateigröße im Manifest ist ungültig.');
   if (typeof asset.duration !== 'number' || !Number.isFinite(asset.duration) ||
-      asset.duration <= 0 || asset.duration > 180) fail('Audio-Dauer im Manifest ist ungültig.');
+      asset.duration <= 0 || asset.duration > MAX_ASSET_DURATION_SECONDS) fail('Audio-Dauer im Manifest ist ungültig (maximal 600 Sekunden).');
   if (typeof asset.channels !== 'number' || !Number.isInteger(asset.channels) ||
       asset.channels < 1 || asset.channels > 8) fail('Audio-Kanalanzahl im Manifest ist ungültig.');
   if (typeof asset.sampleRate !== 'number' || !Number.isFinite(asset.sampleRate) ||

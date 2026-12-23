@@ -410,7 +410,7 @@ try{
     ['language','Sprache'],
     ['genre','Genre'],
     ['mood','Stimmung'],
-    ['voice','Gesang']
+    ['voice','Gesangsbesetzung']
   ]){
     assert.equal(await music.locator('[data-song-field="'+field+'"]').getAttribute('id')!==null,true,
       'Music Studio '+field+' must have a stable control ID.');
@@ -421,7 +421,7 @@ try{
   await music.locator('[data-song-field="prompt"]').fill('HalDo Accessibility Fixture Songidee.');
   await music.locator('[data-song-field="lyrics"]').fill('HalDo Accessibility Fixture Liedtext.');
   await music.locator('[data-song-field="language"]').selectOption('de');
-  pass('Musikstudio: Songidee, Lyrics, Sprache, Genre, Stimmung und Gesang sind beschriftet und per Tastatur bedienbar; kein Provider wird aufgerufen.');
+  pass('Musikstudio: Songidee, Lyrics, Sprache, Genre, Stimmung und die Gesangsbesetzung ist beschriftet und per Tastatur bedienbar; kein Provider wird aufgerufen.');
   await closeWindow(page,music);
 
   // Mobile: open each real app at 390px and inspect its measured window/content bounds.

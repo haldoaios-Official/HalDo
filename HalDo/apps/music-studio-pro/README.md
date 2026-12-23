@@ -27,7 +27,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Web Audio Wiedergabe mit programmierter Oszillator-/Drum-Synthese.
 - Track-Mixer mit Volume, Pan, Mute, Solo und Effekt-Sends.
 - Master-Routing mit Delay und Convolution-Reverb.
-- Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MB und 180 Sekunden; lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
+- Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MiB und 600 Sekunden (10 Minuten); lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
 - Browser-Mikrofonaufnahme über getUserMedia/MediaRecorder mit manueller Start-/Stop-/Verwerfen-Steuerung; Aufnahmen werden nach dem Stoppen decodiert und lokal als Audio-Asset gespeichert (kein Upload).
 - WAV-Export des aktuell unterstützten 8-Takt-Arrangements.
 - MIDI-Export der vorhandenen Piano-Roll-/Pattern-Daten.
@@ -83,3 +83,14 @@ Diese lokale Funktion erzeugt **keinen KI-Gesang** und nutzt keine echten Tembû
 
 Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in [HALDO_MUSIC_AI_ADAPTER.md](../../../docs/HALDO_MUSIC_AI_ADAPTER.md) dokumentiert.
 
+
+
+## Erweiterter Song-Composer und Künstlerprofil – Prüfzweig 23.12.2026
+
+- Künstlerprofil mit Name, Slogan, Biografie und auswählbarer HalDo-Rolle (AI, KI, Jarvis, Cyborg, Roboter oder Hologramm). Die Auswahl eines der vier persönlichen Porträts bleibt projektbezogen und wird zusammen mit dem Musikprojekt gespeichert.
+- Gespeicherte Produktionsprofile: Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic. Ein eigenes Profil kann benannt, gespeichert und wieder angewendet werden.
+- Erweiterte Auswahl für Entstehungsweg, Stilrichtung, regionale Musikform, Gesangsbesetzung, Stimmlage, Klangfarbe, Gesangstechnik, Songabschnitt, Songstruktur, Tonart, Taktart und Instrumente. Diese Auswahlwerte sind Produktionswünsche, keine Zusage, dass ein noch nicht verbundener KI-Dienst sie tatsächlich ausgeben kann.
+- KI-Zieldauer und Audio-Asset-Dauer: 0:30 bis 10:00 Minuten; maximal 20 MiB pro importierter Datei. Der ZIP-Portabilitätsvertrag validiert dieselbe 600-Sekunden-Grenze. Längere Audio-Clips können über die acht Pattern-Takte hinaus abgespielt werden.
+- Der vorhandene Browser-WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt. Ein mehrminütiger Mixdown, vollständige Langform-Timeline und echte KI-Vocals bleiben separate Ausbaustufen.
+
+**Wichtige Grenze:** Der lokale Text-zu-Instrumental-Entwurf bleibt eine editierbare Acht-Takt-Skizze und erzeugt keine KI-Singstimme. Solange kein sicherer Musikprovider verbunden und getestet ist, bleiben die KI-Generierungsschaltflächen gesperrt. Der persönliche Studio-Avatar ist eine foto-basierte Ansicht; keine geriggte 3D-Person und keine phonemgenaue Lippensynchronisation.

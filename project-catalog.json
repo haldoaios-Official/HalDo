@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "395a0bce202f174fcf3353b1fb990d8ecabbbcfd",
+    "commit": "416e6be1416a36a6f5965ad32d1faa0592354a70",
     "ref": "main"
   },
   "fileCount": 1035,
@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 8388
+      "size": 10093
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -493,14 +493,14 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 119189
+      "size": 151704
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "repository-source",
-      "size": 18484
+      "size": 18606
     },
     {
       "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
@@ -1459,7 +1459,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 12695
+      "size": 13288
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -6562,7 +6562,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30316
+      "size": 30339
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -6716,7 +6716,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 28050
+      "size": 28400
     },
     {
       "path": "scripts/test-native-media-studios-main-shell.mjs",
@@ -6730,7 +6730,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 85374
+      "size": 93612
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -6744,7 +6744,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33994
+      "size": 34007
     },
     {
       "path": "scripts/test-professional-suite-browser.mjs",

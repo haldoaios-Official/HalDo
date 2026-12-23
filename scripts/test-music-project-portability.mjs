@@ -221,7 +221,7 @@ try {
   // arrangement clip, then export via the newly integrated UI control.
   const sourceContext=await browser.newContext({acceptDownloads:true});
   const source=await createStudioPage(sourceContext);
-  const sample=makeWav(4);
+  const sample=makeWav(185);
   await source.root.locator('[data-tab="audio"]').click();
   await source.root.locator('#hdms-audio-file').setInputFiles({
     name:'haldo-440hz-portable.wav',
@@ -247,6 +247,8 @@ try {
 
   const sourceState=await readProjectStore(source.page);
   assert.equal(sourceState.audioAssets.length,1);
+  assert.ok(sourceState.audioAssets[0].duration>180&&sourceState.audioAssets[0].duration<190,
+    'A 185-second audio asset must pass the real decoder and IndexedDB import route.');
   assert.equal(sourceState.audioClips.length,1);
   const originalAssetId=sourceState.audioAssets[0].id;
 
@@ -368,6 +370,8 @@ try {
     assert.equal(manifest.mediaCount,1);
     assert.equal(manifest.assets[0].id,originalAssetId);
     assert.equal(manifest.assets[0].bytes,sample.length);
+    assert.ok(manifest.assets[0].duration>180&&manifest.assets[0].duration<=600,
+      'The authenticated ZIP manifest must preserve the long-form audio duration.');
     assert.match(manifest.assets[0].sha256,/^[a-f0-9]{64}$/);
     const projectEntry=packageEntries.find(entry=>entry.filename==='project/project.json');
     const projectText=await projectEntry.getData(new (await import('@zip.js/zip.js')).TextWriter());
