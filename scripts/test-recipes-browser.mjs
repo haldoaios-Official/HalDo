@@ -103,7 +103,7 @@ try{
 
   await root.locator('[data-rs-edit]').click();
   await root.locator('[data-rs-field="title"]').fill('Test Kräuterbrot aktualisiert');
-  await root.locator('[data-rs-field="ingredients"]').fill('250g Mehl\n1 TL Salz\n1/2 Tasse Milch\n1-2 Zwiebeln');
+  await root.locator('[data-rs-field="ingredients"]').fill('250g Mehl\n1 TL Salz\n1/2 Tasse Milch\n1-2 Zwiebeln\n180°C\n20%');
   await root.locator('[data-rs-add-form] button[type="submit"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-rs-message]')?.textContent.includes('Rezeptänderungen lokal gespeichert'));
   assert.ok((await root.locator('[data-rs-detail]').innerText()).includes('Test Kräuterbrot aktualisiert'));
@@ -117,7 +117,9 @@ try{
   assert.ok(scaledCustom.includes('2 TL Salz'));
   assert.ok(scaledCustom.includes('1/2 Tasse Milch'),'Fractions must not be scaled with an incorrect parser.');
   assert.ok(scaledCustom.includes('1-2 Zwiebeln'),'Quantity ranges must remain unchanged.');
-  pass('Eigene gespeicherte Rezepte skalieren numerische Mengen; Brüche und Mengenbereiche bleiben unverändert.');
+  assert.ok(scaledCustom.includes('180°C'),'Cooking temperatures must remain unchanged.');
+  assert.ok(scaledCustom.includes('20%'),'Percentages must remain unchanged.');
+  pass('Eigene gespeicherte Rezepte skalieren Mengen; Brüche, Bereiche, Temperaturen und Prozentwerte bleiben unverändert.');
 
   const [download]=await Promise.all([
     page.waitForEvent('download'),
