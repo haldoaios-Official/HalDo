@@ -1071,6 +1071,7 @@ try{
     fontSize:window.HalDo.Experience.getSettings().fontSize,
     menuSize:window.HalDo.Experience.getSettings().menuSize,
     iconSize:window.HalDo.Experience.getSettings().iconSize,
+    windowFill:window.HalDo.Experience.getSettings().windowFill,
     accentColor:window.HalDo.Experience.getSettings().accentColor,
     app:window.HalDo.Experience.getAppSettings('display-preferences-probe')
   }));
@@ -1078,6 +1079,7 @@ try{
   assert.equal(restoredDesign.fontSize,'large');
   assert.equal(restoredDesign.menuSize,'large');
   assert.equal(restoredDesign.iconSize,'small');
+  assert.equal(restoredDesign.windowFill,'compact');
   assert.equal(restoredDesign.accentColor,'#b65cdd');
   assert.equal(restoredDesign.app.fontFamily,'mono');
   assert.equal(restoredDesign.app.fontSize,'xlarge');
