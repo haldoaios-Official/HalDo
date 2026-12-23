@@ -1,8 +1,8 @@
 # HalDo AI OS Pro Max Professional – Gesamtprüfung und neuer Masterplan
 
-**Aktualisiert:** 22.12.2026  
+**Aktualisiert:** 23.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, Merge-Commit 6c98be69fa558876ba70e0248b1c45cc28180f29 (PR #304, Welcome)  
+**Prüfbasis:** main, Merge-Commit 22414f27a5451dd3f3b634e8232bad8f902a1a1e (nach PR #334; Gallery-Erweiterung veröffentlicht)  
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -25,31 +25,37 @@ Das verbindliche Ziel:
 
 ## 2. Verifizierter Bestand auf main
 
-Die Zahlen beschreiben den Registry-/A–Z-Basisstand von `main` nach PR #304 und sind keine Fertigstellungsquote. Der PR #305-Kandidat wird separat ausgewiesen; seine zusätzlichen vier IDs dürfen nicht rückwirkend dem Main-Bestand zugerechnet werden. Ein neuer vollständiger Main-Abnahmelauf ist von den PR-Kandidatenprüfungen zu unterscheiden.
+Die Zahlen sind ein verifizierter Registry-/A–Z-Snapshot und keine Fertigstellungsquote. Der letzte vollständig erfolgreiche Main-Inventarlauf vor PR #334 lief am 23.12.2026 auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa`; offene PR-Kandidaten werden davon getrennt bewertet. PR #334 hat ausschließlich die bestehende Galerie-Oberfläche, ihren Browser-Test, die Galerie-Dokumentation und den Projektkatalog geändert. Der neue Main-Inventarlauf auf Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` wird separat ausgewiesen, sobald er vollständig beendet ist.
 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
-| Main-Basis-Commit | 6c98be69fa558876ba70e0248b1c45cc28180f29 | Main nach PR #304 (Welcome) |
-| Registry | 96 eindeutige Apps | 72 Basis-Einträge + 24 dynamische Module |
+| Letzter vollständiger Zahlen-Snapshot | `a1bb8e150849c97445985dade72db1ad6b0a9afa` | Main nach PR #333; 92/92 Inventarschritte bestanden |
+| Aktueller Main-Commit | `22414f27a5451dd3f3b634e8232bad8f902a1a1e` | Gallery PR #334 gemergt und Pages-Deployment erfolgreich |
+| Registry | 100 eindeutige Apps | 72 Basis-Einträge + 28 dynamische Module |
 | A–Z | 26 Kategorien | A bis Z |
-| Eindeutige Kategorie-Zuordnungen | 131 | 120 statische + 10 modul-eigene + 1 System-Center-Zuordnung |
+| Eindeutige Kategorie-Zuordnungen | 135 | 120 statische + 14 modul-eigene + 1 System-Center-Zuordnung |
 | Benannte Plan-IDs ohne Registry | 35 | geplant/prototypisch, keine installierten Apps |
-| Unbenannte Sollplätze | 244 | keine erfundenen Namen oder Attrappen |
+| Unbenannte Sollplätze | 240 | keine erfundenen Namen oder Attrappen |
 | Registry-Apps ohne Kategorie | 0 | Main-Registry-Audit |
 | Doppelte A–Z-Platzierungen | 0 | Main-Registry-Audit |
 | Entwickler-App | 1 | devtools; bestehende Werkzeuge bleiben Unterwerkzeuge |
 
-**Wichtig:** 96 Registry-Apps sind nicht 96 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
 
-### PR-Kandidat #305 – separater Kandidatenstand, nicht main
+### PR #305 – inzwischen in main integriert
 
-Der offene Draft-Branch `integration/professional-suite-on-current-main-20261222` erweitert den geprüften Main-Bestand um den DataVault und drei Professional-Apps. Auf dem Kandidatenstand werden **100 eindeutige Registry-Apps** (72 Basis + 28 dynamische Module) und **135 eindeutige A–Z-Zuordnungen** (120 statische + 14 modul-eigene + 1 System-Center-Zuordnung) geführt. Die 35 benannten Plan-IDs bleiben offen; 240 Sollplätze bleiben unbenannt. Die vier zusätzlichen IDs sind `data-vault` (D), `anwaelte-pro` (A), `gesetze-pro` (G) und `logo-patent-pro` (L). Diese Werte gelten ausschließlich für PR #305; `main` bleibt bis zu einer gesonderten Freigabe bei 96 Registry-Apps. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+PR #305 („DataVault und Professional Suite“) wurde am **22.12.2026 um 06:02 UTC** gemergt. Merge-Commit: `b5b7be3ba4706b57951f4cde3d8a71c906f5687b`. Die vier IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` gehören damit zum aktuellen Main-Bestand und dürfen nicht länger als offene Kandidaten geführt werden.
 
+Der aktuelle Main-Inventarlauf vom 23.12. bestätigt 100 eindeutige Registry-Apps und 135 eindeutige A–Z-Zuordnungen. Der alte PR-#305-Kandidatenstatus ist historisch; die oben ausgewiesenen Zahlen stammen aus dem aktuellen Main-Prüflauf.
 
 ### 2.1 Nachweise und Grenzen
 
+- **Aktueller Main-Nachweis 23.12.2026:** GitHub Actions Run [51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa` ist mit **92/92 Schritten erfolgreich**. Der Registry-Audit prüfte alle 100 Live-Apps in Desktop- und Mobile-Chromium; 0 doppelte App-IDs, 0 doppelte A–Z-Platzierungen und 0 Live-Apps ohne Kategorie. Der zugehörige Main-Push hatte 14/14 Projekt-Workflows erfolgreich abgeschlossen.
+- **Nach-Merge-Stand PR #334:** Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` ändert nur die kanonische Galerie-Datei, deren README und Browser-Test sowie die Größenangaben im Projektkatalog. Registry- und A–Z-Quelldateien wurden nicht geändert. GitHub-Pages-Build und Deployment auf diesem Merge-Commit sind erfolgreich. Der neue vollständige Main-Inventarlauf [51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) war bei Erstellung dieses Berichts noch in Ausführung und wird deshalb nicht als bestanden gewertet.
+- **Aktuelle Abnahmegrenze:** Der gleiche Main-Inventarlauf weist 0 vollständig freigegebene Apps, 10 teilweise browsergetestete Apps und 90 Apps mit offener app-spezifischer Abnahme aus. Alle neun individuellen Release-Gates bleiben offen. Die 92/92 CI-Schritte sind kein pauschaler Produktfreigabenachweis.
+
 - PR #296 hat die Entwicklerwerkzeuge in die kanonische App **HalDo Entwickler Pro Max** mit der stabilen ID devtools zusammengeführt.
-- Der Workbench-Browservertrag bestand auf dem damaligen PR-Head mit 13/13 Checks.
+- Der Workbench-Browservertrag bestand auf dem damaligen PR-Head mit 13/13 Checks; der aktuelle Main-Inventarlauf prüfte die kanonische Workbench erneut.
 - Der Main-Post-Merge-Inventurlauf nach PR #297 bestand mit 84/84 Schritten. Der separate Shared-Control-Lauf bestand mit 13/13 Chromium-Checks.
 - Der Experience-System-Bericht dokumentiert einen älteren Chromium-Nachweis von 19/19 Fenster-/Dockingchecks (12.12.2026). Das ist kein Einzeltest aller App-Inhalte.
 - PR #288 bleibt Open/Draft/ungemergt. Der gemeldete 21/21-CI-Stand auf Head 4e8e27a gibt keine pauschale Produkt- oder Sicherheitsfreigabe.
@@ -59,11 +65,11 @@ Der offene Draft-Branch `integration/professional-suite-on-current-main-20261222
 
 Das vorhandene Abnahmemanifest muss vor einer Release-Entscheidung synchronisiert werden:
 
-- Das Feld currentMainVerification in app-acceptance-evidence.json enthält noch einen Snapshot vom 19.12.2026 mit 95 Apps, 8 teilweise geprüften Apps und 87 Apps mit offener Abnahme.
+- Das Feld currentMainVerification in app-acceptance-evidence.json enthält noch einen historischen Snapshot vom 19.12.2026 mit 95 Apps, 8 teilweise geprüften Apps und 87 Apps mit offener Abnahme. Dieser Snapshot ist nicht der aktuelle Main-Stand: Der Inventarlauf vom 23.12. weist 100 Registry-Apps sowie 0 vollständig freigegebene, 10 teilweise browsergetestete und 90 noch offene App-Abnahmen aus.
 - Ein später gespeicherter PR-Kandidatssnapshot verweist auf PR #289 und zählt 96 Apps, 10 teilweise geprüfte Apps und 86 offene Apps. Das ist kein neuer aktueller Main-Snapshot.
 - Das Evidenzregister enthält zehn partielle App-Datensätze; devtools hat einen eigenen Browsernachweis, ist aber noch nicht als vollständiger App-Abnahmedatensatz verankert.
-- Das Acceptance-Gate enthält noch historische Aussagen wie „main bleibt 95 bis zum Merge“. Diese Aussage ist nach dem Merge von PR #296 veraltet.
-- Der Projektkatalog auf main enthält 1.017 Einträge/Dateien ohne seine eigene selbstreferenzielle Datei. Seine Bytegrößen und Statussummen müssen bei jeder Änderung neu synchronisiert werden.
+- Das Acceptance-Gate enthält noch historische Aussagen wie „main bleibt 95 bis zum Merge“. Diese Aussage ist veraltet und muss mit dem aktuellen Main-Commit synchronisiert werden.
+- Der Projektkatalog auf main enthält 1.030 Dateien. Der Main-Inventarlauf vom 23.12. prüfte, dass jede getrackte Repository-Datei genau einmal vorhanden ist und alle Bytegrößen sowie Statussummen mit dem Checkout übereinstimmen.
 
 **Entscheidung:** Vor einer Produktfreigabe muss ein einziger aktueller Main-Snapshot erzeugt werden. Registry, A–Z, partielle Apps, vollständig akzeptierte Apps und offene Gates müssen aus exakt demselben Commit stammen. Alte PR-Kandidaten bleiben historische Evidenz und dürfen nicht als aktueller Main-Stand ausgegeben werden.
 
@@ -277,7 +283,7 @@ Eine App darf nicht allein aufgrund von Registry-Präsenz, Fensteröffnung, Demo
 
 ### Phase E – Vollständige A–Z-App-Funktion
 
-1. Die 96 Registry-Einträge einzeln inventarisieren: Startweg, Modul, reale Funktionen, Speicher, Berechtigungen, Fehlerzustände und Test.
+1. Die 100 Registry-Einträge einzeln inventarisieren: Startweg, Modul, reale Funktionen, Speicher, Berechtigungen, Fehlerzustände und Test.
 2. Die 35 nicht registrierten Planreferenzen als offen führen, bis die App wirklich integriert ist.
 3. Generische Link-, Listen- und Textfeld-Prototypen ehrlich benennen.
 4. Nicht mehr benötigte Einträge nach Daten-/Referenzprüfung aus Registry und A–Z entfernen oder mit einem bestehenden kanonischen Modul zusammenführen.
@@ -340,7 +346,7 @@ Nur wenn diese Fragen nachweisbar geklärt sind, darf die veraltete Implementier
 
 Die kanonische Entwickler-App devtools erhält einen eigenen Bereich **Gesamtprüfung & Masterplan**. Dort liegt dieser Bericht als lesbare, versionierte Projektgrundlage. Project Explorer, Code-Sandbox, Terminal, API-Tester, Debugger und System Center bleiben erhalten.
 
-Die nächsten Quelländerungen werden als gezielte Pull Requests erstellt. Dieser Masterplan ist kein Auftrag, alle 96 Apps in einem unkontrollierten Mega-Commit umzubauen. Zuerst werden Welcome-/Launcher-Doppelpfade, einheitliches Fensterverhalten, sichtbare Foto-/Logo-Identität und veraltete Acceptance-Daten korrigiert und separat getestet.
+Die nächsten Quelländerungen werden als gezielte Pull Requests erstellt. Dieser Masterplan ist kein Auftrag, alle 100 Apps in einem unkontrollierten Mega-Commit umzubauen. Zuerst werden Welcome-/Launcher-Doppelpfade, einheitliches Fensterverhalten, sichtbare Foto-/Logo-Identität und veraltete Acceptance-Daten korrigiert und separat getestet.
 
 **Freigabeentscheidung:** Bis diese Nachweise vorliegen, keine pauschale Zusammenführung des großen PR #288 und keine Kennzeichnung des gesamten Systems als fertig.
 
