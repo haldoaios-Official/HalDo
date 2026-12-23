@@ -833,12 +833,14 @@
         playing=false;if(timer){clearInterval(timer);timer=null;}if(raf){cancelAnimationFrame(raf);raf=0;}if(playBtn)playBtn.textContent='▶ Wiedergabe';
         if(audio){var old=audio;audio=null;graph=null;try{old.close();}catch(e){}}
         say('Wiedergabe gestoppt.');
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die lokale Musikwiedergabe wurde gestoppt.'});
       }
       async function start(){
         if(playing)return;
         var AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Dieser Browser unterstützt Web Audio nicht.');return;}
-        try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);await loadAudioClipBuffers(audio);if(audio.state==='suspended')await audio.resume();}catch(e){if(audio){try{audio.close();}catch(ignore){}audio=null;graph=null;}say('Audio konnte nicht gestartet werden: '+e.message);return;}
+        try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);await loadAudioClipBuffers(audio);if(audio.state==='suspended')await audio.resume();}catch(e){if(audio){try{audio.close();}catch(ignore){}audio=null;graph=null;}say('Audio konnte nicht gestartet werden: '+e.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:e.message});return;}
         playing=true;step=0;var interval=(60/state.bpm)/4,started=audio.currentTime+.04;
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','playing',{detail:state.projectName+' · '+state.bpm+' BPM · lokaler Sequencer'});
         if(playBtn)playBtn.textContent='⏸ Pause';
         timer=setInterval(function(){if(!playing||!audio||!graph)return;var at=started+step*interval,barIndex=Math.floor(step/16),pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);if(step%16===0)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));step++;if(step>=128){step=0;started=audio.currentTime+.04;}},Math.max(20,interval*1000));
         function draw(){if(!playing||!graph)return;raf=requestAnimationFrame(draw);var canvas=root.querySelector('#hdms-viz');if(!canvas)return;var c=canvas.getContext('2d'),arr=new Uint8Array(graph.analyser.frequencyBinCount);graph.analyser.getByteFrequencyData(arr);c.clearRect(0,0,canvas.width,canvas.height);var w=canvas.width/arr.length;for(var i=0;i<arr.length;i++){var h=arr[i]/255*canvas.height;c.fillStyle='#22d3ee';c.fillRect(i*w,canvas.height-h,Math.max(1,w-2),h);}}

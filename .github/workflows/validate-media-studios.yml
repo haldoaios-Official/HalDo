@@ -7,6 +7,7 @@ on:
       - 'HalDo/apps/music-studio-pro/**'
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
+      - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
@@ -70,6 +71,7 @@ jobs:
           node --check HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js
       - name: Check Video Studio and Jarvis
         run: |
+          node --check HalDo/apps/shared/haldo-live-production-world.js
           node --check HalDo/apps/video-studio-pro/video-studio-pro.js
           node --check HalDo/apps/jarvis/haldo-jarvis.js
           node --check scripts/test-native-media-studios-main-shell.mjs

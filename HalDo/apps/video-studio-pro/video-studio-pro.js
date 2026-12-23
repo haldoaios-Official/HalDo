@@ -264,7 +264,7 @@
         });
       }
       async function playClip(index, asPlaylist) {
-        if (index >= clips.length) { playlist = false; playingIndex = -1; say('Filmvorschau beendet.'); return; }
+        if (index >= clips.length) { playlist = false; playingIndex = -1; say('Filmvorschau beendet.'); if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Die Filmvorschau wurde beendet.'}); return; }
         var c = clips[index];
         if (!c || !c.url || c.missing) {
           if (asPlaylist) return playClip(index + 1, true);
@@ -289,11 +289,13 @@
           };
           await video.play();
           say((playlist ? 'Filmvorschau' : 'Clip-Vorschau') + ': ' + c.name);
-        } catch (e) { playlist = false; say('Wiedergabe nicht möglich: ' + e.message); }
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','preview',{detail:c.name});
+        } catch (e) { playlist = false; say('Wiedergabe nicht möglich: ' + e.message); if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:e.message}); }
       }
       function stopPreview() {
         playlist = false; advancing = false; playingIndex = -1;
         video.pause(); video.ontimeupdate = null; video.onended = null;
+        if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Die Videowiedergabe wurde gestoppt.'});
       }
       function ensureAudioGraph() {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -406,6 +408,7 @@
         exporting = true;
         button.disabled = true;
         stopPreview();
+        if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','rendering',{detail:valid.length + ' Clip(s) werden als WebM gerendert.'});
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
         var exportController = null, exportSignal = null;
         try {
@@ -500,9 +503,11 @@
           if (closed) throw new Error('Das Studiofenster wurde vor dem Download geschlossen.');
           download(safeName(root.querySelector('#hdvs-project-name').value, 'HalDo-Video') + '.webm', blob);
           say('Export abgeschlossen: ' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB · WebM.');
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','exported',{detail:'WebM · ' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB'});
         } catch (e) {
           if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (ignore) {} }
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:e && e.message ? e.message : 'Unbekannter Fehler'});
         } finally {
           window.cancelAnimationFrame(exportRaf);
           try { video.pause(); } catch (e) {}

@@ -12,6 +12,8 @@ for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
   const count = productionHtml.split(script).length - 1;
   assert.equal(count, 1, 'Die aktive Haupt-Shell muss ' + script + ' genau einmal laden.');
 }
+const liveWorldCount = productionHtml.split('haldo-live-production-world.js').length - 1;
+assert.equal(liveWorldCount, 1, 'Die gemeinsame Live Production World muss die Haupt-Shell genau einmal laden.');
 
 const server = http.createServer((_req, res) => {
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
@@ -82,17 +84,22 @@ try {
 
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js')});
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/video-studio-pro/video-studio-pro.js')});
+  await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/shared/haldo-live-production-world.js')});
   const registered = await page.evaluate(() => ({
     music:typeof HalDo.MusicStudio?.open === 'function' && HalDo['music-studio'] === HalDo.MusicStudio,
     video:typeof HalDo.VideoStudio?.open === 'function' && HalDo['video-studio'] === HalDo.VideoStudio
   }));
   assert.deepEqual(registered, {music:true, video:true});
-  pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
+  assert.equal(await page.evaluate(() => typeof HalDo.LiveProductionWorld?.publish), 'function', 'Gemeinsamer Live-Production-Statusdienst muss registriert sein.');
+  pass('Aktive Music-/Video-Module und gemeinsamer Live-Production-Statusdienst registrieren.');
 
   // MUSIC STUDIO — actual sequencer, arrangement, song-composer contract and media exports.
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
+  await musicWorld.waitFor({state:'visible'});
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
@@ -242,8 +249,12 @@ try {
 
   await musicRoot.locator('#hdms-play').click();
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'stopped');
   pass('Music Studio: Web-Audio-Wiedergabe nach Nutzeraktion starten und stoppen.');
 
   await musicRoot.locator('[data-tab="master"]').click();
@@ -961,6 +972,9 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
+  const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
+  await videoWorld.waitFor({state:'visible'});
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
   // The host window is inserted before the production module's 60 ms listener setup.
   await page.waitForTimeout(140);
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
@@ -1063,6 +1077,13 @@ try {
   assert.equal(importedMetadata.height, 180);
   assert.ok(importedMetadata.duration > 0);
   pass('Video Studio: echten WebM-Clip über die aktive Importoberfläche laden und Metadaten lesen.');
+  await videoRoot.locator('#hdvs-play-clip').click();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Videovorschau läuft'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'preview');
+  await videoRoot.locator('#hdvs-stop').click();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'stopped');
+  pass('Video Studio: Live Production World folgt dem tatsächlichen Start und Stopp der Videovorschau.');
 
   // Export setup previously constructed MediaStream before entering try/finally.
   // This deterministic failure verifies that the visible UI is always recoverable.
@@ -1164,6 +1185,8 @@ try {
     audioPcmRms:Number(pcmRms.toFixed(2))
   }));
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'WebM-Export abgeschlossen'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'exported');
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
 

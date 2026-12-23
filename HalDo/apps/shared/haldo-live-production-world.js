@@ -1,0 +1,107 @@
+(function(window,document){
+'use strict';
+var H=window.HalDo=window.HalDo||{};
+if(H.LiveProductionWorld&&H.LiveProductionWorld.__version)return;
+var states={music:{studio:'music',phase:'ready',detail:'',updatedAt:Date.now()},video:{studio:'video',phase:'ready',detail:'',updatedAt:Date.now()}};
+var subscribers=[];
+var labels={ready:'Bereit',composing:'Komposition',playing:'Musikwiedergabe',recording:'Aufnahme',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
+var roles={
+ music:[
+  {id:'vocals',icon:'🎤',title:'Gesang',role:'Sängerin / Sänger',fallback:'KI-Singstimme ist noch nicht verbunden.',active:['recording'],messages:{recording:'Deine Mikrofonaufnahme läuft. Es ist keine KI-Singstimme.'}},
+  {id:'musicians',icon:'🎹',title:'Musikerinnen & Musiker',role:'Instrumentalspuren',fallback:'Lokale Synth-/Drum-Spuren im Sequencer.',active:['playing'],messages:{playing:'Die lokalen Instrumentalspuren werden abgespielt.'}},
+  {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.'}},
+  {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing'],messages:{playing:'Der lokale Web-Audio-Mix läuft.'}},
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','recording','composing','error'],messages:{playing:'Koordiniert die laufende Musikwiedergabe.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',composing:'Koordiniert den lokalen Songentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
+ ],
+ video:[
+  {id:'director',icon:'🎬',title:'Regie',role:'Projekt & Szenenfolge',fallback:'Projektname, Clip-Reihenfolge und Schnittplanung.',active:['preview','rendering'],messages:{preview:'Überwacht die aktuelle Clip-Vorschau.',rendering:'Prüft die aktive Exportfolge.'}},
+  {id:'actors',icon:'🎭',title:'Darsteller',role:'Im Quellmaterial',fallback:'Zu sehen sind Figuren aus importierten Videos.',active:[],messages:{preview:'Sichtbar sind ausschließlich Darsteller im Quellvideo.',rendering:'Das importierte Quellmaterial wird verarbeitet.'}},
+  {id:'camera',icon:'📹',title:'Kamera',role:'Bild & Vorschau',fallback:'Lokale Videovorschau aus importierten Quelldateien.',active:['preview','rendering'],messages:{preview:'Das Quellvideo läuft in der Vorschau.',rendering:'Quellframes werden in den WebM-Export übernommen.'}},
+  {id:'editor',icon:'✂️',title:'Schnitt & Postproduktion',role:'Timeline & Export',fallback:'Clips, Trimmung, Titel und WebM-Export.',active:['rendering'],messages:{rendering:'Der WebM-Export wird tatsächlich gerendert.'}},
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['preview','rendering','error'],messages:{preview:'Koordiniert die laufende Videovorschau.',rendering:'Koordiniert den aktiven WebM-Export.',error:'Meldet einen Fehler aus dem Videostudio.'}}
+ ]};
+function snapshot(studio){var s=states[studio];return s?{studio:s.studio,phase:s.phase,detail:s.detail,updatedAt:s.updatedAt}:null;}
+function statusText(studio,phase){
+ if(studio==='music'){
+  if(phase==='playing')return'Musikwiedergabe läuft';
+  if(phase==='recording')return'Mikrofonaufnahme läuft';
+  if(phase==='composing')return'Lokaler Songentwurf wird erstellt';
+  if(phase==='stopped')return'Wiedergabe gestoppt';
+  if(phase==='error')return'Musikstudio meldet einen Fehler';
+  return'Musikstudio wartet auf deinen Auftrag';
+ }
+ if(phase==='preview')return'Videovorschau läuft';
+ if(phase==='rendering')return'WebM-Export läuft';
+ if(phase==='exported')return'WebM-Export abgeschlossen';
+ if(phase==='imported')return'Videoquelle importiert';
+ if(phase==='stopped')return'Wiedergabe gestoppt';
+ if(phase==='error')return'Videostudio meldet einen Fehler';
+ return'Videostudio wartet auf deinen Auftrag';
+}
+function renderPanel(panel,studio){
+ var s=states[studio];if(!s||!panel)return;
+ panel.setAttribute('data-hldp-phase',s.phase);
+ var status=panel.querySelector('[data-hldp-status]'),detail=panel.querySelector('[data-hldp-detail]'),phase=panel.querySelector('[data-hldp-phase-label]');
+ if(status)status.textContent=statusText(studio,s.phase);
+ if(detail)detail.textContent=s.detail||(studio==='music'?'Sequencer, Arrangement und lokale Web-Audio-Engine melden ihren tatsächlichen Arbeitszustand.':'Import, Vorschau und WebM-Export melden ihren tatsächlichen Arbeitszustand.');
+ if(phase)phase.textContent=labels[s.phase]||'Bereit';
+ roles[studio].forEach(function(m){
+  var card=panel.querySelector('[data-hldp-role-card="'+m.id+'"]');if(!card)return;
+  card.classList.toggle('is-active',m.active.indexOf(s.phase)>=0);
+  var target=card.querySelector('[data-hldp-role-status]');if(target)target.textContent=m.messages&&m.messages[s.phase]||m.fallback;
+ });
+ var updated=panel.querySelector('[data-hldp-updated]');if(updated)updated.textContent=new Date(s.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+function renderAll(studio){Array.prototype.forEach.call(document.querySelectorAll('[data-live-production-world="'+studio+'"]'),function(p){renderPanel(p,studio);});}
+function publish(studio,phase,options){
+ if(!states[studio]||!Object.prototype.hasOwnProperty.call(labels,phase))return false;
+ options=options||{};states[studio]={studio:studio,phase:phase,detail:String(options.detail||'').slice(0,180),updatedAt:Date.now()};
+ renderAll(studio);var data=snapshot(studio);
+ subscribers.slice().forEach(function(fn){try{fn(data);}catch(e){console.error('HalDo Live Production subscriber:',e);}});
+ try{if(typeof window.CustomEvent==='function')document.dispatchEvent(new CustomEvent('haldo:live-production:update',{detail:data}));}catch(e){}
+ return true;
+}
+function subscribe(fn){if(typeof fn!=='function')return function(){};subscribers.push(fn);try{fn({music:snapshot('music'),video:snapshot('video')});}catch(e){}return function(){var i=subscribers.indexOf(fn);if(i>=0)subscribers.splice(i,1);};}
+function styles(){
+ if(document.getElementById('haldo-live-production-world-style'))return;
+ var s=document.createElement('style');s.id='haldo-live-production-world-style';
+ s.textContent='.hldp-world{display:block;min-width:0;margin:0 0 10px;padding:12px;border:1px solid rgba(226,190,115,.28);border-radius:14px;background:linear-gradient(135deg,rgba(18,30,48,.96),rgba(8,19,34,.97));color:#eff7ff;box-shadow:0 8px 26px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);font:12px/1.45 system-ui,sans-serif}.hldp-world *{box-sizing:border-box}.hldp-world-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.hldp-world-brand{display:flex;align-items:center;gap:10px;min-width:0}.hldp-world-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:50%;border:1px solid rgba(240,201,120,.5);background:rgba(240,201,120,.08);padding:3px}.hldp-world-heading{min-width:0}.hldp-world-heading strong{display:block;color:#f4d28d;font-size:12px;letter-spacing:.08em}.hldp-world-heading span{display:block;margin-top:2px;color:#a8bed2;font-size:10px}.hldp-world-toggle{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(160,194,220,.25);border-radius:8px;background:rgba(255,255,255,.05);color:#eaf5ff;font:inherit;cursor:pointer}.hldp-world-toggle:focus-visible{outline:2px solid #75dff2;outline-offset:2px}.hldp-world-status{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 10px;border:1px solid rgba(92,197,220,.22);border-radius:9px;background:rgba(12,82,103,.18)}.hldp-world-status strong{display:block;color:#dffaff;font-size:11px}.hldp-world-detail{display:block;margin-top:2px;color:#afc7d9;font-size:10px;overflow-wrap:anywhere}.hldp-world-phase{flex:0 0 auto;max-width:95px;padding:4px 7px;border-radius:14px;background:rgba(226,190,115,.12);color:#f4d28d;font-size:9px;text-align:center}.hldp-world-crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:9px}.hldp-world-member{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:9px;border:1px solid rgba(151,187,214,.14);border-radius:10px;background:rgba(255,255,255,.025)}.hldp-world-member.is-active{border-color:rgba(86,222,204,.5);background:rgba(32,145,139,.10)}.hldp-world-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid rgba(174,209,230,.2);border-radius:50%;background:rgba(129,173,208,.09);font-size:17px}.hldp-world-member.is-active .hldp-world-avatar{border-color:rgba(86,222,204,.75);box-shadow:0 0 13px rgba(86,222,204,.2);animation:hldp-world-pulse 1.8s ease-in-out infinite}.hldp-world-copy{min-width:0}.hldp-world-copy strong{display:block;color:#f0f7fc;font-size:10px}.hldp-world-copy em{display:block;margin-top:1px;color:#8daac0;font-size:9px;font-style:normal}.hldp-world-copy span{display:block;margin-top:4px;color:#b9cddd;font-size:10px;line-height:1.35;overflow-wrap:anywhere}.hldp-world-note{margin:9px 1px 0;color:#8ea9bc;font-size:9px;line-height:1.4}.hldp-world-body[hidden]{display:none!important}@keyframes hldp-world-pulse{0%,100%{transform:scale(1);opacity:.86}50%{transform:scale(1.045);opacity:1}}@media(max-width:620px){.hldp-world{padding:9px}.hldp-world-head{align-items:flex-start}.hldp-world-crew{grid-template-columns:repeat(2,minmax(0,1fr))}.hldp-world-member{padding:7px;gap:6px}.hldp-world-avatar{width:28px;height:28px;flex-basis:28px;font-size:15px}.hldp-world-heading strong{font-size:10px}.hldp-world-phase{max-width:78px}}@media(max-width:380px){.hldp-world-crew{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.hldp-world-member.is-active .hldp-world-avatar{animation:none}}';
+ (document.head||document.documentElement).appendChild(s);
+}
+function makePanel(studio){
+ var panel=document.createElement('section');panel.className='hldp-world';panel.setAttribute('data-live-production-world',studio);panel.setAttribute('aria-label','HalDo Live Production World');
+ var crew=roles[studio].map(function(m){return'<article class="hldp-world-member" data-hldp-role-card="'+m.id+'"><span class="hldp-world-avatar" aria-hidden="true">'+m.icon+'</span><div class="hldp-world-copy"><strong>'+m.title+'</strong><em>'+m.role+'</em><span data-hldp-role-status>'+m.fallback+'</span></div></article>';}).join('');
+ panel.innerHTML='<div class="hldp-world-head"><div class="hldp-world-brand"><img class="hldp-world-logo" src="./logo.png" alt="Originales HalDo-Logo" loading="lazy"><div class="hldp-world-heading"><strong>HALDO LIVE PRODUCTION WORLD</strong><span>'+(studio==='music'?'Musikproduktion · Live Stage':'Filmproduktion · Live Stage')+'</span></div></div><span class="hldp-world-phase" data-hldp-phase-label>Bereit</span><button type="button" class="hldp-world-toggle" data-hldp-toggle aria-expanded="true">Bühne ausblenden</button></div><div class="hldp-world-body" data-hldp-body><div class="hldp-world-status"><div><strong data-hldp-status aria-live="polite">Studio wartet auf deinen Auftrag</strong><span class="hldp-world-detail" data-hldp-detail></span><span class="hldp-world-detail">Letzte Aktualisierung: <time data-hldp-updated></time></span></div></div><div class="hldp-world-crew">'+crew+'</div><p class="hldp-world-note">Die Rollenanzeige folgt echten Studioereignissen. Fotorealistische 3D-Rigs, virtuelle Schauspieler und ein KI-Gesangsprovider sind noch nicht verbunden. Das Original-Logo bleibt unverändert.</p></div>';
+ var toggle=panel.querySelector('[data-hldp-toggle]'),body=panel.querySelector('[data-hldp-body]');
+ toggle.addEventListener('click',function(){var expanded=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!expanded));body.hidden=expanded;toggle.textContent=expanded?'Bühne einblenden':'Bühne ausblenden';});
+ var logo=panel.querySelector('.hldp-world-logo');logo.addEventListener('error',function(){logo.hidden=true;});
+ renderPanel(panel,studio);return panel;
+}
+function enhance(root,studio){
+ if(!root||root.getAttribute('data-hldp-enhanced')==='true')return;
+ styles();var panel=makePanel(studio);
+ if(studio==='music'){
+  var main=root.querySelector('.hdms-main'),head=root.querySelector('.hdms-main-head'),editor=root.querySelector('#hdms-panel');
+  if(!main||!head||!editor)return;main.insertBefore(panel,editor);
+ }else{
+  var hero=root.querySelector('.hdvs-hero');if(!hero||!hero.parentNode)return;hero.parentNode.insertBefore(panel,hero.nextSibling);
+ }
+ root.setAttribute('data-hldp-enhanced','true');
+}
+function scan(node){
+ if(!node||node.nodeType!==1)return;
+ if(node.matches&&node.matches('.hdms-root'))enhance(node,'music');
+ if(node.matches&&node.matches('.hdvs-root'))enhance(node,'video');
+ if(node.querySelectorAll){
+  Array.prototype.forEach.call(node.querySelectorAll('.hdms-root'),function(r){enhance(r,'music');});
+  Array.prototype.forEach.call(node.querySelectorAll('.hdvs-root'),function(r){enhance(r,'video');});
+ }
+}
+H.LiveProductionWorld={__version:'1.0.0',publish:publish,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe};
+scan(document.documentElement);
+if(typeof MutationObserver==='function'&&document.documentElement){
+ var observer=new MutationObserver(function(records){records.forEach(function(record){Array.prototype.forEach.call(record.addedNodes,scan);});});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+}
+console.info('HalDo Live Production World: shared status-driven studio stage registered.');
+})(window,document);
