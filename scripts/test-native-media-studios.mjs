@@ -12,6 +12,14 @@ for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
   const count = productionHtml.split(script).length - 1;
   assert.equal(count, 1, 'Die aktive Haupt-Shell muss ' + script + ' genau einmal laden.');
 }
+const liveWorldCount = productionHtml.split('haldo-live-production-world.js').length - 1;
+assert.equal(liveWorldCount, 1, 'Die gemeinsame Live Production World muss die Haupt-Shell genau einmal laden.');
+const mediaWorkflow = await fs.readFile(path.join(ROOT, '.github/workflows/validate-media-studios.yml'), 'utf8');
+const pushPaths = mediaWorkflow.match(/push:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\n  pull_request:)/)?.[1] || '';
+const pullRequestPaths = mediaWorkflow.match(/pull_request:\s*\n\s+branches:\s*\[main\]\s*\n\s+paths:\s*\n([\s\S]*?)(?=\npermissions:)/)?.[1] || '';
+const liveWorldPathPattern = /HalDo\/apps\/shared\/haldo-live-production-world\.js/;
+assert.match(pushPaths, liveWorldPathPattern, 'Reine Änderungen an der gemeinsamen Live Production World müssen den Push-Medienworkflow auslösen.');
+assert.match(pullRequestPaths, liveWorldPathPattern, 'Reine Änderungen an der gemeinsamen Live Production World müssen den PR-Medienworkflow auslösen.');
 
 const server = http.createServer((_req, res) => {
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
@@ -75,6 +83,15 @@ try {
         }
       },
       Toast: {show() {}},
+      PersonalPhotoLibrary: {
+        sync(root, appId) {
+          window.__hldpPhotoSyncCalls = window.__hldpPhotoSyncCalls || [];
+          root.querySelectorAll('img[data-avatar-photo]').forEach(image => {
+            image.dataset.hldpPhotoSynced = appId;
+          });
+          window.__hldpPhotoSyncCalls.push({appId, count:root.querySelectorAll('img[data-avatar-photo]').length});
+        }
+      },
       Registry: {featured:[]},
       Launch(app) { if (app && app.open) app.open(); }
     };
@@ -82,17 +99,37 @@ try {
 
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js')});
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/video-studio-pro/video-studio-pro.js')});
+  await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/shared/haldo-live-production-world.js')});
   const registered = await page.evaluate(() => ({
     music:typeof HalDo.MusicStudio?.open === 'function' && HalDo['music-studio'] === HalDo.MusicStudio,
     video:typeof HalDo.VideoStudio?.open === 'function' && HalDo['video-studio'] === HalDo.VideoStudio
   }));
   assert.deepEqual(registered, {music:true, video:true});
-  pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
+  assert.equal(await page.evaluate(() => typeof HalDo.LiveProductionWorld?.publish), 'function', 'Gemeinsamer Live-Production-Statusdienst muss registriert sein.');
+  pass('Aktive Music-/Video-Module und gemeinsamer Live-Production-Statusdienst registrieren.');
 
   // MUSIC STUDIO — actual sequencer, arrangement, song-composer contract and media exports.
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
+  await musicWorld.waitFor({state:'visible'});
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
+  const musicCyborgPhoto = musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await musicCyborgPhoto.waitFor({state:'attached'});
+  assert.equal(await musicCyborgPhoto.getAttribute('data-avatar-app'),'music-studio');
+  assert.equal(await musicCyborgPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  const musicStageToggle = musicWorld.locator('[data-hldp-toggle]');
+  await musicStageToggle.click();
+  assert.equal(await musicStageToggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await musicWorld.locator('[data-hldp-body]').evaluate(node=>node.hidden),true);
+  await musicStageToggle.click();
+  assert.equal(await musicWorld.locator('[data-hldp-body]').evaluate(node=>node.hidden),false);
+  await page.setViewportSize({width:390,height:844});
+  const mobileMusicStage = await musicWorld.evaluate(node=>({clientWidth:node.clientWidth,scrollWidth:node.scrollWidth}));
+  assert.ok(mobileMusicStage.scrollWidth<=mobileMusicStage.clientWidth+1,'Live Production World must not overflow at 390px: '+JSON.stringify(mobileMusicStage));
+  await page.setViewportSize({width:1440,height:1000});
+  pass('Music Live Stage: persönliches Cyborg-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
@@ -165,6 +202,8 @@ try {
   pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'drafted');
   const localInstrumental=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     const byId=new Map(project.patterns.map(pattern=>[pattern.id,pattern.name]));
@@ -242,8 +281,16 @@ try {
 
   await musicRoot.locator('#hdms-play').click();
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reducedMotionAnimation = await musicCyborgPhoto.evaluate(image=>getComputedStyle(image).animationName);
+  assert.equal(reducedMotionAnimation,'none','Studio-Cyborg darf bei reduzierter Bewegung keine Animation starten.');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  await musicWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'stopped');
   pass('Music Studio: Web-Audio-Wiedergabe nach Nutzeraktion starten und stoppen.');
 
   await musicRoot.locator('[data-tab="master"]').click();
@@ -437,13 +484,19 @@ try {
   const micStop=reopenedWithAudio.locator('#hdms-mic-stop');
   const micCancel=reopenedWithAudio.locator('#hdms-mic-cancel');
   const micFeedback=reopenedWithAudio.locator('#hdms-mic-status');
+  const reopenedWorld=reopenedWithAudio.locator('[data-live-production-world="music"]');
+  await reopenedWorld.waitFor({state:'visible'});
   assert.equal(await micStart.isEnabled(),true);
   await micStart.click();
   await micFeedback.filter({hasText:'Aufnahme läuft'}).waitFor();
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Mikrofonaufnahme läuft'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'recording');
   await page.waitForTimeout(700);
   assert.equal(await micStop.isEnabled(),true);
   await micStop.click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio importiert und lokal gespeichert: HalDo-Mikrofon-'}).waitFor({timeout:20000});
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Mikrofonaufnahme abgeschlossen'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'recorded');
   assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
   const recordedAsset=await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
@@ -472,6 +525,8 @@ try {
   await page.waitForTimeout(300);
   await micCancel.click();
   await micFeedback.filter({hasText:'verworfen'}).waitFor();
+  await reopenedWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await reopenedWorld.getAttribute('data-hldp-phase'),'stopped');
   await page.waitForTimeout(300);
   assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
   const allStreamsEnded=await page.evaluate(()=>window.__haldoMicStreams.length===2&&window.__haldoMicStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended')));
@@ -961,6 +1016,17 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
+  const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
+  await videoWorld.waitFor({state:'visible'});
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
+  const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await videoCyborgPhoto.waitFor({state:'attached'});
+  assert.equal(await videoCyborgPhoto.getAttribute('data-avatar-app'),'video-studio');
+  assert.equal(await videoCyborgPhoto.getAttribute('data-hldp-photo-synced'),'video-studio');
+  const photoSyncCalls = await page.evaluate(()=>window.__hldpPhotoSyncCalls);
+  assert.ok(photoSyncCalls.some(call=>call.appId==='music-studio'&&call.count===1));
+  assert.ok(photoSyncCalls.some(call=>call.appId==='video-studio'&&call.count===1));
+  pass('Video Live Stage: persönliche Cyborg-Identität verwendet das bestehende appbezogene Video-Studio-Fotoprofil.');
   // The host window is inserted before the production module's 60 ms listener setup.
   await page.waitForTimeout(140);
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
@@ -971,6 +1037,8 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Videoquelle importiert'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'imported');
 
 
   try {
@@ -1063,6 +1131,13 @@ try {
   assert.equal(importedMetadata.height, 180);
   assert.ok(importedMetadata.duration > 0);
   pass('Video Studio: echten WebM-Clip über die aktive Importoberfläche laden und Metadaten lesen.');
+  await videoRoot.locator('#hdvs-play-clip').click();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Videovorschau läuft'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'preview');
+  await videoRoot.locator('#hdvs-stop').click();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'stopped');
+  pass('Video Studio: Live Production World folgt dem tatsächlichen Start und Stopp der Videovorschau.');
 
   // Export setup previously constructed MediaStream before entering try/finally.
   // This deterministic failure verifies that the visible UI is always recoverable.
@@ -1164,6 +1239,8 @@ try {
     audioPcmRms:Number(pcmRms.toFixed(2))
   }));
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
+  await videoWorld.locator('[data-hldp-status]').filter({hasText:'WebM-Export abgeschlossen'}).waitFor();
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'exported');
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
 

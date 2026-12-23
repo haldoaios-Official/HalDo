@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "29de75b6ca7337eb78244bee3421263611bad9b5",
+    "commit": "b60123c9b2edde0f563b8eff12788a3787708597",
     "ref": "main"
   },
-  "fileCount": 1034,
+  "fileCount": 1035,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 139,
     "documentation": 90,
-    "loaded-in-shell": 41,
+    "loaded-in-shell": 42,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 5557
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -493,7 +493,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 117569
+      "size": 119189
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -636,6 +636,13 @@
       "size": 77304
     },
     {
+      "path": "HalDo/apps/shared/haldo-live-production-world.js",
+      "type": "JavaScript-Modul",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 15614
+    },
+    {
       "path": "HalDo/apps/system-center/README.md",
       "type": "Markdown",
       "area": "HalDo System Center Pro",
@@ -668,7 +675,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 41281
+      "size": 42568
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -1844,7 +1851,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1112039
+      "size": 1112114
     },
     {
       "path": "index_alt.html",
@@ -6723,7 +6730,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 78759
+      "size": 85374
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
