@@ -6,7 +6,7 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT=process.cwd();
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'};
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
