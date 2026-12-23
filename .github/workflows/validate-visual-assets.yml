@@ -23,6 +23,7 @@ on:
       - 'js/haldo-living-identity.js'
       - 'js/haldo-identity-bridge.js'
       - 'js/haldo-app-welcome-router.js'
+      - 'js/haldo-live-wallpaper.js'
       - 'scripts/test-visual-assets-contract.mjs'
       - '.github/workflows/validate-visual-assets.yml'
   push:
@@ -47,6 +48,7 @@ on:
       - 'js/haldo-living-identity.js'
       - 'js/haldo-identity-bridge.js'
       - 'js/haldo-app-welcome-router.js'
+      - 'js/haldo-live-wallpaper.js'
       - 'scripts/test-visual-assets-contract.mjs'
       - '.github/workflows/validate-visual-assets.yml'
   workflow_dispatch:
