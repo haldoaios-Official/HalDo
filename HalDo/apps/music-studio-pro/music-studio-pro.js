@@ -127,7 +127,7 @@
         '<main class="hdms-main" data-hdms-area="editor" aria-label="Aktiver Musikeditor">' +
           '<header class="hdms-main-head"><div><div class="hdms-title">Musik-Arbeitsfläche</div><div class="hdms-muted">Der ausgewählte Editor bleibt im Mittelpunkt.</div></div>' +
             '<canvas id="hdms-viz" width="900" height="52" aria-label="Audio-Visualizer"></canvas></header>' +
-          '<div id="hdms-panel" role="tabpanel"></div>' +
+          '<div id="hdms-panel" aria-label="Aktiver Editorinhalt"></div>' +
         '</main>' +
         '<aside class="hdms-context" data-hdms-area="context" aria-label="Projekt, Transport und Einstellungen">' +
           '<section><div class="hdms-context-title">PROJEKT</div>' +
