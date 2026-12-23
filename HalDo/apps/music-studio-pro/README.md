@@ -113,3 +113,8 @@ Der Song-Composer zeigt dieselbe zentrale `H.LiveProductionWorld`-Crew wie das V
 Der HalDo-Cyborg-Eintrag verwendet das freigegebene persönliche Porträt aus der gemeinsamen Foto-Bibliothek und zeigt `logo.png` als separates Original-Logo-Zeichen. Der Avatar-Button öffnet den zentralen foto-basierten `H.LivingAvatar`; es wird keine zweite Avatar- oder Voice-Engine gebaut.
 
 **Abgrenzung:** Die Crew ist in dieser Ausbaustufe eine statusgebundene 2D-Studioansicht, keine fotorealistischen 3D-Mitarbeiter. Es gibt noch keine Musiker-/Sänger-Rigs, Motion Capture, Gesichts-Morphs oder phonemgenaue Lippen-Synchronisation. Die lokale Acht-Takt-Skizze bleibt deterministisch und ist keine KI-Singstimme; ein produktiver Musik-Provider muss weiterhin separat bereitgestellt und real geprüft werden.
+
+
+### KI-Provider-Vorauswahl (23.12.2026)
+
+Erster Integrationskandidat ist Eleven Music `music_v2_5`: Die Anbieter-API dokumentiert eine maximale Songlänge von 10 Minuten und strukturierte Abschnittspläne. Google Lyria 4 ist ein möglicher zweiter Kandidat, liegt laut Modellkarte aber bei ungefähr fünf Minuten je Track. ACE-Step bleibt bis zur Prüfung der konkret eingesetzten Modellgewichte und Lizenzrevisionen eine lokale Forschungsoption. **Keiner der Anbieter ist derzeit mit HalDo verbunden**; der Worker bleibt aus Sicherheitsgründen `backend_not_configured`. Vollständige Quellen-, Lizenz- und Integrationsprüfung: [HALDO_MUSIC_AI_ADAPTER.md](../../../docs/HALDO_MUSIC_AI_ADAPTER.md).
