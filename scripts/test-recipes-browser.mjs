@@ -70,6 +70,8 @@ try{
   await launchAndAccept(page,'recipes');
   const root=page.locator('.haldo-recipes-root').last();
   await root.waitFor({state:'visible',timeout:10000});
+  assert.ok((await root.innerText()).includes('nicht verschlüsselt oder synchronisiert'),
+    'The local-only recipe storage disclosure must be visible to the user.');
   await root.locator('[data-rs-recipe="r1"]').waitFor({state:'visible',timeout:10000});
   assert.equal(await root.locator('[data-rs-recipe]').count(),10);
   pass('Rezepte starten über den echten Haupt-Launcher und zeigen zehn eingebaute Beispielrezepte.');
