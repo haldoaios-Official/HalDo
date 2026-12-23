@@ -167,7 +167,16 @@ try {
   await musicRoot.locator('[data-tab="sequencer"]').click();
   assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true');
   assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'false');
-  pass('Left-rail navigation switches the actual editor and exposes its single selected state.');
+  await musicRoot.locator('[data-tab="arrangement"]').focus();
+  await musicRoot.locator('[data-tab="arrangement"]').press('Space');
+  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true',
+    'The selected editor must also switch through native keyboard Space activation.');
+  await musicRoot.locator('[data-tab="sequencer"]').focus();
+  await musicRoot.locator('[data-tab="sequencer"]').press('Enter');
+  assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true',
+    'The selected editor must also switch through native keyboard Enter activation.');
+  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'false');
+  pass('Left-rail navigation switches the actual editor with mouse, Space and Enter and exposes one selected state.');
   const musicKey = 'music_studio_pro_v1';
   const musicBeforeFailure = await page.evaluate(key => localStorage.getItem(key), 'haldo_' + musicKey);
   await page.evaluate(key => {
