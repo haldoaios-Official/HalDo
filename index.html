@@ -324,6 +324,17 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 @media(max-width:760px){.hdx-chat-shell{grid-template-columns:minmax(155px,180px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hdx-chat-nav{grid-column:1;grid-row:1}.hdx-chat-center{grid-column:2;grid-row:1}.hdx-chat-context{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;max-height:190px}.hdx-chat-brand{grid-column:1}.hdx-chat-context .hdx-chat-info-card{min-width:0}}
 @media(max-width:620px){.hdx-chat-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(145px,170px) minmax(300px,1fr) auto;overflow:auto;height:100%}.hdx-chat-nav{grid-column:1;grid-row:1;max-height:175px}.hdx-chat-nav .hdx-chat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px}.hdx-chat-nav .hdx-chat-person{min-width:0;margin:0;padding:7px;font-size:10px}.hdx-chat-center{grid-column:1;grid-row:2;min-height:300px;height:auto}.hdx-chat-context{grid-column:1;grid-row:3;display:flex;max-height:none;overflow:visible}.hdx-chat-center .hdx-messages{min-height:130px;padding:8px}.hdx-chat-center .hdx-message{max-width:94%}.hdx-chat-center .hdx-compose{padding:7px}}
 @media(min-width:761px) and (max-width:980px){.hdx-chat-shell{grid-template-columns:128px minmax(300px,1fr) 136px;gap:8px}.hdx-chat-nav{padding:6px}.hdx-chat-context{padding:6px}.hdx-chat-rail-head{flex-direction:column;align-items:stretch}.hdx-chat-rail-head span{display:none}.hdx-chat-rail-head .hdx-btn{width:100%;min-height:30px;padding:5px 6px;font-size:10px}.hdx-chat-rail-head strong{font-size:10px}.hdx-chat-context .hdx-chat-info-card{padding:7px}.hdx-chat-context .hdx-chat-info-card p{font-size:9px;line-height:1.35}.hdx-chat-context .hdx-chat-info-label{font-size:8px}.hdx-chat-context .hdx-chat-consent{font-size:9px;gap:4px}.hdx-chat-context .hdx-chat-consent small{font-size:8px}}
+.hdx-app-identity{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 12px;padding:10px;border:1px solid rgba(248,215,123,.26);border-radius:16px;background:linear-gradient(110deg,rgba(248,215,123,.10),rgba(0,229,255,.075),rgba(180,120,255,.055));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.hdx-app-identity-photo{display:block;width:68px;height:68px;flex:0 0 68px;object-fit:cover;object-position:center 24%;border:1px solid rgba(248,215,123,.48);border-radius:15px;box-shadow:0 0 18px rgba(248,215,123,.16);animation:haldoIdentityBreathe 6s ease-in-out infinite}
+.hdx-app-identity-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.hdx-app-identity-eyebrow{font-size:9px;font-weight:900;letter-spacing:.13em;color:var(--haldo-style-accent,#8ee7ff)}
+.hdx-app-identity-copy strong{font-size:14px;line-height:1.25;color:inherit;overflow-wrap:anywhere}
+.hdx-app-identity-copy small,.hdx-app-identity-credit,.hdx-app-identity-photo-label{font-size:10px;line-height:1.35;color:var(--haldo-style-muted,#9bb6d1)}
+.hdx-app-identity-photo-label{flex:0 0 auto;max-width:28%;text-align:right;overflow-wrap:anywhere}
+.hdx-chat-center>.hdx-app-identity{flex:0 0 auto;margin:9px 10px 0}
+@keyframes haldoIdentityBreathe{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-2px);filter:brightness(1.06)}}
+@media(max-width:620px){.hdx-app-identity{gap:8px;padding:8px;border-radius:13px}.hdx-app-identity-photo{width:56px;height:56px;flex-basis:56px;border-radius:12px}.hdx-app-identity-photo-label{display:none}.hdx-app-identity-copy strong{font-size:12px}.hdx-app-identity-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.hdx-app-identity-photo{animation:none}}
 .hdx-chat-list{max-height:420px;overflow:auto;border:1px solid rgba(0,229,255,.15);border-radius:12px;padding:6px}
 .hdx-chat-person{width:100%;text-align:left;padding:10px;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer;margin-bottom:3px}
 .hdx-chat-person.active,.hdx-chat-person:hover{background:rgba(0,229,255,.12)}
@@ -10718,6 +10729,23 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     w: options.w || 620, h: options.h || 680,
     ...options
   });
+  const appIdentityMarkup = (appId, title, detail) => {
+    const library = H.PersonalPhotoLibrary;
+    const candidate = library && typeof library.getForApp === 'function' ? library.getForApp(appId) : null;
+    const allowedPhotoIds = ['portrait','side-profile','selfie','three-quarter-profile'];
+    const photo = candidate && allowedPhotoIds.indexOf(candidate.id) >= 0 &&
+      typeof candidate.src === 'string' &&
+      candidate.src.indexOf('assets/avatars/personal/haldo-') === 0 &&
+      candidate.src.slice(-5) === '.webp' ? candidate : null;
+    const src = photo ? photo.src : 'logo.png';
+    const alt = photo ? photo.alt : 'HalDo Original-Logo; persönliches Profilbild nicht verfügbar';
+    const photoLabel = photo ? photo.label : 'Persönliches Profilbild nicht verfügbar';
+    return '<section class="hdx-app-identity" data-haldo-identity-strip data-haldo-identity-app="' + esc(appId) + '" aria-label="Persönliches HalDo-Profil">' +
+      '<img class="hdx-app-identity-photo" data-avatar-photo data-avatar-app="' + esc(appId) + '" data-personal-photo src="' + esc(src) + '" alt="' + esc(alt) + '" loading="eager" decoding="async">' +
+      '<div class="hdx-app-identity-copy"><span class="hdx-app-identity-eyebrow">PERSÖNLICHE HALDO-IDENTITÄT</span><strong>' + esc(title) + '</strong><small>' + esc(detail) + '</small><span class="hdx-app-identity-credit">HalDo AI OS Pro Max Professional</span></div>' +
+      '<span class="hdx-app-identity-photo-label">' + esc(photoLabel) + '</span></section>';
+  };
+  H.AppIdentityUI = Object.freeze({render:appIdentityMarkup});
 
   /* ------------------------------------------------------------
      A. MASTER-REGISTRY: 375 Zielplätze korrekt statt 375 + Featured
@@ -10874,7 +10902,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             <div class="hdx-banner">${key==='inbox' ? '<strong>Einheitlicher Posteingang</strong><br>' : ''}<span class="hdx-muted">${key==='inbox'?'Echte Inbox-Synchronisierung benötigt verbundene Anbieter-Konten.':key==='sent'?'Nachrichten, die erfolgreich über ein Backend versendet wurden.':'Lokal gespeicherte Entwürfe.'}</span></div>
             ${arr.length ? arr.map((m,i)=>`<div class="hdx-card"><div class="hdx-spread"><strong>${esc(m.subject || '(ohne Betreff)')}</strong><span class="hdx-muted">${new Date(m.updatedAt || m.createdAt || Date.now()).toLocaleString()}</span></div><div class="hdx-muted">${key==='sent'?'An: '+esc(m.to||''): 'Von: '+esc(m.from||'Lokaler Entwurf')}</div><p style="white-space:pre-wrap;margin:8px 0">${esc((m.body||'').slice(0,300))}</p>${key==='drafts'?`<button class="hdx-btn" data-action="edit-draft" data-id="${esc(m.id)}">Bearbeiten</button><button class="hdx-btn danger" data-action="delete-draft" data-id="${esc(m.id)}">Löschen</button>`:''}</div>`).join('') : '<div class="hdx-empty">Keine Einträge in diesem Bereich.</div>'}`;
         }
-        root.innerHTML = `<div class="hdx-root"><div class="hdx-banner hdx-spread"><div><strong>HalDo E-Mail Pro</strong><div class="hdx-muted">Mehrkonten-Client · Entwürfe · Ordner · Suche · Signaturen</div></div><span class="hdx-status ${window.HalDoServices?.email?'ok':''}">${window.HalDoServices?.email?'Backend verbunden':'Backend nicht verbunden'}</span></div><div class="hdx-tabs">${tabs.map(([v,n])=>`<button class="hdx-tab ${tab===v?'active':''}" data-tab="${v}">${n}</button>`).join('')}</div>${content}</div>`;
+        root.innerHTML = `<div class="hdx-root">${appIdentityMarkup("email","HalDo E-Mail Pro","Persönliches Postfach · Konten · Entwürfe")}<div class="hdx-banner hdx-spread"><div><strong>HalDo E-Mail Pro</strong><div class="hdx-muted">Mehrkonten-Client · Entwürfe · Ordner · Suche · Signaturen</div></div><span class="hdx-status ${window.HalDoServices?.email?'ok':''}">${window.HalDoServices?.email?'Backend verbunden':'Backend nicht verbunden'}</span></div><div class="hdx-tabs">${tabs.map(([v,n])=>`<button class="hdx-tab ${tab===v?'active':''}" data-tab="${v}">${n}</button>`).join('')}</div>${content}</div>`;
       };
       root.addEventListener('click', async e => {
         const tabBtn=e.target.closest('[data-tab]'); if(tabBtn){tab=tabBtn.dataset.tab;render();return;}
@@ -11417,7 +11445,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             '<div class="hdx-chat-rail-head"><div><strong>Unterhaltungen</strong><span>Privat · Gruppen · Kanäle</span></div><button class="hdx-btn primary" data-action="new-chat" aria-label="Neue Unterhaltung">＋ Neu</button></div>'+
             '<input class="hdx-field" data-chat-search placeholder="Chats suchen …" aria-label="Unterhaltungen suchen">'+
             '<div class="hdx-chat-list">'+(chatRows||'<div class="hdx-empty">Noch keine Chats vorhanden.</div>')+'</div></aside>'+
-          '<section class="hdx-chat-body hdx-chat-center" data-chat-area="conversation" aria-label="Aktive Unterhaltung">'+activeConversation+'</section>'+
+          '<section class="hdx-chat-body hdx-chat-center" data-chat-area="conversation" aria-label="Aktive Unterhaltung">'+appIdentityMarkup("chat-pro","HalDo Chat Pro","Persönliche Unterhaltungen · verschlüsselt lokal gespeichert")+activeConversation+'</section>'+
           '<aside class="hdx-chat-rail hdx-chat-context" data-chat-area="context" aria-label="Chatstatus und Datenschutz">'+
             '<div class="hdx-chat-brand"><div class="hdx-chat-brand-icon">💬</div><div><strong>HalDo Chat Pro</strong><span>Kommunikation</span></div><span class="hdx-status '+(serviceReady?'ok':'')+'">'+(serviceReady?'Chat-Dienst verbunden':'Nur lokal · Server fehlt')+'</span></div>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle. Gespräche lassen sich separat in mehreren Fenstern öffnen.</p></section>'+
@@ -11613,7 +11641,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const open=()=>{const id=uid('video-call');openWindow('🎥 HalDo Video Calls Pro',`<div id="${id}" class="hdx-root"></div>`,{w:780,h:760});setTimeout(()=>mount(id),80);};
     function mount(id){
       const root=document.getElementById(id);if(!root)return;rootRef=root;
-      root.innerHTML=`<div class="hdx-root"><div class="hdx-banner hdx-spread"><div><strong>HalDo Video Calls Pro</strong><div class="hdx-muted">1:1 WebRTC · Kamera · Mikrofon · Bildschirmfreigabe</div></div><span class="hdx-status" data-call-status>Bereit – noch nicht verbunden</span></div>
+      root.innerHTML=`<div class="hdx-root">${appIdentityMarkup("videocall","HalDo Video Calls Pro","Persönlicher Videoarbeitsbereich · Kamera · Mikrofon")}<div class="hdx-banner hdx-spread"><div><strong>HalDo Video Calls Pro</strong><div class="hdx-muted">1:1 WebRTC · Kamera · Mikrofon · Bildschirmfreigabe</div></div><span class="hdx-status" data-call-status>Bereit – noch nicht verbunden</span></div>
         <div class="hdx-video-grid"><div><label class="hdx-label">Deine Kamera</label><video class="hdx-video" data-local-video autoplay muted playsinline></video></div><div><label class="hdx-label">Gegenstelle</label><video class="hdx-video" data-remote-video autoplay playsinline></video></div></div>
         <div class="hdx-row" style="margin:10px 0"><button class="hdx-btn primary" data-v="media">🎙 Kamera/Mikrofon erlauben</button><button class="hdx-btn" data-v="mute">Mikrofon umschalten</button><button class="hdx-btn" data-v="camera">Kamera umschalten</button><button class="hdx-btn" data-v="share">Bildschirm teilen</button><button class="hdx-btn danger" data-v="hangup">Auflegen</button></div>
         <div class="hdx-card"><h3>Schritt 1 · Anruf starten</h3><button class="hdx-btn primary" data-v="offer">Verbindungsangebot erstellen</button><label class="hdx-label">Angebot (SDP) – an die andere Person senden</label><textarea class="hdx-field hdx-code" data-offer-out></textarea><button class="hdx-btn" data-v="copy-offer">Angebot kopieren</button></div>
@@ -11658,7 +11686,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const KEY='phone_pro_v1';const initial=()=>load(KEY,{favorites:[],history:[],blocked:[]});const persist=s=>save(KEY,s);
     const open=()=>{const id=uid('phone');openWindow('☎️ HalDo Phone Pro',`<div id="${id}" class="hdx-root"></div>`,{w:500,h:700});setTimeout(()=>mount(id),70);};
     function mount(id){const root=document.getElementById(id);if(!root)return;let number='';
-      const render=()=>{const s=initial();root.innerHTML=`<div class="hdx-root"><div class="hdx-banner hdx-spread"><div><strong>HalDo Phone Pro</strong><div class="hdx-muted">Softphone-Oberfläche · Wählfeld · Favoriten · Verlauf</div></div><span class="hdx-status ${window.HalDoServices?.phone?'ok':''}">${window.HalDoServices?.phone?'VoIP-Provider verbunden':'Provider nicht verbunden'}</span></div>
+      const render=()=>{const s=initial();root.innerHTML=`<div class="hdx-root">${appIdentityMarkup("phone","HalDo Phone Pro","Persönliche Telefonie · Favoriten · Verlauf")}<div class="hdx-banner hdx-spread"><div><strong>HalDo Phone Pro</strong><div class="hdx-muted">Softphone-Oberfläche · Wählfeld · Favoriten · Verlauf</div></div><span class="hdx-status ${window.HalDoServices?.phone?'ok':''}">${window.HalDoServices?.phone?'VoIP-Provider verbunden':'Provider nicht verbunden'}</span></div>
         <div class="hdx-card"><input class="hdx-field" data-phone-number type="tel" autocomplete="off" value="${esc(number)}" placeholder="Telefonnummer oder SIP-Adresse" style="font-size:20px;text-align:center;letter-spacing:1px">
         <div class="hdx-grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>`<button class="hdx-btn" data-digit="${k}" style="font-size:20px;min-height:52px">${k}</button>`).join('')}</div>
         <div class="hdx-row" style="margin-top:10px"><button class="hdx-btn primary" data-phone-call>📞 Anrufen</button><button class="hdx-btn" data-phone-favorite>☆ Favorit</button><button class="hdx-btn" data-phone-clear>⌫ Löschen</button></div>
