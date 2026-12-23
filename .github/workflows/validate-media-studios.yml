@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'HalDo/apps/music-studio-pro/**'
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
-      - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
