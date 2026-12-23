@@ -167,6 +167,8 @@ try {
     'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
     'The HalDo Cyborg card must preserve the personal photo and the original HalDo logo.');
+  assert.equal(await liveMusicWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
+    'The shared music stage must retain the original HalDo logo.');
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
   await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Künstlerprofil mit eigener Musikidentität.');
@@ -194,12 +196,12 @@ try {
   pass('Music Studio: editable artist profile persists and the selected personal portrait opens in the real shared Cyborg Avatar.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','generating','Test: verbundener KI-Auftrag wurde gestartet.'));
   assert.equal(await liveMusicWorld.getAttribute('data-hldp-phase'),'composing','Legacy generating activity must map into the canonical composition phase.');
-  assert.match(await liveMusicWorld.locator('[data-hldp-phase-label]').innerText(),/KI-Auftrag/);
+  assert.match(await liveMusicWorld.locator('[data-hldp-detail]').innerText(),/KI-Auftrag/);
   assert.match(await liveMusicWorld.locator('[data-hldp-detail]').innerText(),/Test:/);
   assert.ok(await liveMusicWorld.locator('.hldp-world-member.is-active').count()>0,
     'Crew movement must be active while music generation is actually running.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','ready','Test: Produktion abgeschlossen.'));
-  assert.equal(await liveMusicWorld.locator('.hd-live-member.is-active').count(),0,
+  assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0,
     'Crew movement must stop after the production result is ready.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','idle','Zurück im Bereitschaftsmodus.'));
   await musicRoot.locator('[data-tab="sequencer"]').click();
@@ -351,10 +353,12 @@ try {
     'Video Live Production World must show director, actors, camera team, editor and HalDo Cyborg.');
   assert.equal(await liveVideoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
     'The Video Studio Cyborg card must retain the personal portrait and original logo.');
+  assert.equal(await liveVideoWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
+    'The shared video stage must retain the original HalDo logo.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('video','preview','Test: Szene läuft in Vorschau.'));
   assert.equal(await liveVideoWorld.getAttribute('data-hldp-phase'),'preview');
   assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
-  assert.match(await liveVideoWorld.locator('[data-hldp-role-card="actors"] [data-hldp-role-status].innerText(),/Darsteller.*Quellvideo/);
+  assert.match(await liveVideoWorld.locator('[data-hldp-role-card="actors"] [data-hldp-role-status]').innerText(),/Darsteller.*Quellvideo/);
   const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(videoWindowId,'Video Studio root must resolve its actual .win-pro owner.');
   assert.equal(await videoRoot.evaluate(root => !!root.closest('.window')),false);
