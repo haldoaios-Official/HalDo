@@ -172,6 +172,8 @@ try{
   const windowId=await root.evaluate(node=>node.closest('.win-pro,.window')?.id||'');
   assert.ok(windowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),windowId);
+  // The shared window manager removes closed windows after its 250 ms exit animation.
+  await page.waitForFunction(id=>!document.getElementById(id),windowId,{timeout:5000});
   await launchAndAccept(page,'recipe-scaler');
   // A closed window may remain as a hidden shell node in the shared manager.
   // Select the live workspace by its scale-panel content, not DOM order.
