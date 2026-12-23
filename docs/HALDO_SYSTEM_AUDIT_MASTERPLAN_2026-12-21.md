@@ -2,7 +2,7 @@
 
 **Aktualisiert:** 23.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, Merge-Commit 22414f27a5451dd3f3b634e8232bad8f902a1a1e (nach PR #334; Gallery-Erweiterung veröffentlicht)  
+**Prüfbasis:** main, geprüft auf Commit d5e0085a4d87f0a027c9ed02340d18e7d58d50bd (92/92 Inventarschritte; Shared Control und GitHub-Pages-Deployment erfolgreich)  
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -25,53 +25,33 @@ Das verbindliche Ziel:
 
 ## 2. Verifizierter Bestand auf main
 
-Die Zahlen sind ein verifizierter Registry-/A–Z-Snapshot und keine Fertigstellungsquote. Der letzte vollständig erfolgreiche Main-Inventarlauf vor PR #334 lief am 23.12.2026 auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa`; offene PR-Kandidaten werden davon getrennt bewertet. PR #334 hat ausschließlich die bestehende Galerie-Oberfläche, ihren Browser-Test, die Galerie-Dokumentation und den Projektkatalog geändert. Der neue Main-Inventarlauf auf Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` wird separat ausgewiesen, sobald er vollständig beendet ist.
+Die folgende Bestandsaufnahme ist auf den exakten Main-Commit `d5e0085a4d87f0a027c9ed02340d18e7d58d50bd` bezogen. Sie trennt Laufzeit-Registry, A–Z-Planbestand, Browser-Teilnachweise und vollständige Produktfreigaben.
 
 | Bereich | Befund | Einordnung |
 |---|---:|---|
-| Letzter vollständiger Zahlen-Snapshot | `a1bb8e150849c97445985dade72db1ad6b0a9afa` | Main nach PR #333; 92/92 Inventarschritte bestanden |
-| Aktueller Main-Commit | `22414f27a5451dd3f3b634e8232bad8f902a1a1e` | Gallery PR #334 gemergt und Pages-Deployment erfolgreich |
-| Registry | 100 eindeutige Apps | 72 Basis-Einträge + 28 dynamische Module |
-| A–Z | 26 Kategorien | A bis Z |
-| Eindeutige Kategorie-Zuordnungen | 135 | 120 statische + 14 modul-eigene + 1 System-Center-Zuordnung |
-| Benannte Plan-IDs ohne Registry | 35 | geplant/prototypisch, keine installierten Apps |
-| Unbenannte Sollplätze | 240 | keine erfundenen Namen oder Attrappen |
-| Registry-Apps ohne Kategorie | 0 | Main-Registry-Audit |
-| Doppelte A–Z-Platzierungen | 0 | Main-Registry-Audit |
-| Entwickler-App | 1 | devtools; bestehende Werkzeuge bleiben Unterwerkzeuge |
+| Geprüfter Main-Commit | `d5e0085a4d87f0a027c9ed02340d18e7d58d50bd` | Main am 23.12.2026 |
+| Registry | **100 eindeutige Apps** | 72 Basis-Einträge + 28 dynamische Module |
+| A–Z | **26 Kategorien** | A bis Z |
+| Eindeutige Kategorie-Zuordnungen | **135** | 120 statische + 14 modul-eigene + 1 System-Center-Zuordnung |
+| Benannte Plan-IDs ohne Registry | **35** | geplant, nicht als installierte Apps zählen |
+| Unbenannte Sollplätze | **240** von 375 | keine erfundenen Platzhalter-Namen |
+| Registry-Apps ohne Kategorie | **0** | alle 100 Live-Apps zugeordnet |
+| Doppelte A–Z-Zuordnungen | **0** | eindeutige Zuordnung |
+| Vollständig freigegebene Apps | **0** | keine vollständige A–Z-Produktfreigabe |
+| Teilweise browsergeprüfte Apps | **11** | begrenzte, benannte Testumfänge |
+| Individuelle App-Abnahme offen | **89** | vollständige Gate-Prüfung fehlt |
 
-**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Die A–Z-Kapazität von 375 ist ein langfristiges Ziel und keine Zahl fertig gebauter Anwendungen.
+**CI-Nachweis auf demselben Commit:**
+- App Inventory Audit [Run #51313824207](https://github.com/haldoaios-Official/HalDo/actions/runs/51313824207): 92/92 Workflow-Schritte erfolgreich, null fehlgeschlagene Schritte. Der Test umfasst unter anderem die Live-Registry-/A–Z-Prüfung, Developer Workbench, Galerie 13/13, Fitness, Travel/Packing, QR Studio/Sticker, Documents Pro und Arztbuch.
+- Shared Control [Run #51313824156](https://github.com/haldoaios-Official/HalDo/actions/runs/51313824156): erfolgreich.
+- GitHub Pages Build/Deployment [Run #51313822776](https://github.com/haldoaios-Official/HalDo/actions/runs/51313822776): erfolgreich.
+- Der bytegenaue Projektkatalog enthält 1.030/1.030 getrackte Dateien.
 
-### PR #305 – inzwischen in main integriert
+**Galerie:** PR #334 wurde am 23.12.2026 mit Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` integriert und veröffentlicht. Auf dem aktuellen Main-Commit bestehen 13/13 Galerie-Browserchecks. Das bestätigt sechs kreative Bildwelten und eine lokale IndexedDB-Galerie, aber keinen KI-Bildprovider oder Remote-Upload. Galerie-Reifegrad: partial.
 
-PR #305 („DataVault und Professional Suite“) wurde am **22.12.2026 um 06:02 UTC** gemergt. Merge-Commit: `b5b7be3ba4706b57951f4cde3d8a71c906f5687b`. Die vier IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` gehören damit zum aktuellen Main-Bestand und dürfen nicht länger als offene Kandidaten geführt werden.
+**Historischer PR #289:** Der vor Merge geprüfte Kandidatenstand hatte 96 Registry-Apps, 135 A–Z-Zuordnungen, 10 Teilnachweise und 86 offene individuelle App-Abnahmen; 19/19 PR-Workflows waren auf dem damaligen Testkopf erfolgreich. PR #289 wurde am 19.12.2026 mit Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088` in main integriert. Der historische Kandidaten-Snapshot wird nicht als aktueller Main-Stand verwendet.
 
-Der aktuelle Main-Inventarlauf vom 23.12. bestätigt 100 eindeutige Registry-Apps und 135 eindeutige A–Z-Zuordnungen. Der alte PR-#305-Kandidatenstatus ist historisch; die oben ausgewiesenen Zahlen stammen aus dem aktuellen Main-Prüflauf.
-
-### 2.1 Nachweise und Grenzen
-
-- **Aktueller Main-Nachweis 23.12.2026:** GitHub Actions Run [51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) auf Commit `a1bb8e150849c97445985dade72db1ad6b0a9afa` ist mit **92/92 Schritten erfolgreich**. Der Registry-Audit prüfte alle 100 Live-Apps in Desktop- und Mobile-Chromium; 0 doppelte App-IDs, 0 doppelte A–Z-Platzierungen und 0 Live-Apps ohne Kategorie. Der zugehörige Main-Push hatte 14/14 Projekt-Workflows erfolgreich abgeschlossen.
-- **Nach-Merge-Stand PR #334:** Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` ändert nur die kanonische Galerie-Datei, deren README und Browser-Test sowie die Größenangaben im Projektkatalog. Registry- und A–Z-Quelldateien wurden nicht geändert. GitHub-Pages-Build und Deployment auf diesem Merge-Commit sind erfolgreich. Der neue vollständige Main-Inventarlauf [51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) war bei Erstellung dieses Berichts noch in Ausführung und wird deshalb nicht als bestanden gewertet.
-- **Aktuelle Abnahmegrenze:** Der gleiche Main-Inventarlauf weist 0 vollständig freigegebene Apps, 10 teilweise browsergetestete Apps und 90 Apps mit offener app-spezifischer Abnahme aus. Alle neun individuellen Release-Gates bleiben offen. Die 92/92 CI-Schritte sind kein pauschaler Produktfreigabenachweis.
-
-- PR #296 hat die Entwicklerwerkzeuge in die kanonische App **HalDo Entwickler Pro Max** mit der stabilen ID devtools zusammengeführt.
-- Der Workbench-Browservertrag bestand auf dem damaligen PR-Head mit 13/13 Checks; der aktuelle Main-Inventarlauf prüfte die kanonische Workbench erneut.
-- Der Main-Post-Merge-Inventurlauf nach PR #297 bestand mit 84/84 Schritten. Der separate Shared-Control-Lauf bestand mit 13/13 Chromium-Checks.
-- Der Experience-System-Bericht dokumentiert einen älteren Chromium-Nachweis von 19/19 Fenster-/Dockingchecks (12.12.2026). Das ist kein Einzeltest aller App-Inhalte.
-- PR #288 bleibt Open/Draft/ungemergt. Der gemeldete 21/21-CI-Stand auf Head 4e8e27a gibt keine pauschale Produkt- oder Sicherheitsfreigabe.
-- GitHub-Pages-Smokes prüfen die bereits veröffentlichte main-Seite. Sie sind kein Deployment eines offenen Feature-Branches.
-
-### 2.2 Widerspruch in der Abnahme-Evidenz
-
-Das vorhandene Abnahmemanifest muss vor einer Release-Entscheidung synchronisiert werden:
-
-- Das Feld currentMainVerification in app-acceptance-evidence.json enthält noch einen historischen Snapshot vom 19.12.2026 mit 95 Apps, 8 teilweise geprüften Apps und 87 Apps mit offener Abnahme. Dieser Snapshot ist nicht der aktuelle Main-Stand: Der Inventarlauf vom 23.12. weist 100 Registry-Apps sowie 0 vollständig freigegebene, 10 teilweise browsergetestete und 90 noch offene App-Abnahmen aus.
-- Ein später gespeicherter PR-Kandidatssnapshot verweist auf PR #289 und zählt 96 Apps, 10 teilweise geprüfte Apps und 86 offene Apps. Das ist kein neuer aktueller Main-Snapshot.
-- Das Evidenzregister enthält zehn partielle App-Datensätze; devtools hat einen eigenen Browsernachweis, ist aber noch nicht als vollständiger App-Abnahmedatensatz verankert.
-- Das Acceptance-Gate enthält noch historische Aussagen wie „main bleibt 95 bis zum Merge“. Diese Aussage ist veraltet und muss mit dem aktuellen Main-Commit synchronisiert werden.
-- Der Projektkatalog auf main enthält 1.030 Dateien. Der Main-Inventarlauf vom 23.12. prüfte, dass jede getrackte Repository-Datei genau einmal vorhanden ist und alle Bytegrößen sowie Statussummen mit dem Checkout übereinstimmen.
-
-**Entscheidung:** Vor einer Produktfreigabe muss ein einziger aktueller Main-Snapshot erzeugt werden. Registry, A–Z, partielle Apps, vollständig akzeptierte Apps und offene Gates müssen aus exakt demselben Commit stammen. Alte PR-Kandidaten bleiben historische Evidenz und dürfen nicht als aktueller Main-Stand ausgegeben werden.
+**Acceptance:** `app-acceptance-evidence.json` führt nun einen aktuellen Main-Snapshot für `d5e0085a4d87f0a027c9ed02340d18e7d58d50bd` und den Galerie-Teilnachweis. Das Ergebnis ist weiterhin konservativ: 0 vollständig akzeptiert, 11 teilweise browsergeprüft, 89 mit individueller Abnahme offen. Für sämtliche Teilnachweis-Apps bleiben alle neun Pflichtgates offen. Der frühere Top-Level-`snapshot`-Eintrag bleibt als ausdrücklich historischer Prüfstand vom 04.12.2026 erhalten.
 
 ## 3. Gesamtbefund: Welcome, Fenster, Bilder und Identität
 
