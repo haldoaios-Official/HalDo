@@ -127,7 +127,7 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','gallery','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '892e923126c6198c89b621cf176bfa9cd1febdd3');
@@ -145,6 +145,19 @@ assert.equal(chatAdapterSuite.lastSuccessfulCommit,'892e923126c6198c89b621cf176b
 assert.equal(chatAdapterSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50512745356');
 assert.ok(chatAdapterSuite.verifiedScopes.some(scope => /accepted === true/.test(scope)));
 const emojiEvidence = evidence.find((entry) => entry.appId === 'emoji-pro');
+const galleryEvidence = evidence.find((entry) => entry.appId === 'gallery');
+assert.ok(galleryEvidence,'The canonical Gallery must retain its dedicated partial acceptance evidence.');
+assert.equal(galleryEvidence.maturity,'partial');
+assert.deepEqual(galleryEvidence.openGates,gates.map((gate) => gate.id));
+const galleryCreativeWorldsSuite = galleryEvidence.testSuites.find((suite) => suite.id === 'gallery-creative-worlds-browser');
+assert.ok(galleryCreativeWorldsSuite,'Gallery must pin the six-world creative prompt regression.');
+assert.deepEqual([galleryCreativeWorldsSuite.passedChecks,galleryCreativeWorldsSuite.totalChecks],[13,13]);
+assert.equal(galleryCreativeWorldsSuite.testFile,'scripts/test-gallery-browser.mjs');
+assert.equal(galleryCreativeWorldsSuite.workflowFile,'.github/workflows/validate-app-inventory-audit.yml');
+assert.equal(galleryCreativeWorldsSuite.lastSuccessfulCommit,'f5d55fdf6964a3ed2566bcbd0f2da961dc1fa00a');
+assert.equal(galleryCreativeWorldsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/51305943124');
+assert.match(galleryEvidence.note,/no Cloud|keine Cloud|keine.*Generierung/i);
+
 const musicEvidence = evidence.find((entry) => entry.appId === 'music-studio');
 const musicLyricsSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-lyrics-driven-local-melody');
 assert.deepEqual(
@@ -395,8 +408,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 10);
-assert.equal(registryIds.length - partial, 90);
+assert.equal(partial, 11);
+assert.equal(registryIds.length - partial, 89);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -432,8 +445,8 @@ assert.ok(gateDoc.includes('96 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100; main remains 96 until merge.');
+console.log('Main Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100; PR #305 and Gallery PR #334 are merged.');
 console.log('Unresolved A-Z plan references: 35; Registry apps without category: 0.');
-console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 90 with app-specific acceptance still open. Fitness 13/13 + JSON backup 11/11, Music Studio 34/34 + 15/15 + ZIP 12/12, Video Studio shared core 34/34 + shell 15/15 + screenreader/timeline 1/1, QR Studio 9/9, QR Sticker 6/6, Chat Pro 5/5 and Emoji Pro Max 3/3 in the experience-specific test blocks carry partial evidence; all nine release gates remain open.');
-console.log('Current PR #289 product-code evidence is pinned to '+manifest.currentPrCandidateVerification.codeTestedCommit+': Experience '+manifest.currentPrCandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.currentPrCandidateVerification.mediaStudioCoreChecks+'/'+manifest.currentPrCandidateVerification.mediaStudioMainShellChecks+'/'+manifest.currentPrCandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.currentPrCandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.currentPrCandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.currentPrCandidateVerification.anatomySkeletonParts+'/'+manifest.currentPrCandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.currentPrCandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks+'/6. Product acceptance remains 0 fully accepted, 10 partial and 90 open; all release gates remain open.');
+console.log('Main acceptance register: 0 fully accepted; 11 partially browser-tested; 89 with app-specific acceptance still open. Gallery creative-worlds Chromium 13/13; all nine release gates remain open for every partial app.');
+console.log('Historical PR #289 candidate evidence is pinned to '+manifest.currentPrCandidateVerification.codeTestedCommit+': Experience '+manifest.currentPrCandidateVerification.experienceSystemChecks+' PASS-marked lines, Media '+manifest.currentPrCandidateVerification.mediaStudioCoreChecks+'/'+manifest.currentPrCandidateVerification.mediaStudioMainShellChecks+'/'+manifest.currentPrCandidateVerification.musicProjectPortabilityChecks+', NVDA '+manifest.currentPrCandidateVerification.nvdaSpeechAnnouncements+'/'+manifest.currentPrCandidateVerification.nvdaCoveredApps+' real speech announcements/apps, Anatomy '+manifest.currentPrCandidateVerification.anatomyCurrentRunChecks+' current browser checks and '+manifest.currentPrCandidateVerification.anatomySkeletonParts+'/'+manifest.currentPrCandidateVerification.anatomySkeletonParts+' GLBs, Video Studio accessibility '+manifest.currentPrCandidateVerification.videoStudioScreenreaderControlsChecks+'/'+manifest.currentPrCandidateVerification.videoStudioKeyboardClipReorderChecks+', Inventory '+manifest.currentPrCandidateVerification.inventoryAuditPassBlocks+' PASS-marked lines; read-only published-main smoke checks: Anatomy '+manifest.currentPrCandidateVerification.anatomyPagesSmokeChecks+'/7, QR Studio '+manifest.currentPrCandidateVerification.qrStudioPagesSmokeChecks+'/9, QR Sticker '+manifest.currentPrCandidateVerification.qrStickerPagesSmokeChecks+'/6. The historical PR #289 candidate snapshot remains 0 fully accepted, 10 partial and 86 open; all nine gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
