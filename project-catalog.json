@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f5bea02c76b28730329ac65919f22348ac535dff",
+    "commit": "395a0bce202f174fcf3353b1fb990d8ecabbbcfd",
     "ref": "main"
   },
   "fileCount": 1035,
@@ -1949,7 +1949,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 15240
+      "size": 22997
     },
     {
       "path": "kalender.js",
@@ -6569,7 +6569,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 184933
+      "size": 188907
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6863,7 +6863,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18924
+      "size": 19686
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
