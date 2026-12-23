@@ -2,7 +2,7 @@
 
 **Aktualisiert:** 23.12.2026  
 **Repository:** haldoaios-Official/HalDo  
-**Prüfbasis:** main, geprüft auf Commit d5e0085a4d87f0a027c9ed02340d18e7d58d50bd (92/92 Inventarschritte; Shared Control und GitHub-Pages-Deployment erfolgreich)  
+**Prüfbasis:** `main` auf Commit `29de75b6ca7337eb78244bee3421263611bad9b5`; der Merge #342 aktualisiert nur Acceptance-Evidenz und Dokumentation. Asset-/Shell-Befunde in Abschnitt 3 wurden anhand des vorherigen Runtime-/Asset-Stands `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd` verifiziert. Acceptance-Baseline: 100 aktive Registry-Apps, 0 vollständig abgenommen, 11 teilweise browsergeprüft, 89 noch offen.
 **Kanonische Entwickler-App:** HalDo Entwickler Pro Max · Registry-ID devtools  
 **Status:** Technischer Gesamtbefund und verbindlicher Arbeitsplan. Keine pauschale Funktions-, Sicherheits-, Barrierefreiheits- oder Produktfreigabe.
 
@@ -94,7 +94,7 @@ Noch nicht gleichbedeutend damit sind:
 
 Das originale logo.png muss unverändert bleiben. Es darf nicht durch ein generiertes Gesicht oder eine andere Avatar-Variante ersetzt werden. Persönliches Foto und Markenlogo sind zwei verschiedene Ebenen und müssen gemeinsam, klar und bewusst gestaltet werden.
 
-**Zusätzlicher Markenbefund im Shell-Kopfbereich:** Der Loader zeigt in #loader-logo derzeit das Pfauen-Emoji 🦚; die obere Menüschaltfläche #logo-btn zeigt ebenfalls 🦚; der sichtbare #topbar-title lautet nur „HalDo AI OS“. Diese drei Elemente sind daher noch keine durchgängige Darstellung des gewünschten Produktnamens **HalDo AI OS Pro Max Professional** mit dem unveränderten HalDo-Original-Logo. Die Korrektur soll das originale logo.png sichtbar und scharf einbinden, den vollständigen Produktnamen konsistent zeigen und das Foto-/Logo-Layer klar trennen. Das vorhandene Originalbild wird dabei nicht verändert oder ersetzt.
+**Shell-Markenstand – erneut gegen `index.html` auf `main` geprüft (23.12.2026):** Der Loader `#loader-logo` und die Menüschaltfläche `#logo-btn` verwenden beide das unveränderte `logo.png` als echtes Bild (`<img>`), nicht mehr das früher verwendete Pfauen-Emoji. `#topbar-title` zeigt den vollständigen Namen **HalDo AI OS Pro Max Professional**. Die Darstellung ist im Code bereits umgesetzt; für diese drei Elemente ist kein weiterer Emoji-Logo-Fix erforderlich. Markenlogo und persönliches Porträt bleiben getrennte Ebenen.
 
 ### 3.3 Persönliche Bilder sind vorhanden, aber zu klein dargestellt
 
@@ -104,14 +104,14 @@ Vier freigegebene lokale WebP-Ansichten liegen bereits im Repository:
 - haldo-selfie.webp – Selfie;
 - haldo-three-quarter-profile.webp – Dreiviertelprofil.
 
-Die PersonalPhotoLibrary enthält App-Zuordnungen. Das Experience System fügt beim Dekorieren eines App-Fensters automatisch ein Bild mit data-avatar-photo in die Titelleiste ein und synchronisiert es über PersonalPhotoLibrary.sync(win). Das ist realer Code und keine bloße Planung.
+Die PersonalPhotoLibrary enthält App-Zuordnungen. Das Experience System fügt beim Dekorieren eines App-Fensters automatisch genau ein Bild mit `data-avatar-photo` in die Titelleiste ein und synchronisiert es über `PersonalPhotoLibrary.sync(win)`. `appKeyForWindow()` nutzt zuerst eine explizite Fenster-ID (`data-haldo-app-id`, `data-app-id` oder `data-app`), danach den längsten Treffer aus der kanonischen Registry und erst zuletzt einen normalisierten Fenstertitel als Kompatibilitäts-Fallback.
 
-**Der entscheidende Unterschied:** Die aktuelle Fensteransicht ist nur 30 × 30 Pixel groß. Das ist ein kleiner Titel-Avatar, nicht die größere, deutlich sichtbare persönliche HalDo-Identität, die im Betriebssystem, im Welcome und im App-Arbeitsbereich gewünscht wurde. Die App-Zuordnung muss außerdem über stabile App-IDs und nicht nur über normalisierte Fenstertitel erfolgen.
+**Der entscheidende Unterschied (Messstand 23.12.2026):** Das Foto in der gemeinsamen App-Titelleiste misst derzeit **44 × 44 px auf Desktop** und **36 × 36 px auf Viewports bis 620 px**. Der Chromium-Test `scripts/test-experience-system-browser.mjs` prüft die Desktopgröße 44 × 44 px; die Personal-Photo-Regression dekodiert außerdem das Bild und prüft, dass alle vier Fotoansichten die Titelleistenansicht aktualisieren. Das ist eine echte, aber kleine Titel-Identität – noch kein deutlich sichtbares persönliches Avatar-/Profilmodul im Arbeitsbereich jeder App.
 
 **Zielkorrektur:**
 - PersonalPhotoLibrary bleibt die einzige Quelle der vier freigegebenen Bilder.
 - Pro App genau eine definierte Bildrolle aus der gemeinsamen Foto-Bibliothek verwenden.
-- Das persönliche Foto im passenden App-Kontext sichtbar und ausreichend groß präsentieren, nicht nur als kaum erkennbares 30-Pixel-Symbol.
+- Das persönliche Foto im jeweiligen App-Kontext zusätzlich im Arbeitsbereich sichtbar und ausreichend groß präsentieren. Die vorhandene 44-/36-Pixel-Titelleistenansicht bleibt als kompakte Identitätsmarke bestehen, ersetzt aber keine größere, app-gerechte Präsenz.
 - Für Welcome, Living Avatar, Arztbuch, Anatomie, Jarvis, Chat, K.I.T.T., Router, Musik, Video und Êzîdî-Wissen werden konkrete UI-Platzierungen festgelegt.
 - Persönliches Foto und logo.png niemals austauschbar behandeln.
 - Ladefehler, fehlende Bilddateien und Fallbacks sichtbar testen. Kein Bild darf stillschweigend durch ein fremdes oder erfundenes Gesicht ersetzt werden.
@@ -244,7 +244,7 @@ Eine App darf nicht allein aufgrund von Registry-Präsenz, Fensteröffnung, Demo
 
 1. PersonalPhotoLibrary bleibt die einzige Quelle der vier freigegebenen Bilder.
 2. Jede App erhält eine stabile App-ID-basierte Fotozuordnung.
-3. App-Fenster zeigen die passende Ansicht sichtbar und einheitlich; 30 × 30 Pixel ist nur ein kleiner Titel-Avatar und nicht die vollständige gewünschte Präsentation.
+3. App-Fenster zeigen die passende Ansicht bereits als 44 × 44 px Desktop- bzw. 36 × 36 px Mobil-Titelbild. Als nächster Funktionsschritt folgt eine zusätzliche, deutlich sichtbare und app-gerechte Präsenz im Arbeitsbereich – keine Vergrößerung der Titelleiste zulasten der Fenstersteuerung.
 4. Für Welcome, Living Avatar, Arztbuch, Anatomie, Jarvis, Chat, K.I.T.T., Router, Musik, Video und Êzîdî-Wissen werden konkrete UI-Platzierungen festgelegt.
 5. Originaldateien und Freigaben bleiben getrennt. Private Rohbilder werden nicht unnötig öffentlich gemacht.
 
