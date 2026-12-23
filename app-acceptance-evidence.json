@@ -1040,6 +1040,56 @@
         }
       ],
       "note": "Begrenzte Browser-Teilevidenz. Szenen werden im lokalen Browser nach Einrichtung bzw. ausdrücklich bestätigter Migration mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und AES-GCM-256 verschlüsselt gespeichert. Vorhandene Klartext-Szenen bleiben bis zur bestätigten Migration unverändert. Die Passphrase wird nicht übertragen und kann nicht zurückgesetzt werden; ohne gesonderten Recovery-Weg sind verlorene Passphrasen nicht wiederherstellbar. Die Porträts bleiben öffentliche Website-Dateien. Kein produktiver KI-Bildprovider, kein privater Foto-Upload und keine Cloud-/Mehrgeräte-Synchronisierung. Alle neun App-Release-Gates bleiben offen; Emoji Pro Max bleibt partial. Zusätzlicher NVDA-Teilnachweis: Die lokale Szenenstatusmeldung wird nach der Textkomposition über role=status / aria-live=polite tatsächlich gesprochen; dies ist keine KI-Bildgenerierung."
+    },
+    {
+      "appId": "gallery",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Die bestehende Registry-ID gallery ist genau einmal registriert; der echte HalDo-Launcher startet die kanonische Galerie mit IndexedDB-Import-API.",
+        "Desktop-Arbeitsbereich mit Navigation/Import links, Bildsammlung in der Mitte und Vorschau/Details rechts.",
+        "Sechs auswählbare kreative Bildwelten: Musikstudio, Videostudio, lebendige Menschen, Android-Labor, Cyborg-Welt und Hologramm-Bühne.",
+        "Jede Bildwelt liefert eine bearbeitbare Prompt-Vorlage; Prompt-Kopie nutzt die Browser-Zwischenablage mit manuellem Auswahl-Fallback.",
+        "Mehrere parallele Galerie-Fenster behalten getrennte Welt-/Prompt-Zustände und verwenden den gemeinsamen HalDo-Fenstermanager.",
+        "Der nicht eingerichtete /api/creative-images/generate-Endpunkt wird nicht aufgerufen; KI-Bildgenerierung ist nicht verbunden und wird nicht vorgetäuscht.",
+        "Legacy-HalDo-Kamera-Daten werden erst nach erfolgreicher Migration in die lokale IndexedDB aus dem LocalStorage entfernt.",
+        "Echte PNG-Dateien werden importiert und gespeichert; ein falscher MIME-Typ mit ungültiger Bildsignatur wird fail-closed abgelehnt.",
+        "Bildlöschung verlangt eine ausdrückliche Bestätigung; die verbleibende Originaldatei übersteht vollständigen Reload und erneuten App-Start.",
+        "Mobile Galerie-Arbeitsbereiche bleiben bei 390 px innerhalb der App-Fläche ohne horizontalen Überlauf.",
+        "Die Galerie-Browserprüfung endet ohne ungefangene Seitenfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "gallery-creative-worlds-browser",
+          "name": "HalDo Foto-Galerie Pro: lokale IndexedDB, sechs kreative Bildwelten, Prompt-Kopie, Fensterisolation und Mobilregression",
+          "testFile": "scripts/test-gallery-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 13,
+          "totalChecks": 13,
+          "verifiedScopes": [
+            "Registrierung, Kategoriezuordnung, echter Launcher und IndexedDB-Import-API.",
+            "Desktop-Layout mit linker Navigation, zentraler Bildsammlung und rechter Vorschau.",
+            "Sechs kreative Bildwelten und bearbeitbare Prompt-Vorlagen.",
+            "Lokale Prompt-Kopie; keine Anfrage an einen nicht konfigurierten Bildgenerierungs-Endpunkt.",
+            "Zwei gleichzeitig geöffnete Galerie-Fenster behalten getrennte Zustände.",
+            "Legacy-Kamera-Migration, Signaturvalidierung, Bildimport, Löschen, Reload-Persistenz und 390-px-Layout."
+          ],
+          "lastSuccessfulCommit": "f5d55fdf6964a3ed2566bcbd0f2da961dc1fa00a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51305943124",
+          "note": "13/13 explizite Chromium-Assertions im erfolgreichen PR-#334-Inventarlauf auf dem exakten geprüften PR-Head. PR #334 ist mit diesem Code in main gemergt. Dieser Nachweis deckt die Galerie-Kernpfade und sechs kreative Prompt-Welten ab, schließt aber keines der neun vollständigen App-Release-Gates."
+        }
+      ],
+      "note": "Begrenzter technischer Teilnachweis für die kanonische lokale Galerie. Die sechs kreativen Bildwelten bieten Prompt-Vorlagen und lokale Zwischenablage, aber keine produktive KI-Bildgenerierung, keinen Cloud-Upload und keine Mehrgeräte-Synchronisierung. Alle neun vollständigen App-Release-Gates bleiben offen."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-18",
