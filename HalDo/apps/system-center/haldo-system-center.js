@@ -748,7 +748,7 @@
       ' benannten IDs</strong><small>' + runtimeDrift + ' Runtime-Abweichungen · ' +
       escapeHtml(catalog.verifiedSnapshot.unnamedPlanSlots) + ' unbenannte Sollplätze bleiben aggregiert</small></div>' +
       '<div class="hsc-product-grid">' + (cards || '<p class="hsc-empty">Keine Apps entsprechen den aktuellen Filtern.</p>') + '</div>' +
-      '<p class="hsc-product-note">Startknöpfe werden nur für in der aktuellen Registry vorhandene IDs mit erkanntem Launcher-Weg angeboten. Ein Startweg oder ein Modul ist keine Fertigfreigabe. Geplante IDs bleiben sichtbar, sind aber nicht künstlich startbar. Die 241 unbenannten Sollplätze werden je Kategorie gezählt und nicht als erfundene Apps ausgegeben.</p>' +
+      '<p class="hsc-product-note">Startknöpfe werden nur für in der aktuellen Registry vorhandene IDs mit erkanntem Launcher-Weg angeboten. Ein Startweg oder ein Modul ist keine Fertigfreigabe. Geplante IDs bleiben sichtbar, sind aber nicht künstlich startbar. ' + escapeHtml(catalog.verifiedSnapshot.unnamedPlanSlots) + ' unbenannte Sollplätze werden je Kategorie gezählt und nicht als erfundene Apps ausgegeben.</p>' +
       '</section>';
   }
 
