@@ -59,11 +59,13 @@ try{
       recipes:ids.filter(id=>id==='recipes').length,
       scaler:ids.filter(id=>id==='recipe-scaler').length,
       duplicates:ids.length-new Set(ids).size,
+      recipesAlias:window.HalDo.recipes===window.HalDo.Recipes,
+      scalerAlias:window.HalDo['recipe-scaler']===window.HalDo.RecipeScaler,
       recipesLaunch:window.HalDo.SystemV157.canLaunch('recipes'),
       scalerLaunch:window.HalDo.SystemV157.canLaunch('recipe-scaler')
     };
   });
-  assert.deepEqual(registry,{recipes:1,scaler:1,duplicates:0,recipesLaunch:true,scalerLaunch:true});
+  assert.deepEqual(registry,{recipes:1,scaler:1,duplicates:0,recipesAlias:true,scalerAlias:true,recipesLaunch:true,scalerLaunch:true});
   pass('Beide bestehenden Registry-IDs öffnen dasselbe kanonische Recipe Studio; keine neue App-ID und keine Registry-Duplikate.');
 
   await dismissStartup(page);
