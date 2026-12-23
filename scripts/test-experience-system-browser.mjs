@@ -363,6 +363,13 @@ try{
 
   pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; Bestätigung und Überspringen starten den echten App-Adapter jeweils genau einmal.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
+  // The earlier 390-px test correctly collapses the mobile navigation. On
+  // returning to desktop, explicitly reopen it before checking its contents.
+  const desktopMenuToggle=page.locator('#logo-btn');
+  if(await desktopMenuToggle.getAttribute('aria-expanded')!=='true'){
+    await desktopMenuToggle.click();
+    await page.waitForFunction(()=>document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='true');
+  }
   // Reset the selected asset explicitly so the shared shell portrait assertion is deterministic.
   await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
 
@@ -391,7 +398,7 @@ try{
     };
   });
   assert.equal(shellNavigation.logoTag,'BUTTON','The left menu toggle must be a semantic keyboard-accessible button.');
-  assert.equal(shellNavigation.logoExpanded,'true','Desktop starts with the shared navigation visible.');
+  assert.equal(shellNavigation.logoExpanded,'true','Desktop navigation can be reopened after the mobile breakpoint collapsed it.');
   assert.equal(shellNavigation.menuLogo,'logo.png','The menu toggle must show the original HalDo logo asset.');
   assert.equal(shellNavigation.productTitle,'HalDo AI OS Pro Max Professional','The top bar must show the complete HalDo product name.');
   await page.locator('#logo-btn img').evaluate(image=>image.decode());
