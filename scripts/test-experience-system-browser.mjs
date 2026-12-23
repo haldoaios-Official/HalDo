@@ -153,6 +153,74 @@ try{
     throw error;
   }
   await dismissWelcome(page,'side-profile');
+
+  // The shared Welcome must be a true split hero on desktop and a clean
+  // single-column, non-overflowing composition on a narrow phone viewport.
+  await page.evaluate(()=>window.HalDo.WelcomeExperience.open());
+  const modernWelcome=page.locator('#haldo-v161-welcome');
+  await modernWelcome.waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(()=>{
+    const shell=document.querySelector('#haldo-v161-welcome .h161-shell');
+    return !!shell&&getComputedStyle(shell).display==='grid';
+  },null,{timeout:10000});
+  const desktopWelcomeLayout=await modernWelcome.evaluate(element=>{
+    const shell=element.querySelector('.h161-shell');
+    const stage=element.querySelector('.h161-stage');
+    const title=element.querySelector('.h161-title');
+    const avatar=element.querySelector('.h164-emblem')||element.querySelector('.h161-portrait');
+    const shellStyle=getComputedStyle(shell);
+    const stageRect=stage.getBoundingClientRect();
+    const titleRect=title.getBoundingClientRect();
+    return {
+      display:shellStyle.display,
+      columns:shellStyle.gridTemplateColumns.trim().split(/\s+/).length,
+      stageBeforeTitle:stageRect.right<titleRect.left,
+      avatarWidth:avatar.getBoundingClientRect().width,
+      horizontalOverflow:shell.scrollWidth>shell.clientWidth+2
+    };
+  });
+  assert.equal(desktopWelcomeLayout.display,'grid',
+    'The Welcome must use its dedicated modern grid composition.');
+  assert.equal(desktopWelcomeLayout.columns,2,
+    'Desktop Welcome must place the personal portrait stage and greeting in two distinct columns.');
+  assert.equal(desktopWelcomeLayout.stageBeforeTitle,true,
+    'The large personal HalDo portrait stage must remain left of the greeting column.');
+  assert.ok(desktopWelcomeLayout.avatarWidth>=220,
+    'The Welcome portrait must be a large hero identity, not a small icon.');
+  assert.equal(desktopWelcomeLayout.horizontalOverflow,false,
+    'The desktop Welcome must not overflow its glass workspace.');
+  pass('Welcome Desktop: zweigeteilte Kosmos-Bühne mit großem persönlichem Porträt und eigener Begrüßungs-/Auswahlspalte.');
+
+  await page.setViewportSize({width:390,height:844});
+  const mobileWelcomeLayout=await modernWelcome.evaluate(element=>{
+    const shell=element.querySelector('.h161-shell');
+    const stage=element.querySelector('.h161-stage');
+    const title=element.querySelector('.h161-title');
+    const shellStyle=getComputedStyle(shell);
+    const stageRect=stage.getBoundingClientRect();
+    const titleRect=title.getBoundingClientRect();
+    return {
+      columns:shellStyle.gridTemplateColumns.trim().split(/\s+/).length,
+      stageBeforeTitle:stageRect.top<titleRect.top,
+      photoColumns:getComputedStyle(element.querySelector('.h161-photo-grid')).gridTemplateColumns.trim().split(/\s+/).length,
+      personaColumns:getComputedStyle(element.querySelector('.h161-personas')).gridTemplateColumns.trim().split(/\s+/).length,
+      horizontalOverflow:shell.scrollWidth>shell.clientWidth+2||element.scrollWidth>element.clientWidth+2
+    };
+  });
+  assert.equal(mobileWelcomeLayout.columns,1,
+    'The phone Welcome must stack the portrait and greeting in one readable column.');
+  assert.equal(mobileWelcomeLayout.stageBeforeTitle,true,
+    'The personal portrait stage must appear before the greeting on mobile.');
+  assert.equal(mobileWelcomeLayout.photoColumns,2,
+    'The four personal-photo choices must form a legible two-column mobile grid.');
+  assert.equal(mobileWelcomeLayout.personaColumns,2,
+    'The six HalDo persona choices must form a legible two-column mobile grid.');
+  assert.equal(mobileWelcomeLayout.horizontalOverflow,false,
+    'The phone Welcome must not create horizontal scrolling.');
+  pass('Welcome Mobile: einspaltig, Foto- und Rollenwahl zweispaltig, 390-px-Ansicht ohne horizontalen Überlauf.');
+  await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
+  await page.setViewportSize({width:1440,height:1000});
+  await page.waitForTimeout(100);
   await page.waitForTimeout(100);
 
   const desktopViewportProbe=await page.evaluate(()=>{

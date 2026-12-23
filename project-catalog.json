@@ -1942,7 +1942,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 15240
+      "size": 22050
     },
     {
       "path": "kalender.js",
@@ -6562,7 +6562,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 184933
+      "size": 188942
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6856,7 +6856,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18924
+      "size": 19686
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
