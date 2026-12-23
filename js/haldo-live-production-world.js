@@ -108,7 +108,7 @@
     var statuses=statusesFor(studio,state.phase);
     Object.keys(statuses).forEach(function(id){
       var node=root.querySelector('[data-live-role-status="'+id+'"]'),card=root.querySelector('[data-live-member="'+id+'"]'),entry=statuses[id];
-      if(node)node.textContent=entry[0];if(card)card.classList.toggle('is-active',!!entry[1]);
+      if(node)node.textContent=entry[0];if(card)card.classList.toggle('is-active',!!entry[1]&&state.phase!=='idle'&&state.phase!=='ready'&&state.phase!=='error');
     });
   }
   function renderAll(studio){
