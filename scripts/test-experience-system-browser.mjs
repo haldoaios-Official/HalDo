@@ -1018,6 +1018,7 @@ try{
   const haldoNewPrefsMenuWidth=await page.locator('#sidebar').evaluate(node=>getComputedStyle(node).width);
   assert.equal(haldoNewPrefsMenuWidth,'236px','Large menu mode must change the actual shared navigation width.');
   await haldoNewPrefsDesignPanel.locator('[data-haldo-window-fill-choice="compact"]').click();
+  await haldoNewPrefsDesignPanel.locator("[data-haldo-display-close]").click();
   const haldoNewPrefsProbeId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Display preferences probe','<div class="ico">✦</div><p>Design control test</p>',{w:840,h:760});
     const node=document.getElementById(id);
