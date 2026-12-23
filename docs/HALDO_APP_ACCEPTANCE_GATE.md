@@ -1,23 +1,29 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-## Aktueller Main-Prüfstand – 17.12.2026
+## Aktueller Main-Prüfstand – 23.12.2026
 
-**Geprüfter Main-Stand:** `3871ce5485600397a3512a0022b386666274152d` (Squash-Merge PR #283: aktuelle Abnahmeevidenz und Main-Prüfberichte). PR #283 änderte keine Registry-IDs, A–Z-Zuordnungen oder Laufzeitmodule.
+**Aktueller Main-Commit:** `22414f27a5451dd3f3b634e8232bad8f902a1a1e` (Merge PR #334: sechs kreative Bildwelten in der vorhandenen Galerie; keine neue Registry-ID und keine neue A–Z-Zuordnung).
 
-| Kennzahl | Aktueller, durch CI belegter Stand |
+| Kennzahl | Aktueller Stand |
 |---|---:|
-| Aktive Registry-Apps | **95** |
-| Sichtbare Apps / A–Z-Platzierungen | **95 / 95** |
-| Eindeutige A–Z-Zuordnungen | **134** |
-| Noch nicht registrierte A–Z-Planverweise | **39** |
+| Aktive Registry-Apps | **100** |
+| Sichtbare Apps / A–Z-Platzierungen | **100 / 100** |
+| Eindeutige A–Z-Zuordnungen | **135** |
+| Noch nicht registrierte A–Z-Planverweise | **35** |
 | Registrierte Apps ohne A–Z-Zuordnung | **0** |
 | Vollständig freigegeben | **0** |
-| Teilweise browsergeprüft | **8** |
-| Individuelle App-Abnahme noch offen | **87** |
+| Teilweise browsergeprüft | **11** |
+| Individuelle App-Abnahme noch offen | **89** |
 
-Die acht Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `music-studio`, `qr`, `qr-sticker`, `system-center` und `video-studio`. Alle neun individuellen Release-Gates bleiben für diese Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
+Die elf Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `gallery`, `music-studio`, `qr`, `qr-sticker`, `system-center`, `video-studio`, `chat-pro` und `emoji-pro`. Alle neun individuellen Release-Gates bleiben für jede dieser Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
 
-**CI-Belege:** Der aktuelle Main-Push nach PR #283 auf dem exakten Commit `3871ce5485600397a3512a0022b386666274152d` bestand in [Run #49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) vollständig mit **77/77 Schritten und 0 Fehlern**. Der Lauf prüfte 95 Registry-Apps, 95/95 sichtbare Platzierungen, 134/134 konfigurierte eindeutige A–Z-Zuordnungen, 39 nicht implementierte Planverweise, 0 unzugeordnete Registry-Apps, die 8/87-Abnahmerechnung und den bytegenauen 1.003-Dateien-Projektkatalog. Er führte die app-spezifischen Chromium-Regressionen sowie Live-GitHub-Pages-Smokes für Anatomie und QR Studio/Sticker aus. Separat auf demselben Main-Commit bestanden [GitHub Pages Build und Deployment #49960841377](https://github.com/haldoaios-Official/HalDo/actions/runs/49960841377), [Router AI/System Center #49960842331](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842331) mit 16/16 und [Shared Control #49960842262](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842262) mit 10/10. Die frühere 77/77-Prüfung nach PR #282 in Run #49957261062 bleibt ein historischer Vorläufer.
+**CI-Belege:** Der vollständige Main-Vorgängerstand `a1bb8e150849c97445985dade72db1ad6b0a9afa` bestand in [Run #51303996401](https://github.com/haldoaios-Official/HalDo/actions/runs/51303996401) mit **92/92 Schritten**; die 14 zugehörigen Main-Push-Workflows waren erfolgreich. Der Lauf prüfte 100 Registry-Apps, 100/100 sichtbare Platzierungen, 135 A–Z-IDs, 35 offene Planverweise und 0 unzugeordnete Apps.
+
+PR #334 wurde auf dem exakten Head `f5d55fdf6964a3ed2566bcbd0f2da961dc1fa00a` geprüft; sein Inventarworkflow bestand mit 92/92 Schritten, die Galerie-Browserprüfung mit **13/13** und die beiden übrigen PR-Workflows ebenfalls erfolgreich. Der PR wurde anschließend als Merge-Commit `22414f27a5451dd3f3b634e8232bad8f902a1a1e` in main integriert. Der commitgenaue Post-Merge-Inventarlauf [#51309077463](https://github.com/haldoaios-Official/HalDo/actions/runs/51309077463) läuft zum Zeitpunkt dieses Berichts noch; sein Ergebnis wird nicht vorweggenommen.
+
+**Galerie-Grenze:** Die 13/13 Assertions belegen die vorhandene lokale Galerie, sechs kreative Bildwelten, bearbeitbare Prompt-Vorlagen, lokale Zwischenablage, Fensterisolation und die bestehenden Import-/IndexedDB-/Mobilregressionen. Sie belegen keine KI-Bildgenerierung: `/api/creative-images/generate` ist nicht eingerichtet und wird nicht aufgerufen. Alle neun vollständigen App-Release-Gates bleiben für `gallery` offen.
+
+**Abnahmegrenze:** Die 0/11/89-Zählung beschreibt den zentralen Teilevidenz-Status, nicht 11 fertiggestellte Apps. Kein Testlauf schließt automatisch die neun individuellen Release-Gates.
 
 **Farbige Anatomie und persönliches Porträt:** Der spezialisierte Workflow [Colorful Anatomy #49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand. Der aktuelle Live-Pages-Smoke-Test im Main-Lauf [#49960842489](https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489) bestand mit **7/7 Assertions**: veröffentlichte Hauptseite, 179-Einträge-Anatomiekatalog, Start aus dem angehefteten Launcher, dekodiertes persönliches 2D-Porträt aus der PersonalPhotoLibrary, Landmarken-Editor mit drei manuellen Paaren und sichtbarer 3D-Canvas, Arztbuch-Sperrbildschirm sowie die Übersicht „Farbige Anatomie“ mit funktionierendem Startweg. Das beweist keinen vollständigen persönlichen 3D-Körper, keine vollständigen Muskel-/Organ-/Nerven-/Gefäßlayer und keine klinische Vollständigkeit.
 
