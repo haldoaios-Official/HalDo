@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+    "commit": "29de75b6ca7337eb78244bee3421263611bad9b5",
     "ref": "main"
   },
   "fileCount": 1034,
@@ -1417,7 +1417,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 14543
+      "size": 16079
     },
     {
       "path": "docs/HALDO_JARVIS_APP_MASTERPLAN.md",
@@ -1557,14 +1557,14 @@
       "type": "Markdown",
       "area": "Visual Identity & Assets",
       "status": "documentation",
-      "size": 7672
+      "size": 8871
     },
     {
       "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 32562
+      "size": 33382
     },
     {
       "path": "docs/JARVIS-PROVIDER-READINESS.md",
