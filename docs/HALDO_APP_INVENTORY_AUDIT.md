@@ -19,7 +19,7 @@ PR #334 wurde nach drei erfolgreichen PR-Workflows in main gemergt. Sein Gallery
 
 **Fitness:** **13/13** Haupt-Shell-Prüfungen im aktuellen Main-Lauf #49960842489 bestanden. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand auf dem aktuellen Main-Commit mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
 
-**System Center:** **10/10** Main-Shell-Assertions; AppStore-/Systembereiche, die aktuelle 95/95-A–Z-Sichtbarkeit, Evidenzmatrix, Funktionsaudit, Diagnosen, Geo-Quiz und Atemübungs-Start/-Stopp geprüft.
+**System Center:** **10/10** Main-Shell-Assertions im historischen Run #49960842489; der damalige Prüfstand wies 95/95 sichtbare Apps aus. Der neuere Inventarlauf #51303996401 bestätigte 100/100 sichtbare Apps und Platzierungen. Funktionsumfang der Regression: AppStore-/Systembereiche, Evidenzmatrix, Funktionsaudit, Diagnosen, Geo-Quiz und Atemübungs-Start/-Stopp.
 
 **QR Studio / QR Sticker:** **9/9** und **6/6** Haupt-Shell-Checks bestanden; die beiden veröffentlichten Live-Pages-Smokes bestanden ebenfalls. Lokal gerenderte QR-Payloads, PNG-Download, Grenzen/Sicherheitsfälle, Sticker-Validierung, Drucken und responsives Layout sind geprüft.
 
