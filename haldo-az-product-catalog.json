@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-21",
+  "lastUpdated": "2026-12-23",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -11,33 +11,33 @@
     "fullyReleased": "Alle neun Abnahme-Gates sind commitgenau nachgewiesen; Live-Deployment ebenfalls geprüft."
   },
   "sourceSnapshot": {
-    "branch": "feat/travel-planner-packing-current-main-20261216",
-    "commit": "06266f4b1e97f238e889552e13a9e8ee9f207c5d",
-    "indexBlobSha": "4abc0de6cdf58fb5fc032f8346a789cd33911439",
+    "branch": "main",
+    "commit": "22414f27a5451dd3f3b634e8232bad8f902a1a1e",
+    "indexBlobSha": "e1be3dcccfe9f9f4d84759791e74424dd3682ad5",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "e3be0351205f975ac600b8c07d795654fe3118cd"
+        "blobSha": "2d822f8b8961b581068d72f19ca387f0357c7fec"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
-        "blobSha": "d45620d69c045d6656fbda2d1849ed2e7ede52c8"
+        "blobSha": "003b11cc683d55ca44d98d88d442b4d8e51e3493"
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "fbe2bdb92c5cba79846f11a68c86b98e9cceb2ac"
+        "blobSha": "be5b86fa585b9f2ed27426e7345c29d63ea365ad"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "5ba53a67f1faa3ac7d1399eeb32efdac0129560c"
+        "blobSha": "e55de401650c73ed25d87b64cdf2acd4154c85fb"
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "27db886efd7e2795be5d93aa322fbe69efa823cd"
+        "blobSha": "5b2d87597668cef08a165c98948c1c1bb1c7b2c5"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "6def864adb304af95c88e2ea3161258b6edd9b52"
+        "blobSha": "e4e98c51511f5b5fc29a42c3ba2e1678d4b286da"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -53,11 +53,11 @@
       },
       "welcomeIdentity": {
         "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
-        "blobSha": "bf7742eee5538202e8548a0bbbc3f173b070a425"
+        "blobSha": "d474b069cca444e5e3a8cd3f4faa7d1859726ab8"
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "91df0fccee3e968837e2daed0ff95f8e22790001"
+        "blobSha": "44633ca2785bf84356383c9c409f99c2a3ed4278"
       }
     }
   },
