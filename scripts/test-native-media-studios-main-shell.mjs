@@ -160,6 +160,19 @@ try {
       'The existing project/transport control must live exactly once in the right context rail: '+id);
   }
   pass('Music Studio uses a left editor navigator, full central workspace and right project/transport context without duplicated controls.');
+  await musicRoot.locator('[data-tab="song"]').click();
+  const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
+  await liveMusicWorld.waitFor({state:'visible'});
+  assert.equal(await liveMusicWorld.locator('[data-live-member]').count(),5,
+    'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
+  assert.equal(await liveMusicWorld.locator('[data-live-member="cyborg"] img').count(),2,
+    'The HalDo Cyborg card must preserve the personal photo and the original HalDo logo.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','generating','Test: verbundener KI-Auftrag wurde gestartet.'));
+  assert.equal(await liveMusicWorld.getAttribute('data-phase'),'generating');
+  assert.match(await liveMusicWorld.locator('[data-live-phase]').innerText(),/KI-Auftrag/);
+  assert.match(await liveMusicWorld.locator('[data-live-detail]').innerText(),/Test:/);
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('music','idle','Zurück im Bereitschaftsmodus.'));
+  await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('[data-tab="arrangement"]').click();
   assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true');
   assert.ok((await musicRoot.locator('#hdms-panel').innerText()).includes('Arrangement-Timeline'),
@@ -302,6 +315,16 @@ try {
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
   await page.waitForTimeout(120);
+  const liveVideoWorld=videoRoot.locator('[data-live-production-world="video"]');
+  await liveVideoWorld.waitFor({state:'visible'});
+  assert.equal(await liveVideoWorld.locator('[data-live-member]').count(),5,
+    'Video Live Production World must show director, actors, camera team, editor and HalDo Cyborg.');
+  assert.equal(await liveVideoWorld.locator('[data-live-member="cyborg"] img').count(),2,
+    'The Video Studio Cyborg card must retain the personal portrait and original logo.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.setActivity('video','preview','Test: Szene läuft in Vorschau.'));
+  assert.equal(await liveVideoWorld.getAttribute('data-phase'),'preview');
+  assert.match(await liveVideoWorld.locator('[data-live-phase]').innerText(),/Vorschau/);
+  assert.match(await liveVideoWorld.locator('[data-live-role-status="actors"]').innerText(),/Clip läuft/);
   const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(videoWindowId,'Video Studio root must resolve its actual .win-pro owner.');
   assert.equal(await videoRoot.evaluate(root => !!root.closest('.window')),false);
