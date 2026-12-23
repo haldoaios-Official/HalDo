@@ -1122,7 +1122,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
         if(!payload.prompt.trim()&&!payload.lyrics.trim()){say('Bitte eine Songidee oder einen Liedtext eingeben.');return;}
-        if(!payload.instrumental&&!payload.lyrics.trim()){say('Bitte einen Liedtext eingeben oder den Lyrics-Dienst zuerst ausführen.');return;}
+        if(payload.creationMode==='lyrics-to-song'&&!payload.lyrics.trim()){say('Für „Eigener Text zu Song“ bitte zuerst deinen Liedtext eingeben. Für „Beschreibung zu Song“ genügt deine Songidee.');return;}
         if(button){button.disabled=true;button.textContent='Song wird generiert …';}
         if(status)status.textContent='Der verbundene Musikdienst generiert '+(payload.durationSeconds/60).toFixed(1)+' Minuten Audio. Die Erzeugung kann mehrere Minuten dauern; das Fenster bitte geöffnet lassen.';
         try{
