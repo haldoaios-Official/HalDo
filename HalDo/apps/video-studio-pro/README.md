@@ -17,3 +17,12 @@ Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeite
 Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink und Ausgabeprofile benötigen weitere Umsetzung und Abnahme.
 
 **Regel:** Diese Datei ist die einzige aktive Quelle für dieses Modul. Keine zweite Kopie im Repository anlegen.
+
+
+## HALDO LIVE PRODUCTION WORLD – gemeinsame Crew (23.12.2026)
+
+Das Videostudio verwendet `H.LiveProductionWorld` als gemeinsame statusgebundene Crew-Ansicht. Regisseur/AI Director, Schauspieler, Kamerateam, Cutter und HalDo Cyborg werden bei lokalem Clip-Import, echter Clip-/Filmvorschau, Canvas-/MediaRecorder-Export, erfolgreichem Abschluss und Fehlern aktualisiert. Die Statuswerte folgen tatsächlichen App-Ereignissen; es werden keine autonomen Regie-, Schauspiel- oder Kameraaktionen vorgetäuscht.
+
+Der Cyborg-Eintrag nutzt ein freigegebenes persönliches Porträt und zeigt `logo.png` zusätzlich als unverändertes HalDo-Original-Logo. Das Öffnen des zentralen foto-basierten `H.LivingAvatar` nutzt die gemeinsame Identitäts- und Voice-Architektur.
+
+**Abgrenzung:** Die aktuelle Crew ist eine funktionale 2D-Statusansicht. Realistische 3D-Schauspieler, Regisseure und Kameraleute, Szenen-Rigs, Motion Capture, phonemgenaue Lippen-Synchronisation, automatischer KI-Schnitt und produktive KI-Filmproduktion sind weitere Ausbaustufen.
