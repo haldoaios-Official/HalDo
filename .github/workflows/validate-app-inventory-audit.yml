@@ -76,6 +76,7 @@ on:
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-developer-workbench-browser.mjs'
+      - 'scripts/test-recipes-browser.mjs'
       - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
@@ -132,6 +133,7 @@ on:
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-developer-workbench-browser.mjs'
+      - 'scripts/test-recipes-browser.mjs'
       - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'README.md'
@@ -232,6 +234,12 @@ jobs:
         run: node --check scripts/test-developer-workbench-browser.mjs
       - name: Run Developer Workbench main-shell Chromium regression
         run: node scripts/test-developer-workbench-browser.mjs
+      - name: Check Recipe Studio syntax
+        run: node --check HalDo/apps/recipes/haldo-recipes.js
+      - name: Check Recipe Studio browser test syntax
+        run: node --check scripts/test-recipes-browser.mjs
+      - name: Run Recipe Studio and portions scaling Chromium regression
+        run: node scripts/test-recipes-browser.mjs
       - name: Run API Tester safety Chromium regression
         run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax
