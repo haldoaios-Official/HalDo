@@ -6842,7 +6842,7 @@
       "type": "Node.js Test",
       "area": "Visual Asset Integrity",
       "status": "quality-tooling",
-      "size": 7323
+      "size": 7310
     },
     {
       "path": "scripts/test-voice-memos-storage-browser.mjs",
