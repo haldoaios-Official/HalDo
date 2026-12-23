@@ -65,7 +65,7 @@
     var profiles=['auto','ezidi-fusion','pop-vocal','cinematic','electronic','custom'];
     var creationModes=['auto','description-to-song','lyrics-to-song','instrumental-first','voice-first','hummed-melody','single-track','midi-notes','develop-existing','section-replace','style-variants','karaoke','extend-song','with-vocals'];
     var styles=['auto','traditional','modern','world-fusion','acoustic','orchestral','cinematic','electronic','live-band','lofi','minimal','dance','arabesk','turku','halay','zeybek','horon','makam','fasıl','dengbej','kilam','govend','dabke','maqam','tarab','flamenco','fado','sevdalinka','salsa','cumbia','samba','tango','highlife','amapiano','gamelan','qawwali','bhajan','k-pop'];
-    var regionalForms=['none','turku','arabesk','halay','zeybek','horon','uzun-hava','kirik-hava','bozlak','hoyrat','gurbet-havasi','agıt','ninni','deyis','semah','bar','karsilama','bengi','ciftetelli','oyun-havasi','teke-zortlatmasi','makam','fasıl','taksim','pesrev','saz-semaisi','sufi','mehter','dengbej','kilam','stran','govend','qewl','beyt','dabke','zajal','iraqi-maqam','khaleeji','malouf','rai','chaabi','gnawa','mugham','sevdalinka','kolo','cocek','iso-polyphony','flamenco','fado','gamelan','dangdut','pansori','qawwali','bhangra','salsa','son-cubano','cumbia','vallenato','merengue','bossa-nova','tango','mariachi','reggae','dancehall','calypso','soca','kompa','blues','jazz','gospel','country','bluegrass','funk','disco','house','techno','trance','drum-and-bass','dubstep','uk-garage'];
+    var regionalForms=['none','ezidi-folk','turku','arabesk','halay','zeybek','horon','uzun-hava','kirik-hava','bozlak','hoyrat','gurbet-havasi','agıt','ninni','deyis','semah','bar','karsilama','bengi','ciftetelli','oyun-havasi','teke-zortlatmasi','makam','fasıl','taksim','pesrev','saz-semaisi','sufi','mehter','dengbej','kilam','stran','govend','qewl','beyt','dabke','zajal','iraqi-maqam','khaleeji','malouf','rai','chaabi','gnawa','mugham','sevdalinka','kolo','cocek','iso-polyphony','flamenco','fado','gamelan','dangdut','pansori','qawwali','bhangra','salsa','son-cubano','cumbia','vallenato','merengue','bossa-nova','tango','mariachi','reggae','dancehall','calypso','soca','kompa','blues','jazz','gospel','country','bluegrass','funk','disco','house','techno','trance','drum-and-bass','dubstep','uk-garage'];
     var structures=['auto','verse-chorus','verse-chorus-bridge','instrumental-build','cinematic-journey','ambient-evolving'];
     var editSections=['full-song','intro','verse','pre-chorus','chorus','bridge','solo','break','outro'];
     var voiceRanges=['low','medium','high','custom'];
@@ -441,7 +441,7 @@
         var allowed=/\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm)$/i.test(file.name||'');
         if(!(String(file.type||'').toLowerCase().startsWith('audio/')||allowed)){say('Nicht unterstütztes Audioformat. Bitte WAV, MP3, M4A, AAC, OGG, OPUS oder FLAC wählen.');return;}
         if(file.size<44){say('Die Audiodatei ist leer oder beschädigt.');return;}
-        if(file.size>MAX_AUDIO_ASSET_BYTES){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
+        if(file.size>MAX_AUDIO_ASSET_BYTES){say('Audiodatei zu groß: maximal 20 MiB pro Import.');return;}
         var decodeCtx=null,assetId=null,mediaStored=false;
         try{
           if(!isWindowActive())return;
@@ -452,7 +452,7 @@
           if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
           decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
           if(!isWindowActive())return;
-          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
+          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)throw new Error('Audiodauer muss zwischen 0 und 600 Sekunden (10 Minuten) liegen.');
 
           assetId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
           var record={id:assetId,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
@@ -685,7 +685,7 @@
             for(var i=0;i<records.length;i++){
               var media=records[i],decoded=await decodeCtx.decodeAudioData(await mediaToArrayBuffer(media.data));
               if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_SONG_DURATION_SECONDS)
-                throw new Error('Audio-Dauer ist ungültig oder überschreitet 180 Sekunden: '+media.name);
+                throw new Error('Audio-Dauer ist ungültig oder überschreitet 600 Sekunden (10 Minuten): '+media.name);
               if(Math.abs(decoded.duration-media.duration)>Math.max(.15,media.duration*.02))
                 throw new Error('Audio-Dauer stimmt nicht mit dem Manifest überein: '+media.name);
               if(decoded.numberOfChannels!==media.channels)
@@ -1144,7 +1144,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             var maxAudioBytes=MAX_AUDIO_ASSET_BYTES,contentLength=response.headers.get('content-length');
             if(contentLength!==null&&Number(contentLength)>maxAudioBytes){
               try{if(response.body)await response.body.cancel();}catch(cancelError){}
-              throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+              throw new Error('Audiodatei zu groß: maximal 20 MiB pro Import.');
             }
             if(!response.body||typeof response.body.getReader!=='function')throw new Error('Sicherer Audio-Download wird von diesem Browser nicht unterstützt.');
             var audioReader=response.body.getReader(),audioChunks=[],audioByteLength=0,audioPart;
@@ -1158,7 +1158,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
               audioByteLength+=audioPart.value.byteLength;
               if(audioByteLength>maxAudioBytes){
                 try{await audioReader.cancel();}catch(cancelError){}
-                throw new Error('Audiodatei zu groß: maximal 20 MB pro Import.');
+                throw new Error('Audiodatei zu groß: maximal 20 MiB pro Import.');
               }
               audioChunks.push(audioPart.value);
             }
