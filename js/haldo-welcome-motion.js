@@ -246,8 +246,11 @@
         #${OVERLAY_ID} .h161-brand{justify-content:center;margin:0 auto 2px}
         #${OVERLAY_ID} .h161-stage{
           width:100%;height:clamp(240px,36vh,340px);min-height:240px;
-          margin:0 auto;border-radius:22px
+          margin:0 auto;border-radius:22px;overflow:hidden
         }
+        /* Keep the decorative atmosphere inside the phone-sized portrait stage. */
+        #${OVERLAY_ID} .h163-stars{inset:0;width:100%;height:100%}
+        #${OVERLAY_ID} .h163-galaxy{inset:0;transform:rotate(-18deg)}
         #${OVERLAY_ID} .h161-portrait{width:clamp(170px,42vw,240px);height:clamp(170px,42vw,240px)}
         #${OVERLAY_ID} .h161-stage .h164-emblem{width:clamp(180px,46vw,250px)!important}
         #${OVERLAY_ID} .h164-peacock-fan{width:min(95vw,450px);max-width:100%}
