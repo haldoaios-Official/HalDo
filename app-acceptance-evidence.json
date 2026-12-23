@@ -415,8 +415,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 13,
           "totalChecks": 13,
-          "lastSuccessfulCommit": "dae294a8e38be0e9312ed41247a807ce6c5b6515",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50463229226",
+          "lastSuccessfulCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
           "verifiedScopes": [
             "Separates Haupt-Shell-Modul und echter Registry-/Launcher-Start",
             "Eindeutige Registry-ID und Kategorie-D-Platzierung",
@@ -439,8 +439,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 11,
           "totalChecks": 11,
-          "lastSuccessfulCommit": "dae294a8e38be0e9312ed41247a807ce6c5b6515",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50463229226",
+          "lastSuccessfulCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
           "verifiedScopes": [
             "Registry-/Launcher-Start der Fitness-App in der echten Haupt-Shell",
             "Versionierter JSON-Export mit Formatkennung und Version 1",
@@ -1101,9 +1101,9 @@
             "Lokale IndexedDB-Migration, Bildimport, sichere Signaturprüfung, Vorschau, Download, Löschung und Reload-Persistenz bestehen.",
             "Die Galerie bleibt bei 390 px ohne horizontalen Überlauf bedienbar."
           ],
-          "lastSuccessfulCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656",
-          "note": "13/13 Gallery-Browserchecks auf dem aktuellen Main-Basis-Commit 7392ecd6def3c80da8e3977cb042c691131c247a (App-Inventory-Run #51317750656). Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
+          "lastSuccessfulCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
+          "note": "13/13 Gallery-Browserchecks auf dem aktuellen Main-Commit f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd (App-Inventory-Run #51335097623). Dies ist ein begrenzter technischer Teilnachweis; KI-Bildgenerierung, Cloud-Sync und alle neun vollständigen App-Release-Gates bleiben offen."
         }
       ],
       "note": "Teilweise browsergeprüfte lokale Bildbibliothek mit sechs kreativen Prompt-Welten. Es gibt keinen konfigurierten KI-Bildprovider und keinen Aufruf eines fehlenden Generierungsdienstes. Alle neun App-Release-Gates bleiben offen; die Galerie ist nicht vollständig freigegeben."
@@ -1112,11 +1112,11 @@
   "lastAnatomyEvidenceUpdate": "2026-12-18",
   "currentMainVerification": {
     "sourceBranch": "main",
-    "testedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+    "testedCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
     "testedOn": "2026-12-23",
-    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656",
+    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
     "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657",
-    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750608",
+    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097596",
     "mediaStudiosPushRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611",
     "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784",
     "runtimeCategorySnapshot": {
@@ -1133,8 +1133,8 @@
     },
     "acceptanceSnapshot": {
       "fullyAccepted": 0,
-      "partiallyBrowserTested": 10,
-      "appSpecificAcceptanceOpen": 90,
+      "partiallyBrowserTested": 11,
+      "appSpecificAcceptanceOpen": 89,
       "requiredReleaseGatesPerPartialApp": 9
     },
     "livePagesSmokes": {
@@ -1152,21 +1152,23 @@
       }
     },
     "mainPushWorkflowRuns": [
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750608",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611",
-      "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784"
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097783",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097596",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097730",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097682",
+      "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097616"
     ],
-    "mainPushWorkflowCount": 4,
+    "mainPushWorkflowCount": 6,
     "mainPushWorkflowConclusion": "success",
-    "mainPagesDeploymentConclusion": "success",
-    "mainCommitWorkflowCount": 5,
+    "mainPagesDeploymentConclusion": "not-triggered",
+    "mainCommitWorkflowCount": 6,
     "mainCommitWorkflowConclusion": "success",
     "inventoryWorkflowSteps": 92,
-    "projectCatalogTrackedFiles": 1030,
+    "projectCatalogTrackedFiles": 1034,
     "projectCatalogByteSizesVerified": true,
     "galleryBrowserChecks": 13,
-    "galleryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656",
+    "galleryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
     "mergedMusicStudioShellEvidence": {
       "passedChecks": 18,
       "totalChecks": 18,
@@ -1174,7 +1176,16 @@
       "prRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51314845453",
       "sourceAndTestBlobsMatchMergedMain": true
     },
-    "note": "Aktueller veröffentlichter main-Basisstand auf exakt 7392ecd6def3c80da8e3977cb042c691131c247a. App Inventory Audit: 92/92 Schritte erfolgreich, 0 Fehler; Shared Control, Media Studios, NVDA und GitHub-Pages-Build/Deployment erfolgreich. Laufzeit: 100/100 sichtbare Registry-Apps in 26 Kategorien, 135 eindeutige A–Z-Zuordnungen, 35 benannte Plan-IDs ohne Registry, 240 unbenannte Sollplätze von 375, 0 unzugeordnete oder doppelte Platzierungen. Auf diesem Main-Basis-Commit enthält das Evidenzmanifest vor diesem PR 10 teilweise browsergeprüfte Einträge und 90 offene Apps. Die Galerie hat auf diesem Commit 13/13 Browserchecks bestanden; dieser PR ergänzt dafür den elften formalen Teilnachweis. Das Musikstudio besitzt zusätzlich eine 18/18 Haupt-Shell-Regression auf dem PR-338-Head; dessen Quell-/Test-Blobs sind bytegleich mit dem gemergten Main. Live-Pages-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Kein technischer Teilnachweis ist eine vollständige Produktfreigabe; alle neun App-Release-Gates bleiben offen."
+    "note": "Aktueller, commitgenau geprüfter main-Stand auf f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd. PR #339 (Evidenz-Update) und PR #340 (Visual Assets/Identity-CI) sind integriert. Der App-Inventory-Workflow bestand 92/92 Schritte ohne Fehler; alle sechs Main-Push-Workflows endeten erfolgreich. Desktop und Mobil prüften jeweils alle 100 Registry-Apps; launchExceptions und launchFailures sind leer. Registry: 100 Apps, 26 Kategorien, 135 eindeutige A-Z-Zuordnungen, 35 benannte Plan-IDs ohne Registry, 240 unbenannte Sollplätze, 0 doppelte oder unzugeordnete Zuordnungen. Der aktuelle Acceptance-Stand ist 0 vollständig freigegeben, 11 teilweise browsergeprüft und 89 individuell offen; alle neun App-Release-Gates bleiben für alle elf Teilnachweise offen. Galerie 13/13, Fitness 13/13 plus JSON-Wiederherstellung 11/11, QR Studio 9/9, QR Sticker 6/6 und QR-Tastatur/Accessibility 6/6. Live-Pages-Smokes: Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Für diesen dokumentations-/asset-/CI-orientierten Merge wurde kein neuer Pages-Deployment-Lauf ausgelöst; der letzte separat bestätigte Pages-Build/Deploy bleibt auf dem früheren Commit 7392ecd6def3c80da8e3977cb042c691131c247a. Dies ist keine Vollfreigabe der Apps.",
+    "livePagesSmokeRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623",
+    "pagesDeploymentTestedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+    "lastSuccessfulPagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657",
+    "fitnessBrowserChecks": 13,
+    "fitnessBackupRestoreChecks": 11,
+    "qrKeyboardAccessibilityChecks": 6,
+    "sharedControlTestedCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+    "mediaStudiosTestedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
+    "nvdaTestedCommit": "7392ecd6def3c80da8e3977cb042c691131c247a"
   },
   "historicalPr289Verification": {
     "prNumber": 289,
@@ -1292,7 +1303,7 @@
   },
   "evidenceUpdateCandidate": {
     "baseMainCommit": "7392ecd6def3c80da8e3977cb042c691131c247a",
-    "status": "proposed-in-this-pull-request",
+    "status": "applied-to-main",
     "acceptanceSnapshot": {
       "fullyAccepted": 0,
       "partiallyBrowserTested": 11,
@@ -1300,6 +1311,11 @@
       "requiredReleaseGatesPerPartialApp": 9
     },
     "change": "Die auf current main 13/13 bestandene Galerie-Browserprüfung wird erstmals als eigener partial-Teilnachweis geführt; Music Studio erhält einen zusätzlichen 18/18-Haupt-Shell-Teilnachweis, bleibt aber eine der bereits vorhandenen partial Apps.",
-    "note": "Dieser Kandidaten-Snapshot gehört ausschließlich zu diesem noch nicht gemergten Evidenz-PR. Er wird erst nach Merge und erfolgreichem Main-CI-Lauf als aktueller Main-Acceptance-Stand geführt."
+    "note": "PR #339 wurde am 23.12.2026 in main gemergt. Der Kandidatenstand 0/11/89 ist nach dem anschließenden Main-Push auf f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd durch 92/92 Inventory-Schritte und sechs erfolgreiche Main-Push-Workflows bestätigt und damit der aktuelle Main-Evidenzstand.",
+    "mergedPrNumber": 339,
+    "mergedAt": "2026-12-23T11:53:31Z",
+    "mergeCommitSha": "b42439277ebc58f1b1f32d5b2f020790f76564f8",
+    "verificationCommit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
+    "verificationRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623"
   }
 }

@@ -1,38 +1,26 @@
-## Aktueller Main-Basisstand – 23.12.2026
+## Aktueller Main-Prüfstand – 23.12.2026
 
-**Exakt geprüfter und veröffentlichter Main-Commit:** `7392ecd6def3c80da8e3977cb042c691131c247a`. Die folgenden Basis-Zahlen stammen aus dem erfolgreichen Inventarlauf auf diesem Commit. Sie beschreiben den Stand von `main` vor dem Evidenz-Update in diesem PR.
+**Exakt geprüfter Main-Commit:** `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd`. PR #339 (Evidenz-Update) und PR #340 (Visual Assets/Identity-CI) sind in `main` integriert.
 
-| Kennzahl | Verifizierter Main-Basisstand |
-|---|---:|
-| Aktive Registry-Apps | **100** |
-| Sichtbare Apps / A–Z-Platzierungen | **100 / 100** |
-| Eindeutige A–Z-Zuordnungen | **135** |
-| Benannte Plan-IDs ohne Registry | **35** |
-| Unbenannte Sollplätze | **240** von 375 |
-| Registrierte Apps ohne Kategorie | **0** |
-| Vollständig freigegeben | **0** |
-| Teilweise browsergeprüft im Basis-Evidenzmanifest | **10** |
-| Individuelle App-Abnahme im Basis-Evidenzmanifest offen | **90** |
+**Main-Push-CI auf diesem Commit – 6/6 erfolgreich:**
+- App Inventory Audit [Run #51335097623](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097623): **92/92 Workflow-Schritte, 0 Fehler**. Enthalten sind Desktop-/Mobil-Registry-Audits, A–Z-Vertrag, App-spezifische Chromium-Regressionsprüfungen, Asset-Integrität und Live-Pages-Smokes.
+- Visual Assets [Run #51335097783](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097783): erfolgreich.
+- Shared Control [Run #51335097596](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097596): erfolgreich.
+- Living Personal Photo Avatar [Run #51335097730](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097730): erfolgreich.
+- Live Wallpapers [Run #51335097682](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097682): erfolgreich.
+- Experience System [Run #51335097616](https://github.com/haldoaios-Official/HalDo/actions/runs/51335097616): erfolgreich.
 
-**Commit-genaue CI-Belege auf `7392ecd6def3c80da8e3977cb042c691131c247a`:**
-- App Inventory Audit [Run #51317750656](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750656): **92/92 Workflow-Schritte erfolgreich, 0 Fehler**. Enthalten sind Live-Launcher-Audits aller 100 Registry-Apps auf Desktop/Mobil, Registry-/A–Z- und Quellenprüfung, Developer Workbench, read-only Dependency Monitor, Galerie, Fitness, Kalender, K.I.T.T., Travel/Packing, QR, Documents Pro, Arztbuch und GitHub-Pages-Smokes.
-- Shared Control [Run #51317750608](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750608): erfolgreich.
-- Media Studios Main-Push-Syntax [Run #51317750611](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611): erfolgreich.
-- NVDA Screenreader [Run #51317750784](https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784): erfolgreich.
-- GitHub Pages Build/Deployment [Run #51317748657](https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657): erfolgreich auf demselben Main-Commit.
-- Projektkatalog: **1.030/1.030 getrackte Dateien** mit bytegenau bestätigten Größen.
+**Registry und A–Z:** 100 aktive Apps, 26 Kategorien, 135 eindeutige A–Z-Zuordnungen, 100/100 sichtbare Platzierungen, 0 doppelte Zuordnungen und 0 Apps ohne Kategorie. Noch offen bleiben 35 benannte Plan-IDs ohne Registry und 240 unbenannte Sollplätze von 375. Die Desktop- und Mobil-Startprüfung durchlief jeweils 100/100 Registry-IDs; `launchExceptions` und `launchFailures` waren leer. Neun kanonische AppStore-Einträge sind ausdrücklich als deaktivierte Startwege gekennzeichnet und werden nicht als Absturz gewertet.
 
-**Galerie auf diesem Main-Basisstand:** Die echte Chromium-Regressionssuite bestand mit **13/13 Checks**. Nachgewiesen sind die sechs kreativen Bildwelten, bearbeitbare und kopierbare Prompt-Vorlagen, getrennte Zustände paralleler Galerie-Fenster, lokale Bildmigration/Import/Persistenz, Dateisignaturprüfung, Download/Löschen und das mobile 390-px-Layout. Es gibt keinen produktiven KI-Bildprovider und keinen Aufruf eines fehlenden Generators. Dieser Evidenz-PR ergänzt die Galerie erstmals als elften formalen `partial`-Teilnachweis.
+**App-Abnahme:** **0 vollständig freigegeben, 11 teilweise browsergeprüft, 89 mit individueller Abnahme offen.** Die Galerie besteht 13/13 Browserchecks auf diesem Main-Commit. Fitness besteht 13/13 sowie JSON-Backup/Restore 11/11. QR Studio besteht 9/9, QR Sticker 6/6 und QR-Tastatur/Accessibility 6/6. Für alle elf Teilnachweis-Apps bleiben weiterhin alle neun individuellen Release-Gates offen.
 
-**Musikstudio auf diesem Main-Basisstand:** Der dreizonige Editor wurde auf dem exakten PR-338-Head mit **18/18 Haupt-Shell-Checks** geprüft ([Media Studios PR-Run #51314845453](https://github.com/haldoaios-Official/HalDo/actions/runs/51314845453)). Der geprüfte Musikstudio- und Testcode besitzt identische Git-Blob-SHAs im gemergten Main. Geprüft: linke Editor-Navigation, mittlere Arbeitsfläche, rechter Projekt-/Transportkontext, Maus-/Space-/Enter-Wechsel und 390-px-Layout. Dieser zusätzliche Test ergänzt die bereits bestehende Musikstudio-Teilabnahme; er ändert den App-Reifegrad nicht.
+**Live-Pages-Smokes:** Anatomie 7/7, QR Studio 9/9, QR Sticker 6/6. Diese Prüfungen bestätigen nur die aktuell veröffentlichte Website und die getesteten Einstiegspfade. Für den Main-Commit `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd` wurde kein eigener Pages-Build-/Deployment-Workflow ausgelöst. Der letzte separat bestätigte Pages-Build/Deploy ist weiterhin [Run #51317748657](https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657) auf dem früheren Main-Commit `7392ecd6def3c80da8e3977cb042c691131c247a`; der neue Commit wird daher nicht fälschlich als frisch deployed bezeichnet.
 
-**Weitere veröffentlichte Main-Smokes:** Anatomie **7/7**, QR Studio **9/9**, QR Sticker **6/6**. Diese Smokes bestätigen nur die jeweils ausgeführten Live-Pfade und keine vollständige Abnahme aller App-Funktionen.
+**Visual Identity:** PR #340 wurde am 23.12.2026 in `main` übernommen. Der byte-/blobgeprüfte Asset-Katalog, die vier persönlichen Fotoansichten, die lokalen Wallpaper-Optionen und die erweiterten Push-/PR-Pfadtrigger für Visual Assets, Avatar, Wallpaper und Experience-System liegen jetzt im Hauptzweig. Das ist ein geprüfter Identitäts-/Asset-Vertrag; es behauptet weder ein vollständiges 3D-Personalmodell noch eine klinische Freigabe.
 
-**Vorgeschlagener Stand nach diesem Evidenz-PR:** Die Galerie wird zum elften teilweise browsergeprüften Eintrag. Der Kandidatenstand beträgt dann **0 vollständig freigegeben, 11 teilweise browsergeprüft, 89 individuell offen**. Die neun Freigabe-Gates bleiben für alle elf Teilnachweis-Apps offen. Dieser Kandidatenwert ist noch kein Main-Status und darf erst nach Merge und erfolgreichem Main-CI-Lauf als aktueller Stand bezeichnet werden.
+**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt ausschließlich historisch; die damaligen 19/19 PR-Workflows sind kein aktueller Main-Zähler.
 
-**Historischer PR-Kandidat #289:** PR #289 wurde am 19.12.2026 gemergt (Merge-Commit `cabee8ea91a4524326e20091360e0d7cf5a46088`). Sein Vor-Merge-Snapshot mit 96 Registry-Apps, 10 Teilnachweisen und 86 offenen Apps bleibt als historische, commitgebundene Evidenz erhalten; die damaligen 19/19 erfolgreichen PR-Workflows sind kein aktueller Main-Zähler.
-
-**Acceptance-Grenze:** Kein grüner CI-Lauf oder Launcher-Eintrag ersetzt die neun Pflichtfreigaben. Der aktuelle Basis-Main hat 0 vollständig freigegebene Apps; die hinzugefügte Galerie bleibt `partial`, ohne KI-Bildgenerierung oder Cloud-Sync.
+**Grenze der Freigabe:** CI-Erfolg ist keine vollständige App-Abnahme. Kein App-Status wird auf `accepted` gesetzt; alle neun Pflichtgates bleiben für jeden Teilnachweis offen. Die Galerie hat weiterhin keinen produktiven KI-Bildprovider und keinen Cloud-Sync.
 
 ## 1. Grundsatz: Sichtbar ist nicht fertig
 

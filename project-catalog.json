@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b42439277ebc58f1b1f32d5b2f020790f76564f8",
+    "commit": "f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd",
     "ref": "main"
   },
   "fileCount": 1034,
@@ -822,7 +822,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 99541
+      "size": 100878
     },
     {
       "path": "app-manager.js",
@@ -1333,14 +1333,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 100709
+      "size": 100104
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 86939
+      "size": 85991
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6366,7 +6366,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 37512
+      "size": 40237
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
