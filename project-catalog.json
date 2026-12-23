@@ -1599,7 +1599,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 18825
+      "size": 19045
     },
     {
       "path": "HalDo/apps/shared/haldo-assistant-core.js",
@@ -6352,7 +6352,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5454
+      "size": 6370
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
