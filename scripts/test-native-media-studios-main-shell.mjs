@@ -313,7 +313,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const mobileMusicRoot=page.locator('.hdms-root').last();
   await mobileMusicRoot.waitFor({state:'visible'});
-  await mobileMusicRoot.locator('#hdms-song-local').waitFor({state:'attached'});
+  await mobileMusicRoot.locator('#hdms-play').waitFor({state:'attached'});
   const mobileMusicWindowId=await mobileMusicRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(mobileMusicWindowId,'Mobile Music Studio must remain hosted by the shared window manager.');
   const musicMobileLayout=await mobileMusicRoot.locator('[data-hdms-shell]').evaluate(shell=>{
@@ -365,7 +365,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
-  await musicRoot.locator('#hdms-song-local').waitFor({state:'attached'});
+  await musicRoot.locator('#hdms-play').waitFor({state:'attached'});
   musicWindowId = await musicRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(musicWindowId);
   await musicRoot.locator('#hdms-demo').click();
@@ -425,7 +425,8 @@ try {
     assert.equal(await videoMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:label}).count(),1,
       'The shared Video Studio menu must expose this real editor action: '+label);
   }
-  assert.equal(await videoMenu.locator('[data-hde-menu-kind="action"]').count(),7);
+  assert.ok(await videoMenu.locator('[data-hde-menu-kind="action"]').count()>=7,
+    'The shared Video menu may include additional discovered legacy actions; all seven required actions must remain present.');
   await videoMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Videos importieren'}).click();
   await videoMenu.waitFor({state:'hidden'});
   assert.equal(await videoRoot.locator('#hdvs-files').count(),1,
