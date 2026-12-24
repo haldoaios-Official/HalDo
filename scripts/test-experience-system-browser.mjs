@@ -2022,6 +2022,11 @@ try{
   await chatProWindow.locator('[data-hde-window-menu-button]').evaluate(button=>button.click());
   const originalChatWindowMenu=chatProWindow.locator('[data-hde-window-menu-panel]');
   await originalChatWindowMenu.waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(({frontId,backId})=>{
+    const front=document.getElementById(frontId),back=document.getElementById(backId);
+    if(!front||!back)return false;
+    return Number.parseInt(getComputedStyle(front).zIndex,10)>Number.parseInt(getComputedStyle(back).zIndex,10);
+  },{frontId:chatProWindowId,backId:secondChatWindowId},{timeout:5000});
   await originalChatWindowMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Fenster nach vorn holen'}).click();
   await originalChatWindowMenu.waitFor({state:'hidden',timeout:5000});
   await page.waitForFunction(({frontId,backId})=>{
