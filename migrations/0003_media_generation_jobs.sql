@@ -317,7 +317,7 @@ BEGIN
     created_at_ms, updated_at_ms
   )
   SELECT lower(hex(randomblob(16))), NEW.job_id, NEW.tenant_id, NEW.requested_by_user_id,
-    'dispatch', COALESCE(MAX(sequence_no), 0) + 1, 'pending', NEW.available_at_ms,
+    'dispatch', COALESCE(MAX(sequence_no), 0) + 1, 'pending', MAX(NEW.available_at_ms, NEW.updated_at_ms),
     NEW.updated_at_ms, NEW.updated_at_ms
   FROM media_generation_outbox
   WHERE job_id = NEW.job_id AND event_type = 'dispatch';

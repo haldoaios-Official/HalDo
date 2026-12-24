@@ -207,6 +207,56 @@ def main():
     print("PASS atomic job-to-outbox insertion, leasing, acknowledgement and immutable terminal state.")
     print("PASS successful jobs require a same-owner private media record with a verified output reference.")
 
+
+    create_job(db, "job-retry", b"r" * 32, now + 20)
+    first_retry_event = db.execute(
+        """SELECT event_id FROM media_generation_outbox
+           WHERE job_id='job-retry' AND event_type='dispatch' AND sequence_no=1"""
+    ).fetchone()[0]
+    db.execute(
+        """UPDATE media_generation_outbox
+           SET status='leased',delivery_attempts=1,lease_owner='dispatcher-retry',
+               lease_token_hash=?,lease_expires_at_ms=?,updated_at_ms=?
+           WHERE event_id=?""",
+        (b"m" * 32, now + 30_000, now + 21, first_retry_event)
+    )
+    db.execute(
+        """UPDATE media_generation_outbox
+           SET status='delivered',lease_owner=NULL,lease_token_hash=NULL,
+               lease_expires_at_ms=NULL,finalized_at_ms=?,updated_at_ms=?
+           WHERE event_id=?""",
+        (now + 22, now + 22, first_retry_event)
+    )
+    db.execute(
+        """UPDATE media_generation_jobs SET status='dispatching',updated_at_ms=?
+           WHERE job_id='job-retry'""",
+        (now + 23,)
+    )
+    db.execute(
+        """UPDATE media_generation_jobs
+           SET status='running',attempt_count=1,provider_task_ref='ace-task-retry-001',
+               submitted_at_ms=?,started_at_ms=?,updated_at_ms=?
+           WHERE job_id='job-retry'""",
+        (now + 24, now + 24, now + 24)
+    )
+    # Leave available_at_ms at the original request time. The retry trigger must
+    # clamp the next outbox event to updated_at_ms instead of creating a stale event.
+    db.execute(
+        """UPDATE media_generation_jobs SET status='queued',updated_at_ms=?
+           WHERE job_id='job-retry'""",
+        (now + 28,)
+    )
+    retry_events = db.execute(
+        """SELECT event_type,sequence_no,status,available_at_ms,created_at_ms
+           FROM media_generation_outbox WHERE job_id='job-retry'
+           ORDER BY sequence_no"""
+    ).fetchall()
+    assert retry_events == [
+        ("dispatch", 1, "delivered", now + 20, now + 20),
+        ("dispatch", 2, "pending", now + 28, now + 28)
+    ], "A retry must receive a fresh, time-valid outbox sequence."
+    print("PASS retries create a new dispatch sequence and clamp stale availability to the retry time.")
+
     create_job(db, "job-cancel", b"c" * 32, now + 20)
     db.execute(
         "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-music'",
@@ -258,7 +308,7 @@ def main():
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
     print("PASS job/outbox retention and foreign-key integrity.")
-    print("HalDo media job ledger: 5/5 assertion groups passed.")
+    print("HalDo media job ledger: 6/6 assertion groups passed.")
 
 
 if __name__ == "__main__":

@@ -2194,7 +2194,7 @@
       "type": "SQL-Migration",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 19022
+      "size": 19046
     },
     {
       "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -6800,7 +6800,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12101
+      "size": 14279
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
