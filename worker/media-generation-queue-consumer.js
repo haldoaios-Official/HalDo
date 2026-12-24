@@ -169,7 +169,7 @@ async function loadPayloadCrypto(env, options) {
 async function loadAuthorizedJob(db, message) {
   return db.prepare(
     "SELECT o.event_id, o.job_id AS outbox_job_id, o.event_type, o.status AS outbox_status, " +
-    "o.available_at_ms AS outbox_available_at_ms, " +
+    "o.available_at_ms AS outbox_available_at_ms, o.consumed_at_ms AS outbox_consumed_at_ms, " +
     "j.*, u.account_status, t.tenant_status, m.membership_status, " +
     "pc.provider_id AS connection_provider_id, pc.capability_id AS connection_capability_id, " +
     "pc.consent_id AS connection_consent_id, pc.connection_status, pc.credential_kind, pc.operator_secret_ref, " +
@@ -218,7 +218,7 @@ async function leaseStillAuthorized(db, job, lease) {
 
 async function claimJob(db, job, lease, now, eventId) {
   const expectedStatus = job.status === "queued" ? "queued" : "running";
-  const update = await db.prepare(
+  const updateJob = db.prepare(
     "UPDATE media_generation_jobs " +
     "SET status = CASE WHEN status = 'queued' THEN 'dispatching' ELSE status END, " +
     "attempt_count = attempt_count + CASE WHEN status = 'queued' THEN 1 ELSE 0 END, " +
@@ -226,8 +226,8 @@ async function claimJob(db, job, lease, now, eventId) {
     "processing_lease_expires_at_ms = ?, updated_at_ms = ? " +
     "WHERE job_id = ? AND tenant_id = ? AND requested_by_user_id = ? AND status = ? " +
     "AND (processing_lease_expires_at_ms IS NULL OR processing_lease_expires_at_ms <= ?) " +
-    "AND EXISTS (" +
-      "SELECT 1 FROM users AS u " +
+    "AND media_generation_jobs.available_at_ms <= ? " +
+    "AND EXISTS (SELECT 1 FROM users AS u " +
       "INNER JOIN tenants AS t ON t.tenant_id = media_generation_jobs.tenant_id " +
       "INNER JOIN tenant_memberships AS m ON m.tenant_id = media_generation_jobs.tenant_id " +
         "AND m.user_id = media_generation_jobs.requested_by_user_id " +
@@ -243,25 +243,40 @@ async function claimJob(db, job, lease, now, eventId) {
         "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
         "AND pc.provider_id = media_generation_jobs.provider_id " +
         "AND pc.capability_id = media_generation_jobs.capability_id " +
+        "AND pc.consent_id = c.consent_id " +
         "AND pc.credential_kind = 'operator_secret' " +
         "AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
         "AND c.provider_id = media_generation_jobs.provider_id " +
         "AND c.capability_id = media_generation_jobs.capability_id " +
-        "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL" +
-    ") " +
-    "AND media_generation_jobs.available_at_ms <= ? " +
+        "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL) " +
     "AND EXISTS (SELECT 1 FROM media_generation_outbox AS o " +
       "WHERE o.event_id = ? AND o.job_id = media_generation_jobs.job_id " +
       "AND o.tenant_id = media_generation_jobs.tenant_id " +
       "AND o.requested_by_user_id = media_generation_jobs.requested_by_user_id " +
       "AND o.event_type = 'dispatch' AND o.status IN ('leased','delivered') " +
-      "AND o.available_at_ms <= ?)"
+      "AND o.consumed_at_ms IS NULL AND o.available_at_ms <= ?)"
   ).bind(
     lease.owner, lease.hash, lease.expiresAt, now,
     job.job_id, job.tenant_id, job.requested_by_user_id, expectedStatus, now,
-    eventId, now, now
-  ).run();
-  return !!(update && update.meta && update.meta.changes === 1);
+    now, eventId, now
+  );
+  const consumeEvent = db.prepare(
+    "UPDATE media_generation_outbox SET consumed_at_ms = ? " +
+    "WHERE event_id = ? AND job_id = ? AND tenant_id = ? AND requested_by_user_id = ? " +
+    "AND event_type = 'dispatch' AND status IN ('leased','delivered') " +
+    "AND consumed_at_ms IS NULL AND available_at_ms <= ? " +
+    "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
+      "WHERE j.job_id = media_generation_outbox.job_id " +
+      "AND j.status IN ('dispatching','running') " +
+      "AND j.processing_lease_token_hash = ?)"
+  ).bind(
+    now, eventId, job.job_id, job.tenant_id, job.requested_by_user_id, now, lease.hash
+  );
+  const results = await db.batch([updateJob, consumeEvent]);
+  return !!(
+    results && results[0] && results[0].meta && results[0].meta.changes === 1 &&
+    results[1] && results[1].meta && results[1].meta.changes === 1
+  );
 }
 
 function pollOutboxInsert(db, job, availableAt, now, eventId, taskRef) {
@@ -628,27 +643,64 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   }
 }
 
-async function handleCancel(db, job, now) {
-  if (job.status !== "cancel_requested") return result("ack", "stale_cancel_event");
-  if (job.provider_task_ref || job.provider_submission_started_at_ms) {
-    // ACE-Step 1.5 currently has no documented cancellation endpoint. Preserve
-    // cancel_requested for the UI, but acknowledge the queue event to avoid an
-    // infinite retry storm; never claim that the remote task was stopped.
-    return result("ack", "provider_remote_cancellation_unavailable_job_stays_cancel_requested");
+async function handleCancel(db, job, message, now) {
+  const acknowledgeOutbox = db.prepare(
+    "UPDATE media_generation_outbox SET consumed_at_ms = ? " +
+    "WHERE event_id = ? AND job_id = ? AND event_type = 'cancel' " +
+    "AND status IN ('leased','delivered') AND consumed_at_ms IS NULL " +
+    "AND available_at_ms <= ?"
+  ).bind(now, message.eventId, job.job_id, now);
+
+  if (job.status !== "cancel_requested") {
+    await acknowledgeOutbox.run();
+    return result("ack", "stale_cancel_event");
   }
-  if (job.processing_lease_expires_at_ms && Number(job.processing_lease_expires_at_ms) > now) {
+  if (job.processing_lease_expires_at_ms &&
+      Number(job.processing_lease_expires_at_ms) > now) {
     return result("retry", "job_processing_lease_active", { delaySeconds: 30 });
   }
-  const cancelled = await db.prepare(
+
+  if (job.provider_task_ref || job.provider_submission_started_at_ms) {
+    // ACE-Step 1.5 currently has no documented cancellation endpoint. Preserve
+    // cancel_requested for the UI, consume this event, and never claim that the
+    // remote provider task was stopped.
+    const consume = db.prepare(
+      "UPDATE media_generation_outbox SET consumed_at_ms = ? " +
+      "WHERE event_id = ? AND job_id = ? AND event_type = 'cancel' " +
+      "AND status IN ('leased','delivered') AND consumed_at_ms IS NULL " +
+      "AND available_at_ms <= ? " +
+      "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
+        "WHERE j.job_id = media_generation_outbox.job_id " +
+        "AND j.status = 'cancel_requested' " +
+        "AND (j.provider_task_ref IS NOT NULL OR j.provider_submission_started_at_ms IS NOT NULL))"
+    ).bind(now, message.eventId, job.job_id, now);
+    const consumed = await consume.run();
+    return consumed && consumed.meta && consumed.meta.changes === 1
+      ? result("ack", "provider_remote_cancellation_unavailable_job_stays_cancel_requested")
+      : result("retry", "cancel_event_consumption_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
+  }
+
+  const cancelJob = db.prepare(
     "UPDATE media_generation_jobs SET status = 'cancelled', completed_at_ms = ?, " +
     "processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
     "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
     "WHERE job_id = ? AND status = 'cancel_requested' AND provider_task_ref IS NULL " +
-    "AND provider_submission_started_at_ms IS NULL"
-  ).bind(now, now, job.job_id).run();
-  return cancelled && cancelled.meta && cancelled.meta.changes === 1
+    "AND provider_submission_started_at_ms IS NULL " +
+    "AND (processing_lease_expires_at_ms IS NULL OR processing_lease_expires_at_ms <= ?)"
+  ).bind(now, now, job.job_id, now);
+  const consume = db.prepare(
+    "UPDATE media_generation_outbox SET consumed_at_ms = ? " +
+    "WHERE event_id = ? AND job_id = ? AND event_type = 'cancel' " +
+    "AND status IN ('leased','delivered') AND consumed_at_ms IS NULL " +
+    "AND available_at_ms <= ? " +
+    "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
+      "WHERE j.job_id = media_generation_outbox.job_id AND j.status = 'cancelled')"
+  ).bind(now, message.eventId, job.job_id, now);
+  const results = await db.batch([cancelJob, consume]);
+  return results && results[0] && results[0].meta && results[0].meta.changes === 1 &&
+    results[1] && results[1].meta && results[1].meta.changes === 1
     ? result("ack", "job_cancelled_before_provider_submission")
-    : result("ack", "stale_cancel_event");
+    : result("retry", "media_cancel_persistence_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
 }
 
 export async function consumeMediaQueueMessage(body, env, options = {}) {
@@ -668,6 +720,9 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   if (!row || !["delivered", "leased"].includes(row.outbox_status)) {
     return result("ack", "stale_or_unrecognized_outbox_event");
   }
+  if (row.outbox_consumed_at_ms !== null && row.outbox_consumed_at_ms !== undefined) {
+    return result("ack", "outbox_event_already_consumed");
+  }
   const nowForEvent = Number(options.now ? options.now() : Date.now());
   const outboxAvailableAt = Number(row.outbox_available_at_ms);
   if (!Number.isFinite(outboxAvailableAt) || outboxAvailableAt > nowForEvent) {
@@ -680,7 +735,7 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
 
   if (message.eventType === "cancel") {
     try {
-      return await handleCancel(env.DB, row, Number(options.now ? options.now() : Date.now()));
+      return await handleCancel(env.DB, row, message, Number(options.now ? options.now() : Date.now()));
     } catch {
       return result("retry", "media_cancel_persistence_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
     }
