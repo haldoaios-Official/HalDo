@@ -613,7 +613,20 @@ try{
   assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
   assert.equal(adapterState.observed,'true','The main window layer must observe newly created app windows.');
 
-  const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
+  const testWindowId=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Experience Layout Test',
+      '<nav role="tablist" aria-label="Test-Arbeitsbereiche">'+
+      '<button type="button" role="tab" data-tab="dashboard" aria-selected="true">Übersicht</button>'+
+      '<button type="button" role="tab" data-tab="settings" aria-selected="false">Einstellungen</button></nav>'+
+      '<button type="button" data-hde-app-menu-item data-hde-app-menu-section="Testaktionen" data-hde-app-menu-label="Testaktion ausführen">Aktion</button>'+
+      '<button type="button" data-hde-app-menu-item data-hde-app-menu-section="Testaktionen" data-hde-app-menu-label="Nicht verfügbar" disabled>Deaktiviert</button>'+
+      '<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540});
+    const node=document.getElementById(id);
+    node.querySelector('[data-tab="dashboard"]').addEventListener('click',()=>window.__haldoMenuSelected='dashboard');
+    node.querySelector('[data-tab="settings"]').addEventListener('click',()=>window.__haldoMenuSelected='settings');
+    node.querySelector('[data-hde-app-menu-label="Testaktion ausführen"]').addEventListener('click',()=>window.__haldoMenuActionCalls=(window.__haldoMenuActionCalls||0)+1);
+    return id;
+  });
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
   await win.evaluate(async node=>{
@@ -646,10 +659,35 @@ try{
   await windowMenuButton.click();
   const windowMenu=win.locator('[data-hde-window-menu-panel]');
   await windowMenu.waitFor({state:'visible'});
-  assert.equal(await windowMenu.locator('[data-hde-window-menu-action]').count(),2);
-  await windowMenu.locator('[data-hde-window-menu-action="front"]').click();
+  assert.equal(await windowMenu.getAttribute('role'),'dialog');
+  assert.equal(await windowMenu.locator('[data-hde-menu-search]').count(),1);
+  assert.match(await windowMenu.innerText(),/Willkommen bei Experience Layout Test/);
+  assert.equal(await windowMenu.locator('[data-hde-menu-kind="navigation"]').count(),2);
+  assert.equal(await windowMenu.locator('[data-hde-menu-kind="action"]').count(),2);
+  assert.ok(await windowMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Nicht verfügbar'}).isDisabled());
+  const menuPhoto=windowMenu.locator('[data-hde-menu-photo-select]');
+  assert.equal(await menuPhoto.locator('option').count(),4,'The per-app menu must show all four authorized personal-photo views.');
+  await menuPhoto.selectOption('selfie');
+  assert.equal(await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('window:experience-layout-test').id),'selfie');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_personal_photo_app_overrides_v1'))['experience-layout-test']),'selfie');
+  assert.equal(await win.locator('.hde-app-menu-photo').getAttribute('data-personal-photo-id'),'selfie');
+  await windowMenu.locator('[data-hde-menu-search]').fill('Einstellungen');
+  assert.equal(await windowMenu.locator('[data-hde-menu-kind="navigation"]:visible').count(),1);
+  await windowMenu.locator('[data-hde-menu-search]').fill('');
+  await windowMenu.locator('[data-hde-menu-kind="navigation"]').filter({hasText:'Einstellungen'}).click();
+  assert.equal(await page.evaluate(()=>window.__haldoMenuSelected),'settings',
+    'The menu must activate the original app tab and preserve its original event handler.');
+  await windowMenuButton.click();
+  const reopenedMenu=win.locator('[data-hde-window-menu-panel]');
+  await reopenedMenu.waitFor({state:'visible'});
+  await reopenedMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Testaktion ausführen'}).click();
+  assert.equal(await page.evaluate(()=>window.__haldoMenuActionCalls),1,
+    'The app menu must route through the original action element instead of copying its behavior.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-kind="window"][data-hde-window-action="front"]').click();
   await windowMenu.waitFor({state:'hidden'});
-  pass('Neue App-Fenster zeigen kompakte obere Steuerung mit Menü und Darstellung; die Gruppe kann links/rechts gespiegelt werden.');
+  pass('Das gemeinsame App-Menü sucht Arbeitsbereiche, führt Originalaktionen aus und speichert das persönliche Foto getrennt pro App.');
 
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
@@ -660,7 +698,8 @@ try{
   await appSettingsButton.click();
   const prefsAppPanel=win.locator('[data-hde-app-settings-panel]');
   await prefsAppPanel.waitFor({state:'visible'});
-  assert.equal(await prefsAppPanel.locator('select[data-hde-app-setting]').count(),8);
+  assert.equal(await prefsAppPanel.locator('select[data-hde-app-setting]').count(),8,
+    'Apps without a compact sidebar integration must not get an inert navigation setting.');
   assert.equal(await prefsAppPanel.locator('input[data-hde-app-setting="accentColor"]').count(),1);
   assert.equal(await prefsAppPanel.locator('[data-hde-app-setting="style"] option').count(),12);
   for (const [style,accent] of [['glass','#81e7ff'],['glassLight','#3d82b7'],['ocean','#39c7d7'],['rose','#ff8cb8']]) {
@@ -690,6 +729,9 @@ try{
   assert.deepEqual(appRightControls,{controlsOrder:'2',titleOrder:'1',headerDirection:'row'});
   await prefsAppPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('left');
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
+  assert.equal(await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.resetForApp('experience-layout-test')),true);
+  assert.equal(await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('window:experience-layout-test').id),'portrait',
+    'Resetting the app override must restore the canonical profile without changing the user-wide photo.');
   const appDisplayState=await win.evaluate(node=>({
     appStyle:node.dataset.haldoAppStyle||null,
     appDensity:node.dataset.haldoAppDensity||null,
