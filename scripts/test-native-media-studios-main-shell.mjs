@@ -494,6 +494,19 @@ try {
   assert.equal(await musicCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
   assert.ok(await musicCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
     'The Music Studio crew must load its real personal portrait while keeping the original logo separate.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-persona]').count(),6,
+    'The real Music Studio must show all six shared personal avatar identities.');
+  const studioQuickAvatarButton=liveMusicWorld.locator('[data-hldp-persona="jarvis"]');
+  await studioQuickAvatarButton.click();
+  const studioQuickAvatar=page.locator('[data-avatar-persona-root]').last();
+  await studioQuickAvatar.waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.evaluate(()=>window.HalDo.LivingAvatar.getPersona()),'jarvis');
+  assert.equal(await studioQuickAvatar.locator('[data-avatar-stage]').getAttribute('data-avatar-persona'),'jarvis');
+  const studioQuickAvatarWindowId=await studioQuickAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(studioQuickAvatarWindowId,'Studio persona shortcuts must open the canonical shared .win-pro avatar window.');
+  await page.locator('.win-pro[id="'+studioQuickAvatarWindowId+'"] .wc-close').click();
+  await studioQuickAvatar.waitFor({state:'detached'});
+  pass('Music Studio: ein Persona-Schnellzugriff öffnet den echten gemeinsamen Foto-Avatar mit der gewählten Jarvis-Rolle.');
 
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
@@ -679,6 +692,8 @@ try {
   await page.waitForTimeout(120);
   const liveVideoWorld=videoRoot.locator('[data-live-production-world="video"]');
   await liveVideoWorld.waitFor({state:'visible'});
+  assert.equal(await liveVideoWorld.locator('[data-hldp-persona]').count(),6,
+    'The real Video Studio must show the same six shared personal avatar identities.');
   assert.equal(await liveVideoWorld.locator('[data-hldp-role-card]').count(),5,
     'Video Live Production World must show director, actors, camera team, editor and HalDo Cyborg.');
   assert.equal(await liveVideoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
