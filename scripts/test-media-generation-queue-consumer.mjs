@@ -541,8 +541,8 @@ function consumerOptions(provider, extra = {}) {
   const result = await consumeMediaQueueMessage({
     event_id: EVENT_ID, job_id: JOB_ID, event_type: "cancel"
   }, { DB: harness.db }, { now: () => NOW });
-  assert.equal(result.action, "retry");
-  assert.equal(result.reason, "provider_cancellation_not_supported_or_ambiguous");
+  assert.equal(result.action, "ack");
+  assert.equal(result.reason, "provider_remote_cancellation_unavailable_job_stays_cancel_requested");
   assert.equal(job.status, "cancel_requested");
 }
 
