@@ -148,6 +148,153 @@
       }
 
       function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
+      function getVideoAIService() {
+        var services = window.HalDoServices;
+        return services && services.video && typeof services.video.generateVideo === 'function' ? services.video : null;
+      }
+      function selectedAIMode() {
+        var field = root.querySelector('#hdvs-ai-mode');
+        return field ? field.value : 'text-to-video';
+      }
+      function canGenerateAiVideo() {
+        if (closed || exporting || generatingVideo || clips.length >= MAX_CLIPS) return false;
+        var api = getVideoAIService();
+        if (!api) return false;
+        var prompt = String(root.querySelector('#hdvs-ai-prompt')?.value || '').trim();
+        if (!prompt) return false;
+        var mode = selectedAIMode();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        if (mode === 'image-to-video' && (!image || !/^image\/(png|jpeg|webp)$/i.test(image.type) || image.size > MAX_AI_REFERENCE_BYTES)) return false;
+        if (mode === 'audio-to-video' && (!audio || !/^audio\//i.test(audio.type) || audio.size > MAX_AI_REFERENCE_BYTES)) return false;
+        return true;
+      }
+      function updateAiFields() {
+        var mode = selectedAIMode();
+        var imageWrap = root.querySelector('#hdvs-ai-image-wrap');
+        var audioWrap = root.querySelector('#hdvs-ai-audio-wrap');
+        if (imageWrap) imageWrap.hidden = mode !== 'image-to-video';
+        if (audioWrap) audioWrap.hidden = mode !== 'audio-to-video';
+      }
+      function updateAiControls() {
+        var button = root.querySelector('#hdvs-ai-generate');
+        var message = root.querySelector('#hdvs-ai-status');
+        if (!button || !message) return;
+        var api = getVideoAIService();
+        var mode = selectedAIMode();
+        var prompt = String(root.querySelector('#hdvs-ai-prompt')?.value || '').trim();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        button.disabled = !canGenerateAiVideo();
+        button.textContent = generatingVideo ? 'KI erstellt …' : '✨ KI-Video generieren';
+        if (generatingVideo) message.textContent = 'Der KI-Provider arbeitet. Der Clip wird erst nach Rückgabe und Browser-Decodierung importiert.';
+        else if (!api) message.textContent = 'KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert; HalDo zeigt keinen simulierten KI-Erfolg.';
+        else if (!prompt) message.textContent = 'Beschreibe zuerst deine Szene.';
+        else if (mode === 'image-to-video' && !image) message.textContent = 'Wähle ein Referenzbild für Bild-zu-Video.';
+        else if (mode === 'audio-to-video' && !audio) message.textContent = 'Wähle eine Referenz-Audiodatei für Audio-zu-Video.';
+        else if ((image && image.size > MAX_AI_REFERENCE_BYTES) || (audio && audio.size > MAX_AI_REFERENCE_BYTES)) message.textContent = 'Die Referenzdatei ist größer als 25 MiB.';
+        else if (clips.length >= MAX_CLIPS) message.textContent = 'Das Projekt hat bereits die maximale Clip-Anzahl erreicht.';
+        else message.textContent = 'KI-Provider bereit. Deine Angaben werden erst nach dem Klick übertragen.';
+      }
+      async function normalizeGeneratedVideo(result, signal) {
+        if (!result || typeof result !== 'object') throw new Error('Der KI-Provider hat kein Videoergebnis geliefert.');
+        var blob = result.videoBlob instanceof Blob ? result.videoBlob : null;
+        var responseType = '';
+        if (!blob && typeof result.videoUrl === 'string') {
+          var target;
+          try { target = new URL(result.videoUrl, window.location.href); }
+          catch (error) { throw new Error('Der Provider hat eine ungültige Video-URL geliefert.'); }
+          if (target.origin !== window.location.origin) throw new Error('Video-Downloads sind nur über eine HalDo-URL erlaubt.');
+          var response = await fetch(target.href, {method:'GET',credentials:'same-origin',redirect:'error',signal:signal});
+          if (!response.ok) throw new Error('Der fertige KI-Clip konnte nicht heruntergeladen werden (HTTP ' + response.status + ').');
+          if (response.url && new URL(response.url).origin !== window.location.origin) throw new Error('Der Video-Download hat den HalDo-Origin verlassen.');
+          responseType = response.headers.get('Content-Type') || '';
+          var length = Number(response.headers.get('Content-Length') || 0);
+          if (length > MAX_AI_VIDEO_BYTES) throw new Error('Der generierte Video-Clip überschreitet 100 MiB.');
+          if (response.body && typeof response.body.getReader === 'function') {
+            var reader = response.body.getReader(), chunks = [], total = 0;
+            while (true) {
+              var part = await reader.read();
+              if (part.done) break;
+              total += part.value.byteLength;
+              if (total > MAX_AI_VIDEO_BYTES) {
+                try { await reader.cancel(); } catch (ignore) {}
+                throw new Error('Der generierte Video-Clip überschreitet 100 MiB.');
+              }
+              chunks.push(part.value);
+            }
+            blob = new Blob(chunks, {type:responseType});
+          } else {
+            blob = await response.blob();
+          }
+        }
+        if (!blob) throw new Error('Der Provider muss fertige Video-Bytes liefern. Ein Job- oder Warteschlangenstatus ist kein fertiger Clip.');
+        if (!blob.size || blob.size > MAX_AI_VIDEO_BYTES) throw new Error('Die Video-Datei ist leer oder überschreitet 100 MiB.');
+        var mime = String(result.mimeType || responseType || blob.type || '').split(';')[0].trim().toLowerCase();
+        if (!/^video\/(mp4|webm|quicktime|x-m4v)$/i.test(mime)) throw new Error('Der Provider hat kein unterstütztes Videoformat geliefert.');
+        var name = safeName(result.fileName || 'HalDo-KI-Video', 'HalDo-KI-Video');
+        if (!/\.(mp4|webm|mov|m4v)$/i.test(name)) name += mime === 'video/mp4' ? '.mp4' : mime === 'video/quicktime' ? '.mov' : '.webm';
+        return new File([blob], name, {type:mime});
+      }
+      async function generateAiVideo() {
+        if (!canGenerateAiVideo()) { updateAiControls(); return; }
+        var api = getVideoAIService();
+        var mode = selectedAIMode();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        var controller = new AbortController();
+        aiGenerationController = controller;
+        generatingVideo = true;
+        updateAiControls();
+        if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','preview',{detail:'KI-Video wird vorbereitet; Vorschau startet nach dem Import.'});
+        try {
+          var request = {
+            mode:mode,
+            prompt:String(root.querySelector('#hdvs-ai-prompt').value || '').trim(),
+            durationSeconds:Number(root.querySelector('#hdvs-ai-duration').value) || 10,
+            aspectRatio:root.querySelector('#hdvs-ai-ratio').value,
+            resolution:root.querySelector('#hdvs-ai-resolution').value,
+            synchronizedAudio:!!root.querySelector('#hdvs-ai-sync-audio').checked,
+            referenceImage:mode === 'image-to-video' ? image : null,
+            referenceAudio:mode === 'audio-to-video' ? audio : null,
+            signal:controller.signal
+          };
+          var result = await api.generateVideo(request);
+          if (closed || controller.signal.aborted) return;
+          var file = await normalizeGeneratedVideo(result, controller.signal);
+          if (closed || controller.signal.aborted) return;
+          if (clips.length >= MAX_CLIPS) throw new Error('Das Projekt hat während der Generierung die maximale Clip-Anzahl erreicht.');
+          var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
+          clip.sourceId = clip.id;
+          clips.push(clip);
+          selectedId = clip.id;
+          renderClips();
+          messageText('KI-Video erhalten. Browser-Decodierung und Timeline-Import laufen …');
+          probeFile(file, clip, {
+            onLoaded:function(loadedClip){
+              if (closed) return;
+              messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: ' + loadedClip.name);
+              if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:'KI-Video: ' + loadedClip.name});
+            },
+            onError:function(errorText){ messageText('KI-Video konnte nicht decodiert werden: ' + errorText); }
+          });
+        } catch (error) {
+          if (!closed && !controller.signal.aborted) {
+            var reason = String(error && error.message || error || 'Unbekannter Providerfehler');
+            messageText('KI-Generierung fehlgeschlagen: ' + reason);
+            say('KI-Video fehlgeschlagen: ' + reason);
+            if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'KI-Video: ' + reason});
+          }
+        } finally {
+          if (aiGenerationController === controller) aiGenerationController = null;
+          generatingVideo = false;
+          if (!closed) updateAiControls();
+        }
+      }
+      function messageText(value) {
+        var node = root.querySelector('#hdvs-ai-status');
+        if (node && !closed) node.textContent = String(value || '');
+      }
       function setProgress(value) {
         var percent = Math.round(clamp(Number(value) || 0, 0, 100));
         if (progress) progress.style.width = percent + '%';
@@ -253,7 +400,7 @@
         pending.filter(function (url, index, list) { return list.indexOf(url) === index; })
           .forEach(function (url) { try { URL.revokeObjectURL(url); } catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); } });
       }
-      function probeFile(file, existing) {
+      function probeFile(file, existing, callbacks) {
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0, volume:1, muted:false};
@@ -282,6 +429,7 @@
           if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:clip.name});
           persist();
           renderClips();
+          if (callbacks && typeof callbacks.onLoaded === 'function') callbacks.onLoaded(clip);
         };
         probe.onerror = function () {
           probe.onloadedmetadata = null;
@@ -294,6 +442,7 @@
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'Datei kann nicht decodiert werden: ' + clip.name});
           renderClips();
+          if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Datei kann nicht decodiert werden: ' + clip.name);
         };
         probe.src = url;
         probe.load();
