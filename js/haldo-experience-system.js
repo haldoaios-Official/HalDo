@@ -548,12 +548,16 @@
       var target = item.target || queryMenuTarget(win, item.targetSelector || item.selector);
       var tabTarget = item.tabTarget || queryMenuTarget(win, item.tabSelector);
       var focusTarget = item.focusTarget || queryMenuTarget(win, item.focusSelector);
-      /* One physical control must produce one menu entry even when an older
-         app exposes it through both a data attribute and the app registry. */
+      /* One physical action control must produce one menu entry even when
+         an app exposes it through both a data attribute and the app registry.
+         A shared navigation tab is only a route, not the action target, so
+         several distinct actions may legitimately use the same tabTarget. */
       if (entries.some(function(existing) {
-        return (target && (existing.target===target || existing.tabTarget===target || existing.focusTarget===target)) ||
-          (tabTarget && (existing.target===tabTarget || existing.tabTarget===tabTarget || existing.focusTarget===tabTarget)) ||
-          (focusTarget && (existing.target===focusTarget || existing.tabTarget===focusTarget || existing.focusTarget===focusTarget));
+        if (target && (existing.target===target || existing.tabTarget===target || existing.focusTarget===target)) return true;
+        if (focusTarget && (existing.target===focusTarget || existing.tabTarget===focusTarget || existing.focusTarget===focusTarget)) return true;
+        if (!target && !focusTarget && tabTarget &&
+            (existing.target===tabTarget || existing.tabTarget===tabTarget || existing.focusTarget===tabTarget)) return true;
+        return false;
       })) return;
       if (item.targetSelector && !target && !tabTarget && !item.tabSelector) return;
       if (item.focusSelector && !focusTarget && !tabTarget && !item.tabSelector) return;
