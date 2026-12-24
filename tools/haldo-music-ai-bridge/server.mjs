@@ -114,7 +114,13 @@ function buildAceStepPayload(input, config) {
     safeString(input.mood, 80),
     safeString(input.style, 100),
     safeString(input.regionalFormName || input.regionalForm, 160),
-    safeString(input.customStyle, 500)
+    safeString(input.customStyle, 500),
+    safeString(input.profile, 100),
+    safeString(input.creationMode, 100),
+    safeString(input.structure, 100),
+    safeString(input.editSection, 100),
+    safeString(input.voiceRange, 60),
+    input.instrumental ? 'Instrumental ohne Gesang' : ''
   ].filter(Boolean);
   const instrumentNames = Array.isArray(input.instrumentNames)
     ? input.instrumentNames.slice(0, 40).map(value => safeString(value, 80)).filter(Boolean)
