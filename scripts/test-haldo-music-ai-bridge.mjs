@@ -82,6 +82,9 @@ const aceServer = http.createServer(async (request, response) => {
 const lyricsServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
   if (request.headers.authorization === 'Bearer lyrics-test-key') lyricsApiKeySeen = true;
+  if (url.pathname === '/v1/models' && request.method === 'GET') {
+    return json(response, { data: [{ id: 'haldo-test-writer' }] });
+  }
   if (url.pathname === '/v1/chat/completions' && request.method === 'POST') {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
