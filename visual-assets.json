@@ -4,7 +4,7 @@
   "snapshot": {
     "ref": "main",
     "commit": "b42439277ebc58f1b1f32d5b2f020790f76564f8",
-    "verifiedAt": "2026-12-23",
+    "verifiedAt": "2026-12-24",
     "integrity": "Git blob SHA-1 plus exact byte length from the tracked Git tree."
   },
   "policy": {
@@ -186,9 +186,9 @@
       "path": "js/haldo-personal-photo-library.js",
       "role": "shared-personal-photo-library",
       "status": "loaded-by-main-shell",
-      "byteLength": 9979,
-      "gitBlobSha1": "47e42a490aa704f351bf79184a98bd751bc4d711",
-      "description": "Vier freigegebene WebP-Ansichten, appbezogene Profile und lokale Auswahl; kein automatischer Remote-Upload."
+      "byteLength": 12619,
+      "gitBlobSha1": "eafc423e70884762becd38271eae029177e67c8c",
+      "description": "Four authorized local WebP portraits, curated app defaults and independent per-app local photo overrides; no automatic remote upload."
     },
     {
       "path": "js/haldo-living-identity.js",
@@ -211,9 +211,9 @@
       "path": "js/haldo-app-welcome-router.js",
       "role": "single-app-welcome-router",
       "status": "loaded-by-main-shell",
-      "byteLength": 3613,
-      "gitBlobSha1": "19d2e8e1c0dc647bcf2ccf0e9256f6c4e404ea44",
-      "description": "Gemeinsamer App-Start-Router; verhindert gestapelte Welcome-Overlays."
+      "byteLength": 1545,
+      "gitBlobSha1": "c531d76559b29cad76f22de2178bf5553eda226a",
+      "description": "Single full-screen Welcome at OS startup; normal app starts dispatch directly without per-app full-screen overlays."
     },
     {
       "path": "js/haldo-live-wallpaper.js",

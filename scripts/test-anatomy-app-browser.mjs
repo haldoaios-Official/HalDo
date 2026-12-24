@@ -68,13 +68,19 @@ try {
     if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
     window.HalDo.Launch(app);
   });
-  await page.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('.hsa-root').count(),0,
-    'The canonical Anatomy workspace must remain closed until the user confirms its app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
+  const appWelcomePolicy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(appWelcomePolicy!=='os-startup-only'){
+    await page.waitForFunction(() => {
+      const overlay=document.getElementById('haldo-v161-welcome');
+      return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
+    },null,{timeout:10000});
+    assert.equal(await page.locator('.hsa-root').count(),0,
+      'The legacy app Welcome must keep Anatomy closed until explicitly confirmed.');
+    await page.locator('#haldo-v161-welcome .h161-button').click();
+  }else{
+    assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+      'After OS startup, Anatomy must open directly without another full-screen Welcome.');
+  }
 
   // Capture the real DOM state before the assembled-viewer contract so failures
   // distinguish a missing mount from a selector or visibility regression.
@@ -1939,14 +1945,20 @@ try {
     if(!app)throw new Error('The Anatomy registry entry is missing during cold-start test.');
     window.HalDo.Launch(app);
   });
-  await coldPage.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='anatomy';
-  },null,{timeout:10000});
-  assert.equal(await coldPage.locator('.hsa-root').count(),0,
-    'The cold-start Anatomy workspace must remain closed until the user confirms its app Welcome.');
-  await coldPage.locator('#haldo-v161-welcome .h161-button').click();
+  const coldAppWelcomePolicy=await coldPage.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(coldAppWelcomePolicy!=='os-startup-only'){
+    await coldPage.waitForFunction(()=>{
+      const overlay=document.getElementById('haldo-v161-welcome');
+      return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
+        overlay.dataset.haldoWelcomeAppId==='anatomy';
+    },null,{timeout:10000});
+    assert.equal(await coldPage.locator('.hsa-root').count(),0,
+      'The legacy cold-start app Welcome must keep Anatomy closed until confirmed.');
+    await coldPage.locator('#haldo-v161-welcome .h161-button').click();
+  }else{
+    assert.equal(await coldPage.locator('#haldo-v161-welcome').count(),0,
+      'Cold-start Anatomy must open directly after the single OS Welcome.');
+  }
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {

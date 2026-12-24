@@ -90,6 +90,36 @@
       var exportRaf = 0;
       var exportAbortController = null;
 
+      if (win) {
+        win.dataset.haldoAppId = 'video-studio';
+        root.dataset.haldoAppId = 'video-studio';
+        if (H.Experience && typeof H.Experience.bindWindow === 'function') {
+          H.Experience.bindWindow(win, 'video-studio');
+        }
+        if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === 'function') {
+          H.PersonalPhotoLibrary.sync(win, 'video-studio');
+        }
+      }
+      if (H.AppMenu && typeof H.AppMenu.register === 'function') {
+        H.AppMenu.register('video-studio', [
+          {id:'video-import-files',label:'Videos importieren',category:'Import & Export',hint:'Lokale Videoquellen zur Timeline hinzufügen.',targetSelector:'#hdvs-add',isEnabled:function(){return !closed&&!exporting;},disabledReason:'Während des Exports ist der Import gesperrt.'},
+          {id:'video-save-project',label:'Projektdatei sichern',category:'Import & Export',hint:'Projektname, Titel und Clip-Schnitt als JSON speichern.',targetSelector:'#hdvs-save',isEnabled:function(){return !closed;}},
+          {id:'video-open-project',label:'Projektdatei öffnen',category:'Import & Export',hint:'Eine vorhandene Video-Projektdatei laden.',targetSelector:'#hdvs-open',isEnabled:function(){return !closed&&!exporting;},disabledReason:'Während des Exports kann kein Projekt geöffnet werden.'},
+          {id:'video-play-selected',label:'Ausgewählten Clip abspielen',category:'Wiedergabe',hint:'Vorschau des aktuell ausgewählten Clips starten.',targetSelector:'#hdvs-play-clip',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen Clip mit verfügbarer Quelldatei aus.'},
+          {id:'video-play-film',label:'Gesamte Filmvorschau starten',category:'Wiedergabe',hint:'Alle Timeline-Clips in ihrer aktuellen Reihenfolge abspielen.',targetSelector:'#hdvs-play-all',isEnabled:function(){return !closed&&!exporting&&clips.length>0&&clips.every(function(clip){return !!(clip.url&&!clip.missing);});},disabledReason:'Importiere alle Quelldateien der Timeline erneut.'},
+          {id:'video-stop-preview',label:'Videovorschau stoppen',category:'Wiedergabe',hint:'Aktuelle Clip- oder Filmwiedergabe beenden.',targetSelector:'#hdvs-stop',isEnabled:function(){return !closed&&!video.paused;},disabledReason:'Es läuft gerade keine Vorschau.'},
+          {id:'video-export-webm',label:'Video als WebM exportieren',category:'Import & Export',hint:'Die Timeline als echte WebM-Datei rendern.',targetSelector:'#hdvs-export',isEnabled:function(){return !closed&&!exporting&&clips.length>0&&clips.every(function(clip){return !!(clip.url&&!clip.missing);})&&typeof window.MediaRecorder==='function'&&typeof window.HTMLCanvasElement!=='undefined'&&typeof window.HTMLCanvasElement.prototype.captureStream==='function';},disabledReason:'Für den Export müssen alle Quelldateien verfügbar sein und MediaRecorder unterstützt werden.'},
+          {id:'video-edit-title',label:'Titeltext bearbeiten',category:'Titel & Einblendung',hint:'Den sichtbaren Titel für Vorschau und Export ändern.',focusSelector:'#hdvs-title-text',isEnabled:function(){return !closed;}},
+          {id:'video-edit-title-position',label:'Titelposition einstellen',category:'Titel & Einblendung',hint:'Titel oben, mittig oder unten platzieren.',focusSelector:'#hdvs-title-position',isEnabled:function(){return !closed;}},
+          {id:'video-edit-project-name',label:'Projektnamen bearbeiten',category:'Projekt',hint:'Den Namen des aktuellen Video-Projekts ändern.',focusSelector:'#hdvs-project-name',isEnabled:function(){return !closed;}},
+          {id:'video-edit-clip-start',label:'Start-Schnittmarke bearbeiten',category:'Timeline',hint:'Startzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="start"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
+          {id:'video-edit-clip-end',label:'End-Schnittmarke bearbeiten',category:'Timeline',hint:'Endzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="end"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
+          {id:'video-move-clip-up',label:'Ausgewählten Clip nach oben verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach oben setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="up"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>0;},disabledReason:'Wähle einen Clip außer dem ersten Timeline-Eintrag aus.'},
+          {id:'video-move-clip-down',label:'Ausgewählten Clip nach unten verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach unten setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="down"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0&&selectedIndex()<clips.length-1;},disabledReason:'Wähle einen Clip außer dem letzten Timeline-Eintrag aus.'},
+          {id:'video-remove-selected-clip',label:'Ausgewählten Clip entfernen',category:'Timeline',hint:'Nur den aktuell ausgewählten lokalen Timeline-Clip entfernen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="remove"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0;},disabledReason:'Wähle zuerst einen Timeline-Clip aus.'}
+        ]);
+      }
+
       function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
       function setProgress(value) {
         var percent = Math.round(clamp(Number(value) || 0, 0, 100));

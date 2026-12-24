@@ -60,13 +60,21 @@ try{
   pass('Die Live-Registry enthält 100 eindeutige Apps einschließlich Jarvis, Foto-Galerie, Fitness, Reiseplaner, Packliste und API Tester.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='jarvis';
-  },null,{timeout:10000});
-  await page.locator('#haldo-v161-welcome .h161-button').click();
+  const appWelcomePolicy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
   const appRoot=page.locator('.hdj-root').last();
-  await appRoot.waitFor({state:'visible',timeout:10000});
+  if(appWelcomePolicy!=='os-startup-only'){
+    await page.waitForFunction(()=>{
+      const overlay=document.getElementById('haldo-v161-welcome');
+      return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='jarvis';
+    },null,{timeout:10000});
+    await page.locator('#haldo-v161-welcome .h161-button').click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
+  await appRoot.waitFor({state:'visible',timeout:15000});
+  if(appWelcomePolicy==='os-startup-only'){
+    assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+      'Launching Jarvis after OS startup must open the real workspace without a second full-screen welcome.');
+  }
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
   const jarvisIdentity=appRoot.locator('[data-haldo-identity-strip][data-haldo-identity-app="jarvis"]');
   await jarvisIdentity.waitFor({state:'visible',timeout:10000});

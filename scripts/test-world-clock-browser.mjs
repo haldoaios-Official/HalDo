@@ -80,17 +80,31 @@ async function launchWorldClock(){
     H.Launch(app);
     return {name:app.n||app.name||app.id};
   });
-  const welcome=page.locator('#haldo-v161-welcome');
-  await welcome.waitFor({state:'visible',timeout:7000});
-  assert.equal(await welcome.getAttribute('data-haldo-app-welcome'),'true',
-    'The existing shared app Welcome must appear before the real World Clock window.');
-  assert.equal(await welcome.getAttribute('data-haldo-welcome-app-id'),'worldclock',
-    'The shared Welcome must identify the existing worldclock Registry ID.');
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:7000});
   const root=page.locator('[data-hd-app="worldclock"]').last();
   await root.waitFor({state:'visible',timeout:15000});
   await root.locator('.hdwc-card').first().waitFor({state:'visible'});
+  await wait(300);
+  assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome]').count(),0,
+    'Normal app launches must open the real World Clock directly without a second full-screen app Welcome.');
+
+  const worldClockWindow=page.locator('#winLayer .window, #winLayer .win-pro').filter({has:root});
+  const appMenuButton=worldClockWindow.locator('[data-hde-window-menu-button]');
+  await appMenuButton.waitFor({state:'visible',timeout:7000});
+  await appMenuButton.click();
+  const appMenu=worldClockWindow.locator('[data-hde-window-menu-panel]');
+  await appMenu.waitFor({state:'visible'});
+  await appMenu.locator('[data-hde-menu-search]').fill('Hinzufügen');
+  const addAction=appMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await addAction.count(),1,
+    'The shared per-app A-Z menu must expose the real World Clock add action exactly once.');
+  assert.match(await addAction.first().innerText(),/Hinzufügen/);
+  await appMenu.locator('[data-hde-menu-search]').fill('Berlin entfernen');
+  const removeBerlin=appMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await removeBerlin.count(),1,
+    'The shared per-app A-Z menu must expose the real city-specific remove action.');
+  assert.match(await removeBerlin.first().innerText(),/Berlin entfernen/);
+  await appMenuButton.click();
+  await appMenu.waitFor({state:'hidden'});
   return {root,launch};
 }
 

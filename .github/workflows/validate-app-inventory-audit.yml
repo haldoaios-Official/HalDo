@@ -358,6 +358,12 @@ jobs:
         run: node --check scripts/test-world-clock-browser.mjs
       - name: Run World Clock IANA, DST, persistence and main-shell Chromium regression
         run: node scripts/test-world-clock-browser.mjs
+      - name: Check utility workspaces module syntax
+        run: node --check HalDo/apps/personal/haldo-utility-workspaces.js
+      - name: Check utility workspaces browser test syntax
+        run: node --check scripts/test-utility-workspaces-main-shell.mjs
+      - name: Run Unit Converter, Science Lab, Habit Heatmap, Utilities and WLAN/Bluetooth main-shell Chromium regression
+        run: node scripts/test-utility-workspaces-main-shell.mjs
       - name: Check canonical Travel Planner and Packing module syntax
         run: node --check HalDo/apps/travel/haldo-travel-planner.js
       - name: Check Travel Planner and Packing browser test syntax

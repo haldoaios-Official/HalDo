@@ -61,21 +61,19 @@ Die folgende Bestandsaufnahme ist auf den exakten Main-Basis-Commit `7392ecd6def
 
 ### 3.1 Welcome wird zu häufig und zu groß angezeigt
 
-In index.html enthält das universelle Welcome-System zwei aktive Verhaltensweisen:
+**Historischer Main-Befund vom 21.12.2026:** Die v161-Welcome-Engine öffnet beim OS-Start das kosmische Vollbild-Welcome. Zusätzlich hatte der gemeinsame App-Welcome-Router bei unterstützten App-Starts einen weiteren vollständigen Begrüßungsdialog vor dem eigentlichen App-Fenster geöffnet. Diese zweite Station war eine konkrete Ursache für den chaotischen App-Wechsel.
 
-- Nach dem Seitenstart wird über window.setTimeout(openSystem, 260) automatisch ein Vollbild-System-Welcome geöffnet.
-- Der globale H.Launch-Wrapper öffnet bei jedem App-Start erneut showWelcome(app, callback). Erst nach einem weiteren Klick wird der vorherige Launcher ausgeführt.
+**Korrektur im aktuellen Arbeitszweig (noch nicht in main freigegeben):** js/haldo-app-welcome-router.js verwendet den Vertrag v2.0.0 mit der Richtlinie os-startup-only. Normale App-Starts werden unmittelbar an den vorhandenen gemeinsamen Launcher weitergegeben; ein zweiter Vollbilddialog wird nicht erzeugt. Das einmalige OS-Start-Welcome in index.html bleibt davon getrennt und weiterhin aktiv.
 
-Das ist eine konkrete Ursache für den Eindruck eines chaotischen Startablaufs: Die große Welcome-Oberfläche mit Fotoauswahl, Rollenwahl, Beschreibung und Schaltfläche wird beim App-Wechsel erneut zur Pflichtstation. Sie ist nicht nur ein einmaliger Systemempfang.
+Der ältere HalDo.Greeting-Fallback bleibt ein separater technischer Altbestand. Ein nicht implementierter App-Handler darf nicht mit einem generischen Begrüßungsfenster als fertige App ausgegeben werden.
 
-Zusätzlich existiert HalDo.Greeting als ältere, einfache Splash-Vorlage. Der Basis-Launcher verwendet sie für Einträge ohne spezialisierten App-Handler und öffnet dann ein gewöhnliches Fenster mit Pfauen-Emoji, allgemeiner Überschrift und Begrüßungstext. Ein solcher Fallback ist keine fertige App. Er kann den Eindruck erwecken, eine App wäre umgesetzt, obwohl nur eine generische Begrüßung erscheint.
-
-**Zielkorrektur:**
-- Das große kosmische Vollbild-Welcome bleibt dem HalDo-OS-Start vorbehalten und wird nicht bei jedem App-Wechsel erneut erzwungen.
-- Jede App bekommt weiterhin ihren korrekten Namen, ihr eigenes Icon und eine kurze individuelle Begrüßung – bevorzugt als kompakter App-Header/Startbereich innerhalb des eigentlichen Fensters.
-- Ein zusätzlicher App-Welcome-Dialog ist optional, überspringbar und nur dort zulässig, wo er tatsächlich einen Mehrwert bietet.
-- Ein fehlender App-Handler darf niemals mit einem scheinbar fertigen Begrüßungsfenster kaschiert werden. Stattdessen wird „noch nicht implementiert“ mit dem realen Reifegrad angezeigt.
-- Ein Start-/Skip-Flow darf interne Navigation nicht unterbrechen und darf nie zwei Welcome-Ebenen erzeugen.
+**Ziel für den finalen Welcome-Auftritt:**
+- Das große kosmische Vollbild-Welcome bleibt dem HalDo-OS-Start vorbehalten.
+- Der normale App-Start öffnet das echte App-Fenster ohne eine zweite Vollbildstation.
+- App-Name, passendes Icon, persönliches Bild und Hilfe werden im App-Fenster bzw. im jeweiligen App-Menü kompakt und konsistent gezeigt.
+- Das App-Menü stellt Navigation und ausführbare Funktionen bereit, ohne den Arbeitsbereich dauerhaft zu verkleinern.
+- Ein fehlender App-Handler zeigt den realen Reifegrad und wird nicht als fertige App kaschiert.
+- Start- und Wiederherstellungspfade dürfen keine Welcome-Overlays stapeln.
 
 ### 3.2 Das gewünschte Markenbild ist nur teilweise umgesetzt
 
@@ -107,6 +105,8 @@ Vier freigegebene lokale WebP-Ansichten liegen bereits im Repository:
 Die PersonalPhotoLibrary enthält App-Zuordnungen. Das Experience System fügt beim Dekorieren eines App-Fensters automatisch genau ein Bild mit `data-avatar-photo` in die Titelleiste ein und synchronisiert es über `PersonalPhotoLibrary.sync(win)`. `appKeyForWindow()` nutzt zuerst eine explizite Fenster-ID (`data-haldo-app-id`, `data-app-id` oder `data-app`), danach den längsten Treffer aus der kanonischen Registry und erst zuletzt einen normalisierten Fenstertitel als Kompatibilitäts-Fallback.
 
 **Der entscheidende Unterschied (Messstand 23.12.2026):** Das Foto in der gemeinsamen App-Titelleiste misst derzeit **44 × 44 px auf Desktop** und **36 × 36 px auf Viewports bis 620 px**. Der Chromium-Test `scripts/test-experience-system-browser.mjs` prüft die Desktopgröße 44 × 44 px; die Personal-Photo-Regression dekodiert außerdem das Bild und prüft, dass alle vier Fotoansichten die Titelleistenansicht aktualisieren. Das ist eine echte, aber kleine Titel-Identität – noch kein deutlich sichtbares persönliches Avatar-/Profilmodul im Arbeitsbereich jeder App.
+
+**Ergänzung im aktuellen Arbeitszweig (noch nicht in main freigegeben):** Das gemeinsame ☰-App-Menü zeigt ein persönliches 56 × 56-Pixel-Foto und bietet alle vier autorisierten Ansichten als Auswahl. Die Auswahl wird per PersonalPhotoLibrary.selectForApp(appId, photoId) getrennt pro App lokal gespeichert; die globale Welcome-Auswahl bleibt unverändert. Damit kann der Nutzer die Bildrolle für Musik, Video, K.I.T.T. und andere Apps unabhängig wählen. Das ersetzt weiterhin kein großes persönliches Arbeitsbereich-Porträt in jeder App; solche Platzierungen bleiben app-spezifische Aufgaben.
 
 **Zielkorrektur:**
 - PersonalPhotoLibrary bleibt die einzige Quelle der vier freigegebenen Bilder.

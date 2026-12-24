@@ -36,12 +36,18 @@ async function dismissGlobalWelcome(page){
   await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
 }
 async function confirmAppWelcome(page,appId){
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy==='os-startup-only'){
+    await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome[data-haldo-app-welcome="true"]'),null,{timeout:5000});
+    return;
+  }
   const welcome=page.locator('#haldo-v161-welcome');
   await page.waitForFunction(id=>{
     const node=document.getElementById('haldo-v161-welcome');
     return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
   },appId,{timeout:10000});
   await welcome.locator('.h161-button').click();
+  await welcome.waitFor({state:'detached',timeout:10000});
 }
 async function failNextWrite(page,key){
   await page.evaluate(storageKey=>{

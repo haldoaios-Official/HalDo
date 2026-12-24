@@ -97,6 +97,7 @@
       };
     } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,windowRail:DEFAULTS.windowRail,fontFamily:DEFAULTS.fontFamily,fontSize:DEFAULTS.fontSize,menuSize:DEFAULTS.menuSize,iconSize:DEFAULTS.iconSize,accentColor:"",appOverrides:{}}; }
   }
+  var APP_MENU_REGISTRY = Object.create(null);
   var settings = readPrefs();
 
   function savePrefs() {
@@ -196,7 +197,7 @@
       "#winLayer .window[data-haldo-window-rail] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail] .hv-window-tools{display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;flex:0 0 auto;order:2}",
       "#winLayer .window[data-haldo-window-rail=left] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail=left] .hv-window-tools{order:-1;margin-right:4px}#winLayer .window[data-haldo-window-rail=right] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail=right] .hv-window-tools{order:2;margin-left:4px}",
       "#winLayer .window[data-haldo-window-rail]>.win-body,#winLayer .win-pro[data-haldo-window-rail]>.win-body-pro{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:auto;overflow:auto;overscroll-behavior:contain}",
-      ".hde-window-menu-panel{position:absolute;top:calc(100% + 6px);left:8px;z-index:220;display:flex;flex-direction:column;gap:5px;width:min(250px,calc(100% - 16px));padding:8px;border:1px solid var(--haldo-style-line);border-radius:12px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(16px)}.hde-window-menu-panel[hidden]{display:none!important}.hde-window-menu-panel button{width:100%;min-height:36px;padding:8px 10px;text-align:left;border:1px solid var(--haldo-style-line);border-radius:8px;background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}",
+      ".hde-window-menu-panel{position:absolute;top:50px;left:7px;z-index:220;width:min(340px,calc(100vw - 18px));max-height:min(76vh,760px);overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--haldo-style-line);border-radius:15px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.hde-window-menu-panel[hidden]{display:none!important}.hde-app-menu-head{display:flex;align-items:center;justify-content:space-between;gap:9px;padding-bottom:10px;border-bottom:1px solid var(--haldo-style-line)}.hde-app-menu-identity{display:flex;align-items:center;gap:10px;min-width:0}.hde-app-menu-portrait{display:block;width:56px;height:56px;flex:0 0 56px;border:2px solid var(--haldo-style-accent);border-radius:50%;object-fit:cover;object-position:50% 25%;box-shadow:0 0 16px color-mix(in srgb,var(--haldo-style-accent) 24%,transparent)}.hde-app-menu-title{display:flex;flex-direction:column;gap:3px;min-width:0}.hde-app-menu-title small{font-size:9px;letter-spacing:.11em;color:var(--haldo-style-accent);font-weight:850}.hde-app-menu-title strong{font-size:13px;overflow-wrap:anywhere}.hde-app-menu-title span{font-size:10px;color:var(--haldo-style-muted)}.hde-app-menu-close{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border-radius:9px!important;font-size:19px!important}.hde-app-menu-photos{padding:10px 0;border-bottom:1px solid var(--haldo-style-line)}.hde-app-menu-section-title{font-size:10px;font-weight:800;margin-bottom:7px}.hde-app-menu-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hde-app-menu-photo{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:68px;padding:5px 3px!important;text-align:center!important;border:1px solid var(--haldo-style-line)!important;border-radius:9px!important;background:color-mix(in srgb,var(--haldo-style-accent) 5%,transparent)!important;color:inherit!important;font-size:9px!important}.hde-app-menu-photo[aria-pressed=true]{border-color:var(--haldo-style-accent)!important;background:color-mix(in srgb,var(--haldo-style-accent) 15%,transparent)!important;box-shadow:inset 0 0 0 1px var(--haldo-style-accent)}.hde-app-menu-photo img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 25%}.hde-app-menu-photo span{width:100%;font-size:9px;line-height:1.2;overflow-wrap:anywhere}.hde-app-menu-photo-reset{width:100%;margin-top:7px;min-height:30px;padding:6px 8px!important;font-size:10px!important}.hde-app-menu-search-label{display:block;padding:10px 0 8px;font-size:10px;font-weight:800}.hde-app-menu-search{display:block;width:100%;min-height:38px;margin-top:5px;padding:8px 10px;border:1px solid var(--haldo-style-line);border-radius:9px;background:var(--haldo-style-chrome);color:var(--haldo-style-text);font:inherit;font-size:12px}.hde-app-menu-search:focus-visible,.hde-window-menu-panel button:focus-visible{outline:2px solid var(--haldo-style-accent);outline-offset:2px}.hde-app-menu-list{display:grid;gap:9px}.hde-app-menu-group h4{margin:0 0 5px;padding:0 2px;color:var(--haldo-style-accent);font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}.hde-app-menu-group[hidden]{display:none!important}.hde-app-menu-item{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:37px;margin:3px 0;padding:7px 9px!important;text-align:left!important;border:1px solid var(--haldo-style-line)!important;border-radius:8px!important;background:color-mix(in srgb,var(--haldo-style-accent) 7%,transparent)!important;color:var(--haldo-style-text)!important;font:inherit!important;font-size:11px!important;cursor:pointer}.hde-app-menu-item small{font-size:9px;line-height:1.35;color:var(--haldo-style-muted);font-weight:500}.hde-app-menu-item:disabled{opacity:.55;cursor:not-allowed}.hde-app-menu-empty,.hde-app-menu-status{font-size:10px;line-height:1.4;color:var(--haldo-style-muted);margin:7px 2px}.hde-app-menu-status{min-height:0;color:var(--haldo-style-accent)}.hde-app-menu-status:empty{display:none}.hde-app-menu-item[hidden]{display:none!important}",
       "#winLayer .window[data-haldo-window-rail=right] .hde-window-menu-panel,#winLayer .win-pro[data-haldo-window-rail=right] .hde-window-menu-panel{left:auto;right:8px}#winLayer .window[data-haldo-window-rail=left] .hde-app-settings-panel,#winLayer .win-pro[data-haldo-window-rail=left] .hde-app-settings-panel{left:8px;right:auto}",
       "@media(max-width:620px){#winLayer .window[data-haldo-window-rail]>.win-header,#winLayer .win-pro[data-haldo-window-rail]>.win-header-pro,#winLayer .window[data-haldo-window-rail]>.titlebar{min-height:42px;padding:4px 6px;gap:5px}#winLayer .window[data-haldo-window-rail] .win-btn,#winLayer .win-pro[data-haldo-window-rail] .wc-btn,#winLayer .window[data-haldo-window-rail] .hde-app-settings-button,#winLayer .win-pro[data-haldo-window-rail] .hde-app-settings-button{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px;max-width:32px}#winLayer .window[data-haldo-window-rail] .win-title,#winLayer .win-pro[data-haldo-window-rail] .win-title-pro{font-size:12px}#winLayer .window[data-haldo-window-rail] .rs,#winLayer .win-pro[data-haldo-window-rail] .rs{touch-action:none}#winLayer .window[data-haldo-window-rail] .rs-n,#winLayer .win-pro[data-haldo-window-rail] .rs-n,#winLayer .window[data-haldo-window-rail] .rs-s,#winLayer .win-pro[data-haldo-window-rail] .rs-s{height:20px;left:18px;right:18px}#winLayer .window[data-haldo-window-rail] .rs-e,#winLayer .win-pro[data-haldo-window-rail] .rs-e,#winLayer .window[data-haldo-window-rail] .rs-w,#winLayer .win-pro[data-haldo-window-rail] .rs-w{width:20px;top:18px;bottom:18px}#winLayer .window[data-haldo-window-rail] .rs-ne,#winLayer .win-pro[data-haldo-window-rail] .rs-ne,#winLayer .window[data-haldo-window-rail] .rs-nw,#winLayer .win-pro[data-haldo-window-rail] .rs-nw,#winLayer .window[data-haldo-window-rail] .rs-se,#winLayer .win-pro[data-haldo-window-rail] .rs-se,#winLayer .window[data-haldo-window-rail] .rs-sw,#winLayer .win-pro[data-haldo-window-rail] .rs-sw{width:24px;height:24px}}",
       "@supports not (height:100dvh){#winLayer .window,#winLayer .win-pro{max-height:calc(100vh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px)}}",
@@ -470,6 +471,7 @@
       settingsButton.addEventListener("touchstart",function(event){event.stopPropagation();},{passive:true});
       settingsButton.addEventListener("click",function(event){
         event.preventDefault();event.stopPropagation();
+        bringWindowToFront(win);
         var panel=win.querySelector("[data-hde-app-settings-panel]");
         if(panel){panel.hidden=!panel.hidden;if(!panel.hidden)syncAppSettingsPanel(win);}
       });
@@ -505,6 +507,377 @@
     win.dataset.haldoAppSettingsBound="true";
   }
 
+  function menuAppId(win) {
+    var key=normalizeAppKey(win && (win.dataset.haldoAppId || win.dataset.appId || win.dataset.app) || appKeyForWindow(win));
+    return key.replace(/^window:/,"");
+  }
+  function menuText(value) {
+    return String(value == null ? "" : value).replace(/\s+/g," ").trim().slice(0,100);
+  }
+  function queryMenuTarget(win, selector) {
+    if (!win || !selector || typeof selector !== "string" || selector.length > 220) return null;
+    try { return win.querySelector(selector); } catch (error) { return null; }
+  }
+  function menuTargetDisabled(node) {
+    if(!node)return false;
+    if(node.disabled===true||node.getAttribute("aria-disabled")==="true")return true;
+    try{return typeof node.matches==="function"&&node.matches(":disabled");}
+    catch(error){return false;}
+  }
+  function menuNodeInAriaHiddenRegion(win,node) {
+    var ancestor=node;
+    while(ancestor&&ancestor!==win){
+      if(ancestor.getAttribute&&ancestor.getAttribute("aria-hidden")==="true")return true;
+      ancestor=ancestor.parentElement;
+    }
+    return false;
+  }
+  function bringWindowToFront(win) {
+    if(!win||!win.isConnected)return false;
+    var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
+    var highest=windows.reduce(function(value,item){
+      var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
+      return Number.isFinite(z)?Math.max(value,z):value;
+    },0);
+    var current=Number.parseInt(window.getComputedStyle(win).zIndex,10);
+    if(win.classList.contains("active")&&Number.isFinite(current)&&current>=highest)return true;
+    windows.forEach(function(item){item.classList.toggle("active",item===win);});
+    win.style.zIndex=String(highest+1);
+    return true;
+  }
+  function inactiveTabTargetForMenuAction(win,node) {
+    var ancestor=node&&node.parentElement;
+    while(ancestor&&ancestor!==win){
+      var style=window.getComputedStyle(ancestor);
+      var hidden=ancestor.hidden||ancestor.getAttribute("aria-hidden")==="true"||
+        style.display==="none"||style.visibility==="hidden";
+      if(hidden){
+        var tabs=Array.prototype.slice.call(win.querySelectorAll("[role='tab'],[data-tab]"));
+        var panelId=ancestor.id;
+        var labelledBy=(ancestor.getAttribute("aria-labelledby")||"").split(/\s+/).filter(Boolean);
+        var tab=tabs.find(function(candidate){
+          return (panelId&&candidate.getAttribute("aria-controls")===panelId)||
+            (candidate.id&&labelledBy.indexOf(candidate.id)>=0);
+        });
+        if(!tab){
+          var routeKey=ancestor.getAttribute("data-view")||ancestor.getAttribute("data-tab-panel");
+          if(routeKey)tab=tabs.find(function(candidate){return candidate.getAttribute("data-tab")===routeKey;});
+        }
+        if(!tab){
+          Array.prototype.some.call(ancestor.attributes,function(attribute){
+            var match=attribute.name.match(/^data-(.+)-panel$/);
+            if(!match)return false;
+            var tabAttribute="data-"+match[1]+"-tab";
+            tab=tabs.find(function(candidate){return candidate.getAttribute(tabAttribute)===attribute.value;});
+            return !!tab;
+          });
+        }
+        if(!tab||menuTargetDisabled(tab)||tab.hidden||tab.getAttribute("aria-hidden")==="true")return null;
+        return tab;
+      }
+      ancestor=ancestor.parentElement;
+    }
+    return null;
+  }
+
+
+  function buildAppMenuEntries(win) {
+    var appId = menuAppId(win), entries = [], seen = Object.create(null);
+    function push(item) {
+      if (!item || typeof item !== "object") return;
+      var label = menuText(item.label);
+      if (!label) return;
+      var id = menuText(item.id) || ((item.category || "App") + ":" + label.toLocaleLowerCase());
+      if (seen[id]) return;
+      var target = item.target || queryMenuTarget(win, item.targetSelector || item.selector);
+      var tabTarget = item.tabTarget || queryMenuTarget(win, item.tabSelector);
+      var focusTarget = item.focusTarget || queryMenuTarget(win, item.focusSelector);
+      /* One physical action control must produce one menu entry even when
+         an app exposes it through both a data attribute and the app registry.
+         A shared navigation tab is only a route, not the action target, so
+         several distinct actions may legitimately use the same tabTarget. */
+      if (entries.some(function(existing) {
+        if (target && (existing.target===target || existing.tabTarget===target || existing.focusTarget===target)) return true;
+        if (focusTarget && (existing.target===focusTarget || existing.tabTarget===focusTarget || existing.focusTarget===focusTarget)) return true;
+        /* An unresolved targetSelector may become real after switching to
+           tabTarget. Do not drop that registered cross-tab action merely
+           because its navigation route is already listed as a workspace. */
+        if (!target && !focusTarget && !item.targetSelector && !item.selector && !item.focusSelector &&
+            tabTarget && (existing.target===tabTarget || existing.focusTarget===tabTarget)) return true;
+        return false;
+      })) return;
+      if (item.targetSelector && !target && !tabTarget && !item.tabSelector) return;
+      if (item.focusSelector && !focusTarget && !tabTarget && !item.tabSelector) return;
+      var enabled = item.enabled !== false && !menuTargetDisabled(target);
+      if (typeof item.isEnabled === "function") {
+        try { enabled = enabled && item.isEnabled(win, appId) !== false; }
+        catch (error) { enabled = false; }
+      }
+      seen[id] = true;
+      entries.push({
+        id:id, label:label,
+        category:menuText(item.category) || "Schnellaktionen",
+        hint:menuText(item.hint),
+        target:target,
+        targetSelector:item.targetSelector || item.selector || "",
+        tabTarget:tabTarget,
+        tabSelector:item.tabSelector || "",
+        focusTarget:focusTarget,
+        focusSelector:item.focusSelector || "",
+        type:item.type || "app",
+        action:item.action || "",
+        disabled:!enabled,
+        disabledReason:menuText(item.disabledReason)
+      });
+    }
+
+    /* Every real app tab exposed by the app's own navigation becomes a menu
+       destination. We do not invent entries for unavailable or empty views. */
+    Array.prototype.forEach.call(win.querySelectorAll("[data-tab], [role='tab']"), function(node) {
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
+      push({
+        id:"tab:" + (node.getAttribute("data-tab") || node.id || menuText(node.textContent)),
+        label:node.getAttribute("data-hde-menu-label") || node.getAttribute("aria-label") || node.title || node.textContent,
+        category:"Arbeitsbereiche",
+        hint:"Diesen App-Bereich öffnen",
+        target:node
+      });
+    });
+
+    /* App modules can mark genuine quick actions in their rendered workspace. */
+    Array.prototype.forEach.call(win.querySelectorAll("[data-hde-menu-label]"), function(node) {
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
+      var style=window.getComputedStyle(node);
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&!node.hidden&&
+        !menuNodeInAriaHiddenRegion(win,node)&&node.getClientRects().length>0;
+      var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
+      if(!visible&&!tabRoute)return;
+      push({
+        id:node.getAttribute("data-hde-menu-id") || "action:" + (node.id || node.getAttribute("data-hde-menu-label")),
+        label:node.getAttribute("data-hde-menu-label"),
+        category:node.getAttribute("data-hde-menu-category") || "Schnellaktionen",
+        hint:node.getAttribute("data-hde-menu-hint") || "",
+        target:node,
+        tabTarget:tabRoute,
+        enabled:!menuTargetDisabled(node)
+      });
+    });
+
+    /* Cross-rail context links remain reachable without duplicating their UI. */
+    Array.prototype.forEach.call(win.querySelectorAll("[data-context-tab]"), function(node) {
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
+      push({
+        id:"context:" + (node.getAttribute("data-context-tab") || menuText(node.textContent)),
+        label:node.getAttribute("aria-label") || node.title || node.textContent,
+        category:"Schnellzugriffe",
+        hint:"Den passenden Arbeitsbereich öffnen",
+        target:node
+      });
+    });
+
+    (APP_MENU_REGISTRY[appId] || []).forEach(push);
+
+    /* Visible buttons and buttons inside a tab panel that can be opened.
+       A hidden target is included only when a real ARIA/data-tab control can
+       reveal its panel; unrelated hidden or inaccessible actions stay out. */
+    Array.prototype.forEach.call(win.querySelectorAll("button,[role='button']"), function(node) {
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
+      if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='min'],[data-act='maximize'],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-max,.wc-close,.win-btn.min,.win-btn.max,.win-btn.close")) return;
+      if (entries.some(function(entry) {
+        return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
+      })) return;
+      if (node.hidden||node.getAttribute("aria-hidden")==="true") return;
+      var style=window.getComputedStyle(node);
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&
+        !menuNodeInAriaHiddenRegion(win,node)&&node.getClientRects().length>0;
+      var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
+      if(!visible&&!tabRoute)return;
+      var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
+      if(!label||!/[\p{L}\p{N}]/u.test(label))return;
+      var categoryNode=node.closest("[data-hde-menu-category]");
+      var category=categoryNode?menuText(categoryNode.getAttribute("data-hde-menu-category")):"Schnellaktionen";
+      var disabled=menuTargetDisabled(node);
+      push({
+        id:node.getAttribute("data-hde-menu-id")||"auto-button:"+(node.id||category.toLocaleLowerCase("de")+":"+label.toLocaleLowerCase("de")),
+        label:label,
+        category:category,
+        hint:node.getAttribute("aria-description")||node.getAttribute("title")||"",
+        target:node,
+        tabTarget:tabRoute,
+        enabled:!disabled,
+        disabledReason:node.getAttribute("data-hde-disabled-reason")||(disabled?"Diese App-Aktion ist derzeit deaktiviert.":"")
+      });
+    });
+
+
+    /* Common window commands are part of the same searchable A–Z menu. */
+    push({id:"window:front",label:"Fenster nach vorn holen",category:"Fenster",hint:"Dieses App-Fenster aktivieren",type:"system",action:"front"});
+    push({id:"window:fit",label:"Arbeitsfläche anpassen",category:"Fenster",hint:"Fenster an den verfügbaren Bereich anpassen",type:"system",action:"fit"});
+    if (win.querySelector("[data-hde-app-settings-button]")) {
+      push({id:"window:appearance",label:"Darstellung dieser App",category:"Fenster",hint:"Stil, Größe, Schrift und Farbe für diese App einstellen",type:"system",action:"appearance"});
+    }
+    if (win.querySelector(".wc-min,.win-btn.min,[data-act='min']")) {
+      push({id:"window:minimize",label:"Fenster minimieren",category:"Fenster",hint:"In das HalDo-Fensterdock legen",type:"system",action:"minimize"});
+    }
+    if (win.querySelector("[data-haldo-window-maximize]")) {
+      push({id:"window:maximize",label:"Fenster maximieren / wiederherstellen",category:"Fenster",hint:"Arbeitsfläche vergrößern oder Normalgröße wiederherstellen",type:"system",action:"maximize"});
+    }
+    if (win.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close')) {
+      push({id:"window:close",label:"App-Fenster schließen",category:"Fenster",hint:"Dieses Fenster schließen",type:"system",action:"close"});
+    }
+
+    var groupOrder = ["Arbeitsbereiche","Schnellaktionen","Erstellen","Wiedergabe","Import & Export","Fahrzeug","Cyborg","Fenster"];
+    entries.sort(function(a,b) {
+      var ai=groupOrder.indexOf(a.category),bi=groupOrder.indexOf(b.category);
+      if(ai<0)ai=groupOrder.length;
+      if(bi<0)bi=groupOrder.length;
+      if(ai!==bi)return ai-bi;
+      return a.label.localeCompare(b.label,"de",{sensitivity:"base"});
+    });
+    return entries;
+  }
+  function applyAppMenuFilter(panel) {
+    if (!panel) return;
+    var input=panel.querySelector("[data-hde-menu-search]"), query=menuText(input && input.value).toLocaleLowerCase("de");
+    var visible=0;
+    panel.querySelectorAll("[data-hde-menu-group]").forEach(function(group) {
+      var groupVisible=0;
+      group.querySelectorAll("[data-hde-app-menu-item]").forEach(function(button) {
+        var entry=panel.__hdeMenuEntries && panel.__hdeMenuEntries[Number(button.dataset.hdeAppMenuItem)];
+        var match=!query || (entry && (entry.label+" "+entry.category+" "+entry.hint).toLocaleLowerCase("de").includes(query));
+        button.hidden=!match;
+        if(match)groupVisible++;
+      });
+      group.hidden=groupVisible===0;
+      visible+=groupVisible;
+    });
+    var empty=panel.querySelector("[data-hde-menu-empty]");
+    if(empty)empty.hidden=visible!==0;
+  }
+  function renderAppMenu(win,panel) {
+    if(!win||!panel)return;
+    var appId=menuAppId(win),titleNode=win.querySelector(".win-title-pro,.win-title,.titlebar .title,.haldo-win-title");
+    var title=menuText(titleNode&&titleNode.textContent)||"HalDo App";
+    panel.textContent="";
+    panel.__hdeMenuEntries=buildAppMenuEntries(win);
+
+    var head=document.createElement("div");head.className="hde-app-menu-head";
+    var identity=document.createElement("div");identity.className="hde-app-menu-identity";
+    var currentPhoto=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getForApp==="function"
+      ? H.PersonalPhotoLibrary.getForApp(appId) : null;
+    var portrait=document.createElement("img");
+    portrait.className="hde-app-menu-portrait";
+    portrait.setAttribute("data-avatar-photo","");
+    portrait.setAttribute("data-avatar-app",appId);
+    portrait.setAttribute("data-personal-photo-decorative","true");
+    portrait.alt="";
+    if(currentPhoto)portrait.src=currentPhoto.src;
+    var copy=document.createElement("div");copy.className="hde-app-menu-title";
+    var eyebrow=document.createElement("small");eyebrow.textContent="APP-MENÜ · FUNKTIONEN A–Z";
+    var appTitle=document.createElement("strong");appTitle.textContent=title;
+    var appCaption=document.createElement("span");appCaption.textContent="Bereiche, Schnellaktionen und Fenster";
+    copy.appendChild(eyebrow);copy.appendChild(appTitle);copy.appendChild(appCaption);
+    identity.appendChild(portrait);identity.appendChild(copy);
+    var close=document.createElement("button");close.type="button";close.className="hde-app-menu-close";
+    close.textContent="×";close.title="Menü schließen";close.setAttribute("aria-label","App-Menü schließen");
+    close.setAttribute("data-hde-app-menu-close","");
+    head.appendChild(identity);head.appendChild(close);panel.appendChild(head);
+
+    if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.list==="function"){
+      var photoSection=document.createElement("section");photoSection.className="hde-app-menu-photos";
+      var photoHeading=document.createElement("div");photoHeading.className="hde-app-menu-section-title";
+      photoHeading.textContent="Persönliches Foto dieser App";
+      photoSection.appendChild(photoHeading);
+      var photoGrid=document.createElement("div");photoGrid.className="hde-app-menu-photo-grid";
+      var selected=currentPhoto&&currentPhoto.id;
+      H.PersonalPhotoLibrary.list().forEach(function(photo) {
+        var choice=document.createElement("button");choice.type="button";choice.className="hde-app-menu-photo";
+        choice.setAttribute("data-hde-photo-choice",photo.id);
+        choice.setAttribute("aria-label",photo.label);
+        choice.setAttribute("aria-pressed",String(photo.id===selected));
+        choice.title=photo.label;
+        var image=document.createElement("img");image.src=photo.src;image.alt="";
+        image.loading="lazy";image.decoding="async";
+        var label=document.createElement("span");label.textContent=photo.label;
+        choice.appendChild(image);choice.appendChild(label);photoGrid.appendChild(choice);
+      });
+      var reset=document.createElement("button");reset.type="button";reset.className="hde-app-menu-photo-reset";
+      reset.textContent="App-Standardbild wiederherstellen";reset.setAttribute("data-hde-photo-reset","");
+      var overrides=typeof H.PersonalPhotoLibrary.getAppPhotoOverrides==="function"?H.PersonalPhotoLibrary.getAppPhotoOverrides():{};
+      reset.hidden=!Object.prototype.hasOwnProperty.call(overrides,appId);
+      photoSection.appendChild(photoGrid);photoSection.appendChild(reset);panel.appendChild(photoSection);
+    }
+
+    var searchLabel=document.createElement("label");searchLabel.className="hde-app-menu-search-label";
+    searchLabel.textContent="Menü durchsuchen";
+    var search=document.createElement("input");search.type="search";search.className="hde-app-menu-search";
+    search.placeholder="Funktion, Bereich oder Aktion …";search.setAttribute("aria-label","App-Funktionen A bis Z durchsuchen");
+    search.setAttribute("data-hde-menu-search","");
+    searchLabel.appendChild(search);panel.appendChild(searchLabel);
+
+    var list=document.createElement("div");list.className="hde-app-menu-list";
+    var byGroup=Object.create(null);
+    panel.__hdeMenuEntries.forEach(function(entry,index) {
+      if(!byGroup[entry.category]) {
+        var section=document.createElement("section");section.className="hde-app-menu-group";
+        section.setAttribute("data-hde-menu-group",entry.category);
+        var heading=document.createElement("h4");heading.textContent=entry.category;
+        section.appendChild(heading);byGroup[entry.category]=section;list.appendChild(section);
+      }
+      var action=document.createElement("button");action.type="button";action.className="hde-app-menu-item";
+      action.setAttribute("data-hde-app-menu-item",String(index));
+      action.setAttribute("aria-label",entry.label+(entry.disabledReason?". "+entry.disabledReason:""));
+      action.disabled=entry.disabled;
+      var textNode=document.createElement("span");textNode.className="hde-app-menu-item-label";textNode.textContent=entry.label;
+      action.appendChild(textNode);
+      if(entry.hint||entry.disabledReason){
+        var hint=document.createElement("small");hint.textContent=entry.disabledReason||entry.hint;action.appendChild(hint);
+      }
+      byGroup[entry.category].appendChild(action);
+    });
+    panel.appendChild(list);
+    var empty=document.createElement("p");empty.className="hde-app-menu-empty";
+    empty.setAttribute("data-hde-menu-empty","");empty.hidden=true;
+    empty.textContent="Keine passende Funktion gefunden.";
+    panel.appendChild(empty);
+    var note=document.createElement("div");note.className="hde-app-menu-status";
+    note.setAttribute("data-hde-menu-status","");note.setAttribute("role","status");note.setAttribute("aria-live","polite");
+    panel.appendChild(note);
+
+  }
+  function registerAppMenuItems(appId,items) {
+    var key=normalizeAppKey(appId);
+    if(!key||!Array.isArray(items))return false;
+    APP_MENU_REGISTRY[key]=items.slice(0,80).filter(function(item) {
+      return item&&typeof item==="object"&&menuText(item.label)&&
+        (!item.targetSelector||typeof item.targetSelector==="string")&&
+        (!item.tabSelector||typeof item.tabSelector==="string")&&
+        (!item.focusSelector||typeof item.focusSelector==="string");
+    }).map(function(item) {
+      return {
+        id:menuText(item.id),label:menuText(item.label),category:menuText(item.category)||"Schnellaktionen",
+        hint:menuText(item.hint),disabledReason:menuText(item.disabledReason),
+        targetSelector:item.targetSelector||"",tabSelector:item.tabSelector||"",focusSelector:item.focusSelector||"",
+        isEnabled:typeof item.isEnabled==="function"?item.isEnabled:null,
+        enabled:item.enabled!==false,type:"app"
+      };
+    });
+    var layer=document.getElementById("winLayer");
+    if(layer)layer.querySelectorAll(".window,.win-pro").forEach(function(win) {
+      if(menuAppId(win)===key){
+        var panel=win.querySelector("[data-hde-window-menu-panel]");
+        if(panel&&!panel.hidden)renderAppMenu(win,panel);
+      }
+    });
+    return true;
+  }
+  function refreshAppMenu(winOrId) {
+    var win=typeof winOrId==="string"?document.getElementById(winOrId):winOrId;
+    var panel=win&&win.querySelector&&win.querySelector("[data-hde-window-menu-panel]");
+    if(!win||!panel)return false;
+    renderAppMenu(win,panel);
+    return true;
+  }
   function bindWindowMenu(win, header) {
     var controls = getWindowControlGroup(win,header);
     var button = win.querySelector("[data-hde-window-menu-button]");
@@ -513,52 +886,121 @@
       button.type = "button";
       button.className = win.classList.contains("win-pro") ? "wc-btn hde-window-menu-button" : "win-btn hde-window-menu-button";
       button.textContent = "☰";
-      button.title = "Fenstermenü";
-      button.setAttribute("aria-label","Fenstermenü öffnen");
-      button.setAttribute("aria-haspopup","true");
+      button.title = "App-Menü und Fensterfunktionen";
+      button.setAttribute("aria-label","App-Menü und Fensterfunktionen öffnen");
+      button.setAttribute("aria-haspopup","dialog");
       button.setAttribute("aria-expanded","false");
       button.setAttribute("data-hde-window-menu-button","");
       button.addEventListener("mousedown",function(event){event.preventDefault();event.stopPropagation();});
       button.addEventListener("touchstart",function(event){event.stopPropagation();},{passive:true});
       button.addEventListener("click",function(event){
         event.preventDefault();event.stopPropagation();
+        bringWindowToFront(win);
         var menu=win.querySelector("[data-hde-window-menu-panel]");
         if(!menu)return;
         menu.hidden=!menu.hidden;
         button.setAttribute("aria-expanded",String(!menu.hidden));
+        if(!menu.hidden){
+          renderAppMenu(win,menu);
+          var search=menu.querySelector("[data-hde-menu-search]");if(search)search.focus();
+        }
       });
       controls.insertBefore(button,controls.firstChild);
     }
     var panel=win.querySelector("[data-hde-window-menu-panel]");
     if(!panel){
-      panel=document.createElement("div");
+      panel=document.createElement("section");
       panel.className="hde-window-menu-panel";
       panel.hidden=true;
-      panel.setAttribute("role","menu");
-      panel.setAttribute("aria-label","Fenstermenü");
+      panel.setAttribute("role","dialog");
+      panel.setAttribute("aria-label","App-Menü und Fensterfunktionen");
       panel.setAttribute("data-hde-window-menu-panel","");
-      panel.innerHTML='<button type="button" role="menuitem" data-hde-window-menu-action="front">Fenster nach vorn holen</button><button type="button" role="menuitem" data-hde-window-menu-action="fit">Arbeitsfläche anpassen</button>';
       win.appendChild(panel);
     }
     if(panel.dataset.hdeBound!=="true"){
-      panel.addEventListener("click",function(event){
-        var action=event.target&&event.target.closest?event.target.closest("[data-hde-window-menu-action]"):null;
-        if(!action)return;
-        if(action.dataset.hdeWindowMenuAction==="front"){
-          var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
-          var highest=windows.reduce(function(value,item){
-            var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
-            return Number.isFinite(z)?Math.max(value,z):value;
-          },0);
-          windows.forEach(function(item){item.classList.toggle("active",item===win);});
-          win.style.zIndex=String(highest+1);
-        } else if(action.dataset.hdeWindowMenuAction==="fit") {
-          fitWindow(win,win.dataset.haldoMaximized==="true");
-        }
-        panel.hidden=true;
-        button.setAttribute("aria-expanded","false");
-      });
       panel.dataset.hdeBound="true";
+      panel.addEventListener("input",function(event) {
+        if(event.target&&event.target.matches("[data-hde-menu-search]"))applyAppMenuFilter(panel);
+      });
+      panel.addEventListener("click",function(event) {
+        var closeButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-close]"):null;
+        if(closeButton){panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();return;}
+        var photoButton=event.target&&event.target.closest?event.target.closest("[data-hde-photo-choice]"):null;
+        if(photoButton&&panel.contains(photoButton)){
+          var photoApi=H.PersonalPhotoLibrary,photoId=photoButton.getAttribute("data-hde-photo-choice");
+          if(!photoApi||typeof photoApi.selectForApp!=="function"){
+            var status=panel.querySelector("[data-hde-menu-status]");if(status)status.textContent="Die app-spezifische Fotoauswahl ist nicht verfügbar.";
+            return;
+          }
+          var chosen=photoApi.selectForApp(menuAppId(win),photoId);
+          if(!chosen){
+            var failed=panel.querySelector("[data-hde-menu-status]");if(failed)failed.textContent="Das Foto konnte für diese App nicht gespeichert werden.";
+            return;
+          }
+          panel.querySelectorAll("[data-hde-photo-choice]").forEach(function(item){item.setAttribute("aria-pressed",String(item===photoButton));});
+          var resetButton=panel.querySelector("[data-hde-photo-reset]");if(resetButton)resetButton.hidden=false;
+          var photoStatus=panel.querySelector("[data-hde-menu-status]");if(photoStatus)photoStatus.textContent=chosen.label+" wurde für diese App gespeichert.";
+          return;
+        }
+        var photoReset=event.target&&event.target.closest?event.target.closest("[data-hde-photo-reset]"):null;
+        if(photoReset){
+          if(H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.resetForApp&&H.PersonalPhotoLibrary.resetForApp(menuAppId(win))){
+            renderAppMenu(win,panel);
+            button.setAttribute("aria-expanded","true");
+          }else{
+            var resetStatus=panel.querySelector("[data-hde-menu-status]");if(resetStatus)resetStatus.textContent="Das Standardfoto konnte nicht wiederhergestellt werden.";
+          }
+          return;
+        }
+        var itemButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-item]"):null;
+        if(!itemButton||!panel.contains(itemButton)||itemButton.disabled)return;
+        var index=Number(itemButton.dataset.hdeAppMenuItem);
+        var entry=panel.__hdeMenuEntries&&panel.__hdeMenuEntries[index];
+        if(!entry)return;
+        panel.hidden=true;button.setAttribute("aria-expanded","false");
+        var run=function(){
+          if(entry.type==="system"){
+            if(entry.action==="front"){
+              bringWindowToFront(win);
+            }else if(entry.action==="fit"){
+              fitWindow(win,win.dataset.haldoMaximized==="true");
+            }else if(entry.action==="appearance"){
+              var appPanel=win.querySelector("[data-hde-app-settings-panel]");
+              if(appPanel){appPanel.hidden=false;syncAppSettingsPanel(win);}
+            }else if(entry.action==="minimize"){
+              var minButton=win.querySelector(".wc-min,.win-btn.min,[data-act='min']");if(minButton)minButton.click();
+            }else if(entry.action==="maximize"){
+              var maxButton=win.querySelector("[data-haldo-window-maximize]");if(maxButton)maxButton.click();
+            }else if(entry.action==="close"){
+              var closeControl=win.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close');if(closeControl)closeControl.click();
+            }
+            return;
+          }
+          var target=entry.target&&entry.target.isConnected?entry.target:null;
+          if(entry.tabTarget&&entry.tabTarget.isConnected)entry.tabTarget.click();
+          else if(entry.tabSelector){var tab=queryMenuTarget(win,entry.tabSelector);if(tab&&!menuTargetDisabled(tab))tab.click();}
+          function activateTarget(){
+            target=target&&target.isConnected?target:queryMenuTarget(win,entry.targetSelector);
+            if(entry.focusTarget&&entry.focusTarget.isConnected)target=entry.focusTarget;
+            else if(entry.focusSelector)target=queryMenuTarget(win,entry.focusSelector);
+            if(!target||menuTargetDisabled(target))return;
+            if(entry.focusSelector||entry.focusTarget){
+              if(typeof target.focus==="function")target.focus();
+              if(typeof target.scrollIntoView==="function")target.scrollIntoView({block:"nearest"});
+            }else{
+              target.click();
+            }
+          }
+          if(entry.tabTarget||entry.tabSelector)window.setTimeout(activateTarget,55);
+          else activateTarget();
+        };
+        run();
+      });
+      panel.addEventListener("keydown",function(event) {
+        if(event.key==="Escape"){
+          panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();
+        }
+      });
     }
   }
   function normalizeWindowControls(win, header) {
@@ -1204,11 +1646,11 @@
       };
       wrappedOpen.__haldoExperienceWrapped = true; H.Win.open = wrappedOpen;
     }
-    console.info("[HalDo Experience] v1.3.0 bereit · elf Stilvarianten mit Glasoptionen · gemeinsame obere Fenstersteuerung links/rechts · adaptive App-Fenster.");
+    console.info("[HalDo Experience] v1.5.0 bereit · App-Menü A–Z · elf Stilvarianten mit Glasoptionen · gemeinsame obere Fenstersteuerung links/rechts · adaptive App-Fenster.");
   }
 
   var API = {
-    version: "1.4.0", open: openPanel, close: closePanel, setStyle: setStyle,
+    version: "1.5.0", open: openPanel, close: closePanel, setStyle: setStyle,
     setDensity: setDensity, setWindowFill: setWindowFill, setWindowDock: setWindowDock,
     getSettings: function () { return Object.assign({}, settings, {appOverrides:Object.assign({},settings.appOverrides)}); },
     setWindowRail: setWindowRail,
@@ -1225,6 +1667,7 @@
     presets: PRESETS, personas: ROLES
   };
   H.Experience = API; H.Appearance = API;
+  H.AppMenu = Object.freeze({version:"1.0.0",register:registerAppMenuItems,refresh:refreshAppMenu});
   /* This script is loaded after the complete shell markup, so install synchronously.
      This guarantees the window adapter exists before any user can launch an app. */
   init();

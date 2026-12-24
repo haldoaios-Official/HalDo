@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -47,12 +49,68 @@ const server = http.createServer(async (req, res) => {
 });
 
 let browser;
+let videoFixtureDir=null;
 const checks = [];
 const pageErrors = [];
 function pass(message) {
   checks.push(message);
   console.log('PASS ' + message);
 }
+function readMidiVlq(bytes,cursor,end) {
+  let value=0,byte=0,count=0;
+  do {
+    assert.ok(cursor.index<end,'MIDI variable-length value must stay inside its track.');
+    byte=bytes[cursor.index++];
+    value=(value<<7)|(byte&0x7f);
+    count++;
+    assert.ok(count<=4,'MIDI variable-length values may use at most four bytes.');
+  } while(byte&0x80);
+  return value;
+}
+function inspectStandardMidi(bytes) {
+  assert.equal(bytes.toString('ascii',0,4),'MThd','MIDI output must begin with the Standard MIDI header.');
+  assert.equal(bytes.readUInt32BE(4),6,'MIDI header length must be six bytes.');
+  const format=bytes.readUInt16BE(8);
+  const trackCount=bytes.readUInt16BE(10);
+  const tracks=[];
+  let offset=14;
+  for(let trackIndex=0;trackIndex<trackCount;trackIndex++){
+    assert.equal(bytes.toString('ascii',offset,offset+4),'MTrk','Every declared MIDI track must have an MTrk chunk.');
+    const length=bytes.readUInt32BE(offset+4);
+    const end=offset+8+length;
+    assert.ok(end<=bytes.length,'MIDI track chunk must stay inside the downloaded file.');
+    const cursor={index:offset+8};
+    let name='',noteOns=0;
+    while(cursor.index<end){
+      readMidiVlq(bytes,cursor,end);
+      const status=bytes[cursor.index++];
+      if(status===0xFF){
+        const type=bytes[cursor.index++];
+        const size=readMidiVlq(bytes,cursor,end);
+        assert.ok(cursor.index+size<=end,'MIDI meta event must stay inside its track.');
+        if(type===0x03)name=bytes.toString('ascii',cursor.index,cursor.index+size);
+        cursor.index+=size;
+      }else if(status===0xF0||status===0xF7){
+        const size=readMidiVlq(bytes,cursor,end);
+        cursor.index+=size;
+      }else{
+        assert.ok(status>=0x80,'MIDI event must have an explicit status byte.');
+        const command=status&0xF0;
+        const dataLength=command===0xC0||command===0xD0?1:2;
+        assert.ok(cursor.index+dataLength<=end,'MIDI channel event must stay inside its track.');
+        const first=bytes[cursor.index++];
+        const second=dataLength===2?bytes[cursor.index++]:0;
+        if(command===0x90&&second>0)noteOns++;
+      }
+    }
+    assert.equal(cursor.index,end,'MIDI parser must finish exactly at the end of each track.');
+    tracks.push({name,noteOns});
+    offset=end;
+  }
+  assert.equal(offset,bytes.length,'MIDI file must not contain unexpected trailing bytes.');
+  return {format,trackCount,tracks};
+}
+
 
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -148,6 +206,174 @@ try {
   assert.ok(musicWindowId,'Music Studio root must resolve its actual .win-pro owner.');
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
     'The real production host must not be mistaken for the legacy .window host.');
+
+  const musicWindow=page.locator('.win-pro[id="'+musicWindowId+'"]');
+  const musicMenuButton=musicWindow.locator('[data-hde-window-menu-button]');
+  await musicMenuButton.click();
+  const musicAppMenu=musicWindow.locator('[data-hde-window-menu-panel]');
+  await musicAppMenu.waitFor({state:'visible'});
+  const creationMenu=musicAppMenu.locator('[data-hde-menu-group="Erstellen"]');
+  await creationMenu.waitFor({state:'visible'});
+  assert.equal(await creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Instrumental-Entwurf lokal bauen'}).count(),1);
+  const localSketchMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Instrumental-Entwurf lokal bauen'});
+  const aiLyricsMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Liedtext schreiben'});
+  const aiAudioMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Song-Audio generieren'});
+  assert.equal(await localSketchMenuAction.isDisabled(),false,
+    'The local sketch must remain available without a connected AI provider.');
+  assert.equal(await aiLyricsMenuAction.isDisabled(),true,
+    'AI lyrics must be unavailable when no secure Lyrics backend is configured.');
+  assert.equal(await aiAudioMenuAction.isDisabled(),true,
+    'AI audio must be unavailable when no secure provider is configured.');
+  assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend verbunden/);
+  assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
+  assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
+  const sequencerMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.equal(sequencerMenuLabels.some(label=>/(Kick|Snare|Hi-Hat|Bass) Schritt \d+/i.test(label)),false,
+    'Individual sequencer steps must remain in the editor grid, not appear as hundreds of A-Z menu actions.');
+  assert.ok(sequencerMenuLabels.length<60,'The Sequencer app menu must list app commands, not every step cell.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicRoot.locator('[data-tab="piano"]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  const pianoMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.equal(pianoMenuLabels.some(label=>/^C(?:3|4|5) Schritt \d+/i.test(label)),false,
+    'Individual piano-roll notes must remain in the editor grid, not appear as separate A-Z menu entries.');
+  assert.ok(pianoMenuLabels.some(label=>label.includes('MIDI exportieren')),
+    'The real MIDI export action must remain discoverable even while the Piano Roll tab is active.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  const confirmHandler=async dialog=>{
+    if(dialog.type()==='confirm'&&/Eine neue Songskizze/.test(dialog.message()))await dialog.accept();
+    else await dialog.dismiss();
+  };
+  page.on('dialog',confirmHandler);
+  await localSketchMenuAction.click();
+  page.off('dialog',confirmHandler);
+  await musicAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.songDraft?.lastMode==='local-instrumental',null,{timeout:10000});
+  const localMenuSketch=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.ok(localMenuSketch.patterns.length>=5,'The local song command must create real editable patterns in the project.');
+  assert.equal(localMenuSketch.arrangement.length,8,'The local song command must create an eight-bar arrangement.');
+  assert.equal(localMenuSketch.songDraft.lastMode,'local-instrumental');
+  await musicRoot.locator('[data-tab="song"]').click();
+  pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
+
+  // The generated local song must be playable in the real browser audio engine,
+  // then the same eight-bar arrangement must export as a valid WAV through ☰.
+  await page.evaluate(() => {
+    const NativeAudioContext=window.AudioContext||window.webkitAudioContext;
+    window.__haldoOriginalAudioContext=window.AudioContext;
+    window.__haldoHadAudioContext=typeof window.AudioContext==='function';
+    window.__haldoLocalSketchAudioContexts=[];
+    function TrackedAudioContext(...args){
+      const context=new NativeAudioContext(...args);
+      window.__haldoLocalSketchAudioContexts.push(context);
+      return context;
+    }
+    TrackedAudioContext.prototype=NativeAudioContext.prototype;
+    Object.setPrototypeOf(TrackedAudioContext,NativeAudioContext);
+    window.AudioContext=TrackedAudioContext;
+  });
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  await musicRoot.locator('#hdms-play').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Arrangement läuft'}).waitFor({timeout:10000});
+  const localSketchPlayback=await page.evaluate(()=>
+    window.__haldoLocalSketchAudioContexts.map(context=>context.state)
+  );
+  assert.ok(localSketchPlayback.includes('running'),
+    'The local sketch must start a real running Web Audio context: '+JSON.stringify(localSketchPlayback));
+  await musicRoot.locator('#hdms-stop').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor({timeout:5000});
+  await page.evaluate(() => {
+    if(window.__haldoHadAudioContext)window.AudioContext=window.__haldoOriginalAudioContext;
+    else delete window.AudioContext;
+    delete window.__haldoOriginalAudioContext;
+    delete window.__haldoHadAudioContext;
+    delete window.__haldoLocalSketchAudioContexts;
+  });
+  const wavDownloadPromise=page.waitForEvent('download',{timeout:30000});
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('WAV-Mixdown exportieren');
+  const wavMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await wavMenuAction.count(),1,
+    'The cross-tab WAV command must be searchable from the common Music Studio menu.');
+  assert.equal(await wavMenuAction.isDisabled(),false,
+    'The generated eight-bar arrangement must make the real WAV export available.');
+  await wavMenuAction.click();
+  const wavDownload=await wavDownloadPromise;
+  assert.match(wavDownload.suggestedFilename(),/\.wav$/i,
+    'The common menu must invoke the actual WAV exporter.');
+  const wavPath=await wavDownload.path();
+  assert.ok(wavPath,'The WAV exporter must produce a downloadable local file.');
+  const wavBytes=await fs.readFile(wavPath);
+  assert.equal(wavBytes.toString('ascii',0,4),'RIFF','WAV output must begin with a RIFF container header.');
+  assert.equal(wavBytes.toString('ascii',8,12),'WAVE','WAV output must declare a WAVE format chunk.');
+  assert.ok(wavBytes.length>44,'WAV output must contain audio data beyond its 44-byte header.');
+  const wavProbeOutput=execFileSync('ffprobe',[
+    '-v','error',
+    '-select_streams','a:0',
+    '-show_entries','stream=codec_name,sample_rate,channels,bits_per_sample',
+    '-show_entries','format=duration,size',
+    '-of','json',
+    wavPath
+  ],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const wavProbe=JSON.parse(wavProbeOutput);
+  const wavStream=(wavProbe.streams||[])[0];
+  assert.ok(wavStream,'The exported WAV must contain a real audio stream.');
+  assert.equal(wavStream.codec_name,'pcm_s16le','WAV output must use 16-bit PCM audio.');
+  assert.equal(String(wavStream.sample_rate),'44100','WAV output must use the declared 44.1 kHz render rate.');
+  assert.equal(wavStream.channels,2,'WAV output must be stereo.');
+  assert.equal(wavStream.bits_per_sample,16,'WAV output must contain 16-bit samples.');
+  assert.ok(Number(wavProbe.format?.duration)>0,'WAV container must report a positive duration.');
+  assert.ok(Number(wavProbe.format?.size)>44,'FFprobe must identify audio data beyond the WAV header.');
+  const sampleBytes=wavBytes.length-44;
+  assert.ok(sampleBytes>0&&sampleBytes%4===0,
+    'Stereo 16-bit PCM payload must contain complete interleaved audio frames.');
+  let peakSample=0,squaredSampleTotal=0,sampleCount=0;
+  for(let offset=44;offset+1<wavBytes.length;offset+=2){
+    const sample=wavBytes.readInt16LE(offset);
+    peakSample=Math.max(peakSample,Math.abs(sample));
+    squaredSampleTotal+=sample*sample;
+    sampleCount++;
+  }
+  const rmsSample=Math.sqrt(squaredSampleTotal/Math.max(1,sampleCount));
+  assert.ok(peakSample>0&&rmsSample>1,
+    'The exported WAV must contain a measurable non-silent musical signal; peak='+peakSample+', RMS='+rmsSample.toFixed(2)+'.');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-i',wavPath,'-f','null','-'
+  ],{stdio:'pipe'});
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
+  pass('Music Studio: WAV enthält 44,1-kHz-Stereo-PCM, ein messbares Musiksignal und decodiert vollständig mit FFmpeg.');
+
+  const midiDownloadPromise=page.waitForEvent('download',{timeout:15000});
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('MIDI exportieren');
+  const midiMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await midiMenuAction.count(),1,
+    'The shared A–Z menu must expose the cross-tab MIDI exporter.');
+  assert.equal(await midiMenuAction.isDisabled(),false);
+  await midiMenuAction.click();
+  const midiDownload=await midiDownloadPromise;
+  assert.match(midiDownload.suggestedFilename(),/\.mid$/i,
+    'The common menu must invoke the actual Standard MIDI exporter.');
+  const midiPath=await midiDownload.path();
+  assert.ok(midiPath,'MIDI exporter must provide a local file.');
+  const midiBytes=await fs.readFile(midiPath);
+  const midiInspection=inspectStandardMidi(midiBytes);
+  assert.equal(midiInspection.format,1,'Sequencer and Piano Roll data must be exported as a multi-track Standard MIDI file.');
+  assert.equal(midiInspection.trackCount,9,'The MIDI file must contain one tempo track plus all eight studio lanes.');
+  const exportedTracks=Object.fromEntries(midiInspection.tracks.map(track=>[track.name,track]));
+  assert.deepEqual(midiInspection.tracks.map(track=>track.name),
+    ['Tempo','Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll'],
+    'Every real studio lane must have its own correctly named MIDI track.');
+  for(const name of ['Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll']){
+    assert.ok(exportedTracks[name].noteOns>0,'The generated arrangement must export real note events for '+name+'.');
+  }
+  await musicRoot.locator('#hdms-status').filter({hasText:'MIDI-Datei exportiert'}).waitFor({timeout:5000});
+  pass('Music Studio: A–Z-MIDI-Export enthält Tempo, alle acht Sequencer-/Piano-Roll-Spuren und echte Note-On-Events.');
 
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
@@ -390,6 +616,169 @@ try {
   assert.equal(await videoCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
   assert.ok(await videoCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
     'The Video Studio crew must load its real personal portrait while keeping the original logo separate.');
+
+  const videoWindowIdForMenu=await videoRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(videoWindowIdForMenu,'Video Studio must keep one shared Pro window for its app menu.');
+  const videoWindowForMenu=page.locator('.win-pro[id="'+videoWindowIdForMenu+'"]');
+  const videoMenuButton=videoWindowForMenu.locator('[data-hde-window-menu-button]');
+  await videoMenuButton.waitFor({state:'visible',timeout:5000});
+  await videoMenuButton.click();
+  const videoAppMenu=videoWindowForMenu.locator('[data-hde-window-menu-panel]');
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  const videoMenuLabels=await videoAppMenu.locator('[data-hde-app-menu-item]').allTextContents();
+  for(const label of ['Videos importieren','Projektdatei sichern','Projektdatei öffnen','Ausgewählten Clip abspielen',
+    'Gesamte Filmvorschau starten','Videovorschau stoppen','Video als WebM exportieren','Titeltext bearbeiten',
+    'Titelposition einstellen','Projektnamen bearbeiten']){
+    assert.ok(videoMenuLabels.some(item=>item.includes(label)),
+      'Video Studio app menu must expose its real action: '+label);
+  }
+  assert.equal(await videoAppMenu.locator('[data-hde-menu-group="Timeline"]').count(),0,
+    'The empty Timeline group must not be shown before a clip exists.');
+  const unavailableVideoExport=videoAppMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Video als WebM exportieren'});
+  assert.equal(await unavailableVideoExport.isDisabled(),true,
+    'WebM export must stay unavailable until at least one fully available source clip exists.');
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Titeltext bearbeiten');
+  const editVideoTitle=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await editVideoTitle.count(),1,'The Video Studio menu search must isolate the real title editor action.');
+  await editVideoTitle.click();
+  await page.waitForFunction(()=>document.activeElement?.id==='hdvs-title-text',null,{timeout:5000});
+  const videoProjectDownloadPromise=page.waitForEvent('download');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Projektdatei sichern');
+  await videoAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  const videoProjectDownload=await videoProjectDownloadPromise;
+  assert.match(videoProjectDownload.suggestedFilename(),/\.haldo-video\.json$/,
+    'The real Video Studio app-menu save action must export its project JSON.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Videos importieren');
+  await page.evaluate(()=>{
+    const input=document.querySelector('.hdvs-root #hdvs-files');
+    window.__haldoVideoMenuImportClicks=0;
+    input.click=function(){window.__haldoVideoMenuImportClicks++;};
+  });
+  await videoAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await page.evaluate(()=>window.__haldoVideoMenuImportClicks),1,
+    'The Video Studio app-menu import action must invoke the existing local file chooser control exactly once.');
+  await page.evaluate(()=>{
+    const input=document.querySelector('.hdvs-root #hdvs-files');
+    if(input)delete input.click;
+    delete window.__haldoVideoMenuImportClicks;
+  });
+  pass('Video Studio App-Menü: Import, Projektdatei, Wiedergabe, Exportstatus und Titelbearbeitung führen zu echten vorhandenen Aktionen; leere Timeline-Gruppen werden verborgen.');
+
+  // Reuse the deterministic FFmpeg fixture from the focused Media Studio
+  // suite. It contains both VP8 video and Opus audio, avoiding MediaRecorder
+  // timing differences in a second browser-generated source file.
+  videoFixtureDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-video-menu-'));
+  const videoFixturePath=path.join(videoFixtureDir,'haldo-menu-source.webm');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-y',
+    '-f','lavfi','-i','testsrc2=size=320x180:rate=12',
+    '-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=1.2',
+    '-map','0:v:0','-map','1:a:0','-t','1.2',
+    '-c:v','libvpx','-deadline','realtime','-cpu-used','8',
+    '-b:v','500k','-pix_fmt','yuv420p','-g','12',
+    '-c:a','libopus','-b:a','64k','-f','webm',videoFixturePath
+  ],{stdio:'pipe'});
+  const videoFixtureBytes=await fs.readFile(videoFixturePath);
+  assert.ok(videoFixtureBytes.length>1000,'The deterministic WebM source fixture must contain actual media data.');
+  assert.equal(videoFixtureBytes.readUInt32BE(0),0x1A45DFA3,
+    'The deterministic source fixture must contain a WebM/EBML header.');
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-valid-test-video.webm',
+    mimeType:'video/webm',
+    buffer:videoFixtureBytes
+  });
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert: haldo-valid-test-video.webm'}).waitFor({timeout:15000});
+  const validVideoClip=videoRoot.locator('.hdvs-clip').filter({hasText:'haldo-valid-test-video.webm'});
+  await validVideoClip.waitFor({state:'visible'});
+  assert.equal(await validVideoClip.locator('.hdvs-missing').count(),0,
+    'The deterministic FFmpeg WebM source must decode as a valid timeline clip.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Video als WebM exportieren');
+  const videoExportMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await videoExportMenuAction.count(),1);
+  assert.equal(await videoExportMenuAction.isDisabled(),false,
+    'A successfully decoded local clip must enable the actual WebM exporter.');
+  const videoDownloadPromise=page.waitForEvent('download',{timeout:30000});
+  await videoExportMenuAction.click();
+  await videoRoot.locator('#hdvs-export').waitFor({state:'attached'});
+  await page.waitForFunction(()=>document.querySelector('.hdvs-root #hdvs-export')?.disabled===true||
+    /Videoexport fehlgeschlagen:/.test(document.querySelector('.hdvs-root #hdvs-status')?.textContent||''),
+    null,{timeout:10000});
+  const exportStartState=await videoRoot.locator('#hdvs-status').innerText();
+  assert.ok(!exportStartState.includes('Videoexport fehlgeschlagen:'),
+    'The WebM export must start rather than fail before rendering: '+exportStartState);
+  const exportedVideo=await videoDownloadPromise;
+  assert.match(exportedVideo.suggestedFilename(),/\.webm$/i);
+  const exportedVideoPath=await exportedVideo.path();
+  assert.ok(exportedVideoPath,'Video Studio must provide a local WebM download.');
+  const exportedVideoBytes=await fs.readFile(exportedVideoPath);
+  assert.deepEqual(Array.from(exportedVideoBytes.subarray(0,4)),[0x1a,0x45,0xdf,0xa3],
+    'Export output must have the EBML/WebM container signature.');
+  assert.ok(exportedVideoBytes.length>1000,'Exported WebM must contain real media data.');
+  const probeOutput=execFileSync('ffprobe',[
+    '-v','error',
+    '-show_entries','stream=codec_type,codec_name,width,height',
+    '-show_entries','format=format_name,size',
+    '-of','json',
+    exportedVideoPath
+  ],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const probe=JSON.parse(probeOutput);
+  const videoStream=(probe.streams||[]).find(stream=>stream.codec_type==='video');
+  const audioStream=(probe.streams||[]).find(stream=>stream.codec_type==='audio');
+  assert.ok(videoStream,'The exported WebM must contain a real video stream.');
+  assert.ok(audioStream,'The exported WebM must retain the source clip audio stream.');
+  assert.ok(videoStream.width===1280&&videoStream.height===720,
+    'The WebM export must use the declared 1280×720 render canvas: '+JSON.stringify(videoStream));
+  assert.match(String(probe.format?.format_name||''),/matroska|webm/i,
+    'FFprobe must recognize the exported container as Matroska/WebM.');
+  assert.ok(Number(probe.format?.size)>1000,
+    'FFprobe must identify a non-empty WebM container.');
+  const videoPacketOutput=execFileSync('ffprobe',[
+    '-v','error','-select_streams','v:0','-show_packets',
+    '-show_entries','packet=pts_time,duration_time','-of','json',exportedVideoPath
+  ],{encoding:'utf8'});
+  const videoPackets=JSON.parse(videoPacketOutput).packets||[];
+  const videoTimelineSeconds=videoPackets.reduce((last,packet)=>Math.max(last,
+    Number(packet.pts_time)+Math.max(0,Number(packet.duration_time)||0)),0);
+  assert.ok(videoPackets.length>=3&&videoTimelineSeconds>=0.1,
+    'The WebM export must contain at least three timestamped video packets spanning 100 ms ('+
+    videoPackets.length+' packets, '+videoTimelineSeconds.toFixed(3)+' s).');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-xerror','-i',exportedVideoPath,
+    '-map','0:v:0','-map','0:a:0','-f','null','-'
+  ],{stdio:'pipe'});
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:15000});
+  pass('Video Studio: WebM wird nach dem A–Z-Export mit FFprobe auf echte 1280×720-Bild- und Tonspuren geprüft und von FFmpeg vollständig decodiert.');
+
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip abspielen');
+  const playVideoMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await playVideoMenuAction.count(),1);
+  assert.equal(await playVideoMenuAction.isDisabled(),false,
+    'The imported and selected clip must be playable from the common A–Z menu.');
+  await playVideoMenuAction.click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Clip-Vorschau: haldo-valid-test-video.webm'}).waitFor({timeout:10000});
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),false,
+    'The menu command must start real HTMLVideoElement playback.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Videovorschau stoppen');
+  const stopVideoMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await stopVideoMenuAction.count(),1);
+  assert.equal(await stopVideoMenuAction.isDisabled(),false,
+    'The stop command must be enabled while a video preview is playing.');
+  await stopVideoMenuAction.click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor({timeout:5000});
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),true,
+    'The menu stop command must pause the real source video.');
+  pass('Video Studio: Clip-Wiedergabe und Stopp werden über das gemeinsame A–Z-App-Menü ausgeführt.');
+
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
   assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
@@ -838,5 +1227,6 @@ try {
   console.log('RESULT ' + checks.length + '/' + checks.length + ' echte HalDo-Haupt-Shell-Integrationschecks bestanden.');
 } finally {
   if (browser) await browser.close();
+  if (videoFixtureDir) await fs.rm(videoFixtureDir,{recursive:true,force:true});
   await new Promise(resolve => server.close(resolve));
 }

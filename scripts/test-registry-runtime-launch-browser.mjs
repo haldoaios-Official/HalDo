@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
 
 let browser;
 const pageErrors=[];
-const report={startedAt:new Date().toISOString(),registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],appWelcomeOverlays:[],registryClickFailures:[],pageErrors:[]};
+const report={startedAt:new Date().toISOString(),registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],appWelcomeOverlays:[],registryClickFailures:[],missingAppMenus:[],pageErrors:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 try{
@@ -52,7 +52,7 @@ try{
 
   for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,appStoreSearchQueries:0,timings:[]};
+    const result={...viewport,checked:0,opened:0,explicitlyUnavailable:0,noVisibleWindow:0,registryClicks:0,appStoreSearchQueries:0,managedWindowsWithMenu:0,managedWindowsMissingMenu:0,timings:[]};
     // Keep exactly one AppBrowser window alive for this viewport. Close only
     // newly opened app windows after each measurement; this avoids 200 global
     // close/reopen cycles while still isolating every launch result.
@@ -125,7 +125,6 @@ try{
           continue;
         }
         await launchTile.waitFor({state:'visible',timeout:3000});
-        const expectsAppWelcome=await page.evaluate(id=>!!(window.HalDo&&window.HalDo.SystemV157&&typeof window.HalDo.SystemV157.canLaunch==='function'&&window.HalDo.SystemV157.canLaunch(id)),app.id);
         await page.evaluate(()=>{
           const H=window.HalDo;
           const state={calls:[],errors:[],notices:[],consoleMessages:[],greetingCalls:[]};
@@ -155,19 +154,9 @@ try{
         },auditMarker);
         await launchTile.click({timeout:2500});
         result.registryClicks++;
-        const appWelcome=page.locator('#haldo-v161-welcome');
-        const appWelcomeShown=await appWelcome.waitFor({state:'visible',timeout:1200}).then(()=>true).catch(()=>false);
-        const isAppWelcome=appWelcomeShown&&await appWelcome.getAttribute('data-haldo-app-welcome')==='true';
-        assert.equal(isAppWelcome,expectsAppWelcome,
-          'Every implemented app must show exactly one app-specific Welcome, while an app without an implementation must not: '+app.id);
-        if(expectsAppWelcome){
-          const welcomeAppId=await appWelcome.getAttribute('data-haldo-welcome-app-id');
-          assert.equal(welcomeAppId,app.id,
-            'The shared app Welcome must identify the exact AppStore tile that was clicked.');
-          await appWelcome.locator('.h161-button').click({timeout:5000});
-          await appWelcome.waitFor({state:'detached',timeout:5000});
-        }
         await sleep(250);
+        assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+          'Normal AppStore launches must go directly to the real app without another full-screen Welcome: '+app.id);
         const outcome=await page.evaluate(marker=>{
           const H=window.HalDo;
           const layer=document.getElementById('winLayer');
@@ -184,6 +173,13 @@ try{
             title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
             text:(node.innerText||'').trim().slice(0,500)
           }));
+          const appWindows=opened.filter(node=>node.classList.contains('win-pro')||node.classList.contains('window'));
+          const appMenus=appWindows.map(node=>({
+            windowId:node.id||'',
+            title:(node.querySelector('.win-title,.win-title-pro,.window-title,[data-window-title]')?.textContent||'').trim().slice(0,120),
+            menuButtons:node.querySelectorAll('[data-hde-window-menu-button]').length,
+            menuPanels:node.querySelectorAll('[data-hde-window-menu-panel]').length
+          }));
           if(audit.toast&&audit.originalToastShow)audit.toast.show=audit.originalToastShow;
           if(typeof audit.originalGreeting==='function')H.Greeting=audit.originalGreeting;
           console.info=audit.originalConsoleInfo;
@@ -193,9 +189,13 @@ try{
           const unavailable=allNotices.some(message=>/noch keine eigenständige Implementierung/i.test(message));
           const failed=allNotices.some(message=>/konnte nicht gestartet|konnte nicht gefunden|nicht verfügbar/i.test(message));
           const generic=titles.filter(item=>/HalDo AI OS Pro Max\s*[–-]\s*Professionelle|Präsentiert von Halil Donma/i.test(item.text));
-          return {opened:titles,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic,appWelcomeOverlay};
+          return {opened:titles,appMenus,notices:allNotices,greetingCalls:audit.greetingCalls,calls:audit.calls,errors:audit.errors,unavailable,failed,generic,appWelcomeOverlay};
         },auditMarker);
         result.checked++;
+        result.managedWindowsWithMenu+=outcome.appMenus.filter(item=>item.menuButtons===1&&item.menuPanels===1).length;
+        const missingMenus=outcome.appMenus.filter(item=>item.menuButtons!==1||item.menuPanels!==1);
+        result.managedWindowsMissingMenu+=missingMenus.length;
+        if(missingMenus.length)report.missingAppMenus.push({viewport:viewport.name,id:app.id,name:app.name,windows:missingMenus});
         if(outcome.errors.length)report.launchExceptions.push({viewport:viewport.name,id:app.id,name:app.name,error:outcome.errors.join(' | ').slice(0,1200)});
         if(!outcome.calls.some(call=>call.id===app.id)){
           report.registryClickFailures.push({viewport:viewport.name,id:app.id,name:app.name,reason:'The visible Registry tile click did not reach H.Launch for this app.',launchCalls:outcome.calls});
@@ -236,7 +236,7 @@ try{
 
   // These real modules had missing central dispatcher aliases. They must open
   // on both desktop and mobile and must not be classified as unavailable.
-  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall'];
+  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall','utilities','unitconv','heatmap','science-lab','wlan-bt'];
   const missingRestoredDispatcherRoutes=[];
   for(const viewportName of ['desktop','mobile']){
     for(const id of restoredDispatcherRouteIds){
@@ -254,6 +254,8 @@ try{
   );
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors during Registry launches: '+pageErrors.join(' | '));
   assert.deepEqual(report.registryClickFailures,[],'Every Registry tile must reach its real launch handler: '+JSON.stringify(report.registryClickFailures,null,2));
+  assert.deepEqual(report.missingAppMenus,[],
+    'Every visible managed app window opened from the Registry must contain exactly one shared A–Z menu button and one matching menu panel: '+JSON.stringify(report.missingAppMenus,null,2));
   assert.deepEqual(report.launchExceptions,[],'App launch handlers must not throw or time out: '+JSON.stringify(report.launchExceptions,null,2));
   assert.deepEqual(report.launchFailures,[],'Registry entries must not fail silently or report an unavailable launch: '+JSON.stringify(report.launchFailures,null,2));
   assert.deepEqual(report.noVisibleWindow,[],'Every Registry entry must open a real window or explicitly report that it is not implemented: '+JSON.stringify(report.noVisibleWindow,null,2));
@@ -268,7 +270,7 @@ try{
 }finally{
   report.pageErrors=pageErrors;
   report.finishedAt=new Date().toISOString();
-  report.result=report.registryClickFailures.length||report.launchExceptions.length||report.launchFailures.length||report.noVisibleWindow.length||report.genericGreetingWindows.length||report.appWelcomeOverlays.length||pageErrors.length?'FAIL':'PASS';
+  report.result=report.registryClickFailures.length||report.missingAppMenus.length||report.launchExceptions.length||report.launchFailures.length||report.noVisibleWindow.length||report.genericGreetingWindows.length||report.appWelcomeOverlays.length||pageErrors.length?'FAIL':'PASS';
   await writeFile(path.join(ROOT,'registry-runtime-launch-report.json'),JSON.stringify(report,null,2)+'\n');
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

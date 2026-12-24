@@ -55,15 +55,20 @@ try{
   assert.match(await pinnedArztbuch.innerText(),/HalDo Arztbuch Pro Max Professionell/,
     'The encrypted Arztbuch must be visible by its full name in the main sidebar');
   await pinnedArztbuch.click();
-  const arztbuchWelcome=page.locator('#haldo-v161-welcome');
-  await page.waitForFunction(()=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='arztbuch';
-  },null,{timeout:10000});
-  await arztbuchWelcome.locator('.h161-button').click();
-  await arztbuchWelcome.waitFor({state:'detached',timeout:10000});
-  // The app welcome hands off asynchronously; wait for its real vault UI
-  // rather than requiring the animated overlay node to be detached.
+  const arztbuchWelcomePolicy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(arztbuchWelcomePolicy!=='os-startup-only'){
+    const arztbuchWelcome=page.locator('#haldo-v161-welcome');
+    await page.waitForFunction(()=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='arztbuch';
+    },null,{timeout:10000});
+    await arztbuchWelcome.locator('.h161-button').click();
+    await arztbuchWelcome.waitFor({state:'detached',timeout:10000});
+  }else{
+    assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+      'Opening Arztbuch after OS startup must not create another full-screen welcome.');
+  }
+  // The app opens its real vault UI directly under the one-time OS welcome policy.
   const root=page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
   const unlock=root.locator('[data-ab-unlock-form]');
