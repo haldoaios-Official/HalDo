@@ -4,6 +4,7 @@
  */
 const API_ROOT = "/api/haldo/jarvis/v1";
 const MUSIC_API_ROOT = "/api/haldo/music/v1";
+const VIDEO_API_ROOT = "/api/haldo/video/v1";
 const ACCOUNT_API_ROOT = "/api/haldo/account/v1";
 
 const JSON_HEADERS = Object.freeze({
@@ -103,6 +104,51 @@ function handleMusicApi(request, url) {
  * Session issuance is intentionally not implemented here. A session must
  * already exist in D1 and be presented in the host-only cookie.
  */
+function handleVideoApi(request, url) {
+  const route = url.pathname.slice(VIDEO_API_ROOT.length);
+
+  if (route === "/health") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    return json(503, {
+      status: "not_configured",
+      service: "haldo-video-provider",
+      apiVersion: 1,
+      code: "backend_not_configured"
+    }, { "Retry-After": "60" });
+  }
+
+  if (route === "/generate") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+    // Never consume prompts or reference media until authenticated sessions,
+    // CSRF validation, quotas, private media storage and provider policy exist.
+    return json(503, {
+      ok: false,
+      code: "backend_not_configured"
+    }, { "Retry-After": "60" });
+  }
+
+  const jobMatch = route.match(/^\/jobs\/([A-Za-z0-9_-]{1,128})(?:\/result)?$/);
+  if (jobMatch) {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+    // Job ownership, tenant access and output streaming remain unavailable
+    // until the authenticated persistent job store is implemented.
+    return json(503, {
+      ok: false,
+      code: "backend_not_configured"
+    }, { "Retry-After": "60" });
+  }
+
+  return json(404, { ok: false, code: "not_found" });
+}
+
 function getSessionCookie(request) {
   const header = request.headers.get("Cookie");
   if (!header) return null;
@@ -283,6 +329,9 @@ export default {
       }
       if (url.pathname === MUSIC_API_ROOT || url.pathname.startsWith(MUSIC_API_ROOT + "/")) {
         return handleMusicApi(request, url);
+      }
+      if (url.pathname === VIDEO_API_ROOT || url.pathname.startsWith(VIDEO_API_ROOT + "/")) {
+        return handleVideoApi(request, url);
       }
       return json(404, { ok: false, code: "not_found" });
     }
