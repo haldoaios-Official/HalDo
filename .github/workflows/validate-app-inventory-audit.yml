@@ -80,6 +80,7 @@ on:
       - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'scripts/test-personal-productivity-apps.mjs'
+      - 'scripts/test-world-clock-browser.mjs'
       - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
@@ -138,6 +139,7 @@ on:
       - 'scripts/test-app-dependency-monitor.mjs'
       - 'scripts/test-canonical-app-folder-paths.mjs'
       - 'scripts/test-personal-productivity-apps.mjs'
+      - 'scripts/test-world-clock-browser.mjs'
       - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
@@ -350,6 +352,12 @@ jobs:
         run: node --check scripts/test-personal-productivity-apps.mjs
       - name: Run Date Calculator, Text Analyzer and Device Info main-shell Chromium regression
         run: node scripts/test-personal-productivity-apps.mjs
+      - name: Check World Clock module syntax
+        run: node --check HalDo/apps/personal/haldo-world-clock.js
+      - name: Check World Clock browser regression syntax
+        run: node --check scripts/test-world-clock-browser.mjs
+      - name: Run World Clock IANA, DST, persistence and main-shell Chromium regression
+        run: node scripts/test-world-clock-browser.mjs
       - name: Check canonical Travel Planner and Packing module syntax
         run: node --check HalDo/apps/travel/haldo-travel-planner.js
       - name: Check Travel Planner and Packing browser test syntax
