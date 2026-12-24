@@ -118,13 +118,21 @@ async function main() {
       const app = window.HalDo.Registry.featured.find(item => item && item.id === "ezidi");
       window.HalDo.Launch(app);
     });
-    await page.waitForFunction(()=>{
-      const node=document.getElementById('haldo-v161-welcome');
-      return !!node&&node.dataset.haldoWelcomeAppId==='ezidi';
-    },null,{timeout:10000});
-    await page.locator('#haldo-v161-welcome .h161-button').click();
+    const appWelcomePolicy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||"legacy-app-welcome");
+    if(appWelcomePolicy!=="os-startup-only"){
+      await page.waitForFunction(()=>{
+        const node=document.getElementById("haldo-v161-welcome");
+        return !!node&&node.dataset.haldoAppWelcome==="true"&&node.dataset.haldoWelcomeAppId==="ezidi";
+      },null,{timeout:10000});
+      await page.locator("#haldo-v161-welcome .h161-button").click();
+      await page.locator("#haldo-v161-welcome").waitFor({state:"detached",timeout:10000});
+    }
     const root = page.locator(".hepm-root");
     await root.waitFor({ state:"visible", timeout:10000 });
+    if(appWelcomePolicy==="os-startup-only"){
+      assert.equal(await page.locator("#haldo-v161-welcome[data-haldo-app-welcome='true']").count(),0,
+        "Êzîdî app launch after OS startup must not create another full-screen welcome.");
+    }
     console.log("NOTE HalDo Êzîdî App-Fenster erscheint; Inhalt wird auf volle Funktionsansicht geprüft.");
 
     // Symbol page: all assets must be local, decoded SVGs with descriptive alternatives.
