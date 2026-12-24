@@ -11774,15 +11774,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return true;
     };
     function setState(next){
-      const allowed=['idle','listening','thinking','speaking','error'];
+      const allowed=['idle','listening','thinking','speaking','performing','error'];
       state=allowed.includes(next)?next:'idle';
       document.querySelectorAll('[data-avatar-stage]').forEach(stage=>{stage.dataset.avatarState=state;});
       document.querySelectorAll('[data-avatar-state]').forEach(status=>{
-        status.textContent=({idle:'Bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',error:'Fehler'})[state];
+        status.textContent=({idle:'Bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',performing:'Musiziert …',error:'Fehler'})[state];
       });
-      const identityActivity=state==='idle'?'friendly':state;
+      const identityActivity=state==='idle'?'friendly':(state==='performing'?'happy':state);
       try{if(H.LivingIdentity&&typeof H.LivingIdentity.setActivity==='function')H.LivingIdentity.setActivity(identityActivity);}
       catch(error){console.warn('[HalDo Living Avatar] Activity Sync:',error);}
+      try{document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:state,source:'haldo-living-avatar'}}));}
+      catch(error){console.warn('[HalDo Living Avatar] Activity Event:',error);}
     }
     function speak(text,root){
       if(!H.VoiceHub||typeof H.VoiceHub.speak!=='function'){
@@ -12095,18 +12097,22 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
 .hdx-avatar-stage[data-avatar-state="listening"] .hdx-personal-photo-frame{box-shadow:0 0 44px rgba(255,120,200,.42),0 18px 38px rgba(0,0,0,.4)}
 .hdx-avatar-stage[data-avatar-state="thinking"] .hdx-personal-photo-frame{box-shadow:0 0 44px rgba(180,120,255,.42),0 18px 38px rgba(0,0,0,.4)}
 .hdx-avatar-stage[data-avatar-state="speaking"] .hdx-personal-photo-frame{animation:hdx-photo-speaking 1s ease-in-out infinite alternate;box-shadow:0 0 48px rgba(115,255,208,.42),0 18px 38px rgba(0,0,0,.4)}
+.hdx-avatar-stage[data-avatar-state="performing"] .hdx-personal-photo-frame{animation:hdx-photo-performing .36s ease-in-out infinite alternate;box-shadow:0 0 52px rgba(88,238,210,.62),0 18px 38px rgba(0,0,0,.4)}
 .hdx-photo-speech-wave{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;height:16px;margin-top:8px;opacity:.35}
 .hdx-photo-speech-wave i{display:block;width:3px;height:5px;border-radius:4px;background:#8beeff;transition:height .15s ease}
 .hdx-avatar-stage[data-avatar-state="speaking"] .hdx-photo-speech-wave{opacity:1}
+.hdx-avatar-stage[data-avatar-state="performing"] .hdx-photo-speech-wave{opacity:.9}
 .hdx-avatar-stage[data-avatar-state="speaking"] .hdx-photo-speech-wave i{animation:hdx-photo-wave .42s ease-in-out infinite alternate}
+.hdx-avatar-stage[data-avatar-state="performing"] .hdx-photo-speech-wave i{animation:hdx-photo-wave .34s ease-in-out infinite alternate;background:#75f0d7}
 .hdx-avatar-stage[data-avatar-state="speaking"] .hdx-photo-speech-wave i:nth-child(2n){animation-delay:.12s}
 .hdx-avatar-stage[data-avatar-state="speaking"] .hdx-photo-speech-wave i:nth-child(3n){animation-delay:.24s}
 .hdx-photo-identity-caption{position:relative;z-index:3;max-width:90%;margin-top:7px;text-align:center;font-size:10px;line-height:1.45;color:#d4e9f4}
 @keyframes hdx-photo-breathe{0%,100%{transform:translateY(1px) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
 @keyframes hdx-photo-light{0%,45%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
 @keyframes hdx-photo-speaking{from{transform:translateY(0) scale(1)}to{transform:translateY(-2px) scale(1.015)}}
+@keyframes hdx-photo-performing{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.025)}}
 @keyframes hdx-photo-wave{from{height:4px}to{height:14px}}
-@media(prefers-reduced-motion:reduce){.hdx-personal-photo,.hdx-photo-light,.hdx-photo-speech-wave i,.hdx-avatar-stage[data-avatar-state="speaking"] .hdx-personal-photo-frame{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hdx-personal-photo,.hdx-photo-light,.hdx-photo-speech-wave i,.hdx-avatar-stage[data-avatar-state="speaking"] .hdx-personal-photo-frame,.hdx-avatar-stage[data-avatar-state="performing"] .hdx-personal-photo-frame{animation:none!important;transition:none!important}}
 
 .hdx-face{transform-style:preserve-3d;will-change:transform;animation:hdx-breathe 4s ease-in-out infinite,hdx-headfloat 7s ease-in-out infinite}
 .hdx-eye{position:relative}
