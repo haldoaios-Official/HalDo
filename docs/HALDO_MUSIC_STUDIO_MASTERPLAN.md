@@ -408,3 +408,17 @@ Musik- und Videostudio verwenden dieselbe Status- und Crew-Architektur. Der kano
 ## 14. Künstleridentität und Foto-Avatar
 
 Das Musikstudio speichert die Künstleridentität im Projekt und verwendet die gemeinsame Foto-Bibliothek für die Bildauswahl. Der Künstlerprofil-Button öffnet die zentrale `H.LivingAvatar`-Engine mit der gewählten Rolle und dem ausgewählten Foto. Das Foto selbst wird dadurch nicht zu einem geriggten 3D-Kopf; Gesichts-Morphs, phonemgenaue Lippen-Synchronisation und ein personalisiertes 3D-Modell sind noch nicht nachgewiesen.
+
+
+## 24.12.2026 – Song Composer als erster Arbeitsbereich und App-Menü
+
+Die gemeinsame Fenster-/Experience-Engine stellt die sieben vorhandenen Musik-Arbeitsbereiche im App-Menü bereit. Das Menü löst die bisherigen Tabs und Originalaktionen aus; es dupliziert weder DAW-Logik noch Projekt-Speicherwege. Die linke Editor-Navigation startet standardmäßig kompakt, bleibt aber pro App wieder einblendbar.
+
+Der Song-Composer ist ab dieser Version die Startarbeitsfläche:
+- Neue Projekte starten direkt mit „Song erstellen“ und zeigen Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform, Dauer, Tempo und Instrumentwünsche.
+- Ältere Projekte ohne aktualisierte UI-Präferenz werden einmalig auf den Composer migriert. Ab uiVersion 2 bleibt die zuletzt bewusst ausgewählte Arbeitsfläche beim erneuten Öffnen erhalten.
+- „Instrumental-Entwurf lokal bauen“ ist eine echte, sofort verfügbare Funktion: vier editierbare Abschnitte (Intro, Strophe, Refrain, Bridge), acht Arrangement-Takte und Piano-Roll-Noten werden gespeichert und können anschließend über den vorhandenen Sequencer/Transport bearbeitet und wiedergegeben werden.
+- Die Menüaktionen für Projekt-JSON, ZIP-Projekt mit Audio, Wiedergabe/Stop und Groove rufen die vorhandenen Buttons auf.
+
+**Wichtig – KI-Generierung bleibt getrennt:** Die sichtbare Auswahl von Sprache, Stimme, Genre und Instrumenten ist noch kein Beleg für KI-Audio. Solange kein sicherer produktiver Provider über das Backend verbunden ist, bleiben „Liedtext mit KI schreiben“ und „KI-Song-Audio generieren“ deaktiviert. Die lokale Skizze ist keine KI-Singstimme und enthält keine installierten Original-Samples für Tembûr, Daf oder Duduk. Vor einer Provider-Anbindung sind Lizenz, Authentifizierung, Quoten, Abbruch/Timeout, Audio-Download, echte Hörproben und Sprachprüfung zu belegen.
+
