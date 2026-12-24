@@ -15241,7 +15241,10 @@ if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.Per
 var buttonEl=root.querySelector('.h161-button');
 var skipEl=root.querySelector('.h161-skip');
 var speakEl=root.querySelector('.h161-speak');
-var welcomeSpeech=isApp?'Willkommen bei '+title+'. Ich bin HalDo AI. Schön, dass du da bist.':'Willkommen, Halil Donma. Schön, dass du da bist. Ich bin HalDo AI, dein digitaler Begleiter für Musik, Video, Kreativität und deinen Alltag.';
+function buildWelcomeSpeech(){
+var activeRole=PERSONAS.filter(function(item){return item.id===(root.dataset.haldoPersona||'ai');})[0]||PERSONAS[0];
+return isApp?'Willkommen bei '+title+'. Ich bin '+activeRole.label+'. Schön, dass du da bist.':'Willkommen, Halil Donma. Schön, dass du da bist. Ich bin '+activeRole.label+', dein digitaler Begleiter für Musik, Video, Kreativität und deinen Alltag.';
+}
 var voiceUnsubscribe=null;
 function syncWelcomeVoiceButton(payload){
 if(!speakEl)return;
@@ -15265,7 +15268,7 @@ if(!voice||typeof voice.speak!=='function'){
  return;
 }
 try{
- var started=voice.speak(welcomeSpeech);
+ var started=voice.speak(buildWelcomeSpeech());
  if(started===false){var status=root.querySelector('.h161-voice-state');if(status)status.textContent='Sprachausgabe nicht verfügbar';return;}
  speakEl.setAttribute('aria-pressed','true');speakEl.textContent='⏹ Sprachausgabe stoppen';
 }catch(error){
