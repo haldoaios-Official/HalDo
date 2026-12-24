@@ -14,7 +14,7 @@
 ## Voraussetzungen
 
 1. ACE-Step 1.5 gemäß der offiziellen Installationsdokumentation installieren und ein passendes Modell laden. Die benötigte GPU-/RAM-/Speicherleistung hängt vom tatsächlich gewählten Modell und Backend ab; vor der Installation die aktuelle GPU-Kompatibilität prüfen.
-2. Den offiziellen ACE-Step API-Server starten, standardmäßig lokal auf `http://127.0.0.1:8001`. Falls ein API-Schlüssel aktiviert ist, muss er als Umgebungsvariable `ACESTEP_API_KEY` auf dem Rechner gesetzt sein.
+2. Den offiziellen ACE-Step API-Server starten, standardmäßig lokal auf `http://127.0.0.1:8001`. Falls ein API-Schlüssel aktiviert ist, muss er als Umgebungsvariable `ACESTEP_API_KEY` auf dem Rechner gesetzt sein. Ohne Schlüssel ist ACE-Step nur über Loopback erlaubt; entfernte HTTPS-Provider benötigen immer einen serverseitigen Schlüssel.
 3. In einem zweiten Windows-Terminal die HalDo-Bridge starten:
    - Im Repository `start-haldo-music-ai.bat` ausführen.
    - Sie bindet ausschließlich an `127.0.0.1` und stellt den lokalen Browseradapter standardmäßig auf Port `8787` bereit.
@@ -36,13 +36,18 @@ Der API-Schlüssel ist optional, wenn der ACE-Step-Server ohne API-Key betrieben
 HalDo-Bridge (Terminal 2):
 
 ```bat
-set ACESTEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
-set HALDO_ACESTEP_BASE_URL=http://127.0.0.1:8001
+set ACE_STEP_API_URL=http://127.0.0.1:8001
+set ACE_STEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
 set HALDO_MUSIC_BRIDGE_PORT=8787
 start-haldo-music-ai.bat
 ```
 
-Wenn ACE-Step ohne API-Key läuft, die erste Zeile weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
+Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
+
+
+## Gemeinsamer Provider-Adapter
+
+Die lokale Bridge implementiert keine zweite ACE-Step-Submit-/Poll-/Download-Logik. Sie verwendet denselben geprüften `worker/providers/ace-step.js`-Adapter wie der spätere Cloudflare-Worker-Queue-Consumer. Damit bleiben Sprach-/Instrument-Mapping, geschützte Kulturfreigaben, asynchrone Task-Zustände, Origin-Prüfung, MIME-/Dateisignatur und Größenlimits in einem gemeinsamen Providerkern. Die lokale Bridge ist nur ein Loopback-Transport und ein optionaler Lyrics-Proxy.
 
 ## KI-Lyrics
 
