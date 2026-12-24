@@ -1494,7 +1494,7 @@ try {
     const status = roots[roots.length - 1]?.querySelector('#hdvs-status');
     return status && /Video importiert/.test(status.textContent);
   }, null, {timeout:20000});
-  await stalledVideoRoot.locator('.hdvs-clip').first().click();
+  await stalledVideoRoot.locator('.hdvs-clipname').first().click();
   await page.waitForFunction(() => {
     const preview = document.querySelectorAll('.hdvs-root');
     const video = preview[preview.length - 1]?.querySelector('#hdvs-preview');
