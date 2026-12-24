@@ -643,6 +643,7 @@
       '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="compact">Kleines Fenster</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
       '<label for="' + fieldPrefix + '-window-dock">Fensterposition</label><select id="' + fieldPrefix + '-window-dock" aria-label="Fensterposition dieser App" data-hde-app-setting="windowDock"><option value="global">Systemstandard übernehmen</option><option value="floating">Frei schwebend</option><option value="left">Am linken Rand andocken</option><option value="right">Am rechten Rand andocken</option></select>' +
       '<label for="' + fieldPrefix + '-window-rail">Fenstersteuerung oben</label><select id="' + fieldPrefix + '-window-rail" aria-label="Position der Fenstersteuerung dieser App" data-hde-app-setting="windowRail"><option value="global">Systemstandard übernehmen</option><option value="left">Oben links</option><option value="right">Oben rechts</option></select>' +
+      '<label for="' + fieldPrefix + '-navigation-mode">App-Navigation</label><select id="' + fieldPrefix + '-navigation-mode" aria-label="Navigation dieser App" data-hde-app-setting="navigationMode"><option value="compact">Kompaktes App-Menü</option><option value="expanded">Seitenleiste anzeigen</option></select>' +
       '<label for="' + fieldPrefix + '-font-family">Schriftart</label><select id="' + fieldPrefix + '-font-family" aria-label="Schriftart dieser App" data-hde-app-setting="fontFamily"><option value="global">Systemstandard übernehmen</option><option value="system">Systemschrift</option><option value="arial">Arial</option><option value="serif">Serifenschrift</option><option value="mono">Monospace</option></select>' +
       '<label for="' + fieldPrefix + '-font-size">Schriftgröße</label><select id="' + fieldPrefix + '-font-size" aria-label="Schriftgröße dieser App" data-hde-app-setting="fontSize"><option value="global">Systemstandard übernehmen</option><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option><option value="xlarge">Extra groß</option></select>' +
       '<label for="' + fieldPrefix + '-icon-size">Symbolgröße</label><select id="' + fieldPrefix + '-icon-size" aria-label="Symbolgröße dieser App" data-hde-app-setting="iconSize"><option value="global">Systemstandard übernehmen</option><option value="small">Klein</option><option value="normal">Normal</option><option value="large">Groß</option></select>' +
@@ -653,7 +654,7 @@
     var panel = win && win.querySelector("[data-hde-app-settings-panel]");
     if (!panel) return;
     var values = getAppSettings(win.dataset.haldoAppKey);
-    ["style","density","windowFill","windowDock","windowRail","fontFamily","fontSize","iconSize"].forEach(function (name) {
+    ["style","density","windowFill","windowDock","windowRail","navigationMode","fontFamily","fontSize","iconSize"].forEach(function (name) {
       var select = panel.querySelector('[data-hde-app-setting="' + name + '"]');
       if (select) select.value = values[name];
     });
@@ -716,6 +717,12 @@
     win.dataset.haldoAppSettingsBound="true";
   }
 
+  function closeWindowMenu(win) {
+    var panel = win && win.querySelector("[data-hde-window-menu-panel]");
+    var button = win && win.querySelector("[data-hde-window-menu-button]");
+    if (panel) panel.hidden = true;
+    if (button) button.setAttribute("aria-expanded","false");
+  }
   function bindWindowMenu(win, header) {
     var controls = getWindowControlGroup(win,header);
     var button = win.querySelector("[data-hde-window-menu-button]");
@@ -724,9 +731,9 @@
       button.type = "button";
       button.className = win.classList.contains("win-pro") ? "wc-btn hde-window-menu-button" : "win-btn hde-window-menu-button";
       button.textContent = "☰";
-      button.title = "Fenstermenü";
-      button.setAttribute("aria-label","Fenstermenü öffnen");
-      button.setAttribute("aria-haspopup","true");
+      button.title = "App-Menü und Funktionen";
+      button.setAttribute("aria-label","App-Menü öffnen");
+      button.setAttribute("aria-haspopup","dialog");
       button.setAttribute("aria-expanded","false");
       button.setAttribute("data-hde-window-menu-button","");
       button.addEventListener("mousedown",function(event){event.preventDefault();event.stopPropagation();});
@@ -735,8 +742,13 @@
         event.preventDefault();event.stopPropagation();
         var menu=win.querySelector("[data-hde-window-menu-panel]");
         if(!menu)return;
-        menu.hidden=!menu.hidden;
-        button.setAttribute("aria-expanded",String(!menu.hidden));
+        if(menu.hidden){
+          buildWindowMenu(win,menu);
+          menu.hidden=false;
+          button.setAttribute("aria-expanded","true");
+          var search=menu.querySelector("[data-hde-menu-search]");
+          if(search)search.focus();
+        }else closeWindowMenu(win);
       });
       controls.insertBefore(button,controls.firstChild);
     }
@@ -745,29 +757,93 @@
       panel=document.createElement("div");
       panel.className="hde-window-menu-panel";
       panel.hidden=true;
-      panel.setAttribute("role","menu");
-      panel.setAttribute("aria-label","Fenstermenü");
+      panel.setAttribute("role","dialog");
+      panel.setAttribute("aria-label","App-Menü");
       panel.setAttribute("data-hde-window-menu-panel","");
-      panel.innerHTML='<button type="button" role="menuitem" data-hde-window-menu-action="front">Fenster nach vorn holen</button><button type="button" role="menuitem" data-hde-window-menu-action="fit">Arbeitsfläche anpassen</button>';
       win.appendChild(panel);
     }
     if(panel.dataset.hdeBound!=="true"){
       panel.addEventListener("click",function(event){
-        var action=event.target&&event.target.closest?event.target.closest("[data-hde-window-menu-action]"):null;
-        if(!action)return;
-        if(action.dataset.hdeWindowMenuAction==="front"){
-          var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
-          var highest=windows.reduce(function(value,item){
-            var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
-            return Number.isFinite(z)?Math.max(value,z):value;
-          },0);
-          windows.forEach(function(item){item.classList.toggle("active",item===win);});
-          win.style.zIndex=String(highest+1);
-        } else if(action.dataset.hdeWindowMenuAction==="fit") {
-          fitWindow(win,win.dataset.haldoMaximized==="true");
+        var item=event.target&&event.target.closest?event.target.closest("[data-hde-menu-kind]"):null;
+        if(!item||item.disabled)return;
+        var kind=item.getAttribute("data-hde-menu-kind");
+        var index=Number(item.getAttribute("data-hde-menu-index"));
+        if(kind==="navigation"||kind==="action"){
+          var target=kind==="navigation"?panel.__hdeNavigationTargets[index]:panel.__hdeActionTargets[index];
+          if(target&&!target.disabled)target.click();
+          closeWindowMenu(win);
+          window.setTimeout(function(){applyCompactNavigation(win);},0);
+          return;
         }
-        panel.hidden=true;
-        button.setAttribute("aria-expanded","false");
+        if(kind==="navigation-mode"){
+          var current=win.dataset.hdeNavigationMode==="expanded"?"expanded":"compact";
+          var next=current==="compact"?"expanded":"compact";
+          if(!saveAppSettings(appKeyForWindow(win),{navigationMode:next})){
+            notify("Die Navigationsauswahl konnte nicht gespeichert werden. Die bisherige Ansicht bleibt aktiv.","warning");
+          }else{
+            applyCompactNavigation(win);
+            buildWindowMenu(win,panel);
+          }
+          return;
+        }
+        if(kind==="display"){
+          var settingsPanel=win.querySelector("[data-hde-app-settings-panel]");
+          if(settingsPanel){
+            settingsPanel.hidden=false;
+            syncAppSettingsPanel(win);
+          }
+          closeWindowMenu(win);
+          return;
+        }
+        if(kind==="window"){
+          var action=item.getAttribute("data-hde-window-action");
+          if(action==="front"){
+            var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
+            var highest=windows.reduce(function(value,other){
+              var z=Number.parseInt(window.getComputedStyle(other).zIndex,10);
+              return Number.isFinite(z)?Math.max(value,z):value;
+            },0);
+            windows.forEach(function(other){other.classList.toggle("active",other===win);});
+            win.style.zIndex=String(highest+1);
+          }else if(action==="fit"){
+            fitWindow(win,win.dataset.haldoMaximized==="true");
+          }
+          closeWindowMenu(win);
+        }
+      });
+      panel.addEventListener("change",function(event){
+        var select=event.target&&event.target.closest?event.target.closest("[data-hde-menu-photo-select]"):null;
+        if(!select)return;
+        var library=H.PersonalPhotoLibrary;
+        var selected=library&&typeof library.selectForApp==="function"
+          ?library.selectForApp(appKeyForWindow(win),select.value)
+          :null;
+        if(!selected){
+          notify("Das persönliche Bild konnte für diese App nicht gespeichert werden.","warning");
+          buildWindowMenu(win,panel);
+          return;
+        }
+        if(library&&typeof library.sync==="function")library.sync(win,appKeyForWindow(win));
+        buildWindowMenu(win,panel);
+      });
+      panel.addEventListener("input",function(event){
+        var input=event.target&&event.target.closest?event.target.closest("[data-hde-menu-search]"):null;
+        if(!input)return;
+        var query=String(input.value||"").trim().toLocaleLowerCase();
+        panel.querySelectorAll("[data-hde-menu-search-item]").forEach(function(entry){
+          entry.hidden=!!query&&entry.textContent.toLocaleLowerCase().indexOf(query)<0;
+        });
+        panel.querySelectorAll("[data-hde-menu-section]").forEach(function(section){
+          var entries=section.querySelectorAll("[data-hde-menu-search-item]");
+          section.hidden=entries.length>0&&Array.prototype.every.call(entries,function(entry){return entry.hidden;});
+        });
+      });
+      panel.addEventListener("keydown",function(event){
+        if(event.key==="Escape"){
+          event.preventDefault();
+          closeWindowMenu(win);
+          button.focus();
+        }
       });
       panel.dataset.hdeBound="true";
     }
