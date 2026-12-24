@@ -189,6 +189,8 @@ try {
   // then the same eight-bar arrangement must export as a valid WAV through ☰.
   await page.evaluate(() => {
     const NativeAudioContext=window.AudioContext||window.webkitAudioContext;
+    window.__haldoOriginalAudioContext=window.AudioContext;
+    window.__haldoHadAudioContext=typeof window.AudioContext==='function';
     window.__haldoLocalSketchAudioContexts=[];
     function TrackedAudioContext(...args){
       const context=new NativeAudioContext(...args);
@@ -210,12 +212,10 @@ try {
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor({timeout:5000});
   await page.evaluate(() => {
-    if(window.__NativeLocalSketchAudioContext)window.AudioContext=window.__NativeLocalSketchAudioContext;
-    else if(window.__haldoLocalSketchAudioContexts){
-      const Tracked=window.AudioContext;
-      const Native=Tracked&&Object.getPrototypeOf(Tracked);
-      if(Native&&Native!==Object)window.AudioContext=Native;
-    }
+    if(window.__haldoHadAudioContext)window.AudioContext=window.__haldoOriginalAudioContext;
+    else delete window.AudioContext;
+    delete window.__haldoOriginalAudioContext;
+    delete window.__haldoHadAudioContext;
     delete window.__haldoLocalSketchAudioContexts;
   });
   const wavDownloadPromise=page.waitForEvent('download',{timeout:30000});
@@ -229,7 +229,7 @@ try {
     'The generated eight-bar arrangement must make the real WAV export available.');
   await wavMenuAction.click();
   const wavDownload=await wavDownloadPromise;
-  assert.match(wavDownload.suggestedFilename(),/\\.wav$/i,
+  assert.match(wavDownload.suggestedFilename(),/\.wav$/i,
     'The common menu must invoke the actual WAV exporter.');
   const wavPath=await wavDownload.path();
   assert.ok(wavPath,'The WAV exporter must produce a downloadable local file.');
