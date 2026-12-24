@@ -124,6 +124,15 @@ function mapPollError(error) {
   if (error && error.code === "ace_step_api_rejected_request") return "provider_rejected";
   if (error && error.code === "ace_step_http_error" &&
       Number(error.status) >= 400 && Number(error.status) < 500) return "provider_rejected";
+  if (error && typeof error.code === "string" && [
+    "ace_step_task_id_invalid", "ace_step_task_status_invalid",
+    "ace_step_task_not_found", "ace_step_task_result_invalid",
+    "ace_step_audio_reference_missing", "ace_step_result_url_invalid",
+    "ace_step_result_url_rejected", "ace_step_result_duration_invalid",
+    "ace_step_audio_download_failed", "ace_step_audio_redirect_rejected",
+    "ace_step_audio_mime_invalid", "ace_step_audio_container_invalid",
+    "ace_step_audio_too_large", "ace_step_streaming_download_required"
+  ].includes(error.code)) return "provider_output_invalid";
   return "provider_unavailable";
 }
 
@@ -399,6 +408,36 @@ function envelopeFromJob(job) {
   };
 }
 
+async function markProviderSubmissionStarted(db, job, lease, now) {
+  const marked = await db.prepare(
+    "UPDATE media_generation_jobs SET provider_submission_started_at_ms = " +
+    "COALESCE(provider_submission_started_at_ms, ?), updated_at_ms = ? " +
+    "WHERE job_id = ? AND status = 'dispatching' AND processing_lease_token_hash = ? " +
+    "AND EXISTS (SELECT 1 FROM users AS u " +
+      "INNER JOIN tenants AS t ON t.tenant_id = media_generation_jobs.tenant_id " +
+      "INNER JOIN tenant_memberships AS m ON m.tenant_id = media_generation_jobs.tenant_id " +
+        "AND m.user_id = media_generation_jobs.requested_by_user_id " +
+      "INNER JOIN provider_connections AS pc ON pc.connection_id = media_generation_jobs.provider_connection_id " +
+        "AND pc.tenant_id = media_generation_jobs.tenant_id " +
+        "AND pc.created_by_user_id = media_generation_jobs.requested_by_user_id " +
+      "INNER JOIN consents AS c ON c.consent_id = media_generation_jobs.consent_id " +
+        "AND c.user_id = media_generation_jobs.requested_by_user_id " +
+        "AND c.tenant_id = media_generation_jobs.tenant_id " +
+      "WHERE u.user_id = media_generation_jobs.requested_by_user_id " +
+        "AND u.account_status = 'active' AND t.tenant_status = 'active' " +
+        "AND m.membership_status = 'active' " +
+        "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
+        "AND pc.provider_id = media_generation_jobs.provider_id " +
+        "AND pc.capability_id = media_generation_jobs.capability_id " +
+        "AND pc.consent_id = c.consent_id " +
+        "AND pc.credential_kind = 'operator_secret' AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
+        "AND c.provider_id = media_generation_jobs.provider_id " +
+        "AND c.capability_id = media_generation_jobs.capability_id " +
+        "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL)"
+  ).bind(now, now, job.job_id, lease.hash).run();
+  return !!(marked && marked.meta && marked.meta.changes === 1);
+}
+
 async function submitInitialJob(db, job, lease, env, provider, payloadCrypto, now, cryptoImpl, options) {
   let payload;
   try {
@@ -421,6 +460,12 @@ async function submitInitialJob(db, job, lease, env, provider, payloadCrypto, no
   let stillAuthorized = false;
   try { stillAuthorized = await leaseStillAuthorized(db, job, lease); } catch {}
   if (!stillAuthorized) {
+    return result("ack", "provider_authorization_changed_before_submit");
+  }
+
+  let submissionStarted = false;
+  try { submissionStarted = await markProviderSubmissionStarted(db, job, lease, now); } catch {}
+  if (!submissionStarted) {
     return result("ack", "provider_authorization_changed_before_submit");
   }
 
@@ -547,10 +592,10 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
 
 async function handleCancel(db, job, now) {
   if (job.status !== "cancel_requested") return result("ack", "stale_cancel_event");
-  if (job.provider_task_ref) {
-    // ACE-Step 1.5 currently has no documented cancellation endpoint. Keep the
-    // job visibly cancel_requested; never claim it was cancelled remotely.
-    return result("retry", "provider_cancellation_not_supported", { delaySeconds: 60 });
+  if (job.provider_task_ref || job.provider_submission_started_at_ms) {
+    // ACE-Step 1.5 currently has no documented cancellation endpoint. Once
+    // submission started, an absent task ref is ambiguous and not proof of cancel.
+    return result("retry", "provider_cancellation_not_supported_or_ambiguous", { delaySeconds: 60 });
   }
   if (job.processing_lease_expires_at_ms && Number(job.processing_lease_expires_at_ms) > now) {
     return result("retry", "job_processing_lease_active", { delaySeconds: 30 });
@@ -611,20 +656,35 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   const leaseExpiresAt = Number(row.processing_lease_expires_at_ms || 0);
   if (row.status === "dispatching" && !row.provider_task_ref) {
     if (leaseExpiresAt > now) return result("ack", "duplicate_dispatch_already_claimed");
-    // Remote submit may have succeeded before the previous worker stopped.
-    // ACE-Step does not document idempotency, so never submit this job again.
+    // Before the durable submit-boundary timestamp, the external provider was
+    // not called and a retry is safe. After it, no provider idempotency key is
+    // documented, so the task must fail closed instead of being resubmitted.
     try {
-      const updated = await env.DB.prepare(
-        "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_timeout', " +
-        "completed_at_ms = ?, processing_lease_owner = NULL, " +
-        "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
-        "updated_at_ms = ? WHERE job_id = ? AND status = 'dispatching' " +
-        "AND provider_task_ref IS NULL AND (processing_lease_expires_at_ms IS NULL " +
-        "OR processing_lease_expires_at_ms <= ?)"
-      ).bind(now, now, row.job_id, now).run();
-      return updated && updated.meta && updated.meta.changes === 1
-        ? result("ack", "ambiguous_provider_submit_failed_closed")
-        : result("ack", "stale_dispatch_after_ambiguous_submit");
+      const canRetry = !row.provider_submission_started_at_ms &&
+        Number(row.attempt_count) < Number(row.max_attempts);
+      const update = canRetry
+        ? env.DB.prepare(
+            "UPDATE media_generation_jobs SET status = 'queued', processing_lease_owner = NULL, " +
+            "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
+            "updated_at_ms = ? WHERE job_id = ? AND status = 'dispatching' " +
+            "AND provider_task_ref IS NULL AND provider_submission_started_at_ms IS NULL " +
+            "AND processing_lease_expires_at_ms <= ?"
+          ).bind(now, row.job_id, now)
+        : env.DB.prepare(
+            "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_timeout', " +
+            "completed_at_ms = ?, processing_lease_owner = NULL, " +
+            "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
+            "updated_at_ms = ? WHERE job_id = ? AND status = 'dispatching' " +
+            "AND provider_task_ref IS NULL AND (processing_lease_expires_at_ms IS NULL " +
+            "OR processing_lease_expires_at_ms <= ?)"
+          ).bind(now, now, row.job_id, now);
+      const updated = await update.run();
+      if (!updated || !updated.meta || updated.meta.changes !== 1) {
+        return result("ack", "stale_dispatch_after_ambiguous_submit");
+      }
+      return canRetry
+        ? result("ack", "unstarted_dispatch_requeued_safely")
+        : result("ack", "ambiguous_provider_submit_failed_closed");
     } catch {
       return result("retry", "ambiguous_dispatch_recovery_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
     }
@@ -684,14 +744,27 @@ export async function recoverExpiredMediaJobLeases(env, nowMs = Date.now(), limi
   const summary = { ok: true, examined: candidates.length, failedAmbiguousSubmits: 0, requeuedPolls: 0 };
   for (const job of candidates) {
     if (job.status === "dispatching" && !job.provider_task_ref) {
-      const failed = await env.DB.prepare(
-        "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_timeout', " +
-        "completed_at_ms = ?, processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
-        "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
-        "WHERE job_id = ? AND status = 'dispatching' AND provider_task_ref IS NULL " +
-        "AND processing_lease_token_hash = ? AND processing_lease_expires_at_ms <= ?"
-      ).bind(nowMs, nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
-      if (failed && failed.meta && failed.meta.changes === 1) summary.failedAmbiguousSubmits += 1;
+      if (!job.provider_submission_started_at_ms) {
+        const requeued = await env.DB.prepare(
+          "UPDATE media_generation_jobs SET status = 'queued', processing_lease_owner = NULL, " +
+          "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
+          "updated_at_ms = ? WHERE job_id = ? AND status = 'dispatching' " +
+          "AND provider_task_ref IS NULL AND provider_submission_started_at_ms IS NULL " +
+          "AND processing_lease_token_hash = ? AND processing_lease_expires_at_ms <= ? " +
+          "AND attempt_count < max_attempts"
+        ).bind(nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
+        if (requeued && requeued.meta && requeued.meta.changes === 1) summary.requeuedPolls += 1;
+      } else {
+        const failed = await env.DB.prepare(
+          "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_timeout', " +
+          "completed_at_ms = ?, processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
+          "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
+          "WHERE job_id = ? AND status = 'dispatching' AND provider_task_ref IS NULL " +
+          "AND provider_submission_started_at_ms IS NOT NULL " +
+          "AND processing_lease_token_hash = ? AND processing_lease_expires_at_ms <= ?"
+        ).bind(nowMs, nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
+        if (failed && failed.meta && failed.meta.changes === 1) summary.failedAmbiguousSubmits += 1;
+      }
       continue;
     }
 
