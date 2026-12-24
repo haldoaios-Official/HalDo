@@ -284,8 +284,8 @@ try{
       pending:H.AppWelcomeRouter.hasPending()
     };
   });
-  await page.waitForFunction(()=>window.__haldoDateCalcLaunchCalls===1&&
-    document.querySelectorAll('#winLayer [data-hd-app="datecalc"]').length===launchProbe.before+1,null,{timeout:10000});
+  await page.waitForFunction(expectedCount=>window.__haldoDateCalcLaunchCalls===1&&
+    document.querySelectorAll('#winLayer [data-hd-app="datecalc"]').length===expectedCount,launchProbe.before+1,{timeout:10000});
   assert.equal(launchProbe.overlayCount,0,'A normal app launch must not add another full-screen Welcome.');
   assert.equal(launchProbe.calls,1,'A normal app launch must dispatch its real app handler immediately and exactly once.');
   assert.equal(launchProbe.pending,false,'Normal app launch must not leave a pending full-screen greeting.');
