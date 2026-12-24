@@ -99,6 +99,7 @@ def main():
     outbox_columns = {
         row[1] for row in db.execute("PRAGMA table_info(media_generation_outbox)")
     }
+    assert "consumed_at_ms" in outbox_columns
     assert not ({"payload", "prompt", "lyrics", "provider_secret", "signed_url"} & outbox_columns)
 
     create_job(db, "job-success", b"k" * 32, now + 1)
@@ -110,6 +111,35 @@ def main():
            WHERE job_id='job-success'"""
     ).fetchall()
     assert dispatch == [("dispatch", "pending", 1)], "A job and its dispatch event must be committed together."
+
+    pending_event = db.execute(
+        "SELECT event_id FROM media_generation_outbox WHERE job_id='job-success'"
+    ).fetchone()[0]
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_outbox SET consumed_at_ms=? WHERE event_id=?",
+        (now + 2, pending_event)
+    )
+    db.execute(
+        """UPDATE media_generation_outbox SET status='leased',lease_owner='consumer-1',
+           lease_token_hash=?,lease_expires_at_ms=?,updated_at_ms=? WHERE event_id=?""",
+        (b"l" * 32, now + 90_000, now + 2, pending_event)
+    )
+    db.execute(
+        """UPDATE media_generation_outbox SET status='delivered',lease_owner=NULL,
+           lease_token_hash=NULL,lease_expires_at_ms=NULL,finalized_at_ms=?,updated_at_ms=?
+           WHERE event_id=?""",
+        (now + 3, now + 3, pending_event)
+    )
+    db.execute(
+        "UPDATE media_generation_outbox SET consumed_at_ms=? WHERE event_id=?",
+        (now + 4, pending_event)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_outbox SET consumed_at_ms=NULL WHERE event_id=?",
+        (pending_event,)
+    )
 
     expect_integrity_error(
         db,
@@ -273,6 +303,7 @@ def main():
         "UPDATE media_generation_jobs SET provider_submission_started_at_ms=? WHERE job_id='job-submit-boundary'",
         (now + 42,)
     )
+    print("PASS outbox consumer acknowledgement is allowed only after delivery and is irreversible.")
     print("PASS durable consumer processing leases are complete, hash-only, monotonic and terminal-safe.")
     print("PASS provider submission boundary is immutable for safe crash recovery and duplicate prevention.")
 
@@ -377,7 +408,7 @@ def main():
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
     print("PASS job/outbox retention and foreign-key integrity.")
-    print("HalDo media job ledger: 9/9 assertion groups passed.")
+    print("HalDo media job ledger: 10/10 assertion groups passed.")
 
 
 if __name__ == "__main__":
