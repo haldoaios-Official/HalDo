@@ -99,11 +99,11 @@ async function launchDocuments(page){
     await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'documents',n:'HalDo Dokumente Pro',i:'📁'}));
-  await page.waitForFunction(()=>document.getElementById('haldo-v161-welcome')?.dataset.haldoWelcomeAppId==='documents',null,{timeout:10000});
-  await page.locator('#haldo-v161-welcome .h161-button').click();
   const root=page.locator('.hdp156-root').last();
   await root.waitFor({state:'visible',timeout:20000});
   await root.locator('[data-doc-files]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome]').count(),0,
+    'Documents Pro must open directly after the one-time OS startup Welcome, without a second full-screen app Welcome.');
   return root;
 }
 
