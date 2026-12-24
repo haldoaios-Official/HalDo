@@ -1615,9 +1615,11 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             say('Der gemeinsame HalDo-Foto-Avatar oder die persönliche Fotobibliothek ist nicht verfügbar.');
             return;
           }
+          var currentArtistPhoto=typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):photoLibrary.getAsset(state.artistPhotoId);
+          var activeArtistPhotoId=currentArtistPhoto&&currentArtistPhoto.id||state.artistPhotoId;
           var selected=typeof photoLibrary.selectForApp==='function'
-            ?photoLibrary.selectForApp('music-studio',state.artistPhotoId)
-            :(typeof photoLibrary.select==='function'?photoLibrary.select(state.artistPhotoId):null);
+            ?photoLibrary.selectForApp('music-studio',activeArtistPhotoId)
+            :(typeof photoLibrary.select==='function'?photoLibrary.select(activeArtistPhotoId):null);
           if(!selected){say('Das ausgewählte Künstlerporträt konnte nicht geladen werden.');return;}
           try{
             var artist=collectArtistProfile();
