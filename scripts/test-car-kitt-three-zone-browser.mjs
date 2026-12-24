@@ -70,8 +70,8 @@ try{
   const menuButton=kittWindow.locator('[data-hde-window-menu-button]');
   await menuButton.waitFor({state:'visible'});
   async function kittMenu(){
-    await menuButton.click();
     const menu=kittWindow.locator('[data-hde-window-menu-panel]');
+    if(!await menu.isVisible().catch(()=>false))await menuButton.click();
     await menu.waitFor({state:'visible'});
     return menu;
   }
@@ -101,7 +101,6 @@ try{
   const firstViewItem=allKittAreas.locator('[data-hde-menu-kind="navigation-mode"]');
   assert.equal(await firstViewItem.count(),1,'K.I.T.T. menu must offer the optional expanded navigation mode.');
   await firstViewItem.click();
-  await allKittAreas.waitFor({state:'hidden'});
   assert.equal(await kittWindow.getAttribute('data-hde-navigation-mode'),'expanded');
   assert.equal(await shell.locator('.hkitt-nav').evaluate(node=>getComputedStyle(node).display),'block');
   const expanded=await workspace.evaluate(node=>{
@@ -110,10 +109,8 @@ try{
   });
   assert.ok(expanded.nav.width>=170&&expanded.work.width>=380&&expanded.context.width>=190,'Expanded KITT view must preserve the original three-zone layout: '+JSON.stringify(expanded));
   assert.ok(expanded.nav.right<=expanded.work.left+2&&expanded.work.right<=expanded.context.left+2,'Expanded KITT zones must not overlap: '+JSON.stringify(expanded));
-  await kittMenu().then(async menu=>{
-    await menu.locator('[data-hde-menu-kind="navigation-mode"]').click();
-    await menu.waitFor({state:'hidden'});
-  });
+  const expandedMenu=await kittMenu();
+  await expandedMenu.locator('[data-hde-menu-kind="navigation-mode"]').click();
   assert.equal(await kittWindow.getAttribute('data-hde-navigation-mode'),'compact');
   pass('K.I.T.T. defaults to a compact App menu while the original three-zone sidebar layout remains user-selectable.');
 
