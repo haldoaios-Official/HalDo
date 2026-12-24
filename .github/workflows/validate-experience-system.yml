@@ -8,6 +8,8 @@ on:
       - 'assets/avatars/personal/**'
       - 'js/haldo-personal-photo-library.js'
       - 'js/haldo-experience-system.js'
+      - 'js/haldo-app-welcome-router.js'
+      - 'HalDo/apps/car-kitt/haldo-car-kitt.js'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
       - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
@@ -31,6 +33,8 @@ on:
       - 'assets/avatars/personal/**'
       - 'js/haldo-personal-photo-library.js'
       - 'js/haldo-experience-system.js'
+      - 'js/haldo-app-welcome-router.js'
+      - 'HalDo/apps/car-kitt/haldo-car-kitt.js'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
       - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
@@ -65,6 +69,9 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/haldo-experience-system.js
+          node --check js/haldo-personal-photo-library.js
+          node --check js/haldo-app-welcome-router.js
+          node --check HalDo/apps/car-kitt/haldo-car-kitt.js
           node --check scripts/test-experience-system-browser.mjs
           node --check HalDo/apps/keyboard-pro/keyboard-studio-pro.js
           node --check HalDo/apps/emoji-pro/haldo-emoji-pro.js
