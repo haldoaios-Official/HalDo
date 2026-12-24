@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ab179872f907d69157a1b7ccf63dcfcfc215fd11",
+    "commit": "2e1e51a4eaccec200d8ca6cbeb5cf6d6322e5ba0",
     "ref": "main"
   },
   "fileCount": 1042,
@@ -325,7 +325,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 31068
+      "size": 31608
     },
     {
       "path": "HalDo/apps/developer-workbench/README.md",
@@ -493,7 +493,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 151566
+      "size": 153393
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -703,7 +703,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 42568
+      "size": 43403
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -1921,7 +1921,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 3613
+      "size": 2334
     },
     {
       "path": "js/haldo-control.js",
@@ -1935,7 +1935,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 112119
+      "size": 132670
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1977,7 +1977,7 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 9979
+      "size": 12490
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -6604,7 +6604,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 190687
+      "size": 192908
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
