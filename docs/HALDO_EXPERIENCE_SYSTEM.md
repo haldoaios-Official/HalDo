@@ -59,8 +59,8 @@ Die Gestaltung folgt adaptiven Seitennavigationsmustern: Apple empfiehlt konfigu
 
 Das ☰-Menü ist kein zweites Fenstersystem und keine zusätzliche feste Seitenleiste. Es öffnet eine durchsuchbare Funktionsliste im jeweiligen App-Fenster und gibt den Arbeitsbereich im geschlossenen Zustand vollständig frei.
 
-- **Arbeitsbereiche:** vorhandene App-Tabs und ARIA-Tabnavigation werden automatisch als echte Sprungziele übernommen.
-- **Schnellaktionen:** App-Module können wichtige, bereits vorhandene Aktionen mit data-hde-menu-label markieren oder über HalDo.AppMenu.register(appId, items) mit einem realen Ziel-Selektor registrieren.
+- **Arbeitsbereiche:** vorhandene `data-tab`-Ziele und ARIA-Tabs werden unabhängig davon übernommen, ob sie in einer `nav`, einer Tab-Leiste oder direkt im Arbeitsbereich liegen.
+- **Schnellaktionen:** sichtbare, beschriftete Aktionsknöpfe werden automatisch erfasst. App-Module können wichtige, bereits vorhandene Aktionen zusätzlich mit `data-hde-menu-label` markieren oder über `HalDo.AppMenu.register(appId, items)` mit einem realen Ziel-Selektor registrieren. Bereits erfasste Ziele und Fenstersteuerungen werden nicht doppelt aufgeführt.
 - **Fenster:** passende Befehle wie nach vorn holen, anpassen, Darstellung öffnen, minimieren, maximieren und schließen erscheinen nur, wenn der jeweilige Fensterbefehl existiert.
 - **Suche und Ordnung:** Einträge werden nach Bereichen gruppiert, innerhalb der Gruppe alphabetisch sortiert und über ein Suchfeld gefiltert. Leere Gruppen und nicht vorhandene Aktionen werden nicht erzeugt. Eine App kann Funktionen als deaktiviert mit nachvollziehbarem Grund anzeigen, wenn ein erforderlicher Dienst fehlt.
 - **Persönliches Bild:** oben im App-Menü steht das persönliche Foto; darunter sind die vier freigegebenen Ansichten auswählbar. PersonalPhotoLibrary.selectForApp(appId, photoId) speichert eine lokale App-Auswahl, ohne die globale Welcome-Fotoauswahl oder die Einstellungen anderer Apps zu ändern. resetForApp(appId) stellt die kuratierte App-Standardansicht wieder her. Das Original-logo.png bleibt getrennt.
