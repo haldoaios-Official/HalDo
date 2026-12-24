@@ -15256,8 +15256,8 @@ try{voiceUnsubscribe=H.VoiceHub.on('state',syncWelcomeVoiceButton);root.__haldoV
 if(speakEl)speakEl.addEventListener('click',function(){
 var voice=H.VoiceHub;
 if(speakEl.getAttribute('aria-pressed')==='true'){
- if(voice&&typeof voice.stop==='function')voice.stop();
- else syncWelcomeVoiceButton({state:'idle'});
+ if(voice&&typeof voice.stop==='function'){try{voice.stop();}catch(error){console.warn('[HalDo Welcome] Sprachausgabe konnte nicht gestoppt werden:',error);}}
+ syncWelcomeVoiceButton({state:'idle'});
  return;
 }
 if(!voice||typeof voice.speak!=='function'){
