@@ -169,7 +169,13 @@ try {
   assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend verbunden/);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
+  const confirmHandler=async dialog=>{
+    if(dialog.type()==='confirm'&&/Eine neue Songskizze/.test(dialog.message()))await dialog.accept();
+    else await dialog.dismiss();
+  };
+  page.on('dialog',confirmHandler);
   await localSketchMenuAction.click();
+  page.off('dialog',confirmHandler);
   await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.songDraft?.lastMode==='local-instrumental',null,{timeout:10000});
   const localMenuSketch=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
