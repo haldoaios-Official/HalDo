@@ -47,11 +47,18 @@ async function openViaRegistry(page,id){
     H.Launch(app);
   },id);
   const welcome=page.locator('#haldo-v161-welcome');
-  await page.waitForFunction(appId=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
-  },id,{timeout:10000});
-  await welcome.locator('.h161-button').click();
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy!=='os-startup-only'){
+    await page.waitForFunction(appId=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+    },id,{timeout:10000});
+    await welcome.locator('.h161-button').click();
+    await welcome.waitFor({state:'detached',timeout:10000});
+  }else{
+    await welcome.waitFor({state:'detached',timeout:5000}).catch(()=>{});
+    assert.equal(await welcome.count(),0,'Normal trip/packing launch must not repeat the OS Welcome.');
+  }
 }
 async function injectLegacyData(page){
   await page.evaluate(()=>{
