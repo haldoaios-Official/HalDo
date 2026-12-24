@@ -377,7 +377,7 @@ def main():
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
     print("PASS job/outbox retention and foreign-key integrity.")
-    print("HalDo media job ledger: 6/6 assertion groups passed.")
+    print("HalDo media job ledger: 9/9 assertion groups passed.")
 
 
 if __name__ == "__main__":
