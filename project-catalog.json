@@ -6898,7 +6898,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11653
+      "size": 11666
     },
     {
       "path": "scripts/test-visual-assets-contract.mjs",
