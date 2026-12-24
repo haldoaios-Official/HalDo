@@ -149,6 +149,36 @@ try {
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
     'The real production host must not be mistaken for the legacy .window host.');
 
+  const musicWindow=page.locator('.win-pro[id="'+musicWindowId+'"]');
+  const musicMenuButton=musicWindow.locator('[data-hde-window-menu-button]');
+  await musicMenuButton.click();
+  const musicAppMenu=musicWindow.locator('[data-hde-window-menu-panel]');
+  await musicAppMenu.waitFor({state:'visible'});
+  const creationMenu=musicAppMenu.locator('[data-hde-menu-group="Erstellen"]');
+  await creationMenu.waitFor({state:'visible'});
+  assert.equal(await creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Instrumental-Entwurf lokal bauen'}).count(),1);
+  const localSketchMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Instrumental-Entwurf lokal bauen'});
+  const aiLyricsMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Liedtext schreiben'});
+  const aiAudioMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Song-Audio generieren'});
+  assert.equal(await localSketchMenuAction.isDisabled(),false,
+    'The local sketch must remain available without a connected AI provider.');
+  assert.equal(await aiLyricsMenuAction.isDisabled(),true,
+    'AI lyrics must be unavailable when no secure Lyrics backend is configured.');
+  assert.equal(await aiAudioMenuAction.isDisabled(),true,
+    'AI audio must be unavailable when no secure provider is configured.');
+  assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend verbunden/);
+  assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
+  assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
+  await localSketchMenuAction.click();
+  await musicAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.songDraft?.lastMode==='local-instrumental',null,{timeout:10000});
+  const localMenuSketch=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.ok(localMenuSketch.patterns.length>=5,'The local song command must create real editable patterns in the project.');
+  assert.equal(localMenuSketch.arrangement.length,8,'The local song command must create an eight-bar arrangement.');
+  assert.equal(localMenuSketch.songDraft.lastMode,'local-instrumental');
+  await musicRoot.locator('[data-tab="song"]').click();
+  pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
+
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
       const node = shell.querySelector(selector);
