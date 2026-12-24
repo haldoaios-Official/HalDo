@@ -95,3 +95,9 @@ Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in
 - Der vorhandene Browser-WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt. Ein mehrminütiger Mixdown, vollständige Langform-Timeline und echte KI-Vocals bleiben separate Ausbaustufen.
 
 **Wichtige Grenze:** Der lokale Text-zu-Instrumental-Entwurf bleibt eine editierbare Acht-Takt-Skizze und erzeugt keine KI-Singstimme. Solange kein sicherer Musikprovider verbunden und getestet ist, bleiben die KI-Generierungsschaltflächen gesperrt. Der persönliche Studio-Avatar ist eine foto-basierte Ansicht; keine geriggte 3D-Person und keine phonemgenaue Lippensynchronisation.
+
+## Live Identity Stage (24.12.2026)
+
+The shared Live Production World exposes six compact personal role shortcuts: HalDo AI, HalDo KI, Jarvis, Cyborg, Robot and Hologramm. Each role uses its saved local Welcome photo assignment from the single PersonalPhotoLibrary and opens the existing HalDo.LivingAvatar window. Listening, thinking and speaking highlights follow the shared Identity Bridge activity events. The studio does not create its own avatar engine or speech service.
+
+**Music generation boundary:** the local Instrumental-Entwurf, editable patterns, Web Audio playback, WAV and MIDI export are real local functions. AI lyrics and complete AI-song audio still require a separately secured, connected provider; the public GitHub Pages app does not contain provider secrets and does not simulate a generated song.

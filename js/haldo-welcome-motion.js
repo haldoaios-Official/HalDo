@@ -162,7 +162,7 @@
           "portrait personas"
           "portrait persona-note"
           "portrait meta"
-          "portrait enter"
+          "portrait actions"
           "portrait skip"
           "portrait small";
         column-gap:clamp(22px,4vw,60px);
@@ -221,7 +221,8 @@
       #${OVERLAY_ID} .h163-persona-photo-thumb{width:30px;height:30px;flex:0 0 30px}
       #${OVERLAY_ID} .h161-persona-note{grid-area:persona-note;margin:0;text-align:left}
       #${OVERLAY_ID} .h161-meta{grid-area:meta;margin:0;text-align:left}
-      #${OVERLAY_ID} .h161-button{grid-area:enter;justify-self:start;margin:5px 0 0;min-height:50px;padding:14px 30px}
+      #${OVERLAY_ID} .h161-actions{grid-area:actions;justify-self:start;justify-content:flex-start;margin:5px 0 0}
+      #${OVERLAY_ID} .h161-actions .h161-button{justify-self:start;margin:0;min-height:50px;padding:14px 30px}
       #${OVERLAY_ID} .h161-skip{grid-area:skip;justify-self:start;margin:0}
       #${OVERLAY_ID} .h161-small{grid-area:small;margin:0;text-align:left}
       @media(max-width:920px){
@@ -240,7 +241,7 @@
             "personas"
             "persona-note"
             "meta"
-            "enter"
+            "actions"
             "skip"
             "small";
           row-gap:8px;padding:clamp(14px,3vw,22px);text-align:center
@@ -268,9 +269,10 @@
         #${OVERLAY_ID} .h161-personas{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px;margin:4px 0 0}
         #${OVERLAY_ID} .h161-persona{min-height:48px;font-size:11px}
         #${OVERLAY_ID} .h161-persona-note{margin-top:0}
-        #${OVERLAY_ID} .h161-button,#${OVERLAY_ID} .h161-skip{justify-self:center}
-        #${OVERLAY_ID} .h161-button{width:min(100%,380px);margin:7px auto 0}
-        #${OVERLAY_ID} .h161-skip{margin:0 auto}
+        #${OVERLAY_ID} .h161-actions{justify-self:stretch;justify-content:center;flex-wrap:wrap;margin:5px auto 0}
+        #${OVERLAY_ID} .h161-actions .h161-button,#${OVERLAY_ID} .h161-speak{justify-self:center}
+        #${OVERLAY_ID} .h161-actions .h161-button{width:min(100%,380px);margin:0}
+        #${OVERLAY_ID} .h161-skip{justify-self:center;margin:0 auto}
       }
       @media(max-width:360px){
         #${OVERLAY_ID} .h161-shell{padding:12px}

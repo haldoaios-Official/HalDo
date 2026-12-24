@@ -51,6 +51,16 @@ assert.match(welcome, /H\.PersonalPhotoLibrary\.select\(choice\.getAttribute\('d
   'Welcome photo selection must use the shared local photo library');
 assert.match(welcome, /Tawûsî Melek · goldenes Licht und Frieden/,
   'The welcome must include the explicitly requested Tawûsî Melek greeting');
+assert.match(welcome, /greeting=isApp\?'Willkommen bei':'Willkommen, Halil Donma'/,
+  'The OS welcome must greet Halil Donma personally while app-specific wording stays generic.');
+assert.match(welcome, /class="h161-stage" data-avatar-stage>/,
+  'The existing welcome portrait must expose the shared Living Avatar activity state.');
+assert.match(welcome, /class="h161-speak"[^>]*aria-pressed="false"/,
+  'The welcome must provide an explicit, accessible control for its spoken greeting.');
+assert.match(welcome, /voice\.speak\(buildWelcomeSpeech\(\)\)/,
+  'The welcome voice action must use the existing shared Voice Hub rather than another TTS engine.');
+assert.match(welcome, /H\.VoiceHub\.stop\(\)/,
+  'The welcome voice action must be stoppable through the shared Voice Hub.');
 assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
@@ -90,6 +100,10 @@ assert.ok(welcome.includes('if(skipEl)skipEl.disabled=true;')&&welcome.includes(
 
 
 const motion = read('js/haldo-welcome-motion.js');
+assert.match(motion, /"portrait actions"/,
+  'The welcome action row must remain in the shared desktop grid.');
+assert.match(motion, /"actions"/,
+  'The spoken greeting action row must remain in the mobile welcome grid.');
 assert.ok(motion.includes('grid-template-areas:')&&motion.includes('"brand brand"')&&motion.includes('"portrait tawusi"'),
   'The existing shared Welcome motion module must provide the modern desktop split composition.');
 assert.ok(motion.includes('@media(max-width:920px)')&&motion.includes('grid-template-columns:minmax(0,1fr)')&&motion.includes('"portrait"'),
@@ -101,7 +115,18 @@ assert.ok(motion.includes('prefers-reduced-motion:reduce'),
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');
+const liveProductionWorld = read('HalDo/apps/shared/haldo-live-production-world.js');
 const appWelcomeRouter = read('js/haldo-app-welcome-router.js');
+assert.match(photoLibrary, /function getForPersona\(persona\)/,
+  'Studio persona portraits must reuse the Welcome persona photo assignments.');
+assert.match(liveProductionWorld, /data-hldp-persona/,
+  'Music and Video Live Production World must expose the shared six-role avatar selector.');
+assert.match(liveProductionWorld, /H\.LivingAvatar\.open\(persona\)/,
+  'Studio persona buttons must launch the canonical shared Living Avatar.');
+assert.match(liveProductionWorld, /haldo:identity:activity/,
+  'Studio avatars must react to the shared real listening/thinking/speaking activity events.');
+assert.match(liveProductionWorld, /prefers-reduced-motion:reduce/,
+  'Studio avatar movement must respect reduced-motion preferences.');
 assert.ok(html.includes('<script src="./js/haldo-app-welcome-router.js"></script>'),
   'The shared app Welcome router must be loaded into the real shell.');
 assert.ok(html.indexOf('haldo-app-welcome-router.js') > html.indexOf('HalDo/apps/developer-workbench/haldo-developer-workbench.js'),

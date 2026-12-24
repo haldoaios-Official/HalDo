@@ -42,6 +42,12 @@ Die Darstellerrolle bezieht sich nur auf Personen im importierten Quellvideo. Es
 
 **Abgrenzung:** Die Crew ist eine funktionale 2D-Statusansicht. Realistische 3D-Schauspieler, Regie- und Kameraleute, Szenen-Rigs, Motion Capture, phonemgenaue Lippen-Synchronisation, automatischer KI-Schnitt und produktive KI-Filmproduktion sind weitere Ausbaustufen. Details stehen im [gemeinsamen Live-Production-Masterplan](../../../docs/HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md).
 
+## Live Identity Stage (24.12.2026)
+
+The shared Live Production World presents the same six personal HalDo role shortcuts as Music Studio. Their photos come from the saved local Welcome persona assignments and each shortcut opens the canonical shared HalDo.LivingAvatar. The selected role is highlighted; listening, thinking and speaking states follow the shared Identity Bridge. The stage remains compact so the main timeline and preview keep their working area.
+
+The role portraits are 2D personal-photo variants with subtle, reduced-motion-aware status movement. They are not synthetic actors, full 3D bodies or a lip-synced facial rig. AI-generated actors and generated video remain separate capabilities that need a real provider and end-to-end rendering proof.
+
 ## KI-Videoproduktion – Provider-Vertrag (24.12.2026)
 
 Das Video Studio besitzt jetzt einen eigenen, zunächst deaktivierten KI-Arbeitsbereich für **Text-zu-Video**, **Bild-zu-Video** und **Audio-zu-Video**. Einstellbar sind Szenen-Prompt, gewünschte Clipdauer, Seitenverhältnis, Auflösung und – soweit der Provider es unterstützt – synchronisiertes Audio.
