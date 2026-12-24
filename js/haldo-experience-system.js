@@ -558,7 +558,7 @@
 
     /* Every real app tab exposed by the app's own navigation becomes a menu
        destination. We do not invent entries for unavailable or empty views. */
-    Array.prototype.forEach.call(win.querySelectorAll("nav [data-tab], nav [role='tab'], [role='tablist'] [data-tab], [role='tablist'] [role='tab']"), function(node) {
+    Array.prototype.forEach.call(win.querySelectorAll("[data-tab], [role='tab']"), function(node) {
       if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
       push({
         id:"tab:" + (node.getAttribute("data-tab") || node.id || menuText(node.textContent)),
@@ -595,6 +595,36 @@
     });
 
     (APP_MENU_REGISTRY[appId] || []).forEach(push);
+
+    /* Visible, labelled app buttons are safe, real quick actions by default.
+       Existing tabs, explicit registrations and window chrome are excluded so
+       the shared menu can cover older apps without requiring a second registry. */
+    Array.prototype.forEach.call(win.querySelectorAll("button,[role='button']"), function(node) {
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[hidden],[aria-hidden='true']")) return;
+      if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-close,.win-btn.min,.win-btn.close")) return;
+      if (entries.some(function(entry) {
+        return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
+      })) return;
+      if (node.hidden||menuTargetDisabled(node)) {
+        // Disabled real controls remain discoverable, but are never executable.
+      }
+      var style=window.getComputedStyle(node);
+      if(style.display==="none"||style.visibility==="hidden")return;
+      var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
+      if(!label||!/[\\p{L}\\p{N}]/u.test(label))return;
+      var categoryNode=node.closest("[data-hde-menu-category]");
+      var category=categoryNode?menuText(categoryNode.getAttribute("data-hde-menu-category")):"Schnellaktionen";
+      var disabled=menuTargetDisabled(node);
+      push({
+        id:node.getAttribute("data-hde-menu-id")||"auto-button:"+(node.id||category.toLocaleLowerCase("de")+":"+label.toLocaleLowerCase("de")),
+        label:label,
+        category:category,
+        hint:node.getAttribute("aria-description")||node.getAttribute("title")||"",
+        target:node,
+        enabled:!disabled,
+        disabledReason:node.getAttribute("data-hde-disabled-reason")||(disabled?"Diese App-Aktion ist derzeit deaktiviert.":"")
+      });
+    });
 
     /* Common window commands are part of the same searchable A–Z menu. */
     push({id:"window:front",label:"Fenster nach vorn holen",category:"Fenster",hint:"Dieses App-Fenster aktivieren",type:"system",action:"front"});
