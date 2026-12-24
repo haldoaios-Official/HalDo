@@ -197,6 +197,7 @@
       function renderClips() {
         if (!clips.length) {
           clipsNode.innerHTML = '<div class="hdvs-empty">Noch keine Clips. Über „Videos importieren“ kannst du MP4-, WebM- und andere Browser-kompatible Videodateien hinzufügen.</div>';
+          updateSplitButton();
           return;
         }
         var out = '';
