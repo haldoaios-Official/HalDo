@@ -194,7 +194,7 @@ try{
     return {clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,gridColumns:grid?getComputedStyle(grid).gridTemplateColumns:''};
   });
   assert.ok(metrics.clientWidth>0);
-  assert.match(metrics.gridColumns,/,/,
+  assert.equal(metrics.gridColumns.split(/\\s+/).length,1,
     'The compact layout should expose a single responsive grid column at narrow widths.');
   pass('Geräte-Info: mobile Darstellung bleibt im schmalen Viewport mit responsivem Ein-Spalten-Raster bedienbar.');
 
