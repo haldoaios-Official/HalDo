@@ -49,6 +49,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 let browser;
+let videoFixtureDir=null;
 const checks = [];
 const pageErrors = [];
 function pass(message) {
@@ -538,7 +539,7 @@ try {
   // Reuse the deterministic FFmpeg fixture from the focused Media Studio
   // suite. It contains both VP8 video and Opus audio, avoiding MediaRecorder
   // timing differences in a second browser-generated source file.
-  const videoFixtureDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-video-menu-'));
+  videoFixtureDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-video-menu-'));
   const videoFixturePath=path.join(videoFixtureDir,'haldo-menu-source.webm');
   execFileSync('ffmpeg',[
     '-hide_banner','-loglevel','error','-y',
@@ -1038,5 +1039,6 @@ try {
   console.log('RESULT ' + checks.length + '/' + checks.length + ' echte HalDo-Haupt-Shell-Integrationschecks bestanden.');
 } finally {
   if (browser) await browser.close();
+  if (videoFixtureDir) await fs.rm(videoFixtureDir,{recursive:true,force:true});
   await new Promise(resolve => server.close(resolve));
 }
