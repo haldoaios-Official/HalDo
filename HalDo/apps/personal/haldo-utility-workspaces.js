@@ -297,7 +297,7 @@
           });
         });
         var today=new Date();today.setHours(0,0,0,0);
-        var start=new Date(today);start.setDate(start.getDate()-363-start.getDay());
+        var start=new Date(today);start.setDate(start.getDate()-(51*7)-start.getDay());
         var cells='',activeDays=Object.keys(counts).filter(function(key){return counts[key]>0;}).length;
         var max=Object.keys(counts).reduce(function(value,key){return Math.max(value,counts[key]);},0);
         for(var day=0;day<364;day++){
