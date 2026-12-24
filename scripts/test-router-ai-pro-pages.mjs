@@ -12,14 +12,19 @@ const appAssets=[
 ];
 
 async function launchCurrentPagesApp(page,app){
-  const hasWelcomeRouter=await page.evaluate(()=>!!(window.HalDo&&window.HalDo.AppWelcomeRouter));
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
   await page.evaluate(appEntry=>window.HalDo.Launch(appEntry),app);
-  if(!hasWelcomeRouter)return;
-  await page.waitForFunction(appId=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
-  },app.id,{timeout:10000});
-  await page.locator('#haldo-v161-welcome .h161-button').click();
+  const overlay=page.locator('#haldo-v161-welcome');
+  if(policy!=='os-startup-only'){
+    await page.waitForFunction(appId=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+    },app.id,{timeout:10000});
+    await overlay.locator('.h161-button').click();
+    await overlay.waitFor({state:'detached',timeout:10000});
+  }else{
+    await page.waitForFunction(()=>!document.getElementById('haldo-v161-welcome'),null,{timeout:5000});
+  }
 }
 const browser=await chromium.launch({headless:true});
 const errors=[];
