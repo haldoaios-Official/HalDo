@@ -1996,7 +1996,7 @@ try{
   await chatProWindow.locator('[data-hde-window-menu-button]').evaluate(button=>button.click());
   const originalChatWindowMenu=chatProWindow.locator('[data-hde-window-menu-panel]');
   await originalChatWindowMenu.waitFor({state:'visible',timeout:5000});
-  await originalChatWindowMenu.locator('[data-hde-window-menu-action="front"]').evaluate(button=>button.click());
+  await originalChatWindowMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Fenster nach vorn holen'}).click();
   await originalChatWindowMenu.waitFor({state:'hidden',timeout:5000});
   await page.waitForFunction(({frontId,backId})=>{
     const front=document.getElementById(frontId),back=document.getElementById(backId);
