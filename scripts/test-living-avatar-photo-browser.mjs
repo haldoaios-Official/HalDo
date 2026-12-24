@@ -307,6 +307,8 @@ try{
   await studioAvatarRoot.waitFor({state:'visible',timeout:10000});
   assert.equal(await studioAvatarRoot.getAttribute('data-avatar-app-id'),'music-studio');
   await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').click();
+  assert.equal(await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').getAttribute('aria-pressed'),'true',
+    'The avatar photo selection indicator must follow the app-scoped portrait, not the global selection.');
   const studioPhoto=studioAvatarRoot.locator('[data-avatar-photo]');
   await studioPhoto.evaluate(image=>image.decode());
   const studioPhotoState=await studioAvatarRoot.evaluate(root=>{
