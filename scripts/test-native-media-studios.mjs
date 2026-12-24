@@ -96,6 +96,7 @@ try {
         ];},
         getAsset(id){return this.list().find(photo=>photo.id===id)||null;},
         getForApp(){return this.getAsset('side-profile');},
+        getForPersona(persona){var ids={ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile',robot:'three-quarter-profile',hologram:'portrait'};return this.getAsset(ids[persona]||'portrait');},
         select(id){var photo=this.getAsset(id);if(photo)window.__haldoSelectedPersonalPhotoId=id;return photo;},
         getSelected(){return this.getAsset(window.__haldoSelectedPersonalPhotoId||'portrait');},
         sync(root, appId) {
@@ -129,6 +130,22 @@ try {
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
+  const musicPersonaButtons=musicWorld.locator('[data-hldp-persona]');
+  assert.equal(await musicPersonaButtons.count(),6,'Music Live Stage must expose AI, KI, Jarvis, Cyborg, Robot and Hologramm.');
+  const personaPhotoPaths={ai:'assets/avatars/personal/haldo-portrait.webp',ki:'assets/avatars/personal/haldo-side-profile.webp',jarvis:'assets/avatars/personal/haldo-selfie.webp',cyborg:'assets/avatars/personal/haldo-three-quarter-profile.webp',robot:'assets/avatars/personal/haldo-three-quarter-profile.webp',hologram:'assets/avatars/personal/haldo-portrait.webp'};
+  for(const [persona,expectedPath] of Object.entries(personaPhotoPaths)){
+    const personaButton=musicWorld.locator('[data-hldp-persona="'+persona+'"]');
+    assert.equal(await personaButton.locator('img').getAttribute('src'),expectedPath,'Studio persona must use its saved personal photo profile: '+persona);
+  }
+  await musicPersonaButtons.locator('[data-hldp-persona="jarvis"]').click();
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1,'A studio persona shortcut must open the canonical Living Avatar exactly once.');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'jarvis');
+  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'speaking'}})));
+  assert.equal(await musicWorld.getAttribute('data-hldp-identity-state'),'speaking');
+  assert.match(await musicWorld.locator('[data-hldp-identity-state-label]').innerText(),/Spricht/);
+  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'idle'}})));
+  assert.equal(await musicWorld.getAttribute('data-hldp-identity-state'),'idle');
+  pass('Music Live Stage: six echte persönliche Rollenbilder starten den gemeinsamen Living Avatar; Sprechzustand folgt dem Identity Bridge Ereignis.');
   const musicCyborgPhoto = musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
   await musicCyborgPhoto.waitFor({state:'attached'});
   assert.equal(await musicCyborgPhoto.getAttribute('data-avatar-app'),'music-studio');
@@ -211,7 +228,7 @@ try {
     avatarMode:'cyborg'
   });
   await musicRoot.locator('[data-living-avatar-open]').click();
-  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1);
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),2);
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
   assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
   pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
@@ -1151,6 +1168,8 @@ try {
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
   assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
+  assert.equal(await videoWorld.locator('[data-hldp-persona]').count(),6,'Video Live Stage must expose the same six shared HalDo identities.');
+  assert.equal(await videoWorld.locator('[data-hldp-persona="cyborg"] img').getAttribute('src'),'assets/avatars/personal/haldo-three-quarter-profile.webp');
   const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
   await videoCyborgPhoto.waitFor({state:'attached'});
   assert.equal(await videoCyborgPhoto.getAttribute('data-avatar-app'),'video-studio');
