@@ -862,6 +862,86 @@ try {
   await videoRoot.locator('#hdvs-status').filter({hasText:'Clip-Vorschau: haldo-valid-test-video.webm'}).waitFor({timeout:10000});
   assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),false,
     'The menu command must start real HTMLVideoElement playback.');
+
+  // Split a decoded source clip at the actual paused preview playhead. The two
+  // resulting timeline segments must remain contiguous and share clip settings.
+  await videoRoot.locator('#hdvs-preview').evaluate(video=>{
+    video.pause();
+    video.currentTime=Math.min(0.6,video.duration/2);
+  });
+  await page.waitForFunction(()=>{
+    const video=Array.from(document.querySelectorAll('.hdvs-root #hdvs-preview')).at(-1);
+    const button=Array.from(document.querySelectorAll('.hdvs-root #hdvs-split')).at(-1);
+    return video&&button&&video.readyState>=1&&video.currentTime>0.2&&!button.disabled;
+  },null,{timeout:5000});
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip am Abspielkopf teilen');
+  const splitVideoMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await splitVideoMenuAction.count(),1,
+    'The common Video Studio A-Z menu must expose exactly one split-at-playhead action.');
+  assert.equal(await splitVideoMenuAction.isDisabled(),false,
+    'The split action must be enabled only when the selected preview playhead is inside the clip.');
+  await splitVideoMenuAction.click();
+  await videoAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelectorAll('.hdvs-root #hdvs-clips .hdvs-clip').length===2,null,{timeout:5000});
+  const splitSegments=await videoRoot.locator('.hdvs-clip').evaluateAll(rows=>rows.map(row=>({
+    name:(row.querySelector('.hdvs-clipname')?.textContent||'').replace(/^\\d+\\.\\s*/,'').trim(),
+    start:Number(row.querySelector('[data-trim="start"]')?.value),
+    end:Number(row.querySelector('[data-trim="end"]')?.value),
+    volume:Number(row.querySelector('[data-audio="volume"]')?.value),
+    muted:!!row.querySelector('[data-audio="muted"]')?.checked
+  })));
+  assert.equal(splitSegments.length,2,'Splitting must create exactly two timeline entries.');
+  assert.equal(splitSegments[0].name,splitSegments[1].name,'Both split segments must retain the original source filename for project relinking.');
+  assert.ok(splitSegments[0].end>splitSegments[0].start+0.1,'The first segment must contain real source footage.');
+  assert.ok(Math.abs(splitSegments[0].end-splitSegments[1].start)<0.02,'Split segments must meet without a gap or overlap.');
+  assert.ok(splitSegments[1].end>splitSegments[1].start+0.1,'The second segment must contain the remaining source footage.');
+  assert.equal(splitSegments[0].volume,splitSegments[1].volume,'Splitting must preserve clip gain.');
+  assert.equal(splitSegments[0].muted,splitSegments[1].muted,'Splitting must preserve clip mute state.');
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),true,
+    'Splitting must pause preview before changing the clip boundaries.');
+  assert.equal(await videoRoot.locator('#hdvs-split').isDisabled(),true,
+    'The new second segment must not be splittable again while its playhead remains at its start.');
+  const splitProjectDownloadPromise=page.waitForEvent('download',{timeout:10000});
+  await videoRoot.locator('#hdvs-save').click();
+  const splitProjectDownload=await splitProjectDownloadPromise;
+  const splitProjectPath=await splitProjectDownload.path();
+  const splitProject=JSON.parse(await fs.readFile(splitProjectPath,'utf8'));
+  assert.equal(splitProject.clips.length,2,'Project JSON must preserve both split segments.');
+  assert.ok(Math.abs(splitProject.clips[0].end-splitProject.clips[1].start)<0.02,
+    'Saved project clip boundaries must preserve the contiguous split.');
+
+  // Verify that the real WebM renderer exports both halves in order, not only
+  // the currently selected segment.
+  const splitExportPromise=page.waitForEvent('download',{timeout:30000});
+  await videoRoot.locator('#hdvs-export').click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:20000});
+  const splitExport=await splitExportPromise;
+  const splitExportPath=await splitExport.path();
+  const splitPacketsJson=execFileSync('ffprobe',[
+    '-v','error','-select_streams','v:0','-show_packets',
+    '-show_entries','packet=pts_time,duration_time','-of','json',splitExportPath
+  ],{encoding:'utf8'});
+  const splitPackets=JSON.parse(splitPacketsJson).packets||[];
+  const splitTimelineSeconds=splitPackets.reduce((last,packet)=>Math.max(last,
+    Number(packet.pts_time)+Math.max(0,Number(packet.duration_time)||0)),0);
+  assert.ok(splitPackets.length>=6&&splitTimelineSeconds>=0.8,
+    'The WebM export must render both split segments as one continuous sequence ('+
+    splitPackets.length+' packets, '+splitTimelineSeconds.toFixed(3)+' s).');
+  pass('Video Studio: Clip am Abspielkopf geteilt, Schnittgrenzen lückenlos gespeichert und beide Teile gemeinsam als WebM exportiert.');
+
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip abspielen');
+  const replaySplitSegment=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await replaySplitSegment.count(),1);
+  assert.equal(await replaySplitSegment.isDisabled(),false);
+  await replaySplitSegment.click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Clip-Vorschau: haldo-valid-test-video.webm'}).waitFor({timeout:10000});
+  await videoRoot.locator('#hdvs-preview').waitFor({state:'visible'});
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),false,
+    'The second split segment must remain playable from the common A-Z menu.');
   await videoMenuButton.click();
   await videoAppMenu.waitFor({state:'visible'});
   await videoAppMenu.locator('[data-hde-menu-search]').fill('Videovorschau stoppen');
