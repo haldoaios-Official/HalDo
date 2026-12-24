@@ -221,6 +221,20 @@
         updateSplitButton();
       }
       function getClipById(id) { return clips.find(function (c) { return c.id === id; }); }
+      function releaseObjectUrl(url) {
+        if (!url) return false;
+        var index = objectUrls.indexOf(url);
+        if (index < 0) return false;
+        while ((index = objectUrls.indexOf(url)) !== -1) objectUrls.splice(index, 1);
+        try { URL.revokeObjectURL(url); return true; }
+        catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); return false; }
+      }
+      function releaseAllObjectUrls() {
+        var pending = objectUrls.slice();
+        objectUrls.length = 0;
+        pending.filter(function (url, index, list) { return list.indexOf(url) === index; })
+          .forEach(function (url) { try { URL.revokeObjectURL(url); } catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); } });
+      }
       function probeFile(file, existing) {
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
@@ -256,6 +270,7 @@
           probe.onerror = null;
           clip.missing = true;
           clip.url = null;
+          releaseObjectUrl(url);
           probe.removeAttribute('src');
           probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
@@ -675,8 +690,8 @@
               throw new Error('Ungültiges HalDo-Video-Projektformat.');
             }
             stopPreview();
-            clips.forEach(function (c) { if (c.url) URL.revokeObjectURL(c.url); });
-            objectUrls = []; clips = [];
+            releaseAllObjectUrls();
+            clips = [];
             projectName = String(data.projectName || 'Mein Video-Projekt').slice(0, 80);
             overlayTitle = String(data.title || '').slice(0, 120);
             titlePosition = data.titlePosition === 'top' || data.titlePosition === 'bottom' ? data.titlePosition : 'center';
@@ -732,7 +747,7 @@
           var kind = action.dataset.action;
           if (kind === 'remove') {
             var removed = clips.splice(index, 1)[0];
-            if (removed.url && !clips.some(function (clip) { return clip.url === removed.url; })) URL.revokeObjectURL(removed.url);
+            if (removed.url && !clips.some(function (clip) { return clip.url === removed.url; })) releaseObjectUrl(removed.url);
             if (selectedId === id) selectedId = clips.length ? clips[Math.min(index, clips.length - 1)].id : null;
             stopPreview(); renderClips(); persist(); say('Clip entfernt.'); return;
           }
@@ -808,7 +823,7 @@
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
-            objectUrls.forEach(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} });
+            releaseAllObjectUrls();
             if (observer) observer.disconnect();
           }
         });
