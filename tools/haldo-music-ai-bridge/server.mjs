@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { URL, fileURLToPath } from 'node:url';
+import { createAceStepProvider } from '../../worker/providers/ace-step.js';
 
 const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
@@ -118,9 +119,6 @@ function createHalDoMusicBridgeServer(options = {}) {
   const lyricsBase = safeString(options.lyricsBaseUrl || env.HALDO_LYRICS_BASE_URL, 500);
   const lyricsModel = safeString(options.lyricsModel || env.HALDO_LYRICS_MODEL, 120);
   const lyricsApiKey = String(options.lyricsApiKey || env.HALDO_LYRICS_API_KEY || '');
-  const aceStepApiKey = String(options.aceStepApiKey || env.ACESTEP_API_KEY || '');
-  const model = safeString(options.model || env.HALDO_ACESTEP_MODEL, 120);
-  const thinking = String(options.thinking ?? env.HALDO_ACESTEP_THINKING ?? 'false').toLowerCase() === 'true';
   const allowedOrigins = parseOrigins(options.allowedOrigins || env.HALDO_ALLOWED_ORIGINS);
   const pollMs = readPositiveInteger(options.pollMs || env.HALDO_ACESTEP_POLL_MS, DEFAULT_POLL_MS, 750, 30_000);
   const timeoutMs = readPositiveInteger(options.timeoutMs || env.HALDO_ACESTEP_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, 30_000, 30 * 60 * 1000);
@@ -366,7 +364,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = readPositiveInteger(process.env.HALDO_MUSIC_BRIDGE_PORT, 8787, 1024, 65535);
   service.server.listen(port, '127.0.0.1', () => {
     console.log('HalDo Music AI Bridge hört nur lokal auf http://127.0.0.1:' + port);
-    console.log('ACE-Step:', process.env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001');
+    console.log('ACE-Step:', process.env.ACE_STEP_API_URL || process.env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001');
     console.log('Lyrics:', process.env.HALDO_LYRICS_BASE_URL ? 'konfiguriert' : 'nicht konfiguriert');
     console.log('Provider-Schlüssel verbleiben auf diesem Rechner in Umgebungsvariablen.');
   });
