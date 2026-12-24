@@ -311,8 +311,36 @@ try {
   assert.equal(wavBytes.toString('ascii',0,4),'RIFF','WAV output must begin with a RIFF container header.');
   assert.equal(wavBytes.toString('ascii',8,12),'WAVE','WAV output must declare a WAVE format chunk.');
   assert.ok(wavBytes.length>44,'WAV output must contain audio data beyond its 44-byte header.');
+  const wavProbeOutput=execFileSync('ffprobe',[
+    '-v','error',
+    '-select_streams','a:0',
+    '-show_entries','stream=codec_name,sample_rate,channels,bits_per_sample',
+    '-show_entries','format=duration,size',
+    '-of','json',
+    wavPath
+  ],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const wavProbe=JSON.parse(wavProbeOutput);
+  const wavStream=(wavProbe.streams||[])[0];
+  assert.ok(wavStream,'The exported WAV must contain a real audio stream.');
+  assert.equal(wavStream.codec_name,'pcm_s16le','WAV output must use 16-bit PCM audio.');
+  assert.equal(String(wavStream.sample_rate),'44100','WAV output must use the declared 44.1 kHz render rate.');
+  assert.equal(wavStream.channels,2,'WAV output must be stereo.');
+  assert.equal(wavStream.bits_per_sample,16,'WAV output must contain 16-bit samples.');
+  assert.ok(Number(wavProbe.format?.duration)>0,'WAV container must report a positive duration.');
+  assert.ok(Number(wavProbe.format?.size)>44,'FFprobe must identify audio data beyond the WAV header.');
+  const loudnessLog=execFileSync('ffmpeg',[
+    '-hide_banner','-nostats','-i',wavPath,
+    '-af','volumedetect','-f','null','-'
+  ],{encoding:'utf8',stdio:['ignore','ignore','pipe']});
+  const meanVolumeMatch=loudnessLog.match(/mean_volume:\\s*(-?\\d+(?:\\.\\d+)?)\\s*dB/i);
+  assert.ok(meanVolumeMatch,'FFmpeg must measure a finite mean volume in the exported WAV.');
+  assert.ok(Number(meanVolumeMatch[1])>-75,
+    'The exported WAV must contain a non-silent musical signal; mean volume was '+meanVolumeMatch[1]+' dB.');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-i',wavPath,'-f','null','-'
+  ],{stdio:'pipe'});
   await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
-  pass('Music Studio: lokaler Song spielt über Web Audio und wird über das A–Z-App-Menü als valide WAV-Datei exportiert.');
+  pass('Music Studio: WAV enthält 44,1-kHz-Stereo-PCM, ein messbares Musiksignal und decodiert vollständig mit FFmpeg.');
 
   const midiDownloadPromise=page.waitForEvent('download',{timeout:15000});
   await musicMenuButton.click();
