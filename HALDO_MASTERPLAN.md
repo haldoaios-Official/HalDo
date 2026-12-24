@@ -10,6 +10,12 @@
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
+### Aktueller Arbeitscheckpoint – 24.12.2026
+
+Der aktuelle Korrekturkandidat liegt im Branch feat/app-menu-startup-welcome-repair-current-main-20261224; er ist noch nicht nach main übernommen. Er erweitert die bestehende Experience-Engine um ein durchsuchbares App-Menü A–Z, echte App-Aktionen, per-App-Fotoauswahl und einen direkten App-Start ohne zweiten Vollbild-Welcome-Dialog. Musikstudio und K.I.T.T. registrieren konkrete Funktionen. Der lokale Musik-Sketch bleibt klar von echter KI-Generierung getrennt; KI-Lyrics/Audio sind ohne sicheren Provider nicht verfügbar.
+
+Verbindliche Architekturregel: **Ein HalDo, eine Window-/Experience-Engine, ein App-Menü pro Fenster, eine PersonalPhotoLibrary.** Nur reale und ausführbare App-Funktionen erscheinen als aktive Menüpunkte; leere Kategorien und erfundene Funktionen sind unzulässig. Details und Nachweise werden im [Experience-System-Dokument](./docs/HALDO_EXPERIENCE_SYSTEM.md) und im [Gesamtaudit](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md) geführt.
+
 ---
 
 ## 1. Verbindliche Arbeitsregeln
