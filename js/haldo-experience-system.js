@@ -555,8 +555,11 @@
       if (entries.some(function(existing) {
         if (target && (existing.target===target || existing.tabTarget===target || existing.focusTarget===target)) return true;
         if (focusTarget && (existing.target===focusTarget || existing.tabTarget===focusTarget || existing.focusTarget===focusTarget)) return true;
-        if (!target && !focusTarget && tabTarget &&
-            (existing.target===tabTarget || existing.tabTarget===tabTarget || existing.focusTarget===tabTarget)) return true;
+        /* An unresolved targetSelector may become real after switching to
+           tabTarget. Do not drop that registered cross-tab action merely
+           because its navigation route is already listed as a workspace. */
+        if (!target && !focusTarget && !item.targetSelector && !item.selector && !item.focusSelector &&
+            tabTarget && (existing.target===tabTarget || existing.focusTarget===tabTarget)) return true;
         return false;
       })) return;
       if (item.targetSelector && !target && !tabTarget && !item.tabSelector) return;
