@@ -102,6 +102,7 @@ function isProviderAuthorized(job) {
     job.app_id === "music-studio-pro" &&
     job.connection_provider_id === job.provider_id &&
     job.connection_capability_id === job.capability_id &&
+    job.connection_consent_id === job.consent_id &&
     job.connection_status === "verified" &&
     job.provider_revoked_at_ms === null &&
     job.credential_kind === "operator_secret" &&
@@ -155,7 +156,7 @@ async function loadAuthorizedJob(db, message) {
     "SELECT o.event_id, o.job_id AS outbox_job_id, o.event_type, o.status AS outbox_status, " +
     "j.*, u.account_status, t.tenant_status, m.membership_status, " +
     "pc.provider_id AS connection_provider_id, pc.capability_id AS connection_capability_id, " +
-    "pc.connection_status, pc.credential_kind, pc.operator_secret_ref, " +
+    "pc.consent_id AS connection_consent_id, pc.connection_status, pc.credential_kind, pc.operator_secret_ref, " +
     "pc.revoked_at_ms AS provider_revoked_at_ms, " +
     "c.provider_id AS consent_provider_id, c.capability_id AS consent_capability_id, " +
     "c.purpose AS consent_purpose, c.revoked_at_ms AS consent_revoked_at_ms " +
@@ -172,6 +173,31 @@ async function loadAuthorizedJob(db, message) {
     "AND c.user_id = j.requested_by_user_id AND c.tenant_id = j.tenant_id " +
     "WHERE o.event_id = ? AND o.job_id = ? AND o.event_type = ? LIMIT 1"
   ).bind(message.eventId, message.jobId, message.eventType).first();
+}
+
+async function leaseStillAuthorized(db, job, lease) {
+  const active = await db.prepare(
+    "SELECT j.job_id FROM media_generation_jobs AS j " +
+    "INNER JOIN users AS u ON u.user_id = j.requested_by_user_id " +
+    "INNER JOIN tenants AS t ON t.tenant_id = j.tenant_id " +
+    "INNER JOIN tenant_memberships AS m ON m.tenant_id = j.tenant_id " +
+      "AND m.user_id = j.requested_by_user_id " +
+    "INNER JOIN provider_connections AS pc ON pc.connection_id = j.provider_connection_id " +
+      "AND pc.tenant_id = j.tenant_id AND pc.created_by_user_id = j.requested_by_user_id " +
+    "INNER JOIN consents AS c ON c.consent_id = j.consent_id " +
+      "AND c.user_id = j.requested_by_user_id AND c.tenant_id = j.tenant_id " +
+    "WHERE j.job_id = ? AND j.status IN ('dispatching','running') " +
+      "AND j.processing_lease_token_hash = ? " +
+      "AND u.account_status = 'active' AND t.tenant_status = 'active' " +
+      "AND m.membership_status = 'active' " +
+      "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
+      "AND pc.provider_id = j.provider_id AND pc.capability_id = j.capability_id " +
+      "AND pc.consent_id = c.consent_id " +
+      "AND pc.credential_kind = 'operator_secret' AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
+      "AND c.provider_id = j.provider_id AND c.capability_id = j.capability_id " +
+      "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL LIMIT 1"
+  ).bind(job.job_id, lease.hash).first();
+  return !!active;
 }
 
 async function claimJob(db, job, lease, now) {
@@ -371,6 +397,12 @@ async function submitInitialJob(db, job, lease, env, provider, payloadCrypto, no
     return result("ack", "payload_schema_invalid");
   }
 
+  let stillAuthorized = false;
+  try { stillAuthorized = await leaseStillAuthorized(db, job, lease); } catch {}
+  if (!stillAuthorized) {
+    return result("ack", "provider_authorization_changed_before_submit");
+  }
+
   let submitted;
   try {
     submitted = await provider.submit(payload, { signal: options.signal });
@@ -421,6 +453,12 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   if (Number(job.provider_poll_attempts) >= MAX_POLL_ATTEMPTS) {
     await finalizeFailure(db, job, lease, "provider_timeout", now);
     return result("ack", "provider_poll_limit_reached");
+  }
+
+  let stillAuthorized = false;
+  try { stillAuthorized = await leaseStillAuthorized(db, job, lease); } catch {}
+  if (!stillAuthorized) {
+    return result("ack", "provider_authorization_changed_before_poll");
   }
 
   let status;
