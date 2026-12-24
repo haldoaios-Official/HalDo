@@ -85,9 +85,6 @@ def main():
         "request_fingerprint", "idempotency_key_hash"
     } <= job_columns
     assert not ({"prompt", "lyrics", "raw_request_json", "request_payload"} & job_columns)
-    assert db.execute(
-        "SELECT request_payload_wrapping_algorithm FROM media_generation_jobs WHERE job_id='job-success'"
-    ).fetchone() == ("AES-KW",)
     try:
         create_job(db, "job-bad-key-wrap", b"w" * 32, now + 4, wrapped_key=b"x" * 39)
     except sqlite3.IntegrityError:
@@ -100,6 +97,9 @@ def main():
     assert not ({"payload", "prompt", "lyrics", "provider_secret", "signed_url"} & outbox_columns)
 
     create_job(db, "job-success", b"k" * 32, now + 1)
+    assert db.execute(
+        "SELECT request_payload_wrapping_algorithm FROM media_generation_jobs WHERE job_id='job-success'"
+    ).fetchone() == ("AES-KW",)
     dispatch = db.execute(
         """SELECT event_type,status,sequence_no FROM media_generation_outbox
            WHERE job_id='job-success'"""
