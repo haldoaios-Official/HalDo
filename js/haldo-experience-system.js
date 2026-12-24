@@ -605,13 +605,11 @@
       if (entries.some(function(entry) {
         return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
       })) return;
-      if (node.hidden||menuTargetDisabled(node)) {
-        // Disabled real controls remain discoverable, but are never executable.
-      }
+      if (node.hidden) return;
       var style=window.getComputedStyle(node);
       if(style.display==="none"||style.visibility==="hidden")return;
       var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
-      if(!label||!/[\\p{L}\\p{N}]/u.test(label))return;
+      if(!label||!/[\p{L}\p{N}]/u.test(label))return;
       var categoryNode=node.closest("[data-hde-menu-category]");
       var category=categoryNode?menuText(categoryNode.getAttribute("data-hde-menu-category")):"Schnellaktionen";
       var disabled=menuTargetDisabled(node);
