@@ -64,7 +64,7 @@ try{
   assert.equal(await aiButton.isDisabled(),true,
     'KI-Video muss ohne HalDoServices.video deaktiviert bleiben.');
   assert.match(await aiStatus.innerText(),/nicht verbunden/i);
-  const menuAction=window.__haldoMenuItems;
+  const menuAction=await page.evaluate(()=>window.__haldoMenuItems);
   assert.ok(menuAction.length>0);
   assert.ok(menuAction.some(item=>item.id==='video-ai-generate'&&item.category==='KI-Produktion'),
     'Die KI-Video-Aktion muss im gemeinsamen A-Z-App-Menü registriert sein.');
