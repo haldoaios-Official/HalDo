@@ -142,6 +142,71 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   }
   assert.equal(assetRequests.length, 1, 'Music API requests must never fall through to static assets.');
 }
+// Video generation exposes a fail-closed boundary; prompts and reference media
+// must remain unread until session, CSRF, private storage and provider policy exist.
+{
+  const health = await call('/api/haldo/video/v1/health');
+  assert.equal(health.response.status, 503);
+  assert.deepEqual(await health.response.json(), {
+    status: 'not_configured',
+    service: 'haldo-video-provider',
+    apiVersion: 1,
+    code: 'backend_not_configured'
+  });
+  assert.equal(health.response.headers.get('cache-control'), 'no-store');
+  assert.equal(health.response.headers.get('retry-after'), '60');
+
+  const body = JSON.stringify({
+    mode: 'image-to-video',
+    prompt: 'private video prompt',
+    referenceImage: 'private reference image'
+  });
+  const own = await call('/api/haldo/video/v1/generate', 'POST', body, {
+    'Content-Type': 'application/json',
+    Origin: 'https://haldo-test.example'
+  });
+  assert.equal(own.response.status, 503);
+  assert.deepEqual(await own.response.json(), {
+    ok: false,
+    code: 'backend_not_configured'
+  });
+  assert.equal(own.request.bodyUsed, false,
+    'Video prompts and reference media must not be read before authenticated provider policy exists.');
+
+  const foreign = await call('/api/haldo/video/v1/generate', 'POST', body, {
+    'Content-Type': 'application/json',
+    Origin: 'https://attacker.example'
+  });
+  assert.equal(foreign.response.status, 403);
+  assert.deepEqual(await foreign.response.json(), { ok: false, code: 'origin_rejected' });
+  assert.equal(foreign.request.bodyUsed, false);
+
+  const originless = await call('/api/haldo/video/v1/generate', 'POST', body, {
+    'Content-Type': 'application/json'
+  });
+  assert.equal(originless.response.status, 403);
+  assert.deepEqual(await originless.response.json(), { ok: false, code: 'origin_rejected' });
+  assert.equal(originless.request.bodyUsed, false);
+
+  for (const route of ['/jobs/test-job', '/jobs/test-job/result']) {
+    const status = await call('/api/haldo/video/v1' + route, 'GET', undefined, {
+      Origin: 'https://haldo-test.example'
+    });
+    assert.equal(status.response.status, 503, 'Video jobs must stay unavailable without a persistent authenticated job store.');
+    assert.deepEqual(await status.response.json(), {
+      ok: false,
+      code: 'backend_not_configured'
+    });
+    assert.equal(status.response.headers.get('cache-control'), 'no-store');
+  }
+
+  const foreignJob = await call('/api/haldo/video/v1/jobs/test-job', 'GET', undefined, {
+    Origin: 'https://attacker.example'
+  });
+  assert.equal(foreignJob.response.status, 403);
+  assert.equal(assetRequests.length, 1, 'Video API requests must never fall through to static assets.');
+}
+
 // Unsupported methods, unknown APIs, and missing assets fail explicitly.
 {
   const healthMethod = await call('/api/haldo/jarvis/v1/health', 'POST', '{}');
