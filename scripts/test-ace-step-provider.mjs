@@ -107,12 +107,29 @@ function mockFetch(handler) {
   assert.throws(() => buildAceStepRequest({ prompt: "Tempo", durationSeconds: 120, bpm: 500 }), /song_bpm_out_of_range/);
 }
 
-// Provider configuration rejects absent credentials, unsafe origins and URL paths.
+// Remote providers require server-side credentials. A local development
+// server may be unauthenticated only with an explicit loopback opt-in.
 {
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN }), /ace_step_not_configured/);
+  assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "http://127.0.0.1:8001" }), /ace_step_https_required/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "http://ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_https_required/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN + "/api", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "https://user:pass@ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
+
+  const localMock = mockFetch(async call => {
+    assert.equal(call.url, "http://127.0.0.1:8001/release_task");
+    assert.equal(call.init.headers.Authorization, undefined,
+      "An unauthenticated local ACE-Step server must not receive a made-up bearer token.");
+    return jsonResponse({ task_id: "local-task-001" });
+  });
+  const localProvider = createAceStepProvider(
+    { ACE_STEP_API_URL: "http://127.0.0.1:8001" },
+    { allowInsecureLocalhost: true, fetchImpl: localMock.fetchImpl }
+  );
+  const localSubmitted = await localProvider.submit({ prompt: "Local song", durationSeconds: 60 });
+  assert.equal(localSubmitted.providerTaskRef, "local-task-001");
+  assert.equal(localMock.calls.length, 1);
+
   assert.equal(ACE_STEP_PROVIDER_CONTRACT.submitPath, "/release_task");
   assert.equal(ACE_STEP_PROVIDER_CONTRACT.pollPath, "/query_result");
   assert.equal(ACE_STEP_PROVIDER_CONTRACT.downloadPath, "/v1/audio");
@@ -281,4 +298,4 @@ console.log("PASS Async polling handles running, failed and succeeded tasks, inc
 console.log("PASS Provider output references cannot redirect audio downloads to another origin.");
 console.log("PASS Audio download validates MIME type, file signature, byte limit and same-origin redirect boundaries.");
 console.log("PASS Abort signals and malformed job/task references prevent unnecessary provider requests.");
-console.log("HalDo ACE-Step provider adapter: 7/7 contract groups passed.");
+console.log("HalDo ACE-Step provider adapter: 8/8 contract groups passed.");
