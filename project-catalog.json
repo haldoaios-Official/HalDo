@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18756
+      "size": 19311
     },
     {
       "path": "scripts/test-fitness-browser.mjs",
@@ -6828,7 +6828,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 13638
+      "size": 14154
     },
     {
       "path": "scripts/test-registry-runtime-launch-browser.mjs",
