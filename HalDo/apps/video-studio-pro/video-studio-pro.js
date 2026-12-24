@@ -120,7 +120,7 @@
           {id:'video-edit-project-name',label:'Projektnamen bearbeiten',category:'Projekt',hint:'Den Namen des aktuellen Video-Projekts ändern.',focusSelector:'#hdvs-project-name',isEnabled:function(){return !closed;}},
           {id:'video-edit-clip-start',label:'Start-Schnittmarke bearbeiten',category:'Timeline',hint:'Startzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="start"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-edit-clip-end',label:'End-Schnittmarke bearbeiten',category:'Timeline',hint:'Endzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="end"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
-          {id:'video-split-clip',label:'Ausgewählten Clip am Abspielkopf teilen',category:'Timeline',hint:'Teilt den ausgewählten Clip an der aktuellen Abspielkopfposition in zwei direkt aufeinanderfolgende Abschnitte.',targetSelector:'#hdvs-split',isEnabled:function(){return canSplitSelectedClip();},disabledReason:'Lade den ausgewählten Clip und setze den Abspielkopf innerhalb des Clips.'},
+          {id:'video-split-clip',label:'Ausgewählten Clip am Abspielkopf teilen',category:'Timeline',hint:'Teilt den ausgewählten Clip an der aktuellen Abspielkopfposition in zwei direkt aufeinanderfolgende Abschnitte.',targetSelector:'#hdvs-split:not([hidden])',isEnabled:function(){return canSplitSelectedClip();},disabledReason:'Setze den Abspielkopf innerhalb des ausgewählten Clips.'},
           {id:'video-edit-clip-volume',label:'Clip-Lautstärke einstellen',category:'Audio-Mixer',hint:'Die Lautstärke des ausgewählten Clips zwischen 0 und 200 Prozent einstellen.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="volume"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-toggle-clip-mute',label:'Ausgewählten Clip stummschalten oder Ton aktivieren',category:'Audio-Mixer',hint:'Die Audiospur des ausgewählten Clips stummschalten oder wieder einschalten.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="muted"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-move-clip-up',label:'Ausgewählten Clip nach oben verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach oben setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="up"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>0;},disabledReason:'Wähle einen Clip außer dem ersten Timeline-Eintrag aus.'},
@@ -165,7 +165,10 @@
       }
       function updateSplitButton() {
         var button = root.querySelector('#hdvs-split');
-        if (button) button.disabled = !canSplitSelectedClip();
+        if (!button) return;
+        var clip = selectedClip();
+        button.hidden = !(clip && clip.url && !clip.missing);
+        button.disabled = !canSplitSelectedClip();
       }
       function applyClipAudioSettings(clip) {
         var target = clip || selectedClip();
