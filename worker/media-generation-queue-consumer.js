@@ -468,6 +468,14 @@ async function submitInitialJob(db, job, lease, env, provider, payloadCrypto, no
   if (!submissionStarted) {
     return result("ack", "provider_authorization_changed_before_submit");
   }
+  // Re-read the active grants once more immediately before the network call.
+  // Revocation after this check is still handled by the SQL cancel triggers and
+  // the persistent cancel outbox event.
+  let finalAuthorization = false;
+  try { finalAuthorization = await leaseStillAuthorized(db, job, lease); } catch {}
+  if (!finalAuthorization) {
+    return result("ack", "provider_authorization_changed_at_submit_boundary");
+  }
 
   let submitted;
   try {
@@ -531,9 +539,12 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   try {
     status = await provider.query(job.provider_task_ref, { signal: options.signal });
   } catch (error) {
-    if (mapPollError(error) === "provider_rejected") {
-      await finalizeFailure(db, job, lease, "provider_rejected", now);
-      return result("ack", "provider_poll_rejected");
+    const failure = mapPollError(error);
+    if (failure === "provider_rejected" || failure === "provider_output_invalid") {
+      await finalizeFailure(db, job, lease, failure, now);
+      return result("ack", failure === "provider_output_invalid"
+        ? "provider_poll_output_invalid"
+        : "provider_poll_rejected");
     }
     const released = await releaseForPoll(db, job, lease, now, 15_000, cryptoImpl);
     return released
@@ -569,7 +580,8 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   try {
     audio = await provider.download(status.fileUrl, { signal: options.signal });
   } catch (error) {
-    if (mapPollError(error) === "provider_rejected") {
+    const failure = mapPollError(error);
+    if (failure === "provider_rejected" || failure === "provider_output_invalid") {
       await finalizeFailure(db, job, lease, "provider_output_invalid", now);
       return result("ack", "provider_audio_download_rejected");
     }
