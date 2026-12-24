@@ -137,7 +137,7 @@ try {
     const personaButton=musicWorld.locator('[data-hldp-persona="'+persona+'"]');
     assert.equal(await personaButton.locator('img').getAttribute('src'),expectedPath,'Studio persona must use its saved personal photo profile: '+persona);
   }
-  await musicPersonaButtons.locator('[data-hldp-persona="jarvis"]').click();
+  await musicWorld.locator('[data-hldp-persona="jarvis"]').click();
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),1,'A studio persona shortcut must open the canonical Living Avatar exactly once.');
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'jarvis');
   await page.evaluate(()=>document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'speaking'}})));
