@@ -248,30 +248,34 @@ function createHalDoMusicBridgeServer(options = {}) {
   }
 
   async function health() {
+    let audioReady = false;
+    let aceStep = null;
     try {
       const response = await fetchImpl(aceStepBase + '/health', {
         headers: aceHeaders(),
         signal: AbortSignal.timeout(6000),
         redirect: 'error'
       });
-      if (!response.ok) return { ok: false, code: 'acestep_unavailable', audioReady: false };
-      const payload = await response.json();
-      return {
-        ok: true,
-        code: 'connected',
-        provider: 'ACE-Step 1.5',
-        audioReady: true,
-        lyricsReady: !!(lyricsBase && lyricsModel),
-        lyricsProvider: lyricsBase && lyricsModel ? 'OpenAI-kompatibler Lyrics-Dienst' : null,
-        model: model || null,
-        aceStep: payload && typeof payload === 'object' ? {
+      if (response.ok) {
+        const payload = await response.json();
+        audioReady = true;
+        aceStep = payload && typeof payload === 'object' ? {
           status: safeString(payload.status, 80, 'available'),
           version: safeString(payload.version, 80)
-        } : null
-      };
-    } catch {
-      return { ok: false, code: 'acestep_unavailable', audioReady: false, lyricsReady: false };
-    }
+        } : null;
+      }
+    } catch {}
+    const lyricsReady = !!(lyricsBase && lyricsModel);
+    return {
+      ok: audioReady || lyricsReady,
+      code: audioReady && lyricsReady ? 'connected' : audioReady ? 'audio_connected' : lyricsReady ? 'lyrics_connected' : 'providers_unavailable',
+      provider: 'ACE-Step 1.5',
+      audioReady,
+      lyricsReady,
+      lyricsProvider: lyricsReady ? 'OpenAI-kompatibler Lyrics-Dienst' : null,
+      model: model || null,
+      aceStep
+    };
   }
 
   async function generateLyrics(input, signal) {
