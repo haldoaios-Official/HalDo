@@ -121,6 +121,51 @@ try{
   assert.deepEqual({ai:savedPersonaPhotos.ai,ki:savedPersonaPhotos.ki,jarvis:savedPersonaPhotos.jarvis,cyborg:savedPersonaPhotos.cyborg},
     {ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile'});
   pass('Vier persönliche Fotos sind dauerhaft getrennt AI, KI, Jarvis und Cyborg zugeordnet; jeder Wechsel lädt das jeweilige Bild und der Bildwähler ändert nur die aktive Persona.');
+  const personaPhotoProfiles=await page.evaluate(()=>({
+    ai:window.HalDo.PersonalPhotoLibrary.getForPersona('ai').id,
+    ki:window.HalDo.PersonalPhotoLibrary.getForPersona('ki').id,
+    jarvis:window.HalDo.PersonalPhotoLibrary.getForPersona('jarvis').id,
+    cyborg:window.HalDo.PersonalPhotoLibrary.getForPersona('cyborg').id,
+    robot:window.HalDo.PersonalPhotoLibrary.getForPersona('robot').id,
+    hologram:window.HalDo.PersonalPhotoLibrary.getForPersona('hologram').id
+  }));
+  assert.deepEqual(personaPhotoProfiles,{
+    ai:'portrait',ki:'side-profile',jarvis:'selfie',
+    cyborg:'three-quarter-profile',robot:'three-quarter-profile',hologram:'portrait'
+  },'The studio photo profile service must reuse the persisted Welcome assignments for every identity.');
+  pass('Die gemeinsame Foto-Bibliothek liefert die gespeicherten persönlichen Originalansichten für alle sechs Avatar-Rollen.');
+  const welcomeHeading=page.locator('#haldo-v161-welcome .h161-title');
+  assert.match(await welcomeHeading.innerText(),/Willkommen, Halil Donma/);
+  const welcomeSpeak=page.locator('#haldo-v161-welcome .h161-speak');
+  assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
+  await page.evaluate(()=>{
+    const H=window.HalDo;
+    window.__haldoWelcomeVoiceProbe={spoken:[],stops:0};
+    H.VoiceHub.speak=function(text){
+      window.__haldoWelcomeVoiceProbe.spoken.push(String(text));
+      H.LivingAvatar.setState('speaking');
+      return true;
+    };
+    H.VoiceHub.stop=function(){
+      window.__haldoWelcomeVoiceProbe.stops++;
+      H.LivingAvatar.setState('idle');
+      return true;
+    };
+  });
+  assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken.length),0,
+    'The OS welcome must not start microphone or speech output automatically.');
+  await welcomeSpeak.click();
+  const welcomeStage=page.locator('#haldo-v161-welcome [data-avatar-stage]');
+  assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'true');
+  assert.match((await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken))[0],/Willkommen, Halil Donma/);
+  assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'speaking');
+  assert.match(await page.locator('#haldo-v161-welcome [data-avatar-state]').innerText(),/Spricht/);
+  await welcomeSpeak.click();
+  assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.stops),1);
+  assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
+  assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'idle');
+  pass('Das Welcome begrüßt Halil auf ausdrücklichen Klick über den gemeinsamen Voice Hub; Sprechzustand und Stop werden sichtbar synchronisiert.');
+  await page.evaluate(()=>{delete window.__haldoWelcomeVoiceProbe;});
   await dismissWelcome(page);
 
   const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
