@@ -691,6 +691,7 @@ try{
   await windowMenu.locator('[data-hde-menu-search]').fill('Feld B fokussieren');
   assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
   await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await page.waitForFunction(()=>document.activeElement?.id==='hde-menu-test-field-b',null,{timeout:5000});
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'hde-menu-test-field-b',
     'A registered focus action must focus its real input after switching to the shared tab route.');
   await windowMenuButton.click();
@@ -698,6 +699,7 @@ try{
   await windowMenu.locator('[data-hde-menu-search]').fill('Feld A fokussieren');
   assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
   await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await page.waitForFunction(()=>document.activeElement?.id==='hde-menu-test-field-a',null,{timeout:5000});
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'hde-menu-test-field-a',
     'A second real input must remain focusable when its action shares the same tab route.');
   await windowMenuButton.click();
