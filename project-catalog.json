@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 2859
+      "size": 3072
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
