@@ -318,3 +318,26 @@ Die anschließende Regression zeigte drei veraltete Testannahmen: System Center/
 **Aktueller dokumentierter PR-Head:** `298d6f37394347d36b767f6b439437711eeb3292`. Auf diesem Head sind die Prüfungen neu gestartet; die Ergebnisse müssen auf genau diesem Commit abgeschlossen werden. Ein erfolgreicher Quellvertrag ersetzt weder den Browsernachweis aller A–Z-Apps noch eine visuelle Desktop-/Mobil-Abnahme.
 
 **Abschluss der früheren Freigaberegel (23.12.2026):** PR #328 wurde mit Merge-Commit `1210bcd2dc012828ad7ad52a708113e283360ea1` in `main` übernommen; der zugehörige Pages-Smoke-Fix aus PR #329 wurde mit `185d3fcc1e56abf8fcefffb0330fbe2b165804e0` gemergt. Der gemeinsame App-Welcome-Router ist damit auf `main` und wurde in der Experience-Chromium-Regressionsprüfung 56/56 erfolgreich geprüft (Run #1770 auf PR #344 bestätigt denselben unveränderten Runtime-Stand). Der separate Pages-Deploy nach dem späteren Evidenz-Merge #342 ist für Commit `29de75b6ca7337eb78244bee3421263611bad9b5` in Run #51342781037 erfolgreich bestätigt. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` blieben unverändert.
+
+
+## 17. Korrektur des App-Startablaufs und persönliche App-Fotos – 24.12.2026
+
+Dieser Abschnitt ersetzt für den aktuellen Entwicklungsstand die frühere Regel aus Abschnitt 16, nach der jede normale App-Aktivierung ein eigenes großes Vollbild-Welcome zwischenschalten sollte.
+
+### Neue Startregel
+- Das große kosmische Welcome gehört zum Start des HalDo OS.
+- Normale App-Starts über H.Launch führen direkt zum echten App-Handler. Sie zeigen nicht erneut das große v161-Vollbild-Overlay.
+- Eine app-spezifische Welcome-Darstellung bleibt als ausdrücklich aufrufbare Vorschau (H.AppWelcomeRouter.openPreview) verfügbar.
+- Name, persönliche Fotoansicht und App-Funktionen erscheinen kompakt im vorhandenen App-Menü/Fenster; es wird kein zweiter Welcome-/Identity-Router aufgebaut.
+- Nicht implementierte Registry-Einträge dürfen weder durch ein generisches Welcome-Fenster noch durch einen leeren App-Fallback als fertige Apps erscheinen.
+
+### Persönliche Bildansicht je App
+HalDo.PersonalPhotoLibrary bleibt die einzige Quelle für portrait, side-profile, selfie und three-quarter-profile. Die App-Fotoauswahl kann getrennt je Registry-ID lokal gespeichert und wieder zurückgesetzt werden. Sie verändert nicht die globale Auswahl für andere Apps. Die vier vorhandenen WebP-Ableitungen werden verwendet; private Originalfotos werden nicht in öffentliche Dateien kopiert oder extern hochgeladen. Das unveränderte logo.png bleibt die Markenidentität.
+
+**Tatsächlich sichtbare erste Stufe:** Das gemeinsame App-Menü zeigt das passende persönliche Foto in 54 × 54 px mit einer Auswahl der vier vorhandenen Ansichten. Das bisherige kompakte Titelbild bleibt separat bestehen. Ein großes, app-spezifisches Foto-/Avatar-Panel innerhalb des Arbeitsbereichs jeder einzelnen App ist weiterhin eine offene Ausbaustufe.
+
+### Prüfumfang
+Der Browservertrag prüft, dass normale App-Starts nach dem OS-Startup direkt genau ein echtes App-Fenster öffnen, während eine absichtlich gestartete App-Welcome-Vorschau weiterhin erst nach Nutzerbestätigung den Callback ausführt. Zusätzlich werden pro-App-Auswahl, Persistenz und Rücksetzung der Fotoansicht geprüft.
+
+**Status:** Diese Korrektur liegt zunächst im Feature-Branch feat/unified-app-menu-compact-navigation-20261224. Sie ist erst nach grünem CI auf dem exakten PR-Head und Merge als Main-Funktion zu behandeln.
+
