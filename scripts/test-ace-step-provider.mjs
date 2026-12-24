@@ -74,6 +74,14 @@ function mockFetch(handler) {
   assert.match(result.body.prompt, /duet/i);
   assert.equal(result.requestedDialect, "ku-kmr");
 
+  const noRegionalForm = buildAceStepRequest({
+    prompt: "An original contemporary song",
+    durationSeconds: 60,
+    regionalForm: "none",
+    regionalFormName: "Keine besondere regionale Form"
+  });
+  assert.doesNotMatch(noRegionalForm.body.sample_query, /Regional form or tradition requested/i);
+
   const instrumental = buildAceStepRequest({
     prompt: "Peaceful instrumental",
     language: "de",
