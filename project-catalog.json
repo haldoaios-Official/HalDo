@@ -6849,7 +6849,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21718
+      "size": 23887
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -6884,7 +6884,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 92852
+      "size": 93976
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
