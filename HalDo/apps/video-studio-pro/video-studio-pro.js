@@ -277,7 +277,12 @@
               messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: ' + loadedClip.name);
               if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:'KI-Video: ' + loadedClip.name});
             },
-            onError:function(errorText){ messageText('KI-Video konnte nicht decodiert werden: ' + errorText); }
+            onError:function(errorText){
+              var failedIndex=clips.indexOf(clip);
+              if(failedIndex>=0)clips.splice(failedIndex,1);
+              if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
+              if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: ' + errorText);}
+            }
           });
         } catch (error) {
           if (!closed && !controller.signal.aborted) {
@@ -418,6 +423,14 @@
         probe.onloadedmetadata = function () {
           probe.onloadedmetadata = null;
           probe.onerror = null;
+          if (closed || !root.isConnected) {
+            clip.url = null; clip.file = null; clip.missing = true;
+            releaseObjectUrl(url);
+            var abandonedIndex = clips.indexOf(clip);
+            if (abandonedIndex >= 0) clips.splice(abandonedIndex, 1);
+            if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Studio wurde geschlossen.');
+            return;
+          }
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
@@ -435,6 +448,14 @@
         probe.onerror = function () {
           probe.onloadedmetadata = null;
           probe.onerror = null;
+          if (closed || !root.isConnected) {
+            clip.url = null; clip.file = null; clip.missing = true;
+            releaseObjectUrl(url);
+            var abandonedIndex = clips.indexOf(clip);
+            if (abandonedIndex >= 0) clips.splice(abandonedIndex, 1);
+            if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Studio wurde geschlossen.');
+            return;
+          }
           clip.missing = true;
           clip.url = null;
           releaseObjectUrl(url);
