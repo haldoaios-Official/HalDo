@@ -84,8 +84,8 @@
       model:payload&&payload.model||null,
       checkedAt:new Date().toISOString()
     };
-    if(!response.ok||!state.audioReady){
-      throw new Error('Lokale Audio-KI ist nicht bereit. '+statusMessage());
+    if(!response.ok||(!state.audioReady&&!state.lyricsReady)){
+      throw new Error('Lokale KI-Dienste sind nicht erreichbar. '+statusMessage());
     }
     return getStatus();
   }
@@ -126,11 +126,13 @@
 
   async function generateLyrics(payload){
     if(!state.lyricsReady)await checkConnection({signal:payload&&payload.signal});
+    if(!state.lyricsReady)throw new Error('Kein Lyrics-Dienst verbunden.');
     return requestJson('/api/music/lyrics',payload,payload&&payload.signal);
   }
 
   async function generateSong(payload){
     if(!state.audioReady)await checkConnection({signal:payload&&payload.signal});
+    if(!state.audioReady)throw new Error('ACE-Step Audio-Engine ist nicht verbunden.');
     var response;
     try{
       response=await fetch(baseUrl+'/api/music/songs',{
