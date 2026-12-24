@@ -251,7 +251,9 @@
     root.querySelectorAll('img[data-personal-photo],img[data-avatar-photo]').forEach(function(image){applyImage(image,resolveImagePhoto(image,selected,appId));});
     root.querySelectorAll('[data-avatar-photo-choice],[data-personal-photo-choice]').forEach(function(button){
       var id=button.getAttribute('data-avatar-photo-choice')||button.getAttribute('data-personal-photo-choice');
-      var active=id===selected.id;
+      var avatarRoot=button.closest('[data-avatar-app-id]');
+      var effectivePhoto=avatarRoot?getForApp(avatarRoot.getAttribute('data-avatar-app-id')):selected;
+      var active=id===effectivePhoto.id;
       button.setAttribute('aria-pressed',String(active));
       button.classList.toggle('primary',active);
     });
