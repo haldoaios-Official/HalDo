@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "4dc7a319e4564b9cff97adae55fff5d8abb52682",
+    "commit": "14233c35e6f2cdf149ad51a8f8c1caf272a6daad",
     "ref": "main"
   },
-  "fileCount": 1035,
+  "fileCount": 1036,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 139,
-    "documentation": 90,
+    "documentation": 91,
     "loaded-in-shell": 42,
     "repository-source": 174,
     "asset-unverified": 554,
@@ -668,7 +668,7 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 1053
+      "size": 2143
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
@@ -1441,6 +1441,13 @@
       "size": 2466
     },
     {
+      "path": "docs/HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Dokumentation",
+      "status": "documentation",
+      "size": 6353
+    },
+    {
       "path": "docs/HALDO_LIVE_WALLPAPER.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -1466,7 +1473,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 28793
+      "size": 39937
     },
     {
       "path": "docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md",
