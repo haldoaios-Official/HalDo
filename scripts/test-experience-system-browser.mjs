@@ -1188,20 +1188,13 @@ try{
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
     'An app without a handler must not open a full-screen Welcome.');
   pass('Nicht implementierte Apps öffnen kein generisches Ersatz-/Begrüßungsfenster.');
-  // The A–Z Chat app ID and the sidebar Chat entry must pass through the same
-  // app-specific Welcome before reaching the canonical Chat Pro window.
+  // Chat launches directly after the single OS startup Welcome. Its own
+  // identity remains in the real app window and the shared App menu.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='chat';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('#winLayer .hdx-chat-shell').count(),0,
-    'Chat Pro must remain closed until the user confirms its app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:15000});
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'The app Welcome must close before the Chat Pro workspace becomes active.');
+    'Opening Chat must not insert a second full-screen app Welcome.');
   const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
   assert.ok(chatProWindowId,'Chat Pro must open inside one existing HalDo OS window.');
   const chatProWindow=page.locator('#'+chatProWindowId);
@@ -2462,21 +2455,15 @@ try{
     };
     window.HalDo.Launch({id:'anatomy',n:'Farbige Anatomie Pro Max Professionell'});
   });
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
-  },null,{timeout:10000});
-  assert.equal(await page.evaluate(()=>window.__haldoAnatomyLaunchCalls),0,
-    'The 3D Anatomy entry point must wait for the user to confirm the app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.waitForFunction(()=>window.__haldoAnatomyLaunchCalls===1&&
-    !document.getElementById('haldo-v161-welcome'),null,{timeout:10000});
+  await page.waitForFunction(()=>window.__haldoAnatomyLaunchCalls===1,null,{timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Anatomy app launch must not stack another full-screen app Welcome after OS startup.');
   await page.evaluate(()=>{
     window.HalDo.Anatomy3D.open3D=window.__haldoOriginalAnatomyOpen3D;
     delete window.__haldoOriginalAnatomyOpen3D;
     delete window.__haldoAnatomyLaunchCalls;
   });
-  pass('HalDo PersonalPhotoLibrary zeigt genau ein persönliches 44-px-Porträt; auch Farbige Anatomie startet erst nach genau einer Welcome-Bestätigung.');
+  pass('HalDo PersonalPhotoLibrary zeigt genau ein persönliches 44-px-Porträt; Farbige Anatomie startet ohne wiederholtes Vollbild-Welcome.');
 
   // A few app adapters append their window shell before rendering its header.
   // The shared Experience System must retry decoration when that header arrives.
