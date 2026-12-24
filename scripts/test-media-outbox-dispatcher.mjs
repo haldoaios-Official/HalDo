@@ -45,8 +45,9 @@ function createHarness({
               const [dueAt, expiredAt, canDispatch, limit] = values;
               const results = state.events
                 .filter(event => {
-                  const due = (event.status === 'pending' && event.availableAt <= dueAt) ||
-                    (event.status === 'leased' && event.leaseExpiresAt <= expiredAt);
+                  const due = event.consumedAt === null &&
+                    ((event.status === 'pending' && event.availableAt <= dueAt) ||
+                     (event.status === 'leased' && event.leaseExpiresAt <= expiredAt));
                   const job = state.jobs[event.jobId];
                   const authorizedState = job &&
                     ((event.eventType === 'dispatch' && canDispatch === 1 && ['queued', 'running'].includes(job.status)) ||
@@ -97,6 +98,7 @@ function createHarness({
                     event.eventType !== eventType ||
                     event.tenantId !== tenantId ||
                     event.userId !== userId ||
+                    event.consumedAt !== null ||
                     !((event.status === 'pending' && event.availableAt <= dueAt) ||
                       (event.status === 'leased' && event.leaseExpiresAt <= expiredAt)) ||
                     (eventType === 'dispatch' && (!canDispatch || !['queued', 'running'].includes(job.status))) ||
@@ -179,7 +181,7 @@ function event({
     eventId, jobId, eventType, status, availableAt, leaseExpiresAt,
     deliveryAttempts, tenantId, userId, createdAt: now - 500,
     leaseOwner: null, leaseTokenHash: null, lastErrorCode: null,
-    finalizedAt: null, updatedAt: now - 500
+    finalizedAt: null, consumedAt: null, updatedAt: now - 500
   };
 }
 
