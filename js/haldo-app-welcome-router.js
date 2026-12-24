@@ -1,18 +1,16 @@
-/* HalDo App Welcome Router
- * One app-start gateway: show the existing shared Welcome once, then dispatch
- * the real app only after the user activates its single primary action.
- * The startup Welcome remains owned by v161; this module does not create a
- * second Welcome engine or modify any app implementation.
+/* HalDo App Welcome Router v1.1
+ * The full cosmic Welcome is the one-time OS startup experience.
+ * Normal app launches must not insert another full-screen modal between the
+ * user and the workspace. Each app keeps its name, portrait and functions in
+ * the shared window/App menu. A full app Welcome remains an explicit preview.
  */
 (function(window, document){
   'use strict';
   var H=window.HalDo=window.HalDo||{};
-  var OVERLAY_ID='haldo-v161-welcome';
-  if(H.AppWelcomeRouter&&H.AppWelcomeRouter.version==='1.0.0')return;
+  if(H.AppWelcomeRouter&&H.AppWelcomeRouter.version==='1.1.0')return;
   if(typeof H.Launch!=='function')return;
 
   var directLaunch=H.Launch;
-  var activeRequest=null;
 
   function canLaunch(app){
     if(!app||!app.id)return false;
@@ -22,52 +20,20 @@
     return id==='anatomy'&&!!(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function');
   }
 
-  function dispatchDirect(app, context, args){
-    return directLaunch.apply(context||H,args||[app]);
+  function launch(app){
+    // Preserve all arguments/context and the canonical original dispatcher.
+    // No repeated full-screen app greeting is shown on normal app launches.
+    return directLaunch.apply(this,arguments);
   }
 
-  function launch(app){
-    if(!app||!app.id)return dispatchDirect(app,this,arguments);
-    if(!canLaunch(app))return dispatchDirect(app,this,arguments);
+  function openPreview(app,callback){
+    if(!canLaunch(app))return null;
     var welcome=H.WelcomeExperience;
-    if(!welcome||typeof welcome.openApp!=='function')return dispatchDirect(app,this,arguments);
-
-    var existing=document.getElementById(OVERLAY_ID);
-    if(existing){
-      // Never stack two full-screen greetings. Repeated launch requests while
-      // an app greeting is visible share the first pending launch.
-      if(existing.dataset.haldoAppWelcome==='true')return existing;
-      // The one-time OS startup greeting has priority over app greetings.
-      // The user can launch an app normally after entering the system.
-      return existing;
-    }
-    if(activeRequest){
-      if(activeRequest.overlay&&activeRequest.overlay.isConnected)return activeRequest.overlay;
-      activeRequest=null;
-    }
-
-    var request={appId:String(app.id),overlay:null,dispatched:false};
-    function dispatchOnce(){
-      if(request.dispatched)return;
-      request.dispatched=true;
-      if(activeRequest===request)activeRequest=null;
-      if(request.overlay&&request.overlay.isConnected)request.overlay.remove();
-      return dispatchDirect(app,H,[app]);
-    }
-
-    try{
-      var overlay=welcome.openApp(app,dispatchOnce);
-      if(!overlay)return dispatchDirect(app,this,arguments);
-      overlay.setAttribute('data-haldo-app-welcome','true');
-      overlay.setAttribute('data-haldo-welcome-app-id',request.appId);
-      request.overlay=overlay;
-      activeRequest=request;
-      return overlay;
-    }catch(error){
-      console.error('[HalDo App Welcome] Begrüßung konnte nicht geöffnet werden; App wird direkt gestartet.',error);
-      if(typeof H.Notify==='function')H.Notify('App-Willkommen nicht verfügbar. Die App wird direkt geöffnet.','warning');
-      return dispatchDirect(app,this,arguments);
-    }
+    if(!welcome||typeof welcome.openApp!=='function')return null;
+    var dispatch=typeof callback==='function'
+      ?callback
+      :function(){return directLaunch.call(H,app);};
+    return welcome.openApp(app,dispatch);
   }
 
   launch.__haldoAppWelcomeRouter=true;
@@ -75,10 +41,12 @@
   H.LaunchDirect=function(app){return directLaunch.apply(this,arguments);};
   H.Launch=launch;
   H.AppWelcomeRouter=Object.freeze({
-    version:'1.0.0',
+    version:'1.1.0',
+    policy:'one-os-startup-welcome-no-repeated-app-overlay',
     canLaunch:canLaunch,
-    hasPending:function(){return !!(activeRequest&&activeRequest.overlay&&activeRequest.overlay.isConnected);},
-    getPendingAppId:function(){return activeRequest&&activeRequest.overlay&&activeRequest.overlay.isConnected?activeRequest.appId:null;}
+    openPreview:openPreview,
+    hasPending:function(){return false;},
+    getPendingAppId:function(){return null;}
   });
-  console.info('[HalDo App Welcome] Gemeinsamer App-Start bereit; keine gestapelten Welcome-Overlays.');
+  console.info('[HalDo App Welcome] OS-Welcome einmalig beim Systemstart; normale Apps öffnen direkt. App-Vorschauen bleiben explizit aufrufbar.');
 })(window,document);
