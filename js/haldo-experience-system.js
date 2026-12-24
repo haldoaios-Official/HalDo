@@ -729,102 +729,6 @@
     note.setAttribute("data-hde-menu-status","");note.setAttribute("role","status");note.setAttribute("aria-live","polite");
     panel.appendChild(note);
 
-    panel.addEventListener("input",function(event) {
-      if(event.target&&event.target.matches("[data-hde-menu-search]"))applyAppMenuFilter(panel);
-    });
-    if(panel.dataset.hdeBound!=="true"){
-      panel.addEventListener("click",function(event) {
-        var closeButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-close]"):null;
-        if(closeButton){panel.hidden=true;return;}
-        var photoButton=event.target&&event.target.closest?event.target.closest("[data-hde-photo-choice]"):null;
-        if(photoButton&&panel.contains(photoButton)){
-          var photoApi=H.PersonalPhotoLibrary,photoId=photoButton.getAttribute("data-hde-photo-choice");
-          if(!photoApi||typeof photoApi.selectForApp!=="function"){
-            var status=panel.querySelector("[data-hde-menu-status]");if(status)status.textContent="Die app-spezifische Fotoauswahl ist nicht verfügbar.";
-            return;
-          }
-          var chosen=photoApi.selectForApp(menuAppId(win),photoId);
-          if(!chosen){
-            var failed=panel.querySelector("[data-hde-menu-status]");if(failed)failed.textContent="Das Foto konnte für diese App nicht gespeichert werden.";
-            return;
-          }
-          panel.querySelectorAll("[data-hde-photo-choice]").forEach(function(item){item.setAttribute("aria-pressed",String(item===photoButton));});
-          var resetButton=panel.querySelector("[data-hde-photo-reset]");if(resetButton)resetButton.hidden=false;
-          var photoStatus=panel.querySelector("[data-hde-menu-status]");if(photoStatus)photoStatus.textContent=chosen.label+" wurde für diese App gespeichert.";
-          return;
-        }
-        var photoReset=event.target&&event.target.closest?event.target.closest("[data-hde-photo-reset]"):null;
-        if(photoReset){
-          if(H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.resetForApp&&H.PersonalPhotoLibrary.resetForApp(menuAppId(win))){
-            renderAppMenu(win,panel);
-          }else{
-            var resetStatus=panel.querySelector("[data-hde-menu-status]");if(resetStatus)resetStatus.textContent="Das Standardfoto konnte nicht wiederhergestellt werden.";
-          }
-          return;
-        }
-        var itemButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-item]"):null;
-        if(!itemButton||!panel.contains(itemButton)||itemButton.disabled)return;
-        var index=Number(itemButton.dataset.hdeAppMenuItem);
-        var entry=panel.__hdeMenuEntries&&panel.__hdeMenuEntries[index];
-        if(!entry)return;
-        panel.hidden=true;
-        var run=function(){
-          if(entry.type==="system"){
-            if(entry.action==="front"){
-              var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
-              var highest=windows.reduce(function(value,item){
-                var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
-                return Number.isFinite(z)?Math.max(value,z):value;
-              },0);
-              windows.forEach(function(item){item.classList.toggle("active",item===win);});
-              win.style.zIndex=String(highest+1);
-            }else if(entry.action==="fit"){
-              fitWindow(win,win.dataset.haldoMaximized==="true");
-            }else if(entry.action==="appearance"){
-              var appPanel=win.querySelector("[data-hde-app-settings-panel]");
-              if(appPanel){appPanel.hidden=false;syncAppSettingsPanel(win);}
-            }else if(entry.action==="minimize"){
-              var minButton=win.querySelector(".wc-min,.win-btn.min,[data-act='min']");if(minButton)minButton.click();
-            }else if(entry.action==="maximize"){
-              var maxButton=win.querySelector("[data-haldo-window-maximize]");if(maxButton)maxButton.click();
-            }else if(entry.action==="close"){
-              var closeControl=win.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close');if(closeControl)closeControl.click();
-            }
-            return;
-          }
-          var target=entry.target&&entry.target.isConnected?entry.target:null;
-          if(entry.tabTarget&&entry.tabTarget.isConnected)entry.tabTarget.click();
-          else if(entry.tabSelector){var tab=queryMenuTarget(win,entry.tabSelector);if(tab&&!menuTargetDisabled(tab))tab.click();}
-          function activateTarget(){
-            target=target&&target.isConnected?target:queryMenuTarget(win,entry.targetSelector);
-            if(entry.focusTarget&&entry.focusTarget.isConnected)target=entry.focusTarget;
-            else if(entry.focusSelector)target=queryMenuTarget(win,entry.focusSelector);
-            if(!target||menuTargetDisabled(target))return;
-            if(entry.focusSelector||entry.focusTarget){
-              if(typeof target.focus==="function")target.focus();
-              if(typeof target.scrollIntoView==="function")target.scrollIntoView({block:"nearest"});
-            }else{
-              target.click();
-            }
-          }
-          if(entry.tabTarget||entry.tabSelector)window.setTimeout(activateTarget,55);
-          else activateTarget();
-        };
-        run();
-      });
-      panel.addEventListener("keydown",function(event) {
-        if(event.key==="Escape"){
-          panel.hidden=true;
-          var trigger=win.querySelector("[data-hde-window-menu-button]");if(trigger)trigger.focus();
-        }
-      });
-      panel.dataset.hdeBound="true";
-    }
-    search.addEventListener("input",function(){applyAppMenuFilter(panel);});
-    applyAppMenuFilter(panel);
-    if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==="function"){
-      try{H.PersonalPhotoLibrary.sync(panel,appId);}catch(error){console.warn("[HalDo App Menu] Foto konnte nicht synchronisiert werden.",error);}
-    }
   }
   function registerAppMenuItems(appId,items) {
     var key=normalizeAppKey(appId);
@@ -899,8 +803,93 @@
     }
     if(panel.dataset.hdeBound!=="true"){
       panel.dataset.hdeBound="true";
-      panel.addEventListener("click",function(event){
-        if(event.target===panel)panel.hidden=true;
+      panel.addEventListener("input",function(event) {
+        if(event.target&&event.target.matches("[data-hde-menu-search]"))applyAppMenuFilter(panel);
+      });
+      panel.addEventListener("click",function(event) {
+        var closeButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-close]"):null;
+        if(closeButton){panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();return;}
+        var photoButton=event.target&&event.target.closest?event.target.closest("[data-hde-photo-choice]"):null;
+        if(photoButton&&panel.contains(photoButton)){
+          var photoApi=H.PersonalPhotoLibrary,photoId=photoButton.getAttribute("data-hde-photo-choice");
+          if(!photoApi||typeof photoApi.selectForApp!=="function"){
+            var status=panel.querySelector("[data-hde-menu-status]");if(status)status.textContent="Die app-spezifische Fotoauswahl ist nicht verfügbar.";
+            return;
+          }
+          var chosen=photoApi.selectForApp(menuAppId(win),photoId);
+          if(!chosen){
+            var failed=panel.querySelector("[data-hde-menu-status]");if(failed)failed.textContent="Das Foto konnte für diese App nicht gespeichert werden.";
+            return;
+          }
+          panel.querySelectorAll("[data-hde-photo-choice]").forEach(function(item){item.setAttribute("aria-pressed",String(item===photoButton));});
+          var resetButton=panel.querySelector("[data-hde-photo-reset]");if(resetButton)resetButton.hidden=false;
+          var photoStatus=panel.querySelector("[data-hde-menu-status]");if(photoStatus)photoStatus.textContent=chosen.label+" wurde für diese App gespeichert.";
+          return;
+        }
+        var photoReset=event.target&&event.target.closest?event.target.closest("[data-hde-photo-reset]"):null;
+        if(photoReset){
+          if(H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.resetForApp&&H.PersonalPhotoLibrary.resetForApp(menuAppId(win))){
+            renderAppMenu(win,panel);
+            button.setAttribute("aria-expanded","true");
+          }else{
+            var resetStatus=panel.querySelector("[data-hde-menu-status]");if(resetStatus)resetStatus.textContent="Das Standardfoto konnte nicht wiederhergestellt werden.";
+          }
+          return;
+        }
+        var itemButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-item]"):null;
+        if(!itemButton||!panel.contains(itemButton)||itemButton.disabled)return;
+        var index=Number(itemButton.dataset.hdeAppMenuItem);
+        var entry=panel.__hdeMenuEntries&&panel.__hdeMenuEntries[index];
+        if(!entry)return;
+        panel.hidden=true;button.setAttribute("aria-expanded","false");
+        var run=function(){
+          if(entry.type==="system"){
+            if(entry.action==="front"){
+              var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
+              var highest=windows.reduce(function(value,item){
+                var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
+                return Number.isFinite(z)?Math.max(value,z):value;
+              },0);
+              windows.forEach(function(item){item.classList.toggle("active",item===win);});
+              win.style.zIndex=String(highest+1);
+            }else if(entry.action==="fit"){
+              fitWindow(win,win.dataset.haldoMaximized==="true");
+            }else if(entry.action==="appearance"){
+              var appPanel=win.querySelector("[data-hde-app-settings-panel]");
+              if(appPanel){appPanel.hidden=false;syncAppSettingsPanel(win);}
+            }else if(entry.action==="minimize"){
+              var minButton=win.querySelector(".wc-min,.win-btn.min,[data-act='min']");if(minButton)minButton.click();
+            }else if(entry.action==="maximize"){
+              var maxButton=win.querySelector("[data-haldo-window-maximize]");if(maxButton)maxButton.click();
+            }else if(entry.action==="close"){
+              var closeControl=win.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close');if(closeControl)closeControl.click();
+            }
+            return;
+          }
+          var target=entry.target&&entry.target.isConnected?entry.target:null;
+          if(entry.tabTarget&&entry.tabTarget.isConnected)entry.tabTarget.click();
+          else if(entry.tabSelector){var tab=queryMenuTarget(win,entry.tabSelector);if(tab&&!menuTargetDisabled(tab))tab.click();}
+          function activateTarget(){
+            target=target&&target.isConnected?target:queryMenuTarget(win,entry.targetSelector);
+            if(entry.focusTarget&&entry.focusTarget.isConnected)target=entry.focusTarget;
+            else if(entry.focusSelector)target=queryMenuTarget(win,entry.focusSelector);
+            if(!target||menuTargetDisabled(target))return;
+            if(entry.focusSelector||entry.focusTarget){
+              if(typeof target.focus==="function")target.focus();
+              if(typeof target.scrollIntoView==="function")target.scrollIntoView({block:"nearest"});
+            }else{
+              target.click();
+            }
+          }
+          if(entry.tabTarget||entry.tabSelector)window.setTimeout(activateTarget,55);
+          else activateTarget();
+        };
+        run();
+      });
+      panel.addEventListener("keydown",function(event) {
+        if(event.key==="Escape"){
+          panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();
+        }
       });
     }
   }
