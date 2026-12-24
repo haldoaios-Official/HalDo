@@ -294,7 +294,15 @@
         } finally {
           if (aiGenerationController === controller) aiGenerationController = null;
           generatingVideo = false;
-          if (!closed) updateAiControls();
+          if (!closed) {
+            // Preserve a real success/error message written by the generation
+            // workflow; only refresh the action's enabled/busy presentation.
+            var activeButton = root.querySelector('#hdvs-ai-generate');
+            if (activeButton) {
+              activeButton.disabled = !canGenerateAiVideo();
+              activeButton.textContent = '✨ KI-Video generieren';
+            }
+          }
         }
       }
       function messageText(value) {
