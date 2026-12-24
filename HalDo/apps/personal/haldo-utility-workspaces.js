@@ -376,7 +376,11 @@
         root.querySelector('[data-util-persist-api]').textContent=latest.persist?'Verfügbar':'Nicht verfügbar';
         root.querySelector('[data-util-network-api]').textContent=latest.network?'Verfügbar':'Nicht verfügbar';
         root.querySelector('[data-util-zone]').textContent=latest.zone;
-        root.querySelector('[data-util-persist]').textContent='Nicht geprüft';
+        var persistButton=root.querySelector('[data-util-persist-request]');
+        var copyButton=root.querySelector('[data-util-copy]');
+        if(persistButton)persistButton.disabled=!latest.persist;
+        if(copyButton)copyButton.disabled=!latest.clipboard;
+        root.querySelector('[data-util-persist]').textContent=latest.persist?'Nicht geprüft':'Nicht verfügbar';
         root.querySelector('[data-util-storage]').textContent='Nicht verfügbar';
         if(latest.estimate){
           try{
@@ -386,9 +390,11 @@
             root.querySelector('[data-util-storage]').textContent=usageMb+' / '+quotaMb;
           }catch(error){root.querySelector('[data-util-storage]').textContent='Schätzung abgelehnt';}
         }
-        if(latest.persist&&navigator.storage.persisted){
+        if(latest.persist&&typeof navigator.storage.persisted==='function'){
           try{root.querySelector('[data-util-persist]').textContent=(await navigator.storage.persisted())?'Ja':'Nein';}
           catch(error){root.querySelector('[data-util-persist]').textContent='Nicht prüfbar';}
+        }else if(latest.persist){
+          root.querySelector('[data-util-persist]').textContent='API zur Statusabfrage fehlt';
         }
         status(root,'Browserstatus aktualisiert. Es wurden keine zusätzlichen Berechtigungen angefordert.',false);
       }
@@ -445,7 +451,11 @@
       }
       async function availability(){
         var nav=window.navigator||{},node=root.querySelector('[data-wlan-availability]');
-        if(!nav.bluetooth||typeof nav.bluetooth.getAvailability!=='function'){node.textContent='API nicht verfügbar';return;}
+        if(!nav.bluetooth){node.textContent='API nicht verfügbar';return;}
+        if(typeof nav.bluetooth.getAvailability!=='function'){
+          node.textContent=typeof nav.bluetooth.requestDevice==='function'?'API verfügbar · Statusabfrage fehlt':'Status nicht prüfbar';
+          return;
+        }
         try{node.textContent=(await nav.bluetooth.getAvailability())?'Funk verfügbar':'Nicht verfügbar';}
         catch(error){node.textContent='Nicht prüfbar';}
       }
