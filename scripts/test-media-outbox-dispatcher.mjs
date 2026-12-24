@@ -403,6 +403,43 @@ function envFor(harness) {
   });
 }
 
+// A consumed dispatch event is never sent twice, even after its job lease is released.
+{
+  const consumed = event({ eventId: 'event-consumed', status: 'delivered' });
+  consumed.consumedAt = now - 1;
+  const harness = createHarness({
+    events: [consumed],
+    jobs: { 'job-0001': { status: 'running' } }
+  });
+  const result = await dispatchMediaOutbox(envFor(harness), now);
+  assert.equal(result.examined, 0);
+  assert.equal(harness.messages.length, 0);
+  assert.equal(consumed.status, 'delivered');
+}
+
+// If the Queue accepted an event and the consumer claimed it before the
+// dispatcher acknowledgement was persisted, recovery finalizes the expired
+// send lease as delivered instead of sending a duplicate.
+{
+  const consumedLease = event({
+    eventId: 'event-consumed-lease',
+    status: 'leased',
+    leaseExpiresAt: now - 1
+  });
+  consumedLease.consumedAt = now - 2;
+  consumedLease.leaseOwner = 'dispatcher-crashed';
+  consumedLease.leaseTokenHash = new Uint8Array(32).fill(7);
+  const harness = createHarness({
+    events: [consumedLease],
+    jobs: { 'job-0001': { status: 'running' } }
+  });
+  const result = await dispatchMediaOutbox(envFor(harness), now);
+  assert.equal(result.examined, 0);
+  assert.equal(harness.messages.length, 0);
+  assert.equal(consumedLease.status, 'delivered');
+  assert.equal(consumedLease.leaseTokenHash, null);
+}
+
 console.log('PASS D1 outbox dispatcher claims due events with an expiring conditional lease.');
 console.log('PASS Dispatch and cancel messages contain opaque IDs only; no prompts, secrets or media data.');
 console.log('PASS Job-state rechecks supersede obsolete pending/expired events while preserving live leases.');
