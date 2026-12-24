@@ -6870,7 +6870,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17352
+      "size": 18613
     },
     {
       "path": "scripts/test-media-outbox-dispatcher.mjs",
