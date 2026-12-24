@@ -101,3 +101,29 @@ Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in
 The shared Live Production World exposes six compact personal role shortcuts: HalDo AI, HalDo KI, Jarvis, Cyborg, Robot and Hologramm. Each role uses its saved local Welcome photo assignment from the single PersonalPhotoLibrary and opens the existing HalDo.LivingAvatar window. Listening, thinking and speaking highlights follow the shared Identity Bridge activity events. The studio does not create its own avatar engine or speech service.
 
 **Music generation boundary:** the local Instrumental-Entwurf, editable patterns, Web Audio playback, WAV and MIDI export are real local functions. AI lyrics and complete AI-song audio still require a separately secured, connected provider; the public GitHub Pages app does not contain provider secrets and does not simulate a generated song.
+
+## A–Z-Katalog für Instrumente, Genres und Kulturen (24.12.2026)
+
+Der Song Composer lädt `music-cultural-catalog.js` vor dem Musikstudio-Modul. Der zentrale Katalog wird damit im vorhandenen Tab „Song erstellen“ als Auswahl bereitgestellt:
+
+- Instrumente alphabetisch, mit Suchfeld und Kultur-/Regionsfilter.
+- Genres alphabetisch sowie eigenständige Auswahl für regionale Lied-/Gesangsformen, Tanzformen, Modalsysteme und Ensembletraditionen.
+- Angezeigte Instrumentfamilie, Kultur/Region, Beschreibung und Prüfhinweise.
+- Stabile Legacy-IDs für ältere Songprofile bleiben erhalten; die Katalogauswahl wird mit dem vorhandenen Songentwurf gespeichert.
+- Der Provider-Payload enthält Katalogversion, Instrumentprofile, Genreprofil und Formprofil.
+
+**Kulturelle Einordnung:** Qewl/Qawl und Beyt sind keine gewöhnlichen Pop-Genres. Geschützte sakrale Formen verlangen eine ausdrückliche Bestätigung, bevor sie lokal skizziert oder an einen Musikdienst übermittelt werden. Die Bestätigung ersetzt keine Prüfung oder Zustimmung durch die jeweilige Gemeinschaft. Choro ist korrekt als brasilianische Musikform zugeordnet; Maqam wird als Modalsystem, Gamelan als Ensembletradition und Kemençe in klassische und Schwarzmeer-Typen getrennt. Unklare Instrumentbezeichnungen tragen einen fachlichen Prüfhinweis statt einer erfundenen Beschreibung.
+
+**Echte Klangquellen:** Die Auswahl eines Instruments bedeutet zunächst einen gespeicherten Produktionswunsch. Nur die bereits existierenden generischen Synth-/Drum-Funktionen sind lokal spielbar. Die Originalklänge von Tembûr, Daff, Duduk, Oud, Kora und den weiteren traditionellen Instrumenten sind nicht automatisch installiert. Ohne verbundenen, sicheren Musikprovider bleiben KI-Lyrics und KI-Song-Audio gesperrt.
+
+Der vollständige Katalog, die fachlichen Abgrenzungen und die Quellen stehen in [HALDO_MUSIC_CULTURAL_CATALOG.md](../../../docs/HALDO_MUSIC_CULTURAL_CATALOG.md).
+
+**Lokale Rhythmuswirkung:** Der vorhandene Text-zu-Instrumental-Entwurf berücksichtigt nun auch die gewählte Genregruppe und regionale Formen (z. B. Halay/Govend/Horon oder Afrobeat/Highlife). Dadurch unterscheiden sich generische Kick-, Snare-, Hi-Hat- und Bass-Step-Patterns. Das sind editierbare HalDo-Startarrangements, keine authentischen Transkriptionen traditioneller Rhythmen und keine Originalsamples der gewählten Instrumente.
+
+**Duduk/Qernête-Trennung:** Die drei Typen sind getrennt auswählbar: armenischer Duduk (Doppelrohrblatt-Kurzoboe), Balkan-Duduk/Duduče (Block-/Schnabelflöte) und kurdisches Qernête (eigenständiger Doppelrohrblatt-Eintrag mit Prüfhinweis).
+
+**Lokale Klangprofile pro Instrumentfamilie:** Die aktive Auswahl wird zusätzlich auf die vorhandenen Web-Audio-Stimmen abgebildet. Gezupfte Saitenfamilien erhalten kurze, pluck-artige Synth-Hüllkurven; Streichinstrumentfamilien eine langsamere Sägezahn-/Vibrato-Synthese; Blasinstrumentfamilien eine weichere Sinus-Synthese mit leichtem Vibrato; Tasteninstrumente eine eigene Hüllkurve. Das verändert Wiedergabe und WAV-Export tatsächlich. Es bleiben generische Synthese-Näherungen und keine authentischen Instrument-Samples.
+
+**Auch Percussion-Auswahl wirkt lokal:** Daff/Def/Rahmentrommel verwenden ein anderes generisches Drum-Profil als Tabla oder Darbuka; Großtrommel-Einträge wie Davul/Tapan bekommen eine längere, tiefere Hüllkurve. Das verändert die vorhandenen Kick-/Noise-Oszillatoren und Filter. Es sind weiterhin algorithmische Drum-Näherungen, keine Daff-/Tabla-/Darbuka-Aufnahmen.
+
+**MIDI-Export:** Die Songauswahl wird auch in Standard-MIDI mitgenommen: General-MIDI-Program-Changes für Lead, Chords, Bass, Voice und Piano sowie Drum-Map-Noten für die ausgewählte Percussion-Familie. UTF-8-Tracknamen und Track-Textmetadaten bewahren den Instrumentnamen und benennen GM-Zuordnungen ausdrücklich als Näherungen. Externe DAWs können diese Patches mit ihren eigenen Soundfonts wiedergeben; HalDo behauptet nicht, dass dadurch ein authentischer Originalklang entsteht.
