@@ -172,6 +172,22 @@ try {
   assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend verbunden/);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
+  const sequencerMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.equal(sequencerMenuLabels.some(label=>/(Kick|Snare|Hi-Hat|Bass) Schritt \\d+/i.test(label)),false,
+    'Individual sequencer steps must remain in the editor grid, not appear as hundreds of A-Z menu actions.');
+  assert.ok(sequencerMenuLabels.length<60,'The Sequencer app menu must list app commands, not every step cell.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicRoot.locator('[data-tab="piano"]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  const pianoMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.equal(pianoMenuLabels.some(label=>/^C(?:3|4|5) Schritt \\d+/i.test(label)),false,
+    'Individual piano-roll notes must remain in the editor grid, not appear as separate A-Z menu entries.');
+  assert.ok(pianoMenuLabels.some(label=>label.includes('MIDI exportieren')),
+    'The real MIDI export action must remain discoverable even while the Piano Roll tab is active.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
   const confirmHandler=async dialog=>{
     if(dialog.type()==='confirm'&&/Eine neue Songskizze/.test(dialog.message()))await dialog.accept();
     else await dialog.dismiss();
