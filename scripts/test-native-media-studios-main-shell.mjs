@@ -437,10 +437,12 @@ try {
   const midiInspection=inspectStandardMidi(midiBytes);
   assert.equal(midiInspection.format,1,'Sequencer and Piano Roll data must be exported as a multi-track Standard MIDI file.');
   assert.equal(midiInspection.trackCount,9,'The MIDI file must contain one tempo track plus all eight studio lanes.');
-  const exportedTracks=Object.fromEntries(midiInspection.tracks.map(track=>[track.name,track]));
-  assert.deepEqual(midiInspection.tracks.map(track=>track.name),
+  const laneName=track=>track.name==='Tempo'?'Tempo':track.name.split(' · ')[0];
+  const midiLaneNames=midiInspection.tracks.map(laneName);
+  assert.deepEqual(midiLaneNames,
     ['Tempo','Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll'],
-    'Every real studio lane must have its own correctly named MIDI track.');
+    'Every real studio lane must remain separately named; instrument and GM-patch metadata may follow the lane name.');
+  const exportedTracks=Object.fromEntries(midiInspection.tracks.map(track=>[laneName(track),track]));
   for(const name of ['Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll']){
     assert.ok(exportedTracks[name].noteOns>0,'The generated arrangement must export real note events for '+name+'.');
   }
