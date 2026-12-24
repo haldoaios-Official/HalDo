@@ -141,7 +141,7 @@ try{
   const heatMenu=heat.win.locator('[data-hde-window-menu-panel]');
   await heatMenu.waitFor({state:'visible',timeout:5000});
   const heatMenuLabels=await heatMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
-  assert.equal(heatMenuLabels.some(label=>/\\d{4}-\\d{2}-\\d{2}/.test(label)),false,
+  assert.equal(heatMenuLabels.some(label=>/\d{4}-\d{2}-\d{2}/.test(label)),false,
     'Individual dates in the 52-week grid must not create hundreds of A-Z menu actions.');
   assert.ok(heatMenuLabels.length<20,'Heatmap menu should expose app actions, not its 364 date cells.');
   await heatMenu.locator('[data-hde-app-menu-close]').click();
