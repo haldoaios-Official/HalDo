@@ -46,7 +46,7 @@ async function launchAndAccept(page,id){
     await welcome.waitFor({state:'detached',timeout:10000});
   }else{
     await page.waitForFunction(appId=>{
-      const selector=appId==='recipes'?'.haldo-recipes-root':'.haldo-recipe-scaler-root';
+      const selector='.haldo-recipes-root';
       return !!document.querySelector(selector);
     },id,{timeout:15000});
     assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
