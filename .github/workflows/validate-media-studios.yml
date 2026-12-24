@@ -67,7 +67,9 @@ jobs:
         with:
           node-version: 22
       - name: Check Music Studio
-        run: node --check HalDo/apps/music-studio-pro/music-studio-pro.js
+        run: |
+          node --check HalDo/apps/music-studio-pro/music-cultural-catalog.js
+          node --check HalDo/apps/music-studio-pro/music-studio-pro.js
       - name: Check Music project portability service and worker
         run: |
           node --check HalDo/apps/music-studio-pro/music-studio-portability.js

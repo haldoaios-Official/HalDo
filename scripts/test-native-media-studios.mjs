@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
 const productionHtml = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
-for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
+for (const script of ['music-cultural-catalog.js', 'music-studio-pro.js', 'video-studio-pro.js']) {
   const count = productionHtml.split(script).length - 1;
   assert.equal(count, 1, 'Die aktive Haupt-Shell muss ' + script + ' genau einmal laden.');
 }
@@ -112,6 +112,7 @@ try {
     };
   });
 
+  await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-cultural-catalog.js')});
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js')});
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/video-studio-pro/video-studio-pro.js')});
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/shared/haldo-live-production-world.js')});
@@ -185,30 +186,82 @@ try {
       duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)
     };
   });
-  assert.deepEqual(songControlAudit.selectors,
-    [
-     'data-artist-profile-field=name','data-artist-profile-field=tagline','data-artist-profile-field=avatarMode','data-artist-profile-field=bio',
-     'data-song-field=profile', 'data-song-field=prompt', 'data-song-field=lyrics', 'data-song-field=language',
-     'data-song-field=genre', 'data-song-field=mood', 'data-song-field=voice', 'data-song-field=creationMode',
-     'data-song-field=style', 'data-song-field=regionalForm', 'data-song-field=voiceRange', 'data-song-field=voiceTone',
-     'data-song-field=voiceDelivery', 'data-song-field=voiceCount', 'data-song-field=editSection', 'data-song-field=customStyle',
-     'data-song-field=structure', 'data-song-field=keyScale', 'data-song-field=timeSignature', 'data-song-field=duration',
-     'data-song-field=bpm', 'data-song-field=autoArrange', 'data-song-instrument=tembur', 'data-song-instrument=daf',
-     'data-song-instrument=duduk', 'data-song-instrument=saz', 'data-song-instrument=piano', 'data-song-instrument=strings',
-     'data-song-instrument=guitar', 'data-song-instrument=synth', 'data-song-instrument=drums', 'data-song-instrument=oud',
-     'data-song-instrument=qanun', 'data-song-instrument=ney', 'data-song-instrument=darbuka', 'data-song-instrument=zurna',
-     'data-song-instrument=kaval', 'data-song-instrument=flute', 'data-song-instrument=violin', 'data-song-instrument=cello',
-     'data-song-instrument=bass', 'data-song-instrument=electric-guitar', 'data-song-instrument=percussion', 'data-song-instrument=tabla',
-     'data-song-instrument=frame-drum'
-    ],
-    'The Song Studio must expose every expected metadata field and instrument control exactly once.');
+  const expectedSongMetadataSelectors=[
+    'data-artist-profile-field=name','data-artist-profile-field=tagline','data-artist-profile-field=avatarMode','data-artist-profile-field=bio',
+    'data-song-field=profile','data-song-field=prompt','data-song-field=lyrics','data-song-field=language',
+    'data-song-field=genre','data-song-field=mood','data-song-field=voice','data-song-field=creationMode',
+    'data-song-field=style','data-song-field=regionalForm','data-song-field=voiceRange','data-song-field=voiceTone',
+    'data-song-field=voiceDelivery','data-song-field=voiceCount','data-song-field=editSection','data-song-field=customStyle',
+    'data-song-field=structure','data-song-field=keyScale','data-song-field=timeSignature','data-song-field=duration',
+    'data-song-field=bpm','data-song-field=autoArrange'
+  ];
+  const expectedInstrumentSelectors=await page.evaluate(()=>window.HalDoMusicCatalog.instruments
+    .slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(item=>'data-song-instrument='+item.id));
+  assert.deepEqual(songControlAudit.selectors.slice(0,expectedSongMetadataSelectors.length),expectedSongMetadataSelectors,
+    'The Song Studio must expose every song/artist metadata field exactly once.');
+  assert.deepEqual(songControlAudit.selectors.slice(expectedSongMetadataSelectors.length),expectedInstrumentSelectors,
+    'Every catalogue instrument must appear as exactly one selectable checkbox in the Song Studio.');
+  assert.equal(await musicRoot.locator('[data-song-instrument]').count(),expectedInstrumentSelectors.length,
+    'The rendered instrument picker must include the complete unique cultural catalogue.');
+  const genreOptions=await musicRoot.locator('[data-song-field="genre"] option').evaluateAll(options=>options.map(option=>({value:option.value,label:option.textContent||''})));
+  for(const genre of ['afrobeat','highlife','amapiano','schlager','ndw','klezmer','britpop','k-pop','j-pop','bossa-nova','reggaeton','choro','bandari','balkan-brass']){
+    assert.ok(genreOptions.some(option=>option.value===genre),'The genre catalogue must include '+genre+'.');
+  }
+  assert.ok(genreOptions.find(option=>option.value==='afrobeat').label.includes('Afrika'),
+    'Genre choices must expose their culture/region context.');
+  assert.ok(genreOptions.find(option=>option.value==='choro').label.includes('Lateinamerika'),
+    'Brazilian Choro must appear under the Latin American region.');
+  const dudukFamilies=await page.evaluate(()=>{
+    const list=window.HalDoMusicCatalog.instruments;
+    const get=id=>list.find(item=>item.id===id);
+    return {
+      armenian:get('duduk')?.family||'',
+      balkan:get('duduk-balkan')?.family||'',
+      qernete:get('qernete')?.family||''
+    };
+  });
+  assert.match(dudukFamilies.armenian,/Doppelrohrblatt/,
+    'The Armenian Duduk must be classified as a double-reed short oboe.');
+  assert.match(dudukFamilies.balkan,/Blockflöte|Schnabelflöte/,
+    'The Balkan Duduk must be kept separate as a duct/block flute.');
+  assert.match(dudukFamilies.qernete,/Doppelrohrblatt/,
+    'The Kurdish Qernête must remain separately selectable as its own double-reed entry.');
+  const formLabels=await musicRoot.locator('[data-song-field="regionalForm"] option').evaluateAll(options=>options.map(option=>option.textContent||''));
+  assert.ok(formLabels.some(label=>label.includes('Qewl / Qawl')&&label.includes('Êzîdî')),
+    'Sacred forms must retain their culture in the selectable label.');
+  const formOptions=await musicRoot.locator('[data-song-field="regionalForm"] option').evaluateAll(options=>options.map(option=>option.value));
+  for(const form of ['qewl','beyt','dengbej','govend','lawik','payizok','halay','horon','zeybek','maqam','gamelan-ensemble','choro-brazil']){
+    assert.ok(formOptions.includes(form),'The regional form catalogue must include '+form+'.');
+  }
   assert.deepEqual(songControlAudit.missingIds,[],
     'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
   assert.deepEqual(songControlAudit.missing,[],
     'Every Song Studio input, select and textarea must have an associated visible label or a non-empty accessible name.');
   assert.deepEqual(songControlAudit.duplicateIds,[],
     'Song Studio field IDs must be unique within the active studio window.');
-  pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
+  pass('Music Studio: complete A–Z instrument, genre and regional form catalogue is rendered with unique labelled controls.');
+  assert.deepEqual(songControlAudit.missingIds,[],
+    'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
+  assert.deepEqual(songControlAudit.missing,[],
+    'Every Song Studio input, select and textarea must have an associated visible label or a non-empty accessible name.');
+  assert.deepEqual(songControlAudit.duplicateIds,[],
+    'Song Studio field IDs must be unique within the active studio window.');
+  const instrumentSearch=musicRoot.locator('[data-song-instrument-search]');
+  await instrumentSearch.fill('tembûr');
+  assert.equal(await musicRoot.locator('[data-instrument-option]:visible').count(),1,
+    'Instrument text search must filter the catalogue without removing catalogue entries.');
+  assert.equal(await musicRoot.locator('[data-song-instrument="tembur"]').isVisible(),true,
+    'The filtered Tembûr choice must remain selectable.');
+  await instrumentSearch.fill('Lateinamerika');
+  assert.equal(await musicRoot.locator('[data-song-instrument="quena"]').isVisible(),true,
+    'Instrument search must also match the region name, not only instrument or family names.');
+  await instrumentSearch.fill('');
+  await musicRoot.locator('[data-song-instrument-region]').selectOption('ezidi');
+  assert.equal(await musicRoot.locator('[data-song-instrument="tembur"]').isVisible(),true,
+    'The culture filter must preserve the matching Êzîdî Tembûr option.');
+  await musicRoot.locator('[data-song-instrument-region]').selectOption('');
+  pass('Music Studio: instrument catalogue search and regional filtering preserve selectable entries.');
+    pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-side-profile.webp',
     'The artist avatar must use the personal HalDo portrait selected for the music app.');
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
@@ -282,7 +335,16 @@ try {
     'The Russian language choice must survive the normal Song Studio change/save path.');
   await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
-  await musicRoot.locator('[data-song-instrument="tembur"]').check();
+  // Replace preset leftovers with an explicit, deterministic test instrument set.
+  {
+    const checkedInstrumentIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const id of checkedInstrumentIds){
+      await musicRoot.locator('[data-song-instrument="'+id+'"]').uncheck();
+    }
+  }
+  for(const id of ['tembur','daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
   const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
   assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
   assert.equal(savedSongDraft.lyrics,firstLyrics,'The editable lyric text must be persisted with the song draft.');
@@ -299,7 +361,97 @@ try {
   assert.equal(savedSongDraft.voiceCount,1);
   assert.equal(savedSongDraft.autoArrange,true);
   assert.ok(savedSongDraft.instruments.includes('tembur'));
-  pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
+  const localTonePlanNode=musicRoot.locator('[data-local-synth-plan]');
+  const selectOnlySongInstrument=async function(id){
+    const checkedIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const checkedId of checkedIds){
+      await musicRoot.locator('[data-song-instrument="'+checkedId+'"]').uncheck();
+    }
+    await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  };
+  assert.equal(await localTonePlanNode.isVisible(),true,'The local synth profile must be visible in the Song Composer.');
+  assert.equal((await localTonePlanNode.textContent()).includes('var localTonePlan'),false,
+    'Executable tone-plan code must never leak into the rendered HTML.');
+  const initialLocalTonePlan=await localTonePlanNode.evaluate(node=>({
+    lead:node.getAttribute('data-local-lead-family'),
+    leadInstrument:node.getAttribute('data-local-lead-instrument'),
+    chords:node.getAttribute('data-local-chords-family'),
+    chordsInstrument:node.getAttribute('data-local-chords-instrument'),
+    percussion:node.getAttribute('data-local-percussion-kind'),
+    percussionInstrument:node.getAttribute('data-local-percussion-instrument')
+  }));
+  assert.deepEqual(initialLocalTonePlan,{lead:'plucked',leadInstrument:'tembur',chords:'wind',chordsInstrument:'duduk',percussion:'frame-drum',percussionInstrument:'daf'},
+    'Selected Tembûr, Duduk and Daff must be routed to distinct plucked, wind and frame-drum synth profiles.');
+  {
+    const checkedInstrumentIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const id of checkedInstrumentIds){
+      await musicRoot.locator('[data-song-instrument="'+id+'"]').uncheck();
+    }
+  }
+  await musicRoot.locator('[data-song-instrument="erhu"]').check();
+  const bowedTonePlan=await musicRoot.locator('[data-local-synth-plan]').evaluate(node=>({
+    lead:node.getAttribute('data-local-lead-family'),leadInstrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(bowedTonePlan,{lead:'bowed',leadInstrument:'erhu'},
+    'Selecting Erhu alone must change the local lead to its bowed-string synth envelope.');
+  await musicRoot.locator('[data-song-instrument="erhu"]').uncheck();
+  for(const id of ['tembur','daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  await musicRoot.locator('[data-song-instrument="daf"]').uncheck();
+  await musicRoot.locator('[data-song-instrument="tabla"]').check();
+  const tablaPercussionPlan=await localTonePlanNode.getAttribute('data-local-percussion-kind');
+  assert.equal(tablaPercussionPlan,'tabla',
+    'Selecting Tabla must switch the local drum track to its distinct hand-drum synth profile.');
+  await musicRoot.locator('[data-song-instrument="tabla"]').uncheck();
+  await musicRoot.locator('[data-song-instrument="daf"]').check();
+  assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'frame-drum');
+
+  await selectOnlySongInstrument('kalangu');
+  assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'talking-drum',
+    'Kalangu must use a distinct talking-drum profile.');
+  await selectOnlySongInstrument('tabla-drum');
+  assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'large-drum',
+    'The large Ezidi Ṭabl must use the large-drum profile rather than a generic drum fallback.');
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+
+  await selectOnlySongInstrument('accordion');
+  let selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'free-reed',instrument:'accordion'},
+    'Accordion must use its dedicated free-reed synth profile.');
+  await selectOnlySongInstrument('melodeon');
+  selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'free-reed',instrument:'melodeon'},
+    'Melodeon must share the free-reed family without being treated as a plucked string.');
+
+  for(const id of ['crwth','rabab','viol']){
+    await selectOnlySongInstrument(id);
+    selectedTone=await localTonePlanNode.evaluate(node=>({
+      family:node.getAttribute('data-local-lead-family'),
+      instrument:node.getAttribute('data-local-lead-instrument')
+    }));
+    assert.deepEqual(selectedTone,{family:'bowed',instrument:id},
+      id+' must use the bowed-string synth family.');
+  }
+  await selectOnlySongInstrument('trutruca');
+  selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'wind',instrument:'trutruca'},
+    'Trutruca must use the wind-synth family, not the generic fallback.');
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  pass('Music Studio: Instrumente A–Z steuern geprüfte plucked, bowed, free-reed, wind, keys und percussion Synth-Familien; MIDI/Browser-Ausgaben bleiben als Näherungen gekennzeichnet.');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
@@ -314,6 +466,11 @@ try {
       arrangement:project.arrangement.map(id=>byId.get(id)||null),
       songNotes:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).map(note=>({step:note.step,note:note.note,velocity:note.velocity,duration:note.duration}))),
       noteCounts:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).length),
+      rhythmSteps:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>({
+        kick:pattern.tracks.kick.steps.map((on,index)=>on?index:null).filter(index=>index!==null),
+        snare:pattern.tracks.snare.steps.map((on,index)=>on?index:null).filter(index=>index!==null),
+        hats:pattern.tracks.hat.steps.map((on,index)=>on?index:null).filter(index=>index!==null)
+      })),
       generatedMode:project.songDraft.lastMode,
       audioClipCount:project.audioClips.length
     };
@@ -329,6 +486,10 @@ try {
   ]);
   assert.ok(localInstrumental.noteCounts.length===4&&localInstrumental.noteCounts.every(count=>count>0),
     'Each local section must contain actual Piano-Roll note data.');
+  assert.deepEqual(localInstrumental.rhythmSteps[2].kick,[0,6,10,14],
+    'The selected Halay regional form must shape the generic local rhythm pattern.');
+  assert.deepEqual(localInstrumental.rhythmSteps[2].snare,[3,9,15],
+    'The selected Halay regional form must use its selected local rhythm profile.');
   assert.equal(localInstrumental.generatedMode,'local-instrumental');
   assert.equal(localInstrumental.audioClipCount,0,'The local MIDI instrument sketch must not invent a rendered audio file.');
   pass('Music Studio: Songidee und Lyrics bauen vier echte editierbare Patterns und einen 8-Takt-Entwurf mit Piano-Roll-Noten; es wird kein KI-Audio vorgetäuscht.');
@@ -360,6 +521,32 @@ try {
   assert.notDeepEqual(lyricMelody.melody,localInstrumental.songNotes,
     'Changing the lyrics must change the locally generated Piano-Roll melody.');
   pass('Music Studio: unterschiedliche Liedtexte erzeugen unterschiedliche lokale Melodieentwürfe; bestehende Patterns bleiben erhalten und das Ersetzen wird bestätigt.');
+  // The local sketch returns the editor to the sequencer; reopen the Song tab
+  // before changing its genre/form inputs for the next deterministic test case.
+  await musicRoot.locator('[data-tab="song"]').click();
+  await musicRoot.locator('[data-song-field="genre"]').waitFor({state:'visible'});
+  await musicRoot.locator('[data-song-field="genre"]').selectOption('afrobeat');
+  await musicRoot.locator('[data-song-field="regionalForm"]').selectOption('none');
+  const afrobeatDialogPromise=page.waitForEvent('dialog');
+  const afrobeatSketchClick=musicRoot.locator('#hdms-song-local').click();
+  const afrobeatDialog=await afrobeatDialogPromise;
+  await afrobeatDialog.accept();
+  await afrobeatSketchClick;
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const afrobeatRhythm=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const refrain=project.patterns.filter(pattern=>/^Song · Refrain$/.test(pattern.name)).at(-1);
+    return {
+      kick:refrain.tracks.kick.steps.map((on,index)=>on?index:null).filter(index=>index!==null),
+      snare:refrain.tracks.snare.steps.map((on,index)=>on?index:null).filter(index=>index!==null),
+      hats:refrain.tracks.hat.steps.map((on,index)=>on?index:null).filter(index=>index!==null)
+    };
+  });
+  assert.deepEqual(afrobeatRhythm.kick,[0,3,8,10,14],
+    'The selected Afrobeat genre must alter the local syncopated kick pattern.');
+  assert.deepEqual(afrobeatRhythm.snare,[4,11],
+    'The selected Afrobeat genre must alter the local backbeat pattern.');
+  pass('Music Studio: ausgewählte Genres und regionale Formen verändern nachweisbar den lokalen Rhythmusentwurf (Halay / Afrobeat).');
   await musicRoot.locator('[data-tab="master"]').click();
   const localWavPromise=page.waitForEvent('download');
   await musicRoot.locator('#hdms-export').click();
@@ -436,7 +623,35 @@ try {
   const midi = await fs.readFile(await midiDownload.path());
   assert.equal(midi.toString('ascii', 0, 4), 'MThd');
   assert.equal(midi.toString('ascii', 14, 18), 'MTrk');
-  pass('Music Studio: MIDI-Export enthält gültige Standard-MIDI-Header.');
+  assert.ok(midi.includes(Buffer.from([0xC2,24])),
+    'Selected Tembûr must be exported as a documented General MIDI plucked-string approximation on the Lead channel.');
+  assert.ok(midi.includes(Buffer.from([0xC1,68])),
+    'Selected Duduk must be exported as an Oboe-family GM approximation on the Chords channel.');
+  assert.ok(midi.includes(Buffer.from([0x99,54])),
+    'Selected Daff must map the Snare lane to a frame-drum/tambourine GM percussion note.');
+  assert.ok(midi.includes(Buffer.from('Tembûr / Tanbūr','utf8')),
+    'The UTF-8 MIDI track name must preserve the selected Tembûr instrument name.');
+  assert.ok(midi.includes(Buffer.from('General MIDI patch 24 Nylon Guitar; approximation only','utf8')),
+    'The MIDI track metadata must disclose that the GM patch is an approximation, not an authentic sample.');
+  pass('Music Studio: MIDI-Export enthält gültige Standard-MIDI-Header, ausgewählte GM-Patches, Drum-Map-Noten und UTF-8-Instrument-Metadaten.');
+
+  await musicRoot.locator('[data-tab="song"]').click();
+  await selectOnlySongInstrument('accordion');
+  await musicRoot.locator('[data-tab="piano"]').click();
+  const accordionMidiPromise=page.waitForEvent('download');
+  await musicRoot.locator('#hdms-midi-export').click();
+  const accordionMidiDownload=await accordionMidiPromise;
+  const accordionMidi=await fs.readFile(await accordionMidiDownload.path());
+  assert.ok(accordionMidi.includes(Buffer.from([0xC2,21])),
+    'Accordion MIDI export must use the General MIDI Accordion program on the Lead channel.');
+  assert.ok(accordionMidi.includes(Buffer.from('General MIDI patch 21 Accordion; approximation only','utf8')),
+    'Accordion MIDI metadata must explicitly label the General MIDI patch as an approximation.');
+  pass('Music Studio: Freireed-Instrumente exportieren mit dokumentiertem GM-Akkordeon-Patch statt einem generischen Fallback.');
+
+  await musicRoot.locator('[data-tab="song"]').click();
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  await musicRoot.locator('[data-tab="piano"]').click();
 
   await musicRoot.locator('#hdms-project-name').fill('HalDo Regression Project');
   await musicRoot.locator('#hdms-project-name').dispatchEvent('change');
@@ -698,7 +913,19 @@ try {
   await reopenedWithAudio.locator('[data-song-field="duration"]').selectOption('300');
   await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('lyrics-to-song');
   await reopenedWithAudio.locator('[data-song-field="style"]').selectOption('world-fusion');
-  await reopenedWithAudio.locator('[data-song-field="regionalForm"]').selectOption('dengbej');
+  await reopenedWithAudio.locator('[data-song-field="regionalForm"]').selectOption('qewl');
+  const protectedFormNotice=reopenedWithAudio.locator('[data-music-form-protection]');
+  await protectedFormNotice.waitFor({state:'visible'});
+  const protectedFormApproval=reopenedWithAudio.locator('[data-song-cultural-approval]');
+  assert.equal(await protectedFormApproval.isChecked(),false,
+    'Sacred forms must start without generation approval.');
+  const callsBeforeProtectedApproval=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsBeforeProtectedApproval,
+    'The provider must not receive a sacred-form request without explicit approval.');
+  await protectedFormApproval.check();
+  assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft.culturalApprovalForm)),'qewl',
+    'Explicit cultural approval must be persisted for the exact selected sacred form.');
   await reopenedWithAudio.locator('[data-song-instrument="tembur"]').check();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
   await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
@@ -714,7 +941,12 @@ try {
   assert.equal(lyricPayload.durationSeconds,300);
   assert.equal(lyricPayload.creationMode,'lyrics-to-song');
   assert.equal(lyricPayload.style,'world-fusion');
-  assert.equal(lyricPayload.regionalForm,'dengbej');
+  assert.equal(lyricPayload.regionalForm,'qewl');
+  assert.equal(lyricPayload.culturalApprovalForm,'qewl');
+  assert.equal(lyricPayload.culturalReviewRequired,true);
+  assert.equal(lyricPayload.musicCatalogVersion,'2026.12.24.1');
+  assert.equal(lyricPayload.regionalFormProfile.providerPolicy,'protected-cultural-review');
+  assert.ok(lyricPayload.instrumentProfiles.some(profile=>profile.id==='tembur'&&profile.culture.includes('Êzîdî')));
   assert.ok(lyricPayload.instruments.includes('tembur'));
   await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
   await reopenedWithAudio.locator('[data-song-field="lyrics"]').fill('');
@@ -735,6 +967,9 @@ try {
   assert.equal(audioPayload.creationMode,'description-to-song');
   assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
   assert.equal(audioPayload.durationSeconds,300);
+  assert.equal(audioPayload.regionalForm,'qewl');
+  assert.equal(audioPayload.culturalApprovalForm,'qewl');
+  assert.equal(audioPayload.culturalReviewRequired,true);
   assert.ok(generatedSongState.assets.includes('HalDo-Backend-TestSong.wav'));
   assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
   assert.equal(generatedSongState.draft.language,'ku-kmr');

@@ -412,9 +412,14 @@ try{
     ['mood','Stimmung'],
     ['voice','Gesangsbesetzung']
   ]){
-    assert.equal(await music.locator('[data-song-field="'+field+'"]').getAttribute('id')!==null,true,
-      'Music Studio '+field+' must have a stable control ID.');
-    assert.equal(await music.getByLabel(label).count(),1,'Music Studio '+field+' must have an accessible label.');
+    const control=music.locator('[data-song-field="'+field+'"]');
+    assert.equal(await control.count(),1,'Music Studio '+field+' must occur exactly once in the Song Composer.');
+    const controlId=await control.getAttribute('id');
+    assert.ok(controlId,'Music Studio '+field+' must have a stable control ID.');
+    const associatedLabel=music.locator('label[for="'+controlId+'"]');
+    assert.equal(await associatedLabel.count(),1,'Music Studio '+field+' must have exactly one associated label.');
+    const labelText=(await associatedLabel.innerText()).replace(/\\s+/g,' ').trim();
+    assert.ok(labelText.startsWith(label),'Music Studio '+field+' must begin with the expected accessible label.');
   }
   await expectTab(page,music.locator('[data-song-field="prompt"]'),music.locator('[data-song-field="lyrics"]'),'Musikstudio Song Composer Textfelder');
   await expectTab(page,music.locator('[data-song-field="language"]'),music.locator('[data-song-field="genre"]'),'Musikstudio Song Composer Auswahlfelder');

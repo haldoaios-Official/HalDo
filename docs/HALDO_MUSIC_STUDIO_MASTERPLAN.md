@@ -412,3 +412,35 @@ Musik- und Videostudio verwenden dieselbe Status- und Crew-Architektur. Der kano
 ## 14. Künstleridentität und Foto-Avatar
 
 Das Musikstudio speichert die Künstleridentität im Projekt und verwendet die gemeinsame Foto-Bibliothek für die Bildauswahl. Der Künstlerprofil-Button öffnet die zentrale `H.LivingAvatar`-Engine mit der gewählten Rolle und dem ausgewählten Foto. Das Foto selbst wird dadurch nicht zu einem geriggten 3D-Kopf; Gesichts-Morphs, phonemgenaue Lippen-Synchronisation und ein personalisiertes 3D-Modell sind noch nicht nachgewiesen.
+
+## 12. Kulturübergreifender A–Z-Katalog im Song Composer – 24.12.2026
+
+**Implementierungszweig:** `feat/music-cultural-instrument-genre-catalog-20261224`
+
+Der Katalog aus den Regionen Êzîdî/Mesopotamien, kurdische Regionen, Anatolien/Türkei, Balkan, Arabische Welt, Iran, Afrika, Südasien, Ostasien, Europa und Lateinamerika ist kein separater Informationsbildschirm: Er wird in den bestehenden Song-Composer eingebunden.
+
+- `music-cultural-catalog.js` ist die gemeinsame Datenquelle für Instrumente, Genreprofile, regionale Formen, Kulturen und Regionen.
+- Instrumente sind alphabetisch sortiert und durchsuchbar; ein Regionsfilter schränkt die Auswahl ein, ohne die restlichen Optionen aus dem Projekt zu entfernen.
+- Genre- und Formauswahl werden aus dem Katalog gerendert. Die Form-Auswahl kennzeichnet Tanzformen, Sängerrollen, Liedformen, Modalsysteme und Ensembletraditionen ausdrücklich.
+- Der bestehende Songentwurf speichert weiter stabile Instrument-IDs. Historische Auswahl-IDs aus bestehenden Profilen bleiben als kompatible Einträge vorhanden.
+- Der Provider-Payload erhält `musicCatalogVersion`, `instrumentProfiles`, `musicGenreProfile` und `regionalFormProfile`, ohne die vorhandene Projekt-/Audio-Importstrecke zu ersetzen.
+- Qewl/Qawl, Beyt und weitere kulturell geschützte Formen werden gekennzeichnet. Bei Auswahl einer geschützten Form muss die Person vor lokaler Skizze oder Provideraufruf die bewusste Nutzung für genau diese Form bestätigen; diese technische Schutzabfrage ist keine religiöse oder gemeinschaftliche Freigabe.
+- Unklare Namen wie Cevara, Czele, Čampara und Şimşal werden mit `needs-community-review` gekennzeichnet und nicht als verifizierte Instrumente ausgegeben.
+
+**Verfügbarkeitsgrenze:** Ein Eintrag im Katalog installiert kein Sample. Die bestehende lokale DAW verwendet weiterhin geprüfte generische Synth-/Drum-Spuren. Traditionelle Originalklänge werden erst als verfügbar gewertet, wenn Sampledaten, ein authentisches Syntheseinstrument oder ein getesteter Provider tatsächlich angeschlossen sind. Ein Produktiv-KI-Musikprovider ist weiterhin nicht verbunden; der Katalog ist damit eine echte auswählbare Produktionsgrundlage, aber kein Nachweis fertiger KI-Songgenerierung.
+
+**Prüfplan vor Freigabe:** Syntax beider Musikmodule, genau einmalige Einbindung in der Haupt-Shell, vollständige Instrument-IDs und zugängliche Controls, Such-/Regionsfilter, Genre-/Formauswahl, Persistenz in Songentwurf und ZIP-Projekt, geschützte Form ohne/mit ausdrücklicher Bestätigung, vollständige Provider-Metadaten und bestehende 43+ Media-Studio-Browserregression.
+
+Der lokale Entwurfsalgorithmus berücksichtigt inzwischen auch Genres und regionale Formen für unterschiedliche generische Step-Sequencer-Profile. Der Chromium-Test prüft die konkreten Rhythmusmuster für Halay und Afrobeat. Das ist eine sicht- und messbare lokale Wirkung der Auswahl, aber ausdrücklich keine authentische Reproduktion traditioneller Rhythmen oder Instrumentklänge.
+
+**Duduk/Qernête-Trennung:** Die drei Typen sind getrennt auswählbar: armenischer Duduk (Doppelrohrblatt-Kurzoboe), Balkan-Duduk/Duduče (Block-/Schnabelflöte) und kurdisches Qernête (eigenständiger Doppelrohrblatt-Eintrag mit Prüfhinweis).
+
+## Lokale Instrumentfamilien-Klangprofile
+
+Die Instrumentauswahl steuert jetzt auch die generischen Web-Audio-Stimmen des vorhandenen Sequencers: Tembûr/Laute/Zither → pluck-artige Synth-Hüllkurve, Duduk/Qernête/Flöten → weiche Bläser-Synth-Stimme mit dezenter Vibrato-Modulation, Erhu/Gadulka/Kemençe → langsamere gestrichene Synth-Stimme und Klavier/Tasten → eigene kurze Tasten-Hüllkurve. Dieselbe Auswahl wirkt bei Echtzeit-Wiedergabe und WAV-Mixdown.
+
+**Grenze:** Diese Profile sind algorithmische Synthese-Näherungen. Sie liefern keine authentischen Aufnahmen, Samples oder kulturell verifizierten Performances der genannten Instrumente. Auch ausgewählte Percussion-Typen steuern inzwischen unterschiedliche generische Drum-Parameter (Kick-Frequenz/Decay, Noise-Länge und Filter). Das bleibt eine synthetische Annäherung, kein authentischer Klang von Daf, Tabla, Darbuka oder Davul.
+
+## MIDI-Instrumentangaben
+
+Der MIDI-Export schreibt jetzt GM-Program-Changes entsprechend dem aktiven Instrumentfamilien-Profil, UTF-8-Tracknamen und Textmetadaten mit der ausgewählten Instrumentbezeichnung. Daff/Frame Drum, Tabla, Darbuka und Großtrommel bekommen unterschiedliche Percussion-Map-Noten. Alle GM-Patch-Zuordnungen sind ausdrücklich Annäherungen für externe DAWs und ersetzen keine authentischen Instrument-Samples.
