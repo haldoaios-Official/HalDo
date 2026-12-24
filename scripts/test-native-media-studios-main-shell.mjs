@@ -92,11 +92,11 @@ try {
     fs.readFile(path.join(ROOT,'HalDo/apps/music-studio-pro/music-studio-pro.js'),'utf8'),
     fs.readFile(path.join(ROOT,'HalDo/apps/video-studio-pro/video-studio-pro.js'),'utf8')
   ]);
-  const labelsMatch = liveWorldSource.match(/var labels=\\{([^;]+);/);
+  const labelsMatch = liveWorldSource.match(/var labels=\{([^;]+);/);
   assert.ok(labelsMatch,'Shared Live Production World must expose a phase-label contract.');
-  const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/([A-Za-z][A-Za-z0-9_-]*)\\s*:/g),match=>match[1]));
+  const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/([A-Za-z][A-Za-z0-9_-]*)\s*:/g),match=>match[1]));
   const publishedPhases = [musicSource,videoSource].flatMap(source =>
-    Array.from(source.matchAll(/LiveProductionWorld\\.publish\\(\\s*['"](?:music|video)['"]\\s*,\\s*['"]([^'"]+)['"]/g),match=>match[1])
+    Array.from(source.matchAll(/LiveProductionWorld\.publish\(\s*['"](?:music|video)['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1])
   );
   const unknownPhases = Array.from(new Set(publishedPhases.filter(phase=>!allowedPhases.has(phase)))).sort();
   assert.deepEqual(unknownPhases,[],
