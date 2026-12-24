@@ -318,3 +318,32 @@ Die anschließende Regression zeigte drei veraltete Testannahmen: System Center/
 **Aktueller dokumentierter PR-Head:** `298d6f37394347d36b767f6b439437711eeb3292`. Auf diesem Head sind die Prüfungen neu gestartet; die Ergebnisse müssen auf genau diesem Commit abgeschlossen werden. Ein erfolgreicher Quellvertrag ersetzt weder den Browsernachweis aller A–Z-Apps noch eine visuelle Desktop-/Mobil-Abnahme.
 
 **Abschluss der früheren Freigaberegel (23.12.2026):** PR #328 wurde mit Merge-Commit `1210bcd2dc012828ad7ad52a708113e283360ea1` in `main` übernommen; der zugehörige Pages-Smoke-Fix aus PR #329 wurde mit `185d3fcc1e56abf8fcefffb0330fbe2b165804e0` gemergt. Der gemeinsame App-Welcome-Router ist damit auf `main` und wurde in der Experience-Chromium-Regressionsprüfung 56/56 erfolgreich geprüft (Run #1770 auf PR #344 bestätigt denselben unveränderten Runtime-Stand). Der separate Pages-Deploy nach dem späteren Evidenz-Merge #342 ist für Commit `29de75b6ca7337eb78244bee3421263611bad9b5` in Run #51342781037 erfolgreich bestätigt. Der OS-Startup-Welcome, die Original-Fotoassets und `logo.png` blieben unverändert.
+
+
+## 17. Korrektur des chaotischen App-Starts und App-Menü A–Z — PR #362 (24.12.2026)
+
+**Kandidat im Branch `feat/app-menu-startup-welcome-repair-current-main-20261224`; noch nicht in `main` freigegeben.**
+
+Die historische Entscheidung aus Abschnitt 16, jeder gestarteten App ein eigenes Vollbild-Welcome vorzuschalten, wird mit diesem Korrekturkandidaten bewusst zurückgenommen. Das große kosmische Vollbild-Welcome bleibt ausschließlich das einmalige OS-Start-Erlebnis. Der normale Wechsel zu einer App öffnet den tatsächlichen Arbeitsbereich direkt. App-Name, persönliches Foto, Navigation und Funktionen befinden sich stattdessen kompakt im jeweiligen App-Fenster und dessen ☰-Menü.
+
+### Ein gemeinsames App-Menü statt leerer Menüpunkte
+
+- Das vorhandene ☰-Fenstermenü wird durch die vorhandene Experience-Engine erweitert; es entsteht kein zweiter Fenster- oder Navigationsmanager.
+- Tatsächlich vorhandene App-Tabs und ARIA-Bereiche werden automatisch als echte Sprungziele übernommen.
+- App-Module können bereits vorhandene Aktionen über `HalDo.AppMenu.register(appId, items)` oder `data-hde-menu-label` eintragen.
+- Die Liste ist gruppiert, innerhalb der Gruppen alphabetisch sortiert und durchsuchbar. Kategorien ohne Einträge werden nicht angezeigt.
+- Eine Aktion wird nicht als verfügbar dargestellt, wenn ihr Ziel fehlt oder der erforderliche Dienst nicht verbunden ist. Deaktivierte Aktionen zeigen den Grund.
+- Fensterbefehle erscheinen nur dann, wenn das zugehörige Steuerelement im betreffenden Fenster wirklich vorhanden ist.
+
+### Persönliche Bilder pro App
+
+Das gemeinsame Menü zeigt das persönliche Foto im 56-Pixel-Format und die vier freigegebenen Ansichten (Frontalporträt, Seitenprofil, Selfie, Dreiviertelprofil). Die Auswahl wird lokal und unabhängig je App gespeichert. Sie verändert weder das globale Welcome-Foto noch die Fotoauswahl anderer Apps. Das Original-`logo.png` bleibt eine separate Markenebene. Dies belegt die Bildauswahl im App-Menü; ein großes individuelles Foto-/Avatar-Panel innerhalb des Arbeitsbereichs jeder App bleibt eine eigene, app-spezifisch zu prüfende Aufgabe.
+
+### Erste konkrete App-Registrierungen
+
+- **Musikstudio:** lokaler Instrumental-Entwurf, Wiedergabe/Stop, Audioimport, Projekt-/Audio-ZIP, JSON, WAV und MIDI. KI-Lyrics und KI-Audio werden nur aktiviert, wenn der sichere Dienst tatsächlich verbunden ist. Der lokale Sketch ist keine KI-Songgenerierung und kein KI-Gesang.
+- **K.I.T.T.:** Fahrzeugprofil hinzufügen, Wartungseintrag erfassen und vorhandene Cyborg-Aktionen. Die lokalen Fahrzeugprofile bleiben von Live-Telemetrie, nativer Kopplung und Fahrzeugsteuerung klar getrennt.
+
+### Zu aktualisierende Nachweise
+
+`scripts/test-experience-system-browser.mjs` prüft Suchfilter, echte Navigation, App-Aktionen sowie per-App-Fotoauswahl und -Reset. `scripts/test-registry-runtime-launch-browser.mjs` prüft alle registrierten Apps auf Desktop und Mobil ohne wiederkehrendes Vollbild-Welcome. QR, Reiseplaner, Autofill, Anatomie und Router-Pages unterscheiden beim Übergang zwischen der noch veröffentlichten v1-Baseline und dem v2-Start-only-Kandidaten. Erst die CI-Läufe auf dem exakten PR-Head und danach der Pages-Post-Deploy-Smoke entscheiden über die Freigabe.
