@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c2e56a0ee9dcc7f07e8034519b1af2819a55a35c",
+    "commit": "1c01d5e72f796d5f5891ea5ee785e1df102c04b9",
     "ref": "main"
   },
-  "fileCount": 1065,
+  "fileCount": 1066,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -16,7 +16,7 @@
     "asset-unverified": 554,
     "standalone-entry": 23,
     "main-entry": 1,
-    "backend-scaffold": 10
+    "backend-scaffold": 11
   },
   "entries": [
     {
@@ -1536,7 +1536,7 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 5280
+      "size": 5567
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -2244,6 +2244,13 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 1658
+    },
+    {
+      "path": "migrations/0007_media_generation_outbox_consumer_claim.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 966
     },
     {
       "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -6856,7 +6863,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 25153
+      "size": 28240
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -6870,7 +6877,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16533
+      "size": 16652
     },
     {
       "path": "scripts/test-media-payload-crypto.mjs",
@@ -7437,14 +7444,14 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 21137
+      "size": 21713
     },
     {
       "path": "worker/media-generation-queue-consumer.js",
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 42624
+      "size": 46619
     },
     {
       "path": "worker/media-payload-crypto.js",
