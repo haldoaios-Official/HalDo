@@ -483,6 +483,18 @@ try {
   // Verify that the editable artist identity, personal portrait and shared
   // production world all work together inside the real HalDo shell.
   await musicRoot.locator('[data-tab="song"]').click();
+  const localMusicConnection=musicRoot.locator('[data-music-ai-connection]');
+  await localMusicConnection.waitFor({state:'visible'});
+  assert.equal(await localMusicConnection.locator('[data-music-ai-url]').inputValue(),'http://127.0.0.1:8787',
+    'Music Studio must show the local-only AI bridge address without provider credentials.');
+  assert.equal(await page.evaluate(()=>window.HalDoServices.musicLocal?.kind),'local-acestep-bridge');
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'AI song generation must stay disabled until a real local ACE-Step service reports ready.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'AI lyrics generation must stay disabled until a separate real Lyrics service reports ready.');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_music_ai_bridge_url_v1')),null,
+    'The default loopback URL is not persisted as a credential or secret.');
+  pass('Music Studio: lokale KI-Bridge ist sichtbar; Audio-/Lyrics-Schaltflächen bleiben bis zum echten Provider-Healthcheck gesperrt.');
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
   await liveMusicWorld.waitFor({state:'visible'});
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),5,
