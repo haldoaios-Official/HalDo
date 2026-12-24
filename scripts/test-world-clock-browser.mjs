@@ -80,6 +80,14 @@ async function launchWorldClock(){
     H.Launch(app);
     return {name:app.n||app.name||app.id};
   });
+  const welcome=page.locator('#haldo-v161-welcome');
+  await welcome.waitFor({state:'visible',timeout:7000});
+  assert.equal(await welcome.getAttribute('data-haldo-app-welcome'),'true',
+    'The existing shared app Welcome must appear before the real World Clock window.');
+  assert.equal(await welcome.getAttribute('data-haldo-welcome-app-id'),'worldclock',
+    'The shared Welcome must identify the existing worldclock Registry ID.');
+  await welcome.locator('.h161-button').click();
+  await welcome.waitFor({state:'detached',timeout:7000});
   const root=page.locator('[data-hd-app="worldclock"]').last();
   await root.waitFor({state:'visible',timeout:15000});
   await root.locator('.hdwc-card').first().waitFor({state:'visible'});
