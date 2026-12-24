@@ -191,7 +191,9 @@
         else if (!api) message.textContent = 'KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert; HalDo zeigt keinen simulierten KI-Erfolg.';
         else if (!prompt) message.textContent = 'Beschreibe zuerst deine Szene.';
         else if (mode === 'image-to-video' && !image) message.textContent = 'Wähle ein Referenzbild für Bild-zu-Video.';
+        else if (mode === 'image-to-video' && !/^image\/(png|jpeg|webp)$/i.test(image.type)) message.textContent = 'Bitte ein PNG-, JPEG- oder WebP-Bild verwenden.';
         else if (mode === 'audio-to-video' && !audio) message.textContent = 'Wähle eine Referenz-Audiodatei für Audio-zu-Video.';
+        else if (mode === 'audio-to-video' && !/^audio\//i.test(audio.type)) message.textContent = 'Bitte eine unterstützte Audio-Datei auswählen.';
         else if ((image && image.size > MAX_AI_REFERENCE_BYTES) || (audio && audio.size > MAX_AI_REFERENCE_BYTES)) message.textContent = 'Die Referenzdatei ist größer als 25 MiB.';
         else if (clips.length >= MAX_CLIPS) message.textContent = 'Das Projekt hat bereits die maximale Clip-Anzahl erreicht.';
         else message.textContent = 'KI-Provider bereit. Deine Angaben werden erst nach dem Klick übertragen.';
@@ -246,7 +248,6 @@
         aiGenerationController = controller;
         generatingVideo = true;
         updateAiControls();
-        if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','preview',{detail:'KI-Video wird vorbereitet; Vorschau startet nach dem Import.'});
         try {
           var request = {
             mode:mode,
@@ -706,6 +707,7 @@
         if (!button) { say('Exportoberfläche ist nicht verfügbar.'); return; }
         exporting = true;
         button.disabled = true;
+        updateAiControls();
         stopPreview();
         if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','rendering',{detail:valid.length + ' Clip(s) werden als WebM gerendert.'});
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
@@ -830,6 +832,7 @@
           if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
           button.disabled = false;
+          updateAiControls();
           setProgress(0);
           if (exportAbortController === exportController) exportAbortController = null;
         }
@@ -901,6 +904,20 @@
       root.querySelector('#hdvs-stop').addEventListener('click', function () { stopPreview(); say('Wiedergabe gestoppt.'); });
       root.querySelector('#hdvs-split').addEventListener('click', splitSelectedClipAtPlayhead);
       root.querySelector('#hdvs-export').addEventListener('click', exportVideo);
+      var aiModeField = root.querySelector('#hdvs-ai-mode');
+      var aiPromptField = root.querySelector('#hdvs-ai-prompt');
+      var aiImageField = root.querySelector('#hdvs-ai-image');
+      var aiAudioField = root.querySelector('#hdvs-ai-audio');
+      var aiGenerateButton = root.querySelector('#hdvs-ai-generate');
+      function onVideoServicesChanged() { updateAiControls(); }
+      aiModeField.addEventListener('change',function(){updateAiFields();updateAiControls();});
+      aiPromptField.addEventListener('input',updateAiControls);
+      aiImageField.addEventListener('change',updateAiControls);
+      aiAudioField.addEventListener('change',updateAiControls);
+      aiGenerateButton.addEventListener('click',generateAiVideo);
+      window.addEventListener('haldo:services:changed',onVideoServicesChanged);
+      updateAiFields();
+      updateAiControls();
       root.querySelector('#hdvs-project-name').addEventListener('change', persist);
       root.querySelector('#hdvs-title-text').addEventListener('input', function () { updateOverlay(); persist(); });
       root.querySelector('#hdvs-title-position').addEventListener('change', function () { updateOverlay(); persist(); });
@@ -985,6 +1002,8 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
+            if (aiGenerationController) { try { aiGenerationController.abort(); } catch (e) {} aiGenerationController = null; }
+            window.removeEventListener('haldo:services:changed', onVideoServicesChanged);
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
             stopPreview();
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
