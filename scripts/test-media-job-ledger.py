@@ -30,7 +30,7 @@ def create_job(db, job_id, idempotency, now, provider_id="ace-step", capability_
         (job_id, "t1", "u1", "music-studio-pro", provider_id, capability_id,
          "pc-music", "consent-music", b"f" * 32, idempotency,
          "AES-256-GCM", b"ciphertext-with-authentication-tag",
-         b"wrapped-data-encryption-key", b"123456789012", "kms-v1",
+         b"w" * 40, b"123456789012", "kms-v1",
          now, now, now)
     )
 
