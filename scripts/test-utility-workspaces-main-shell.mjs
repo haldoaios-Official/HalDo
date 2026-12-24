@@ -137,6 +137,15 @@ try{
   assert.equal((await heat.root.locator('[data-heat-habits]').textContent()).trim(),'2');
   await heat.root.locator('[data-heat-date="'+today+'"]').click();
   assert.match(await heat.root.locator('[data-heat-detail]').textContent(),/2 Check-ins/);
+  await heat.win.locator('[data-hde-window-menu-button]').click();
+  const heatMenu=heat.win.locator('[data-hde-window-menu-panel]');
+  await heatMenu.waitFor({state:'visible',timeout:5000});
+  const heatMenuLabels=await heatMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.equal(heatMenuLabels.some(label=>/\\d{4}-\\d{2}-\\d{2}/.test(label)),false,
+    'Individual dates in the 52-week grid must not create hundreds of A-Z menu actions.');
+  assert.ok(heatMenuLabels.length<20,'Heatmap menu should expose app actions, not its 364 date cells.');
+  await heatMenu.locator('[data-hde-app-menu-close]').click();
+  await heatMenu.waitFor({state:'hidden',timeout:5000});
   await heat.root.locator('[data-heat-refresh]').click();
   assert.equal((await heat.root.locator('[data-heat-total]').textContent()).trim(),'3');
   pass('Habit Heatmap: echte Habits-Check-ins werden read-only aggregiert; Tagesdetail und Aktualisieren funktionieren.');
