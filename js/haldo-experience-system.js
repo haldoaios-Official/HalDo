@@ -524,6 +524,14 @@
     try{return typeof node.matches==="function"&&node.matches(":disabled");}
     catch(error){return false;}
   }
+  function menuNodeInAriaHiddenRegion(win,node) {
+    var ancestor=node;
+    while(ancestor&&ancestor!==win){
+      if(ancestor.getAttribute&&ancestor.getAttribute("aria-hidden")==="true")return true;
+      ancestor=ancestor.parentElement;
+    }
+    return false;
+  }
   function bringWindowToFront(win) {
     if(!win||!win.isConnected)return false;
     var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
@@ -641,7 +649,7 @@
       if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
       var style=window.getComputedStyle(node);
       var visible=style.display!=="none"&&style.visibility!=="hidden"&&!node.hidden&&
-        node.getAttribute("aria-hidden")!=="true"&&node.getClientRects().length>0;
+        !menuNodeInAriaHiddenRegion(win,node)&&node.getClientRects().length>0;
       var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
       if(!visible&&!tabRoute)return;
       push({
@@ -680,13 +688,8 @@
       })) return;
       if (node.hidden||node.getAttribute("aria-hidden")==="true") return;
       var style=window.getComputedStyle(node);
-      var ariaHidden=node.getAttribute("aria-hidden")==="true";
-      var ancestor=node.parentElement;
-      while(!ariaHidden&&ancestor&&ancestor!==win){
-        ariaHidden=ancestor.getAttribute("aria-hidden")==="true";
-        ancestor=ancestor.parentElement;
-      }
-      var visible=style.display!=="none"&&style.visibility!=="hidden"&&!ariaHidden&&node.getClientRects().length>0;
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&
+        !menuNodeInAriaHiddenRegion(win,node)&&node.getClientRects().length>0;
       var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
       if(!visible&&!tabRoute)return;
       var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
