@@ -84,6 +84,24 @@ try {
   }
   await page.waitForFunction(() => !document.querySelector('#haldo-v161-welcome'), null, {timeout:10000});
   await page.evaluate(() => { if (window.HalDo.Sound) window.HalDo.Sound.setEnabled(false); });
+
+  // Every literal studio status published by either app must exist in the
+  // shared Live Production World contract. This prevents silent status drops.
+  const [liveWorldSource,musicSource,videoSource] = await Promise.all([
+    fs.readFile(path.join(ROOT,'HalDo/apps/shared/haldo-live-production-world.js'),'utf8'),
+    fs.readFile(path.join(ROOT,'HalDo/apps/music-studio-pro/music-studio-pro.js'),'utf8'),
+    fs.readFile(path.join(ROOT,'HalDo/apps/video-studio-pro/video-studio-pro.js'),'utf8')
+  ]);
+  const labelsMatch = liveWorldSource.match(/var labels=\\{([^;]+);/);
+  assert.ok(labelsMatch,'Shared Live Production World must expose a phase-label contract.');
+  const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/([A-Za-z][A-Za-z0-9_-]*)\\s*:/g),match=>match[1]));
+  const publishedPhases = [musicSource,videoSource].flatMap(source =>
+    Array.from(source.matchAll(/LiveProductionWorld\\.publish\\(\\s*['"](?:music|video)['"]\\s*,\\s*['"]([^'"]+)['"]/g),match=>match[1])
+  );
+  const unknownPhases = Array.from(new Set(publishedPhases.filter(phase=>!allowedPhases.has(phase)))).sort();
+  assert.deepEqual(unknownPhases,[],
+    'Every Music/Video Studio publish phase must be accepted by the shared Live Production World.');
+  pass('Music and Video Studio: every published status belongs to the canonical shared phase contract.');
   pass('Die echte index.html-Haupt-Shell und ihre aktiven Fenster-, Speicher-, Musik-, Video- und Jarvis-Module sind geladen.');
 
   // The shared store must give legacy callers an explicit result and transactional
