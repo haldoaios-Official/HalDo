@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -68,7 +70,7 @@ try{
     'Die KI-Video-Aktion muss im gemeinsamen A-Z-App-Menü registriert sein.');
   pass('Video Studio zeigt KI-Produktion und A-Z-Aktion, behauptet ohne Provider aber keine Generierung.');
 
-  const fixtureDir=await import('node:fs/promises').then(fs=>fs.mkdtemp(path.join((await import('node:os')).tmpdir(),'haldo-ai-video-')));
+  const fixtureDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-ai-video-'));
   const fixturePath=path.join(fixtureDir,'generated-fixture.webm');
   execFileSync('ffmpeg',[
     '-hide_banner','-loglevel','error','-y',
