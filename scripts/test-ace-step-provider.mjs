@@ -1,0 +1,284 @@
+import assert from "node:assert/strict";
+import {
+  ACE_STEP_PROVIDER_CONTRACT,
+  buildAceStepRequest,
+  createAceStepProvider
+} from "../worker/providers/ace-step.js";
+
+const ORIGIN = "https://ace-step.example";
+const KEY = "test-provider-secret-never-returned";
+const validEnv = {
+  ACE_STEP_API_URL: ORIGIN,
+  ACE_STEP_API_KEY: KEY,
+  ACE_STEP_MODEL: "acestep-v1"
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify({ code: status === 200 ? 200 : status, data }), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" }
+  });
+}
+
+function mp3Bytes(size = 128) {
+  const bytes = new Uint8Array(size);
+  bytes.set([0x49, 0x44, 0x33, 0x04, 0x00, 0x00], 0);
+  return bytes;
+}
+
+function audioResponse(bytes = mp3Bytes(), mime = "audio/mpeg") {
+  return new Response(bytes, {
+    status: 200,
+    headers: { "content-type": mime, "content-length": String(bytes.byteLength) }
+  });
+}
+
+function mockFetch(handler) {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const call = { url: String(url), init };
+    calls.push(call);
+    return handler(call, calls.length - 1);
+  };
+  return { fetchImpl, calls };
+}
+
+// Song Composer metadata maps to real ACE-Step request fields; protected
+// cultural forms require the same explicit per-form approval as the UI.
+{
+  const result = buildAceStepRequest({
+    prompt: "A hopeful song about home",
+    lyrics: "[Verse 1]\nThe light returns",
+    language: "ku-kmr",
+    durationSeconds: 180,
+    bpm: 96,
+    keyScale: "D minor",
+    timeSignature: "4/4",
+    genre: { id: "folk", name: "Folk" },
+    regionalForm: { id: "halay", name: "Halay" },
+    instruments: [{ id: "tembur", name: "Tembûr" }, "Daf"],
+    voice: "duet",
+    voiceTone: "warm",
+    voiceDelivery: "singing"
+  });
+  assert.equal(result.body.vocal_language, "ku");
+  assert.equal(result.body.audio_duration, 180);
+  assert.equal(result.body.audio_format, "mp3");
+  assert.equal(result.body.bpm, 96);
+  assert.equal(result.body.key_scale, "D minor");
+  assert.equal(result.body.time_signature, "4");
+  assert.equal(result.body.lyrics, "[Verse 1]\nThe light returns");
+  assert.match(result.body.prompt, /Folk/);
+  assert.match(result.body.prompt, /Halay/);
+  assert.match(result.body.prompt, /Tembûr, Daf/);
+  assert.match(result.body.prompt, /duet/i);
+  assert.equal(result.requestedDialect, "ku-kmr");
+
+  const instrumental = buildAceStepRequest({
+    prompt: "Peaceful instrumental",
+    language: "de",
+    durationSeconds: 90,
+    instrumental: true,
+    voice: "instrumental"
+  });
+  assert.equal(instrumental.body.lyrics, "");
+  assert.equal(instrumental.body.use_format, false);
+  assert.match(instrumental.body.prompt, /Instrumental arrangement only/);
+
+  const sampleMode = buildAceStepRequest({
+    prompt: "A cinematic song about hope",
+    language: "de",
+    durationSeconds: 120
+  });
+  assert.equal(sampleMode.body.sample_mode, true);
+  assert.equal(sampleMode.body.sample_query, "A cinematic song about hope");
+
+  assert.throws(() => buildAceStepRequest({
+    prompt: "Sacred protected reference",
+    durationSeconds: 120,
+    regionalForm: "protected-form",
+    culturalReviewRequired: true
+  }), /protected_cultural_form_approval_required/);
+
+  assert.throws(() => buildAceStepRequest({ prompt: "Too short", durationSeconds: 5 }), /song_duration_out_of_range/);
+  assert.throws(() => buildAceStepRequest({ prompt: "Too long", durationSeconds: 601 }), /song_duration_out_of_range/);
+  assert.throws(() => buildAceStepRequest({ prompt: "No prompt", durationSeconds: 120, creationMode: "lyrics-to-song" }), /lyrics_required_for_lyrics_to_song/);
+  assert.throws(() => buildAceStepRequest({ prompt: "", lyrics: "", durationSeconds: 120 }), /song_prompt_or_lyrics_required/);
+  assert.throws(() => buildAceStepRequest({ prompt: "Tempo", durationSeconds: 120, bpm: 500 }), /song_bpm_out_of_range/);
+}
+
+// Provider configuration rejects absent credentials, unsafe origins and URL paths.
+{
+  assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN }), /ace_step_not_configured/);
+  assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "http://ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_https_required/);
+  assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN + "/api", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
+  assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "https://user:pass@ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
+  assert.equal(ACE_STEP_PROVIDER_CONTRACT.submitPath, "/release_task");
+  assert.equal(ACE_STEP_PROVIDER_CONTRACT.pollPath, "/query_result");
+  assert.equal(ACE_STEP_PROVIDER_CONTRACT.downloadPath, "/v1/audio");
+}
+
+// Submit uses only server-side Bearer credentials and returns a task reference,
+// never a completed audio result.
+{
+  const mock = mockFetch(async call => {
+    assert.equal(call.url, ORIGIN + "/release_task");
+    assert.equal(call.init.method, "POST");
+    assert.equal(call.init.redirect, "error");
+    assert.equal(call.init.headers.Authorization, "Bearer " + KEY);
+    assert.match(call.init.headers["Content-Type"], /application\/json/);
+    const body = JSON.parse(call.init.body);
+    assert.equal(body.audio_format, "mp3");
+    assert.equal(body.audio_duration, 120);
+    assert.equal(body.sample_mode, true);
+    return jsonResponse({ task_id: "task-001" });
+  });
+  const provider = createAceStepProvider(validEnv, { fetchImpl: mock.fetchImpl });
+  const submitted = await provider.submit({
+    prompt: "A hopeful acoustic song",
+    language: "en",
+    durationSeconds: 120
+  });
+  assert.deepEqual(submitted, {
+    providerTaskRef: "task-001",
+    status: "queued",
+    pollAfterMs: 2500,
+    requestedLanguage: "English",
+    requestedDialect: "en",
+    requestedDurationSeconds: 120
+  });
+  assert.equal(Object.prototype.hasOwnProperty.call(submitted, "audioBlob"), false);
+  assert.equal(mock.calls.length, 1);
+}
+
+// Polling distinguishes queued/running, failed and successful tasks. The API's
+// nested result JSON is parsed; only status 1 returns a validated same-origin URL.
+{
+  let poll = 0;
+  const mock = mockFetch(async call => {
+    assert.equal(call.url, ORIGIN + "/query_result");
+    const payload = JSON.parse(call.init.body);
+    assert.deepEqual(payload, { task_id_list: ["task-002"] });
+    poll += 1;
+    if (poll === 1) return jsonResponse([{ task_id: "task-002", status: 0, result: null }]);
+    if (poll === 2) return jsonResponse([{
+      task_id: "task-002",
+      status: 1,
+      result: JSON.stringify({
+        status: 1,
+        file: "/v1/audio?path=private%2Ftask-002.mp3",
+        lyrics: "[Verse 1]\nThe morning opens",
+        metas: { duration: 120, bpm: 96, keyscale: "C major" }
+      })
+    }]);
+    throw new Error("unexpected_poll");
+  });
+  const provider = createAceStepProvider(validEnv, { fetchImpl: mock.fetchImpl });
+  const running = await provider.query("task-002");
+  assert.deepEqual(running, { status: "running", pollAfterMs: 2500 });
+  const completed = await provider.query("task-002");
+  assert.equal(completed.status, "succeeded");
+  assert.equal(completed.fileUrl, ORIGIN + "/v1/audio?path=private%2Ftask-002.mp3");
+  assert.equal(completed.durationSeconds, 120);
+  assert.equal(completed.bpm, 96);
+  assert.equal(completed.keyScale, "C major");
+  assert.match(completed.lyrics, /morning opens/);
+  assert.equal(mock.calls.length, 2);
+
+  const failedMock = mockFetch(async () => jsonResponse([{ task_id: "task-fail", status: 2 }]));
+  const failedProvider = createAceStepProvider(validEnv, { fetchImpl: failedMock.fetchImpl });
+  assert.deepEqual(await failedProvider.query("task-fail"), {
+    status: "failed",
+    failureCode: "provider_rejected"
+  });
+  assert.equal(Object.prototype.hasOwnProperty.call(await failedProvider.query("task-fail").catch(() => ({})), "audioBytes"), false);
+}
+
+// Provider output paths cannot redirect downloads to another origin or endpoint.
+{
+  const mock = mockFetch(async () => jsonResponse([{
+    task_id: "task-evil",
+    status: 1,
+    result: JSON.stringify({
+      status: 1,
+      file: "https://attacker.example/v1/audio?path=steal"
+    })
+  }]));
+  const provider = createAceStepProvider(validEnv, { fetchImpl: mock.fetchImpl });
+  await assert.rejects(() => provider.query("task-evil"), /ace_step_result_url_rejected/);
+  assert.throws(() => buildAceStepRequest({
+    prompt: "Approval required",
+    durationSeconds: 120,
+    regionalForm: "sacred-qewl",
+    culturalReviewRequired: true,
+    culturalApprovalForm: "other"
+  }), /protected_cultural_form_approval_required/);
+}
+
+// Download enforces audio MIME, redirect behavior, content bounds and file
+// signatures before exposing bytes to the existing HalDo audio importer.
+{
+  const mock = mockFetch(async call => {
+    assert.equal(call.url, ORIGIN + "/v1/audio?path=private%2Fsong.mp3");
+    assert.equal(call.init.method, "GET");
+    assert.equal(call.init.redirect, "error");
+    assert.equal(call.init.headers.Authorization, "Bearer " + KEY);
+    return audioResponse(mp3Bytes(), "audio/mpeg");
+  });
+  const provider = createAceStepProvider(validEnv, { fetchImpl: mock.fetchImpl });
+  const result = await provider.download(ORIGIN + "/v1/audio?path=private%2Fsong.mp3");
+  assert.equal(result.mimeType, "audio/mpeg");
+  assert.equal(result.fileName, "haldo-ace-step-output.mp3");
+  assert.equal(result.byteSize, 128);
+  assert.ok(result.bytes instanceof Uint8Array);
+  assert.equal(result.bytes[0], 0x49);
+  assert.equal(mock.calls.length, 1);
+
+  const wrongMime = createAceStepProvider(validEnv, {
+    fetchImpl: async () => audioResponse(mp3Bytes(), "text/html")
+  });
+  await assert.rejects(() => wrongMime.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_mime_invalid/);
+
+  const wrongMagic = createAceStepProvider(validEnv, {
+    fetchImpl: async () => audioResponse(new Uint8Array(128).fill(7), "audio/mpeg")
+  });
+  await assert.rejects(() => wrongMagic.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_container_invalid/);
+
+  const tooLarge = createAceStepProvider(validEnv, {
+    maxAudioBytes: 64,
+    fetchImpl: async () => audioResponse(mp3Bytes(2048), "audio/mpeg")
+  });
+  await assert.rejects(() => tooLarge.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_too_large/);
+
+  const externalUrl = createAceStepProvider(validEnv, {
+    fetchImpl: async () => {
+      const response = audioResponse();
+      Object.defineProperty(response, "url", { value: "https://attacker.example/v1/audio" });
+      return response;
+    }
+  });
+  await assert.rejects(() => externalUrl.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_redirect_rejected/);
+}
+
+// Abort and invalid task references never trigger a provider call.
+{
+  let calls = 0;
+  const provider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => { calls += 1; return jsonResponse({ task_id: "never" }); }
+  });
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(() => provider.submit({ prompt: "Should not run", durationSeconds: 60 }, { signal: controller.signal }), error => error.name === "AbortError");
+  await assert.rejects(() => provider.query("../invalid"));
+  await assert.rejects(() => provider.download("https://attacker.example/v1/audio?path=x"));
+  assert.equal(calls, 0);
+}
+
+console.log("PASS Song Composer settings map to ACE-Step model fields and protected forms keep their explicit approval.");
+console.log("PASS Server-side configuration requires HTTPS and a provider secret without accepting URL paths or embedded credentials.");
+console.log("PASS Song submission persists an opaque task reference and never reports a queued response as finished audio.");
+console.log("PASS Async polling handles running, failed and succeeded tasks, including nested JSON result payloads.");
+console.log("PASS Provider output references cannot redirect audio downloads to another origin.");
+console.log("PASS Audio download validates MIME type, file signature, byte limit and same-origin redirect boundaries.");
+console.log("PASS Abort signals and malformed job/task references prevent unnecessary provider requests.");
+console.log("HalDo ACE-Step provider adapter: 7/7 contract groups passed.");
