@@ -33,6 +33,7 @@ function makeJob(overrides = {}) {
     event_type: "dispatch",
     outbox_status: "delivered",
     outbox_available_at_ms: NOW - 1,
+    outbox_consumed_at_ms: null,
     job_id: JOB_ID,
     tenant_id: TENANT_ID,
     requested_by_user_id: USER_ID,
@@ -131,6 +132,11 @@ function createD1(job, options = {}) {
         async run() {
           calls.push({ kind: "run", sql, values: this.values });
           const values = this.values;
+          if (sql.includes("SET consumed_at_ms = ?")) {
+            if (!job || job.outbox_consumed_at_ms !== null) return { meta: { changes: 0 } };
+            job.outbox_consumed_at_ms = values[0];
+            return { meta: { changes: 1 } };
+          }
           if (sql.includes("SET status = 'cancelled'")) {
             if (!job || job.status !== "cancel_requested" ||
                 job.provider_task_ref || job.provider_submission_started_at_ms) {
@@ -215,7 +221,41 @@ function createD1(job, options = {}) {
       for (const statement of statements) {
         const sql = statement.sql;
         const values = statement.values;
-        if (sql.includes("INSERT INTO media_generation_outbox")) {
+        if (sql.includes("SET status = CASE WHEN status = 'queued'")) {
+          if (!job || job.status !== values[7] ||
+              (job.processing_lease_expires_at_ms && job.processing_lease_expires_at_ms > values[8])) {
+            results.push({ meta: { changes: 0 } });
+          } else {
+            job.processing_lease_owner = values[0];
+            job.processing_lease_token_hash = new Uint8Array(values[1]);
+            job.processing_lease_expires_at_ms = values[2];
+            job.updated_at_ms = values[3];
+            if (job.status === "queued") {
+              job.status = "dispatching";
+              job.attempt_count += 1;
+            }
+            results.push({ meta: { changes: 1 } });
+          }
+        } else if (sql.includes("SET consumed_at_ms = ?")) {
+          if (!job || job.outbox_consumed_at_ms !== null) {
+            results.push({ meta: { changes: 0 } });
+          } else {
+            job.outbox_consumed_at_ms = values[0];
+            results.push({ meta: { changes: 1 } });
+          }
+        } else if (sql.includes("SET status = 'cancelled'")) {
+          if (!job || job.status !== "cancel_requested" ||
+              job.provider_task_ref || job.provider_submission_started_at_ms) {
+            results.push({ meta: { changes: 0 } });
+          } else {
+            job.status = "cancelled";
+            job.completed_at_ms = values[0];
+            job.processing_lease_owner = null;
+            job.processing_lease_token_hash = null;
+            job.processing_lease_expires_at_ms = null;
+            results.push({ meta: { changes: 1 } });
+          }
+        } else if (sql.includes("INSERT INTO media_generation_outbox")) {
           outbox.push({
             event_id: values[0] || "generated-event",
             job_id: job.job_id,
@@ -500,7 +540,14 @@ function consumerOptions(provider, extra = {}) {
   assert.equal(decrypts, 0);
   assert.equal(job.provider_poll_attempts, 1);
   assert.equal(job.processing_lease_token_hash, null);
+  assert.equal(job.outbox_consumed_at_ms, NOW);
   assert.equal(harness.outbox.length, 1);
+
+  const duplicate = await consumeMediaQueueMessage(
+    QUEUE_MESSAGE, env, consumerOptions(provider.provider)
+  );
+  assert.deepEqual(duplicate, { action: "ack", reason: "outbox_event_already_consumed" });
+  assert.equal(provider.calls.query.length, 1, "A delayed duplicate of the consumed event must not poll again.");
 }
 
 // Only a successful provider result can be downloaded and stored. The final
