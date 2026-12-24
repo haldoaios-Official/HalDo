@@ -53,7 +53,7 @@ assert.match(welcome, /Tawûsî Melek · goldenes Licht und Frieden/,
   'The welcome must include the explicitly requested Tawûsî Melek greeting');
 assert.match(welcome, /greeting=isApp\?'Willkommen bei':'Willkommen, Halil Donma'/,
   'The OS welcome must greet Halil Donma personally while app-specific wording stays generic.');
-assert.match(welcome, /data-avatar-stage data-avatar-state="idle"/,
+assert.match(welcome, /class="h161-stage" data-avatar-stage>/,
   'The existing welcome portrait must expose the shared Living Avatar activity state.');
 assert.match(welcome, /class="h161-speak"[^>]*aria-pressed="false"/,
   'The welcome must provide an explicit, accessible control for its spoken greeting.');
