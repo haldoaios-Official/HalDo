@@ -296,6 +296,30 @@ try {
   assert.equal(await guardedRemoveBarsAction.isDisabled(),true,
     'The shared menu must refuse to remove a populated eight-bar tail.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+
+  await musicRoot.locator('#hdms-arrangement-clear').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Timeline geleert'}).waitFor();
+  for(let expansion=0;expansion<6;expansion++){
+    await musicRoot.locator('#hdms-arrangement-add-bars').click();
+  }
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),64,
+    'The arrangement must stop exactly at the documented 64-bar maximum.');
+  assert.equal(await musicRoot.locator('#hdms-arrangement-add-bars').isDisabled(),true,
+    'The add-bars control must be disabled at 64 bars.');
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
+    'The shared A-Z add-bars action must also be disabled at 64 bars.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  for(let reduction=0;reduction<6;reduction++){
+    await musicRoot.locator('#hdms-arrangement-remove-bars').click();
+  }
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
+    'Six safe tail removals must return the timeline from 64 to 16 bars.');
+  await musicRoot.locator('#hdms-arrangement-fill').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
+
   await musicRoot.locator('[data-tab="song"]').click();
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
 
