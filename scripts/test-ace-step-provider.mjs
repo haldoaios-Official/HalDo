@@ -301,6 +301,7 @@ function mockFetch(handler) {
 
 console.log("PASS Song Composer settings map to ACE-Step model fields and protected forms keep their explicit approval.");
 console.log("PASS Server-side configuration requires HTTPS and a provider secret without accepting URL paths or embedded credentials.");
+console.log("PASS An unauthenticated ACE-Step endpoint is allowed only on explicitly opted-in loopback; no made-up bearer token is sent.");
 console.log("PASS Song submission persists an opaque task reference and never reports a queued response as finished audio.");
 console.log("PASS Async polling handles running, failed and succeeded tasks, including nested JSON result payloads.");
 console.log("PASS Provider output references cannot redirect audio downloads to another origin.");
