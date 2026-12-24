@@ -13,7 +13,7 @@ echo.
 echo HalDo Music AI Bridge
 echo Bind-Adresse: 127.0.0.1
 echo Bridge-Port: 8787
-echo ACE-Step: %HALDO_ACESTEP_BASE_URL%
+if defined ACE_STEP_API_URL (echo ACE-Step: %ACE_STEP_API_URL%) else (echo ACE-Step: %HALDO_ACESTEP_BASE_URL%)
 echo.
 echo Hinweis: ACE-Step muss separat laufen. API-Schluessel bleiben als lokale
 echo Umgebungsvariablen in diesem Rechner und gehoeren nicht ins Repository.
