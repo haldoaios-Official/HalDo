@@ -316,7 +316,7 @@
       try {
         var select = root.querySelector('[data-wc-preset]');
         var custom = root.querySelector('[data-wc-custom-zone]');
-        var labelInput = root.querySelector('[data-wc-label]');
+        var labelInput = root.querySelector('[data-wc-display-label]');
         var rawZone = custom && custom.value.trim() ? custom.value : (select ? select.value : '');
         var zone = normalizeTimeZone(rawZone);
         if (state.zones.some(function (item) { return item.zone === zone; })) {
@@ -381,7 +381,7 @@
       PRESETS.map(function (item) { return '<option value="' + escapeHtml(item[0]) + '" data-wc-label="' + escapeHtml(item[1]) + '">' + escapeHtml(item[1]) + ' · ' + escapeHtml(item[0]) + '</option>'; }).join('') +
       '</select></div>' +
       '<div><label class="hdwc-label" for="' + id + '-custom-zone">Eigene IANA-Zeitzone</label><input class="hdwc-field" id="' + id + '-custom-zone" data-wc-custom-zone type="text" placeholder="z. B. Australia/Sydney" autocomplete="off"></div>' +
-      '<div class="wide"><label class="hdwc-label" for="' + id + '-label">Anzeigename</label><input class="hdwc-field" id="' + id + '-label" data-wc-label type="text" maxlength="48" placeholder="z. B. Sydney"></div>' +
+      '<div class="wide"><label class="hdwc-label" for="' + id + '-label">Anzeigename</label><input class="hdwc-field" id="' + id + '-label" data-wc-display-label type="text" maxlength="48" placeholder="z. B. Sydney"></div>' +
       '<button type="button" class="hdwc-button primary" data-wc-add>Hinzufügen</button></div><p class="hdwc-hint">Zeitzonen werden durch den Browser formatiert. Die Sommer-/Winterzeit folgt automatisch den IANA-Regeln. Es werden weder Standort noch Netzwerkdienste benötigt.</p></section>' +
       '<div class="hdwc-status" data-wc-status role="status" aria-live="polite"></div>' +
       '<section class="hdwc-cards" data-wc-cards aria-label="Gespeicherte Weltzeiten"></section>' +
