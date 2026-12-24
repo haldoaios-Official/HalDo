@@ -636,4 +636,4 @@ console.log("PASS pre-submit crashes can safely requeue without a duplicate prov
 console.log("PASS scheduled recovery requeues an expired running task for later provider polling.");
 console.log("PASS ambiguous post-submit crashes fail closed instead of creating duplicate paid songs.");
 console.log("PASS queue batch ack/retry calls follow consumer results exactly once.");
-console.log("HalDo media-generation Queue consumer: 12/12 contract groups passed.");
+console.log("HalDo media-generation Queue consumer: 13/13 contract groups passed.");
