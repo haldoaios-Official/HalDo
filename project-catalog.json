@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ab179872f907d69157a1b7ccf63dcfcfc215fd11",
+    "commit": "ae3c2d82ee49706f9af1b957b84d8ce817214696",
     "ref": "main"
   },
   "fileCount": 1044,
@@ -1711,14 +1711,14 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 3046
+      "size": 4172
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 53786
+      "size": 58074
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -6765,7 +6765,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 83661
+      "size": 91316
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
