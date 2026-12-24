@@ -33,7 +33,13 @@
     var dispatch=typeof callback==='function'
       ?callback
       :function(){return directLaunch.call(H,app);};
-    return welcome.openApp(app,dispatch);
+    var overlay=welcome.openApp(app,dispatch);
+    if(overlay){
+      overlay.setAttribute('data-haldo-app-welcome','true');
+      overlay.setAttribute('data-haldo-welcome-app-id',String(app.id));
+      overlay.setAttribute('data-haldo-welcome-preview','true');
+    }
+    return overlay;
   }
 
   launch.__haldoAppWelcomeRouter=true;
