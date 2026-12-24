@@ -723,7 +723,7 @@ try {
   const probeOutput=execFileSync('ffprobe',[
     '-v','error',
     '-show_entries','stream=codec_type,codec_name,width,height',
-    '-show_entries','format=duration,size',
+    '-show_entries','format=format_name,size',
     '-of','json',
     exportedVideoPath
   ],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
@@ -734,12 +734,22 @@ try {
   assert.ok(audioStream,'The exported WebM must retain the source clip audio stream.');
   assert.ok(videoStream.width===1280&&videoStream.height===720,
     'The WebM export must use the declared 1280×720 render canvas: '+JSON.stringify(videoStream));
-  assert.ok(Number(probe.format?.duration)>0,
-    'The exported WebM container must report a positive media duration.');
+  assert.match(String(probe.format?.format_name||''),/matroska|webm/i,
+    'FFprobe must recognize the exported container as Matroska/WebM.');
   assert.ok(Number(probe.format?.size)>1000,
     'FFprobe must identify a non-empty WebM container.');
+  const videoPacketOutput=execFileSync('ffprobe',[
+    '-v','error','-select_streams','v:0','-show_packets',
+    '-show_entries','packet=pts_time,duration_time','-of','json',exportedVideoPath
+  ],{encoding:'utf8'});
+  const videoPackets=JSON.parse(videoPacketOutput).packets||[];
+  const videoTimelineSeconds=videoPackets.reduce((last,packet)=>Math.max(last,
+    Number(packet.pts_time)+Math.max(0,Number(packet.duration_time)||0)),0);
+  assert.ok(videoPackets.length>=3&&videoTimelineSeconds>=0.1,
+    'The WebM export must contain at least three timestamped video packets spanning 100 ms ('+
+    videoPackets.length+' packets, '+videoTimelineSeconds.toFixed(3)+' s).');
   execFileSync('ffmpeg',[
-    '-hide_banner','-loglevel','error','-i',exportedVideoPath,
+    '-hide_banner','-loglevel','error','-xerror','-i',exportedVideoPath,
     '-map','0:v:0','-map','0:a:0','-f','null','-'
   ],{stdio:'pipe'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:15000});
