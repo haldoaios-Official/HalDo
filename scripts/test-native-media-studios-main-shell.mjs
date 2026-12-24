@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -533,48 +535,28 @@ try {
   });
   pass('Video Studio App-Menü: Import, Projektdatei, Wiedergabe, Exportstatus und Titelbearbeitung führen zu echten vorhandenen Aktionen; leere Timeline-Gruppen werden verborgen.');
 
-  // Produce a short, valid browser-native WebM source, import it locally and
-  // prove that the real timeline exporter emits a WebM container.
-  const generatedVideo=await page.evaluate(async()=>{
-    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('Chromium test runtime lacks MediaRecorder/canvas captureStream.');
-    const canvas=document.createElement('canvas');canvas.width=160;canvas.height=90;
-    const context=canvas.getContext('2d');if(!context)throw new Error('Test video canvas context unavailable.');
-    document.body.appendChild(canvas);
-    const stream=canvas.captureStream(24);
-    const mimeType=['video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'';
-    const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
-    const chunks=[];
-    const stopped=new Promise((resolve,reject)=>{
-      recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data);});
-      recorder.addEventListener('error',event=>reject(event.error||new Error('Synthetic test video recording failed.')),{once:true});
-      recorder.addEventListener('stop',resolve,{once:true});
-    });
-    recorder.start(100);
-    const started=performance.now();
-    await new Promise(resolve=>{
-      function draw(){
-        const elapsed=performance.now()-started;
-        context.fillStyle=elapsed%400<200?'#123456':'#456789';
-        context.fillRect(0,0,canvas.width,canvas.height);
-        context.fillStyle='#ffffff';context.font='16px sans-serif';context.fillText('HalDo Video Test',12,48);
-        if(elapsed<1100)requestAnimationFrame(draw);
-        else{recorder.stop();resolve();}
-      }
-      draw();
-    });
-    await stopped;
-    stream.getTracks().forEach(track=>track.stop());
-    canvas.remove();
-    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
-    const bytes=Array.from(new Uint8Array(await blob.arrayBuffer()));
-    if(bytes.length<1000)throw new Error('Synthetic WebM source is too small: '+bytes.length+' bytes.');
-    return {mimeType:blob.type,size:blob.size,bytes};
-  });
-  assert.ok(generatedVideo.size>1000,'The browser must create a non-empty WebM source video.');
+  // Reuse the deterministic FFmpeg fixture from the focused Media Studio
+  // suite. It contains both VP8 video and Opus audio, avoiding MediaRecorder
+  // timing differences in a second browser-generated source file.
+  const videoFixtureDir=await fs.mkdtemp(path.join(os.tmpdir(),'haldo-video-menu-'));
+  const videoFixturePath=path.join(videoFixtureDir,'haldo-menu-source.webm');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-y',
+    '-f','lavfi','-i','testsrc2=size=320x180:rate=12',
+    '-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=1.2',
+    '-map','0:v:0','-map','1:a:0','-t','1.2',
+    '-c:v','libvpx','-deadline','realtime','-cpu-used','8',
+    '-b:v','500k','-pix_fmt','yuv420p','-g','12',
+    '-c:a','libopus','-b:a','64k','-f','webm',videoFixturePath
+  ],{stdio:'pipe'});
+  const videoFixtureBytes=await fs.readFile(videoFixturePath);
+  assert.ok(videoFixtureBytes.length>1000,'The deterministic WebM source fixture must contain actual media data.');
+  assert.equal(videoFixtureBytes.readUInt32BE(0),0x1A45DFA3,
+    'The deterministic source fixture must contain a WebM/EBML header.');
   await videoRoot.locator('#hdvs-files').setInputFiles({
     name:'haldo-valid-test-video.webm',
-    mimeType:generatedVideo.mimeType||'video/webm',
-    buffer:Buffer.from(generatedVideo.bytes)
+    mimeType:'video/webm',
+    buffer:videoFixtureBytes
   });
   await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert: haldo-valid-test-video.webm'}).waitFor({timeout:15000});
   const validVideoClip=videoRoot.locator('.hdvs-clip').filter({hasText:'haldo-valid-test-video.webm'});
@@ -590,6 +572,13 @@ try {
     'A successfully decoded local clip must enable the actual WebM exporter.');
   const videoDownloadPromise=page.waitForEvent('download',{timeout:30000});
   await videoExportMenuAction.click();
+  await videoRoot.locator('#hdvs-export').waitFor({state:'attached'});
+  await page.waitForFunction(()=>document.querySelector('.hdvs-root #hdvs-export')?.disabled===true||
+    /Videoexport fehlgeschlagen:/.test(document.querySelector('.hdvs-root #hdvs-status')?.textContent||''),
+    null,{timeout:10000});
+  const exportStartState=await videoRoot.locator('#hdvs-status').innerText();
+  assert.ok(!exportStartState.includes('Videoexport fehlgeschlagen:'),
+    'The WebM export must start rather than fail before rendering: '+exportStartState);
   const exportedVideo=await videoDownloadPromise;
   assert.match(exportedVideo.suggestedFilename(),/\.webm$/i);
   const exportedVideoPath=await exportedVideo.path();
