@@ -639,12 +639,18 @@
     /* App modules can mark genuine quick actions in their rendered workspace. */
     Array.prototype.forEach.call(win.querySelectorAll("[data-hde-menu-label]"), function(node) {
       if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
+      var style=window.getComputedStyle(node);
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&!node.hidden&&
+        node.getAttribute("aria-hidden")!=="true"&&node.getClientRects().length>0;
+      var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
+      if(!visible&&!tabRoute)return;
       push({
         id:node.getAttribute("data-hde-menu-id") || "action:" + (node.id || node.getAttribute("data-hde-menu-label")),
         label:node.getAttribute("data-hde-menu-label"),
         category:node.getAttribute("data-hde-menu-category") || "Schnellaktionen",
         hint:node.getAttribute("data-hde-menu-hint") || "",
         target:node,
+        tabTarget:tabRoute,
         enabled:!menuTargetDisabled(node)
       });
     });
