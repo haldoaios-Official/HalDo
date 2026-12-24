@@ -183,7 +183,17 @@ function event({
 }
 
 function envFor(harness) {
-  return { DB: harness.db, MEDIA_GENERATION_QUEUE: harness.queue };
+  return {
+    DB: harness.db,
+    MEDIA_GENERATION_QUEUE: harness.queue,
+    MEDIA_PRIVATE: {
+      async put() {},
+      async delete() {}
+    },
+    ACE_STEP_API_URL: "https://ace-step.test",
+    ACE_STEP_API_KEY: "test-secret",
+    HALDO_MEDIA_PAYLOAD_KEYRING: "{\\"v1\\":\\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\"}"
+  };
 }
 
 // Missing bindings leave the dispatcher dormant and do not touch D1.
