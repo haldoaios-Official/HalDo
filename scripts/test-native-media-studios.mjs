@@ -1216,7 +1216,7 @@ try {
   pass('Video Studio: Videovorschau, Live-Status und Exportfortschritt haben Screenreader-Semantik; Clip-Sortierung ist benannt und per Enter-Taste bedienbar.');
   // Import probes metadata in a detached media element; the visible preview loads
   // only when the user selects the clip, matching the actual editor workflow.
-  await videoRoot.locator('.hdvs-clip').first().click();
+  await videoRoot.locator('.hdvs-clipname').first().click();
   await page.waitForFunction(() => {
     const preview = document.querySelector('.hdvs-root #hdvs-preview');
     return preview && preview.readyState >= 1 && preview.videoWidth > 0;
