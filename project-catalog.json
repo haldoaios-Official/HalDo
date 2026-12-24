@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 20731
+      "size": 20903
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -143,7 +143,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3940
+      "size": 4542
     },
     {
       "path": ".github/workflows/validate-hal-do-control.yml",
@@ -1431,7 +1431,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22709
+      "size": 28148
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
@@ -6527,7 +6527,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11561
+      "size": 14829
     },
     {
       "path": "scripts/test-car-kitt-window-control-safety.mjs",
@@ -6758,7 +6758,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 52585
+      "size": 55807
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -6835,7 +6835,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 19186
+      "size": 18651
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
@@ -6905,7 +6905,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19686
+      "size": 20310
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",
