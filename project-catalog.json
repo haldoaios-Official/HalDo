@@ -500,7 +500,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 188779
+      "size": 189737
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -682,7 +682,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 23562
+      "size": 24368
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -1942,7 +1942,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1119788
+      "size": 1120722
     },
     {
       "path": "index_alt.html",
@@ -6884,14 +6884,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 93976
+      "size": 96240
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 120908
+      "size": 121212
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
