@@ -64,6 +64,7 @@ try{
   assert.equal(await aiButton.isDisabled(),true,
     'KI-Video muss ohne HalDoServices.video deaktiviert bleiben.');
   assert.match(await aiStatus.innerText(),/nicht verbunden/i);
+  await page.waitForFunction(()=>Array.isArray(window.__haldoMenuItems)&&window.__haldoMenuItems.length>0,null,{timeout:5000});
   const menuAction=await page.evaluate(()=>window.__haldoMenuItems);
   assert.ok(menuAction.length>0);
   assert.ok(menuAction.some(item=>item.id==='video-ai-generate'&&item.category==='KI-Produktion'),
