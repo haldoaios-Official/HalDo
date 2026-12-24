@@ -680,7 +680,13 @@
       })) return;
       if (node.hidden||node.getAttribute("aria-hidden")==="true") return;
       var style=window.getComputedStyle(node);
-      var visible=style.display!=="none"&&style.visibility!=="hidden"&&node.getClientRects().length>0;
+      var ariaHidden=node.getAttribute("aria-hidden")==="true";
+      var ancestor=node.parentElement;
+      while(!ariaHidden&&ancestor&&ancestor!==win){
+        ariaHidden=ancestor.getAttribute("aria-hidden")==="true";
+        ancestor=ancestor.parentElement;
+      }
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&!ariaHidden&&node.getClientRects().length>0;
       var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
       if(!visible&&!tabRoute)return;
       var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
