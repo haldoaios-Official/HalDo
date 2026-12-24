@@ -57,7 +57,7 @@ assert.match(welcome, /data-avatar-stage data-avatar-state="idle"/,
   'The existing welcome portrait must expose the shared Living Avatar activity state.');
 assert.match(welcome, /class="h161-speak"[^>]*aria-pressed="false"/,
   'The welcome must provide an explicit, accessible control for its spoken greeting.');
-assert.match(welcome, /H\.VoiceHub\.speak\(welcomeSpeech\)/,
+assert.match(welcome, /voice\.speak\(buildWelcomeSpeech\(\)\)/,
   'The welcome voice action must use the existing shared Voice Hub rather than another TTS engine.');
 assert.match(welcome, /H\.VoiceHub\.stop\(\)/,
   'The welcome voice action must be stoppable through the shared Voice Hub.');
