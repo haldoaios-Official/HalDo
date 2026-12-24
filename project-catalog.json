@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1c01d5e72f796d5f5891ea5ee785e1df102c04b9",
+    "commit": "c2e56a0ee9dcc7f07e8034519b1af2819a55a35c",
     "ref": "main"
   },
-  "fileCount": 1060,
+  "fileCount": 1065,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 147,
-    "documentation": 97,
+    "quality-tooling": 148,
+    "documentation": 98,
     "loaded-in-shell": 48,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
     "main-entry": 1,
-    "backend-scaffold": 7
+    "backend-scaffold": 10
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3072
+      "size": 3260
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -1532,6 +1532,13 @@
       "size": 2946
     },
     {
+      "path": "docs/HALDO_MEDIA_QUEUE_CONSUMER.md",
+      "type": "Architektur-Dokumentation",
+      "area": "KI-Musik- und Videoproduktion",
+      "status": "documentation",
+      "size": 5280
+    },
+    {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -2223,6 +2230,20 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 1171
+    },
+    {
+      "path": "migrations/0005_media_generation_processing_leases.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 3717
+    },
+    {
+      "path": "migrations/0006_media_submission_boundary.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 1658
     },
     {
       "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -6831,18 +6852,25 @@
       "size": 21718
     },
     {
+      "path": "scripts/test-media-generation-queue-consumer.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 23282
+    },
+    {
       "path": "scripts/test-media-job-ledger.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14894
+      "size": 17355
     },
     {
       "path": "scripts/test-media-outbox-dispatcher.mjs",
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14994
+      "size": 16533
     },
     {
       "path": "scripts/test-media-payload-crypto.mjs",
@@ -7409,7 +7437,14 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 19820
+      "size": 21137
+    },
+    {
+      "path": "worker/media-generation-queue-consumer.js",
+      "type": "Cloudflare Worker-Modul",
+      "area": "HalDo Medien-Backend",
+      "status": "backend-scaffold",
+      "size": 41983
     },
     {
       "path": "worker/media-payload-crypto.js",
