@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { URL, fileURLToPath } from 'node:url';
+import { URL, pathToFileURL } from 'node:url';
 import { createAceStepProvider } from '../../worker/providers/ace-step.js';
 
 const MAX_JSON_BYTES = 128 * 1024;
@@ -359,7 +359,7 @@ function createHalDoMusicBridgeServer(options = {}) {
   return { server, handle, health, generateSong, generateLyrics, close: () => server.close() };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const service = createHalDoMusicBridgeServer();
   const port = readPositiveInteger(process.env.HALDO_MUSIC_BRIDGE_PORT, 8787, 1024, 65535);
   service.server.listen(port, '127.0.0.1', () => {
