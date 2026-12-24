@@ -970,13 +970,22 @@
         if(tab==='song'){
           var songFieldId=function(field){return root.id+'-song-'+field;};
           var songPromptId=songFieldId('prompt'),songLyricsId=songFieldId('lyrics');
-          var draft=cleanSongDraft(state.songDraft),musicApi=window.HalDoServices&&window.HalDoServices.music;
-          var lyricsReady=typeof musicApi?.generateLyrics==='function',songReady=typeof musicApi?.generateSong==='function';
+          var draft=cleanSongDraft(state.songDraft),services=window.HalDoServices||{},musicApi=services.musicLocal||services.music;
+          var musicStatus=musicApi&&typeof musicApi.getStatus==='function'?musicApi.getStatus():null;
+          var lyricsReady=typeof musicApi?.generateLyrics==='function'&&(!musicStatus||musicStatus.lyricsReady!==false);
+          var songReady=typeof musicApi?.generateSong==='function'&&(!musicStatus||musicStatus.audioReady!==false);
+          var localMusicBridge=services.musicLocal||null;
+          var localMusicStatus=localMusicBridge&&typeof localMusicBridge.getStatus==='function'?localMusicBridge.getStatus():null;
+          var localMusicUrl=localMusicBridge&&typeof localMusicBridge.getBaseUrl==='function'?localMusicBridge.getBaseUrl():'http://127.0.0.1:8787';
           var photoLibrary=H.PersonalPhotoLibrary;
-          var photo=photoLibrary&&typeof photoLibrary.getAsset==='function'?photoLibrary.getAsset(state.artistPhotoId):photoLibrary&&typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):null;
+          var photo=photoLibrary&&typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):photoLibrary&&typeof photoLibrary.getAsset==='function'?photoLibrary.getAsset(state.artistPhotoId):null;
           var photos=photoLibrary&&typeof photoLibrary.list==='function'?photoLibrary.list():[];
           var artistProfile=cleanArtistProfile(state.artistProfile);
-          out+='<div class="hdms-card hdms-song-hero"><div class="hdms-song-identity"><div class="hdms-song-avatar" aria-label="Persönlicher HalDo Künstler-Avatar">'+(photo?'<img class="hdms-song-avatar-photo" src="'+esc(photo.src)+'" alt="'+esc(photo.alt||'HalDo persönliches Porträt')+'" loading="lazy">':'<span aria-hidden="true">🎼</span>')+'<span class="hdms-song-avatar-ring" aria-hidden="true"></span><span class="hdms-song-avatar-live" aria-hidden="true"></span></div><div class="hdms-song-identity-copy"><b>HalDo Song Studio · '+esc(artistProfile.name)+'</b><div class="hdms-muted">'+esc(artistProfile.tagline||'Deine Songideen und deine Produktion – alles im selben HalDo-Projekt.')+'</div><label class="hdms-photo-choice">Persönliches Porträt<select class="hdms-number" data-artist-photo>' + photos.map(function(item){return '<option value="'+esc(item.id)+'" '+(item.id===state.artistPhotoId?'selected':'')+'>'+esc(item.label)+'</option>';}).join('') + '</select></label><button class="hdms-btn" type="button" data-living-avatar-open '+(H.LivingAvatar&&typeof H.LivingAvatar.open==='function'?'':'disabled')+'>✧ Persönlichen Foto-Avatar öffnen</button></div></div><div class="hdms-song-provider '+(lyricsReady&&songReady?'ready':'')+'">'+(lyricsReady&&songReady?'HalDo Music Backend verbunden':lyricsReady?'Lyrics-Dienst verbunden · Audio fehlt':songReady?'Audio-Dienst verbunden · Lyrics-Dienst fehlt':'KI-Backend noch nicht verbunden')+'</div></div>';
+          out+='<div class="hdms-card hdms-song-hero"><div class="hdms-song-identity"><div class="hdms-song-avatar" aria-label="Persönlicher HalDo Künstler-Avatar">'+(photo?'<img class="hdms-song-avatar-photo" data-avatar-photo data-avatar-app="music-studio" src="'+esc(photo.src)+'" alt="'+esc(photo.alt||'HalDo persönliches Porträt')+'" loading="lazy">':'<span aria-hidden="true">🎼</span>')+'<span class="hdms-song-avatar-ring" aria-hidden="true"></span><span class="hdms-song-avatar-live" aria-hidden="true"></span></div><div class="hdms-song-identity-copy"><b>HalDo Song Studio · '+esc(artistProfile.name)+'</b><div class="hdms-muted">'+esc(artistProfile.tagline||'Deine Songideen und deine Produktion – alles im selben HalDo-Projekt.')+'</div><label class="hdms-photo-choice">Persönliches Porträt<select class="hdms-number" data-artist-photo>' + photos.map(function(item){return '<option value="'+esc(item.id)+'" '+(item.id===(photo?photo.id:state.artistPhotoId)?'selected':'')+'>'+esc(item.label)+'</option>';}).join('') + '</select></label><button class="hdms-btn" type="button" data-living-avatar-open '+(H.LivingAvatar&&typeof H.LivingAvatar.open==='function'?'':'disabled')+'>✧ Persönlichen Foto-Avatar öffnen</button></div></div><div class="hdms-song-provider '+(songReady?'ready':'')+'">'+(songReady?'ACE-Step Audio-KI verbunden':localMusicStatus&&localMusicStatus.checked?'Lokale KI geprüft · '+(localMusicStatus.lyricsReady?'Lyrics verfügbar':'Lyrics-Dienst fehlt'):'KI-Bridge noch nicht geprüft')+'</div></div>';
+
+          if(localMusicBridge){
+            out+='<div class="hdms-card hdms-ai-connection" data-music-ai-connection><div class="hdms-row" style="align-items:center;justify-content:space-between"><b>🎚 Lokale KI-Musikproduktion</b><span class="hdms-status '+(songReady?'ok':'')+'" data-music-ai-status>'+(localMusicStatus&&localMusicStatus.audioReady?'ACE-Step verbunden':localMusicStatus&&localMusicStatus.checked?'Nicht verbunden':'Noch nicht geprüft')+'</span></div><label class="hdms-label" for="'+esc(root.id)+'-music-ai-url">HalDo Music AI Bridge</label><input id="'+esc(root.id)+'-music-ai-url" class="hdms-number" type="url" data-music-ai-url value="'+esc(localMusicUrl)+'" spellcheck="false" autocomplete="url"><div class="hdms-actions"><button class="hdms-btn" type="button" data-music-ai-check>Verbindung prüfen</button></div><p class="hdms-muted" data-music-ai-detail>'+(localMusicStatus&&localMusicStatus.audioReady?(localMusicStatus.lyricsReady?'Audio- und Lyrics-KI sind verbunden.':'Audio-KI ist verbunden. Für neue Lyrics fehlt noch ein separater Lyrics-Dienst.'):localMusicStatus&&localMusicStatus.lyricsReady?'Lyrics-Dienst ist verbunden; die ACE-Step Audio-KI fehlt noch.':'Starte ACE-Step 1.5 und die lokale HalDo-Bridge auf deinem Rechner. Zugangsdaten bleiben dort; sie werden nicht im Browser gespeichert.')+'</p></div>';
+          }
           out+='<div class="hdms-card" data-artist-profile-editor><b>🎤 Bearbeitbares Künstlerprofil</b><p class="hdms-muted">Deine Künstleridentität wird zusammen mit diesem Musikprojekt gespeichert und beim Projekttransfer mitgenommen.</p><div class="hdms-song-grid"><label for="hdms-artist-profile-name">Künstlername<input id="hdms-artist-profile-name" class="hdms-number" type="text" maxlength="80" data-artist-profile-field="name" value="'+esc(artistProfile.name)+'"></label><label for="hdms-artist-profile-tagline">Künstler-Slogan<input id="hdms-artist-profile-tagline" class="hdms-number" type="text" maxlength="160" data-artist-profile-field="tagline" value="'+esc(artistProfile.tagline)+'" placeholder="Dein musikalisches Motto"></label><label for="hdms-artist-profile-avatar">HalDo-Avatar-Rolle<select id="hdms-artist-profile-avatar" class="hdms-number" data-artist-profile-field="avatarMode"><option value="ai" '+(artistProfile.avatarMode==='ai'?'selected':'')+'>HalDo AI · Mensch</option><option value="ki" '+(artistProfile.avatarMode==='ki'?'selected':'')+'>HalDo KI</option><option value="jarvis" '+(artistProfile.avatarMode==='jarvis'?'selected':'')+'>Jarvis</option><option value="cyborg" '+(artistProfile.avatarMode==='cyborg'?'selected':'')+'>Cyborg</option><option value="robot" '+(artistProfile.avatarMode==='robot'?'selected':'')+'>Roboter</option><option value="hologram" '+(artistProfile.avatarMode==='hologram'?'selected':'')+'>Hologramm</option></select></label><label for="hdms-artist-profile-bio" style="grid-column:1/-1">Biografie / Künstlerbeschreibung<textarea id="hdms-artist-profile-bio" class="hdms-song-text" rows="3" maxlength="1200" data-artist-profile-field="bio" placeholder="Beschreibe deine Musik, Einflüsse und deine künstlerische Geschichte.">'+esc(artistProfile.bio)+'</textarea></label></div><div class="hdms-status" data-artist-profile-status aria-live="polite">Name, Slogan, Biografie und Avatar-Rolle werden im Musikprojekt gespeichert.</div></div>';
           out+='<div class="hdms-card"><b>Bearbeitungsprofil</b><div class="hdms-muted">Wähle ein Musik-/Produktionsprofil als Startpunkt. Danach kannst du alle Werte ändern und deine eigene Konfiguration speichern.</div><div class="hdms-song-grid"><label>Profil auswählen<select class="hdms-number" data-song-field="profile"><option value="auto" '+(draft.profile==='auto'?'selected':'')+'>Automatisch / frei bearbeiten</option><option value="ezidi-fusion" '+(draft.profile==='ezidi-fusion'?'selected':'')+'>Êzîdî / Kurdish Fusion</option><option value="pop-vocal" '+(draft.profile==='pop-vocal'?'selected':'')+'>Pop / Vocal Song</option><option value="cinematic" '+(draft.profile==='cinematic'?'selected':'')+'>Cinematic / Orchestral</option><option value="electronic" '+(draft.profile==='electronic'?'selected':'')+'>Electronic / Club</option><option value="custom" '+(draft.profile==='custom'?'selected':'')+' '+(state.customSongProfile?'':'disabled')+'>Eigenes Profil'+(state.customSongProfile?' · '+esc(state.customSongProfile.name):' · noch nicht gespeichert')+'</option></select></label><label>Name des eigenen Profils<input class="hdms-number" maxlength="60" value="'+esc(state.customSongProfile?state.customSongProfile.name:'Mein Klangprofil')+'" data-song-profile-name></label></div><div class="hdms-actions"><button class="hdms-btn" type="button" id="hdms-song-profile-apply">Profil anwenden</button><button class="hdms-btn" type="button" id="hdms-song-profile-save">Aktuelle Auswahl als eigenes Profil speichern</button></div><div class="hdms-muted" aria-live="polite">Eigene Profile werden im Projekt gespeichert und beim Projekttransfer mitgenommen.</div></div>';
           out+='<div class="hdms-card"><b>1 · Songidee und Liedtext</b><label class="hdms-label" for="'+esc(songPromptId)+'" style="margin-top:8px">Beschreibe deinen Song</label><textarea id="'+esc(songPromptId)+'" class="hdms-song-text" data-song-field="prompt" rows="3" maxlength="4000" placeholder="z. B. Ein emotionaler Êzîdî-Song über Liebe, Heimat, Tawûsî Melek, Hoffnung und Zusammenhalt.">'+esc(draft.prompt)+'</textarea><div class="hdms-row" style="margin-top:8px;justify-content:space-between"><label class="hdms-label" for="'+esc(songLyricsId)+'">Liedtext / Lyrics</label><button class="hdms-btn" id="hdms-song-lyrics-generate" '+(lyricsReady?'':'disabled')+'>✨ Liedtext mit KI schreiben</button></div><textarea id="'+esc(songLyricsId)+'" class="hdms-song-text" data-song-field="lyrics" rows="12" maxlength="30000" placeholder="[Strophe 1]&#10;Schreibe oder füge hier deinen eigenen Liedtext ein …">'+esc(draft.lyrics)+'</textarea><div class="hdms-muted">Der Text bleibt als bearbeitbarer Projektentwurf gespeichert. Ohne angeschlossenen Lyrics-Dienst wird kein zufälliger Beispieltext als KI-Ergebnis ausgegeben.</div></div>';
@@ -1439,6 +1448,8 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         var draft=collectSongDraft();
         return {
           prompt:draft.prompt,lyrics:draft.lyrics,language:draft.language,genre:draft.genre,
+          instrumentNames:draft.instruments.map(function(id){var item=MUSIC_CATALOG.instruments.find(function(candidate){return candidate.id===id;});return item?item.name:id;}),
+          regionalFormName:(function(){var item=allMusicForms().find(function(candidate){return candidate.id===draft.regionalForm;});return item?item.name:draft.regionalForm;})(),
           mood:draft.mood,voice:draft.voice,profile:draft.profile,creationMode:draft.creationMode,
           style:draft.style,regionalForm:draft.regionalForm,customStyle:draft.customStyle,
           structure:draft.structure,editSection:draft.editSection,voiceRange:draft.voiceRange,
@@ -1457,7 +1468,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         };
       }
       async function generateSongLyrics(){
-        var api=window.HalDoServices&&window.HalDoServices.music;
+        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateLyrics!=='function'){say('Kein KI-Lyrics-Dienst verbunden. Dein eigener Liedtext bleibt bearbeitbar.');return;}
         var payload=songPayload(),status=root.querySelector('#hdms-song-status'),button=root.querySelector('#hdms-song-lyrics-generate');
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
@@ -1492,12 +1503,12 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         }finally{
            if(lyricsGenerationController===controller)lyricsGenerationController=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-lyrics-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateLyrics!=='function';activeButton.textContent='✨ Liedtext mit KI schreiben';}
+            var activeButton=root.querySelector('#hdms-song-lyrics-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateLyrics!=='function'||!!(activeStatus&&activeStatus.lyricsReady===false);activeButton.textContent='✨ Liedtext mit KI schreiben';}
           }
         }
       }
       async function generateSongAudio(){
-        var api=window.HalDoServices&&window.HalDoServices.music;
+        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
@@ -1570,11 +1581,33 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateSong!=='function';activeButton.textContent='🎵 Song-Audio generieren';}
+            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateSong!=='function'||!!(activeStatus&&activeStatus.audioReady===false);activeButton.textContent='🎵 Song-Audio generieren';}
           }
         }
       }
       function bind(){
+        var musicAiCheck=panel.querySelector('[data-music-ai-check]');
+        if(musicAiCheck)musicAiCheck.addEventListener('click',async function(){
+          var bridge=window.HalDoServices&&window.HalDoServices.musicLocal;
+          var urlInput=panel.querySelector('[data-music-ai-url]');
+          var detail=panel.querySelector('[data-music-ai-detail]');
+          musicAiCheck.disabled=true;musicAiCheck.textContent='Verbindung wird geprüft …';
+          try{
+            if(!bridge||typeof bridge.setBaseUrl!=='function'||typeof bridge.checkConnection!=='function')throw new Error('Lokaler HalDo Music AI Adapter ist nicht geladen.');
+            if(urlInput)bridge.setBaseUrl(urlInput.value);
+            var connection=await bridge.checkConnection();
+            if(detail)detail.textContent=connection.audioReady
+              ?(connection.lyricsReady?'ACE-Step Audio-KI und Lyrics-Dienst sind erreichbar.':'ACE-Step Audio-KI ist erreichbar. Für neue KI-Lyrics fehlt noch ein separater Lyrics-Dienst.')
+              :connection.lyricsReady?'Der Lyrics-Dienst ist erreichbar. Die ACE-Step Audio-KI ist noch nicht erreichbar.'
+              :'Weder ACE-Step Audio-KI noch Lyrics-Dienst sind erreichbar. Prüfe beide lokalen Dienste.';
+            say(connection.audioReady?'Lokale ACE-Step Audio-KI Verbindung erfolgreich geprüft.':connection.lyricsReady?'Lokaler Lyrics-Dienst erreichbar; Audio-KI noch nicht verbunden.':'Lokale Musik-KI-Dienste sind nicht erreichbar.');
+          }catch(error){
+            if(detail)detail.textContent=String(error&&error.message||error);
+            say('Music AI Verbindung: '+String(error&&error.message||error));
+          }finally{
+            render();bind();
+          }
+        });
         var livingAvatarButton=panel.querySelector('[data-living-avatar-open]');
         if(livingAvatarButton)livingAvatarButton.addEventListener('click',function(){
           var avatar=H.LivingAvatar,photoLibrary=H.PersonalPhotoLibrary;
@@ -1582,20 +1615,27 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             say('Der gemeinsame HalDo-Foto-Avatar oder die persönliche Fotobibliothek ist nicht verfügbar.');
             return;
           }
-          var selected=photoLibrary.select(state.artistPhotoId);
+          var currentArtistPhoto=typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):photoLibrary.getAsset(state.artistPhotoId);
+          var activeArtistPhotoId=currentArtistPhoto&&currentArtistPhoto.id||state.artistPhotoId;
+          var selected=typeof photoLibrary.selectForApp==='function'
+            ?photoLibrary.selectForApp('music-studio',activeArtistPhotoId)
+            :(typeof photoLibrary.select==='function'?photoLibrary.select(activeArtistPhotoId):null);
           if(!selected){say('Das ausgewählte Künstlerporträt konnte nicht geladen werden.');return;}
           try{
             var artist=collectArtistProfile();
             if(typeof avatar.setState==='function')avatar.setState('idle');
-            avatar.open(artist.avatarMode);
-            say('Dein persönlicher Foto-Avatar wurde mit dem ausgewählten Künstlerporträt geöffnet.');
+            avatar.open(artist.avatarMode,{appId:'music-studio'});
+            say('Dein persönlicher Foto-Avatar wurde mit dem Musikstudio-Porträt geöffnet.');
           }catch(error){say('HalDo Foto-Avatar konnte nicht geöffnet werden: '+String(error&&error.message||error));}
         });
         var artistPhoto=panel.querySelector('[data-artist-photo]');
         if(artistPhoto)artistPhoto.addEventListener('change',function(){
           var value=String(artistPhoto.value||'');
           if(['portrait','side-profile','selfie','three-quarter-profile'].indexOf(value)<0)return;
-          state.artistPhotoId=value;save();render();bind();say('Persönliches HalDo-Künstlerporträt aktualisiert.');
+          state.artistPhotoId=value;
+          var photoLibrary=H.PersonalPhotoLibrary;
+          if(photoLibrary&&typeof photoLibrary.selectForApp==='function')photoLibrary.selectForApp('music-studio',value);
+          save();render();bind();say('Persönliches HalDo-Künstlerporträt aktualisiert; die Live-Avatar-Bühne verwendet dasselbe Foto.');
         });
         var profileApply=panel.querySelector('#hdms-song-profile-apply');
         if(profileApply)profileApply.addEventListener('click',function(){
