@@ -82,6 +82,13 @@ try{
     await item.click();
     await menu.waitFor({state:'hidden'});
   }
+  async function clickKittAction(label){
+    const menu=await kittMenu();
+    const item=menu.locator('[data-hde-menu-kind="action"]').filter({hasText:label});
+    await item.waitFor({state:'visible'});
+    await item.click();
+    await menu.waitFor({state:'hidden'});
+  }
   const desktop=await workspace.evaluate(node=>{
     const rect=selector=>{const target=node.querySelector(selector),r=target.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom,display:getComputedStyle(target).display};};
     return {display:getComputedStyle(node).display,nav:rect('[data-kitt-area="navigation"]'),work:rect('[data-kitt-area="work"]'),context:rect('[data-kitt-area="context"]'),scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};
@@ -124,14 +131,14 @@ try{
 
   await shell.locator('.hkitt-main [data-edit-vehicle="car-xss"]').click();
   await shell.locator('.hkitt-main [data-vehicle-form] [name="name"]').fill('Sicher bearbeitetes Profil');
-  await shell.locator('.hkitt-main [data-vehicle-form] button[type="submit"]').click();
+  await clickKittAction('Fahrzeugprofil speichern');
   await page.waitForFunction(()=>window.HalDo.CarKITT.getVehicles().some(v=>v.name==='Sicher bearbeitetes Profil'));
   await shell.locator('.hkitt-main [data-vehicle-form] [name="name"]').fill('Neuer Testwagen');
   await shell.locator('.hkitt-main [data-vehicle-form] [name="make"]').fill('HalDo');
   await shell.locator('.hkitt-main [data-vehicle-form] [name="model"]').fill('Workspace Edition');
   await shell.locator('.hkitt-main [data-vehicle-form] [name="year"]').fill('2026');
   await shell.locator('.hkitt-main [data-vehicle-form] [name="notes"]').fill('Neu angelegtes Profil');
-  await shell.locator('.hkitt-main [data-vehicle-form] button[type="submit"]').click();
+  await clickKittAction('Fahrzeugprofil speichern');
   await page.waitForFunction(()=>window.HalDo.CarKITT.getVehicles().some(v=>v.name==='Neuer Testwagen'));
   assert.equal(await page.evaluate(()=>window.HalDo.CarKITT.getVehicles().length),3);
   assert.match(await shell.locator('[data-kitt-area="context"]').innerText(),/3 \/ 25/);
@@ -144,7 +151,7 @@ try{
   await serviceForm.locator('[name="date"]').fill(today);
   await serviceForm.locator('[name="type"]').selectOption({label:'Öl / Filter'});
   await serviceForm.locator('[name="notes"]').fill('Ölwechsel dokumentiert');
-  await serviceForm.locator('button[type="submit"]').click();
+  await clickKittAction('Serviceeintrag speichern');
   await page.waitForFunction(()=>window.HalDo.CarKITT.getServiceHistory().some(x=>x.notes==='Ölwechsel dokumentiert'));
   assert.equal(await page.evaluate(()=>window.HalDo.CarKITT.getServiceHistory().length),2);
   assert.match(await shell.locator('[data-kitt-area="context"]').innerText(),/2 \/ 500/);
