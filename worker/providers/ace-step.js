@@ -95,6 +95,9 @@ function buildAceStepPrompt(request) {
   const genre = labelOf(request.musicGenreProfile || request.genre);
   const mood = labelOf(request.mood);
   const style = labelOf(request.style);
+  const regionalFormId = request.regionalForm && typeof request.regionalForm === "object"
+    ? trimString(request.regionalForm.id, 120)
+    : trimString(request.regionalForm, 120);
   const regional = labelOf(request.regionalFormName || request.regionalForm || request.regionalFormProfile);
   const customStyle = trimString(request.customStyle, 500);
   const instruments = normalizeInstruments(request.instrumentNames || request.instruments || request.instrumentProfiles);
@@ -107,7 +110,7 @@ function buildAceStepPrompt(request) {
 
   if (genre) parts.push("Genre: " + genre + ".");
   if (style && style.toLowerCase() !== "auto") parts.push("Musical style: " + style + ".");
-  if (regional && regional.toLowerCase() !== "none") parts.push("Regional form or tradition requested: " + regional + ".");
+  if (regional && regional.toLowerCase() !== "none" && regionalFormId.toLowerCase() !== "none") parts.push("Regional form or tradition requested: " + regional + ".");
   if (mood) parts.push("Mood: " + mood + ".");
   if (customStyle) parts.push("Additional creative direction: " + customStyle + ".");
   if (instruments.length) parts.push("Requested instruments: " + instruments.join(", ") + ".");
