@@ -1942,7 +1942,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1119740
+      "size": 1119788
     },
     {
       "path": "index_alt.html",
@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 7365
+      "size": 7366
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6751,7 +6751,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 21285
+      "size": 21300
     },
     {
       "path": "scripts/test-haldo-music-ai-bridge.mjs",
