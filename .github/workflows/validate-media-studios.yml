@@ -36,6 +36,11 @@ on:
     paths:
       - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'HalDo/apps/music-studio-pro/**'
+      - 'js/haldo-music-ai-local.js'
+      - 'tools/haldo-music-ai-bridge/**'
+      - 'scripts/test-haldo-music-ai-bridge.mjs'
+      - 'start-haldo-music-ai.bat'
+      - 'start-acestep-ai.bat'
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
