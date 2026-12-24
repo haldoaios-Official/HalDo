@@ -15223,7 +15223,7 @@ function wingSvg(){
 return '<svg class="h161-wings" viewBox="0 0 1000 420" role="presentation" aria-hidden="true"><defs><linearGradient id="h161-feather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#eac16d"/><stop offset="1" stop-color="#946126"/></linearGradient><linearGradient id="h161-edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff2bd"/><stop offset="1" stop-color="#c58b3d"/></linearGradient></defs><g fill="url(#h161-feather)" stroke="url(#h161-edge)" stroke-width="2" stroke-linejoin="round"><path d="M488 302C370 250 243 131 66 55c26 76 74 133 124 177-58-21-103-21-150-5 103 100 235 142 354 113 42-10 72-22 94-38Z"/><path d="M512 302C630 250 757 131 934 55c-26 76-74 133-124 177 58-21 103-21 150-5-103 100-235 142-354 113-42-10-72-22-94-38Z"/></g><g fill="none" stroke="#fff0bf" stroke-width="7" stroke-linecap="round" opacity=".76"><path d="M480 294Q330 190 89 70M466 303Q303 230 121 141M455 312Q315 278 180 194M520 294Q670 190 911 70M534 303Q697 230 879 141M545 312Q685 278 820 194"/></g><g fill="none" stroke="#a86d2e" stroke-width="3" opacity=".5"><path d="M470 300Q305 177 134 91M470 311Q290 258 153 174M530 300Q695 177 866 91M530 311Q710 258 847 174"/></g></svg>';
 }
 function showWelcome(app,onEnter){
-var existing=document.getElementById(OVERLAY_ID);if(existing)existing.remove();
+var existing=document.getElementById(OVERLAY_ID);if(existing){var oldSpeak=existing.querySelector('.h161-speak');if(oldSpeak&&oldSpeak.getAttribute('aria-pressed')==='true'&&H.VoiceHub&&typeof H.VoiceHub.stop==='function'){try{H.VoiceHub.stop();}catch(error){}}if(typeof existing.__haldoVoiceUnsubscribe==='function'){try{existing.__haldoVoiceUnsubscribe();}catch(error){}}existing.remove();}
 var welcomePhoto=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getSelected==='function'?H.PersonalPhotoLibrary.getSelected():{src:'logo.png',alt:'HalDo Logo mit Porträt'};
 var isApp=!!app,title=isApp?appName(app):'HalDo AI OS Pro Max Professional',greeting=isApp?'Willkommen bei':'Willkommen, Halil Donma';
 var sub=isApp?descriptionFor(app):'Schön, dass du da bist. Ich bin HalDo AI – dein digitaler Begleiter für Ideen, Musik, Video und deinen Alltag.';
@@ -15296,7 +15296,7 @@ if(skipEl)skipEl.addEventListener('click',function(){completeWelcome();});
 return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
-H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root){if(typeof root.__haldoVoiceUnsubscribe==='function'){try{root.__haldoVoiceUnsubscribe();}catch(error){}}root.remove();}}};
+H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root){var speak=root.querySelector('.h161-speak');if(speak&&speak.getAttribute('aria-pressed')==='true'&&H.VoiceHub&&typeof H.VoiceHub.stop==='function'){try{H.VoiceHub.stop();}catch(error){}}if(typeof root.__haldoVoiceUnsubscribe==='function'){try{root.__haldoVoiceUnsubscribe();}catch(error){}}root.remove();}}};
 /* v161 Welcome launch policy:
    - openSystem() is scheduled once for the OS startup below.
    - Never wrap H.Launch here: normal app navigation must reach its dispatcher immediately.
