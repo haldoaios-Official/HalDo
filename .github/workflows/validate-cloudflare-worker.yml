@@ -44,6 +44,8 @@ jobs:
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
         run: python3 scripts/test-identity-schema.py
+      - name: Test durable media-generation jobs and transactional outbox schema
+        run: python3 scripts/test-media-job-ledger.py
       - name: Apply identity migration through Wrangler local D1 (no remote database)
         shell: bash
         run: |
