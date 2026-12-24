@@ -696,6 +696,28 @@ try {
   await validVideoClip.waitFor({state:'visible'});
   assert.equal(await validVideoClip.locator('.hdvs-missing').count(),0,
     'The deterministic FFmpeg WebM source must decode as a valid timeline clip.');
+
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Clip-Lautstärke einstellen');
+  const clipVolumeMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await clipVolumeMenuAction.count(),1,
+    'The shared Video Studio A-Z menu must expose the selected clip audio mixer control.');
+  assert.equal(await clipVolumeMenuAction.isDisabled(),false,
+    'The clip audio mixer menu action must be enabled for an imported clip.');
+  await clipVolumeMenuAction.click();
+  await page.waitForFunction(()=>document.activeElement?.matches('.hdvs-root .hdvs-clip.selected [data-audio="volume"]'));
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip stummschalten oder Ton aktivieren');
+  const clipMuteMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await clipMuteMenuAction.count(),1);
+  assert.equal(await clipMuteMenuAction.isDisabled(),false);
+  await clipMuteMenuAction.click();
+  assert.equal(await validVideoClip.locator('[data-audio="muted"]').isChecked(),true,
+    'The common A-Z menu must activate the real per-clip mute toggle.');
+  await validVideoClip.locator('[data-audio="muted"]').uncheck();
+
   await videoMenuButton.click();
   await videoAppMenu.waitFor({state:'visible'});
   await videoAppMenu.locator('[data-hde-menu-search]').fill('Video als WebM exportieren');

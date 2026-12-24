@@ -9,6 +9,11 @@
   var MAX_PROJECT_BYTES = 2 * 1024 * 1024;
 
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+  function cleanClipVolume(value) {
+    if (value == null || value === '') return 1;
+    var number = Number(value);
+    return Number.isFinite(number) ? clamp(number, 0, 2) : 1;
+  }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -48,8 +53,8 @@
     var overlayTitle = String(meta.title || '').slice(0, 120);
     var titlePosition = meta.titlePosition === 'top' || meta.titlePosition === 'bottom' ? meta.titlePosition : 'center';
     var html = '<div id="' + rootId + '" class="hdvs-root"><style>' +
-      '.hdvs-root{height:100%;overflow:auto;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}.hdvs-hero{padding:14px;border:1px solid rgba(0,210,240,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,170,210,.16),rgba(110,75,210,.18));margin-bottom:10px}.hdvs-title{font-size:19px;font-weight:850}.hdvs-sub{font-size:11px;opacity:.72;margin-top:3px}.hdvs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.45;cursor:not-allowed}.hdvs-in{min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit}.hdvs-project{width:190px}.hdvs-stage{position:relative;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}.hdvs-card{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-weight:800;margin-bottom:8px}.hdvs-muted{font-size:11px;opacity:.68}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(140px,2fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-trim{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hdvs-trim input{width:68px}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}.hdvs-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:7px}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-file{display:none}@media(max-width:680px){.hdvs-clip{grid-template-columns:1fr}.hdvs-grid2{grid-template-columns:1fr}.hdvs-root{padding:8px}.hdvs-project{width:145px}}' +
-      '</style><div class="hdvs-hero"><div class="hdvs-title">🎥 HalDo Video Studio Pro</div><div class="hdvs-sub">Multi-Clip Timeline · Vorschau · Schnitt/Trim · Titel-Overlay · WebM-Export</div>' +
+      '.hdvs-root{height:100%;overflow:auto;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}.hdvs-hero{padding:14px;border:1px solid rgba(0,210,240,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,170,210,.16),rgba(110,75,210,.18));margin-bottom:10px}.hdvs-title{font-size:19px;font-weight:850}.hdvs-sub{font-size:11px;opacity:.72;margin-top:3px}.hdvs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.45;cursor:not-allowed}.hdvs-in{min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit}.hdvs-project{width:190px}.hdvs-stage{position:relative;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}.hdvs-card{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-weight:800;margin-bottom:8px}.hdvs-muted{font-size:11px;opacity:.68}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(140px,2fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-trim{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hdvs-trim input:not([type=range]){width:68px}.hdvs-trim input[type=range]{width:94px;accent-color:var(--accent,#00d5ed)}.hdvs-clip-volume{min-width:120px}.hdvs-audio-toggle{display:flex;align-items:center;gap:4px;white-space:nowrap}.hdvs-clip-volume output{font-variant-numeric:tabular-nums;color:var(--text,#eaf4ff)}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}.hdvs-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:7px}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-file{display:none}@media(max-width:680px){.hdvs-clip{grid-template-columns:1fr}.hdvs-grid2{grid-template-columns:1fr}.hdvs-root{padding:8px}.hdvs-project{width:145px}}' +
+      '</style><div class="hdvs-hero"><div class="hdvs-title">🎥 HalDo Video Studio Pro</div><div class="hdvs-sub">Multi-Clip Timeline · Schnitt/Trim · Clip-Audio-Mixer · Titel-Overlay · WebM-Export</div>' +
       '<div class="hdvs-row"><label>Projekt <input class="hdvs-in hdvs-project" id="hdvs-project-name" maxlength="80" value="' + esc(projectName) + '"></label>' +
       '<button class="hdvs-btn primary" id="hdvs-add">＋ Videos importieren</button><input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple>' +
       '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
@@ -84,6 +89,7 @@
       var observer = null;
       var audioContext = null;
       var mediaSource = null;
+      var audioGain = null;
       var audioDestination = null;
       var recorder = null;
       var exportCanvas = null;
@@ -114,6 +120,8 @@
           {id:'video-edit-project-name',label:'Projektnamen bearbeiten',category:'Projekt',hint:'Den Namen des aktuellen Video-Projekts ändern.',focusSelector:'#hdvs-project-name',isEnabled:function(){return !closed;}},
           {id:'video-edit-clip-start',label:'Start-Schnittmarke bearbeiten',category:'Timeline',hint:'Startzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="start"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-edit-clip-end',label:'End-Schnittmarke bearbeiten',category:'Timeline',hint:'Endzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="end"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
+          {id:'video-edit-clip-volume',label:'Clip-Lautstärke einstellen',category:'Audio-Mixer',hint:'Die Lautstärke des ausgewählten Clips zwischen 0 und 200 Prozent einstellen.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="volume"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
+          {id:'video-toggle-clip-mute',label:'Ausgewählten Clip stummschalten oder Ton aktivieren',category:'Audio-Mixer',hint:'Die Audiospur des ausgewählten Clips stummschalten oder wieder einschalten.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="muted"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-move-clip-up',label:'Ausgewählten Clip nach oben verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach oben setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="up"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>0;},disabledReason:'Wähle einen Clip außer dem ersten Timeline-Eintrag aus.'},
           {id:'video-move-clip-down',label:'Ausgewählten Clip nach unten verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach unten setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="down"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0&&selectedIndex()<clips.length-1;},disabledReason:'Wähle einen Clip außer dem letzten Timeline-Eintrag aus.'},
           {id:'video-remove-selected-clip',label:'Ausgewählten Clip entfernen',category:'Timeline',hint:'Nur den aktuell ausgewählten lokalen Timeline-Clip entfernen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="remove"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0;},disabledReason:'Wähle zuerst einen Timeline-Clip aus.'}
@@ -147,6 +155,17 @@
       }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
+      function applyClipAudioSettings(clip) {
+        var target = clip || selectedClip();
+        var volume = target ? cleanClipVolume(target.volume) : 1;
+        var muted = !!(target && target.muted);
+        if (audioGain && audioContext) {
+          audioGain.gain.setTargetAtTime(muted ? 0 : volume, audioContext.currentTime, 0.02);
+        } else {
+          video.muted = muted;
+          video.volume = muted ? 0 : clamp(volume, 0, 1);
+        }
+      }
       function updateOverlay() {
         var input = root.querySelector('#hdvs-title-text');
         var pos = root.querySelector('#hdvs-title-position');
@@ -172,10 +191,14 @@
         clips.forEach(function (c, i) {
           var active = c.id === selectedId;
           var missing = !!c.missing || !c.url;
+          var clipVolume = Math.round(cleanClipVolume(c.volume) * 100);
+          var clipMuted = c.muted === true;
           out += '<div class="hdvs-clip' + (active ? ' selected' : '') + '" data-clip-id="' + esc(c.id) + '">' +
             '<div><div class="hdvs-clipname">' + (i + 1) + '. ' + esc(c.name) + '</div><div class="hdvs-muted">' + (missing ? '<span class="hdvs-missing">Quelldatei erneut importieren</span>' : (Number(c.duration || 0).toFixed(2) + ' s')) + '</div></div>' +
             '<div class="hdvs-trim"><label class="hdvs-muted">Start <input class="hdvs-in" data-trim="start" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.start || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label>' +
-            '<label class="hdvs-muted">Ende <input class="hdvs-in" data-trim="end" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.end || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label></div>' +
+            '<label class="hdvs-muted">Ende <input class="hdvs-in" data-trim="end" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.end || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label>' +
+            '<label class="hdvs-muted hdvs-clip-volume">Audio <output data-audio-volume-value>' + clipVolume + ' %</output><input class="hdvs-in" data-audio="volume" data-id="' + esc(c.id) + '" aria-label="Clip-Lautstärke ' + esc(c.name) + '" type="range" min="0" max="200" step="5" value="' + clipVolume + '"' + (missing ? ' disabled' : '') + '></label>' +
+            '<label class="hdvs-muted hdvs-audio-toggle"><input data-audio="muted" data-id="' + esc(c.id) + '" aria-label="Clip ' + esc(c.name) + ' stummschalten" type="checkbox"' + (clipMuted ? ' checked' : '') + (missing ? ' disabled' : '') + '> Stumm</label></div>' +
             '<div class="hdvs-row" style="margin:0;justify-content:flex-end"><button class="hdvs-btn hdvs-mini" data-action="up" aria-label="Clip ' + esc(c.name) + ' nach oben verschieben" title="Nach oben verschieben" data-id="' + esc(c.id) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="hdvs-btn hdvs-mini" data-action="down" aria-label="Clip ' + esc(c.name) + ' nach unten verschieben" title="Nach unten verschieben" data-id="' + esc(c.id) + '"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></div>';
         });
         clipsNode.innerHTML = out;
@@ -184,8 +207,10 @@
       function probeFile(file, existing) {
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
-        var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0};
+        var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0, volume:1, muted:false};
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
+        clip.volume = cleanClipVolume(clip.volume);
+        clip.muted = clip.muted === true;
         var probe = document.createElement('video');
         probe.preload = 'metadata';
         probe.muted = true;
@@ -232,7 +257,7 @@
           if (match) {
             probeFile(file, match);
           } else {
-            var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0};
+            var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
             clips.push(clip);
             if (!selectedId) selectedId = clip.id;
             probeFile(file, clip);
@@ -256,11 +281,11 @@
             cleanup();
             if (error) reject(error); else resolve();
           }
-          function ready() { finish(); }
+          function ready() { applyClipAudioSettings(c); finish(); }
           function failed() { finish(new Error('Video konnte nicht geladen werden: ' + c.name)); }
           function aborted() { finish(new Error('Studio wurde geschlossen.')); }
           if (signal && signal.aborted) { aborted(); return; }
-          if (video.dataset.sourceUrl === c.url && video.readyState >= 1) { resolve(); return; }
+          if (video.dataset.sourceUrl === c.url && video.readyState >= 1) { applyClipAudioSettings(c); resolve(); return; }
           video.pause();
           video.onloadedmetadata = ready;
           video.onerror = failed;
@@ -337,9 +362,16 @@
         try {
           audioContext = new AC();
           mediaSource = audioContext.createMediaElementSource(video);
+          audioGain = audioContext.createGain();
           audioDestination = audioContext.createMediaStreamDestination();
-          mediaSource.connect(audioContext.destination);
-          mediaSource.connect(audioDestination);
+          mediaSource.connect(audioGain);
+          audioGain.connect(audioContext.destination);
+          audioGain.connect(audioDestination);
+          // Once routed through Web Audio, the per-clip gain node is the single
+          // volume authority; do not apply the same attenuation twice.
+          video.muted = false;
+          video.volume = 1;
+          applyClipAudioSettings(selectedClip());
           return audioDestination;
         } catch (e) { return null; }
       }
@@ -380,6 +412,7 @@
       }
       async function renderExportClip(c, ctx, canvas, canvasTrack, signal) {
         await waitForExportOperation(waitForExportClip(c, signal), signal);
+        applyClipAudioSettings(c);
         await new Promise(function (resolve, reject) {
           var settled = false;
           var beganAt = performance.now();
@@ -443,6 +476,7 @@
         stopPreview();
         if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','rendering',{detail:valid.length + ' Clip(s) werden als WebM gerendert.'});
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
+        var reusableAudioTracks = [];
         var exportController = null, exportSignal = null;
         try {
           if (typeof AbortController !== 'function') throw new Error('Der Browser unterstützt keinen abbrechbaren Videoexport.');
@@ -474,7 +508,15 @@
           if (audioContext) { try { await waitForExportOperation(audioContext.resume(), exportSignal); } catch (e) { if (closed || exportSignal.aborted) throw e; } }
           if (closed || exportSignal.aborted) throw new Error('Studio wurde geschlossen.');
           var tracks = canvasStream.getVideoTracks().slice();
-          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          if (audio && audio.stream) {
+            // The AudioContext destination belongs to the editor and is reused
+            // across exports. Give each recorder its own cloned track so export
+            // cleanup cannot end the persistent source track.
+            reusableAudioTracks = audio.stream.getAudioTracks();
+            tracks = tracks.concat(reusableAudioTracks.map(function (track) {
+              return typeof track.clone === 'function' ? track.clone() : track;
+            }));
+          }
           stream = new MediaStream(tracks);
           var mime = '';
           ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].some(function (type) {
@@ -545,7 +587,12 @@
           window.cancelAnimationFrame(exportRaf);
           try { video.pause(); } catch (e) {}
           recorder = null;
-          if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (stream) stream.getTracks().forEach(function (t) {
+            // Older engines without MediaStreamTrack.clone() may put the
+            // persistent destination track directly into the recorder stream.
+            if (reusableAudioTracks.indexOf(t) !== -1) return;
+            try { t.stop(); } catch (e) {}
+          });
           if (canvasStream) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
           if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
@@ -561,7 +608,7 @@
           projectName:root.querySelector('#hdvs-project-name').value,
           title:root.querySelector('#hdvs-title-text').value,
           titlePosition:root.querySelector('#hdvs-title-position').value,
-          clips:clips.map(function (c) { return {name:c.name,start:c.start,end:c.end,duration:c.duration}; })
+          clips:clips.map(function (c) { return {name:c.name,start:c.start,end:c.end,duration:c.duration,volume:cleanClipVolume(c.volume),muted:c.muted===true}; })
         };
         var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
         download(safeName(data.projectName, 'HalDo-Video-Projekt') + '.haldo-video.json', blob);
@@ -594,6 +641,8 @@
                 start:Math.max(0, Number(c.start) || 0),
                 end:Math.max(0, Number(c.end) || 0),
                 duration:Math.max(0, Number(c.duration) || 0),
+                volume:cleanClipVolume(c.volume),
+                muted:c.muted===true,
                 url:null,file:null,missing:true
               });
             });
@@ -641,6 +690,10 @@
           }
           return;
         }
+        // Inputs inside a clip row control that clip; they must not bubble into
+        // row selection, which rebuilds the timeline and would detach the control
+        // during a native checkbox/range interaction.
+        if (e.target.closest('input, label, select, textarea')) return;
         if (row) {
           selectedId = row.dataset.clipId; renderClips();
           var index = selectedIndex();
@@ -650,7 +703,30 @@
           }
         }
       });
+      clipsNode.addEventListener('input', function (e) {
+        if (e.target.dataset.audio !== 'volume') return;
+        var clip = getClipById(e.target.dataset.id);
+        if (!clip) return;
+        clip.volume = cleanClipVolume(Number(e.target.value) / 100);
+        applyClipAudioSettings(clip);
+        var output = e.target.parentNode.querySelector('[data-audio-volume-value]');
+        if (output) output.value = Math.round(clip.volume * 100) + ' %';
+      });
       clipsNode.addEventListener('change', function (e) {
+        var audioField = e.target.dataset.audio;
+        if (audioField) {
+          var audioClip = getClipById(e.target.dataset.id);
+          if (!audioClip) return;
+          if (audioField === 'volume') audioClip.volume = cleanClipVolume(Number(e.target.value) / 100);
+          else if (audioField === 'muted') audioClip.muted = !!e.target.checked;
+          applyClipAudioSettings(audioClip);
+          // Keep the active range/checkbox node mounted. Re-rendering the entire
+          // clip list during its own change event drops focus and can interrupt
+          // native checkbox activation in Chromium and assistive technologies.
+          persist();
+          say(audioClip.muted ? 'Clip stummgeschaltet: ' + audioClip.name : 'Clip-Audio aktualisiert: ' + audioClip.name + ' · ' + Math.round(cleanClipVolume(audioClip.volume) * 100) + ' %.');
+          return;
+        }
         var field = e.target.dataset.trim;
         if (!field) return;
         var c = getClipById(e.target.dataset.id);

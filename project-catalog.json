@@ -1711,14 +1711,14 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 2143
+      "size": 3046
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 48137
+      "size": 53786
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -6765,14 +6765,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 77095
+      "size": 78463
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 93612
+      "size": 98228
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",

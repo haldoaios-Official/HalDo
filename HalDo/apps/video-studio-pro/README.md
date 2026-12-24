@@ -12,9 +12,18 @@ Die Haupt-Shell bleibt die Repository-Root-Datei `index.html` und lädt das Modu
 
 Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeiten, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export über Canvas Capture/MediaRecorder und Projekt-JSON. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden.
 
+## Clip-Audio-Mixer (24.12.2026)
+
+- Jeder importierte Clip besitzt einen eigenen Lautstärkeregler von 0 bis 200 Prozent und einen Stummschalter.
+- Der Gain wird in der Vorschau angewendet und beim WebM-Export über einen gemeinsamen Web-Audio-Gain-Knoten in die exportierte Tonspur übernommen.
+- Die Projektdatei bleibt bei Formatversion 1. Neue `volume`-/`muted`-Felder werden gespeichert; ältere v1-Projekte ohne diese Felder werden weiterhin mit 100 Prozent und nicht stumm geladen.
+- Beide Aktionen sind bei ausgewähltem Clip auch im gemeinsamen HalDo-App-Menü auffindbar.
+
+Die Browser-Abnahme prüft den realen Clip-Regler, das Stummschalten im exportierten WebM anhand decodierter PCM-Pegel sowie das Speichern/Wiederherstellen und die Kompatibilität älterer Projektdateien.
+
 ## Noch nicht als fertig freigegeben
 
-Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink und Ausgabeprofile benötigen weitere Umsetzung und Abnahme.
+Mehrspur-Timeline, getrennte Video-/Audio-/Titelspuren, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Wellenformen, Proxy/Relink und Ausgabeprofile benötigen weitere Umsetzung und Abnahme. Der neue Clip-Audio-Mixer ersetzt noch keinen vollständigen Mehrspur-Audio-Mixer.
 
 **Regel:** Diese Datei ist die einzige aktive Quelle für dieses Modul. Keine zweite Kopie im Repository anlegen.
 ## HALDO LIVE PRODUCTION WORLD – gemeinsame Crew (23.12.2026)
