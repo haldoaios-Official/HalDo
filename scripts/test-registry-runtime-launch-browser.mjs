@@ -156,17 +156,9 @@ try{
         await launchTile.click({timeout:2500});
         result.registryClicks++;
         const appWelcome=page.locator('#haldo-v161-welcome');
-        const appWelcomeShown=await appWelcome.waitFor({state:'visible',timeout:1200}).then(()=>true).catch(()=>false);
-        const isAppWelcome=appWelcomeShown&&await appWelcome.getAttribute('data-haldo-app-welcome')==='true';
-        assert.equal(isAppWelcome,expectsAppWelcome,
-          'Every implemented app must show exactly one app-specific Welcome, while an app without an implementation must not: '+app.id);
-        if(expectsAppWelcome){
-          const welcomeAppId=await appWelcome.getAttribute('data-haldo-welcome-app-id');
-          assert.equal(welcomeAppId,app.id,
-            'The shared app Welcome must identify the exact AppStore tile that was clicked.');
-          await appWelcome.locator('.h161-button').click({timeout:5000});
-          await appWelcome.waitFor({state:'detached',timeout:5000});
-        }
+        const appWelcomeShown=await appWelcome.waitFor({state:'visible',timeout:300}).then(()=>true).catch(()=>false);
+        assert.equal(appWelcomeShown,false,
+          'A normal Registry app launch must not stack a full-screen per-app Welcome after the single OS startup greeting: '+app.id);
         await sleep(250);
         const outcome=await page.evaluate(marker=>{
           const H=window.HalDo;
