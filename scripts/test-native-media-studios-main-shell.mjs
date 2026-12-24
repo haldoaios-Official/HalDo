@@ -409,6 +409,28 @@ try {
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
   await page.waitForTimeout(120);
+  const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');
+  assert.ok(videoWindowId,'Video Studio root must resolve its actual .win-pro owner.');
+  const videoWindow=page.locator('.win-pro[id="'+videoWindowId+'"]');
+  const videoMenuButton=videoWindow.locator('[data-hde-window-menu-button]');
+  await videoMenuButton.waitFor({state:'visible'});
+  await videoMenuButton.click();
+  const videoMenu=videoWindow.locator('[data-hde-window-menu-panel]');
+  await videoMenu.waitFor({state:'visible'});
+  const videoCommands=[
+    'Videos importieren','Projektdatei sichern','Projektdatei öffnen',
+    'Aktuellen Clip abspielen','Filmvorschau abspielen','Vorschau stoppen','Video exportieren'
+  ];
+  for(const label of videoCommands){
+    assert.equal(await videoMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:label}).count(),1,
+      'The shared Video Studio menu must expose this real editor action: '+label);
+  }
+  assert.equal(await videoMenu.locator('[data-hde-menu-kind="action"]').count(),7);
+  await videoMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Videos importieren'}).click();
+  await videoMenu.waitFor({state:'hidden'});
+  assert.equal(await videoRoot.locator('#hdvs-files').count(),1,
+    'The menu import action must route to the actual hidden file picker.');
+
   const liveVideoWorld=videoRoot.locator('[data-live-production-world="video"]');
   await liveVideoWorld.waitFor({state:'visible'});
   assert.equal(await liveVideoWorld.locator('[data-hldp-role-card]').count(),5,
@@ -433,8 +455,6 @@ try {
   assert.equal(await liveVideoWorld.locator('.hldp-world-member.is-active').count(),0);
   pass('Video Live Production World: roles, source-only actors, original logo and canonical preview/ready states are verified.');
 
-  const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');
-  assert.ok(videoWindowId,'Video Studio root must resolve its actual .win-pro owner.');
   assert.equal(await videoRoot.evaluate(root => !!root.closest('.window')),false);
 
   const videoKey = 'haldo_video_studio_pro_v1';
