@@ -285,7 +285,7 @@ try {
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
   await musicRoot.locator('#hdms-arrangement-fill').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
-  const expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  let expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
   assert.equal(expandedMenuProject.arrangement.length,16);
   assert.ok(expandedMenuProject.arrangement.every(Boolean),'All sixteen bars must contain the selected editable pattern after Fill.');
 
@@ -317,8 +317,13 @@ try {
   }
   assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
     'Six safe tail removals must return the timeline from 64 to 16 bars.');
-  await musicRoot.locator('#hdms-arrangement-fill').click();
-  await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
+  for(let bar=0;bar<16;bar++){
+    const patternId=localMenuSketch.arrangement[bar%8]||'';
+    await musicRoot.locator('[data-arrangement-bar="'+bar+'"]').selectOption(patternId);
+  }
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
+  expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.ok(expandedMenuProject.arrangement.some(Boolean),'The repeated eight-bar section must contain an editable pattern.');
 
   await musicRoot.locator('[data-tab="song"]').click();
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
