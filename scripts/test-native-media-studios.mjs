@@ -365,6 +365,7 @@ try {
   assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16);
   const expandedArrangement=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').arrangement);
   assert.equal(expandedArrangement.length,16);
+  const expandedArrangementBpm=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').bpm);
   assert.ok(expandedArrangement.slice(0,8).every(Boolean));
   assert.ok(expandedArrangement.slice(8).every(value=>value===null));
   assert.equal(await musicRoot.locator('#hdms-arrangement-remove-bars').isDisabled(),false,
@@ -406,7 +407,7 @@ try {
   assert.equal(wav.readUInt32LE(24), 44100, 'WAV-Samplerate muss 44,1 kHz betragen.');
   assert.ok(wav.readUInt32LE(40) > 0, 'WAV-Datenblock darf nicht leer sein.');
   const wavDurationSeconds=wav.readUInt32LE(40)/(44100*4);
-  assert.ok(wavDurationSeconds>=16*60/103*4-0.5,
+  assert.ok(wavDurationSeconds>=16*60/expandedArrangementBpm*4-0.5,
     'The WAV export must include all 16 arrangement bars; duration='+wavDurationSeconds.toFixed(2)+'s.');
   await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: echter WAV-Export ist gültige 44,1-kHz-PCM-Datei mit Audiodaten.');
