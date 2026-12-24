@@ -161,11 +161,17 @@ try{
   const utilityCaps=await utilities.root.evaluate(root=>({
     clipboard:root.querySelector('[data-util-clipboard]').textContent,
     storage:root.querySelector('[data-util-estimate]').textContent,
-    persistence:root.querySelector('[data-util-persist-api]').textContent
+    persistence:root.querySelector('[data-util-persist-api]').textContent,
+    clipboardApi:!!(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'),
+    persistApi:!!(navigator.storage&&typeof navigator.storage.persist==='function')
   }));
   assert.ok(['Verfügbar','Nicht verfügbar'].includes(utilityCaps.clipboard));
   assert.ok(['Verfügbar','Nicht verfügbar'].includes(utilityCaps.storage));
   assert.ok(['Verfügbar','Nicht verfügbar'].includes(utilityCaps.persistence));
+  assert.equal(await utilities.root.locator('[data-util-copy]').isDisabled(),!utilityCaps.clipboard,
+    'The clipboard action must be disabled when the browser does not expose Clipboard.writeText.');
+  assert.equal(await utilities.root.locator('[data-util-persist-request]').isDisabled(),!utilityCaps.persistApi,
+    'The persistent-storage action must be disabled when the browser does not expose Storage.persist.');
   pass('Utilities: Online-Status, Zeitzone und echte Browser-APIs werden ohne versteckte Berechtigungsanfragen angezeigt.');
   await closeApp(utilities);
 
