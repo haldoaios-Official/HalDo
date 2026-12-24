@@ -64,7 +64,9 @@ try{
   assert.equal(status.status,'inventory-only');
   assert.match(status.summary,/2 lokale Fahrzeugprofile/);
   assert.equal(await shell.locator('[data-kitt-area="navigation"] [data-tab]').count(),4);
-  const kittWindow=page.locator('.win-pro').filter({has:shell}).last();
+  const kittWindowId=await shell.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(kittWindowId,'K.I.T.T. must be owned by one shared Pro window.');
+  const kittWindow=page.locator('.win-pro[id="'+kittWindowId+'"]');
   const kittMenuButton=kittWindow.locator('[data-hde-window-menu-button]');
   await kittMenuButton.click();
   const kittAppMenu=kittWindow.locator('[data-hde-window-menu-panel]');
