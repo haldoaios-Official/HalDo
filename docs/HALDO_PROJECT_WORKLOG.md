@@ -802,3 +802,16 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Das Wissenschafts-Tastenfeld erhält eine eigene `=`-Taste für die History; beide Rechner-Modi verwenden dieselbe SafeMath-Engine und jeweils fenstergebundene Handler.
 - Chromium-Verträge prüfen Standard- und Wissenschaftsmodus, `sin(0)`, `√(81)`, `π`, Prozent, History, Code-Injection-Abweisung und die Isolation zweier gleichzeitig geöffneter Rechnerfenster.
 - A–Z-Triage-Quellenlinien, Dokumentationsverweise, Projekt-Worklog und bytegenauer Projektkatalog werden mit dem aktuellen Main-Stand synchronisiert. Keine neue Registry-ID und keine zweite Rechner-App.
+
+
+## 2026-12-24 – Gemeinsames App-Menü, kompakte Navigation und Music-First-Start
+
+- Live-Main nach PR #360 und PR #361: 2e1e51a4eaccec200d8ca6cbeb5cf6d6322e5ba0. PR #360 aktiviert Date Calculator, Text Analyzer und Device Info; PR #361 aktiviert die vorhandene World Clock. Der World-Clock-PR bestand vor Merge 20/20 Workflows.
+- Nutzerfeedback bestätigte drei konkrete UI-Probleme: wiederholtes großes App-Welcome, fast leeres Hamburger-Menü und breite App-Seitenleisten, die Bildschirmfläche belegen.
+- Feature-Branch feat/unified-app-menu-compact-navigation-20261224 ersetzt das Zweipunkt-Fenstermenü durch ein gemeinsames durchsuchbares App-Menü. Arbeitsbereiche werden aus der bestehenden Navigation gelesen; echte Aktionen sind explizit markiert oder werden konservativ aus verständlich beschrifteten Bestandsbuttons erkannt. Menüaktionen benutzen Original-Handler.
+- Musik Studio und K.I.T.T. erhalten standardmäßig kompakte Navigation; ihre Seitenleiste kann wieder eingeblendet werden. Video Studio bekommt Import-, Projekt-, Vorschau- und Exportaktionen im selben Menü.
+- Die gemeinsame Foto-Bibliothek speichert App-Fotoauswahl lokal pro App. Die vier freigegebenen Bildansichten und das Original-Logo bleiben unverändert und getrennt.
+- Normale App-Starts werden auf direkten Aufruf des bestehenden Handlers umgestellt; das große v161-Welcome bleibt für den OS-Start, App-Welcome ist eine ausdrückliche Vorschau.
+- Musik Studio startet für neue und ältere UI-Zustände ohne aktualisierte Präferenz im Song-Composer statt im Sequencer. Der lokale Instrumental-Entwurf erzeugt vier bearbeitbare Abschnitte und acht Arrangement-Takte. KI-Lyrics/Audio bleibt ohne sicheren produktiven Backend-Provider deaktiviert.
+- **Offen bis zur CI-Freigabe:** echte Desktop-/Mobil-Chromium-Regressionsläufe auf dem endgültigen PR-Head, vollständige Aktionskatalogisierung weiterer A–Z-Apps, produktiver KI-Musikprovider, größere Avatar-Präsenz in jeder App und aktuelle Pages-Bereitstellung. Keine vollständige App-Abnahme oder Provider-Anbindung wird vorgetäuscht.
+
