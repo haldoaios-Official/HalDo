@@ -37,7 +37,7 @@
       throw new Error('Die Bridge-Adresse darf keine Zugangsdaten, Query-Parameter oder Fragmente enthalten.');
     }
     url.pathname=url.pathname.replace(/\/+$/,'');
-    return url.toString().replace(/\\/+$/,'');
+    return url.toString().replace(/\/+$/g, '');
   }
 
   function getStatus(){
