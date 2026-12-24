@@ -9,6 +9,8 @@
   if(H.PersonalPhotoLibrary)return;
 
   var STORAGE_KEY='haldo_personal_photo_v1';
+  var APP_OVERRIDE_STORAGE_KEY='haldo_personal_photo_app_overrides_v1';
+  var appPhotoOverrides=null;
   var FALLBACK=Object.freeze({
     id:'logo',
     label:'HalDo Logo-Porträt',
@@ -114,7 +116,35 @@
     return PHOTOS.map(function(photo){return Object.assign({},photo);});
   }
   function normalizeAppId(appId){
-    return String(appId||'').toLowerCase().trim().replace(/^window:/,'');
+    return String(appId||'').toLowerCase().trim().replace(/^window:/,'').slice(0,96);
+  }
+  function readAppOverrides(){
+    if(appPhotoOverrides)return appPhotoOverrides;
+    appPhotoOverrides=Object.create(null);
+    try{
+      var saved=JSON.parse(window.localStorage.getItem(APP_OVERRIDE_STORAGE_KEY)||'{}');
+      if(saved&&typeof saved==='object'&&!Array.isArray(saved)){
+        Object.keys(saved).forEach(function(key){
+          var normalized=normalizeAppId(key),photoId=saved[key];
+          if(normalized&&PHOTOS.some(function(photo){return photo.id===photoId;})){
+            appPhotoOverrides[normalized]=photoId;
+          }
+        });
+      }
+    }catch(error){
+      console.warn('[HalDo Personal Photo] App-Fotoeinstellungen konnten nicht gelesen werden.',error);
+    }
+    return appPhotoOverrides;
+  }
+  function persistAppOverrides(next){
+    try{
+      window.localStorage.setItem(APP_OVERRIDE_STORAGE_KEY,JSON.stringify(next));
+      appPhotoOverrides=next;
+      return true;
+    }catch(error){
+      console.warn('[HalDo Personal Photo] App-Fotoeinstellung konnte nicht gespeichert werden.',error);
+      return false;
+    }
   }
   function inferProfileForApp(key){
     if(key.indexOf('anatom')>=0||key.indexOf('3d')>=0||key.indexOf('ezidi')>=0||key.indexOf('êzîdî')>=0)return 'portrait';
@@ -138,10 +168,46 @@
   }
   function getForApp(appId){
     var key=normalizeAppId(appId);
+    var overrides=readAppOverrides();
+    var overrideId=key&&overrides[key];
+    if(overrideId)return getAsset(overrideId)||getSelected();
     var photoId=APP_PHOTO_PROFILE_IDS[key];
-    // Registry apps have explicit profiles; transient/non-registry windows
-    // inherit the user's selected photo instead of being forced to portrait.
+    // Registry apps use their curated default. A deliberate per-app override
+    // always wins; transient windows inherit the global user selection.
     return photoId?(getAsset(photoId)||getSelected()):getSelected();
+  }
+  function getAppPhotoOverrides(){
+    return Object.assign({},readAppOverrides());
+  }
+  function selectForApp(appId,id){
+    var key=normalizeAppId(appId),photo=getAsset(id);
+    if(!key||!photo||photo.id==='logo')return null;
+    var current=readAppOverrides(),next=Object.assign(Object.create(null),current);
+    next[key]=photo.id;
+    if(!persistAppOverrides(next))return null;
+    sync(document,key);
+    try{
+      document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{
+        detail:{appId:key,photo:getAsset(photo.id),scope:'app'}
+      }));
+    }catch(_){}
+    return getAsset(photo.id);
+  }
+  function resetForApp(appId){
+    var key=normalizeAppId(appId);
+    if(!key)return false;
+    var current=readAppOverrides();
+    if(!Object.prototype.hasOwnProperty.call(current,key))return true;
+    var next=Object.assign(Object.create(null),current);
+    delete next[key];
+    if(!persistAppOverrides(next))return false;
+    sync(document,key);
+    try{
+      document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{
+        detail:{appId:key,photo:getForApp(key),scope:'app-reset'}
+      }));
+    }catch(_){}
+    return true;
   }
   function resolveImagePhoto(image,selected,appId){
     var imageApp=image&&image.getAttribute?image.getAttribute('data-avatar-app'):'';
@@ -193,8 +259,9 @@
     console.warn('[HalDo Personal Photo] Originalfoto konnte nicht geladen werden; logo.png wird als Rückfallbild verwendet.');
   },true);
   H.PersonalPhotoLibrary=Object.freeze({
-    version:'1.0.0',
+    version:'1.1.0',
     storageKey:STORAGE_KEY,
+    appOverridesStorageKey:APP_OVERRIDE_STORAGE_KEY,
     fallback:Object.assign({},FALLBACK),
     list:list,
     getAsset:getAsset,
@@ -202,8 +269,11 @@
     getForApp:getForApp,
     registerApps:registerApps,
     getAppProfiles:getAppProfiles,
+    getAppPhotoOverrides:getAppPhotoOverrides,
     appProfiles:Object.assign({},APP_PHOTO_PROFILE_IDS),
     select:select,
+    selectForApp:selectForApp,
+    resetForApp:resetForApp,
     sync:sync
   });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sync(document);},{once:true});
