@@ -143,7 +143,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   let musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
-  await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('#hdms-song-local').waitFor({state:'attached'});
   let musicWindowId = await musicRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(musicWindowId,'Music Studio root must resolve its actual .win-pro owner.');
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
@@ -313,7 +313,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const mobileMusicRoot=page.locator('.hdms-root').last();
   await mobileMusicRoot.waitFor({state:'visible'});
-  await mobileMusicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await mobileMusicRoot.locator('#hdms-song-local').waitFor({state:'attached'});
   const mobileMusicWindowId=await mobileMusicRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(mobileMusicWindowId,'Mobile Music Studio must remain hosted by the shared window manager.');
   const musicMobileLayout=await mobileMusicRoot.locator('[data-hdms-shell]').evaluate(shell=>{
@@ -365,7 +365,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
-  await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('#hdms-song-local').waitFor({state:'attached'});
   musicWindowId = await musicRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(musicWindowId);
   await musicRoot.locator('#hdms-demo').click();
