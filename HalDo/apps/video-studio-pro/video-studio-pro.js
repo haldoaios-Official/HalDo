@@ -476,6 +476,7 @@
         stopPreview();
         if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','rendering',{detail:valid.length + ' Clip(s) werden als WebM gerendert.'});
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
+        var reusableAudioTracks = [];
         var exportController = null, exportSignal = null;
         try {
           if (typeof AbortController !== 'function') throw new Error('Der Browser unterstützt keinen abbrechbaren Videoexport.');
@@ -507,7 +508,15 @@
           if (audioContext) { try { await waitForExportOperation(audioContext.resume(), exportSignal); } catch (e) { if (closed || exportSignal.aborted) throw e; } }
           if (closed || exportSignal.aborted) throw new Error('Studio wurde geschlossen.');
           var tracks = canvasStream.getVideoTracks().slice();
-          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          if (audio && audio.stream) {
+            // The AudioContext destination belongs to the editor and is reused
+            // across exports. Give each recorder its own cloned track so export
+            // cleanup cannot end the persistent source track.
+            reusableAudioTracks = audio.stream.getAudioTracks();
+            tracks = tracks.concat(reusableAudioTracks.map(function (track) {
+              return typeof track.clone === 'function' ? track.clone() : track;
+            }));
+          }
           stream = new MediaStream(tracks);
           var mime = '';
           ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].some(function (type) {
@@ -578,7 +587,12 @@
           window.cancelAnimationFrame(exportRaf);
           try { video.pause(); } catch (e) {}
           recorder = null;
-          if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (stream) stream.getTracks().forEach(function (t) {
+            // Older engines without MediaStreamTrack.clone() may put the
+            // persistent destination track directly into the recorder stream.
+            if (reusableAudioTracks.indexOf(t) !== -1) return;
+            try { t.stop(); } catch (e) {}
+          });
           if (canvasStream) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
           if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
