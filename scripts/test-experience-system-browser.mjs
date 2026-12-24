@@ -576,7 +576,15 @@ try{
   assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
   assert.equal(adapterState.observed,'true','The main window layer must observe newly created app windows.');
 
-  const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
+  const testWindowId=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Experience Layout Test',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      {w:650,h:540});
+    const node=document.getElementById(id);
+    node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{node.dataset.activeTab=button.dataset.tab;}));
+    node.querySelector('#hde-menu-test-action').addEventListener('click',()=>{node.dataset.menuActionRan='true';});
+    return id;
+  });
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
   await win.evaluate(async node=>{
@@ -606,13 +614,65 @@ try{
   assert.equal(await win.locator('[data-hde-window-menu-button]').count(),1);
   assert.equal(await win.locator('[data-hde-app-settings-button]').count(),1);
   const windowMenuButton=win.locator('[data-hde-window-menu-button]');
+  assert.match(await windowMenuButton.getAttribute('aria-label'),/App-Menü/);
   await windowMenuButton.click();
   const windowMenu=win.locator('[data-hde-window-menu-panel]');
   await windowMenu.waitFor({state:'visible'});
-  assert.equal(await windowMenu.locator('[data-hde-window-menu-action]').count(),2);
-  await windowMenu.locator('[data-hde-window-menu-action="front"]').click();
+  assert.equal(await windowMenu.locator('[data-hde-menu-search]').count(),1,
+    'Every app menu must expose one searchable A–Z function list.');
+  assert.equal(await windowMenu.locator('[data-hde-photo-choice]').count(),4,
+    'Every app menu must expose all four authorized personal-photo views.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Arbeitsbereiche"]').count(),
+    'Real app tabs must populate the App-Bereiche menu group.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Schnellaktionen"]').count(),
+    'Explicit app quick actions must populate the menu without empty placeholder sections.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Fenster"]').count(),
+    'Common window commands must remain available inside the app menu.');
+  const menuItemsBeforeFilter=await windowMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Übersicht')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Details')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Testaktion ausführen')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Fenster nach vorn holen')));
+  await windowMenu.locator('[data-hde-menu-search]').fill('Testaktion');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1,
+    'The menu search must filter to the matching registered quick action.');
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
   await windowMenu.waitFor({state:'hidden'});
-  pass('Neue App-Fenster zeigen kompakte obere Steuerung mit Menü und Darstellung; die Gruppe kann links/rechts gespiegelt werden.');
+  assert.equal(await win.getAttribute('data-menu-action-ran'),'true',
+    'Selecting a quick action from the menu must execute the real app control.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Übersicht');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await win.getAttribute('data-active-tab'),'overview',
+    'Selecting an app area in the menu must activate the real app navigation element.');
+  assert.equal(await windowMenuButton.getAttribute('aria-expanded'),'false');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-photo-choice="selfie"]').click();
+  const appPhotoState=await page.evaluate(appId=>({
+    app:window.HalDo.PersonalPhotoLibrary.getForApp(appId).id,
+    anatomy:window.HalDo.PersonalPhotoLibrary.getForApp('anatomy').id,
+    global:window.HalDo.PersonalPhotoLibrary.getSelected().id,
+    stored:JSON.parse(localStorage.getItem('haldo_personal_photo_app_overrides_v1')||'{}')
+  }),await win.getAttribute('data-haldo-app-key'));
+  assert.equal(appPhotoState.app,'selfie','The selected photo must apply to this app only.');
+  assert.equal(appPhotoState.anatomy,'portrait','Another app must keep its own default photo.');
+  assert.equal(appPhotoState.global,'portrait','Choosing a photo for one app must not replace the global Welcome selection.');
+  assert.equal(appPhotoState.stored['experience-layout-test'],'selfie',
+    'The selected app photo must be persisted under the per-app override key.');
+  assert.equal(await windowMenu.locator('[data-hde-photo-choice="selfie"]').getAttribute('aria-pressed'),'true');
+  await windowMenu.locator('[data-hde-photo-reset]').click();
+  assert.equal(await page.evaluate(appId=>window.HalDo.PersonalPhotoLibrary.getForApp(appId).id,await win.getAttribute('data-haldo-app-key')),'portrait');
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'hidden'});
+  await windowMenuButton.click();
+  const frontMenuAction=windowMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Fenster nach vorn holen'});
+  await frontMenuAction.click();
+  await windowMenu.waitFor({state:'hidden'});
+  pass('Das App-Menü listet echte A–Z-Bereiche und Schnellaktionen, filtert die Liste, führt App-Aktionen aus und speichert persönliche Fotos pro App ohne globale Fotoänderung.');
 
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
