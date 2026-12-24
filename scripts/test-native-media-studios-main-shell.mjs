@@ -185,6 +185,61 @@ try {
   await musicRoot.locator('[data-tab="song"]').click();
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
 
+  // The generated local song must be playable in the real browser audio engine,
+  // then the same eight-bar arrangement must export as a valid WAV through ☰.
+  await page.evaluate(() => {
+    const NativeAudioContext=window.AudioContext||window.webkitAudioContext;
+    window.__haldoLocalSketchAudioContexts=[];
+    function TrackedAudioContext(...args){
+      const context=new NativeAudioContext(...args);
+      window.__haldoLocalSketchAudioContexts.push(context);
+      return context;
+    }
+    TrackedAudioContext.prototype=NativeAudioContext.prototype;
+    Object.setPrototypeOf(TrackedAudioContext,NativeAudioContext);
+    window.AudioContext=TrackedAudioContext;
+  });
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  await musicRoot.locator('#hdms-play').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Arrangement läuft'}).waitFor({timeout:10000});
+  const localSketchPlayback=await page.evaluate(()=>
+    window.__haldoLocalSketchAudioContexts.map(context=>context.state)
+  );
+  assert.ok(localSketchPlayback.includes('running'),
+    'The local sketch must start a real running Web Audio context: '+JSON.stringify(localSketchPlayback));
+  await musicRoot.locator('#hdms-stop').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor({timeout:5000});
+  await page.evaluate(() => {
+    if(window.__NativeLocalSketchAudioContext)window.AudioContext=window.__NativeLocalSketchAudioContext;
+    else if(window.__haldoLocalSketchAudioContexts){
+      const Tracked=window.AudioContext;
+      const Native=Tracked&&Object.getPrototypeOf(Tracked);
+      if(Native&&Native!==Object)window.AudioContext=Native;
+    }
+    delete window.__haldoLocalSketchAudioContexts;
+  });
+  const wavDownloadPromise=page.waitForEvent('download',{timeout:30000});
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('WAV-Mixdown exportieren');
+  const wavMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await wavMenuAction.count(),1,
+    'The cross-tab WAV command must be searchable from the common Music Studio menu.');
+  assert.equal(await wavMenuAction.isDisabled(),false,
+    'The generated eight-bar arrangement must make the real WAV export available.');
+  await wavMenuAction.click();
+  const wavDownload=await wavDownloadPromise;
+  assert.match(wavDownload.suggestedFilename(),/\\.wav$/i,
+    'The common menu must invoke the actual WAV exporter.');
+  const wavPath=await wavDownload.path();
+  assert.ok(wavPath,'The WAV exporter must produce a downloadable local file.');
+  const wavBytes=await fs.readFile(wavPath);
+  assert.equal(wavBytes.toString('ascii',0,4),'RIFF','WAV output must begin with a RIFF container header.');
+  assert.equal(wavBytes.toString('ascii',8,12),'WAVE','WAV output must declare a WAVE format chunk.');
+  assert.ok(wavBytes.length>44,'WAV output must contain audio data beyond its 44-byte header.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
+  pass('Music Studio: lokaler Song spielt über Web Audio und wird über das A–Z-App-Menü als valide WAV-Datei exportiert.');
+
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
       const node = shell.querySelector(selector);
