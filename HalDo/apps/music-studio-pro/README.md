@@ -23,14 +23,15 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Acht Synth-/Drum-Spuren: Kick, Snare, Hi-Hat, Bass, Chords, Lead, Vocal Synth und Piano Roll.
 - 16-Step-Sequencer mit Pattern-Verwaltung.
 - Piano Roll mit Noten, Velocity und Dauer.
-- Acht-Takt-Arrangement und Pattern-Zuordnung.
+- Erweiterbares Arrangement mit 8 bis 64 Takten in 8-Takt-Schritten und Pattern-Zuordnung; ältere 8-Takt-Projekte bleiben unverändert kompatibel.
 - Web Audio Wiedergabe mit programmierter Oszillator-/Drum-Synthese.
 - Track-Mixer mit Volume, Pan, Mute, Solo und Effekt-Sends.
 - Master-Routing mit Delay und Convolution-Reverb.
 - Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MiB und 600 Sekunden (10 Minuten); lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
 - Browser-Mikrofonaufnahme über getUserMedia/MediaRecorder mit manueller Start-/Stop-/Verwerfen-Steuerung; Aufnahmen werden nach dem Stoppen decodiert und lokal als Audio-Asset gespeichert (kein Upload).
-- WAV-Export des aktuell unterstützten 8-Takt-Arrangements.
-- MIDI-Export der vorhandenen Piano-Roll-/Pattern-Daten.
+- WAV-Export aller angezeigten Arrangement-Takte; der Mixdown wird weiterhin bei 180 Sekunden zum Speicherschutz abgewiesen.
+- MIDI-Export aller vorhandenen Piano-Roll-/Pattern-Daten über die vollständige Arrangement-Länge.
+- Audio-Clips können an jeder Position innerhalb der angezeigten Timeline platziert werden; beim Speichern, Wiederöffnen, Abspielen und Export bleibt ihre Taktposition erhalten.
 - Projekt-JSON, Autosave und ZIP-Projekttransfer mit tatsächlichen Audio-Binärdateien, SHA-256, Importvalidierung und Rollback.
 
 **Projekttransfer:** Im Audio-Dateien-Tab liegen Medien lokal in IndexedDB. Der Befehl „Projekt + Audio (ZIP)“ exportiert Projekt und referenzierte Audiodateien zusammen und stellt sie über den ZIP-Import wieder her. JSON allein enthält weiterhin keine Audio-Binärdaten.
@@ -42,7 +43,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Echte Vocal-Spuren, KI-Gesang, Duette, Gruppen/Chöre und persönliche Stimmgenerierung.
 - MIDI-Import und echtes externes MIDI-Hardware-I/O.
 - Vollständige Instrumenten-/Sample-/Soundfont-Bibliothek.
-- Mehrspurige Audio-/MIDI-Timeline ohne starres 8-Takt-Limit.
+- Mehrspurige Audio-/MIDI-Timeline über die 64-Takt-Grenze hinaus.
 - EQ, Kompressor, Gate, Limiter, Automation, umfassende Mastering-Kette und Undo/Redo.
 - Individuelle Sprach-/Dialektabnahme für Kurmanji, Sorani, Badini, Gorani, Hebräisch, Latein und weitere Sprachen.
 
