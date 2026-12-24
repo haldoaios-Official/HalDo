@@ -50,11 +50,17 @@ async function launch(page,appId,selector){
     window.HalDo.Launch({id:id,n:'HalDo '+id});
   },appId);
   const appWelcome=page.locator('#haldo-v161-welcome');
-  await page.waitForFunction(id=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
-  },appId,{timeout:10000});
-  await appWelcome.locator('.h161-button').click();
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy!=='os-startup-only'){
+    await page.waitForFunction(id=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
+    },appId,{timeout:10000});
+    await appWelcome.locator('.h161-button').click();
+    await appWelcome.waitFor({state:'detached',timeout:10000});
+  }else{
+    assert.equal(await appWelcome.count(),0,'Normal settings app launch must not repeat the full-screen OS Welcome.');
+  }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   const windowId=await target.evaluate(el=>{
