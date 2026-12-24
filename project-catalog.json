@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "9fae980eb918744f57857392926c8ef41684f202",
+    "commit": "8d9dd391251587d2f4453698b3466e813049ffe3",
     "ref": "main"
   },
-  "fileCount": 1044,
+  "fileCount": 1046,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 142,
-    "documentation": 91,
-    "loaded-in-shell": 47,
+    "quality-tooling": 143,
     "repository-source": 174,
-    "asset-unverified": 554,
     "standalone-entry": 23,
+    "documentation": 92,
+    "asset-unverified": 554,
+    "loaded-in-shell": 47,
     "main-entry": 1,
     "backend-scaffold": 3
   },
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5557
+      "size": 5863
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -900,6 +900,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3261
+    },
+    {
+      "path": "docs/HALDO_MEDIA_AI_PROVIDER_ARCHITECTURE.md",
+      "type": "Architektur-Dokumentation",
+      "area": "KI-Musik- und Videoproduktion",
+      "status": "documentation",
+      "size": 9386
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -1711,14 +1718,14 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 4940
+      "size": 7751
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 58074
+      "size": 75095
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -6313,6 +6320,13 @@
       "size": 11431
     },
     {
+      "path": "scripts/test-ai-video-generation.mjs",
+      "type": "Browser-Regressionstest",
+      "area": "KI-Video-Adapter",
+      "status": "quality-tooling",
+      "size": 11508
+    },
+    {
       "path": "scripts/test-anatomy-app-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6569,7 +6583,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 24523
+      "size": 27204
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -7311,7 +7325,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Jarvis Backend",
       "status": "backend-scaffold",
-      "size": 10532
+      "size": 12292
     },
     {
       "path": "wrangler.jsonc",
