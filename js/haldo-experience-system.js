@@ -548,6 +548,13 @@
       var target = item.target || queryMenuTarget(win, item.targetSelector || item.selector);
       var tabTarget = item.tabTarget || queryMenuTarget(win, item.tabSelector);
       var focusTarget = item.focusTarget || queryMenuTarget(win, item.focusSelector);
+      /* One physical control must produce one menu entry even when an older
+         app exposes it through both a data attribute and the app registry. */
+      if (entries.some(function(existing) {
+        return (target && (existing.target===target || existing.tabTarget===target || existing.focusTarget===target)) ||
+          (tabTarget && (existing.target===tabTarget || existing.tabTarget===tabTarget || existing.focusTarget===tabTarget)) ||
+          (focusTarget && (existing.target===focusTarget || existing.tabTarget===focusTarget || existing.focusTarget===focusTarget));
+      })) return;
       if (item.targetSelector && !target && !tabTarget && !item.tabSelector) return;
       if (item.focusSelector && !focusTarget && !tabTarget && !item.tabSelector) return;
       var enabled = item.enabled !== false && !menuTargetDisabled(target);
