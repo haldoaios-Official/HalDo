@@ -336,7 +336,14 @@ try {
   await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
   // Replace preset leftovers with an explicit, deterministic test instrument set.
-  for(const instrument of await musicRoot.locator('[data-song-instrument]:checked').all())await instrument.uncheck();
+  {
+    const checkedInstrumentIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const id of checkedInstrumentIds){
+      await musicRoot.locator('[data-song-instrument="'+id+'"]').uncheck();
+    }
+  }
   for(const id of ['tembur','daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
   const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
   assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
@@ -368,7 +375,14 @@ try {
   }));
   assert.deepEqual(initialLocalTonePlan,{lead:'plucked',leadInstrument:'tembur',chords:'wind',chordsInstrument:'duduk',percussion:'frame-drum',percussionInstrument:'daf'},
     'Selected Tembûr, Duduk and Daff must be routed to distinct plucked, wind and frame-drum synth profiles.');
-  for(const instrument of await musicRoot.locator('[data-song-instrument]:checked').all())await instrument.uncheck();
+  {
+    const checkedInstrumentIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const id of checkedInstrumentIds){
+      await musicRoot.locator('[data-song-instrument="'+id+'"]').uncheck();
+    }
+  }
   await musicRoot.locator('[data-song-instrument="erhu"]').check();
   const bowedTonePlan=await musicRoot.locator('[data-local-synth-plan]').evaluate(node=>({
     lead:node.getAttribute('data-local-lead-family'),leadInstrument:node.getAttribute('data-local-lead-instrument')
