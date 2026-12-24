@@ -7,6 +7,8 @@
   var STORE_KEY = 'haldo_video_studio_pro_v1';
   var MAX_CLIPS = 60;
   var MAX_PROJECT_BYTES = 2 * 1024 * 1024;
+  var MAX_AI_REFERENCE_BYTES = 25 * 1024 * 1024;
+  var MAX_AI_VIDEO_BYTES = 100 * 1024 * 1024;
 
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
   function cleanClipVolume(value) {
@@ -53,12 +55,25 @@
     var overlayTitle = String(meta.title || '').slice(0, 120);
     var titlePosition = meta.titlePosition === 'top' || meta.titlePosition === 'bottom' ? meta.titlePosition : 'center';
     var html = '<div id="' + rootId + '" class="hdvs-root"><style>' +
-      '.hdvs-root{height:100%;overflow:auto;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}.hdvs-hero{padding:14px;border:1px solid rgba(0,210,240,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,170,210,.16),rgba(110,75,210,.18));margin-bottom:10px}.hdvs-title{font-size:19px;font-weight:850}.hdvs-sub{font-size:11px;opacity:.72;margin-top:3px}.hdvs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.45;cursor:not-allowed}.hdvs-in{min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit}.hdvs-project{width:190px}.hdvs-stage{position:relative;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}.hdvs-card{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-weight:800;margin-bottom:8px}.hdvs-muted{font-size:11px;opacity:.68}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(140px,2fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-trim{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hdvs-trim input:not([type=range]){width:68px}.hdvs-trim input[type=range]{width:94px;accent-color:var(--accent,#00d5ed)}.hdvs-clip-volume{min-width:120px}.hdvs-audio-toggle{display:flex;align-items:center;gap:4px;white-space:nowrap}.hdvs-clip-volume output{font-variant-numeric:tabular-nums;color:var(--text,#eaf4ff)}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}.hdvs-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:7px}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-file{display:none}@media(max-width:680px){.hdvs-clip{grid-template-columns:1fr}.hdvs-grid2{grid-template-columns:1fr}.hdvs-root{padding:8px}.hdvs-project{width:145px}}' +
+      '.hdvs-root{height:100%;overflow:auto;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}.hdvs-hero{padding:14px;border:1px solid rgba(0,210,240,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,170,210,.16),rgba(110,75,210,.18));margin-bottom:10px}.hdvs-title{font-size:19px;font-weight:850}.hdvs-sub{font-size:11px;opacity:.72;margin-top:3px}.hdvs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.45;cursor:not-allowed}.hdvs-in{min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit}.hdvs-project{width:190px}.hdvs-stage{position:relative;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}.hdvs-card{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-weight:800;margin-bottom:8px}.hdvs-muted{font-size:11px;opacity:.68}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(140px,2fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-trim{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hdvs-trim input:not([type=range]){width:68px}.hdvs-trim input[type=range]{width:94px;accent-color:var(--accent,#00d5ed)}.hdvs-clip-volume{min-width:120px}.hdvs-audio-toggle{display:flex;align-items:center;gap:4px;white-space:nowrap}.hdvs-clip-volume output{font-variant-numeric:tabular-nums;color:var(--text,#eaf4ff)}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}.hdvs-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hdvs-ai-card summary{font-weight:850;cursor:pointer;list-style-position:inside}.hdvs-ai-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.hdvs-ai-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px}.hdvs-ai-fields textarea{width:100%;min-height:74px;resize:vertical}.hdvs-ai-fields .hdvs-ai-wide{grid-column:1/-1}.hdvs-ai-fields [hidden]{display:none!important}.hdvs-ai-status{min-height:18px;margin-top:8px;font-size:11px;color:var(--text,#eaf4ff);opacity:.86}.hdvs-ai-note{margin-top:7px;font-size:10px;opacity:.68}.hdvs-ai-generate{min-height:38px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:7px}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-file{display:none}@media(max-width:680px){.hdvs-clip{grid-template-columns:1fr}.hdvs-grid2{grid-template-columns:1fr}.hdvs-root{padding:8px}.hdvs-project{width:145px}}' +
       '</style><div class="hdvs-hero"><div class="hdvs-title">🎥 HalDo Video Studio Pro</div><div class="hdvs-sub">Multi-Clip Timeline · Schnitt/Trim · Clip-Audio-Mixer · Titel-Overlay · WebM-Export</div>' +
       '<div class="hdvs-row"><label>Projekt <input class="hdvs-in hdvs-project" id="hdvs-project-name" maxlength="80" value="' + esc(projectName) + '"></label>' +
       '<button class="hdvs-btn primary" id="hdvs-add">＋ Videos importieren</button><input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple>' +
       '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
       '<div class="hdvs-muted" style="margin-top:7px">Videodateien werden lokal im Browser verarbeitet. Für ein exportiertes Projekt müssen die Quelldateien beim nächsten Öffnen erneut importiert werden.</div></div>' +
+      '<details class="hdvs-card hdvs-ai-card" id="hdvs-ai-card" open><summary>✨ KI-Videoproduktion · Text, Bild oder Audio zu Video</summary>' +
+      '<div class="hdvs-muted" style="margin-top:7px">Erstelle einen neuen Clip aus deiner Beschreibung oder einer Bild-/Audio-Referenz. Ein verbundener KI-Dienst muss die Generierung serverseitig abschließen; fertige Clips werden anschließend in diese Timeline übernommen.</div>' +
+      '<div class="hdvs-ai-fields"><label class="hdvs-ai-wide" for="hdvs-ai-prompt">Szene / Prompt<textarea id="hdvs-ai-prompt" class="hdvs-in" maxlength="4000" rows="3" placeholder="Beschreibe Szene, Personen, Umgebung, Kamerafahrt, Bewegung, Licht und gewünschte Stimmung …"></textarea></label>' +
+      '<label for="hdvs-ai-mode">Generierungsart<select class="hdvs-in" id="hdvs-ai-mode"><option value="text-to-video">Text zu Video</option><option value="image-to-video">Bild animieren</option><option value="audio-to-video">Audio zu Video</option></select></label>' +
+      '<label for="hdvs-ai-duration">Clipdauer<select class="hdvs-in" id="hdvs-ai-duration"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden · Providerlimit prüfen</option></select></label>' +
+      '<label for="hdvs-ai-ratio">Bildformat<select class="hdvs-in" id="hdvs-ai-ratio"><option value="16:9">16:9 · Querformat</option><option value="9:16">9:16 · Hochformat</option><option value="1:1">1:1 · Quadrat</option></select></label>' +
+      '<label for="hdvs-ai-resolution">Auflösung<select class="hdvs-in" id="hdvs-ai-resolution"><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="2160p">4K · Providerlimit prüfen</option></select></label>' +
+      '<label class="hdvs-ai-wide" id="hdvs-ai-image-wrap" for="hdvs-ai-image" hidden>Referenzbild<input class="hdvs-in" id="hdvs-ai-image" type="file" accept="image/png,image/jpeg,image/webp"><span class="hdvs-muted">PNG, JPEG oder WebP · maximal 25 MiB</span></label>' +
+      '<label class="hdvs-ai-wide" id="hdvs-ai-audio-wrap" for="hdvs-ai-audio" hidden>Referenzton / Musik<input class="hdvs-in" id="hdvs-ai-audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac"><span class="hdvs-muted">Audio-Datei · maximal 25 MiB</span></label>' +
+      '<label class="hdvs-ai-wide" style="flex-direction:row;align-items:center"><input id="hdvs-ai-sync-audio" type="checkbox" checked> Synchronisiertes Audio erzeugen, sofern der Provider dies unterstützt</label></div>' +
+      '<div class="hdvs-row"><button class="hdvs-btn primary hdvs-ai-generate" id="hdvs-ai-generate" type="button" disabled>✨ KI-Video generieren</button></div>' +
+      '<div class="hdvs-ai-status" id="hdvs-ai-status" role="status" aria-live="polite">KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert, bis ein sicherer HalDo-Provider bereitsteht.</div>' +
+      '<div class="hdvs-ai-note">Referenzdateien werden nur nach deinem Klick an den ausdrücklich verbundenen HalDo-Dienst übergeben. Anbieter-Schlüssel bleiben serverseitig. Der Provider muss den fertigen Clip liefern; ein Warteschlangen-Token gilt nicht als fertiges Video.</div></details>' +
       '<div class="hdvs-stage"><video id="hdvs-preview" aria-label="Videovorschau" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
       '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-split" title="Ausgewählten Clip an der aktuellen Abspielkopfposition teilen" disabled>✂ Clip teilen</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
       '<div class="hdvs-progress" id="hdvs-progress" role="progressbar" aria-label="Videoexport-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" role="status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
@@ -84,6 +99,8 @@
       var playingIndex = -1;
       var advancing = false;
       var exporting = false;
+      var generatingVideo = false;
+      var aiGenerationController = null;
       var closed = false;
       var metadataSaveError = '';
       var observer = null;
@@ -125,11 +142,173 @@
           {id:'video-toggle-clip-mute',label:'Ausgewählten Clip stummschalten oder Ton aktivieren',category:'Audio-Mixer',hint:'Die Audiospur des ausgewählten Clips stummschalten oder wieder einschalten.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="muted"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-move-clip-up',label:'Ausgewählten Clip nach oben verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach oben setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="up"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>0;},disabledReason:'Wähle einen Clip außer dem ersten Timeline-Eintrag aus.'},
           {id:'video-move-clip-down',label:'Ausgewählten Clip nach unten verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach unten setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="down"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0&&selectedIndex()<clips.length-1;},disabledReason:'Wähle einen Clip außer dem letzten Timeline-Eintrag aus.'},
-          {id:'video-remove-selected-clip',label:'Ausgewählten Clip entfernen',category:'Timeline',hint:'Nur den aktuell ausgewählten lokalen Timeline-Clip entfernen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="remove"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0;},disabledReason:'Wähle zuerst einen Timeline-Clip aus.'}
+          {id:'video-remove-selected-clip',label:'Ausgewählten Clip entfernen',category:'Timeline',hint:'Nur den aktuell ausgewählten lokalen Timeline-Clip entfernen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="remove"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>=0;},disabledReason:'Wähle zuerst einen Timeline-Clip aus.'},
+          {id:'video-ai-generate',label:'KI-Video aus Text, Bild oder Audio generieren',category:'KI-Produktion',hint:'Ruft den verbundenen HalDo-Video-Provider auf und fügt das fertige Video in die Timeline ein.',targetSelector:'#hdvs-ai-generate',isEnabled:function(){return canGenerateAiVideo();},disabledReason:'Verbinde zuerst einen sicheren KI-Video-Dienst und vervollständige die Eingaben.'}
         ]);
       }
 
       function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
+      function getVideoAIService() {
+        var services = window.HalDoServices;
+        return services && services.video && typeof services.video.generateVideo === 'function' ? services.video : null;
+      }
+      function selectedAIMode() {
+        var field = root.querySelector('#hdvs-ai-mode');
+        return field ? field.value : 'text-to-video';
+      }
+      function canGenerateAiVideo() {
+        if (closed || exporting || generatingVideo || clips.length >= MAX_CLIPS) return false;
+        var api = getVideoAIService();
+        if (!api) return false;
+        var prompt = String(root.querySelector('#hdvs-ai-prompt')?.value || '').trim();
+        if (!prompt) return false;
+        var mode = selectedAIMode();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        if (mode === 'image-to-video' && (!image || !/^image\/(png|jpeg|webp)$/i.test(image.type) || image.size > MAX_AI_REFERENCE_BYTES)) return false;
+        if (mode === 'audio-to-video' && (!audio || !/^audio\//i.test(audio.type) || audio.size > MAX_AI_REFERENCE_BYTES)) return false;
+        return true;
+      }
+      function updateAiFields() {
+        var mode = selectedAIMode();
+        var imageWrap = root.querySelector('#hdvs-ai-image-wrap');
+        var audioWrap = root.querySelector('#hdvs-ai-audio-wrap');
+        if (imageWrap) imageWrap.hidden = mode !== 'image-to-video';
+        if (audioWrap) audioWrap.hidden = mode !== 'audio-to-video';
+      }
+      function updateAiControls() {
+        var button = root.querySelector('#hdvs-ai-generate');
+        var message = root.querySelector('#hdvs-ai-status');
+        if (!button || !message) return;
+        var api = getVideoAIService();
+        var mode = selectedAIMode();
+        var prompt = String(root.querySelector('#hdvs-ai-prompt')?.value || '').trim();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        button.disabled = !canGenerateAiVideo();
+        button.textContent = generatingVideo ? 'KI erstellt …' : '✨ KI-Video generieren';
+        if (generatingVideo) message.textContent = 'Der KI-Provider arbeitet. Der Clip wird erst nach Rückgabe und Browser-Decodierung importiert.';
+        else if (!api) message.textContent = 'KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert; HalDo zeigt keinen simulierten KI-Erfolg.';
+        else if (!prompt) message.textContent = 'Beschreibe zuerst deine Szene.';
+        else if (mode === 'image-to-video' && !image) message.textContent = 'Wähle ein Referenzbild für Bild-zu-Video.';
+        else if (mode === 'image-to-video' && !/^image\/(png|jpeg|webp)$/i.test(image.type)) message.textContent = 'Bitte ein PNG-, JPEG- oder WebP-Bild verwenden.';
+        else if (mode === 'audio-to-video' && !audio) message.textContent = 'Wähle eine Referenz-Audiodatei für Audio-zu-Video.';
+        else if (mode === 'audio-to-video' && !/^audio\//i.test(audio.type)) message.textContent = 'Bitte eine unterstützte Audio-Datei auswählen.';
+        else if ((image && image.size > MAX_AI_REFERENCE_BYTES) || (audio && audio.size > MAX_AI_REFERENCE_BYTES)) message.textContent = 'Die Referenzdatei ist größer als 25 MiB.';
+        else if (clips.length >= MAX_CLIPS) message.textContent = 'Das Projekt hat bereits die maximale Clip-Anzahl erreicht.';
+        else message.textContent = 'KI-Provider bereit. Deine Angaben werden erst nach dem Klick übertragen.';
+      }
+      async function normalizeGeneratedVideo(result, signal) {
+        if (!result || typeof result !== 'object') throw new Error('Der KI-Provider hat kein Videoergebnis geliefert.');
+        var blob = result.videoBlob instanceof Blob ? result.videoBlob : null;
+        var responseType = '';
+        if (!blob && typeof result.videoUrl === 'string') {
+          var target;
+          try { target = new URL(result.videoUrl, window.location.href); }
+          catch (error) { throw new Error('Der Provider hat eine ungültige Video-URL geliefert.'); }
+          if (target.origin !== window.location.origin) throw new Error('Video-Downloads sind nur über eine HalDo-URL erlaubt.');
+          var response = await fetch(target.href, {method:'GET',credentials:'same-origin',redirect:'error',signal:signal});
+          if (!response.ok) throw new Error('Der fertige KI-Clip konnte nicht heruntergeladen werden (HTTP ' + response.status + ').');
+          if (response.url && new URL(response.url).origin !== window.location.origin) throw new Error('Der Video-Download hat den HalDo-Origin verlassen.');
+          responseType = response.headers.get('Content-Type') || '';
+          var length = Number(response.headers.get('Content-Length') || 0);
+          if (length > MAX_AI_VIDEO_BYTES) throw new Error('Der generierte Video-Clip überschreitet 100 MiB.');
+          if (response.body && typeof response.body.getReader === 'function') {
+            var reader = response.body.getReader(), chunks = [], total = 0;
+            while (true) {
+              var part = await reader.read();
+              if (part.done) break;
+              total += part.value.byteLength;
+              if (total > MAX_AI_VIDEO_BYTES) {
+                try { await reader.cancel(); } catch (ignore) {}
+                throw new Error('Der generierte Video-Clip überschreitet 100 MiB.');
+              }
+              chunks.push(part.value);
+            }
+            blob = new Blob(chunks, {type:responseType});
+          } else {
+            blob = await response.blob();
+          }
+        }
+        if (!blob) throw new Error('Der Provider muss fertige Video-Bytes liefern. Ein Job- oder Warteschlangenstatus ist kein fertiger Clip.');
+        if (!blob.size || blob.size > MAX_AI_VIDEO_BYTES) throw new Error('Die Video-Datei ist leer oder überschreitet 100 MiB.');
+        var mime = String(result.mimeType || responseType || blob.type || '').split(';')[0].trim().toLowerCase();
+        if (!/^video\/(mp4|webm|quicktime|x-m4v)$/i.test(mime)) throw new Error('Der Provider hat kein unterstütztes Videoformat geliefert.');
+        var name = safeName(result.fileName || 'HalDo-KI-Video', 'HalDo-KI-Video');
+        if (!/\.(mp4|webm|mov|m4v)$/i.test(name)) name += mime === 'video/mp4' ? '.mp4' : mime === 'video/quicktime' ? '.mov' : '.webm';
+        return new File([blob], name, {type:mime});
+      }
+      async function generateAiVideo() {
+        if (!canGenerateAiVideo()) { updateAiControls(); return; }
+        var api = getVideoAIService();
+        var mode = selectedAIMode();
+        var image = root.querySelector('#hdvs-ai-image')?.files?.[0] || null;
+        var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
+        var controller = new AbortController();
+        aiGenerationController = controller;
+        generatingVideo = true;
+        updateAiControls();
+        try {
+          var request = {
+            mode:mode,
+            prompt:String(root.querySelector('#hdvs-ai-prompt').value || '').trim(),
+            durationSeconds:Number(root.querySelector('#hdvs-ai-duration').value) || 10,
+            aspectRatio:root.querySelector('#hdvs-ai-ratio').value,
+            resolution:root.querySelector('#hdvs-ai-resolution').value,
+            synchronizedAudio:!!root.querySelector('#hdvs-ai-sync-audio').checked,
+            referenceImage:mode === 'image-to-video' ? image : null,
+            referenceAudio:mode === 'audio-to-video' ? audio : null,
+            signal:controller.signal
+          };
+          var result = await api.generateVideo(request);
+          if (closed || controller.signal.aborted) return;
+          var file = await normalizeGeneratedVideo(result, controller.signal);
+          if (closed || controller.signal.aborted) return;
+          if (clips.length >= MAX_CLIPS) throw new Error('Das Projekt hat während der Generierung die maximale Clip-Anzahl erreicht.');
+          var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
+          clip.sourceId = clip.id;
+          clips.push(clip);
+          selectedId = clip.id;
+          renderClips();
+          messageText('KI-Video erhalten. Browser-Decodierung und Timeline-Import laufen …');
+          probeFile(file, clip, {
+            onLoaded:function(loadedClip){
+              if (closed) return;
+              messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: ' + loadedClip.name);
+              if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:'KI-Video: ' + loadedClip.name});
+            },
+            onError:function(errorText){
+              var failedIndex=clips.indexOf(clip);
+              if(failedIndex>=0)clips.splice(failedIndex,1);
+              if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
+              if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: ' + errorText);}
+            }
+          });
+        } catch (error) {
+          if (!closed && !controller.signal.aborted) {
+            var reason = String(error && error.message || error || 'Unbekannter Providerfehler');
+            messageText('KI-Generierung fehlgeschlagen: ' + reason);
+            say('KI-Video fehlgeschlagen: ' + reason);
+            if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'KI-Video: ' + reason});
+          }
+        } finally {
+          if (aiGenerationController === controller) aiGenerationController = null;
+          generatingVideo = false;
+          if (!closed) {
+            // Preserve a real success/error message written by the generation
+            // workflow; only refresh the action's enabled/busy presentation.
+            var activeButton = root.querySelector('#hdvs-ai-generate');
+            if (activeButton) {
+              activeButton.disabled = !canGenerateAiVideo();
+              activeButton.textContent = '✨ KI-Video generieren';
+            }
+          }
+        }
+      }
+      function messageText(value) {
+        var node = root.querySelector('#hdvs-ai-status');
+        if (node && !closed) node.textContent = String(value || '');
+      }
       function setProgress(value) {
         var percent = Math.round(clamp(Number(value) || 0, 0, 100));
         if (progress) progress.style.width = percent + '%';
@@ -235,7 +414,7 @@
         pending.filter(function (url, index, list) { return list.indexOf(url) === index; })
           .forEach(function (url) { try { URL.revokeObjectURL(url); } catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); } });
       }
-      function probeFile(file, existing) {
+      function probeFile(file, existing, callbacks) {
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0, volume:1, muted:false};
@@ -252,6 +431,14 @@
         probe.onloadedmetadata = function () {
           probe.onloadedmetadata = null;
           probe.onerror = null;
+          if (closed || !root.isConnected) {
+            clip.url = null; clip.file = null; clip.missing = true;
+            releaseObjectUrl(url);
+            var abandonedIndex = clips.indexOf(clip);
+            if (abandonedIndex >= 0) clips.splice(abandonedIndex, 1);
+            if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Studio wurde geschlossen.');
+            return;
+          }
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
@@ -264,10 +451,19 @@
           if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:clip.name});
           persist();
           renderClips();
+          if (callbacks && typeof callbacks.onLoaded === 'function') callbacks.onLoaded(clip);
         };
         probe.onerror = function () {
           probe.onloadedmetadata = null;
           probe.onerror = null;
+          if (closed || !root.isConnected) {
+            clip.url = null; clip.file = null; clip.missing = true;
+            releaseObjectUrl(url);
+            var abandonedIndex = clips.indexOf(clip);
+            if (abandonedIndex >= 0) clips.splice(abandonedIndex, 1);
+            if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Studio wurde geschlossen.');
+            return;
+          }
           clip.missing = true;
           clip.url = null;
           releaseObjectUrl(url);
@@ -276,6 +472,7 @@
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'Datei kann nicht decodiert werden: ' + clip.name});
           renderClips();
+          if (callbacks && typeof callbacks.onError === 'function') callbacks.onError('Datei kann nicht decodiert werden: ' + clip.name);
         };
         probe.src = url;
         probe.load();
@@ -539,6 +736,7 @@
         if (!button) { say('Exportoberfläche ist nicht verfügbar.'); return; }
         exporting = true;
         button.disabled = true;
+        updateAiControls();
         stopPreview();
         if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','rendering',{detail:valid.length + ' Clip(s) werden als WebM gerendert.'});
         var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
@@ -663,6 +861,7 @@
           if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
           button.disabled = false;
+          updateAiControls();
           setProgress(0);
           if (exportAbortController === exportController) exportAbortController = null;
         }
@@ -734,6 +933,20 @@
       root.querySelector('#hdvs-stop').addEventListener('click', function () { stopPreview(); say('Wiedergabe gestoppt.'); });
       root.querySelector('#hdvs-split').addEventListener('click', splitSelectedClipAtPlayhead);
       root.querySelector('#hdvs-export').addEventListener('click', exportVideo);
+      var aiModeField = root.querySelector('#hdvs-ai-mode');
+      var aiPromptField = root.querySelector('#hdvs-ai-prompt');
+      var aiImageField = root.querySelector('#hdvs-ai-image');
+      var aiAudioField = root.querySelector('#hdvs-ai-audio');
+      var aiGenerateButton = root.querySelector('#hdvs-ai-generate');
+      function onVideoServicesChanged() { updateAiControls(); }
+      aiModeField.addEventListener('change',function(){updateAiFields();updateAiControls();});
+      aiPromptField.addEventListener('input',updateAiControls);
+      aiImageField.addEventListener('change',updateAiControls);
+      aiAudioField.addEventListener('change',updateAiControls);
+      aiGenerateButton.addEventListener('click',generateAiVideo);
+      window.addEventListener('haldo:services:changed',onVideoServicesChanged);
+      updateAiFields();
+      updateAiControls();
       root.querySelector('#hdvs-project-name').addEventListener('change', persist);
       root.querySelector('#hdvs-title-text').addEventListener('input', function () { updateOverlay(); persist(); });
       root.querySelector('#hdvs-title-position').addEventListener('change', function () { updateOverlay(); persist(); });
@@ -818,6 +1031,8 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
+            if (aiGenerationController) { try { aiGenerationController.abort(); } catch (e) {} aiGenerationController = null; }
+            window.removeEventListener('haldo:services:changed', onVideoServicesChanged);
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
             stopPreview();
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
