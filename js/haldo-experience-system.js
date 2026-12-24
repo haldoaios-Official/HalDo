@@ -80,6 +80,7 @@
         if (typeof item.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(item.accentColor)) clean.accentColor = item.accentColor.toLowerCase();
         if (item.windowDock === "global" || item.windowDock === "floating" || item.windowDock === "left" || item.windowDock === "right") clean.windowDock = item.windowDock;
         if (item.windowRail === "global" || item.windowRail === "left" || item.windowRail === "right") clean.windowRail = item.windowRail;
+        if (item.navigationMode === "compact" || item.navigationMode === "expanded") clean.navigationMode = item.navigationMode;
         if (Object.keys(clean).length) cleanOverrides[key] = clean;
       });
       return {
@@ -265,7 +266,8 @@
       fontFamily: override.fontFamily && override.fontFamily !== "global" ? override.fontFamily : "global",
       fontSize: override.fontSize && override.fontSize !== "global" ? override.fontSize : "global",
       iconSize: override.iconSize && override.iconSize !== "global" ? override.iconSize : "global",
-      accentColor: typeof override.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(override.accentColor) ? override.accentColor : ""
+      accentColor: typeof override.accentColor === "string" && /^#[0-9a-f]{6}$/i.test(override.accentColor) ? override.accentColor : "",
+      navigationMode: override.navigationMode === "expanded" ? "expanded" : "compact"
     };
   }
   function saveAppSettings(key, partial) {
@@ -298,6 +300,11 @@
     if (Object.prototype.hasOwnProperty.call(partial,"windowRail")) {
       if (partial.windowRail === "global" || partial.windowRail === "") delete next.windowRail;
       else if (partial.windowRail === "left" || partial.windowRail === "right") next.windowRail = partial.windowRail;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"navigationMode")) {
+      if (partial.navigationMode === "global" || partial.navigationMode === "") delete next.navigationMode;
+      else if (partial.navigationMode === "compact" || partial.navigationMode === "expanded") next.navigationMode = partial.navigationMode;
       else return false;
     }
     if (Object.prototype.hasOwnProperty.call(partial,"fontFamily")) {
@@ -341,6 +348,209 @@
     }
     refreshAppWindows(key);
     return true;
+  }
+  function compactNavigationProfile(win) {
+    if (!win || !win.querySelector) return "";
+    if (win.querySelector(".hdms-shell[data-hdms-shell]")) return "music-studio";
+    if (win.querySelector(".hkitt-layout[data-kitt-workspace]")) return "car-kitt-ai-pro";
+    return "";
+  }
+  function applyCompactNavigation(win) {
+    if (!win) return false;
+    var profile = compactNavigationProfile(win);
+    if (!profile) {
+      delete win.dataset.hdeNavigationMode;
+      return false;
+    }
+    var mode = getAppSettings(appKeyForWindow(win)).navigationMode;
+    win.dataset.hdeNavigationMode = mode === "expanded" ? "expanded" : "compact";
+    win.dataset.hdeCompactNavigationProfile = profile;
+    return true;
+  }
+  function appMenuLabel(node) {
+    if (!node) return "";
+    var labelled = node.getAttribute && (node.getAttribute("aria-label") || node.getAttribute("title"));
+    if (labelled && labelled.trim()) return labelled.trim();
+    var preferred = node.querySelector && node.querySelector(".hkitt-nav-label,.hdms-nav-label,[data-app-menu-label],strong");
+    var value = preferred ? preferred.textContent : node.textContent;
+    return String(value || "").replace(/\s+/g," ").trim();
+  }
+  function menuSection(panel, label) {
+    var section = document.createElement("section");
+    section.className = "hde-app-menu-section";
+    section.setAttribute("data-hde-menu-section","");
+    var heading = document.createElement("div");
+    heading.className = "hde-app-menu-section-title";
+    heading.textContent = label;
+    section.appendChild(heading);
+    panel.appendChild(section);
+    return section;
+  }
+  function menuItem(section, label, description, kind, index, disabled) {
+    var item = document.createElement("button");
+    item.type = "button";
+    item.className = "hde-app-menu-item";
+    item.setAttribute("data-hde-menu-search-item","");
+    item.setAttribute("data-hde-menu-kind",kind);
+    item.setAttribute("data-hde-menu-index",String(index));
+    if (disabled) item.disabled = true;
+    var title = document.createElement("span");
+    title.className = "hde-app-menu-item-title";
+    title.textContent = label || "Unbenannte Funktion";
+    item.appendChild(title);
+    if (description) {
+      var detail = document.createElement("small");
+      detail.className = "hde-app-menu-item-description";
+      detail.textContent = description;
+      item.appendChild(detail);
+    }
+    section.appendChild(item);
+    return item;
+  }
+  function menuNavigationGroups(win) {
+    var groups = [], seen = new Set();
+    var sources = Array.prototype.slice.call(win.querySelectorAll('nav[aria-label],nav[role="tablist"],[data-hde-app-menu-source]'));
+    sources.forEach(function (source) {
+      if (source.closest("[data-hde-window-menu-panel]") || source.closest("[hidden]") || source.getAttribute("aria-hidden") === "true") return;
+      var targets = Array.prototype.slice.call(source.querySelectorAll('button[data-tab],button[role="tab"],button[data-view],button[data-section],a[href]'));
+      var items = [];
+      targets.forEach(function (target) {
+        if (target.closest("[hidden]") || target.getAttribute("aria-hidden") === "true") return;
+        var label = appMenuLabel(target);
+        if (!label) return;
+        var identity = String(target.getAttribute("data-tab") || target.getAttribute("data-view") || target.getAttribute("data-section") || target.getAttribute("href") || label).toLowerCase();
+        if (seen.has(identity)) return;
+        seen.add(identity);
+        var detailNode = target.querySelector("small,.hkitt-nav-sub,[data-app-menu-description]");
+        var detail = detailNode ? String(detailNode.textContent || "").trim() : "";
+        items.push({target:target,label:label,description:detail});
+      });
+      if (items.length) groups.push({label:source.getAttribute("aria-label") || "Arbeitsbereiche",items:items});
+    });
+    return groups;
+  }
+  function menuActionItems(win) {
+    return Array.prototype.slice.call(win.querySelectorAll("[data-hde-app-menu-item]")).filter(function (node) {
+      return !node.closest("[data-hde-window-menu-panel]") && !node.closest("[hidden]") &&
+        (node.tagName === "BUTTON" || node.tagName === "A") &&
+        node.getAttribute("aria-hidden") !== "true";
+    });
+  }
+  function buildWindowMenu(win, panel) {
+    if (!win || !panel) return;
+    var key = appKeyForWindow(win);
+    var titleNode = win.querySelector(".win-title,.win-title-pro,.titlebar .title,.haldo-win-title");
+    var appTitle = titleNode ? String(titleNode.textContent || "").replace(/\s+/g," ").trim() : key;
+    panel.replaceChildren();
+    panel.__hdeNavigationTargets = [];
+    panel.__hdeActionTargets = [];
+
+    var identity = document.createElement("div");
+    identity.className = "hde-app-menu-identity";
+    var photoLibrary = H.PersonalPhotoLibrary;
+    if (photoLibrary && typeof photoLibrary.getForApp === "function") {
+      var photo = photoLibrary.getForApp(key);
+      if (photo) {
+        var image = document.createElement("img");
+        image.className = "hde-app-menu-photo";
+        image.alt = photo.alt || "Persönliches HalDo-Porträt";
+        image.setAttribute("data-avatar-photo","");
+        image.setAttribute("data-avatar-app",key);
+        image.setAttribute("data-personal-photo","");
+        image.setAttribute("data-personal-photo-decorative","true");
+        image.src = photo.src;
+        identity.appendChild(image);
+      }
+    }
+    var identityCopy = document.createElement("div");
+    identityCopy.className = "hde-app-menu-identity-copy";
+    var welcome = document.createElement("strong");
+    welcome.textContent = "Willkommen bei " + appTitle;
+    var subtitle = document.createElement("small");
+    subtitle.textContent = "App-Funktionen, Arbeitsbereiche und persönliche Identität";
+    identityCopy.appendChild(welcome);
+    identityCopy.appendChild(subtitle);
+    identity.appendChild(identityCopy);
+
+    var photoSelect = document.createElement("select");
+    photoSelect.className = "hde-app-menu-photo-select";
+    photoSelect.setAttribute("aria-label","Persönliches Bild für diese App auswählen");
+    photoSelect.setAttribute("data-hde-menu-photo-select","");
+    if (photoLibrary && typeof photoLibrary.list === "function") {
+      var currentPhoto = photoLibrary.getForApp(key);
+      photoLibrary.list().forEach(function (asset) {
+        var option = document.createElement("option");
+        option.value = asset.id;
+        option.textContent = asset.label;
+        option.selected = !!currentPhoto && currentPhoto.id === asset.id;
+        photoSelect.appendChild(option);
+      });
+      if (photoSelect.options.length) identity.appendChild(photoSelect);
+    }
+    panel.appendChild(identity);
+
+    var searchWrap = document.createElement("label");
+    searchWrap.className = "hde-app-menu-search";
+    var searchLabel = document.createElement("span");
+    searchLabel.textContent = "Funktionen suchen";
+    var search = document.createElement("input");
+    search.type = "search";
+    search.placeholder = "Arbeitsbereich oder Aktion …";
+    search.setAttribute("aria-label","App-Funktionen durchsuchen");
+    search.setAttribute("data-hde-menu-search","");
+    searchWrap.appendChild(searchLabel);
+    searchWrap.appendChild(search);
+    panel.appendChild(searchWrap);
+
+    var groups = menuNavigationGroups(win);
+    if (groups.length) {
+      var navigation = menuSection(panel,"Arbeitsbereiche");
+      groups.forEach(function (group) {
+        var groupLabel = document.createElement("div");
+        groupLabel.className = "hde-app-menu-group-label";
+        groupLabel.textContent = group.label;
+        navigation.appendChild(groupLabel);
+        group.items.forEach(function (entry) {
+          var index = panel.__hdeNavigationTargets.push(entry.target) - 1;
+          var active = entry.target.classList.contains("active") ||
+            entry.target.getAttribute("aria-selected") === "true" ||
+            entry.target.getAttribute("aria-pressed") === "true";
+          var item = menuItem(navigation,entry.label,entry.description,"navigation",index,!!entry.target.disabled);
+          item.setAttribute("aria-current",active ? "page" : "false");
+        });
+      });
+    }
+
+    var commands = menuActionItems(win);
+    if (commands.length) {
+      var actions = menuSection(panel,"Funktionen");
+      commands.forEach(function (target) {
+        var index = panel.__hdeActionTargets.push(target) - 1;
+        var label = target.getAttribute("data-hde-app-menu-label") || appMenuLabel(target);
+        var description = target.getAttribute("data-hde-app-menu-description") || "";
+        var disabled = !!target.disabled || target.getAttribute("aria-disabled") === "true";
+        menuItem(actions,label,description,"action",index,disabled);
+      });
+    }
+
+    var view = menuSection(panel,"Ansicht und Fenster");
+    if (compactNavigationProfile(win)) {
+      var compact = win.dataset.hdeNavigationMode !== "expanded";
+      menuItem(view,compact ? "Seitenleiste einblenden" : "Navigation kompakt anzeigen",
+        compact ? "Die App-Navigation bleibt über dieses Menü erreichbar." : "Die breite linke Leiste wird ausgeblendet und der Arbeitsbereich erweitert.",
+        "navigation-mode",0,false);
+    }
+    menuItem(view,"Darstellung dieser App","Farben, Schrift, Dichte, Fenstergröße und persönliches Design.","display",0,false);
+    menuItem(view,"Fenster nach vorn holen","Dieses Fenster vor andere HalDo-Fenster legen.","window",0,false).setAttribute("data-hde-window-action","front");
+    menuItem(view,"Arbeitsfläche anpassen","Fenster an den verfügbaren Bildschirmbereich anpassen.","window",0,false).setAttribute("data-hde-window-action","fit");
+
+    if (!groups.length && !commands.length) {
+      var empty = document.createElement("p");
+      empty.className = "hde-app-menu-empty";
+      empty.textContent = "Für diese App sind noch keine eigenen Arbeitsbereiche oder Zusatzaktionen registriert. Die Fenster- und Darstellungsfunktionen bleiben verfügbar.";
+      panel.appendChild(empty);
+    }
+    if (photoLibrary && typeof photoLibrary.sync === "function") photoLibrary.sync(panel,key);
   }
   function applyWindowSettings(win) {
     if (!win || !win.style) return;
@@ -396,6 +606,7 @@
     else delete win.dataset.haldoAppWindowDock;
     if (override.windowRail && override.windowRail !== "global") win.dataset.haldoAppWindowRail = override.windowRail;
     else delete win.dataset.haldoAppWindowRail;
+    applyCompactNavigation(win);
     win.dataset.haldoWindowDock = override.windowDock && override.windowDock !== "global" ? override.windowDock : settings.windowDock;
     win.dataset.haldoWindowRail = override.windowRail && override.windowRail !== "global" ? override.windowRail : settings.windowRail;
     return key;
