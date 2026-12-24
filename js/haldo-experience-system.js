@@ -537,6 +537,42 @@
     win.style.zIndex=String(highest+1);
     return true;
   }
+  function inactiveTabTargetForMenuAction(win,node) {
+    var ancestor=node&&node.parentElement;
+    while(ancestor&&ancestor!==win){
+      var style=window.getComputedStyle(ancestor);
+      var hidden=ancestor.hidden||ancestor.getAttribute("aria-hidden")==="true"||
+        style.display==="none"||style.visibility==="hidden";
+      if(hidden){
+        var tabs=Array.prototype.slice.call(win.querySelectorAll("[role='tab'],[data-tab]"));
+        var panelId=ancestor.id;
+        var labelledBy=(ancestor.getAttribute("aria-labelledby")||"").split(/\s+/).filter(Boolean);
+        var tab=tabs.find(function(candidate){
+          return (panelId&&candidate.getAttribute("aria-controls")===panelId)||
+            (candidate.id&&labelledBy.indexOf(candidate.id)>=0);
+        });
+        if(!tab){
+          var routeKey=ancestor.getAttribute("data-view")||ancestor.getAttribute("data-tab-panel");
+          if(routeKey)tab=tabs.find(function(candidate){return candidate.getAttribute("data-tab")===routeKey;});
+        }
+        if(!tab){
+          Array.prototype.some.call(ancestor.attributes,function(attribute){
+            var match=attribute.name.match(/^data-(.+)-panel$/);
+            if(!match)return false;
+            var tabAttribute="data-"+match[1]+"-tab";
+            tab=tabs.find(function(candidate){return candidate.getAttribute(tabAttribute)===attribute.value;});
+            return !!tab;
+          });
+        }
+        if(!tab||menuTargetDisabled(tab)||tab.hidden||tab.getAttribute("aria-hidden")==="true")return null;
+        return tab;
+      }
+      ancestor=ancestor.parentElement;
+    }
+    return null;
+  }
+
+
   function buildAppMenuEntries(win) {
     var appId = menuAppId(win), entries = [], seen = Object.create(null);
     function push(item) {
@@ -627,18 +663,20 @@
 
     (APP_MENU_REGISTRY[appId] || []).forEach(push);
 
-    /* Visible, labelled app buttons are safe, real quick actions by default.
-       Existing tabs, explicit registrations and window chrome are excluded so
-       the shared menu can cover older apps without requiring a second registry. */
+    /* Visible buttons and buttons inside a tab panel that can be opened.
+       A hidden target is included only when a real ARIA/data-tab control can
+       reveal its panel; unrelated hidden or inaccessible actions stay out. */
     Array.prototype.forEach.call(win.querySelectorAll("button,[role='button']"), function(node) {
-      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[hidden],[aria-hidden='true']")) return;
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
       if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='min'],[data-act='maximize'],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-max,.wc-close,.win-btn.min,.win-btn.max,.win-btn.close")) return;
       if (entries.some(function(entry) {
         return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
       })) return;
-      if (node.hidden) return;
+      if (node.hidden||node.getAttribute("aria-hidden")==="true") return;
       var style=window.getComputedStyle(node);
-      if(style.display==="none"||style.visibility==="hidden"||!node.getClientRects().length)return;
+      var visible=style.display!=="none"&&style.visibility!=="hidden"&&node.getClientRects().length>0;
+      var tabRoute=visible?null:inactiveTabTargetForMenuAction(win,node);
+      if(!visible&&!tabRoute)return;
       var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
       if(!label||!/[\p{L}\p{N}]/u.test(label))return;
       var categoryNode=node.closest("[data-hde-menu-category]");
@@ -650,10 +688,12 @@
         category:category,
         hint:node.getAttribute("aria-description")||node.getAttribute("title")||"",
         target:node,
+        tabTarget:tabRoute,
         enabled:!disabled,
         disabledReason:node.getAttribute("data-hde-disabled-reason")||(disabled?"Diese App-Aktion ist derzeit deaktiviert.":"")
       });
     });
+
 
     /* Common window commands are part of the same searchable A–Z menu. */
     push({id:"window:front",label:"Fenster nach vorn holen",category:"Fenster",hint:"Dieses App-Fenster aktivieren",type:"system",action:"front"});
