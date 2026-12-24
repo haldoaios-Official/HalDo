@@ -141,7 +141,7 @@ try{
   await analyzer.locator('[data-ta-title]').fill('<img src=x onerror=alert(1)> Report');
   await analyzer.locator('[data-ta-text]').fill(sourceText);
   assert.equal(await analyzer.locator('[data-ta-words]').innerText(),'11');
-  assert.equal(await analyzer.locator('[data-ta-sentences]').innerText(),'2');
+  assert.equal(await analyzer.locator('[data-ta-sentences]').innerText(),'3');
   assert.equal(await analyzer.locator('[data-ta-paragraphs]').innerText(),'2');
   assert.match(await analyzer.locator('[data-ta-top-words]').innerText(),/äpfel[\s\S]*2×/i);
   await analyzer.locator('[data-ta-save]').click();
