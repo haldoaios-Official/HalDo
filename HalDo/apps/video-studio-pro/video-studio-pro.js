@@ -367,6 +367,10 @@
           mediaSource.connect(audioGain);
           audioGain.connect(audioContext.destination);
           audioGain.connect(audioDestination);
+          // Once routed through Web Audio, the per-clip gain node is the single
+          // volume authority; do not apply the same attenuation twice.
+          video.muted = false;
+          video.volume = 1;
           applyClipAudioSettings(selectedClip());
           return audioDestination;
         } catch (e) { return null; }
