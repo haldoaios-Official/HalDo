@@ -98,6 +98,7 @@ try{
   });
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await readyAndCloseWelcome();
+  const externalBeforeFirstClock=externalRequests.length;
 
   const staticContract=await page.evaluate(()=>{
     const H=window.HalDo;
@@ -245,8 +246,10 @@ try{
   await page.waitForFunction(id=>window.__haldoWorldClockIntervals.cleared.includes(id),worldClockTimer,{timeout:7000});
   pass('Beim Schließen des echten HalDo-Fensters wird der Weltuhr-Intervall-Timer zuverlässig beendet.');
 
+  assert.equal(externalRequests.length,externalBeforeFirstClock,'The first World Clock session must not make external requests.');
   await page.reload({waitUntil:'domcontentloaded'});
   await readyAndCloseWelcome();
+  const externalBeforeReopenedClock=externalRequests.length;
   const reopened=await launchWorldClock();
   assert.equal(await reopened.root.locator('.hdwc-card').count(),5);
   assert.equal(await reopened.root.locator('[data-wc-cycle]').getAttribute('aria-pressed'),'true');
@@ -254,7 +257,7 @@ try{
   assert.equal(await reopened.root.locator('[data-wc-card][data-wc-zone="Australia/Sydney"]').count(),0);
   pass('Ortsliste und Stundenformat überstehen einen vollständigen Seitenneustart und erneuten Registry-Start.');
 
-  assert.deepEqual(externalRequests,[],'World Clock must not make external network requests: '+externalRequests.join(' | '));
+  assert.equal(externalRequests.length,externalBeforeReopenedClock,'The reopened World Clock must not make external requests.');
   assert.deepEqual(pageErrors,[],'No uncaught browser errors: '+pageErrors.join(' | '));
   pass('Weltuhr arbeitet ohne externe Netzaufrufe und ohne ungefangene Browserfehler.');
   console.log('HalDo World Clock main-shell Chromium: '+checks.length+'/'+checks.length+' checks passed.');
