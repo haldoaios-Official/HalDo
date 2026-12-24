@@ -404,12 +404,52 @@ function chunkUrl(chunk, assetBaseUrl, compressed) {
 export async function fetchHumanAtlasManifest(url, options = {}) {
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   if (typeof fetchImpl !== 'function') throw new Error('Fetch is unavailable; the Human-Atlas manifest cannot be loaded.');
-  const response = await fetchImpl(url, { cache: 'no-cache', signal: options.signal });
-  if (!response?.ok) throw new Error('Human-Atlas manifest request failed' + (response?.status ? ' (' + response.status + ')' : '') + '.');
-  const atlas = await response.json();
-  const validation = validateHumanAtlasManifest(atlas);
-  if (!validation.valid) throw new Error('Invalid Human-Atlas manifest: ' + validation.errors.join('; '));
-  return atlas;
+  const signal = options.signal;
+  const retries = Number.isInteger(options.retries)
+    ? Math.max(0, Math.min(3, options.retries))
+    : 2;
+  const retryDelayMs = Number.isFinite(options.retryDelayMs)
+    ? Math.max(0, Math.min(2000, options.retryDelayMs))
+    : 250;
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (signal?.aborted) {
+      const error = new Error('The Human-Atlas manifest request was aborted.');
+      error.name = 'AbortError';
+      throw error;
+    }
+
+    try {
+      const response = await fetchImpl(url, { cache: 'no-cache', signal });
+      if (!response?.ok) {
+        const status = Number(response?.status) || 0;
+        const retryable = status === 408 || status === 429 || status === 500 ||
+          status === 502 || status === 503 || status === 504;
+        const error = new Error('Human-Atlas manifest request failed' + (status ? ' (' + status + ')' : '') + '.');
+        if (!retryable || attempt >= retries) throw error;
+        lastError = error;
+      } else {
+        const atlas = await response.json();
+        const validation = validateHumanAtlasManifest(atlas);
+        if (!validation.valid) throw new Error('Invalid Human-Atlas manifest: ' + validation.errors.join('; '));
+        return atlas;
+      }
+    } catch (error) {
+      if (signal?.aborted || error?.name === 'AbortError') throw error;
+      // Only transient network exceptions are retried. Schema, provenance and
+      // source-coordinate validation errors must remain hard failures.
+      const transientNetworkError = error instanceof TypeError;
+      if (!transientNetworkError || attempt >= retries) throw error;
+      lastError = error;
+    }
+
+    if (attempt < retries) {
+      await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+    }
+  }
+
+  throw lastError || new Error('Human-Atlas manifest request failed.');
 }
 
 export async function fetchHumanAtlasChunk(atlas, chunkIndex, options = {}) {

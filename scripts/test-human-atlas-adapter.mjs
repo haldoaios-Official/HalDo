@@ -360,6 +360,62 @@ const fetchImpl = async (url) => {
 
 const loadedManifest = await fetchHumanAtlasManifest(manifestUrl, { fetchImpl });
 assert.equal(loadedManifest.parts[0].id, 'FJ3176');
+
+// The production manifest is hosted upstream. Retry only transient network and
+// HTTP failures; invalid source/schema data remains a hard error.
+{
+  let attempts = 0;
+  const retried = await fetchHumanAtlasManifest(manifestUrl, {
+    retries: 2,
+    retryDelayMs: 0,
+    fetchImpl: async () => {
+      attempts += 1;
+      if (attempts === 1) return new Response('temporarily unavailable', { status: 503 });
+      return new Response(JSON.stringify(maleEdition), {
+        status: 200,
+        headers: { 'content-type': 'application/json' }
+      });
+    }
+  });
+  assert.equal(attempts, 2, 'A temporary upstream 503 must be retried once.');
+  assert.equal(retried.parts[0].id, 'FJ3176');
+
+  let networkAttempts = 0;
+  await assert.rejects(() => fetchHumanAtlasManifest(manifestUrl, {
+    retries: 2,
+    retryDelayMs: 0,
+    fetchImpl: async () => {
+      networkAttempts += 1;
+      throw new TypeError('NetworkError: transient upstream disconnect');
+    }
+  }), /NetworkError: transient upstream disconnect/);
+  assert.equal(networkAttempts, 3, 'A transient network failure gets two bounded retries.');
+
+  let notFoundAttempts = 0;
+  await assert.rejects(() => fetchHumanAtlasManifest(manifestUrl, {
+    retries: 2,
+    retryDelayMs: 0,
+    fetchImpl: async () => {
+      notFoundAttempts += 1;
+      return new Response('not found', { status: 404 });
+    }
+  }), /manifest request failed \(404\)/);
+  assert.equal(notFoundAttempts, 1, 'Permanent HTTP 404 responses must not be retried.');
+
+  const abortController = new AbortController();
+  abortController.abort();
+  let abortedAttempts = 0;
+  await assert.rejects(() => fetchHumanAtlasManifest(manifestUrl, {
+    retries: 2,
+    retryDelayMs: 0,
+    signal: abortController.signal,
+    fetchImpl: async () => {
+      abortedAttempts += 1;
+      throw new TypeError('Should not be reached');
+    }
+  }), error => error?.name === 'AbortError');
+  assert.equal(abortedAttempts, 0, 'An already-aborted manifest request must not fetch or retry.');
+}
 const loadedChunk = await fetchHumanAtlasChunk(loadedManifest, 0, {
   assetBaseUrl,
   fetchImpl,

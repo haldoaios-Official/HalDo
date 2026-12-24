@@ -485,13 +485,15 @@ try {
   await musicRoot.locator('[data-tab="song"]').click();
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
   await liveMusicWorld.waitFor({state:'visible'});
-  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),5,
-    'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
-  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
-    'The Music Studio Cyborg card must show the personal portrait.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),6,
+    'Music Live Production World must show microphone, personal photo performer, composer, musicians, producer and HalDo Cyborg.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]').count(),1,
+    'The Music Studio performer card must show the personal portrait.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),0,
+    'The Cyborg coordination role must not duplicate the personal performer portrait.');
   assert.equal(await liveMusicWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
     'The shared music stage must retain the original HalDo logo.');
-  const musicCrewPhoto=liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  const musicCrewPhoto=liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
   await musicCrewPhoto.evaluate(image=>image.decode());
   assert.equal(await musicCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
   assert.ok(await musicCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
@@ -524,6 +526,11 @@ try {
     avatarMode:'cyborg'
   });
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
+  const stagePerformerPhoto=liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"] [data-hldp-role-card="performer"] img[data-avatar-photo]')?.dataset.personalPhotoId==='selfie');
+  await stagePerformerPhoto.evaluate(image=>image.decode());
+  assert.ok(await stagePerformerPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-selfie.webp')),
+    'The music stage performer must follow the artist profile photo choice through the shared photo library.');
   await musicRoot.locator('[data-living-avatar-open]').click();
   const personalArtistAvatar=page.locator('[data-avatar-persona-root]').last();
   await personalArtistAvatar.waitFor({state:'visible',timeout:10000});
@@ -533,6 +540,24 @@ try {
     'The selected personal selfie must load from the real Pages-compatible asset path.');
   const personalAvatarStage=personalArtistAvatar.locator('[data-avatar-stage]');
   assert.equal(await personalAvatarStage.getAttribute('data-avatar-persona'),'cyborg');
+  await page.evaluate(()=>{
+    window.HalDo.LivingAvatar.setState('performing');
+    window.HalDo.LiveProductionWorld.publish('music','performing',{detail:'Test: generierter Song wird wiedergegeben.'});
+  });
+  await personalAvatarStage.waitFor({state:'visible'});
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-state'),'performing',
+    'The canonical personal photo avatar must enter the performing state when its generated song plays.');
+  assert.equal(await liveMusicWorld.getAttribute('data-hldp-identity-state'),'performing',
+    'The shared music stage must receive the performing activity event.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true,
+    'The personal photo performer must become visibly active during generated-song playback.');
+  assert.match(await liveMusicWorld.locator('[data-hldp-status]').innerText(),/Foto-Performer/);
+  await page.evaluate(()=>{
+    window.HalDo.LivingAvatar.setState('idle');
+    window.HalDo.LiveProductionWorld.publish('music','ready',{detail:'Test: Songwiedergabe beendet.'});
+  });
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-state'),'idle',
+    'The personal avatar must return to idle when generated-song playback stops.');
   const personalAvatarWindowId=await personalArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(personalAvatarWindowId,'The artist avatar must open through the shared window manager.');
   await page.locator('.win-pro[id="'+personalAvatarWindowId+'"] .wc-close').click();

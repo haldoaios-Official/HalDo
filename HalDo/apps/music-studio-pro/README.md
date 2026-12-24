@@ -127,3 +127,28 @@ Der vollständige Katalog, die fachlichen Abgrenzungen und die Quellen stehen in
 **Auch Percussion-Auswahl wirkt lokal:** Daff/Def/Rahmentrommel verwenden ein anderes generisches Drum-Profil als Tabla oder Darbuka; Großtrommel-Einträge wie Davul/Tapan bekommen eine längere, tiefere Hüllkurve. Das verändert die vorhandenen Kick-/Noise-Oszillatoren und Filter. Es sind weiterhin algorithmische Drum-Näherungen, keine Daff-/Tabla-/Darbuka-Aufnahmen.
 
 **MIDI-Export:** Die Songauswahl wird auch in Standard-MIDI mitgenommen: General-MIDI-Program-Changes für Lead, Chords, Bass, Voice und Piano sowie Drum-Map-Noten für die ausgewählte Percussion-Familie. UTF-8-Tracknamen und Track-Textmetadaten bewahren den Instrumentnamen und benennen GM-Zuordnungen ausdrücklich als Näherungen. Externe DAWs können diese Patches mit ihren eigenen Soundfonts wiedergeben; HalDo behauptet nicht, dass dadurch ein authentischer Originalklang entsteht.
+
+## Persönlicher Foto-Performer in der Live Stage (24.12.2026)
+
+Die gemeinsame Live Production World enthält jetzt eine eigene Rolle **HalDo Foto-Performer**. Sie verwendet das für das Musikstudio ausgewählte persönliche Originalporträt aus der zentralen `PersonalPhotoLibrary`; es werden keine Fotos in eine zweite Avatar-Bibliothek kopiert. Der Original-Logo-Asset bleibt separat erhalten.
+
+- Die Bildauswahl im Künstlerprofil wird als Musikstudio-Appfoto in der gemeinsamen Fotobibliothek gespeichert und aktualisiert das Bühnenporträt.
+- Das Öffnen des persönlichen Avatars verwendet weiterhin den gemeinsamen `HalDo.LivingAvatar` und den gemeinsamen Fenster-Manager.
+- Wenn ein nachweislich als `ai-audio` gespeichertes Audio-Asset im Arrangement liegt und abgespielt wird, erhält der Avatar den Zustand `performing` und die Stage zeigt den aktiven Foto-Performer. Beim Stoppen kehrt er in den Ruhezustand zurück.
+- Lokale Synth-/Drum-Patterns bleiben als normale lokale Wiedergabe markiert. Sie werden nicht als KI-Song ausgegeben.
+- Die Bewegung ist eine sichtbare 2D-Foto-/Bühnenanimation. Ein fotorealistisches 3D-Gesichtsrig, phonemgenaue Lippenbewegung und eine persönliche KI-Gesangsstimme sind damit noch nicht implementiert.
+
+Diese Stage-Anzeige ersetzt weder die echte Audiodatei noch den KI-Provider. Ein KI-Song gilt im Musikstudio erst dann als vorhanden, wenn ein verbundener Anbieter echte Audio-Bytes geliefert hat, diese decodiert wurden und als lokales Audio-Asset in IndexedDB/Arrangement übernommen sind.
+
+## Persönlicher Foto-Performer in der Live Stage (24.12.2026)
+
+Die gemeinsame Live Production World enthält eine eigene Rolle **HalDo Foto-Performer**. Sie verwendet das für das Musikstudio ausgewählte persönliche Originalporträt aus der zentralen `PersonalPhotoLibrary`; es werden keine Fotos in eine zweite Avatar-Bibliothek kopiert. Das Original-Logo bleibt separat.
+
+- Die Bildauswahl im Künstlerprofil wird als Musikstudio-Appfoto in der gemeinsamen Fotobibliothek gespeichert und aktualisiert das Bühnenporträt.
+- Das Öffnen des persönlichen Avatars verwendet weiterhin den gemeinsamen `HalDo.LivingAvatar` und den gemeinsamen Fenster-Manager.
+- Wenn ein nachweislich als `ai-audio` gespeichertes Audio-Asset im Arrangement liegt und abgespielt wird, erhält der Avatar den Zustand `performing` und die Stage zeigt den aktiven Foto-Performer. Beim Stoppen kehrt er in den Ruhezustand zurück.
+- Lokale Synth-/Drum-Patterns bleiben als normale lokale Wiedergabe markiert. Sie werden nicht als KI-Song ausgegeben.
+- Die Bewegung ist eine sichtbare 2D-Foto-/Bühnenanimation. Ein fotorealistisches 3D-Gesichtsrig, phonemgenaue Lippenbewegung und eine persönliche KI-Gesangsstimme sind damit noch nicht implementiert.
+
+Diese Stage-Anzeige ersetzt weder die echte Audiodatei noch den KI-Provider. Ein KI-Song gilt im Musikstudio erst dann als vorhanden, wenn ein verbundener Anbieter echte Audio-Bytes geliefert hat, diese decodiert wurden und als lokales Audio-Asset in IndexedDB/Arrangement übernommen sind.
+
