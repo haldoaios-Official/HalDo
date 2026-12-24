@@ -221,6 +221,7 @@
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0, volume:1, muted:false};
+        clip.sourceId = String(clip.sourceId || clip.id || '').slice(0, 100);
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         clip.volume = cleanClipVolume(clip.volume);
         clip.muted = clip.muted === true;
@@ -268,9 +269,14 @@
           if (!file.type || file.type.indexOf('video/') !== 0) { say('Übersprungen: ' + file.name + ' ist keine erkannte Videodatei.'); return; }
           var match = clips.find(function (c) { return c.missing && c.name === file.name; });
           if (match) {
-            probeFile(file, match);
+            var sourceId = String(match.sourceId || match.id);
+            var linkedSegments = clips.filter(function (c) {
+              return c.missing && c.name === file.name && String(c.sourceId || c.id) === sourceId;
+            });
+            linkedSegments.forEach(function (segment) { probeFile(file, segment); });
           } else {
             var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
+            clip.sourceId = clip.id;
             clips.push(clip);
             if (!selectedId) selectedId = clip.id;
             probeFile(file, clip);
@@ -384,7 +390,7 @@
         var second = {
           id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
           name:clip.name, start:at, end:clip.end, duration:clip.duration,
-          volume:clip.volume, muted:clip.muted, url:clip.url, file:clip.file, missing:false
+          volume:clip.volume, muted:clip.muted, sourceId:String(clip.sourceId || clip.id), url:clip.url, file:clip.file, missing:false
         };
         clip.end = at;
         clips.splice(index + 1, 0, second);
@@ -649,7 +655,7 @@
           projectName:root.querySelector('#hdvs-project-name').value,
           title:root.querySelector('#hdvs-title-text').value,
           titlePosition:root.querySelector('#hdvs-title-position').value,
-          clips:clips.map(function (c) { return {name:c.name,start:c.start,end:c.end,duration:c.duration,volume:cleanClipVolume(c.volume),muted:c.muted===true}; })
+          clips:clips.map(function (c) { return {name:c.name,sourceId:String(c.sourceId || c.id),start:c.start,end:c.end,duration:c.duration,volume:cleanClipVolume(c.volume),muted:c.muted===true}; })
         };
         var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
         download(safeName(data.projectName, 'HalDo-Video-Projekt') + '.haldo-video.json', blob);
@@ -678,6 +684,7 @@
               if (!c || typeof c.name !== 'string') return;
               clips.push({
                 id:'missing-' + Date.now().toString(36) + '-' + clips.length,
+                sourceId:typeof c.sourceId === 'string' && c.sourceId ? c.sourceId.slice(0, 100) : 'legacy-source-' + clips.length,
                 name:String(c.name).slice(0, 255),
                 start:Math.max(0, Number(c.start) || 0),
                 end:Math.max(0, Number(c.end) || 0),
