@@ -282,7 +282,28 @@ async function releaseForPoll(db, job, lease, now, delayMs, cryptoImpl) {
     "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
     "updated_at_ms = ? " +
     "WHERE job_id = ? AND status = 'running' AND provider_task_ref = ? " +
-    "AND processing_lease_token_hash = ? AND provider_poll_attempts < ?"
+    "AND processing_lease_token_hash = ? AND provider_poll_attempts < ? " +
+    "AND EXISTS (SELECT 1 FROM users AS u " +
+      "INNER JOIN tenants AS t ON t.tenant_id = media_generation_jobs.tenant_id " +
+      "INNER JOIN tenant_memberships AS m ON m.tenant_id = media_generation_jobs.tenant_id " +
+        "AND m.user_id = media_generation_jobs.requested_by_user_id " +
+      "INNER JOIN provider_connections AS pc ON pc.connection_id = media_generation_jobs.provider_connection_id " +
+        "AND pc.tenant_id = media_generation_jobs.tenant_id " +
+        "AND pc.created_by_user_id = media_generation_jobs.requested_by_user_id " +
+      "INNER JOIN consents AS c ON c.consent_id = media_generation_jobs.consent_id " +
+        "AND c.user_id = media_generation_jobs.requested_by_user_id " +
+        "AND c.tenant_id = media_generation_jobs.tenant_id " +
+      "WHERE u.user_id = media_generation_jobs.requested_by_user_id " +
+        "AND u.account_status = 'active' AND t.tenant_status = 'active' " +
+        "AND m.membership_status = 'active' " +
+        "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
+        "AND pc.provider_id = media_generation_jobs.provider_id " +
+        "AND pc.capability_id = media_generation_jobs.capability_id " +
+        "AND pc.consent_id = c.consent_id " +
+        "AND pc.credential_kind = 'operator_secret' AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
+        "AND c.provider_id = media_generation_jobs.provider_id " +
+        "AND c.capability_id = media_generation_jobs.capability_id " +
+        "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL)"
   ).bind(
     now, now, job.job_id, job.provider_task_ref, lease.hash, MAX_POLL_ATTEMPTS
   );
