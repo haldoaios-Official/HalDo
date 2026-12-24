@@ -136,7 +136,9 @@ function buildAceStepPayload(input, config) {
   const duration = readPositiveInteger(input.durationSeconds, 180, 10, 600);
   const bpm = readPositiveInteger(input.bpm, null, 30, 300);
   const keyScale = safeString(input.keyScale, 40);
-  const timeSignature = safeString(input.timeSignature, 8);
+  const requestedTimeSignature = safeString(input.timeSignature, 8);
+  const timeSignatureMap = { '2/4': '2', '3/4': '3', '4/4': '4', '6/8': '6' };
+  const timeSignature = timeSignatureMap[requestedTimeSignature] || '';
   const language = safeString(input.language, 24, 'de');
 
   const payload = {
@@ -348,11 +350,18 @@ function createHalDoMusicBridgeServer(options = {}) {
       while (Date.now() < deadline) {
         if (requestController.signal.aborted) throw new Error('generation_aborted');
         await new Promise((resolve, reject) => {
-          const wait = setTimeout(resolve, pollMs);
-          requestController.signal.addEventListener('abort', () => {
+          let wait;
+          const onAbort = () => {
             clearTimeout(wait);
+            requestController.signal.removeEventListener('abort', onAbort);
             reject(new Error('generation_aborted'));
-          }, { once: true });
+          };
+          wait = setTimeout(() => {
+            requestController.signal.removeEventListener('abort', onAbort);
+            resolve();
+          }, pollMs);
+          if (requestController.signal.aborted) onAbort();
+          else requestController.signal.addEventListener('abort', onAbort, { once: true });
         });
         const polled = unwrapAceStep(await aceJson('/query_result', {
           method: 'POST',
