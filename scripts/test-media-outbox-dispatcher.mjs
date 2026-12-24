@@ -28,7 +28,7 @@ function createHarness({
   const calls = [];
   const messages = [];
   const state = {
-    events: events.map(event => ({ ...event })),
+    events: [...events],
     jobs: structuredClone(jobs)
   };
   const db = {
