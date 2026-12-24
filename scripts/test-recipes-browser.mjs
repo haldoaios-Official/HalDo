@@ -35,13 +35,23 @@ async function launchAndAccept(page,id){
     if(!app)throw new Error('Registry entry missing: '+appId);
     H.Launch(app);
   },id);
-  const welcome=page.locator('#haldo-v161-welcome');
-  await page.waitForFunction(appId=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
-  },id,{timeout:10000});
-  await welcome.locator('.h161-button').click();
-  await welcome.waitFor({state:'detached',timeout:10000});
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy!=='os-startup-only'){
+    const welcome=page.locator('#haldo-v161-welcome');
+    await page.waitForFunction(appId=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+    },id,{timeout:10000});
+    await welcome.locator('.h161-button').click();
+    await welcome.waitFor({state:'detached',timeout:10000});
+  }else{
+    await page.waitForFunction(appId=>{
+      const selector=appId==='recipes'?'.haldo-recipes-root':'.haldo-recipe-scaler-root';
+      return !!document.querySelector(selector);
+    },id,{timeout:15000});
+    assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+      'Recipe apps launched after OS startup must not stack another full-screen welcome.');
+  }
 }
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
