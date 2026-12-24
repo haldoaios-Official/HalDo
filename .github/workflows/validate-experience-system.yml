@@ -7,7 +7,10 @@ on:
       - 'index.html'
       - 'assets/avatars/personal/**'
       - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-app-welcome-router.js'
       - 'js/haldo-experience-system.js'
+      - 'scripts/test-welcome-build-contract.mjs'
+      - 'docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
       - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
@@ -30,7 +33,10 @@ on:
       - 'index.html'
       - 'assets/avatars/personal/**'
       - 'js/haldo-personal-photo-library.js'
+      - 'js/haldo-app-welcome-router.js'
       - 'js/haldo-experience-system.js'
+      - 'scripts/test-welcome-build-contract.mjs'
+      - 'docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md'
       - 'scripts/test-experience-system-browser.mjs'
       - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
       - 'HalDo/apps/emoji-pro/haldo-emoji-pro.js'
@@ -65,7 +71,10 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/haldo-experience-system.js
+          node --check js/haldo-personal-photo-library.js
+          node --check js/haldo-app-welcome-router.js
           node --check scripts/test-experience-system-browser.mjs
+          node --check scripts/test-welcome-build-contract.mjs
           node --check HalDo/apps/keyboard-pro/keyboard-studio-pro.js
           node --check HalDo/apps/emoji-pro/haldo-emoji-pro.js
           node --check scripts/test-keyboard-studio-browser.mjs
@@ -78,6 +87,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install chromium
+      - name: Run shared Welcome identity and direct-launch contract
+        run: node scripts/test-welcome-build-contract.mjs
       - name: Run real HalDo shell experience browser regression
         run: node scripts/test-experience-system-browser.mjs
       - name: Run Keyboard Studio multilingual/script/history/emoji Chromium regression
