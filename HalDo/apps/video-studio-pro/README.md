@@ -10,7 +10,7 @@ Die Haupt-Shell bleibt die Repository-Root-Datei `index.html` und lädt das Modu
 
 ## Nachgewiesener Funktionsumfang
 
-Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeiten, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export über Canvas Capture/MediaRecorder und Projekt-JSON. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden.
+Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeiten, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export über Canvas Capture/MediaRecorder und Projekt-JSON. Clips lassen sich am aktuellen Abspielkopf in zwei direkt aufeinanderfolgende Abschnitte teilen. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden; ein gespeicherter Quellenverbund verknüpft dabei alle aus derselben Datei geteilten Abschnitte nach einem einzigen erneuten Import.
 
 ## Clip-Audio-Mixer (24.12.2026)
 
@@ -20,6 +20,14 @@ Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeite
 - Beide Aktionen sind bei ausgewähltem Clip auch im gemeinsamen HalDo-App-Menü auffindbar.
 
 Die Browser-Abnahme prüft den realen Clip-Regler, das Stummschalten im exportierten WebM anhand decodierter PCM-Pegel sowie das Speichern/Wiederherstellen und die Kompatibilität älterer Projektdateien.
+
+## Schnitt am Abspielkopf (24.12.2026)
+
+- Der ausgewählte Clip kann an der aktuellen Abspielkopfposition geteilt werden, sofern auf beiden Seiten mindestens 0,1 Sekunden Quellmaterial verbleiben.
+- Beide Segmente bleiben direkt hintereinander, übernehmen Lautstärke/Stummschaltung und können einzeln verschoben, getrimmt oder entfernt werden.
+- Das gemeinsame A–Z-Menü bietet dieselbe Aktion. Sie ist nur bei verfügbarer Quelle, geladenem Video, gültiger Abspielkopfposition und freier Clip-Kapazität aktiv.
+- Projekt-JSON speichert einen Quellenverbund für geteilte Segmente. Nach dem Wiederöffnen stellt ein einmaliger erneuter Import der Quelldatei alle zugehörigen Segmente wieder her. Ältere v1-Projekte bleiben lesbar.
+- Der Chromium-Hauptshell-Test prüft Teilung, lückenlose Schnittgrenzen, Quellenwiederherstellung, Wiedergabe und einen WebM-Export mit beiden Segmenten.
 
 ## Noch nicht als fertig freigegeben
 
