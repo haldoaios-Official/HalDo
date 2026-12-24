@@ -10,6 +10,7 @@ on:
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
+      - 'scripts/test-ai-video-generation.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
       - 'HalDo/apps/jarvis/**'
       - 'scripts/test-zip-portability-prototype.mjs'
@@ -33,6 +34,7 @@ on:
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
+      - 'scripts/test-ai-video-generation.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
       - 'HalDo/apps/jarvis/**'
       - 'scripts/test-zip-portability-prototype.mjs'
@@ -75,6 +77,7 @@ jobs:
           node --check HalDo/apps/shared/haldo-live-production-world.js
           node --check HalDo/apps/video-studio-pro/video-studio-pro.js
           node --check HalDo/apps/jarvis/haldo-jarvis.js
+          node --check scripts/test-ai-video-generation.mjs
           node --check scripts/test-native-media-studios-main-shell.mjs
       - name: Install FFmpeg for deterministic media fixtures
         run: |
@@ -115,6 +118,8 @@ jobs:
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
+      - name: Test AI video generation adapter, reference inputs and media lifecycle in Chromium
+        run: node scripts/test-ai-video-generation.mjs
       - name: Test Music, Video, Jarvis and storage contracts in the real HalDo main shell
         run: node scripts/test-native-media-studios-main-shell.mjs
       - name: Test complete Music project ZIP export and fresh browser restore
