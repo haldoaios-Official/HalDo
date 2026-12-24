@@ -236,7 +236,7 @@ try{
 
   // These real modules had missing central dispatcher aliases. They must open
   // on both desktop and mobile and must not be classified as unavailable.
-  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall'];
+  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall','utilities','unitconv','heatmap','science-lab','wlan-bt'];
   const missingRestoredDispatcherRoutes=[];
   for(const viewportName of ['desktop','mobile']){
     for(const id of restoredDispatcherRouteIds){
