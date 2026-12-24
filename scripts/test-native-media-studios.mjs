@@ -1227,6 +1227,18 @@ try {
   assert.equal(importedMetadata.width, 320);
   assert.equal(importedMetadata.height, 180);
   assert.ok(importedMetadata.duration > 0);
+  const clipVolumeControl=videoRoot.locator('.hdvs-clip').first().locator('[data-audio="volume"]');
+  const clipMuteControl=videoRoot.locator('.hdvs-clip').first().locator('[data-audio="muted"]');
+  assert.equal(await clipVolumeControl.getAttribute('min'),'0');
+  assert.equal(await clipVolumeControl.getAttribute('max'),'200');
+  await clipVolumeControl.evaluate(node=>{node.value='150';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await videoRoot.locator('.hdvs-clip').first().locator('[data-audio-volume-value]').innerText(),'150 %');
+  assert.equal(await clipMuteControl.isChecked(),false);
+  await clipMuteControl.check();
+  assert.equal(await clipMuteControl.isChecked(),true);
+  await clipMuteControl.uncheck();
+  assert.equal(await clipMuteControl.isChecked(),false);
+  pass('Video Studio: pro Clip gibt es einen zugänglichen 0–200-%-Audio-Regler und eine echte Stummschaltung.');
   pass('Video Studio: echten WebM-Clip über die aktive Importoberfläche laden und Metadaten lesen.');
   await videoRoot.locator('#hdvs-play-clip').click();
   await videoWorld.locator('[data-hldp-status]').filter({hasText:'Videovorschau läuft'}).waitFor();
@@ -1249,6 +1261,10 @@ try {
   await page.evaluate(() => { window.MediaStream = window.__haldoOriginalMediaStream; });
   pass('Video Studio: MediaStream-Setupfehler wird angezeigt und Export-Schaltfläche zuverlässig wieder aktiviert.');
 
+  // Test the real clip mixer before encoding a non-muted WebM export.
+  await clipVolumeControl.evaluate(node=>{node.value='50';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
+  await clipMuteControl.uncheck();
+  assert.equal(await clipVolumeControl.inputValue(),'50');
   // Test a real export from the imported source clip.
   const realExport = page.waitForEvent('download', {timeout:30000})
     .then(download => ({download}))
@@ -1340,6 +1356,52 @@ try {
   assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'exported');
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
+
+  // A muted clip must remain silent in the actual exported audio stream, not
+  // only show a checked control in the editor.
+  await clipMuteControl.check();
+  const mutedExportPromise=page.waitForEvent('download',{timeout:30000});
+  await videoRoot.locator('#hdvs-export').click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:20000});
+  const mutedDownload=await mutedExportPromise;
+  const mutedVideoPath=await mutedDownload.path();
+  const mutedPcm=execFileSync('ffmpeg',[
+    '-v','error','-xerror','-i',mutedVideoPath,'-map','0:a:0',
+    '-f','s16le','-acodec','pcm_s16le','-ac','1','-ar','48000','pipe:1'
+  ],{maxBuffer:8*1024*1024});
+  let mutedEnergy=0,mutedSamples=0;
+  for(let offset=0;offset+1<mutedPcm.length;offset+=2){
+    const sample=mutedPcm.readInt16LE(offset);mutedEnergy+=sample*sample;mutedSamples++;
+  }
+  const mutedRms=mutedSamples?Math.sqrt(mutedEnergy/mutedSamples):0;
+  assert.ok(mutedPcm.length>=48000,'The muted WebM must still contain a decodable audio stream.');
+  assert.ok(mutedRms<100,'A muted clip must export near-silence (PCM RMS '+mutedRms.toFixed(2)+').');
+  pass('Video Studio: Clip-Stummschaltung verändert das tatsächliche WebM-Audio; FFmpeg misst nahezu Stille.');
+
+  // Project files preserve per-clip gain and mute settings, while version-1
+  // projects created before the mixer default safely to 100 percent/unmuted.
+  const mixerProjectDownloadPromise=page.waitForEvent('download',{timeout:10000});
+  await videoRoot.locator('#hdvs-save').click();
+  const mixerProjectDownload=await mixerProjectDownloadPromise;
+  const mixerProjectPath=await mixerProjectDownload.path();
+  const mixerProject=JSON.parse(await fs.readFile(mixerProjectPath,'utf8'));
+  assert.equal(mixerProject.version,1,'The audio mixer must preserve the existing video project format version.');
+  assert.equal(mixerProject.clips[0].volume,0.5);
+  assert.equal(mixerProject.clips[0].muted,true);
+  await videoRoot.locator('#hdvs-project-file').setInputFiles({
+    name:'haldo-video-mixer-project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixerProject))
+  });
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Projekt geöffnet.'}).waitFor();
+  assert.equal(await videoRoot.locator('.hdvs-clip').first().locator('[data-audio="volume"]').inputValue(),'50');
+  assert.equal(await videoRoot.locator('.hdvs-clip').first().locator('[data-audio="muted"]').isChecked(),true);
+  const legacyProject={format:'haldo-video-project',version:1,projectName:'Legacy',title:'',titlePosition:'center',clips:[{name:'legacy-video.webm',start:0,end:1,duration:1}]};
+  await videoRoot.locator('#hdvs-project-file').setInputFiles({
+    name:'haldo-video-legacy-project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacyProject))
+  });
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Projekt geöffnet.'}).waitFor();
+  assert.equal(await videoRoot.locator('.hdvs-clip').first().locator('[data-audio="volume"]').inputValue(),'100');
+  assert.equal(await videoRoot.locator('.hdvs-clip').first().locator('[data-audio="muted"]').isChecked(),false);
+  pass('Video Studio: Audio-Mixer-Einstellungen werden im Projekt gespeichert und ältere v1-Projekte bleiben kompatibel.');
 
   // Closing the owning OS window while MediaRecorder is finishing must not
   // turn the recorder's cleanup onstop event into a downloadable partial movie.
