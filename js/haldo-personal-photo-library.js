@@ -9,6 +9,7 @@
   if(H.PersonalPhotoLibrary)return;
 
   var STORAGE_KEY='haldo_personal_photo_v1';
+  var APP_OVERRIDE_STORAGE_KEY='haldo_personal_photo_app_overrides_v1';
   var FALLBACK=Object.freeze({
     id:'logo',
     label:'HalDo Logo-Porträt',
@@ -94,6 +95,21 @@
     'dokumente':'selfie'
   };
   var selectedId='portrait';
+  function readAppPhotoOverrides(){
+    try{
+      var saved=JSON.parse(window.localStorage.getItem(APP_OVERRIDE_STORAGE_KEY)||'{}');
+      if(!saved||typeof saved!=='object'||Array.isArray(saved))return {};
+      var clean={};
+      Object.keys(saved).forEach(function(key){
+        var normalized=normalizeAppId(key),photoId=saved[key];
+        if(normalized&&/^[a-z0-9][a-z0-9._:-]{0,95}$/i.test(normalized)&&PHOTOS.some(function(photo){return photo.id===photoId;})){
+          clean[normalized]=photoId;
+        }
+      });
+      return clean;
+    }catch(_){return {};}
+  }
+  var appPhotoOverrides=readAppPhotoOverrides();
 
   function readStoredId(){
     try{
@@ -138,6 +154,8 @@
   }
   function getForApp(appId){
     var key=normalizeAppId(appId);
+    var overrideId=appPhotoOverrides[key];
+    if(overrideId)return getAsset(overrideId)||getSelected();
     var photoId=APP_PHOTO_PROFILE_IDS[key];
     // Registry apps have explicit profiles; transient/non-registry windows
     // inherit the user's selected photo instead of being forced to portrait.
@@ -170,6 +188,43 @@
     });
     return selected;
   }
+  function selectForApp(appId,id){
+    var key=normalizeAppId(appId),photo=getAsset(id);
+    if(!key||!photo||photo.id==='logo'||!/^[a-z0-9][a-z0-9._:-]{0,95}$/i.test(key))return null;
+    var previous=Object.assign({},appPhotoOverrides);
+    appPhotoOverrides[key]=photo.id;
+    try{window.localStorage.setItem(APP_OVERRIDE_STORAGE_KEY,JSON.stringify(appPhotoOverrides));}
+    catch(error){
+      appPhotoOverrides=previous;
+      console.warn('[HalDo Personal Photo] App-Fotoauswahl konnte nicht dauerhaft gespeichert werden:',error);
+      return null;
+    }
+    sync(document);
+    try{
+      document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{detail:{appId:key,photo:getAsset(photo.id)}}));
+    }catch(_){}
+    return getAsset(photo.id);
+  }
+  function resetForApp(appId){
+    var key=normalizeAppId(appId);
+    if(!key||!Object.prototype.hasOwnProperty.call(appPhotoOverrides,key))return true;
+    var previous=Object.assign({},appPhotoOverrides);
+    delete appPhotoOverrides[key];
+    try{window.localStorage.setItem(APP_OVERRIDE_STORAGE_KEY,JSON.stringify(appPhotoOverrides));}
+    catch(error){
+      appPhotoOverrides=previous;
+      console.warn('[HalDo Personal Photo] App-Fotoauswahl konnte nicht zurückgesetzt werden:',error);
+      return false;
+    }
+    sync(document);
+    try{
+      document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{detail:{appId:key,photo:getForApp(key)}}));
+    }catch(_){}
+    return true;
+  }
+  function getAppOverrides(){
+    return Object.assign({},appPhotoOverrides);
+  }
   function select(id){
     var photo=getAsset(id);
     if(!photo||photo.id==='logo')return null;
@@ -193,7 +248,7 @@
     console.warn('[HalDo Personal Photo] Originalfoto konnte nicht geladen werden; logo.png wird als Rückfallbild verwendet.');
   },true);
   H.PersonalPhotoLibrary=Object.freeze({
-    version:'1.0.0',
+    version:'1.1.0',
     storageKey:STORAGE_KEY,
     fallback:Object.assign({},FALLBACK),
     list:list,
@@ -203,6 +258,10 @@
     registerApps:registerApps,
     getAppProfiles:getAppProfiles,
     appProfiles:Object.assign({},APP_PHOTO_PROFILE_IDS),
+    getAppOverrides:getAppOverrides,
+    selectForApp:selectForApp,
+    resetForApp:resetForApp,
+    appOverrideStorageKey:APP_OVERRIDE_STORAGE_KEY,
     select:select,
     sync:sync
   });
