@@ -266,7 +266,6 @@
         var files = Array.prototype.slice.call(fileList || []);
         if (!files.length) return;
         files.forEach(function (file) {
-          if (clips.length >= MAX_CLIPS) { say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt.'); return; }
           if (!file.type || file.type.indexOf('video/') !== 0) { say('Übersprungen: ' + file.name + ' ist keine erkannte Videodatei.'); return; }
           var match = clips.find(function (c) { return c.missing && c.name === file.name; });
           if (match) {
@@ -276,6 +275,7 @@
             });
             linkedSegments.forEach(function (segment) { probeFile(file, segment); });
           } else {
+            if (clips.length >= MAX_CLIPS) { say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt.'); return; }
             var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
             clip.sourceId = clip.id;
             clips.push(clip);
