@@ -108,8 +108,9 @@
     if(!a||!b)throw new Error('Bitte gültige Ausgangs- und Zieleinheiten auswählen.');
     var result;
     if(item.temperature){
-      var c=from==='C'?n:(from==='F'?(n-32)*5/9:n-273.15);
-      result=to==='C'?c:(to==='F'?c*9/5+32:c+273.15);
+      var fromCode=a[2],toCode=b[2];
+      var c=fromCode==='C'?n:(fromCode==='F'?(n-32)*5/9:n-273.15);
+      result=toCode==='C'?c:(toCode==='F'?c*9/5+32:c+273.15);
     }else{
       result=n*a[2]/b[2];
     }
