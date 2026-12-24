@@ -347,3 +347,24 @@ Die nächsten Quelländerungen werden als gezielte Pull Requests erstellt. Diese
 - docs/HALDO_AZ_PRODUCT_CATALOG.md und haldo-az-product-catalog.json – zentrale A–Z-Produktliste.
 - haldo-az-id-triage.json – offene Planreferenzen und ihre tatsächliche Klassifikation.
 - app-acceptance-evidence.json – App-spezifische Prüfnachweise; vor Release auf aktuellen Main-Commit synchronisieren.
+
+
+## 13. Folgeprüfung 24.12.2026 – App-Menüs, Welcome und Musikstart
+
+### Neu bestätigte Ursachen
+1. Das vorhandene Fenster-Hamburgermenü enthielt nur zwei allgemeine Fensteraktionen („Fenster nach vorn holen“, „Arbeitsfläche anpassen“). App-Arbeitsbereiche und Fachaktionen waren dort nicht gesammelt.
+2. Musik Studio startete standardmäßig im Sequencer. Der Song-Composer mit dem lokalen Entwurfsbutton befand sich in einem anderen Tab und war dadurch nicht die erste sichtbare Arbeitsfläche.
+3. Der vorherige App-Welcome-Router rief bei normalen App-Starts wiederholt das große v161-Welcome auf. Das erklärt den Eindruck eines chaotischen Startablaufs, obwohl die zentrale Welcome-Komposition und die vorhandenen Fotos/Markenassets selbst geladen wurden.
+4. App-Fotos in der Titelleiste waren nur 44 × 44 px (Desktop) bzw. 36 × 36 px (mobil) sichtbar; es gab noch keine getrennte, lokale Fotoauswahl pro App.
+
+### Konkrete Korrektur in Arbeit
+- Das vorhandene App-Fenstermenü wird zu einem gemeinsamen durchsuchbaren App-Menü mit dynamischer Tab-Erkennung, expliziten Fachaktionen und einem konservativen Fallback für sinnvoll beschriftete Bestandsbuttons.
+- Musik Studio und K.I.T.T. erhalten kompakte Standardnavigation. Die breite Seitenleiste bleibt pro App wieder einblendbar; die bestehenden Handler und Fenster-Engine bleiben unverändert.
+- Video Studio erhält dieselbe App-Menü-Sammlung für Import, Projektdatei, Vorschau, Stop und Export.
+- Die gemeinsame Foto-Bibliothek erhält lokale App-Overrides für die vier vorhandenen freigegebenen Bildansichten; logo.png bleibt davon getrennt.
+- Das große Vollbild-Welcome bleibt dem OS-Start vorbehalten. Normale App-Starts sollen direkt öffnen; eine App-Welcome-Vorschau bleibt ausdrücklich aufrufbar.
+- Musik Studio startet für neue bzw. alte UI-Zustände ohne Präferenz im „Song erstellen“-Composer. Eine echte lokale 4-Abschnitt-/8-Takt-Skizze ist verfügbar; KI-Audio bleibt ohne sicheren Backend-Provider bewusst deaktiviert.
+
+### Prüfgrenzen
+Dieser Follow-up-Plan wird zusammen mit docs/HALDO_EXPERIENCE_SYSTEM.md, docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md und docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md gepflegt. Der PR-Kandidat startet von Main 2e1e51a4eaccec200d8ca6cbeb5cf6d6322e5ba0. Noch nicht behauptet sind die vollständige Funktionskatalogisierung aller A–Z-Apps, ein produktiver KI-Musikprovider, eine große persönliche Avatar-Arbeitsfläche jeder App oder die Freigabe sämtlicher App-Release-Gates.
+
