@@ -270,7 +270,7 @@
       }
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
+      var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -1249,11 +1249,13 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         if(button){button.disabled=true;button.textContent='KI schreibt …';}
         if(status)status.textContent='Der verbundene Lyrics-Dienst arbeitet …';
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Lyrics-Dienst wurde tatsächlich aufgerufen.'});
+        var controller=new AbortController();
+        lyricsGenerationController=controller;
         try{
-          var result=await api.generateLyrics(payload);
+          var result=await api.generateLyrics(Object.assign({},payload,{signal:controller.signal}));
           // A provider may resolve after the user closes the owning studio window.
           // Discard that late result instead of mutating or saving a closed project.
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           var lyrics=typeof result==='string'?result:result&&result.lyrics;
           if(typeof lyrics!=='string'||!lyrics.trim())throw new Error('Der Lyrics-Dienst hat keinen gültigen Liedtext zurückgegeben.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lyrics:lyrics.slice(0,30000),lastMode:'ai-lyrics',lastGeneratedAt:new Date().toISOString()}));
@@ -1267,11 +1269,12 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             : 'KI-Liedtext empfangen, aber das Speichern ist fehlgeschlagen. Der Text bleibt im offenen Editor; bitte exportiere das Projekt.');
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',projectSaved?'ready':'error',{detail:projectSaved?'Der verbundene Lyrics-Dienst hat Text geliefert und der Projektstand wurde gespeichert.':'Lyrics wurden empfangen, aber das Speichern des Projektstands ist fehlgeschlagen.'});
         }catch(error){
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           if(status)status.textContent='Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
         }finally{
+           if(lyricsGenerationController===controller)lyricsGenerationController=null;
           if(!closed){
             var activeButton=root.querySelector('#hdms-song-lyrics-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateLyrics!=='function';activeButton.textContent='✨ Liedtext mit KI schreiben';}
           }
@@ -1286,16 +1289,18 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         if(button){button.disabled=true;button.textContent='Song wird generiert …';}
         if(status)status.textContent='Der verbundene Musikdienst generiert '+(payload.durationSeconds/60).toFixed(1)+' Minuten Audio. Die Erzeugung kann mehrere Minuten dauern; das Fenster bitte geöffnet lassen.';
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
+        var controller=new AbortController();
+        audioGenerationController=controller;
         try{
-          var result=await api.generateSong(payload);
+          var result=await api.generateSong(Object.assign({},payload,{signal:controller.signal}));
           // Ignore delayed provider responses once the owning window has closed.
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           var blob=result&& (result.audioBlob||result.audio);
           if(!blob&&result&&result.audioUrl){
             var audioUrl=new URL(result.audioUrl,window.location.href);
             if(audioUrl.origin!==window.location.origin)throw new Error('Audio-URL muss aus dem gleichen HalDo-Origin stammen.');
-            var response=await fetch(audioUrl.href,{credentials:'same-origin',redirect:'error'});
-            if(closed){
+            var response=await fetch(audioUrl.href,{credentials:'same-origin',redirect:'error',signal:controller.signal});
+            if(closed||controller.signal.aborted){
               try{if(response.body)await response.body.cancel();}catch(cancelError){}
               return;
             }
@@ -1311,7 +1316,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             var audioReader=response.body.getReader(),audioChunks=[],audioByteLength=0,audioPart;
             while(true){
               audioPart=await audioReader.read();
-              if(closed){
+              if(closed||controller.signal.aborted){
                 try{await audioReader.cancel();}catch(cancelError){}
                 return;
               }
@@ -1341,11 +1346,12 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
           say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
         }catch(error){
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           if(status)status.textContent='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Song-Generierung fehlgeschlagen: '+String(error&&error.message||error));
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Song-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
         }finally{
+           if(audioGenerationController===controller)audioGenerationController=null;
           if(!closed){
             var activeButton=root.querySelector('#hdms-song-generate');if(activeButton){activeButton.disabled=typeof (window.HalDoServices&&window.HalDoServices.music)?.generateSong!=='function';activeButton.textContent='🎵 Song-Audio generieren';}
           }
@@ -1481,7 +1487,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
       });
       render();bind();
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};
