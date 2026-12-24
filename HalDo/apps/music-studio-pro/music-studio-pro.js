@@ -1508,7 +1508,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         }
       }
       async function generateSongAudio(){
-        var api=window.HalDoServices&&window.HalDoServices.music;
+        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
