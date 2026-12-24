@@ -6814,7 +6814,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15018
+      "size": 14994
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
