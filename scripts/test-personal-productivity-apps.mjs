@@ -58,7 +58,11 @@ async function launch(appId){
     const matches=H.Registry.featured.filter(item=>item&&item.id===id);
     if(matches.length!==1)throw new Error('Expected exactly one Registry entry for '+id+', got '+matches.length);
     const app=matches[0];
-    H.Launch(app);
+    // The full Registry audit separately tests the real H.Launch + app-Welcome flow.
+    // Use its direct dispatcher here so this focused test measures the app workspace,
+    // not an unaccepted welcome overlay.
+    const launchDirect=typeof H.LaunchDirect==='function'?H.LaunchDirect:H.Launch;
+    launchDirect.call(H,app);
     return {name:app.n||app.name||app.id};
   },appId);
   const root=page.locator('[data-hd-app="'+appId+'"]').last();
