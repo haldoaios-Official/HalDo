@@ -193,7 +193,7 @@ function envFor(harness) {
     },
     ACE_STEP_API_URL: "https://ace-step.test",
     ACE_STEP_API_KEY: "test-secret",
-    HALDO_MEDIA_PAYLOAD_KEYRING: "{\\"v1\\":\\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\"}"
+    HALDO_MEDIA_PAYLOAD_KEYRING: JSON.stringify({ v1: "test-keyring-value" })
   };
 }
 
