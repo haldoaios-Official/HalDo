@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1c01d5e72f796d5f5891ea5ee785e1df102c04b9",
+    "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
   "fileCount": 1067,
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 6707
+      "size": 7054
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -6380,7 +6380,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12283
+      "size": 13477
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -7178,7 +7178,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 661
+      "size": 732
     },
     {
       "path": "statistik.js",
@@ -7297,14 +7297,14 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 7204
+      "size": 7867
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 22781
+      "size": 16332
     },
     {
       "path": "uebersetzer.js",
@@ -7472,7 +7472,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 17844
+      "size": 18514
     },
     {
       "path": "wrangler.jsonc",
