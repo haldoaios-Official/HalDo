@@ -123,7 +123,7 @@
       '<label class="hkitt-label">Fahrzeugname *</label><input class="hkitt-field" name="name" maxlength="60" required placeholder="z. B. Mein Auto">' +
       '<div class="hkitt-grid"><div><label class="hkitt-label">Hersteller</label><input class="hkitt-field" name="make" maxlength="60" placeholder="Hersteller"></div><div><label class="hkitt-label">Modell</label><input class="hkitt-field" name="model" maxlength="60" placeholder="Modell"></div><div><label class="hkitt-label">Baujahr</label><input class="hkitt-field" name="year" type="number" min="1950" max="' + (new Date().getFullYear()+1) + '"></div></div>' +
       '<label class="hkitt-label">Notiz (keine FIN/VIN, Kennzeichen oder Zugangsdaten)</label><textarea class="hkitt-field" name="notes" rows="2" maxlength="220"></textarea>' +
-      '<div class="hkitt-row" style="margin-top:9px"><button class="primary" type="submit">Fahrzeugprofil speichern</button><button type="button" data-cancel-vehicle hidden>Abbrechen</button></div></form>' +
+      '<div class="hkitt-row" style="margin-top:9px"><button class="primary" type="submit" data-hde-app-menu-item data-hde-app-menu-section="Fahrzeuge" data-hde-app-menu-label="Fahrzeugprofil speichern">Fahrzeugprofil speichern</button><button type="button" data-cancel-vehicle hidden>Abbrechen</button></div></form>' +
       '<div class="hkitt-muted">Nur lokales Profil. Keine OBD-, CAN-, Hersteller- oder Fahrzeugverbindung wurde hergestellt.</div></div>' +
       '<h3>Meine Fahrzeuge (' + state.vehicles.length + ')</h3><div class="hkitt-list">' + list + '</div>';
   }
@@ -139,7 +139,7 @@
       (state.vehicles.length ? '<form data-service-form><label class="hkitt-label">Fahrzeug</label><select class="hkitt-field" name="vehicleId">' + options + '</select>' +
       '<label class="hkitt-label">Datum</label><input class="hkitt-field" name="date" type="date" required value="' + new Date().toISOString().slice(0,10) + '">' +
       '<label class="hkitt-label">Art</label><select class="hkitt-field" name="type">' + SERVICE_TYPES.map(function (type) { return '<option>' + escapeHtml(type) + '</option>'; }).join('') + '</select>' +
-      '<label class="hkitt-label">Notiz</label><textarea class="hkitt-field" name="notes" rows="3" maxlength="240" required placeholder="Was wurde geprüft oder erledigt?"></textarea><button class="primary" type="submit" style="margin-top:9px">Serviceeintrag speichern</button></form>' :
+      '<label class="hkitt-label">Notiz</label><textarea class="hkitt-field" name="notes" rows="3" maxlength="240" required placeholder="Was wurde geprüft oder erledigt?"></textarea><button class="primary" type="submit" data-hde-app-menu-item data-hde-app-menu-section="Wartung" data-hde-app-menu-label="Serviceeintrag speichern" style="margin-top:9px">Serviceeintrag speichern</button></form>' :
       '<div class="hkitt-empty">Lege zuerst ein Fahrzeugprofil an.</div>') + '</div><h3>Servicehistorie</h3><div class="hkitt-list">' + list + '</div>';
   }
   function cockpitHtml() {
@@ -150,7 +150,7 @@
       '<div class="hkitt-card"><div class="hkitt-muted">Wartungsnotizen</div><div class="hkitt-value">' + state.service.length + '</div></div>' +
       '</div><div class="hkitt-card"><h3>🧠 K.I.T.T. · HalDo AI / Jarvis</h3><p>Jarvis kann Fahrzeugprofile und Service-Notizen zusammenfassen. Live-Fahrzeugwerte werden erst nach ausdrücklicher Kopplung eines kompatiblen, authentifizierten Adapters angezeigt.</p>' +
       '<div class="hkitt-row"><span class="hkitt-pill">' + (H.Jarvis ? 'Jarvis verfügbar' : 'Jarvis nicht geladen') + '</span><span class="hkitt-pill">' + (H.VoiceHub ? 'Voice Hub vorhanden' : 'Voice Hub nicht erkannt') + '</span><span class="hkitt-pill">' + (H.LivingIdentity ? 'HalDo Cyborg / Living Identity' : 'Cyborg-Visual nicht geladen') + '</span></div>' +
-      (H.AIDeviceBridge && H.LivingIdentity ? '<div class="hkitt-row" style="margin-top:9px"><button data-kitt-cyborg="friendly">Cyborg freundlich</button><button data-kitt-cyborg="listening">Cyborg zuhören</button><button data-kitt-cyborg="thinking">Cyborg denken</button></div>' : '') +
+      (H.AIDeviceBridge && H.LivingIdentity ? '<div class="hkitt-row" style="margin-top:9px"><button data-kitt-cyborg="friendly" data-hde-app-menu-item data-hde-app-menu-section="HalDo Cyborg" data-hde-app-menu-label="Cyborg freundlich">Cyborg freundlich</button><button data-kitt-cyborg="listening" data-hde-app-menu-item data-hde-app-menu-section="HalDo Cyborg" data-hde-app-menu-label="Cyborg zuhören">Cyborg zuhören</button><button data-kitt-cyborg="thinking" data-hde-app-menu-item data-hde-app-menu-section="HalDo Cyborg" data-hde-app-menu-label="Cyborg denken">Cyborg denken</button></div>' : '') +
       '<div class="hkitt-muted">Avatar-Zustände beeinflussen nur die visuelle HalDo-Präsenz, niemals Fahrzeugfunktionen.</div></div>' +
       '<div class="hkitt-warning">Sicherheitsmodus: Während der Fahrt keine komplexe Bedienung, Videoanzeige, Wartungseingabe oder Fahrzeugsteuerung. Diese Browser-Version simuliert keine Geschwindigkeit, Motordaten, Sensorwerte oder Fahrzeugaktionen.</div>';
   }
