@@ -226,6 +226,27 @@
       var root=document.getElementById(rootId);
       if(!root)return;
       win=root.closest('.win-pro, .window, .window-pro');
+      if(win){
+        win.dataset.haldoAppId='music-studio';
+        root.dataset.haldoAppId='music-studio';
+        if(H.Experience&&typeof H.Experience.bindWindow==='function')H.Experience.bindWindow(win,'music-studio');
+        if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(win,'music-studio');
+      }
+      if(H.AppMenu&&typeof H.AppMenu.register==='function'){
+        H.AppMenu.register('music-studio',[
+          {id:'music-local-sketch',label:'Instrumental-Entwurf lokal bauen',category:'Erstellen',hint:'Erstellt vier editierbare Patterns und acht Arrangement-Takte; keine KI-Singstimme.',targetSelector:'#hdms-song-local',tabSelector:'[data-tab="song"]'},
+          {id:'music-ai-lyrics',label:'KI-Liedtext schreiben',category:'Erstellen',hint:'Nutzt nur einen verbundenen Lyrics-Dienst.',targetSelector:'#hdms-song-lyrics-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){return !!(window.HalDoServices&&window.HalDoServices.music&&typeof window.HalDoServices.music.generateLyrics==='function');},disabledReason:'Kein KI-Lyrics-Dienst sicher verbunden.'},
+          {id:'music-ai-audio',label:'KI-Song-Audio generieren',category:'Erstellen',hint:'Generiert Audio nur mit einem verbundenen Backend.',targetSelector:'#hdms-song-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){return !!(window.HalDoServices&&window.HalDoServices.music&&typeof window.HalDoServices.music.generateSong==='function');},disabledReason:'Kein KI-Audio-Backend verbunden. Der lokale Instrumental-Entwurf bleibt verfügbar.'},
+          {id:'music-play',label:'Wiedergabe starten oder pausieren',category:'Wiedergabe',targetSelector:'#hdms-play'},
+          {id:'music-stop',label:'Wiedergabe stoppen',category:'Wiedergabe',targetSelector:'#hdms-stop'},
+          {id:'music-export-json',label:'Projekt als JSON exportieren',category:'Import & Export',targetSelector:'#hdms-project-export'},
+          {id:'music-export-zip',label:'Projekt und Audio als ZIP exportieren',category:'Import & Export',targetSelector:'#hdms-portable-export'},
+          {id:'music-import-audio',label:'Audio-Datei importieren',category:'Import & Export',targetSelector:'#hdms-audio-import-trigger',tabSelector:'[data-tab="audio"]'},
+          {id:'music-export-wav',label:'WAV-Mixdown exportieren',category:'Import & Export',targetSelector:'#hdms-export',tabSelector:'[data-tab="master"]'},
+          {id:'music-export-midi',label:'MIDI exportieren',category:'Import & Export',targetSelector:'#hdms-midi-export',tabSelector:'[data-tab="master"]'},
+          {id:'music-microphone',label:'Mikrofonaufnahme starten',category:'Aufnahme',targetSelector:'#hdms-mic-record',tabSelector:'[data-tab="audio"]',isEnabled:function(){return !!(navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==='function'&&window.MediaRecorder);},disabledReason:'Mikrofonaufnahme wird von diesem Browser oder Kontext nicht unterstützt.'}
+        ]);
+      }
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
       var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
