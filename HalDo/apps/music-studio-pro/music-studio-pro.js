@@ -34,7 +34,7 @@
     'electronic':{language:'en',genre:'electronic',mood:'energetic',voice:'instrumental',creationMode:'instrumental-first',style:'electronic',regionalForm:'none',structure:'instrumental-build',instruments:['synth','drums','bass','percussion']}
   };
   var DEFAULT = {
-    projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
+    projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'song', uiVersion:2, pianoNotes:[], audioAssets:[], audioClips:[],
     artistPhotoId:'side-profile', artistProfile:{name:'HalDo',tagline:'',bio:'',avatarMode:'cyborg'}, customSongProfile:null,
     songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',profile:'auto',creationMode:'auto',style:'auto',regionalForm:'none',customStyle:'',structure:'auto',editSection:'full-song',voiceRange:'medium',voiceTone:'natural',voiceDelivery:'singing',voiceCount:1,keyScale:'auto',timeSignature:'auto',autoArrange:true,duration:180,bpm:110,instruments:['tembur','daf','duduk']},
     tracks: TRACKS.reduce(function (a,t) {
@@ -131,7 +131,12 @@
     if(saved && typeof saved==='object'){
       state.projectName=String(saved.projectName||DEFAULT.projectName).slice(0,80)||DEFAULT.projectName;
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
-      state.selected=['song','sequencer','arrangement','piano','mixer','master','audio'].indexOf(saved.selected)>=0?saved.selected:'sequencer';
+      var knownTabs=['song','sequencer','arrangement','piano','mixer','master','audio'];
+      // v2 promotes the actual Song Composer as the first-run workspace.
+      // Older v1 projects default to Song once; after a user selects a workspace,
+      // uiVersion preserves that choice on every later reopen.
+      state.selected=Number(saved.uiVersion)>=2&&knownTabs.indexOf(saved.selected)>=0?saved.selected:'song';
+      state.uiVersion=2;
       state.songDraft=cleanSongDraft(saved.songDraft);
       state.artistPhotoId=['portrait','side-profile','selfie','three-quarter-profile'].indexOf(saved.artistPhotoId)>=0?saved.artistPhotoId:'side-profile';
       state.artistProfile=cleanArtistProfile(saved.artistProfile);
@@ -228,7 +233,7 @@
       win=root.closest('.win-pro, .window, .window-pro');
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
+      var tab=['song','sequencer','arrangement','piano','mixer','master','audio'].indexOf(state.selected)>=0?state.selected:'song',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
