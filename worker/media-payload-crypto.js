@@ -159,31 +159,34 @@ export async function encryptMediaRequestPayload({
   const nonce = crypt.getRandomValues(new Uint8Array(12));
   const additionalData = mediaPayloadAdditionalData(context, version);
 
-  const dataKey = await crypt.subtle.importKey(
-    "raw", dekRaw, { name: "AES-GCM", length: 256 }, true, ["encrypt"]
-  );
-  const ciphertext = new Uint8Array(await crypt.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce, additionalData, tagLength: 128 },
-    dataKey,
-    plaintext
-  ));
-  const wrappedKey = new Uint8Array(await crypt.subtle.wrapKey(
-    "raw", dataKey, wrappingKey, WRAPPING_ALGORITHM
-  ));
+  try {
+    const dataKey = await crypt.subtle.importKey(
+      "raw", dekRaw, { name: "AES-GCM", length: 256 }, true, ["encrypt"]
+    );
+    const ciphertext = new Uint8Array(await crypt.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce, additionalData, tagLength: 128 },
+      dataKey,
+      plaintext
+    ));
+    const wrappedKey = new Uint8Array(await crypt.subtle.wrapKey(
+      "raw", dataKey, wrappingKey, WRAPPING_ALGORITHM
+    ));
 
-  dekRaw.fill(0);
-  if (wrappedKey.byteLength !== 40 || ciphertext.byteLength <= 16) {
-    throw new Error("media_payload_envelope_invalid");
+    if (wrappedKey.byteLength !== 40 || ciphertext.byteLength <= 16) {
+      throw new Error("media_payload_envelope_invalid");
+    }
+
+    return {
+      algorithm: PAYLOAD_ALGORITHM,
+      wrappingAlgorithm: WRAPPING_ALGORITHM,
+      ciphertext,
+      wrappedKey,
+      nonce,
+      keyVersion: version
+    };
+  } finally {
+    dekRaw.fill(0);
   }
-
-  return {
-    algorithm: PAYLOAD_ALGORITHM,
-    wrappingAlgorithm: WRAPPING_ALGORITHM,
-    ciphertext,
-    wrappedKey,
-    nonce,
-    keyVersion: version
-  };
 }
 
 /*
