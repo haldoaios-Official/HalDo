@@ -703,7 +703,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 48020
+      "size": 48137
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -1431,7 +1431,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 25392
+      "size": 25803
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
