@@ -533,6 +533,74 @@ try {
   });
   pass('Video Studio App-Menü: Import, Projektdatei, Wiedergabe, Exportstatus und Titelbearbeitung führen zu echten vorhandenen Aktionen; leere Timeline-Gruppen werden verborgen.');
 
+  // Produce a short, valid browser-native WebM source, import it locally and
+  // prove that the real timeline exporter emits a WebM container.
+  const generatedVideo=await page.evaluate(async()=>{
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('Chromium test runtime lacks MediaRecorder/canvas captureStream.');
+    const canvas=document.createElement('canvas');canvas.width=160;canvas.height=90;
+    const context=canvas.getContext('2d');if(!context)throw new Error('Test video canvas context unavailable.');
+    document.body.appendChild(canvas);
+    const stream=canvas.captureStream(24);
+    const mimeType=['video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+    const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+    const chunks=[];
+    const stopped=new Promise((resolve,reject)=>{
+      recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data);});
+      recorder.addEventListener('error',event=>reject(event.error||new Error('Synthetic test video recording failed.')),{once:true});
+      recorder.addEventListener('stop',resolve,{once:true});
+    });
+    recorder.start(100);
+    const started=performance.now();
+    await new Promise(resolve=>{
+      function draw(){
+        const elapsed=performance.now()-started;
+        context.fillStyle=elapsed%400<200?'#123456':'#456789';
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.fillStyle='#ffffff';context.font='16px sans-serif';context.fillText('HalDo Video Test',12,48);
+        if(elapsed<1100)requestAnimationFrame(draw);
+        else{recorder.stop();resolve();}
+      }
+      draw();
+    });
+    await stopped;
+    stream.getTracks().forEach(track=>track.stop());
+    canvas.remove();
+    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    const bytes=Array.from(new Uint8Array(await blob.arrayBuffer()));
+    if(bytes.length<1000)throw new Error('Synthetic WebM source is too small: '+bytes.length+' bytes.');
+    return {mimeType:blob.type,size:blob.size,bytes};
+  });
+  assert.ok(generatedVideo.size>1000,'The browser must create a non-empty WebM source video.');
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-valid-test-video.webm',
+    mimeType:generatedVideo.mimeType||'video/webm',
+    buffer:Buffer.from(generatedVideo.bytes)
+  });
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert: haldo-valid-test-video.webm'}).waitFor({timeout:15000});
+  const validVideoClip=videoRoot.locator('.hdvs-clip').filter({hasText:'haldo-valid-test-video.webm'});
+  await validVideoClip.waitFor({state:'visible'});
+  assert.equal(await validVideoClip.locator('.hdvs-missing').count(),0,
+    'The generated browser-native WebM source must decode as a valid timeline clip.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Video als WebM exportieren');
+  const videoExportMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await videoExportMenuAction.count(),1);
+  assert.equal(await videoExportMenuAction.isDisabled(),false,
+    'A successfully decoded local clip must enable the actual WebM exporter.');
+  const videoDownloadPromise=page.waitForEvent('download',{timeout:30000});
+  await videoExportMenuAction.click();
+  const exportedVideo=await videoDownloadPromise;
+  assert.match(exportedVideo.suggestedFilename(),/\.webm$/i);
+  const exportedVideoPath=await exportedVideo.path();
+  assert.ok(exportedVideoPath,'Video Studio must provide a local WebM download.');
+  const exportedVideoBytes=await fs.readFile(exportedVideoPath);
+  assert.deepEqual(Array.from(exportedVideoBytes.subarray(0,4)),[0x1a,0x45,0xdf,0xa3],
+    'Export output must have the EBML/WebM container signature.');
+  assert.ok(exportedVideoBytes.length>1000,'Exported WebM must contain real media data.');
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:15000});
+  pass('Video Studio: ein echtes lokales Testvideo wird decodiert, über das gemeinsame App-Menü exportiert und als WebM-Datei mit gültigem EBML-Kopf heruntergeladen.');
+
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
   assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
