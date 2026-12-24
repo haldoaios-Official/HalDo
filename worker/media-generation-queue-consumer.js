@@ -762,7 +762,7 @@ export async function recoverExpiredMediaJobLeases(env, nowMs = Date.now(), limi
   const summary = { ok: true, examined: candidates.length, failedAmbiguousSubmits: 0, requeuedPolls: 0 };
   for (const job of candidates) {
     if (job.status === "dispatching" && !job.provider_task_ref) {
-      if (!job.provider_submission_started_at_ms) {
+      if (!job.provider_submission_started_at_ms && Number(job.attempt_count) < Number(job.max_attempts)) {
         const requeued = await env.DB.prepare(
           "UPDATE media_generation_jobs SET status = 'queued', processing_lease_owner = NULL, " +
           "processing_lease_token_hash = NULL, processing_lease_expires_at_ms = NULL, " +
@@ -773,20 +773,38 @@ export async function recoverExpiredMediaJobLeases(env, nowMs = Date.now(), limi
         ).bind(nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
         if (requeued && requeued.meta && requeued.meta.changes === 1) summary.requeuedPolls += 1;
       } else {
+        const failureCode = job.provider_submission_started_at_ms ? "provider_timeout" : "provider_unavailable";
         const failed = await env.DB.prepare(
-          "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_timeout', " +
+          "UPDATE media_generation_jobs SET status = 'failed', failure_code = ?, " +
           "completed_at_ms = ?, processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
           "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
           "WHERE job_id = ? AND status = 'dispatching' AND provider_task_ref IS NULL " +
-          "AND provider_submission_started_at_ms IS NOT NULL " +
           "AND processing_lease_token_hash = ? AND processing_lease_expires_at_ms <= ?"
-        ).bind(nowMs, nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
+        ).bind(failureCode, nowMs, nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
         if (failed && failed.meta && failed.meta.changes === 1) summary.failedAmbiguousSubmits += 1;
       }
       continue;
     }
 
     if (job.status === "running" && isText(job.provider_task_ref, 200)) {
+      let stillAuthorized = false;
+      try {
+        stillAuthorized = await leaseStillAuthorized(
+          env.DB, job, { hash: job.processing_lease_token_hash }
+        );
+      } catch {}
+      if (!stillAuthorized) {
+        await env.DB.prepare(
+          "UPDATE media_generation_jobs SET status = 'cancel_requested', " +
+          "cancel_requested_at_ms = COALESCE(cancel_requested_at_ms, ?), " +
+          "cancel_reason_code = COALESCE(cancel_reason_code, 'provider_connection_revoked'), " +
+          "processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
+          "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
+          "WHERE job_id = ? AND status = 'running' " +
+          "AND processing_lease_token_hash = ? AND processing_lease_expires_at_ms <= ?"
+        ).bind(nowMs, nowMs, job.job_id, job.processing_lease_token_hash, nowMs).run();
+        continue;
+      }
       const eventId = randomId(globalThis.crypto);
       const clearLease = env.DB.prepare(
         "UPDATE media_generation_jobs SET processing_lease_owner = NULL, " +
