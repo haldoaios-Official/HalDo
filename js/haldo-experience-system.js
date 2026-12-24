@@ -518,7 +518,10 @@
     try { return win.querySelector(selector); } catch (error) { return null; }
   }
   function menuTargetDisabled(node) {
-    return !!(node && (node.disabled || node.getAttribute("aria-disabled") === "true"));
+    if(!node)return false;
+    if(node.disabled===true||node.getAttribute("aria-disabled")==="true")return true;
+    try{return typeof node.matches==="function"&&node.matches(":disabled");}
+    catch(error){return false;}
   }
   function buildAppMenuEntries(win) {
     var appId = menuAppId(win), entries = [], seen = Object.create(null);
