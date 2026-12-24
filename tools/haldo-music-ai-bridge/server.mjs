@@ -265,13 +265,31 @@ function createHalDoMusicBridgeServer(options = {}) {
         } : null;
       }
     } catch {}
-    const lyricsReady = !!(lyricsBase && lyricsModel);
+    const lyricsConfigured = !!(lyricsBase && lyricsModel);
+    let lyricsReady = false;
+    if (lyricsConfigured) {
+      try {
+        const base = normalizeBaseUrl(lyricsBase, 'HALDO_LYRICS_BASE_URL');
+        const apiBase = base.endsWith('/chat/completions') ? base.slice(0, -'/chat/completions'.length) : base;
+        const response = await fetchImpl(apiBase + '/models', {
+          method: 'GET',
+          headers: { ...(lyricsApiKey ? { Authorization: 'Bearer ' + lyricsApiKey } : {}) },
+          signal: AbortSignal.timeout(6000),
+          redirect: 'error'
+        });
+        if (response.ok) {
+          await response.json();
+          lyricsReady = true;
+        }
+      } catch {}
+    }
     return {
       ok: audioReady || lyricsReady,
       code: audioReady && lyricsReady ? 'connected' : audioReady ? 'audio_connected' : lyricsReady ? 'lyrics_connected' : 'providers_unavailable',
       provider: 'ACE-Step 1.5',
       audioReady,
       lyricsReady,
+      lyricsConfigured,
       lyricsProvider: lyricsReady ? 'OpenAI-kompatibler Lyrics-Dienst' : null,
       model: model || null,
       aceStep
