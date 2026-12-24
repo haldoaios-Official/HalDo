@@ -626,6 +626,24 @@ try {
     'The MIDI track metadata must disclose that the GM patch is an approximation, not an authentic sample.');
   pass('Music Studio: MIDI-Export enthält gültige Standard-MIDI-Header, ausgewählte GM-Patches, Drum-Map-Noten und UTF-8-Instrument-Metadaten.');
 
+  await musicRoot.locator('[data-tab="song"]').click();
+  await selectOnlySongInstrument('accordion');
+  await musicRoot.locator('[data-tab="piano"]').click();
+  const accordionMidiPromise=page.waitForEvent('download');
+  await musicRoot.locator('#hdms-midi-export').click();
+  const accordionMidiDownload=await accordionMidiPromise;
+  const accordionMidi=await fs.readFile(await accordionMidiDownload.path());
+  assert.ok(accordionMidi.includes(Buffer.from([0xC2,21])),
+    'Accordion MIDI export must use the General MIDI Accordion program on the Lead channel.');
+  assert.ok(accordionMidi.includes(Buffer.from('General MIDI patch 21 Accordion; approximation only','utf8')),
+    'Accordion MIDI metadata must explicitly label the General MIDI patch as an approximation.');
+  pass('Music Studio: Freireed-Instrumente exportieren mit dokumentiertem GM-Akkordeon-Patch statt einem generischen Fallback.');
+
+  await musicRoot.locator('[data-tab="song"]').click();
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  await musicRoot.locator('[data-tab="piano"]').click();
+
   await musicRoot.locator('#hdms-project-name').fill('HalDo Regression Project');
   await musicRoot.locator('#hdms-project-name').dispatchEvent('change');
   const projectPromise = page.waitForEvent('download');
