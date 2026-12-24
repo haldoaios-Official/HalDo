@@ -9,6 +9,8 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
+      - 'scripts/test-ace-step-provider.mjs'
+      - 'docs/HALDO_ACE_STEP_PROVIDER_ADAPTER.md'
       - 'migrations/**'
       - 'index.html'
       - 'project-catalog.json'
@@ -46,6 +48,8 @@ jobs:
         run: python3 scripts/test-identity-schema.py
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
+      - name: Test ACE-Step asynchronous music provider contract
+        run: node scripts/test-ace-step-provider.mjs
       - name: Test AES-256-GCM and AES-KW media payload envelope
         run: node scripts/test-media-payload-crypto.mjs
       - name: Test leased media outbox Queue dispatcher contract

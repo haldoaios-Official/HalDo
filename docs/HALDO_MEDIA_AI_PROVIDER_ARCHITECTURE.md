@@ -108,3 +108,19 @@ Ein sauberer Lyrics-Writer ist separat zu verifizieren; das Formatieren bestehen
 **Release-Regel:** Solange ein Gate offen ist, bleibt der Providerstatus sichtbar „nicht verbunden“ und die Generierung deaktiviert. Lokale Musik-/Videofunktionen bleiben eigenständig verfügbar. Keine Veröffentlichung und kein „KI generiert“-Status ohne fertige, überprüfte Medienbytes.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## ACE-Step 1.5 – serverseitiger Async-Adapter (24.12.2026)
+
+Ein erster provider-spezifischer Adapter liegt jetzt unter `worker/providers/ace-step.js`. Er implementiert absichtlich getrennte Methoden für `submit`, `query` und `download`:
+
+- `POST /release_task`: Songauftrag übermitteln und nur die opake Task-ID übernehmen.
+- `POST /query_result`: Status 0 bleibt running, 2 wird failed, nur 1 darf als succeeded weiterverarbeitet werden.
+- `GET /v1/audio`: erst nach erfolgreichem Status die Audiodatei auf demselben Provider-Origin herunterladen.
+- Die Antwort wird auf erlaubten Audio-MIME-Type, Dateisignatur, 20-MiB-Grenze und höchstens 600 Sekunden geprüft.
+
+Der Adapter liest ausschließlich serverseitige Werte `ACE_STEP_API_URL`, `ACE_STEP_API_KEY` und optional `ACE_STEP_MODEL`. HTTPS-Origin, Bearer-Header, Redirect-Verbot und Provider-URL-Bindung werden erzwungen. Keine Zugangsdaten gelangen in Browser-JavaScript oder in den Song-Entwurf.
+
+Wenn nur eine Songidee ohne Lyrics eingegeben wird, kann ACE-Step seinen Sample-/Song-Workflow verwenden. Das ist keine unabhängige Lyrics-Writer-Funktion. Kurdische Ziel-Dialekte werden vorläufig auf den allgemeinen Provider-Code `ku` abgebildet; echte Qualitätsunterstützung für Kurmancî, Soranî, Badînî und Goranî/Hawramî ist noch nicht nachgewiesen. Gesangsbesetzungen und traditionelle Instrumente sind kreative Wünsche, keine garantierten Ergebnisse.
+
+**Nicht produktiv verbunden:** Es gibt weiterhin keinen ACE-Step-Modellserver, keine Worker-Secrets, keine D1-Bindung, keinen Queue-Consumer und keinen authentifizierten Medienjob-Endpunkt. Der Adaptervertrag wird mit deterministischen Fetch-Mocks getestet; CI sendet weder Prompts noch Lyrics an einen echten Provider. Die Musikstudio-KI-Schaltflächen bleiben gesperrt, bis der gemeinsame authentifizierte Media-Job-Consumer integriert und deployed ist.
+

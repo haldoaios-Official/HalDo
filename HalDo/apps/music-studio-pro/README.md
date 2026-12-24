@@ -127,3 +127,12 @@ Der vollständige Katalog, die fachlichen Abgrenzungen und die Quellen stehen in
 **Auch Percussion-Auswahl wirkt lokal:** Daff/Def/Rahmentrommel verwenden ein anderes generisches Drum-Profil als Tabla oder Darbuka; Großtrommel-Einträge wie Davul/Tapan bekommen eine längere, tiefere Hüllkurve. Das verändert die vorhandenen Kick-/Noise-Oszillatoren und Filter. Es sind weiterhin algorithmische Drum-Näherungen, keine Daff-/Tabla-/Darbuka-Aufnahmen.
 
 **MIDI-Export:** Die Songauswahl wird auch in Standard-MIDI mitgenommen: General-MIDI-Program-Changes für Lead, Chords, Bass, Voice und Piano sowie Drum-Map-Noten für die ausgewählte Percussion-Familie. UTF-8-Tracknamen und Track-Textmetadaten bewahren den Instrumentnamen und benennen GM-Zuordnungen ausdrücklich als Näherungen. Externe DAWs können diese Patches mit ihren eigenen Soundfonts wiedergeben; HalDo behauptet nicht, dass dadurch ein authentischer Originalklang entsteht.
+
+## ACE-Step 1.5 – Async Provider Adapter (24.12.2026)
+
+Die erste serverseitige Provider-Implementierung liegt in `worker/providers/ace-step.js`. Sie trennt Song-Submission, Status-Polling und Ergebnis-Download und darf eine Task-ID niemals als fertigen Song melden. Die finale Datei wird erst nach erfolgreichem Task-Status, Same-Origin-Prüfung, MIME-/Dateisignatur-Check und Größenbegrenzung an den späteren Audio-Import übergeben.
+
+Der Provider nutzt die Felder Sprache, Tempo, Tonart, Takt, gewünschte Instrumente und bestehende Lyrics. Bei einer reinen Songidee ohne Lyrics kann ACE-Step seinen Song-Sample-Workflow einsetzen. Ein eigenständiger Lyrics-Schreibdienst ist damit noch nicht vorhanden.
+
+**Wichtig:** Der Adapter ist noch nicht mit einem ACE-Step-Modellserver verbunden. Kein Provider-Key, Modellserver, D1, Queue-Consumer oder authentifizierter Job-Endpunkt ist eingerichtet. Daher bleiben die KI-Schaltflächen bis zur vollständigen Infrastruktur und End-to-End-Freigabe deaktiviert. Lokale Synth-/Drum-Entwürfe bleiben eindeutig davon getrennt.
+

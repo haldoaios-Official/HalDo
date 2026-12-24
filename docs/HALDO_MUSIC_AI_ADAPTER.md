@@ -146,3 +146,14 @@ Wichtige Grenze: Diese Routen sind noch keine Authentifizierung und kein produkt
 - [ ] Persönliche Stimmgenerierung und Voice-Cloning bleiben bis zu gesonderter Einwilligungs-/Identitätsprüfung deaktiviert.
 
 Bis diese Gates erfüllt sind, bleibt der Status sichtbar „KI-Audio-Dienst nicht verbunden“. Der lokale Instrumental-Entwurf bleibt als eigenständige, ehrliche Funktion verfügbar.
+
+## ACE-Step Async API Adapter (24.12.2026)
+
+Der serverseitige Adapter `worker/providers/ace-step.js` setzt den offiziellen asynchronen Taskablauf um: Auftrag einreichen, Task-Status abfragen und finale MP3-Bytes erst nach Status succeeded herunterladen. Der Browser bleibt vom Provider getrennt; der Adapter nutzt nur Worker-Environment-Secrets.
+
+Ein Song ohne vom Nutzer eingegebene Lyrics verwendet den ACE-Step Sample-Workflow für die Songdaten. Das darf nicht mit einer separaten Funktion `generateLyrics()` gleichgesetzt werden. Ein dedizierter Lyrics Writer bleibt eine gesonderte, noch offene Providerfähigkeit.
+
+Der Vertragstest `scripts/test-ace-step-provider.mjs` prüft Feldmapping, Submission, laufende/fehlgeschlagene/erfolgreiche Tasks, verschachteltes Ergebnis-JSON, Same-Origin-Dateipfade, Redirect-Ablehnung, Audio-MIME, Dateisignatur, Größenbegrenzung und Abort.
+
+**Status:** Adaptercode und deterministische Tests, kein verbundener Server und keine produktive Musikgenerierung.
+
