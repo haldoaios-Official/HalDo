@@ -82,7 +82,6 @@ try{
     '-b:v','500k','-pix_fmt','yuv420p','-g','12',
     '-c:a','libopus','-b:a','64k','-f','webm',fixturePath
   ],{stdio:'pipe'});
-  const fs=await import('node:fs/promises');
   const videoBytes=await fs.readFile(fixturePath);
   const videoBase64=videoBytes.toString('base64');
 
