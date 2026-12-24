@@ -582,7 +582,11 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   try {
     const stored = await storeSuccessfulAudio(db, bucket, job, lease, audio, now, cryptoImpl, options);
     return result("ack", "media_output_saved", stored);
-  } catch {
+  } catch (error) {
+    if (error && error.code === "provider_output_invalid") {
+      await finalizeFailure(db, job, lease, "provider_output_invalid", now);
+      return result("ack", "provider_audio_validation_failed");
+    }
     const released = await releaseForPoll(db, job, lease, now, 30_000, cryptoImpl);
     return released
       ? result("ack", "media_output_retry_scheduled")
@@ -691,6 +695,20 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   }
   if (row.status === "dispatching") return result("ack", "dispatching_job_state_invalid");
   if (leaseExpiresAt > now) return result("ack", "duplicate_job_already_claimed");
+  if (row.status === "queued" && Number(row.attempt_count) >= Number(row.max_attempts)) {
+    try {
+      const exhausted = await env.DB.prepare(
+        "UPDATE media_generation_jobs SET status = 'failed', failure_code = 'provider_unavailable', " +
+        "completed_at_ms = ?, updated_at_ms = ? WHERE job_id = ? AND status = 'queued' " +
+        "AND attempt_count >= max_attempts"
+      ).bind(now, now, row.job_id).run();
+      return exhausted && exhausted.meta && exhausted.meta.changes === 1
+        ? result("ack", "provider_submit_attempt_limit_reached")
+        : result("ack", "job_no_longer_queued");
+    } catch {
+      return result("retry", "provider_attempt_limit_persist_failed", { delaySeconds: DEFAULT_RETRY_SECONDS });
+    }
+  }
 
   const cryptoImpl = options.cryptoImpl || globalThis.crypto;
   if (!cryptoImpl || !cryptoImpl.subtle || typeof cryptoImpl.getRandomValues !== "function") {
@@ -733,7 +751,7 @@ export async function recoverExpiredMediaJobLeases(env, nowMs = Date.now(), limi
   const boundedLimit = Math.max(1, Math.min(100, Number.isFinite(limit) ? Math.floor(limit) : 50));
   const rows = await env.DB.prepare(
     "SELECT job_id, tenant_id, requested_by_user_id, status, provider_task_ref, " +
-    "processing_lease_token_hash FROM media_generation_jobs " +
+    "provider_submission_started_at_ms, processing_lease_token_hash FROM media_generation_jobs " +
     "WHERE processing_lease_owner IS NOT NULL " +
     "AND processing_lease_expires_at_ms <= ? " +
     "AND status IN ('dispatching','running') " +
