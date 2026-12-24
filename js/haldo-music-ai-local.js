@@ -36,7 +36,7 @@
     if(url.username||url.password||url.search||url.hash){
       throw new Error('Die Bridge-Adresse darf keine Zugangsdaten, Query-Parameter oder Fragmente enthalten.');
     }
-    url.pathname=url.pathname.replace(/\\/+$/,'');
+    url.pathname=url.pathname.replace(/\/+$/,'');
     return url.toString().replace(/\\/+$/,'');
   }
 
