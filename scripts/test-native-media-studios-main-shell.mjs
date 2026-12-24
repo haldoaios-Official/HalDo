@@ -253,7 +253,7 @@ try {
   assert.equal(await midiMenuAction.isDisabled(),false);
   await midiMenuAction.click();
   const midiDownload=await midiDownloadPromise;
-  assert.match(midiDownload.suggestedFilename(),/\\.mid$/i,
+  assert.match(midiDownload.suggestedFilename(),/\.mid$/i,
     'The common menu must invoke the actual Standard MIDI exporter.');
   const midiPath=await midiDownload.path();
   assert.ok(midiPath,'MIDI exporter must provide a local file.');
@@ -584,7 +584,7 @@ try {
   const validVideoClip=videoRoot.locator('.hdvs-clip').filter({hasText:'haldo-valid-test-video.webm'});
   await validVideoClip.waitFor({state:'visible'});
   assert.equal(await validVideoClip.locator('.hdvs-missing').count(),0,
-    'The generated browser-native WebM source must decode as a valid timeline clip.');
+    'The deterministic FFmpeg WebM source must decode as a valid timeline clip.');
   await videoMenuButton.click();
   await videoAppMenu.waitFor({state:'visible'});
   await videoAppMenu.locator('[data-hde-menu-search]').fill('Video als WebM exportieren');
