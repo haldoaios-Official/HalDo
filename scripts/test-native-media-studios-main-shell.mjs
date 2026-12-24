@@ -1036,10 +1036,11 @@ try {
     null, {timeout:10000}
   );
   const urlCleanup = await page.evaluate(() => ({
-    created:window.__videoCreatedUrls.length,
-    revoked:window.__videoRevokedUrls.length
+    created:window.__videoCreatedUrls.slice().sort(),
+    revoked:window.__videoRevokedUrls.slice().sort()
   }));
-  assert.equal(urlCleanup.revoked,urlCleanup.created);
+  assert.deepEqual(urlCleanup.revoked,urlCleanup.created,
+    'Every local video Blob URL must be revoked exactly once, including shared split-source cleanup: '+JSON.stringify(urlCleanup));
   await page.evaluate(() => {
     delete window.__videoCreatedUrls;
     delete window.__videoRevokedUrls;
