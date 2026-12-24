@@ -92,12 +92,12 @@ function buildAceStepPrompt(request) {
   const original = trimString(request.prompt, MAX_PROMPT_CHARS);
   if (original) parts.push(original);
 
-  const genre = labelOf(request.genre || request.musicGenreProfile);
+  const genre = labelOf(request.musicGenreProfile || request.genre);
   const mood = labelOf(request.mood);
   const style = labelOf(request.style);
-  const regional = labelOf(request.regionalForm || request.regionalFormProfile);
+  const regional = labelOf(request.regionalFormName || request.regionalForm || request.regionalFormProfile);
   const customStyle = trimString(request.customStyle, 500);
-  const instruments = normalizeInstruments(request.instruments || request.instrumentProfiles);
+  const instruments = normalizeInstruments(request.instrumentNames || request.instruments || request.instrumentProfiles);
   const voice = trimString(request.voice, 80);
   const voiceTone = trimString(request.voiceTone, 80);
   const voiceDelivery = trimString(request.voiceDelivery, 80);
@@ -205,7 +205,7 @@ function resolveProviderConfig(env, options = {}) {
   const source = env || {};
   const rawUrl = trimString(source.ACE_STEP_API_URL, 2048);
   const apiKey = trimString(source.ACE_STEP_API_KEY, 4096);
-  if (!rawUrl || !apiKey) throw aceError("ace_step_not_configured");
+  if (!rawUrl) throw aceError("ace_step_not_configured");
 
   let url;
   try {
@@ -215,9 +215,14 @@ function resolveProviderConfig(env, options = {}) {
   }
 
   const localHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  if (url.protocol !== "https:" && !(localHost && options.allowInsecureLocalhost === true)) {
+  const explicitlyLocal = localHost && options.allowInsecureLocalhost === true;
+  if (url.protocol !== "https:" && !explicitlyLocal) {
     throw aceError("ace_step_https_required");
   }
+  // A local development model can run without authentication, but only when
+  // the caller explicitly opts into loopback. Any remote provider must have a
+  // server-side API key; browser payloads can never override it.
+  if (!apiKey && !explicitlyLocal) throw aceError("ace_step_not_configured");
   if (url.username || url.password || url.search || url.hash || url.pathname !== "/") {
     throw aceError("ace_step_base_url_must_be_origin_only");
   }
@@ -362,7 +367,7 @@ export function createAceStepProvider(env, options = {}) {
       redirect: "error",
       signal,
       headers: {
-        "Authorization": "Bearer " + config.apiKey,
+        ...(config.apiKey ? { "Authorization": "Bearer " + config.apiKey } : {}),
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
@@ -433,7 +438,7 @@ export function createAceStepProvider(env, options = {}) {
       redirect: "error",
       signal,
       headers: {
-        "Authorization": "Bearer " + config.apiKey,
+        ...(config.apiKey ? { "Authorization": "Bearer " + config.apiKey } : {}),
         "Accept": "audio/mpeg"
       }
     });
