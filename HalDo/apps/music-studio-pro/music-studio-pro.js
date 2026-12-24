@@ -1015,25 +1015,95 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
       }
       function exportMidi(){
         try{
-          var ppq=480,stepTicks=ppq/4,stepSeconds=60/state.bpm/4,events=[];
-          events.push({tick:0,order:0,bytes:[0xFF,0x51,0x03,(Math.round(60000000/state.bpm)>>16)&255,(Math.round(60000000/state.bpm)>>8)&255,Math.round(60000000/state.bpm)&255]});
-          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(!pattern)continue;pattern.pianoNotes.forEach(function(n){
-            var start=bar*16*stepTicks+n.step*stepTicks;
-            var duration=Math.max(24,Math.round((n.duration/stepSeconds)*stepTicks));
-            var velocity=Math.max(1,Math.min(127,Math.round(n.velocity*127)));
-            events.push({tick:start,order:1,bytes:[0x90,n.note,velocity]});
-            events.push({tick:start+duration,order:0,bytes:[0x80,n.note,0]});
-          });}
-          events.sort(function(a,b){return a.tick-b.tick||a.order-b.order;});
-          function vlq(value){var buffer=value&0x7F,out=[];while((value>>=7)){buffer<<=8;buffer|=((value&0x7F)|0x80);}while(true){out.push(buffer&255);if(buffer&0x80)buffer>>=8;else break;}return out;}
-          var track=[],last=0;
-          events.forEach(function(e){track=track.concat(vlq(e.tick-last),e.bytes);last=e.tick;});
-          track=track.concat([0x00,0xFF,0x2F,0x00]);
+          var ppq=480,stepTicks=ppq/4,stepSeconds=60/state.bpm/4;
+          function vlq(value){
+            var buffer=value&0x7F,out=[];
+            while((value>>=7)){buffer<<=8;buffer|=((value&0x7F)|0x80);}
+            while(true){out.push(buffer&255);if(buffer&0x80)buffer>>=8;else break;}
+            return out;
+          }
           function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
-          function ascii(s){return s.split('').map(function(ch){return ch.charCodeAt(0);});}
-          var bytes=ascii('MThd').concat(u32(6),[0,0,0,1,(ppq>>8)&255,ppq&255],ascii('MTrk'),u32(track.length),track);
+          function ascii(value){return String(value).split('').map(function(ch){return ch.charCodeAt(0)&255;});}
+          function makeTrackChunk(name,events){
+            var nameBytes=ascii(name);
+            events.push({tick:0,order:-2,bytes:[0xFF,0x03].concat(vlq(nameBytes.length),nameBytes)});
+            events.sort(function(a,b){return a.tick-b.tick||a.order-b.order;});
+            var data=[],lastTick=0;
+            events.forEach(function(event){
+              var tick=Math.max(lastTick,Math.round(event.tick));
+              data=data.concat(vlq(tick-lastTick),event.bytes);
+              lastTick=tick;
+            });
+            data=data.concat([0x00,0xFF,0x2F,0x00]);
+            return ascii('MTrk').concat(u32(data.length),data);
+          }
+          var microseconds=Math.round(60000000/state.bpm);
+          var chunks=[makeTrackChunk('Tempo',[{
+            tick:0,order:0,bytes:[0xFF,0x51,0x03,(microseconds>>16)&255,(microseconds>>8)&255,microseconds&255]
+          }])];
+          var config={
+            kick:{channel:9,program:null,note:36,duration:.12},
+            snare:{channel:9,program:null,note:38,duration:.12},
+            hat:{channel:9,program:null,note:42,duration:.08},
+            bass:{channel:0,program:32,duration:.23},
+            chords:{channel:1,program:48,duration:.42,notes:[57,60,64],velocityScale:.31},
+            lead:{channel:2,program:80,duration:.22,sequence:[69,72,74,76,79,81,84,86]},
+            vocal:{channel:3,program:52,duration:.28,sequence:[57,60,62,64,67,69,72,74]},
+            piano:{channel:4,program:0,duration:.22}
+          };
+          TRACKS.forEach(function(track){
+            var setup=config[track.id],events=[];
+            if(!setup)return;
+            if(setup.program!==null){
+              events.push({tick:0,order:-1,bytes:[0xC0+setup.channel,setup.program]});
+            }
+            for(var bar=0;bar<8;bar++){
+              var pattern=patternById(state.arrangement[bar]);
+              if(!pattern)continue;
+              var lanes=pattern.tracks||state.tracks;
+              var lane=lanes&&lanes[track.id];
+              if(!lane||!Array.isArray(lane.steps))continue;
+              var anySolo=TRACKS.some(function(candidate){
+                return !!(lanes[candidate.id]&&lanes[candidate.id].solo);
+              });
+              if(lane.mute||(anySolo&&!lane.solo))continue;
+              var volume=Number(lane.vol);
+              if(!Number.isFinite(volume))volume=track.vol;
+              volume=Math.max(0,Math.min(1,volume));
+              function addNote(step,noteNumber,durationSeconds,velocityScale){
+                var pitch=Math.max(0,Math.min(127,Math.round(Number(noteNumber))));
+                var factor=Number.isFinite(Number(velocityScale))?Number(velocityScale):1;
+                var velocity=Math.max(1,Math.min(127,Math.round(volume*factor*127)));
+                var startTick=(bar*16+step)*stepTicks;
+                var durationTicks=Math.max(24,Math.round(Math.max(.02,Math.min(8,Number(durationSeconds)||setup.duration))/stepSeconds*stepTicks));
+                events.push({tick:startTick,order:1,bytes:[0x90+setup.channel,pitch,velocity]});
+                events.push({tick:startTick+durationTicks,order:0,bytes:[0x80+setup.channel,pitch,0]});
+              }
+              if(track.id==='piano'){
+                (Array.isArray(pattern.pianoNotes)?pattern.pianoNotes:[]).forEach(function(note){
+                  if(!note||!Number.isInteger(note.step)||note.step<0||note.step>=16||!lane.steps[note.step])return;
+                  var noteVelocity=Math.max(.05,Math.min(1,Number(note.velocity)||.75));
+                  addNote(note.step,note.note,note.duration, noteVelocity);
+                });
+                continue;
+              }
+              for(var step=0;step<16;step++){
+                if(!lane.steps[step])continue;
+                if(track.id==='chords'){
+                  setup.notes.forEach(function(pitch){addNote(step,pitch,setup.duration,setup.velocityScale);});
+                }else if(setup.sequence){
+                  addNote(step,setup.sequence[step%setup.sequence.length],setup.duration,1);
+                }else{
+                  addNote(step,setup.note,setup.duration,1);
+                }
+              }
+            }
+            chunks.push(makeTrackChunk(track.name,events));
+          });
+          var bytes=ascii('MThd').concat(u32(6),[0x00,0x01,0x00,chunks.length,(ppq>>8)&255,ppq&255]);
+          chunks.forEach(function(chunk){bytes=bytes.concat(chunk);});
           download('HalDo-Music-Studio-'+state.bpm+'BPM.mid',new Blob([new Uint8Array(bytes)],{type:'audio/midi'}));
-          say('MIDI-Datei exportiert · Arrangement mit 8 Takten.');
+          say('MIDI-Datei exportiert · 8 Takte · Sequencer- und Piano-Roll-Spuren.');
         }catch(e){say('MIDI-Exportfehler: '+e.message);}
       }
       function buildLocalInstrumental(){
