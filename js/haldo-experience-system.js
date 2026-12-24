@@ -806,9 +806,6 @@
       panel.addEventListener("input",function(event) {
         if(event.target&&event.target.matches("[data-hde-menu-search]"))applyAppMenuFilter(panel);
       });
-      panel.addEventListener("input",function(event) {
-        if(event.target&&event.target.matches("[data-hde-menu-search]"))applyAppMenuFilter(panel);
-      });
       panel.addEventListener("click",function(event) {
         var closeButton=event.target&&event.target.closest?event.target.closest("[data-hde-app-menu-close]"):null;
         if(closeButton){panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();return;}
