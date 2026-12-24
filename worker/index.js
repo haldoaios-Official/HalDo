@@ -341,6 +341,13 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
   if (!env.MEDIA_GENERATION_QUEUE || typeof env.MEDIA_GENERATION_QUEUE.send !== "function") {
     return { ok: false, skipped: true, reason: "queue_not_configured" };
   }
+  if (!env.MEDIA_PRIVATE || typeof env.MEDIA_PRIVATE.put !== "function" ||
+      typeof env.MEDIA_PRIVATE.delete !== "function") {
+    return { ok: false, skipped: true, reason: "private_media_storage_not_configured" };
+  }
+  if (!env.ACE_STEP_API_URL || !env.ACE_STEP_API_KEY || !env.HALDO_MEDIA_PAYLOAD_KEYRING) {
+    return { ok: false, skipped: true, reason: "media_provider_or_keyring_not_configured" };
+  }
 
   const db = env.DB;
   const queue = env.MEDIA_GENERATION_QUEUE;
@@ -359,7 +366,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
     "AND j.tenant_id = media_generation_outbox.tenant_id " +
     "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
-    "AND j.status = 'queued')) OR (event_type = 'cancel' AND NOT EXISTS (" +
+    "AND j.status IN ('queued','running'))) OR (event_type = 'cancel' AND NOT EXISTS (" +
     "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
     "AND j.tenant_id = media_generation_outbox.tenant_id " +
     "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
@@ -373,7 +380,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     "AND j.tenant_id = o.tenant_id AND j.requested_by_user_id = o.requested_by_user_id " +
     "WHERE ((o.status = 'pending' AND o.available_at_ms <= ?) " +
     "OR (o.status = 'leased' AND o.lease_expires_at_ms <= ?)) " +
-    "AND ((o.event_type = 'dispatch' AND j.status = 'queued') " +
+    "AND ((o.event_type = 'dispatch' AND j.status IN ('queued','running')) " +
     "OR (o.event_type = 'cancel' AND j.status = 'cancel_requested')) " +
     "ORDER BY o.available_at_ms ASC, o.created_at_ms ASC LIMIT ?"
   ).bind(nowMs, nowMs, boundedLimit).all();
@@ -399,7 +406,9 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     }
 
     const leaseHash = await newMediaOutboxLeaseHash();
-    const expectedJobStatus = candidate.event_type === "dispatch" ? "queued" : "cancel_requested";
+    const jobStatusPredicate = candidate.event_type === "dispatch"
+      ? "j.status IN ('queued','running')"
+      : "j.status = 'cancel_requested'";
     const lease = await db.prepare(
       "UPDATE media_generation_outbox " +
       "SET status = 'leased', lease_owner = ?, lease_token_hash = ?, " +
@@ -412,7 +421,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
       "WHERE j.job_id = media_generation_outbox.job_id " +
       "AND j.tenant_id = media_generation_outbox.tenant_id " +
       "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
-      "AND j.status = ?)"
+      "AND " + jobStatusPredicate + ")"
     ).bind(
       MEDIA_OUTBOX_DISPATCHER_ID,
       leaseHash,
@@ -423,8 +432,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
       candidate.tenant_id,
       candidate.requested_by_user_id,
       nowMs,
-      nowMs,
-      expectedJobStatus
+      nowMs
     ).run();
 
     if (!lease || !lease.meta || lease.meta.changes !== 1) {
@@ -485,12 +493,31 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
 
 export default {
   async scheduled(controller, env, context) {
-    const task = dispatchMediaOutbox(env);
+    const task = (async () => {
+      if (env && env.DB && env.MEDIA_GENERATION_QUEUE &&
+          env.MEDIA_PRIVATE && env.ACE_STEP_API_URL &&
+          env.ACE_STEP_API_KEY && env.HALDO_MEDIA_PAYLOAD_KEYRING) {
+        const consumer = await import("./media-generation-queue-consumer.js");
+        await consumer.recoverExpiredMediaJobLeases(env);
+      }
+      return dispatchMediaOutbox(env);
+    })();
     if (context && typeof context.waitUntil === "function") {
       context.waitUntil(task);
       return;
     }
     return task;
+  },
+  async queue(batch, env) {
+    if (!env || !env.DB || !env.MEDIA_PRIVATE) {
+      const messages = Array.isArray(batch && batch.messages) ? batch.messages : [];
+      for (const message of messages) {
+        if (message && typeof message.retry === "function") message.retry({ delaySeconds: 60 });
+      }
+      return { received: messages.length, acknowledged: 0, retried: messages.length };
+    }
+    const consumer = await import("./media-generation-queue-consumer.js");
+    return consumer.consumeMediaQueueBatch(batch, env);
   },
   async fetch(request, env) {
     const url = new URL(request.url);
