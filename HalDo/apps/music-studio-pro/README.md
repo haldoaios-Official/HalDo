@@ -134,5 +134,13 @@ Die erste serverseitige Provider-Implementierung liegt in `worker/providers/ace-
 
 Der Provider nutzt die Felder Sprache, Tempo, Tonart, Takt, gewünschte Instrumente und bestehende Lyrics. Bei einer reinen Songidee ohne Lyrics kann ACE-Step seinen Song-Sample-Workflow einsetzen. Ein eigenständiger Lyrics-Schreibdienst ist damit noch nicht vorhanden.
 
-**Wichtig:** Der Adapter ist noch nicht mit einem ACE-Step-Modellserver verbunden. Kein Provider-Key, Modellserver, D1, Queue-Consumer oder authentifizierter Job-Endpunkt ist eingerichtet. Daher bleiben die KI-Schaltflächen bis zur vollständigen Infrastruktur und End-to-End-Freigabe deaktiviert. Lokale Synth-/Drum-Entwürfe bleiben eindeutig davon getrennt.
+**Aktueller Verbindungsstand:** Der gemeinsame ACE-Step-Providervertrag ist jetzt zusätzlich an die lokale HalDo Music AI Bridge angebunden. Das Browsermodul speichert nur die Loopback-Adresse; Anbieter-Schlüssel bleiben als Umgebungsvariablen im lokalen Bridge-Prozess. Die Bridge verwendet denselben Submit-/Poll-/Download-Providerkern wie der Worker und gibt erst validierte Audio-Bytes an die bestehende Audio-Importstrecke weiter. Der Code allein installiert oder startet ACE-Step 1.5 nicht: Solange auf dem Rechner kein Modellserver erreichbar ist und kein eigener Healthcheck erfolgreich war, bleiben die Generierungs-Schaltflächen gesperrt. Der öffentliche GitHub-Pages-Betrieb erhält keine Provider-Schlüssel.
+
+## HalDo Foto-Performer – gemeinsame Live Stage
+
+Die Musik-Live-Stage enthält sechs getrennte Rollen: Mikrofon/Gesang, **HalDo Foto-Performer**, Musiker, Komposition, Produktion und Cyborg-Koordination. Das persönliche Bühnenporträt wird über die zentrale `PersonalPhotoLibrary` mit der App-Zuordnung `music-studio` geladen. Es gibt keine zweite Foto- oder Avatar-Bibliothek.
+
+Der Foto-Performer wechselt nur dann in den sichtbaren Zustand **„Musiziert“**, wenn das Projekt ein als `ai-audio` markiertes, gespeichertes Audio-Asset besitzt, dessen Asset-ID tatsächlich in einem Arrangement-Clip vorkommt, und die Wiedergabe gestartet wird. Stoppen oder das Ende der Langform-Wiedergabe setzt den Avatar auf `idle` zurück. Lokale Synth-/Drum-Patterns aktivieren diesen KI-Performer ausdrücklich nicht.
+
+Die Performer-Bühne ist eine animierte 2D-Fotoidentität mit Licht-, Bewegungs- und Statusanimation. Sie ist kein 3D-Gesichts-Rig, keine phonemgenaue Lippen-Synchronisation und erzeugt keine eigene Gesangsstimme. Original-Logo, gemeinsamer Fenster-Manager, Voice Hub, LivingAvatar und PersonalPhotoLibrary bleiben die einzigen gemeinsamen Systeme.
 
