@@ -608,7 +608,8 @@ async function handleCancel(db, job, now) {
     "UPDATE media_generation_jobs SET status = 'cancelled', completed_at_ms = ?, " +
     "processing_lease_owner = NULL, processing_lease_token_hash = NULL, " +
     "processing_lease_expires_at_ms = NULL, updated_at_ms = ? " +
-    "WHERE job_id = ? AND status = 'cancel_requested' AND provider_task_ref IS NULL"
+    "WHERE job_id = ? AND status = 'cancel_requested' AND provider_task_ref IS NULL " +
+    "AND provider_submission_started_at_ms IS NULL"
   ).bind(now, now, job.job_id).run();
   return cancelled && cancelled.meta && cancelled.meta.changes === 1
     ? result("ack", "job_cancelled_before_provider_submission")
@@ -620,14 +621,6 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   if (!message) return result("ack", "invalid_queue_message");
   if (!env || !env.DB || typeof env.DB.prepare !== "function") {
     return result("retry", "database_not_configured", { delaySeconds: 60 });
-  }
-  const bucket = env.MEDIA_PRIVATE;
-  if (!bucket || typeof bucket.put !== "function" || typeof bucket.delete !== "function") {
-    return result("retry", "private_media_storage_not_configured", { delaySeconds: 60 });
-  }
-  if (!isText(env.HALDO_MEDIA_PAYLOAD_KEYRING, 4096) ||
-      !isText(env.ACE_STEP_API_URL, 2048) || !isText(env.ACE_STEP_API_KEY, 4096)) {
-    return result("retry", "media_provider_or_keyring_not_configured", { delaySeconds: 60 });
   }
   if (requestWasAborted(options.signal)) return result("retry", "request_aborted", { delaySeconds: 30 });
 
@@ -647,6 +640,15 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
     } catch {
       return result("retry", "media_cancel_persistence_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
     }
+  }
+
+  const bucket = env.MEDIA_PRIVATE;
+  if (!bucket || typeof bucket.put !== "function" || typeof bucket.delete !== "function") {
+    return result("retry", "private_media_storage_not_configured", { delaySeconds: 60 });
+  }
+  if (!isText(env.HALDO_MEDIA_PAYLOAD_KEYRING, 4096) ||
+      !isText(env.ACE_STEP_API_URL, 2048) || !isText(env.ACE_STEP_API_KEY, 4096)) {
+    return result("retry", "media_provider_or_keyring_not_configured", { delaySeconds: 60 });
   }
 
   if (!isProviderAuthorized(row)) {
