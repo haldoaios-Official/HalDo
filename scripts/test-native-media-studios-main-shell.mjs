@@ -687,8 +687,30 @@ try {
   assert.deepEqual(Array.from(exportedVideoBytes.subarray(0,4)),[0x1a,0x45,0xdf,0xa3],
     'Export output must have the EBML/WebM container signature.');
   assert.ok(exportedVideoBytes.length>1000,'Exported WebM must contain real media data.');
+  const probeOutput=execFileSync('ffprobe',[
+    '-v','error',
+    '-show_entries','stream=codec_type,codec_name,width,height',
+    '-show_entries','format=duration,size',
+    '-of','json',
+    exportedVideoPath
+  ],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const probe=JSON.parse(probeOutput);
+  const videoStream=(probe.streams||[]).find(stream=>stream.codec_type==='video');
+  const audioStream=(probe.streams||[]).find(stream=>stream.codec_type==='audio');
+  assert.ok(videoStream,'The exported WebM must contain a real video stream.');
+  assert.ok(audioStream,'The exported WebM must retain the source clip audio stream.');
+  assert.ok(videoStream.width===1280&&videoStream.height===720,
+    'The WebM export must use the declared 1280×720 render canvas: '+JSON.stringify(videoStream));
+  assert.ok(Number(probe.format?.duration)>0,
+    'The exported WebM container must report a positive media duration.');
+  assert.ok(Number(probe.format?.size)>1000,
+    'FFprobe must identify a non-empty WebM container.');
+  execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-i',exportedVideoPath,
+    '-map','0:v:0','-map','0:a:0','-f','null','-'
+  ],{stdio:'pipe'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:15000});
-  pass('Video Studio: ein echtes lokales Testvideo wird decodiert, über das gemeinsame App-Menü exportiert und als WebM-Datei mit gültigem EBML-Kopf heruntergeladen.');
+  pass('Video Studio: WebM wird nach dem A–Z-Export mit FFprobe auf echte 1280×720-Bild- und Tonspuren geprüft und von FFmpeg vollständig decodiert.');
 
   await videoMenuButton.click();
   await videoAppMenu.waitFor({state:'visible'});
