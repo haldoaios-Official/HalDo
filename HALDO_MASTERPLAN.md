@@ -938,3 +938,18 @@ Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der W
 Die aktuelle Gesamtprüfung ist als einzelnes versioniertes Dokument unter **docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md** geführt und innerhalb von **HalDo Entwickler Pro Max** im Bereich „Gesamtprüfung & Masterplan“ verfügbar. Sie aktualisiert die frühere Welcome-/Living-Identity-, Experience-System-, AI-/Voice- und A–Z-Planung anhand des tatsächlichen main-Quellstands. Historische Abschnitte bleiben nachvollziehbar und werden nicht als aktueller Live-Status missverstanden.
 
 Die neue Prüfung stellt Vollbild-Welcome-Aufrufe, generische Launcher-Fallbacks, Foto-/Logo-Darstellung, mehrschichtige Launch-Hooks, offene A–Z-Prototypen und veraltete Acceptance-Snapshots gegenüber. Laufzeitkorrekturen werden anschließend in getrennten, gezielt getesteten Pull Requests durchgeführt.
+
+
+### 2026-12-24 – Utility-Workspaces und fünf wiederhergestellte A–Z-Startwege (Draft-Branch)
+
+Die fünf zuvor in der Runtime als nicht startbar erkannten Registry-Einträge `unitconv`, `science-lab`, `heatmap`, `utilities` und `wlan-bt` besitzen jetzt eine gemeinsame Implementierung unter `HalDo/apps/personal/haldo-utility-workspaces.js`. Die Haupt-Shell lädt diese Datei nach dem bestehenden World-Clock-Modul. Die Implementierung verwendet ausschließlich den vorhandenen `H.Win`-Fenstermanager und `H.Store`; der alte, nicht geladene `HalDo.Runtime`-Prototyp wird nicht zusätzlich gestartet.
+
+- **Unit Converter:** lokale Umrechnungen für Länge, Masse, Volumen, Fläche, Zeit, Geschwindigkeit, binäre Datenmengen und Temperatur. Eingaben/Ergebnisse werden auf endliche Zahlen geprüft; Temperaturformeln verwenden Celsius als Zwischenbasis.
+- **Science Lab:** 20 lokale Formeln für Mechanik, Wärme, Stoffe, Elektrizität, Geometrie, Optik und Mathematik. Divisionen und positive Größen prüfen ihre Eingaben vor der Berechnung.
+- **Habit Heatmap:** read-only Aggregation der vorhandenen `haldo_habits_v1`-Check-ins über `H.Habits.all()` bzw. den vorhandenen HalDo-Store. Es wird nicht mehr ungezielt fremder App-LocalStorage durchsucht.
+- **Utilities:** Browser-Netzwerkstatus, Zeitzone, Storage Estimate, Persistenzstatus und Clipboard-Verfügbarkeit. Die optionale Storage-Persistenzanfrage erfolgt nur nach explizitem Nutzerklick.
+- **WLAN/Bluetooth:** Browser-Online-Status und unterstützte Network-Information-/Web-Bluetooth-Funktionen. Ein Bluetooth-Geräteauswahldialog wird ausschließlich nach Nutzerklick geöffnet. Die Web-App behauptet weder WLAN-Schaltung noch SSID-/Passwortzugriff. Der Android-Wi-Fi-Fähigkeitsadapter ist weiterhin nicht mit einem ausgelieferten nativen Host verbunden.
+
+Die neue Haupt-Shell-Regression `scripts/test-utility-workspaces-main-shell.mjs` prüft die fünf echten Registry-Starts, die gemeinsamen A–Z-Menüs, Unit-/Temperaturumrechnung, Science-Lab-Eingabegrenzen, die Lesesicht der echten Habits-Check-ins, Browserfähigkeiten, WLAN-/Bluetooth-Grenzen, 390-px-Layout und ungefangene Browserfehler. Der CI-Workflow `.github/workflows/validate-app-inventory-audit.yml` führt Syntax- und Browserprüfung aus; der Registry-weite Desktop-/Mobile-Startaudit verlangt zusätzlich alle fünf IDs als echte geöffnete Fenster.
+
+**Statusgrenze:** Die Implementierung und Regression liegen im Draft-Branch `feat/app-menu-startup-welcome-repair-current-main-20261224`. Bis die CI-Läufe auf dem exakten aktuellen PR-Commit abgeschlossen sind, gelten diese fünf Apps als integrierte Testkandidaten, nicht als freigegebene Releases. Es werden keine nativen Funk-/Betriebssystemsteuerungen oder externen KI-Fähigkeiten behauptet.
