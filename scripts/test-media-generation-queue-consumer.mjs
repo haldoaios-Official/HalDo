@@ -32,6 +32,7 @@ function makeJob(overrides = {}) {
     outbox_job_id: JOB_ID,
     event_type: "dispatch",
     outbox_status: "delivered",
+    outbox_available_at_ms: NOW - 1,
     job_id: JOB_ID,
     tenant_id: TENANT_ID,
     requested_by_user_id: USER_ID,
@@ -384,6 +385,20 @@ function consumerOptions(provider, extra = {}) {
   assert.equal(decrypts, 0);
 }
 
+// A genuine outbox message is not actionable before its persisted due time.
+{
+  const job = makeJob({ outbox_available_at_ms: NOW + 60_000 });
+  const harness = createD1(job);
+  const provider = makeProvider();
+  const { env } = makeEnv(harness.db);
+  const result = await consumeMediaQueueMessage(
+    QUEUE_MESSAGE, env, consumerOptions(provider.provider)
+  );
+  assert.equal(result.action, "retry");
+  assert.equal(result.reason, "outbox_event_not_due");
+  assert.equal(provider.calls.submit.length, 0);
+}
+
 // A duplicate delivery while another worker owns a live processing lease never
 // decrypts the prompt or submits a second paid provider job.
 {
@@ -625,6 +640,7 @@ function consumerOptions(provider, extra = {}) {
 }
 
 console.log("PASS malformed queue messages are acknowledged and missing D1 safely retries.");
+console.log("PASS a Queue message cannot start a job before its exact D1 outbox due time.");
 console.log("PASS cancellation before provider submission works without provider or R2 bindings.");
 console.log("PASS revoked provider authorization and duplicate live leases never decrypt or submit prompts.");
 console.log("PASS initial submit claims a lease, revalidates consent, saves a task reference and schedules polling.");
@@ -636,4 +652,4 @@ console.log("PASS pre-submit crashes can safely requeue without a duplicate prov
 console.log("PASS scheduled recovery requeues an expired running task for later provider polling.");
 console.log("PASS ambiguous post-submit crashes fail closed instead of creating duplicate paid songs.");
 console.log("PASS queue batch ack/retry calls follow consumer results exactly once.");
-console.log("HalDo media-generation Queue consumer: 13/13 contract groups passed.");
+console.log("HalDo media-generation Queue consumer: 14/14 contract groups passed.");
