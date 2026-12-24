@@ -932,3 +932,29 @@ Die Identitätsmigration wird nicht mehr nur über Python/SQLite geprüft: Der W
 Die aktuelle Gesamtprüfung ist als einzelnes versioniertes Dokument unter **docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md** geführt und innerhalb von **HalDo Entwickler Pro Max** im Bereich „Gesamtprüfung & Masterplan“ verfügbar. Sie aktualisiert die frühere Welcome-/Living-Identity-, Experience-System-, AI-/Voice- und A–Z-Planung anhand des tatsächlichen main-Quellstands. Historische Abschnitte bleiben nachvollziehbar und werden nicht als aktueller Live-Status missverstanden.
 
 Die neue Prüfung stellt Vollbild-Welcome-Aufrufe, generische Launcher-Fallbacks, Foto-/Logo-Darstellung, mehrschichtige Launch-Hooks, offene A–Z-Prototypen und veraltete Acceptance-Snapshots gegenüber. Laufzeitkorrekturen werden anschließend in getrennten, gezielt getesteten Pull Requests durchgeführt.
+
+
+## 30. Gemeinsames App-Menü, kompakte Navigation und direkter App-Start (24.12.2026)
+
+### Produktregel
+Jedes reguläre HalDo-Fenster besitzt denselben Menüknopf in der vorhandenen oberen Fensterbedienung. Dieser Punkt ist das App-Menü: Es bündelt die tatsächlichen Tabs/Arbeitsbereiche und relevanten App-Aktionen, statt ein leeres Zweipunkt-Fenstermenü zu bleiben. Der bestehende Fenster-/Designvertrag bleibt die einzige gemeinsame Engine.
+
+### Funktionsvertrag
+- Arbeitsbereiche werden aus vorhandenen App-Navigations-Elementen erkannt und über deren Original-Handler aktiviert.
+- Fachaktionen werden für wichtige Funktionen explizit mit data-hde-app-menu-item und optionalen Bereichs-/Beschriftungs-/Beschreibungsmeldern markiert.
+- Verständlich beschriftete Legacy-Schaltflächen werden konservativ automatisch erkannt. Icon-only-/Ziffern-/Sequencer-Tasten, Tab-Leisten und gemeinsame OS-Fenstersteuerung landen nicht im Aktionskatalog.
+- Menüsuche, Tastaturbedienung und App-spezifische Fotoauswahl gehören in denselben Menüvertrag.
+- Die Menüaktionen rufen bestehende DOM-Handler auf; sie duplizieren weder fachliche Logik noch Speicherformate.
+
+### Platzgewinn
+Musik Studio und K.I.T.T. starten mit kompakter Navigation. Die breite Seitenleiste kann über dasselbe Menü oder die App-Darstellung wieder eingeblendet werden. Die App-ID und die vorhandenen 7 Musik-/4 K.I.T.T.-Arbeitsbereiche bleiben erhalten. Video Studio erhält die relevanten Aktionen im Menü, ohne eine neue Seitenleiste zu bekommen.
+
+### Persönliche Fotos
+Die zentrale PersonalPhotoLibrary bleibt der einzige Bildanbieter. Vier freigegebene Ansichten können je App lokal überschrieben und zurückgesetzt werden. Originaldateien bleiben unverändert; das HalDo-Markenlogo logo.png ist ein getrenntes Markenasset.
+
+### Welcome und Musikstart
+Das große kosmische Welcome wird nur beim Start der OS-Shell gezeigt. Normale App-Starts öffnen direkt den echten App-Handler. Eine app-spezifische Vollbildbegrüßung bleibt ausschließlich als absichtliche Vorschau verfügbar. Der Musikstudio-Erststart öffnet den Song-Composer; alte gespeicherte UI-Zustände werden einmalig auf diese Startarbeitsfläche migriert, danach wird die zuletzt gewählte Arbeitsfläche gespeichert.
+
+### Status zum Zeitpunkt dieses PR-Kandidaten
+Feature-Branch feat/unified-app-menu-compact-navigation-20261224, auf Main 2e1e51a4eaccec200d8ca6cbeb5cf6d6322e5ba0 aufgebaut. Tests, Workflow-Trigger, Fotoauswahl, Musik-/Video-/K.I.T.T.-Menüverträge und die folgenden Main-Shell-Regressionsprüfungen müssen auf dem endgültigen PR-Head erfolgreich abgeschlossen werden. Nicht als Main-Release oder vollständige A–Z-Abnahme ausgeben, bevor der Merge bestätigt ist.
+
