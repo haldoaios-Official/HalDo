@@ -32,6 +32,12 @@ function safeCode(error) {
   return /^[a-z0-9_]{1,80}$/.test(code) ? code : "media_consumer_error";
 }
 
+function isValidMp3Bytes(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 44) return false;
+  return (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) ||
+    (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+}
+
 function makeAbortError() {
   const error = new Error("media_consumer_request_aborted");
   error.name = "AbortError";
@@ -321,7 +327,7 @@ async function releaseForPoll(db, job, lease, now, delayMs, cryptoImpl) {
 }
 
 async function storeSuccessfulAudio(db, bucket, job, lease, audio, now, cryptoImpl, options) {
-  if (!(audio.bytes instanceof Uint8Array) || audio.bytes.byteLength < 44 ||
+  if (!isValidMp3Bytes(audio.bytes) ||
       audio.bytes.byteLength > MAX_AUDIO_BYTES || !ALLOWED_AUDIO_MIME.has(audio.mimeType)) {
     throw Object.assign(new Error("media_output_validation_failed"), { code: "provider_output_invalid" });
   }
@@ -360,6 +366,8 @@ async function storeSuccessfulAudio(db, bucket, job, lease, audio, now, cryptoIm
         "AND m.membership_status = 'active' " +
         "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
         "AND pc.provider_id = j.provider_id AND pc.capability_id = j.capability_id " +
+        "AND pc.consent_id = c.consent_id " +
+        "AND pc.credential_kind = 'operator_secret' AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
         "AND c.provider_id = j.provider_id AND c.capability_id = j.capability_id " +
         "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL"
     ).bind(
@@ -574,6 +582,11 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
   if (status.status !== "succeeded" || !isText(status.fileUrl, 2048)) {
     await finalizeFailure(db, job, lease, "provider_output_invalid", now);
     return result("ack", "provider_success_payload_invalid");
+  }
+  const outputDuration = Number(status.durationSeconds);
+  if (!Number.isFinite(outputDuration) || outputDuration < 30 || outputDuration > 600) {
+    await finalizeFailure(db, job, lease, "provider_output_invalid", now);
+    return result("ack", "provider_audio_duration_invalid");
   }
 
   let audio;
