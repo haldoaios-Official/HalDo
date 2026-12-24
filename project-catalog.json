@@ -6457,7 +6457,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20323
+      "size": 20647
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
@@ -6499,7 +6499,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 8933
+      "size": 9798
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6618,21 +6618,21 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13865
+      "size": 14211
     },
     {
       "path": "scripts/test-fitness-json-import-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12649
+      "size": 12995
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16223
+      "size": 16569
     },
     {
       "path": "scripts/test-goals-three-zone-browser.mjs",
