@@ -588,6 +588,14 @@ try{
   });
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
+  await page.evaluate(()=>{
+    window.HalDo.AppMenu.register('experience-layout-test',[{
+      id:'test-action-duplicate-registry',
+      label:'Testaktion doppelt registriert',
+      category:'Schnellaktionen',
+      targetSelector:'#hde-menu-test-action'
+    }]);
+  });
   await win.evaluate(async node=>{
     // The existing Window Manager Pro has a 280ms entrance animation.
     // Wait for that transient scale/translate to finish before measuring final geometry.
@@ -635,6 +643,10 @@ try{
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Weitere Bereiche')),
     'A real data-tab control outside nav/tablist must still become an app-menu workspace.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Testaktion ausführen')));
+  assert.equal(menuItemsBeforeFilter.filter(label=>label.includes('Testaktion')).length,1,
+    'The same real control must appear only once when it is marked in the DOM and also registered through HalDo.AppMenu.');
+  assert.equal(menuItemsBeforeFilter.some(label=>label.includes('Testaktion doppelt registriert')),false,
+    'A second registry label for an already discovered target must not duplicate the real app action.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Automatische Aktion ausführen')),
     'Visible labelled app buttons must be discovered even without manual data-hde-menu-label registration.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Gesperrte Formularaktion')),
