@@ -367,7 +367,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
   ).bind(nowMs, nowMs, nowMs).run();
 
   const selected = await db.prepare(
-    "SELECT o.event_id, o.job_id, o.tenant_id, o.requested_by_user_id, o.event_type " +
+    "SELECT o.event_id, o.job_id, o.tenant_id, o.requested_by_user_id, o.event_type, o.delivery_attempts " +
     "FROM media_generation_outbox AS o " +
     "INNER JOIN media_generation_jobs AS j ON j.job_id = o.job_id " +
     "AND j.tenant_id = o.tenant_id AND j.requested_by_user_id = o.requested_by_user_id " +
@@ -443,7 +443,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     try {
       await queue.send(message);
     } catch {
-      const retryAt = nowMs + mediaOutboxRetryDelay(Number(lease.meta.delivery_attempts || 1));
+      const retryAt = nowMs + mediaOutboxRetryDelay(Number(candidate.delivery_attempts || 0) + 1);
       try {
         await db.prepare(
           "UPDATE media_generation_outbox " +
@@ -484,6 +484,14 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
 }
 
 export default {
+  async scheduled(controller, env, context) {
+    const task = dispatchMediaOutbox(env);
+    if (context && typeof context.waitUntil === "function") {
+      context.waitUntil(task);
+      return;
+    }
+    return task;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
 
