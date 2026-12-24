@@ -189,6 +189,11 @@ try {
     'The Music Studio Cyborg card must show the personal portrait.');
   assert.equal(await liveMusicWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
     'The shared music stage must retain the original HalDo logo.');
+  const musicCrewPhoto=liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await musicCrewPhoto.evaluate(image=>image.decode());
+  assert.equal(await musicCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
+  assert.ok(await musicCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
+    'The Music Studio crew must load its real personal portrait while keeping the original logo separate.');
 
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
@@ -380,6 +385,11 @@ try {
     'The Video Studio Cyborg card must retain the personal portrait.');
   assert.equal(await liveVideoWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
     'The shared video stage must retain the original HalDo logo.');
+  const videoCrewPhoto=liveVideoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  await videoCrewPhoto.evaluate(image=>image.decode());
+  assert.equal(await videoCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
+  assert.ok(await videoCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
+    'The Video Studio crew must load its real personal portrait while keeping the original logo separate.');
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
   assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
