@@ -523,13 +523,21 @@
 
     var commands = menuActionItems(win);
     if (commands.length) {
-      var actions = menuSection(panel,"Funktionen");
-      commands.forEach(function (target) {
-        var index = panel.__hdeActionTargets.push(target) - 1;
-        var label = target.getAttribute("data-hde-app-menu-label") || appMenuLabel(target);
-        var description = target.getAttribute("data-hde-app-menu-description") || "";
-        var disabled = !!target.disabled || target.getAttribute("aria-disabled") === "true";
-        menuItem(actions,label,description,"action",index,disabled);
+      var actionGroups = Object.create(null);
+      commands.forEach(function(target){
+        var sectionLabel = String(target.getAttribute("data-hde-app-menu-section") || "Funktionen").trim().slice(0,64) || "Funktionen";
+        if (!actionGroups[sectionLabel]) actionGroups[sectionLabel] = [];
+        actionGroups[sectionLabel].push(target);
+      });
+      Object.keys(actionGroups).forEach(function(sectionLabel){
+        var actions = menuSection(panel,sectionLabel);
+        actionGroups[sectionLabel].forEach(function (target) {
+          var index = panel.__hdeActionTargets.push(target) - 1;
+          var label = target.getAttribute("data-hde-app-menu-label") || appMenuLabel(target);
+          var description = target.getAttribute("data-hde-app-menu-description") || "";
+          var disabled = !!target.disabled || target.getAttribute("aria-disabled") === "true";
+          menuItem(actions,label,description,"action",index,disabled);
+        });
       });
     }
 
