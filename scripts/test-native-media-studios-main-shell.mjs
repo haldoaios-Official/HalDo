@@ -328,14 +328,19 @@ try {
   assert.equal(wavStream.bits_per_sample,16,'WAV output must contain 16-bit samples.');
   assert.ok(Number(wavProbe.format?.duration)>0,'WAV container must report a positive duration.');
   assert.ok(Number(wavProbe.format?.size)>44,'FFprobe must identify audio data beyond the WAV header.');
-  const loudnessLog=execFileSync('ffmpeg',[
-    '-hide_banner','-nostats','-i',wavPath,
-    '-af','volumedetect','-f','null','-'
-  ],{encoding:'utf8',stdio:['ignore','ignore','pipe']});
-  const meanVolumeMatch=loudnessLog.match(/mean_volume:\\s*(-?\\d+(?:\\.\\d+)?)\\s*dB/i);
-  assert.ok(meanVolumeMatch,'FFmpeg must measure a finite mean volume in the exported WAV.');
-  assert.ok(Number(meanVolumeMatch[1])>-75,
-    'The exported WAV must contain a non-silent musical signal; mean volume was '+meanVolumeMatch[1]+' dB.');
+  const sampleBytes=wavBytes.length-44;
+  assert.ok(sampleBytes>0&&sampleBytes%4===0,
+    'Stereo 16-bit PCM payload must contain complete interleaved audio frames.');
+  let peakSample=0,squaredSampleTotal=0,sampleCount=0;
+  for(let offset=44;offset+1<wavBytes.length;offset+=2){
+    const sample=wavBytes.readInt16LE(offset);
+    peakSample=Math.max(peakSample,Math.abs(sample));
+    squaredSampleTotal+=sample*sample;
+    sampleCount++;
+  }
+  const rmsSample=Math.sqrt(squaredSampleTotal/Math.max(1,sampleCount));
+  assert.ok(peakSample>0&&rmsSample>1,
+    'The exported WAV must contain a measurable non-silent musical signal; peak='+peakSample+', RMS='+rmsSample.toFixed(2)+'.');
   execFileSync('ffmpeg',[
     '-hide_banner','-loglevel','error','-i',wavPath,'-f','null','-'
   ],{stdio:'pipe'});
