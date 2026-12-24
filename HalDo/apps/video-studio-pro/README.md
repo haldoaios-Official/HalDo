@@ -41,3 +41,37 @@ Das Videostudio verwendet die zentrale `H.LiveProductionWorld.publish()`-API. Da
 Die Darstellerrolle bezieht sich nur auf Personen im importierten Quellvideo. Es gibt noch keine KI-Schauspieler, autonome Regie oder KI-Schnittaktionen. Das persönliche HalDo-Porträt kommt aus der bestehenden Foto-Bibliothek; `logo.png` bleibt als separates Original-Logo unverändert.
 
 **Abgrenzung:** Die Crew ist eine funktionale 2D-Statusansicht. Realistische 3D-Schauspieler, Regie- und Kameraleute, Szenen-Rigs, Motion Capture, phonemgenaue Lippen-Synchronisation, automatischer KI-Schnitt und produktive KI-Filmproduktion sind weitere Ausbaustufen. Details stehen im [gemeinsamen Live-Production-Masterplan](../../../docs/HALDO_LIVE_PRODUCTION_WORLD_MASTERPLAN.md).
+
+## KI-Videoproduktion – Provider-Vertrag (24.12.2026)
+
+Das Video Studio besitzt jetzt einen eigenen, zunächst deaktivierten KI-Arbeitsbereich für **Text-zu-Video**, **Bild-zu-Video** und **Audio-zu-Video**. Einstellbar sind Szenen-Prompt, gewünschte Clipdauer, Seitenverhältnis, Auflösung und – soweit der Provider es unterstützt – synchronisiertes Audio.
+
+### Browser-Vertrag
+
+Die App erkennt optional einen ausdrücklich verbundenen Dienst:
+
+```js
+window.HalDoServices = window.HalDoServices || {};
+window.HalDoServices.video = {
+  async generateVideo(request) {
+    // Promise<{
+    //   videoBlob: Blob,
+    //   fileName?: string,
+    //   mimeType?: string
+    // }>
+    // oder { videoUrl: string, fileName?: string, mimeType?: string }
+  }
+};
+```
+
+Der Request enthält `mode`, `prompt`, `durationSeconds`, `aspectRatio`, `resolution`, `synchronizedAudio`, optional `referenceImage: File` oder `referenceAudio: File` und ein `AbortSignal`. Die UI sendet diese Angaben ausschließlich nach ausdrücklichem Klick. Die App akzeptiert nur fertige Video-Bytes oder eine gleich-origin Video-URL. Ein Job-Identifier oder `queued`-Status ist niemals ein fertiger Clip.
+
+Fertige Medien werden mit MIME-Prüfung, Origin-Prüfung und Größenbegrenzung heruntergeladen, vom vorhandenen Videoelement decodiert und anschließend über denselben `probeFile()`-Pfad als normaler Clip in die bestehende Timeline eingefügt. Der Clip kann danach verschoben, geteilt, getrimmt, stummgeschaltet und gemeinsam mit dem Projekt exportiert werden. Referenzmedien sind auf 25 MiB, generierte Videoausgaben auf 100 MiB begrenzt.
+
+### Backend- und Sicherheitsgrenze
+
+`worker/index.js` reserviert `/api/haldo/video/v1/health`, `/generate`, `/jobs/{id}` und `/jobs/{id}/result`. Alle Video-Routen bleiben **fail-closed**: Health/Provider antwortet derzeit mit HTTP 503; fremde oder fehlende Origin wird bei schreibenden Job-Anfragen mit HTTP 403 abgewiesen. Der Request-Body wird vor Authentifizierung und CSRF-Prüfung nicht gelesen. Es sind weder Provider-Schlüssel noch Medien-Uploads im öffentlichen Browsercode hinterlegt.
+
+Vor Aktivierung fehlen noch: echte Login-Sessions, sitzungsgebundener CSRF-Schutz, Tenant-/Quota-/Rate-Limit-Prüfung, private Referenz-/Output-Ablage, persistente Job-Queue, serverseitiges Job-Polling, Anbieter-Secrets sowie ein same-origin Download-Endpunkt. Ein Provider-Ergebnis wird erst nach Status `completed` geladen und auf tatsächliche Video-Bytes geprüft. Beim Schließen des Studiofensters wird ein laufender Job abgebrochen; verspätete Ergebnisse werden verworfen.
+
+**Status:** KI-Video-Oberfläche und Browser-Adaptervertrag sind implementiert; ein produktiver Video-Provider ist noch nicht verbunden. Die Generierung bleibt deshalb deaktiviert und wird nicht simuliert.
