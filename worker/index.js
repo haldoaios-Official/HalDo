@@ -314,7 +314,184 @@ async function handleAccountApi(request, url, env) {
   });
 }
 
+const MEDIA_OUTBOX_BATCH_SIZE = 8;
+const MEDIA_OUTBOX_LEASE_MS = 45_000;
+const MEDIA_OUTBOX_MAX_BACKOFF_MS = 15 * 60 * 1000;
+const MEDIA_OUTBOX_DISPATCHER_ID = "haldo-media-outbox-dispatcher-v1";
+
+function mediaOutboxRetryDelay(attempt) {
+  const exponent = Math.max(0, Math.min(10, attempt - 1));
+  return Math.min(1000 * (2 ** exponent), MEDIA_OUTBOX_MAX_BACKOFF_MS);
+}
+
+async function newMediaOutboxLeaseHash() {
+  const token = crypto.getRandomValues(new Uint8Array(32));
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", token));
+}
+
+/*
+ * Deliver only opaque references from the durable D1 outbox to a configured
+ * Cloudflare Queue. This does not execute a provider job or read its payload.
+ * Delivery is at-least-once: the future consumer must claim jobs idempotently.
+ */
+export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA_OUTBOX_BATCH_SIZE) {
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    return { ok: false, skipped: true, reason: "database_not_configured" };
+  }
+  if (!env.MEDIA_GENERATION_QUEUE || typeof env.MEDIA_GENERATION_QUEUE.send !== "function") {
+    return { ok: false, skipped: true, reason: "queue_not_configured" };
+  }
+
+  const db = env.DB;
+  const queue = env.MEDIA_GENERATION_QUEUE;
+  const boundedLimit = Number.isFinite(limit)
+    ? Math.max(1, Math.min(25, Math.floor(limit)))
+    : MEDIA_OUTBOX_BATCH_SIZE;
+
+  // Retire only pending events or leases that have expired. A live lease is
+  // never superseded while a dispatcher may still be sending it.
+  await db.prepare(
+    "UPDATE media_generation_outbox " +
+    "SET status = 'superseded', lease_owner = NULL, lease_token_hash = NULL, " +
+    "lease_expires_at_ms = NULL, finalized_at_ms = ?, updated_at_ms = ? " +
+    "WHERE (status = 'pending' OR (status = 'leased' AND lease_expires_at_ms <= ?)) " +
+    "AND ((event_type = 'dispatch' AND NOT EXISTS (" +
+    "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
+    "AND j.tenant_id = media_generation_outbox.tenant_id " +
+    "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
+    "AND j.status = 'queued')) OR (event_type = 'cancel' AND NOT EXISTS (" +
+    "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
+    "AND j.tenant_id = media_generation_outbox.tenant_id " +
+    "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
+    "AND j.status = 'cancel_requested')))"
+  ).bind(nowMs, nowMs, nowMs).run();
+
+  const selected = await db.prepare(
+    "SELECT o.event_id, o.job_id, o.tenant_id, o.requested_by_user_id, o.event_type, o.delivery_attempts " +
+    "FROM media_generation_outbox AS o " +
+    "INNER JOIN media_generation_jobs AS j ON j.job_id = o.job_id " +
+    "AND j.tenant_id = o.tenant_id AND j.requested_by_user_id = o.requested_by_user_id " +
+    "WHERE ((o.status = 'pending' AND o.available_at_ms <= ?) " +
+    "OR (o.status = 'leased' AND o.lease_expires_at_ms <= ?)) " +
+    "AND ((o.event_type = 'dispatch' AND j.status = 'queued') " +
+    "OR (o.event_type = 'cancel' AND j.status = 'cancel_requested')) " +
+    "ORDER BY o.available_at_ms ASC, o.created_at_ms ASC LIMIT ?"
+  ).bind(nowMs, nowMs, boundedLimit).all();
+
+  const candidates = Array.isArray(selected && selected.results) ? selected.results : [];
+  const summary = {
+    ok: true,
+    examined: candidates.length,
+    delivered: 0,
+    sendFailed: 0,
+    leaseLost: 0,
+    acknowledgementUncertain: 0
+  };
+
+  for (const candidate of candidates) {
+    if (!candidate || typeof candidate.event_id !== "string" ||
+        typeof candidate.job_id !== "string" ||
+        !["dispatch", "cancel"].includes(candidate.event_type) ||
+        typeof candidate.tenant_id !== "string" ||
+        typeof candidate.requested_by_user_id !== "string") {
+      summary.leaseLost += 1;
+      continue;
+    }
+
+    const leaseHash = await newMediaOutboxLeaseHash();
+    const expectedJobStatus = candidate.event_type === "dispatch" ? "queued" : "cancel_requested";
+    const lease = await db.prepare(
+      "UPDATE media_generation_outbox " +
+      "SET status = 'leased', lease_owner = ?, lease_token_hash = ?, " +
+      "lease_expires_at_ms = ?, delivery_attempts = delivery_attempts + 1, " +
+      "last_error_code = NULL, finalized_at_ms = NULL, updated_at_ms = ? " +
+      "WHERE event_id = ? AND event_type = ? AND tenant_id = ? AND requested_by_user_id = ? " +
+      "AND ((status = 'pending' AND available_at_ms <= ?) " +
+      "OR (status = 'leased' AND lease_expires_at_ms <= ?)) " +
+      "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
+      "WHERE j.job_id = media_generation_outbox.job_id " +
+      "AND j.tenant_id = media_generation_outbox.tenant_id " +
+      "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
+      "AND j.status = ?)"
+    ).bind(
+      MEDIA_OUTBOX_DISPATCHER_ID,
+      leaseHash,
+      nowMs + MEDIA_OUTBOX_LEASE_MS,
+      nowMs,
+      candidate.event_id,
+      candidate.event_type,
+      candidate.tenant_id,
+      candidate.requested_by_user_id,
+      nowMs,
+      nowMs,
+      expectedJobStatus
+    ).run();
+
+    if (!lease || !lease.meta || lease.meta.changes !== 1) {
+      summary.leaseLost += 1;
+      continue;
+    }
+
+    // Queue payloads deliberately contain no tenant data, prompt, lyrics,
+    // provider references, credentials, signed URLs or media bytes.
+    const message = {
+      event_id: candidate.event_id,
+      job_id: candidate.job_id,
+      event_type: candidate.event_type
+    };
+
+    try {
+      await queue.send(message);
+    } catch {
+      const retryAt = nowMs + mediaOutboxRetryDelay(Number(candidate.delivery_attempts || 0) + 1);
+      try {
+        await db.prepare(
+          "UPDATE media_generation_outbox " +
+          "SET status = 'pending', lease_owner = NULL, lease_token_hash = NULL, " +
+          "lease_expires_at_ms = NULL, available_at_ms = ?, " +
+          "last_error_code = 'temporary_failure', finalized_at_ms = NULL, updated_at_ms = ? " +
+          "WHERE event_id = ? AND status = 'leased' AND lease_token_hash = ?"
+        ).bind(retryAt, nowMs, candidate.event_id, leaseHash).run();
+      } catch {
+        // Keep the lease until expiry; the next scheduled run can reclaim it.
+      }
+      summary.sendFailed += 1;
+      continue;
+    }
+
+    try {
+      const acknowledgement = await db.prepare(
+        "UPDATE media_generation_outbox " +
+        "SET status = 'delivered', lease_owner = NULL, lease_token_hash = NULL, " +
+        "lease_expires_at_ms = NULL, finalized_at_ms = ?, updated_at_ms = ? " +
+        "WHERE event_id = ? AND status = 'leased' AND lease_token_hash = ?"
+      ).bind(nowMs, nowMs, candidate.event_id, leaseHash).run();
+
+      if (acknowledgement && acknowledgement.meta && acknowledgement.meta.changes === 1) {
+        summary.delivered += 1;
+      } else {
+        // Queue accepted the message but this lease could not be acknowledged.
+        // Leave the lease untouched; it will be reclaimed after expiry and may
+        // produce a duplicate, which the consumer must safely deduplicate.
+        summary.acknowledgementUncertain += 1;
+      }
+    } catch {
+      summary.acknowledgementUncertain += 1;
+    }
+  }
+
+  return summary;
+}
+
 export default {
+  async scheduled(controller, env, context) {
+    const task = dispatchMediaOutbox(env);
+    if (context && typeof context.waitUntil === "function") {
+      context.waitUntil(task);
+      return;
+    }
+    return task;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
 

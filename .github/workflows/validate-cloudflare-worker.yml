@@ -46,6 +46,8 @@ jobs:
         run: python3 scripts/test-identity-schema.py
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
+      - name: Test leased media outbox Queue dispatcher contract
+        run: node scripts/test-media-outbox-dispatcher.mjs
       - name: Apply identity migration through Wrangler local D1 (no remote database)
         shell: bash
         run: |

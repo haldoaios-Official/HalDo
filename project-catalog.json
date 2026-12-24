@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "9fcdcd57b55d5aa6ae30bed3a22ab576177e0876",
+    "commit": "27bc3b8add96ad73c889cc269a077b6316152808",
     "ref": "main"
   },
-  "fileCount": 1051,
+  "fileCount": 1053,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 144,
+    "quality-tooling": 145,
     "repository-source": 174,
     "standalone-entry": 23,
-    "documentation": 94,
+    "documentation": 95,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 2614
+      "size": 2738
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -1509,6 +1509,13 @@
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
       "size": 3883
+    },
+    {
+      "path": "docs/HALDO_MEDIA_OUTBOX_DISPATCHER.md",
+      "type": "Architektur-Dokumentation",
+      "area": "KI-Musik- und Videoproduktion",
+      "status": "documentation",
+      "size": 3881
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -6803,6 +6810,13 @@
       "size": 14279
     },
     {
+      "path": "scripts/test-media-outbox-dispatcher.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 14994
+    },
+    {
       "path": "scripts/test-music-project-portability.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7358,9 +7372,9 @@
     {
       "path": "worker/index.js",
       "type": "Cloudflare Worker",
-      "area": "HalDo Jarvis Backend",
+      "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 12292
+      "size": 19820
     },
     {
       "path": "wrangler.jsonc",
