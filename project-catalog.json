@@ -1935,7 +1935,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 137086
+      "size": 137393
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6380,7 +6380,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 183364
+      "size": 183139
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6583,7 +6583,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 17656
+      "size": 17572
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -6604,7 +6604,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 193603
+      "size": 193962
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
