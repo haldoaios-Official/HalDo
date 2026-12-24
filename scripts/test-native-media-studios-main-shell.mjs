@@ -773,6 +773,12 @@ try {
 
   await videoMenuButton.click();
   await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip am Abspielkopf teilen');
+  const unavailableSplitMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await unavailableSplitMenuAction.count(),1,
+    'The split action must appear in the Timeline group once a source clip exists.');
+  assert.equal(await unavailableSplitMenuAction.isDisabled(),true,
+    'The split action must stay disabled while the playhead is at the selected clip start.');
   await videoAppMenu.locator('[data-hde-menu-search]').fill('Clip-Lautstärke einstellen');
   const clipVolumeMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
   assert.equal(await clipVolumeMenuAction.count(),1,
