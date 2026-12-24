@@ -264,6 +264,7 @@ try {
   assert.equal(await addBarsMenuAction.count(),1,'The common Music Studio menu must expose arrangement expansion.');
   assert.equal(await addBarsMenuAction.isDisabled(),false,'The timeline must allow expansion beyond the initial eight bars.');
   await addBarsMenuAction.click();
+  await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
 
   await musicMenuButton.click();
@@ -273,12 +274,14 @@ try {
   assert.equal(await removeBarsMenuAction.count(),1,'The common Music Studio menu must expose safe removal of empty tail bars.');
   assert.equal(await removeBarsMenuAction.isDisabled(),false,'Newly added empty tail bars must be removable.');
   await removeBarsMenuAction.click();
+  await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===8,null,{timeout:10000});
 
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
   await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
   await musicAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
   await musicRoot.locator('#hdms-arrangement-fill').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
