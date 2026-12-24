@@ -604,7 +604,7 @@
        the shared menu can cover older apps without requiring a second registry. */
     Array.prototype.forEach.call(win.querySelectorAll("button,[role='button']"), function(node) {
       if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[hidden],[aria-hidden='true']")) return;
-      if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-close,.win-btn.min,.win-btn.close")) return;
+      if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='min'],[data-act='maximize'],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-max,.wc-close,.win-btn.min,.win-btn.max,.win-btn.close")) return;
       if (entries.some(function(entry) {
         return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
       })) return;
