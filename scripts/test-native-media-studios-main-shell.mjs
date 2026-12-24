@@ -426,6 +426,58 @@ try {
   assert.equal(await videoCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
   assert.ok(await videoCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
     'The Video Studio crew must load its real personal portrait while keeping the original logo separate.');
+
+  const videoWindowIdForMenu=await videoRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(videoWindowIdForMenu,'Video Studio must keep one shared Pro window for its app menu.');
+  const videoWindowForMenu=page.locator('.win-pro[id="'+videoWindowIdForMenu+'"]');
+  const videoMenuButton=videoWindowForMenu.locator('[data-hde-window-menu-button]');
+  await videoMenuButton.waitFor({state:'visible',timeout:5000});
+  await videoMenuButton.click();
+  const videoAppMenu=videoWindowForMenu.locator('[data-hde-window-menu-panel]');
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  const videoMenuLabels=await videoAppMenu.locator('[data-hde-app-menu-item]').allTextContents();
+  for(const label of ['Videos importieren','Projektdatei sichern','Projektdatei öffnen','Ausgewählten Clip abspielen',
+    'Gesamte Filmvorschau starten','Videovorschau stoppen','Video als WebM exportieren','Titeltext bearbeiten',
+    'Titelposition einstellen','Projektnamen bearbeiten']){
+    assert.ok(videoMenuLabels.some(item=>item.includes(label)),
+      'Video Studio app menu must expose its real action: '+label);
+  }
+  assert.equal(await videoAppMenu.locator('[data-hde-menu-group="Timeline"]').count(),0,
+    'The empty Timeline group must not be shown before a clip exists.');
+  const unavailableVideoExport=videoAppMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Video als WebM exportieren'});
+  assert.equal(await unavailableVideoExport.isDisabled(),true,
+    'WebM export must stay unavailable until at least one fully available source clip exists.');
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Titeltext bearbeiten');
+  const editVideoTitle=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await editVideoTitle.count(),1,'The Video Studio menu search must isolate the real title editor action.');
+  await editVideoTitle.click();
+  await page.waitForFunction(()=>document.activeElement?.id==='hdvs-title-text',null,{timeout:5000});
+  const videoProjectDownloadPromise=page.waitForEvent('download');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Projektdatei sichern');
+  await videoAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  const videoProjectDownload=await videoProjectDownloadPromise;
+  assert.match(videoProjectDownload.suggestedFilename(),/\.haldo-video\.json$/,
+    'The real Video Studio app-menu save action must export its project JSON.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible',timeout:5000});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Videos importieren');
+  await page.evaluate(()=>{
+    const input=document.querySelector('.hdvs-root #hdvs-files');
+    window.__haldoVideoMenuImportClicks=0;
+    input.click=function(){window.__haldoVideoMenuImportClicks++;};
+  });
+  await videoAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await page.evaluate(()=>window.__haldoVideoMenuImportClicks),1,
+    'The Video Studio app-menu import action must invoke the existing local file chooser control exactly once.');
+  await page.evaluate(()=>{
+    const input=document.querySelector('.hdvs-root #hdvs-files');
+    if(input)delete input.click;
+    delete window.__haldoVideoMenuImportClicks;
+  });
+  pass('Video Studio App-Menü: Import, Projektdatei, Wiedergabe, Exportstatus und Titelbearbeitung führen zu echten vorhandenen Aktionen; leere Timeline-Gruppen werden verborgen.');
+
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
   assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Videovorschau läuft/);
