@@ -5,7 +5,7 @@
     "commit": "4eda265a0a50c434eaed38d0b934428a87d1dc89",
     "ref": "main"
   },
-  "fileCount": 1063,
+  "fileCount": 1064,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -16,7 +16,7 @@
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 7
+    "backend-scaffold": 8
   },
   "entries": [
     {
@@ -2223,6 +2223,13 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 1171
+    },
+    {
+      "path": "migrations/0007_media_generation_outbox_consumer_claim.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 966
     },
     {
       "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
