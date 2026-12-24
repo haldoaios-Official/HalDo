@@ -42,14 +42,14 @@ function createHarness({
               calls.push({ kind: 'all', sql, values });
               assert.match(sql, /media_generation_outbox/);
               assert.match(sql, /media_generation_jobs/);
-              const [dueAt, expiredAt, limit] = values;
+              const [dueAt, expiredAt, canDispatch, limit] = values;
               const results = state.events
                 .filter(event => {
                   const due = (event.status === 'pending' && event.availableAt <= dueAt) ||
                     (event.status === 'leased' && event.leaseExpiresAt <= expiredAt);
                   const job = state.jobs[event.jobId];
                   const authorizedState = job &&
-                    ((event.eventType === 'dispatch' && job.status === 'queued') ||
+                    ((event.eventType === 'dispatch' && canDispatch === 1 && ['queued', 'running'].includes(job.status)) ||
                      (event.eventType === 'cancel' && job.status === 'cancel_requested'));
                   return due && authorizedState;
                 })
@@ -90,7 +90,7 @@ function createHarness({
               }
               if (sql.includes("SET status = 'leased'")) {
                 const [owner, leaseTokenHash, leaseExpiresAt, updatedAt,
-                  eventId, eventType, tenantId, userId, dueAt, expiredAt, expectedJobStatus] = values;
+                  eventId, eventType, tenantId, userId, dueAt, expiredAt, canDispatch] = values;
                 const event = state.events.find(item => item.eventId === eventId);
                 const job = event && state.jobs[event.jobId];
                 if (!event || !job ||
@@ -99,7 +99,8 @@ function createHarness({
                     event.userId !== userId ||
                     !((event.status === 'pending' && event.availableAt <= dueAt) ||
                       (event.status === 'leased' && event.leaseExpiresAt <= expiredAt)) ||
-                    job.status !== expectedJobStatus ||
+                    (eventType === 'dispatch' && (!canDispatch || !['queued', 'running'].includes(job.status))) ||
+                    (eventType === 'cancel' && job.status !== 'cancel_requested') ||
                     leaseChanges !== 1) {
                   return { meta: { changes: 0 } };
                 }
@@ -355,6 +356,39 @@ function envFor(harness) {
   assert.equal(pending.status, 'leased');
   assert.ok(pending.leaseExpiresAt <= now + 45_000);
 }
+
+// Cancellation-only queue delivery remains possible when provider keys, the
+// payload keyring or private output storage are unavailable.
+{
+  const dispatch = event({ eventId: 'event-needs-provider', jobId: 'job-needs-provider' });
+  const cancel = event({
+    eventId: 'event-cancel-without-provider',
+    jobId: 'job-needs-cancel',
+    eventType: 'cancel'
+  });
+  const harness = createHarness({
+    events: [dispatch, cancel],
+    jobs: {
+      'job-needs-provider': { status: 'queued' },
+      'job-needs-cancel': { status: 'cancel_requested' }
+    }
+  });
+  const restricted = envFor(harness);
+  delete restricted.MEDIA_PRIVATE;
+  delete restricted.ACE_STEP_API_URL;
+  delete restricted.ACE_STEP_API_KEY;
+  delete restricted.HALDO_MEDIA_PAYLOAD_KEYRING;
+  const result = await dispatchMediaOutbox(restricted, now);
+  assert.equal(result.delivered, 1);
+  assert.deepEqual(harness.messages, [{
+    event_id: 'event-cancel-without-provider',
+    job_id: 'job-needs-cancel',
+    event_type: 'cancel'
+  }]);
+  assert.equal(dispatch.status, 'pending');
+  assert.equal(cancel.status, 'delivered');
+}
+
 
 // The scheduled handler uses waitUntil and leaves behavior disabled without bindings.
 {
