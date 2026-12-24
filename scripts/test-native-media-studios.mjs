@@ -409,6 +409,15 @@ try {
   await musicRoot.locator('[data-song-instrument="daf"]').check();
   assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'frame-drum');
 
+  await selectOnlySongInstrument('kalangu');
+  assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'talking-drum',
+    'Kalangu must use a distinct talking-drum profile.');
+  await selectOnlySongInstrument('tabla-drum');
+  assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'large-drum',
+    'The large Ezidi Ṭabl must use the large-drum profile rather than a generic drum fallback.');
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+
   await selectOnlySongInstrument('accordion');
   let selectedTone=await localTonePlanNode.evaluate(node=>({
     family:node.getAttribute('data-local-lead-family'),
