@@ -192,7 +192,7 @@ try {
       durationSeconds: 42,
       bpm: 120,
       keyScale: 'D minor',
-      timeSignature: '4'
+      timeSignature: '4/4'
     })
   });
   assert.equal(songResponse.status, 200);
@@ -206,6 +206,7 @@ try {
   assert.equal(lastAcePayload.audio_duration, 42);
   assert.equal(lastAcePayload.bpm, 120);
   assert.equal(lastAcePayload.key_scale, 'D minor');
+  assert.equal(lastAcePayload.time_signature, '4');
   assert.equal(lastAcePayload.vocal_language, 'de');
   assert.equal(lastAcePayload.audio_format, 'mp3');
   assert.equal(lastAcePayload.task_type, 'text2music');
