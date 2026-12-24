@@ -513,7 +513,6 @@
       function cancelMicrophoneRecording(){
         recordingToken++;
         recordingStarting=false;recordingBytes=0;clearRecordingGuard();
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','idle',{detail:'Mikrofonaufnahme wurde verworfen oder beendet.'});
         var active=mediaRecorder,stream=recordingStream;
         mediaRecorder=null;recordingStream=null;recordingChunks=[];
         if(active){
