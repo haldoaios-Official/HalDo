@@ -96,6 +96,15 @@
     'dokumente':'selfie'
   };
   var selectedId='portrait';
+  var PERSONA_PHOTO_KEY='haldo_welcome_persona_photos_v1';
+  var DEFAULT_PERSONA_PHOTOS={
+    ai:'portrait',
+    ki:'side-profile',
+    jarvis:'selfie',
+    cyborg:'three-quarter-profile',
+    robot:'three-quarter-profile',
+    hologram:'portrait'
+  };
 
   function readStoredId(){
     try{
@@ -175,6 +184,18 @@
     // Registry apps use their curated default. A deliberate per-app override
     // always wins; transient windows inherit the global user selection.
     return photoId?(getAsset(photoId)||getSelected()):getSelected();
+  }
+  function getForPersona(persona){
+    var key=String(persona||'ai').toLowerCase().trim();
+    var photoId=DEFAULT_PERSONA_PHOTOS[key]||'portrait';
+    try{
+      var saved=JSON.parse(window.localStorage.getItem(PERSONA_PHOTO_KEY)||'{}');
+      if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&
+          typeof saved[key]==='string'&&getAsset(saved[key]))photoId=saved[key];
+    }catch(error){
+      console.warn('[HalDo Personal Photo] Persona-Fotozuordnung konnte nicht gelesen werden.',error);
+    }
+    return getAsset(photoId)||getSelected();
   }
   function getAppPhotoOverrides(){
     return Object.assign({},readAppOverrides());
@@ -267,6 +288,7 @@
     getAsset:getAsset,
     getSelected:getSelected,
     getForApp:getForApp,
+    getForPersona:getForPersona,
     registerApps:registerApps,
     getAppProfiles:getAppProfiles,
     getAppPhotoOverrides:getAppPhotoOverrides,
