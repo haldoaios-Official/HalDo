@@ -347,3 +347,11 @@ Das gemeinsame Menü zeigt das persönliche Foto im 56-Pixel-Format und die vier
 ### Zu aktualisierende Nachweise
 
 `scripts/test-experience-system-browser.mjs` prüft Suchfilter, echte Navigation, App-Aktionen sowie per-App-Fotoauswahl und -Reset. `scripts/test-registry-runtime-launch-browser.mjs` prüft alle registrierten Apps auf Desktop und Mobil ohne wiederkehrendes Vollbild-Welcome. QR, Reiseplaner, Autofill, Anatomie und Router-Pages unterscheiden beim Übergang zwischen der noch veröffentlichten v1-Baseline und dem v2-Start-only-Kandidaten. Erst die CI-Läufe auf dem exakten PR-Head und danach der Pages-Post-Deploy-Smoke entscheiden über die Freigabe.
+
+## 13. Spoken welcome and studio identity strip — 24.12.2026
+
+- The OS welcome copy now begins **„Willkommen, Halil Donma“** and describes HalDo AI as the selected digital companion. App-specific text remains available to explicit opt-in callers, but normal app launch stays on the shared OS-startup-only route to prevent stacked full-screen dialogs.
+- The welcome includes a user-triggered spoken-greeting control using only HalDo.VoiceHub.speak() / stop(). Playback is never automatic; its visible stage state follows the existing shared Living Avatar / Voice Hub state. The action is keyboard-accessible and has a reduced-motion-safe visual state.
+- PersonalPhotoLibrary.getForPersona(id) now provides the same local saved photo assignment used by the Welcome for AI, KI, Jarvis, Cyborg, Robot and Hologramm.
+- Music Studio and Video Studio Live Production World display six compact photo-backed role shortcuts. Each opens the canonical HalDo.LivingAvatar; the shared Identity Bridge drives listening / thinking / speaking states. No parallel photo store, speech engine, window manager or avatar runtime is created.
+- These improvements are still 2D photo variants with restrained light / movement. A complete personal 3D body, facial rig, verified personal voice and real lip-sync remain unimplemented and are not represented as finished.
