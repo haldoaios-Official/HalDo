@@ -169,6 +169,7 @@ async function loadPayloadCrypto(env, options) {
 async function loadAuthorizedJob(db, message) {
   return db.prepare(
     "SELECT o.event_id, o.job_id AS outbox_job_id, o.event_type, o.status AS outbox_status, " +
+    "o.available_at_ms AS outbox_available_at_ms, " +
     "j.*, u.account_status, t.tenant_status, m.membership_status, " +
     "pc.provider_id AS connection_provider_id, pc.capability_id AS connection_capability_id, " +
     "pc.consent_id AS connection_consent_id, pc.connection_status, pc.credential_kind, pc.operator_secret_ref, " +
@@ -215,7 +216,7 @@ async function leaseStillAuthorized(db, job, lease) {
   return !!active;
 }
 
-async function claimJob(db, job, lease, now) {
+async function claimJob(db, job, lease, now, eventId) {
   const expectedStatus = job.status === "queued" ? "queued" : "running";
   const update = await db.prepare(
     "UPDATE media_generation_jobs " +
@@ -247,10 +248,18 @@ async function claimJob(db, job, lease, now) {
         "AND c.provider_id = media_generation_jobs.provider_id " +
         "AND c.capability_id = media_generation_jobs.capability_id " +
         "AND c.purpose = 'provider-connection' AND c.revoked_at_ms IS NULL" +
-    ")"
+    ") " +
+    "AND media_generation_jobs.available_at_ms <= ? " +
+    "AND EXISTS (SELECT 1 FROM media_generation_outbox AS o " +
+      "WHERE o.event_id = ? AND o.job_id = media_generation_jobs.job_id " +
+      "AND o.tenant_id = media_generation_jobs.tenant_id " +
+      "AND o.requested_by_user_id = media_generation_jobs.requested_by_user_id " +
+      "AND o.event_type = 'dispatch' AND o.status IN ('leased','delivered') " +
+      "AND o.available_at_ms <= ?)"
   ).bind(
     lease.owner, lease.hash, lease.expiresAt, now,
-    job.job_id, job.tenant_id, job.requested_by_user_id, expectedStatus, now
+    job.job_id, job.tenant_id, job.requested_by_user_id, expectedStatus, now,
+    eventId, now, now
   ).run();
   return !!(update && update.meta && update.meta.changes === 1);
 }
@@ -659,6 +668,15 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   if (!row || !["delivered", "leased"].includes(row.outbox_status)) {
     return result("ack", "stale_or_unrecognized_outbox_event");
   }
+  const nowForEvent = Number(options.now ? options.now() : Date.now());
+  const outboxAvailableAt = Number(row.outbox_available_at_ms);
+  if (!Number.isFinite(outboxAvailableAt) || outboxAvailableAt > nowForEvent) {
+    return result("retry", "outbox_event_not_due", {
+      delaySeconds: Number.isFinite(outboxAvailableAt)
+        ? Math.max(1, Math.min(60, Math.ceil((outboxAvailableAt - nowForEvent) / 1000)))
+        : DEFAULT_RETRY_SECONDS
+    });
+  }
 
   if (message.eventType === "cancel") {
     try {
@@ -754,7 +772,7 @@ export async function consumeMediaQueueMessage(body, env, options = {}) {
   let lease;
   try {
     lease = await newLease(cryptoImpl, now);
-    const claimed = await claimJob(env.DB, row, lease, now);
+    const claimed = await claimJob(env.DB, row, lease, now, message.eventId);
     if (!claimed) return result("ack", "duplicate_or_revoked_job_not_claimed");
   } catch {
     return result("retry", "media_job_claim_unavailable", { delaySeconds: DEFAULT_RETRY_SECONDS });
