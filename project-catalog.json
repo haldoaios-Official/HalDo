@@ -850,7 +850,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 27360
+      "size": 27755
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
@@ -1487,7 +1487,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 154766
+      "size": 154808
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -1557,7 +1557,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 40583
+      "size": 40604
     },
     {
       "path": "HalDo/apps/personal/haldo-world-clock.js",
@@ -1928,7 +1928,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 140941
+      "size": 141033
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6611,7 +6611,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 202349
+      "size": 203192
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6765,7 +6765,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 69159
+      "size": 70440
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -6898,7 +6898,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11666
+      "size": 12357
     },
     {
       "path": "scripts/test-visual-assets-contract.mjs",
