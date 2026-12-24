@@ -178,8 +178,8 @@ try{
 
   assert.deepEqual(pageErrors,[],'Uncaught browser errors: '+pageErrors.join(' | '));
   pass('Car K.I.T.T. workspace has no uncaught JavaScript page errors.');
-  assert.equal(checks.length,8);
-  console.log('HalDo Car K.I.T.T. three-zone Chromium: '+checks.length+'/8 scenarios passed.');
+  assert.equal(checks.length,9);
+  console.log('HalDo Car K.I.T.T. three-zone Chromium: '+checks.length+'/9 scenarios passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
