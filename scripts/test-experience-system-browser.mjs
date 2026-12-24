@@ -312,7 +312,7 @@ try{
       }
     };
     const overlay=H.AppWelcomeRouter.openPreview(
-      {id:'welcome-preview-probe',n:'HalDo Welcome preview probe'},
+      {id:'chat',n:'Chat · explizite Welcome-Vorschau'},
       function(){return H['welcome-preview-probe'].open();}
     );
     return {
@@ -322,7 +322,7 @@ try{
     };
   });
   assert.equal(previewProbe.overlay,true,'An app-specific full-screen Welcome remains an explicit preview action.');
-  assert.equal(previewProbe.appId,'welcome-preview-probe');
+  assert.equal(previewProbe.appId,'chat');
   assert.equal(previewProbe.preview,'true');
   assert.equal(await page.evaluate(()=>window.__haldoWelcomePreviewCalls),0,
     'The explicitly opened app preview must wait for the user confirmation.');
