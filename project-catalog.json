@@ -5,18 +5,18 @@
     "commit": "1c01d5e72f796d5f5891ea5ee785e1df102c04b9",
     "ref": "main"
   },
-  "fileCount": 1060,
+  "fileCount": 1068,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 147,
-    "documentation": 97,
+    "quality-tooling": 150,
+    "documentation": 98,
     "loaded-in-shell": 48,
-    "repository-source": 174,
+    "repository-source": 177,
     "asset-unverified": 554,
     "standalone-entry": 23,
     "main-entry": 1,
-    "backend-scaffold": 7
+    "backend-scaffold": 8
   },
   "entries": [
     {
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5952
+      "size": 6707
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -500,7 +500,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 183588
+      "size": 188779
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -1942,7 +1942,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1118838
+      "size": 1119740
     },
     {
       "path": "index_alt.html",
@@ -2029,11 +2029,18 @@
       "size": 33604
     },
     {
+      "path": "js/haldo-music-ai-local.js",
+      "type": "JavaScript-Modul",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "repository-source",
+      "size": 7366
+    },
+    {
       "path": "js/haldo-personal-photo-library.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 13467
+      "size": 13637
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -2223,6 +2230,13 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 1171
+    },
+    {
+      "path": "migrations/0007_media_generation_outbox_consumer_claim.sql",
+      "type": "Repository-Datei",
+      "area": "Repository und Konfiguration",
+      "status": "repository-source",
+      "size": 966
     },
     {
       "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -6187,6 +6201,13 @@
       "size": 14737
     },
     {
+      "path": "project-catalog.json",
+      "type": "Repository-Datei",
+      "area": "Repository und Konfiguration",
+      "status": "repository-source",
+      "size": 213226
+    },
+    {
       "path": "projekte.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -6740,6 +6761,13 @@
       "size": 21285
     },
     {
+      "path": "scripts/test-haldo-music-ai-bridge.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9963
+    },
+    {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7146,6 +7174,20 @@
       "size": 8911
     },
     {
+      "path": "start-acestep-ai.bat",
+      "type": "Windows-Startskript",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "quality-tooling",
+      "size": 512
+    },
+    {
+      "path": "start-haldo-music-ai.bat",
+      "type": "Windows-Startskript",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "quality-tooling",
+      "size": 661
+    },
+    {
       "path": "statistik.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -7256,6 +7298,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 17472
+    },
+    {
+      "path": "tools/haldo-music-ai-bridge/README.md",
+      "type": "Installationsdokumentation",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "documentation",
+      "size": 7204
+    },
+    {
+      "path": "tools/haldo-music-ai-bridge/server.mjs",
+      "type": "Node.js-Bridge",
+      "area": "HalDo lokale KI-Musikproduktion",
+      "status": "backend-scaffold",
+      "size": 22781
     },
     {
       "path": "uebersetzer.js",
