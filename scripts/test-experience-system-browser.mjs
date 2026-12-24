@@ -578,11 +578,15 @@ try{
 
   const testWindowId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Experience Layout Test',
-      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button><button type="button" role="tab" data-tab="deferred">Weitere Aktionen</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><label>Feld A<input id="hde-menu-test-field-a" aria-label="Feld A"></label><label>Feld B<input id="hde-menu-test-field-b" aria-label="Feld B"></label><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button><button type="button" role="tab" data-tab="deferred">Weitere Aktionen</button><button type="button" role="tab" data-tab="hidden" aria-controls="hde-menu-test-hidden-panel">Versteckte Bereiche</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><label>Feld A<input id="hde-menu-test-field-a" aria-label="Feld A"></label><label>Feld B<input id="hde-menu-test-field-b" aria-label="Feld B"></label><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button><section id="hde-menu-test-hidden-panel" role="tabpanel" hidden><button type="button" id="hde-menu-test-hidden-panel-action">Versteckte Panel-Aktion</button></section></div>',
       {w:650,h:540});
     const node=document.getElementById(id);
     node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
       node.dataset.activeTab=button.dataset.tab;
+      if(button.dataset.tab==='hidden'){
+        const hiddenPanel=node.querySelector('#hde-menu-test-hidden-panel');
+        if(hiddenPanel)hiddenPanel.hidden=false;
+      }
       if(button.dataset.tab==='deferred'&&!node.querySelector('#hde-menu-test-deferred-action')){
         const deferred=document.createElement('button');
         deferred.type='button';
@@ -594,6 +598,7 @@ try{
     }));
     node.querySelector('#hde-menu-test-action').addEventListener('click',()=>{node.dataset.menuActionRan='true';});
     node.querySelector('#hde-menu-test-auto-action').addEventListener('click',()=>{node.dataset.menuAutoActionRan='true';});
+    node.querySelector('#hde-menu-test-hidden-panel-action').addEventListener('click',()=>{node.dataset.menuHiddenPanelActionRan='true';});
     return id;
   });
   const win=page.locator('#'+testWindowId);
@@ -680,6 +685,8 @@ try{
     'Distinct registered input actions must both remain available even when they share the same tab route.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Verdeckte Aktion ausführen')),
     'A registered action whose DOM target is created only after its tab opens must remain in the menu.');
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Versteckte Panel-Aktion')),
+    'A real labelled button inside an inactive ARIA tab panel must be discoverable before the panel is opened.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Automatische Aktion ausführen')),
     'Visible labelled app buttons must be discovered even without manual data-hde-menu-label registration.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Gesperrte Formularaktion')),
@@ -728,6 +735,14 @@ try{
   await page.waitForFunction(id=>document.getElementById(id)?.dataset.menuDeferredActionRan==='true',testWindowId,{timeout:5000});
   assert.equal(await win.getAttribute('data-menu-deferred-action-ran'),'true',
     'Selecting a registered cross-tab action must find and invoke a target that is rendered only after the tab switch.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Versteckte Panel-Aktion');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.menuHiddenPanelActionRan==='true',testWindowId,{timeout:5000});
+  assert.equal(await win.getAttribute('data-menu-hidden-panel-action-ran'),'true',
+    'Selecting a button discovered inside a hidden ARIA tabpanel must first activate its tab, reveal the panel and invoke that real button.');
   await windowMenuButton.click();
   await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-menu-search]').fill('Übersicht');
