@@ -609,9 +609,10 @@ async function pollRunningJob(db, bucket, job, lease, env, provider, now, crypto
 async function handleCancel(db, job, now) {
   if (job.status !== "cancel_requested") return result("ack", "stale_cancel_event");
   if (job.provider_task_ref || job.provider_submission_started_at_ms) {
-    // ACE-Step 1.5 currently has no documented cancellation endpoint. Once
-    // submission started, an absent task ref is ambiguous and not proof of cancel.
-    return result("retry", "provider_cancellation_not_supported_or_ambiguous", { delaySeconds: 60 });
+    // ACE-Step 1.5 currently has no documented cancellation endpoint. Preserve
+    // cancel_requested for the UI, but acknowledge the queue event to avoid an
+    // infinite retry storm; never claim that the remote task was stopped.
+    return result("ack", "provider_remote_cancellation_unavailable_job_stays_cancel_requested");
   }
   if (job.processing_lease_expires_at_ms && Number(job.processing_lease_expires_at_ms) > now) {
     return result("retry", "job_processing_lease_active", { delaySeconds: 30 });
