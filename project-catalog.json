@@ -913,7 +913,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 13288
+      "size": 14185
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -1487,7 +1487,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 162859
+      "size": 163695
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -6772,7 +6772,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 103477
+      "size": 104911
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
