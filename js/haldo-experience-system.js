@@ -430,11 +430,37 @@
     return groups;
   }
   function menuActionItems(win) {
-    return Array.prototype.slice.call(win.querySelectorAll("[data-hde-app-menu-item]")).filter(function (node) {
+    var explicit = Array.prototype.slice.call(win.querySelectorAll("[data-hde-app-menu-item]")).filter(function (node) {
       return !node.closest("[data-hde-window-menu-panel]") && !node.closest("[hidden]") &&
         (node.tagName === "BUTTON" || node.tagName === "A") &&
         node.getAttribute("aria-hidden") !== "true";
     });
+    var included = new Set(explicit);
+    var automatic = [];
+    Array.prototype.slice.call(win.querySelectorAll("button")).forEach(function(node){
+      if(included.has(node)||node.disabled||node.closest("[hidden]")||
+        node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],nav,[role='tablist'],.win-header,.win-header-pro,.titlebar,.win-controls,.hde-window-controls")||
+        node.getAttribute("aria-hidden")==="true")return;
+      var label=appMenuLabel(node);
+      if(!label||label.length<3||/^(?:[+×✕✖✓✔←→↑↓↻↺|\s]|[0-9]+|(?:play|stop) icon)$/i.test(label.trim()))return;
+      if(node.matches('[data-step],[data-key],[data-note],[data-grid-cell],[data-sequencer-step],.hdms-step,.hdms-pad,.keycap,.key-button'))return;
+      var style=window.getComputedStyle(node);
+      if(style.display==="none"||style.visibility==="hidden")return;
+      var section="Weitere Funktionen";
+      var container=node.closest('section,article,fieldset,form,[class*="card"],[class*="panel"],[class*="section"]');
+      if(container){
+        var heading=container.querySelector('h1,h2,h3,h4,h5,h6,legend,[data-section-title]');
+        if(heading&&heading.textContent.trim())section=heading.textContent.replace(/\s+/g," ").trim().slice(0,64);
+      }
+      automatic.push({
+        target:node,
+        label:label,
+        description:node.getAttribute("title")||node.getAttribute("aria-description")||"",
+        section:section,
+        automatic:true
+      });
+    });
+    return explicit.concat(automatic);
   }
   function buildWindowMenu(win, panel) {
     if (!win || !panel) return;
@@ -525,7 +551,7 @@
     if (commands.length) {
       var actionGroups = Object.create(null);
       commands.forEach(function(target){
-        var sectionLabel = String(target.getAttribute("data-hde-app-menu-section") || "Funktionen").trim().slice(0,64) || "Funktionen";
+        var sectionLabel = String(target.getAttribute("data-hde-app-menu-section") || target.section || "Funktionen").trim().slice(0,64) || "Funktionen";
         if (!actionGroups[sectionLabel]) actionGroups[sectionLabel] = [];
         actionGroups[sectionLabel].push(target);
       });
