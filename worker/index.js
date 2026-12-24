@@ -353,6 +353,15 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     ? Math.max(1, Math.min(25, Math.floor(limit)))
     : MEDIA_OUTBOX_BATCH_SIZE;
 
+  // If a consumer acknowledged an event before the dispatcher could persist
+  // its Queue-send acknowledgement, finalize that expired lease as delivered.
+  await db.prepare(
+    "UPDATE media_generation_outbox " +
+    "SET status = 'delivered', lease_owner = NULL, lease_token_hash = NULL, " +
+    "lease_expires_at_ms = NULL, finalized_at_ms = ?, updated_at_ms = ? " +
+    "WHERE status = 'leased' AND lease_expires_at_ms <= ? AND consumed_at_ms IS NOT NULL"
+  ).bind(nowMs, nowMs, nowMs).run();
+
   // Retire only pending events or leases that have expired. A live lease is
   // never superseded while a dispatcher may still be sending it.
   await db.prepare(
