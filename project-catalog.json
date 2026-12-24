@@ -1508,7 +1508,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 182634
+      "size": 183268
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -6800,7 +6800,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 117084
+      "size": 120316
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
