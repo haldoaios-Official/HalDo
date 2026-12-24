@@ -1344,7 +1344,10 @@
             /* Also retry the containing app window when its header/body arrives
                after the window element has already entered #winLayer. */
             var ownerWindow = node.closest && node.closest("#winLayer .window, #winLayer .win-pro");
-            if (ownerWindow) decorateWindow(ownerWindow);
+            if (ownerWindow) {
+              if (ownerWindow.dataset.haldoExperienceDecorated === "true") applyCompactNavigation(ownerWindow);
+              else decorateWindow(ownerWindow);
+            }
           });
         });
       });
