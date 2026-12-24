@@ -116,23 +116,28 @@ try{
   await pinned.waitFor({state:'visible',timeout:15000});
   await pinned.click();
 
-  // The shared app router deliberately presents the existing v161 Welcome
-  // before dispatching an implemented app. Confirm that exact app handoff
-  // before waiting for its real workspace; do not mistake the overlay for a
-  // failed Anatomy launch.
+  // The currently deployed main site may still use the legacy v1 router
+  // until this PR is merged and deployed. The candidate v2 contract is
+  // startup-only and must launch the actual Anatomy workspace immediately.
   const appWelcome=page.locator('#haldo-v161-welcome');
-  await appWelcome.waitFor({state:'visible',timeout:15000});
-  assert.equal(await appWelcome.getAttribute('data-haldo-app-welcome'),'true',
-    'Opening Anatomy from the published OS sidebar must show the shared app-specific Welcome.');
-  assert.equal(await appWelcome.getAttribute('data-haldo-welcome-app-id'),'anatomy',
-    'The shared Welcome must identify the exact Anatomy app being launched.');
-  await appWelcome.locator('.h161-button').click();
-  await appWelcome.waitFor({state:'detached',timeout:15000});
+  const welcomePolicy=await page.evaluate(()=>window.HalDo.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(welcomePolicy==='os-startup-only'){
+    await appWelcome.waitFor({state:'detached',timeout:5000}).catch(()=>{});
+    assert.equal(await appWelcome.count(),0,
+      'The startup-only router must not reopen a full-screen Welcome for Anatomy.');
+  }else{
+    await appWelcome.waitFor({state:'visible',timeout:15000});
+    assert.equal(await appWelcome.getAttribute('data-haldo-app-welcome'),'true',
+      'The legacy published baseline uses the shared app-specific Welcome.');
+    assert.equal(await appWelcome.getAttribute('data-haldo-welcome-app-id'),'anatomy');
+    await appWelcome.locator('.h161-button').click();
+    await appWelcome.waitFor({state:'detached',timeout:15000});
+  }
 
   const root=page.locator('.hsa-root').last();
   await root.waitFor({state:'visible',timeout:30000});
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
-    'After confirming the shared app Welcome, Anatomy must open without a duplicate overlay.');
+    'After launching Anatomy, its real workspace must be open with no blocking full-screen overlay.');
   const personalPortrait=root.locator('[data-hsa-persona-portrait]');
   await personalPortrait.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>{
