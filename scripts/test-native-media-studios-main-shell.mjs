@@ -56,6 +56,61 @@ function pass(message) {
   checks.push(message);
   console.log('PASS ' + message);
 }
+function readMidiVlq(bytes,cursor,end) {
+  let value=0,byte=0,count=0;
+  do {
+    assert.ok(cursor.index<end,'MIDI variable-length value must stay inside its track.');
+    byte=bytes[cursor.index++];
+    value=(value<<7)|(byte&0x7f);
+    count++;
+    assert.ok(count<=4,'MIDI variable-length values may use at most four bytes.');
+  } while(byte&0x80);
+  return value;
+}
+function inspectStandardMidi(bytes) {
+  assert.equal(bytes.toString('ascii',0,4),'MThd','MIDI output must begin with the Standard MIDI header.');
+  assert.equal(bytes.readUInt32BE(4),6,'MIDI header length must be six bytes.');
+  const format=bytes.readUInt16BE(8);
+  const trackCount=bytes.readUInt16BE(10);
+  const tracks=[];
+  let offset=14;
+  for(let trackIndex=0;trackIndex<trackCount;trackIndex++){
+    assert.equal(bytes.toString('ascii',offset,offset+4),'MTrk','Every declared MIDI track must have an MTrk chunk.');
+    const length=bytes.readUInt32BE(offset+4);
+    const end=offset+8+length;
+    assert.ok(end<=bytes.length,'MIDI track chunk must stay inside the downloaded file.');
+    const cursor={index:offset+8};
+    let name='',noteOns=0;
+    while(cursor.index<end){
+      readMidiVlq(bytes,cursor,end);
+      const status=bytes[cursor.index++];
+      if(status===0xFF){
+        const type=bytes[cursor.index++];
+        const size=readMidiVlq(bytes,cursor,end);
+        assert.ok(cursor.index+size<=end,'MIDI meta event must stay inside its track.');
+        if(type===0x03)name=bytes.toString('ascii',cursor.index,cursor.index+size);
+        cursor.index+=size;
+      }else if(status===0xF0||status===0xF7){
+        const size=readMidiVlq(bytes,cursor,end);
+        cursor.index+=size;
+      }else{
+        assert.ok(status>=0x80,'MIDI event must have an explicit status byte.');
+        const command=status&0xF0;
+        const dataLength=command===0xC0||command===0xD0?1:2;
+        assert.ok(cursor.index+dataLength<=end,'MIDI channel event must stay inside its track.');
+        const first=bytes[cursor.index++];
+        const second=dataLength===2?bytes[cursor.index++]:0;
+        if(command===0x90&&second>0)noteOns++;
+      }
+    }
+    assert.equal(cursor.index,end,'MIDI parser must finish exactly at the end of each track.');
+    tracks.push({name,noteOns});
+    offset=end;
+  }
+  assert.equal(offset,bytes.length,'MIDI file must not contain unexpected trailing bytes.');
+  return {format,trackCount,tracks};
+}
+
 
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -274,11 +329,18 @@ try {
   const midiPath=await midiDownload.path();
   assert.ok(midiPath,'MIDI exporter must provide a local file.');
   const midiBytes=await fs.readFile(midiPath);
-  assert.equal(midiBytes.toString('ascii',0,4),'MThd','MIDI output must begin with the Standard MIDI header.');
-  assert.equal(midiBytes.readUInt32BE(4),6,'MIDI header length must be six bytes.');
-  assert.equal(midiBytes.toString('ascii',14,18),'MTrk','MIDI output must contain a track chunk.');
+  const midiInspection=inspectStandardMidi(midiBytes);
+  assert.equal(midiInspection.format,1,'Sequencer and Piano Roll data must be exported as a multi-track Standard MIDI file.');
+  assert.equal(midiInspection.trackCount,9,'The MIDI file must contain one tempo track plus all eight studio lanes.');
+  const exportedTracks=Object.fromEntries(midiInspection.tracks.map(track=>[track.name,track]));
+  assert.deepEqual(midiInspection.tracks.map(track=>track.name),
+    ['Tempo','Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll'],
+    'Every real studio lane must have its own correctly named MIDI track.');
+  for(const name of ['Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll']){
+    assert.ok(exportedTracks[name].noteOns>0,'The generated arrangement must export real note events for '+name+'.');
+  }
   await musicRoot.locator('#hdms-status').filter({hasText:'MIDI-Datei exportiert'}).waitFor({timeout:5000});
-  pass('Music Studio: derselbe lokale Songentwurf wird zusätzlich über das A–Z-Menü als echte Standard-MIDI-Datei exportiert.');
+  pass('Music Studio: A–Z-MIDI-Export enthält Tempo, alle acht Sequencer-/Piano-Roll-Spuren und echte Note-On-Events.');
 
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
