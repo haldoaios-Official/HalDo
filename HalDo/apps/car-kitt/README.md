@@ -11,6 +11,8 @@
 - Register with the shared HalDo Device Hub.
 - Register a read-only Jarvis skill and optional voice command for the local profile/service count.
 
+- **App-Menü-Kandidat (24.12.2026, noch nicht in main freigegeben):** Das gemeinsame ☰-Menü zeigt die vorhandenen vier Arbeitsbereiche, das Hinzufügen eines lokalen Fahrzeugprofils, das Erfassen eines Wartungseintrags sowie die tatsächlich verfügbaren Cyborg-Aktionen. Wartung ist erst anwählbar, wenn ein Fahrzeugprofil existiert. Das Menü ändert die Sicherheitsgrenze nicht: weiterhin keine Live-Telemetrie oder Fahrzeugsteuerung.
+
 Vehicle identification numbers, license plates, keys, remote-start credentials and account tokens are deliberately not collected. Browser storage is not encrypted: it must not be used for sensitive vehicle or owner information.
 
 ## Planned native connections
