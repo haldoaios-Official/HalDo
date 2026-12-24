@@ -702,7 +702,10 @@
           if (audioField === 'volume') audioClip.volume = cleanClipVolume(Number(e.target.value) / 100);
           else if (audioField === 'muted') audioClip.muted = !!e.target.checked;
           applyClipAudioSettings(audioClip);
-          persist(); renderClips();
+          // Keep the active range/checkbox node mounted. Re-rendering the entire
+          // clip list during its own change event drops focus and can interrupt
+          // native checkbox activation in Chromium and assistive technologies.
+          persist();
           say(audioClip.muted ? 'Clip stummgeschaltet: ' + audioClip.name : 'Clip-Audio aktualisiert: ' + audioClip.name + ' · ' + Math.round(cleanClipVolume(audioClip.volume) * 100) + ' %.');
           return;
         }
