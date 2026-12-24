@@ -360,7 +360,26 @@ try {
   assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(), 8);
   await musicRoot.locator('#hdms-arrangement-fill').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'alle 8 Takte'}).waitFor();
-  pass('Music Studio: Groove erstellen, Arrangement öffnen und acht Takte belegen.');
+  await musicRoot.locator('#hdms-arrangement-add-bars').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'16 Takte insgesamt'}).waitFor();
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16);
+  const expandedArrangement=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').arrangement);
+  assert.equal(expandedArrangement.length,16);
+  const expandedArrangementBpm=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').bpm);
+  assert.ok(expandedArrangement.slice(0,8).every(Boolean));
+  assert.ok(expandedArrangement.slice(8).every(value=>value===null));
+  assert.equal(await musicRoot.locator('#hdms-arrangement-remove-bars').isDisabled(),false,
+    'Eight newly added empty tail bars must be removable.');
+  await musicRoot.locator('#hdms-arrangement-remove-bars').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'8 Takte bleiben'}).waitFor();
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),8);
+  await musicRoot.locator('#hdms-arrangement-add-bars').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'16 Takte insgesamt'}).waitFor();
+  await musicRoot.locator('#hdms-arrangement-fill').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
+  assert.equal(await musicRoot.locator('#hdms-arrangement-remove-bars').isDisabled(),true,
+    'A populated eight-bar tail must not be removable.');
+  pass('Music Studio: Arrangement in 8-Takt-Schritten auf 16 Takte erweitern, leere End-Takte entfernen und belegte End-Takte schützen.');
 
   await musicRoot.locator('#hdms-play').click();
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
@@ -387,6 +406,9 @@ try {
   assert.equal(wav.readUInt16LE(20), 1, 'WAV muss unkomprimiertes PCM enthalten.');
   assert.equal(wav.readUInt32LE(24), 44100, 'WAV-Samplerate muss 44,1 kHz betragen.');
   assert.ok(wav.readUInt32LE(40) > 0, 'WAV-Datenblock darf nicht leer sein.');
+  const wavDurationSeconds=wav.readUInt32LE(40)/(44100*4);
+  assert.ok(wavDurationSeconds>=16*60/expandedArrangementBpm*4-0.5,
+    'The WAV export must include all 16 arrangement bars; duration='+wavDurationSeconds.toFixed(2)+'s.');
   await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: echter WAV-Export ist gültige 44,1-kHz-PCM-Datei mit Audiodaten.');
 
@@ -408,6 +430,7 @@ try {
   assert.equal(project.app, 'HalDoMusicStudioPro');
   assert.equal(project.formatVersion, 1);
   assert.equal(project.project.projectName, 'HalDo Regression Project');
+  assert.equal(project.project.arrangement.length,16,'Project JSON must preserve the expanded arrangement length.');
   project.project.projectName = 'HalDo Restored Project';
   await musicRoot.locator('#hdms-project-file').setInputFiles({
     name:'restored.haldo-music.json',
@@ -416,6 +439,9 @@ try {
   });
   await musicRoot.locator('#hdms-status').filter({hasText:'HalDo Restored Project'}).waitFor();
   assert.equal(await musicRoot.locator('#hdms-project-name').inputValue(), 'HalDo Restored Project');
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
+    'Importing the project must restore all 16 arrangement bars.');
   pass('Music Studio: Projektdatei exportieren und nach Änderung wieder importieren.');
 
   await musicRoot.locator('#hdms-bpm').fill('123');
@@ -483,7 +509,15 @@ try {
   assert.equal(clipState[0].assetId, (await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1').audioAssets[0].id)));
   await reopenedMusic.locator('[data-tab="arrangement"]').click();
   await reopenedMusic.locator('#hdms-panel').filter({hasText:'Audio-Clips · 1'}).waitFor();
+  assert.equal(await reopenedMusic.locator('[data-arrangement-bar]').count(),16,
+    'The expanded arrangement must survive closing and reopening the studio window.');
   assert.match(await reopenedMusic.locator('#hdms-panel').innerText(), /haldo-440hz-test\.wav/);
+  await reopenedMusic.locator('[data-clip-bar]').selectOption('12');
+  const clipPlacement=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {bar:project.audioClips[0].bar,bpm:project.bpm,bars:project.arrangement.length};
+  });
+  assert.deepEqual(clipPlacement,{bar:12,bpm:123,bars:16},'Audio clips must be movable into the expanded timeline.');
   const clipGain = reopenedMusic.locator('[data-clip-gain]').first();
   const clipPan = reopenedMusic.locator('[data-clip-pan]').first();
   await clipGain.evaluate(el => { el.value = '50'; el.dispatchEvent(new Event('input', {bubbles:true})); });
@@ -524,10 +558,11 @@ try {
     }
     return 2 * Math.hypot(real, imag) / Math.max(1, to - from);
   };
-  const insideTrim = correlationAmplitude(0.025, 0.075);
-  assert.ok(insideTrim > 0.04, 'WAV-Export enthält den getrimmten 440-Hz-Clip im Schnittbereich nicht: ' + insideTrim);
+  const clipStartSeconds=clipPlacement.bar*(60/clipPlacement.bpm*4);
+  const insideTrim = correlationAmplitude(clipStartSeconds+0.025, clipStartSeconds+0.075);
+  assert.ok(insideTrim > 0.04, 'WAV-Export enthält den getrimmten 440-Hz-Clip an seiner erweiterten Taktposition nicht: ' + insideTrim);
   const scheduledTrim = await page.evaluate(() => window.__haldoAudioStartCalls);
-  assert.ok(scheduledTrim.some(args => Math.abs(args[1] - 0.02) < 0.001 && Math.abs(args[2] - 0.06) < 0.001), 'AudioBufferSource wurde nicht mit Trim-Offset 0,02 s und Dauer 0,06 s geplant: ' + JSON.stringify(scheduledTrim));
+  assert.ok(scheduledTrim.some(args => Math.abs(args[0]-clipStartSeconds)<0.001 && Math.abs(args[1] - 0.02) < 0.001 && Math.abs(args[2] - 0.06) < 0.001), 'AudioBufferSource wurde nicht an Takt '+(clipPlacement.bar+1)+' mit Trim-Offset 0,02 s und Dauer 0,06 s geplant: ' + JSON.stringify(scheduledTrim));
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 

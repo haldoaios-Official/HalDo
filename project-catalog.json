@@ -1487,14 +1487,14 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 158227
+      "size": 162859
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 10093
+      "size": 10489
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -6765,14 +6765,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 78463
+      "size": 83661
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 98228
+      "size": 101090
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",

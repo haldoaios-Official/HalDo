@@ -80,9 +80,9 @@ function inspectStandardMidi(bytes) {
     const end=offset+8+length;
     assert.ok(end<=bytes.length,'MIDI track chunk must stay inside the downloaded file.');
     const cursor={index:offset+8};
-    let name='',noteOns=0;
+    let name='',noteOns=0,tick=0,maxNoteOnTick=-1;
     while(cursor.index<end){
-      readMidiVlq(bytes,cursor,end);
+      tick+=readMidiVlq(bytes,cursor,end);
       const status=bytes[cursor.index++];
       if(status===0xFF){
         const type=bytes[cursor.index++];
@@ -100,11 +100,11 @@ function inspectStandardMidi(bytes) {
         assert.ok(cursor.index+dataLength<=end,'MIDI channel event must stay inside its track.');
         const first=bytes[cursor.index++];
         const second=dataLength===2?bytes[cursor.index++]:0;
-        if(command===0x90&&second>0)noteOns++;
+        if(command===0x90&&second>0){noteOns++;maxNoteOnTick=Math.max(maxNoteOnTick,tick);}
       }
     }
     assert.equal(cursor.index,end,'MIDI parser must finish exactly at the end of each track.');
-    tracks.push({name,noteOns});
+    tracks.push({name,noteOns,maxNoteOnTick});
     offset=end;
   }
   assert.equal(offset,bytes.length,'MIDI file must not contain unexpected trailing bytes.');
@@ -254,8 +254,77 @@ try {
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.songDraft?.lastMode==='local-instrumental',null,{timeout:10000});
   const localMenuSketch=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
   assert.ok(localMenuSketch.patterns.length>=5,'The local song command must create real editable patterns in the project.');
-  assert.equal(localMenuSketch.arrangement.length,8,'The local song command must create an eight-bar arrangement.');
+  assert.equal(localMenuSketch.arrangement.length,8,'The local song command must create an eight-bar starting arrangement.');
   assert.equal(localMenuSketch.songDraft.lastMode,'local-instrumental');
+
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  const addBarsMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await addBarsMenuAction.count(),1,'The common Music Studio menu must expose arrangement expansion.');
+  assert.equal(await addBarsMenuAction.isDisabled(),false,'The timeline must allow expansion beyond the initial eight bars.');
+  await addBarsMenuAction.click();
+  await musicAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
+
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Letzte 8 leere Takte entfernen');
+  const removeBarsMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await removeBarsMenuAction.count(),1,'The common Music Studio menu must expose safe removal of empty tail bars.');
+  assert.equal(await removeBarsMenuAction.isDisabled(),false,'Newly added empty tail bars must be removable.');
+  await removeBarsMenuAction.click();
+  await musicAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===8,null,{timeout:10000});
+
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await musicAppMenu.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
+  await musicRoot.locator('#hdms-arrangement-fill').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'alle 16 Takte'}).waitFor();
+  let expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(expandedMenuProject.arrangement.length,16);
+  assert.ok(expandedMenuProject.arrangement.every(Boolean),'All sixteen bars must contain the selected editable pattern after Fill.');
+
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Letzte 8 leere Takte entfernen');
+  const guardedRemoveBarsAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await guardedRemoveBarsAction.isDisabled(),true,
+    'The shared menu must refuse to remove a populated eight-bar tail.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+
+  await musicRoot.locator('#hdms-arrangement-clear').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Timeline geleert'}).waitFor();
+  for(let expansion=0;expansion<6;expansion++){
+    await musicRoot.locator('#hdms-arrangement-add-bars').click();
+  }
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),64,
+    'The arrangement must stop exactly at the documented 64-bar maximum.');
+  assert.equal(await musicRoot.locator('#hdms-arrangement-add-bars').isDisabled(),true,
+    'The add-bars control must be disabled at 64 bars.');
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
+    'The shared A-Z add-bars action must also be disabled at 64 bars.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  for(let reduction=0;reduction<6;reduction++){
+    await musicRoot.locator('#hdms-arrangement-remove-bars').click();
+  }
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
+    'Six safe tail removals must return the timeline from 64 to 16 bars.');
+  for(let bar=0;bar<16;bar++){
+    const patternId=localMenuSketch.arrangement[bar%8]||'';
+    await musicRoot.locator('[data-arrangement-bar="'+bar+'"]').selectOption(patternId);
+  }
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
+  expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.ok(expandedMenuProject.arrangement.some(Boolean),'The repeated eight-bar section must contain an editable pattern.');
+
   await musicRoot.locator('[data-tab="song"]').click();
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
 
@@ -339,6 +408,9 @@ try {
     sampleCount++;
   }
   const rmsSample=Math.sqrt(squaredSampleTotal/Math.max(1,sampleCount));
+  const expectedArrangementSeconds=16*60/expandedMenuProject.bpm*4;
+  assert.ok(Number(wavProbe.format.duration)>=expectedArrangementSeconds-0.5,
+    'The WAV export must include the complete 16-bar arrangement; duration='+wavProbe.format.duration+'s.');
   assert.ok(peakSample>0&&rmsSample>1,
     'The exported WAV must contain a measurable non-silent musical signal; peak='+peakSample+', RMS='+rmsSample.toFixed(2)+'.');
   execFileSync('ffmpeg',[
@@ -372,8 +444,10 @@ try {
   for(const name of ['Kick','Snare','Hi-Hat','Bass','Chords','Lead','Vocal Synth','Piano Roll']){
     assert.ok(exportedTracks[name].noteOns>0,'The generated arrangement must export real note events for '+name+'.');
   }
+  assert.ok(midiInspection.tracks.some(track=>track.maxNoteOnTick>=8*16*120),
+    'MIDI export must contain real note events after the original eight-bar boundary.');
   await musicRoot.locator('#hdms-status').filter({hasText:'MIDI-Datei exportiert'}).waitFor({timeout:5000});
-  pass('Music Studio: A–Z-MIDI-Export enthält Tempo, alle acht Sequencer-/Piano-Roll-Spuren und echte Note-On-Events.');
+  pass('Music Studio: A–Z-MIDI-Export enthält Tempo, alle acht Sequencer-/Piano-Roll-Spuren und echte Note-On-Events bis in Takt 16.');
 
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
