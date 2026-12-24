@@ -328,8 +328,13 @@ try{
     selectedAppPhoto:'three-quarter-profile',
     globalPhoto:globalPhotoBeforeStudio
   },'Music Studio avatar must use the shared photo library with a private per-app selection.');
+  await studioAvatarRoot.locator('[data-avatar-persona-choice="robot"]').click();
+  const appCaption=await studioAvatarRoot.locator('[data-avatar-persona-description]').textContent();
+  const expectedAppPhotoLabel=await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').label);
+  assert.ok(appCaption.includes(expectedAppPhotoLabel),
+    'Changing persona modes must keep the app-scoped personal photo caption.');
   root=studioAvatarRoot;
-  pass('Das Musikstudio öffnet denselben lebendigen persönlichen Avatar mit eigenem Foto-Override; Welcome und andere Apps behalten die globale Fotoauswahl.');
+  pass('Das Musikstudio öffnet denselben lebendigen persönlichen Avatar mit eigenem Foto-Override; Persona-Wechsel behält das Foto; Welcome und andere Apps behalten die globale Fotoauswahl.');
 
   const failedPhotoState=await root.locator('[data-avatar-photo]').evaluate(image=>{
     const avatarRoot=image.closest('[data-avatar-persona-root]');
