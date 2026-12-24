@@ -201,3 +201,42 @@ Die aktive Aufgabenoberfläche verwendet nun denselben Links–Mitte–Rechts-Gr
 - Der OS-Fenstertitelbereich bleibt unverändert. Auf schmalen Viewports werden die drei Zonen gestapelt.
 
 Die bestehende API `HalDo.Tasks`, der Schlüssel `haldo_tasks_v1` und das bestehende Datensatzformat bleiben erhalten. Aufgabenbezeichnungen werden nun vor der Anzeige als Text escaped; gespeicherte HTML-Zeichen werden nicht als aktive Elemente ausgeführt. Die Testdatei `scripts/test-tasks-three-zone-browser.mjs` prüft Desktop-Geometrie, Filter, Erledigen, Hinzufügen, bestätigtes Löschen, XSS-Schutz, Reload-Persistenz und das 390-px-Mobile-Layout.
+
+
+## Gemeinsames App-Menü und kompakte Arbeitsbereiche – PR-Kandidat 24.12.2026
+
+### Ziel
+Die vorhandene obere Fenstersteuerung behält ihren Hamburger-Menüknopf. Dieser öffnet nun das **App-Menü** statt eines fast leeren Zweipunkt-Fenstermenüs. Das Menü ist Teil der bestehenden Experience-Engine; es gibt keinen zweiten Fenstermanager, keine zweite Theme-Engine und keine separate App-Navigation.
+
+### Aufbau und Verhalten
+- **App-Identität:** App-Name, die zur App gehörige persönliche Fotoansicht und eine lokale Fotoauswahl erscheinen im Menü-Kopf. Das Original-Logo-Asset logo.png bleibt eine getrennte Markenebene.
+- **Suche:** sichtbare Arbeitsbereiche und Aktionen der geöffneten App sind per Textsuche filterbar.
+- **Arbeitsbereiche:** vorhandene Tabs aus nav[aria-label], nav[role=tablist] und [data-hde-app-menu-source] werden erkannt. Das Menü klickt das originale Tab-Element; dessen bestehende App-Handler und Datenlogik bleiben zuständig.
+- **Funktionen:** ausdrücklich markierte App-Aktionen verwenden data-hde-app-menu-item, optional data-hde-app-menu-section, data-hde-app-menu-label und data-hde-app-menu-description. Für ältere Apps werden zusätzlich verständlich beschriftete Schaltflächen automatisch erkannt. Reine Ein-Zeichen-/Zifferntasten, Tab-Leisten und OS-Fenstersteuerung werden nicht in die Aktionsliste aufgenommen.
+- **Ansicht und Fenster:** dieselben vorhandenen Funktionen für App-Darstellung, Fenster nach vorn und Arbeitsfläche anpassen bleiben über das Menü erreichbar. Escape schließt das Menü und stellt den Fokus auf den Menüknopf zurück.
+- **Leere Apps:** falls eine App weder Arbeitsbereiche noch erkennbare Aktionen bereitstellt, zeigt das Menü den offenen Implementierungsstatus. Ein leerer Eintrag wird nicht als fertige Funktion ausgegeben.
+
+### Kompakte Navigation
+Die vorhandene linke Navigation kann für unterstützte Apps ausgeblendet werden. Die Auswahl ist pro App lokal unter haldo_experience_system_v1 → appOverrides → navigationMode gespeichert. Im App-Menü kann jederzeit zwischen „Navigation kompakt anzeigen“ und „Seitenleiste einblenden“ gewechselt werden; die vorhandene App-Navigation wird dabei nicht gelöscht.
+
+Der erste Integrationsumfang dieses Kandidaten betrifft:
+- **HalDo Musik Studio:** sieben vorhandene Arbeitsbereiche (Song erstellen, Sequencer, Arrangement, Piano Roll, Mixer, Master & Export, Audio-Dateien), Song-Komposer-Aktion sowie Projekttransfer und Transport.
+- **HalDo Video Studio:** Videoimport, Projektdatei öffnen/sichern, Clip-/Filmvorschau, Stop und Videoexport. Das Studio verwendet bereits einen zentralen Editor statt einer großen linken Navigationsleiste.
+- **HalDo K.I.T.T.:** Übersicht, Fahrzeuge, Wartung und Verbindungen; Fahrzeug-/Service-Speichern sowie vorhandene Cyborg-Zustandsaktionen. Die alte Drei-Zonen-Navigation bleibt optional wieder einblendbar.
+
+Die generische Tab-Erkennung gilt systemweit für vorhandene App-Navigationsmuster. Der explizite Funktionskatalog wird App für App vervollständigt; dieser PR behauptet nicht, dass bereits alle rund 100 Registry-Apps sämtliche Fachaktionen katalogisiert haben.
+
+### Persönliche Fotoauswahl je App
+HalDo.PersonalPhotoLibrary bleibt die einzige Quelle der vier freigegebenen Ansichten. Neu sind selectForApp(appId,id), getAppOverrides() und resetForApp(appId). App-Auswahlen werden lokal unter haldo_personal_photo_app_overrides_v1 gespeichert und überschreiben nur das Profil dieser App; die globale Auswahl anderer Apps bleibt erhalten. Die ursprünglichen Bilddateien werden nicht hochgeladen oder geändert. logo.png wird nie als persönliches Foto umgedeutet.
+
+### Welcome-Startregel
+Das große kosmische Vollbild-Welcome bleibt das einmalige OS-Startup-Erlebnis. Der normale H.Launch-App-Start öffnet den tatsächlichen App-Handler direkt. Eine app-spezifische Welcome-Vorschau kann bewusst über H.AppWelcomeRouter.openPreview(app,callback) gestartet werden, wird aber nicht automatisch vor jeden App-Start geschaltet. Die App-Identität bleibt im Fenster/App-Menü sichtbar.
+
+### Musikstudio – erste Arbeitsfläche
+Der erste Start und alte Projekte ohne die neue UI-Präferenz landen nun im „Song erstellen“-Composer; danach wird die zuletzt gewählte der sieben Arbeitsflächen über uiVersion: 2 wiederhergestellt. Der Button „Instrumental-Entwurf lokal bauen“ erzeugt vier editierbare Songabschnitte, acht Arrangement-Takte und Piano-Roll-Noten. Das ist eine lokale, regelbasierte Skizze, keine KI-Singstimme. KI-Lyrics und KI-Audio bleiben gesperrt, bis ein sicherer, produktiver Backend-Provider verbunden und getestet ist.
+
+### Nachweis und Statusgrenze
+Die Experience-Chromium-Regressionsprüfung deckt Menüsuche, dynamische Navigation, explizite und automatisch erkannte Aktionen, originale Click-Handler, persönliche Fotoauswahl und Rücksetzung ab. Die Media-Shell-Prüfung deckt das kompakte Musik-Menü, den realen Song-Sketch-Aufruf und die Video-Aktionsliste ab. Die K.I.T.T.-Prüfung deckt die vier Menübereiche, Speichern über Menüaktionen, die optional einblendbare Drei-Zonen-Seitenleiste und 390-px-Mobile ab.
+
+**Freigabegrenze:** Der Umfang ist ein PR-Kandidat auf Basis von Main 2e1e51a4eaccec200d8ca6cbeb5cf6d6322e5ba0. Erst nach vollständigem CI-Lauf auf dem exakten PR-Head darf er als auf main übernommen gelten. Individuelle App-Release-Gates bleiben unabhängig davon offen.
+
