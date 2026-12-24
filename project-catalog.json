@@ -556,7 +556,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 20439
+      "size": 20486
     },
     {
       "path": "HalDo/apps/professional/haldo-professional-app-suite.js",
@@ -6912,7 +6912,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14464
+      "size": 14717
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
