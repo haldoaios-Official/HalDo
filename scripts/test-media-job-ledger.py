@@ -19,7 +19,7 @@ def expect_integrity_error(connection, statement, params=()):
     raise AssertionError("Expected SQLite integrity constraint failure: " + statement)
 
 
-def create_job(db, job_id, idempotency, now, provider_id="ace-step", capability_id="music.generate"):
+def create_job(db, job_id, idempotency, now, provider_id="ace-step", capability_id="music.generate", wrapped_key=b"w" * 40):
     db.execute(
         """INSERT INTO media_generation_jobs(
            job_id,tenant_id,requested_by_user_id,app_id,provider_id,capability_id,
@@ -30,7 +30,7 @@ def create_job(db, job_id, idempotency, now, provider_id="ace-step", capability_
         (job_id, "t1", "u1", "music-studio-pro", provider_id, capability_id,
          "pc-music", "consent-music", b"f" * 32, idempotency,
          "AES-256-GCM", b"ciphertext-with-authentication-tag",
-         b"wrapped-data-encryption-key", b"123456789012", "kms-v1",
+         wrapped_key, b"123456789012", "kms-v1",
          now, now, now)
     )
 
@@ -81,15 +81,25 @@ def main():
     assert {
         "request_payload_ciphertext", "request_payload_wrapped_key",
         "request_payload_nonce", "request_payload_key_version",
+        "request_payload_wrapping_algorithm",
         "request_fingerprint", "idempotency_key_hash"
     } <= job_columns
     assert not ({"prompt", "lyrics", "raw_request_json", "request_payload"} & job_columns)
+    try:
+        create_job(db, "job-bad-key-wrap", b"w" * 32, now + 4, wrapped_key=b"x" * 39)
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("A non-AES-KW-sized wrapped 256-bit DEK must be rejected.")
     outbox_columns = {
         row[1] for row in db.execute("PRAGMA table_info(media_generation_outbox)")
     }
     assert not ({"payload", "prompt", "lyrics", "provider_secret", "signed_url"} & outbox_columns)
 
     create_job(db, "job-success", b"k" * 32, now + 1)
+    assert db.execute(
+        "SELECT request_payload_wrapping_algorithm FROM media_generation_jobs WHERE job_id='job-success'"
+    ).fetchone() == ("AES-KW",)
     dispatch = db.execute(
         """SELECT event_type,status,sequence_no FROM media_generation_outbox
            WHERE job_id='job-success'"""
@@ -202,6 +212,10 @@ def main():
     expect_integrity_error(
         db,
         "UPDATE media_generation_jobs SET status='queued' WHERE job_id='job-success'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET request_payload_wrapping_algorithm='RSA-OAEP' WHERE job_id='job-success'"
     )
     print("PASS encrypted request envelope, owner/tenant/provider/consent scope and idempotency constraints.")
     print("PASS atomic job-to-outbox insertion, leasing, acknowledgement and immutable terminal state.")

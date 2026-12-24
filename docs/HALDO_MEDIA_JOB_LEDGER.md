@@ -15,6 +15,7 @@ Sie ist für dieselbe gemeinsame Medienarchitektur bestimmt. Musikstudio und Vid
 - Auftragseigentümer, Tenant, App, Provider, Capability und exakte Providerverbindung.
 - SHA-256-Fingerprint des normalisierten Auftrags und Hash des Idempotency-Schlüssels.
 - Request-Payload ausschließlich als AES-256-GCM-Ciphertext mit Nonce, gewrapptem Data Key und Key-Version.
+- Der DEK ist exakt 32 Byte und wird mit AES-KW nach RFC 3394 gewrappt (40 Byte im D1-Feld); die AAD bindet Job, Tenant, User, App, Provider und Capability.
 - Status, Versuchszähler, Zeitpunkte, opake Provider-Task-ID und kontrollierte Fehlercodes.
 - Ergebnisreferenz auf einen privaten, gleichnamigen Tenant-/User-Medieneintrag.
 
