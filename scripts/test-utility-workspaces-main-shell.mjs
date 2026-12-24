@@ -49,8 +49,20 @@ async function launch(id){
   await menuButton.click();
   const menu=win.locator('[data-hde-window-menu-panel]');
   await menu.waitFor({state:'visible',timeout:5000});
-  assert.ok(await menu.locator('[data-hde-app-menu-item]:visible').count()>0,
+  const menuLabels=await menu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.ok(menuLabels.length>0,
     'The shared A–Z menu must expose real app or window actions: '+id);
+  const requiredActions={
+    unitconv:['Umrechnen','Einheiten tauschen','Zurücksetzen'],
+    'science-lab':['Berechnen','Felder leeren'],
+    heatmap:['Aktualisieren','Habits öffnen'],
+    utilities:['Systemstatus aktualisieren','Dauerhafte Speicherung anfragen','Status kopieren'],
+    'wlan-bt':['Status aktualisieren','Bluetooth-Gerät auswählen']
+  }[id]||[];
+  for(const action of requiredActions){
+    assert.ok(menuLabels.some(label=>label.includes(action)),
+      'The shared A–Z menu must expose the existing real action "'+action+'" for '+id+'. Actual entries: '+menuLabels.join(' | '));
+  }
   await menu.locator('[data-hde-app-menu-close]').click();
   await menu.waitFor({state:'hidden',timeout:5000});
   pass(id+': echter App-Start und gemeinsames A–Z-Menü im bestehenden HalDo-Fenster.');
