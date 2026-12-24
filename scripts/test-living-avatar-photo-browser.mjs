@@ -299,6 +299,36 @@ try{
   assert.equal(animationName,'none','Reduced-motion preferences must disable photo animation.');
   pass('Die Foto-Bewegung respektiert prefers-reduced-motion.');
 
+  // Music Studio uses a per-app photo override. Opening and changing the
+  // studio avatar must not overwrite the user's global Welcome portrait.
+  const globalPhotoBeforeStudio=await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1'));
+  await page.evaluate(()=>window.HalDo.LivingAvatar.open('cyborg',{appId:'music-studio'}));
+  const studioAvatarRoot=page.locator('[data-avatar-persona-root]').last();
+  await studioAvatarRoot.waitFor({state:'visible',timeout:10000});
+  assert.equal(await studioAvatarRoot.getAttribute('data-avatar-app-id'),'music-studio');
+  await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').click();
+  const studioPhoto=studioAvatarRoot.locator('[data-avatar-photo]');
+  await studioPhoto.evaluate(image=>image.decode());
+  const studioPhotoState=await studioAvatarRoot.evaluate(root=>{
+    const image=root.querySelector('[data-avatar-photo]');
+    return {
+      appId:root.dataset.avatarAppId,
+      imageApp:image.dataset.avatarApp,
+      source:new URL(image.currentSrc).pathname,
+      selectedAppPhoto:window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id,
+      globalPhoto:localStorage.getItem('haldo_personal_photo_v1')
+    };
+  });
+  assert.deepEqual(studioPhotoState,{
+    appId:'music-studio',
+    imageApp:'music-studio',
+    source:'/assets/avatars/personal/haldo-three-quarter-profile.webp',
+    selectedAppPhoto:'three-quarter-profile',
+    globalPhoto:globalPhotoBeforeStudio
+  },'Music Studio avatar must use the shared photo library with a private per-app selection.');
+  root=studioAvatarRoot;
+  pass('Das Musikstudio öffnet denselben lebendigen persönlichen Avatar mit eigenem Foto-Override; Welcome und andere Apps behalten die globale Fotoauswahl.');
+
   const failedPhotoState=await root.locator('[data-avatar-photo]').evaluate(image=>{
     const avatarRoot=image.closest('[data-avatar-persona-root]');
     // Dispatch the same DOM error event emitted by an image that fails to load.
