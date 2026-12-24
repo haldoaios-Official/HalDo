@@ -252,116 +252,93 @@ try{
     'The active Pro window manager must clamp oversized app windows to the desktop viewport: '+JSON.stringify(desktopViewportProbe));
   pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster vollständig auf den Desktop-Viewport.');
 
-  // The shared app-start gateway must show one app-specific Welcome and defer
-  // the real app adapter until the user activates the primary button.
+  // Normal app launches must not insert a second full-screen greeting.
+  // The same shared Welcome remains available as an explicit preview.
   const routeCapabilityProbe=await page.evaluate(()=>({
     implemented:window.HalDo.SystemV157.canLaunch('jarvis'),
-    missing:window.HalDo.SystemV157.canLaunch('welcome-app-not-implemented')
+    missing:window.HalDo.SystemV157.canLaunch('welcome-app-not-implemented'),
+    policy:window.HalDo.AppWelcomeRouter.policy
   }));
-  assert.deepEqual(routeCapabilityProbe,{implemented:true,missing:false},
-    'Only an app backed by a real registered open handler may receive an app Welcome.');
-  pass('Welcome routing distinguishes real dispatcher handlers from registry IDs without implementations.');
+  assert.deepEqual(routeCapabilityProbe,{
+    implemented:true,
+    missing:false,
+    policy:'one-os-startup-welcome-no-repeated-app-overlay'
+  });
+  pass('Welcome-Routing bestätigt: ein OS-Welcome beim Start; echte Apps werden danach ohne gestapeltes Vollbild-Welcome direkt geöffnet.');
 
-  const launchProbe = await page.evaluate(() => {
-    const H = window.HalDo;
-    const before = document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
-    window.__haldoWelcomeLaunchProbeCalls = 0;
-    H['welcome-launch-probe'] = {
-      open: function () {
-        window.__haldoWelcomeLaunchProbeCalls += 1;
+  const launchProbe=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const before=document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
+    window.__haldoWelcomeLaunchProbeCalls=0;
+    H['welcome-launch-probe']={
+      open:function(){
+        window.__haldoWelcomeLaunchProbeCalls++;
         return H.Win.open('HalDo Welcome launch probe',
-          '<div class="haldo-welcome-launch-probe">Launcher probe</div>', {w:420,h:320});
+          '<div class="haldo-welcome-launch-probe">Launcher probe</div>',{w:420,h:320});
       }
     };
     H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
-    H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
-    const overlay=document.getElementById('haldo-v161-welcome');
     return {
       before:before,
+      calls:window.__haldoWelcomeLaunchProbeCalls,
       overlayCount:document.querySelectorAll('#haldo-v161-welcome').length,
-      appId:overlay&&overlay.dataset.haldoWelcomeAppId,
-      appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
-      calls:window.__haldoWelcomeLaunchProbeCalls
+      pending:H.AppWelcomeRouter.hasPending()
     };
   });
-  await page.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='welcome-launch-probe';
-  }, null, {timeout:10000});
-  assert.equal(launchProbe.overlayCount,1,'Repeated launch requests must reuse one app Welcome overlay.');
-  assert.equal(launchProbe.appWelcome,'true');
-  assert.equal(launchProbe.appId,'welcome-launch-probe');
-  assert.equal(launchProbe.calls,0,'The app adapter must not run before Welcome confirmation.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before,
-    'The real app window must stay closed while its Welcome is visible.');
-  const appWelcomeTitle=await page.locator('#haldo-v161-welcome .h161-title').textContent();
-  assert.match(appWelcomeTitle,/HalDo Welcome launch probe/,
-    'The shared Welcome must identify the app that is about to open.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.waitForFunction(before =>
-    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length===before+1 &&
-    window.__haldoWelcomeLaunchProbeCalls===1 &&
-    !document.getElementById('haldo-v161-welcome'),
-    launchProbe.before,{timeout:10000});
+  await page.waitForFunction(()=>window.__haldoWelcomeLaunchProbeCalls===1&&
+    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length===1,null,{timeout:10000});
+  assert.equal(launchProbe.overlayCount,0,'A normal app launch must not add another full-screen Welcome.');
+  assert.equal(launchProbe.calls,1,'A normal app launch must dispatch its app handler immediately and exactly once.');
+  assert.equal(launchProbe.pending,false,'Normal app launch must not leave a pending full-screen greeting.');
+  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before+1);
   const probeRoot=page.locator('#winLayer .haldo-welcome-launch-probe').last();
   const probeWindowId=await probeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
-  assert.ok(probeWindowId,'Confirming app Welcome must create one real HalDo app window.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before+1,
-    'One confirmed launch must create exactly one app workspace.');
-  assert.equal(await page.evaluate(()=>window.__haldoWelcomeLaunchProbeCalls),1,
-    'The app adapter must be invoked exactly once after confirmation.');
+  assert.ok(probeWindowId,'Direct app launch must create one real HalDo app window.');
   await page.evaluate(id=>{
     window.HalDo.Win.close(id);
     delete window.HalDo['welcome-launch-probe'];
     delete window.__haldoWelcomeLaunchProbeCalls;
   },probeWindowId);
+  pass('Der normale Launcher öffnet echte App-Fenster direkt und ohne chaotische zusätzliche Vollbild-Begrüßung.');
 
-  // The secondary action must skip only the app greeting and still dispatch
-  // the same real app adapter exactly once, without waiting for the exit animation.
-  const skipLaunchProbe=await page.evaluate(()=>{
+  const previewProbe=await page.evaluate(()=>{
     const H=window.HalDo;
-    window.__haldoWelcomeSkipProbeCalls=0;
-    H['welcome-skip-launch-probe']={
+    window.__haldoWelcomePreviewCalls=0;
+    H['welcome-preview-probe']={
       open:function(){
-        window.__haldoWelcomeSkipProbeCalls+=1;
-        return H.Win.open('HalDo Welcome skip probe',
-          '<div class="haldo-welcome-skip-launch-probe">Skip launcher probe</div>',{w:420,h:320});
+        window.__haldoWelcomePreviewCalls++;
+        return H.Win.open('HalDo Welcome preview probe',
+          '<div class="haldo-welcome-preview-probe">Preview launcher</div>',{w:420,h:320});
       }
     };
-    H.Launch({id:'welcome-skip-launch-probe',n:'HalDo Welcome skip probe'});
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return {appId:overlay&&overlay.dataset.haldoWelcomeAppId,appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
-      calls:window.__haldoWelcomeSkipProbeCalls};
+    const overlay=H.AppWelcomeRouter.openPreview(
+      {id:'welcome-preview-probe',n:'HalDo Welcome preview probe'},
+      function(){return H['welcome-preview-probe'].open();}
+    );
+    return {
+      overlay:!!overlay,
+      appId:overlay&&overlay.dataset.haldoWelcomeAppId,
+      preview:overlay&&overlay.dataset.haldoWelcomePreview
+    };
   });
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='welcome-skip-launch-probe';
-  },null,{timeout:10000});
-  assert.equal(skipLaunchProbe.appId,'welcome-skip-launch-probe');
-  assert.equal(skipLaunchProbe.appWelcome,'true');
-  assert.equal(skipLaunchProbe.calls,0,'Skipping must not dispatch the app before the user activates the skip action.');
-  const skipAction=page.locator('#haldo-v161-welcome .h161-skip');
-  await skipAction.waitFor({state:'visible',timeout:5000});
-  assert.equal(await skipAction.getAttribute('aria-label'),'App-Begrüßung überspringen und App öffnen');
-  await skipAction.focus();
-  await skipAction.press('Enter');
-  await page.waitForFunction(()=>!document.getElementById('haldo-v161-welcome')&&
-    window.__haldoWelcomeSkipProbeCalls===1&&
-    document.querySelectorAll('#winLayer .haldo-welcome-skip-launch-probe').length===1,
-    null,{timeout:10000});
-  const skipProbeRoot=page.locator('#winLayer .haldo-welcome-skip-launch-probe').last();
-  const skipProbeWindowId=await skipProbeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
-  assert.ok(skipProbeWindowId,'Skipping the app Welcome must open a real app workspace.');
+  assert.equal(previewProbe.overlay,true,'An app-specific full-screen Welcome remains an explicit preview action.');
+  assert.equal(previewProbe.appId,'welcome-preview-probe');
+  assert.equal(previewProbe.preview,'true');
+  assert.equal(await page.evaluate(()=>window.__haldoWelcomePreviewCalls),0,
+    'The explicitly opened app preview must wait for the user confirmation.');
+  await page.locator('#haldo-v161-welcome .h161-button').click();
+  await page.waitForFunction(()=>window.__haldoWelcomePreviewCalls===1&&
+    !document.getElementById('haldo-v161-welcome')&&
+    document.querySelectorAll('#winLayer .haldo-welcome-preview-probe').length===1,null,{timeout:10000});
+  const previewRoot=page.locator('#winLayer .haldo-welcome-preview-probe').last();
+  const previewWindowId=await previewRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
+  assert.ok(previewWindowId,'Confirming an explicit app Welcome preview must open a real app workspace.');
   await page.evaluate(id=>{
     window.HalDo.Win.close(id);
-    delete window.HalDo['welcome-skip-launch-probe'];
-    delete window.__haldoWelcomeSkipProbeCalls;
-  },skipProbeWindowId);
-  pass('App-Welcome ist überspringbar: der echte App-Adapter öffnet direkt und genau einmal.');
-
-  pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; Bestätigung und Überspringen starten den echten App-Adapter jeweils genau einmal.');
+    delete window.HalDo['welcome-preview-probe'];
+    delete window.__haldoWelcomePreviewCalls;
+  },previewWindowId);
+  pass('Eine app-spezifische Begrüßung kann bewusst als Vorschau geöffnet werden; sie wird nicht automatisch bei jedem Start erzwungen.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
   // The earlier 390-px test correctly collapses the mobile navigation. On
   // returning to desktop, explicitly reopen it before checking its contents.
