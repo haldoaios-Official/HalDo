@@ -578,7 +578,7 @@ try{
 
   const testWindowId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Experience Layout Test',
-      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><label>Feld A<input id="hde-menu-test-field-a" aria-label="Feld A"></label><label>Feld B<input id="hde-menu-test-field-b" aria-label="Feld B"></label><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
       {w:650,h:540});
     const node=document.getElementById(id);
     node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{node.dataset.activeTab=button.dataset.tab;}));
@@ -594,6 +594,18 @@ try{
       label:'Testaktion doppelt registriert',
       category:'Schnellaktionen',
       targetSelector:'#hde-menu-test-action'
+    },{
+      id:'test-focus-field-a',
+      label:'Feld A fokussieren',
+      category:'Eingaben',
+      focusSelector:'#hde-menu-test-field-a',
+      tabSelector:'[data-tab="details"]'
+    },{
+      id:'test-focus-field-b',
+      label:'Feld B fokussieren',
+      category:'Eingaben',
+      focusSelector:'#hde-menu-test-field-b',
+      tabSelector:'[data-tab="details"]'
     }]);
   });
   await win.evaluate(async node=>{
@@ -647,6 +659,9 @@ try{
     'The same real control must appear only once when it is marked in the DOM and also registered through HalDo.AppMenu.');
   assert.equal(menuItemsBeforeFilter.some(label=>label.includes('Testaktion doppelt registriert')),false,
     'A second registry label for an already discovered target must not duplicate the real app action.');
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Feld A fokussieren')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Feld B fokussieren')),
+    'Distinct registered input actions must both remain available even when they share the same tab route.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Automatische Aktion ausführen')),
     'Visible labelled app buttons must be discovered even without manual data-hde-menu-label registration.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Gesperrte Formularaktion')),
@@ -671,6 +686,20 @@ try{
   await windowMenu.waitFor({state:'hidden'});
   assert.equal(await win.getAttribute('data-menu-action-ran'),'true',
     'Selecting a registered quick action from the menu must execute the real app control.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Feld B fokussieren');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'hde-menu-test-field-b',
+    'A registered focus action must focus its real input after switching to the shared tab route.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Feld A fokussieren');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'hde-menu-test-field-a',
+    'A second real input must remain focusable when its action shares the same tab route.');
   await windowMenuButton.click();
   await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-menu-search]').fill('Übersicht');
