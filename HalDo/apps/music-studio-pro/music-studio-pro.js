@@ -117,11 +117,13 @@
     var id=String(item.id||'').toLowerCase();
     if(['daf','def','frame-drum','pandeiro','tambourine'].includes(id)){
       Object.assign(spec,{kind:'frame-drum',kickStart:118,kickEnd:52,kickDuration:.26,snareNoise:.22,snareCutoff:880,hatCutoff:5900,label:'Rahmentrommel-Synth-Näherung'});
+    }else if(id==='kalangu'){
+      Object.assign(spec,{kind:'talking-drum',kickStart:136,kickEnd:66,kickDuration:.18,snareNoise:.25,snareCutoff:1050,hatNoise:.04,hatCutoff:6200,label:'Sprechtrommel-Synth-Näherung'});
     }else if(id==='tabla'){
       Object.assign(spec,{kind:'tabla',kickStart:174,kickEnd:88,kickDuration:.14,snareNoise:.12,snareCutoff:2150,hatNoise:.035,hatCutoff:7600,label:'Handtrommel-Synth-Näherung'});
     }else if(id==='darbuka'){
       Object.assign(spec,{kind:'goblet-drum',kickStart:166,kickEnd:61,kickDuration:.17,snareNoise:.14,snareCutoff:1650,hatCutoff:7200,label:'Kelchtrommel-Synth-Näherung'});
-    }else if(['davul','tambour','drums','tapan'].includes(id)){
+    }else if(['davul','tambour','tabla-drum','drums','tapan'].includes(id)){
       Object.assign(spec,{kind:'large-drum',kickStart:98,kickEnd:38,kickDuration:.32,snareNoise:.27,snareCutoff:780,hatCutoff:6100,label:'Großtrommel-Synth-Näherung'});
     }
     return spec;
@@ -1209,6 +1211,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             return {program:fallback.program,name:fallback.name,instrumentId:id||'haldo-generic',approximation:true};
           }
           function percussionMidiNotes(profile){
+            if(profile&&profile.kind==='talking-drum')return {kick:60,snare:61,hat:42};
             if(profile&&profile.kind==='tabla')return {kick:60,snare:61,hat:42};
             if(profile&&profile.kind==='goblet-drum')return {kick:64,snare:62,hat:42};
             if(profile&&profile.kind==='frame-drum')return {kick:36,snare:54,hat:42};
