@@ -51,6 +51,8 @@ async function launch(id){
   await menu.waitFor({state:'visible',timeout:5000});
   assert.ok(await menu.locator('[data-hde-app-menu-item]:visible').count()>0,
     'The shared A–Z menu must expose real app or window actions: '+id);
+  await menuButton.click();
+  await menu.waitFor({state:'hidden',timeout:5000});
   pass(id+': echter App-Start und gemeinsames A–Z-Menü im bestehenden HalDo-Fenster.');
   return {root,win,windowId,before};
 }
@@ -165,7 +167,7 @@ try{
   const bluetoothApi=await page.evaluate(()=>!!(navigator.bluetooth&&typeof navigator.bluetooth.requestDevice==='function'));
   assert.equal(await wlan.root.locator('[data-wlan-select]').isDisabled(),!bluetoothApi);
   const limits=(await wlan.root.locator('.hdu-info').textContent()).toLowerCase();
-  assert.ok(limits.includes('ssid')&&limits.includes('passwort')&&limits.includes('nicht verbunden'));
+  assert.ok(limits.includes('ssid')&&limits.includes('passwort')&&/nicht mit einer ausgelieferten nativen host-app verbunden/.test(limits));
   assert.match(await wlan.root.locator('[data-wlan-type]').textContent(),/\S+/);
   pass('WLAN/Bluetooth: Browser-Netzwerkstatus und Bluetooth-Verfügbarkeit werden ehrlich angezeigt; keine WLAN-Zugangsdaten oder Systemschalter werden vorgetäuscht.');
   await closeApp(wlan);
