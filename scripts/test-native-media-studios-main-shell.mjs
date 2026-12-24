@@ -243,6 +243,27 @@ try {
   await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
   pass('Music Studio: lokaler Song spielt über Web Audio und wird über das A–Z-App-Menü als valide WAV-Datei exportiert.');
 
+  const midiDownloadPromise=page.waitForEvent('download',{timeout:15000});
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('MIDI exportieren');
+  const midiMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await midiMenuAction.count(),1,
+    'The shared A–Z menu must expose the cross-tab MIDI exporter.');
+  assert.equal(await midiMenuAction.isDisabled(),false);
+  await midiMenuAction.click();
+  const midiDownload=await midiDownloadPromise;
+  assert.match(midiDownload.suggestedFilename(),/\\.mid$/i,
+    'The common menu must invoke the actual Standard MIDI exporter.');
+  const midiPath=await midiDownload.path();
+  assert.ok(midiPath,'MIDI exporter must provide a local file.');
+  const midiBytes=await fs.readFile(midiPath);
+  assert.equal(midiBytes.toString('ascii',0,4),'MThd','MIDI output must begin with the Standard MIDI header.');
+  assert.equal(midiBytes.readUInt32BE(4),6,'MIDI header length must be six bytes.');
+  assert.equal(midiBytes.toString('ascii',14,18),'MTrk','MIDI output must contain a track chunk.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'MIDI-Datei exportiert'}).waitFor({timeout:5000});
+  pass('Music Studio: derselbe lokale Songentwurf wird zusätzlich über das A–Z-Menü als echte Standard-MIDI-Datei exportiert.');
+
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
     const rect = selector => {
       const node = shell.querySelector(selector);
@@ -590,6 +611,30 @@ try {
   assert.ok(exportedVideoBytes.length>1000,'Exported WebM must contain real media data.');
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen:'}).waitFor({timeout:15000});
   pass('Video Studio: ein echtes lokales Testvideo wird decodiert, über das gemeinsame App-Menü exportiert und als WebM-Datei mit gültigem EBML-Kopf heruntergeladen.');
+
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Ausgewählten Clip abspielen');
+  const playVideoMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await playVideoMenuAction.count(),1);
+  assert.equal(await playVideoMenuAction.isDisabled(),false,
+    'The imported and selected clip must be playable from the common A–Z menu.');
+  await playVideoMenuAction.click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Clip-Vorschau: haldo-valid-test-video.webm'}).waitFor({timeout:10000});
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),false,
+    'The menu command must start real HTMLVideoElement playback.');
+  await videoMenuButton.click();
+  await videoAppMenu.waitFor({state:'visible'});
+  await videoAppMenu.locator('[data-hde-menu-search]').fill('Videovorschau stoppen');
+  const stopVideoMenuAction=videoAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await stopVideoMenuAction.count(),1);
+  assert.equal(await stopVideoMenuAction.isDisabled(),false,
+    'The stop command must be enabled while a video preview is playing.');
+  await stopVideoMenuAction.click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor({timeout:5000});
+  assert.equal(await videoRoot.locator('#hdvs-preview').evaluate(video=>video.paused),true,
+    'The menu stop command must pause the real source video.');
+  pass('Video Studio: Clip-Wiedergabe und Stopp werden über das gemeinsame A–Z-App-Menü ausgeführt.');
 
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preview',{detail:'Test: Szene läuft in Vorschau.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preview');
