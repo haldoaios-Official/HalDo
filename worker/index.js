@@ -378,6 +378,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     "AND j.tenant_id = o.tenant_id AND j.requested_by_user_id = o.requested_by_user_id " +
     "WHERE ((o.status = 'pending' AND o.available_at_ms <= ?) " +
     "OR (o.status = 'leased' AND o.lease_expires_at_ms <= ?)) " +
+    "AND o.consumed_at_ms IS NULL " +
     "AND ((o.event_type = 'dispatch' AND j.status IN ('queued','running') AND ? = 1) " +
     "OR (o.event_type = 'cancel' AND j.status = 'cancel_requested')) " +
     "ORDER BY o.available_at_ms ASC, o.created_at_ms ASC LIMIT ?"
@@ -413,6 +414,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
       "lease_expires_at_ms = ?, delivery_attempts = delivery_attempts + 1, " +
       "last_error_code = NULL, finalized_at_ms = NULL, updated_at_ms = ? " +
       "WHERE event_id = ? AND event_type = ? AND tenant_id = ? AND requested_by_user_id = ? " +
+      "AND consumed_at_ms IS NULL " +
       "AND ((status = 'pending' AND available_at_ms <= ?) " +
       "OR (status = 'leased' AND lease_expires_at_ms <= ?)) " +
       "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
