@@ -1,7 +1,7 @@
 # HalDo Media Generation Queue Consumer
 
 **Module:** worker/media-generation-queue-consumer.js  
-**Migrations:** 0005_media_generation_processing_leases.sql and 0006_media_submission_boundary.sql  
+**Migrations:** 0005_media_generation_processing_leases.sql, 0006_media_submission_boundary.sql and 0007_media_generation_outbox_consumer_claim.sql  
 **Contract test:** scripts/test-media-generation-queue-consumer.mjs
 
 ## Purpose
@@ -14,7 +14,7 @@ The shared media job ledger and outbox create a durable job and dispatch event a
 - The job is rejoined to the current user, tenant, active membership, provider connection and consent. The stored provider, capability, app, connection consent and operator Secret binding must match exactly.
 - A revoked/suspended account, tenant, membership, provider connection or consent prevents payload decryption and provider submission.
 - Prompt/Lyrics ciphertext is decrypted only after the joined owner/tenant/provider/consent checks. The wrapped DEK is unwrapped through the server-side versioned keyring; plaintext is never added to Queue messages.
-- A conditional D1 UPDATE claims a short-lived processing lease with a random token hash. A duplicate message cannot claim an active lease.
+- A conditional D1 batch claims a short-lived processing lease with a random token hash and stamps the exact outbox event with immutable consumed_at_ms in the same transaction. A delayed duplicate cannot reclaim the job after the processing lease is released.
 - Immediately before the ACE-Step request, the consumer checks active grants and writes an immutable provider-submission boundary timestamp.
 
 ## At-most-once provider submission boundary
@@ -31,7 +31,7 @@ This favors avoiding duplicate paid model calls over automatically recovering an
 
 ## Polling and final media
 
-- Running tasks schedule a new durable dispatch outbox event with a future available_at timestamp; they do not hold a Worker request open while the model runs.
+- Running tasks schedule a new durable dispatch outbox event with a future available_at timestamp; they do not hold a Worker request open while the model runs. Every poll event has its own one-time consumer acknowledgement, so an old Queue message cannot trigger an extra poll.
 - Poll count is bounded at 300, and provider retry intervals are bounded by the job/outbox lease logic.
 - Only provider status succeeded is eligible for audio download.
 - The adapter validates same-origin provider paths, redirect behavior, audio MIME, MP3 container signature, 20-MiB byte bound and duration metadata.
