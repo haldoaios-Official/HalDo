@@ -11752,7 +11752,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const title=root&&root.querySelector('[data-avatar-persona-label]');
       if(title)title.textContent=config.label;
       const description=root&&root.querySelector('[data-avatar-persona-description]');
-      if(description){const selected=H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.getSelected();description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+config.short+' · 2D-Bewegung';}
+      if(description){const identityRoot=root&&root.querySelector?root.querySelector('[data-avatar-persona-root]'):null;const appId=identityRoot&&identityRoot.dataset?identityRoot.dataset.avatarAppId:'';const library=H.PersonalPhotoLibrary;const selected=library?(appId&&typeof library.getForApp==='function'?library.getForApp(appId):library.getSelected()):null;description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+config.short+' · 2D-Bewegung';}
       if(root)root.querySelectorAll('[data-avatar-persona-choice]').forEach(button=>{
         const selected=button.getAttribute('data-avatar-persona-choice')===persona;
         button.setAttribute('aria-pressed',String(selected));
@@ -11761,14 +11761,15 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(saveChoice)syncIdentity();
       return true;
     }
-    const open=(initialPersona)=>{
+    const open=(initialPersona,options)=>{
       const saved=prefs();
       const requested=PERSONAS[initialPersona]?initialPersona:(PERSONAS[saved.persona]?saved.persona:'ai');
+      const appId=options&&['music-studio','video-studio'].includes(options.appId)?options.appId:'';
       persona=requested;
       persistPersona(persona);
       const id=uid('living');
       openWindow(PERSONAS[persona].label,'<div id="'+id+'" class="hdx-root"></div>',{w:650,h:760});
-      setTimeout(()=>mount(id),70);
+      setTimeout(()=>mount(id,appId),70);
       syncIdentity();
       return true;
     };
@@ -11828,7 +11829,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         return true;
       }catch(error){setState('error');toast(error.message,'error');return false;}
     }
-    function mount(id){
+    function mount(id,avatarAppId){
       const root=document.getElementById(id);if(!root)return;
       const p=prefs();
       const options=Object.keys(PERSONAS).map(key=>{
@@ -11836,7 +11837,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         return '<button type="button" class="hdx-btn '+(persona===key?'primary':'')+'" data-avatar-persona-choice="'+key+'" aria-pressed="'+(persona===key)+'">'+esc(item.short)+'</button>';
       }).join('');
       const photoLibrary=H.PersonalPhotoLibrary;
-      const selectedPhoto=photoLibrary?photoLibrary.getSelected():{id:'logo',label:'HalDo Logo-Porträt',alt:'HalDo Logo mit Originalporträt',src:'logo.png'};
+      const selectedPhoto=photoLibrary?(avatarAppId&&typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp(avatarAppId):photoLibrary.getSelected()):{id:'logo',label:'HalDo Logo-Porträt',alt:'HalDo Logo mit Originalporträt',src:'logo.png'};
       const photoOptions=photoLibrary?photoLibrary.list().map(item=>
         '<button type="button" class="hdx-btn hdx-avatar-photo-choice" data-avatar-photo-choice="'+esc(item.id)+'" aria-label="'+esc(item.label)+' auswählen" aria-pressed="'+(selectedPhoto.id===item.id)+'" style="display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 8px">'+
           '<img data-photo-thumbnail="'+esc(item.id)+'" src="'+esc(item.src)+'" alt="" loading="lazy" decoding="async" style="width:32px;height:40px;object-fit:cover;border-radius:7px;display:block">'+
@@ -11844,11 +11845,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       ).join(''):'<span class="hdx-muted">Die persönliche Foto-Bibliothek ist nicht verfügbar; logo.png bleibt aktiv.</span>';
       const languages=[['de-DE','Deutsch'],['en-US','English'],['tr-TR','Türkçe'],['ku-TR','Kurmancî (falls verfügbar)'],['ar-SA','العربية'],['fa-IR','فارسی'],['fr-FR','Français'],['es-ES','Español'],['it-IT','Italiano'],['ru-RU','Русский']];
       const languageOptions=languages.map(item=>'<option value="'+item[0]+'" '+(p.language===item[0]?'selected':'')+'>'+item[1]+'</option>').join('');
-      root.innerHTML='<div class="hdx-root" data-avatar-persona-root>'+
+      root.innerHTML='<div class="hdx-root" data-avatar-persona-root data-avatar-app-id="'+esc(avatarAppId||'')+'">'+
         '<div class="hdx-banner hdx-spread"><div><strong data-avatar-persona-label>'+esc(PERSONAS[persona].label)+'</strong><div class="hdx-muted">Persönliche HalDo-Identität · Stimme · Sprache · sichere App-Aktionen</div></div><span class="hdx-status" data-avatar-state>Bereit</span></div>'+
         '<div class="hdx-avatar-stage" data-avatar-stage data-avatar-persona="'+esc(persona)+'" data-avatar-state="idle">'+
           '<div class="hdx-holo-ring"></div><div class="hdx-holo-ring r2"></div><div class="hdx-holo-ring r3"></div>'+
-          '<div class="hdx-personal-photo-frame" data-avatar-photo-frame><img class="hdx-personal-photo" data-avatar-photo data-personal-photo src="'+esc(selectedPhoto.src)+'" alt="'+esc(selectedPhoto.alt)+'" loading="eager" decoding="async"><span class="hdx-photo-light" aria-hidden="true"></span></div>'+
+          '<div class="hdx-personal-photo-frame" data-avatar-photo-frame><img class="hdx-personal-photo" data-avatar-photo data-personal-photo'+(avatarAppId?' data-avatar-app="'+esc(avatarAppId)+'"':'')+' src="'+esc(selectedPhoto.src)+'" alt="'+esc(selectedPhoto.alt)+'" loading="eager" decoding="async"><span class="hdx-photo-light" aria-hidden="true"></span></div>'+
           '<div class="hdx-photo-speech-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
           '<div class="hdx-photo-identity-caption" data-avatar-persona-description>'+esc(selectedPhoto.label)+' · '+esc(PERSONAS[persona].short)+' · 2D-Bewegung</div>'+
         '</div>'+
@@ -11886,10 +11887,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         else{const old=speechSynthesis.onvoiceschanged;speechSynthesis.onvoiceschanged=event=>{try{old?.call(speechSynthesis,event);}catch(_){}fillVoices();};}
       }
       applyPersona(root,persona,false);
+      if(photoLibrary&&typeof photoLibrary.sync==='function')photoLibrary.sync(root,avatarAppId||'');
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.avatarPhotoChoice){
-          const selected=photoLibrary&&photoLibrary.select(b.dataset.avatarPhotoChoice);
+          const selected=photoLibrary&&(avatarAppId&&typeof photoLibrary.selectForApp==='function'
+            ?photoLibrary.selectForApp(avatarAppId,b.dataset.avatarPhotoChoice)
+            :photoLibrary.select(b.dataset.avatarPhotoChoice));
           if(!selected){toast('Dieses persönliche Foto ist nicht verfügbar.','warning');return;}
           const description=root.querySelector('[data-avatar-persona-description]');
           if(description)description.textContent=selected.label+' geladen · '+PERSONAS[persona].short+' · 2D-Bewegung';
@@ -15462,6 +15466,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 </script>
 <!-- ENDE HALDO v166 -->
 <script src="./HalDo/apps/music-studio-pro/music-studio-portability.js"></script>
+<script src="./js/haldo-music-ai-local.js"></script>
 <script src="./HalDo/apps/music-studio-pro/music-cultural-catalog.js"></script>
 <script src="./HalDo/apps/music-studio-pro/music-studio-pro.js"></script>
 <!-- ENDE HALDO MUSIC STUDIO PRO INTEGRATION -->
