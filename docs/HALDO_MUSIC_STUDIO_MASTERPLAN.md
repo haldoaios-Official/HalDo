@@ -55,7 +55,7 @@ Weiterhin nicht vorhanden sind:
 
 Die vorhandene Audio-Engine, Mikrofonaufnahme, IndexedDB-Ablage, WAV-/MIDI-Export und ZIP-Portabilität bleiben die Basis. Fehlende Funktionen dürfen nicht durch UI-Auswahlfelder oder Testadapter als fertig ausgegeben werden.
 
-## 3. Zielumfang eines professionellen Musikstudios## 3. Zielumfang eines professionellen Musikstudios
+## 3. Zielumfang eines professionellen Musikstudios
 
 ### 3.1 Produktion und Arrangement
 - Mehrspur-Timeline ohne starres 8-Takt-Limit, Takte/Timecode, Marker, Loops, Snap, Tempo- und Taktwechsel.
@@ -191,7 +191,7 @@ Referenzen und genaue Prüfdetails: [sicherer HalDo-Musik-KI-Adaptervertrag](./H
 
 **Freigabestatus:** ACE-Step ist nicht installiert, nicht deployed und nicht mit HalDo verbunden. Die Browser-Testadapter prüfen nur den Servicevertrag und die lokale Audio-Importstrecke, nicht die Qualität oder Existenz echter KI-Songgenerierung.
 
-## 9. Bestehende Media-Studio-CI (04.12.2026)## 9. Bestehende Media-Studio-CI (04.12.2026)
+## 9. Bestehende Media-Studio-CI (04.12.2026)
 
 Der vorherige erfolgreiche Media-Studio-Hauptlauf [#47261532865](https://github.com/haldoaios-Official/HalDo/actions/runs/47261532865) prüft den bestehenden Musik-/Videostudio-Browserumfang sowie den Projekt-/Audio-ZIP-Portabilitätsweg. Der Nachweis bezieht sich nur auf die vorhandenen und getesteten Abläufe. Der KI-Musik-Kandidat ACE-Step 1.5 ist nicht Teil dieses Runs und wird dadurch nicht als verbunden/funktionsfähig gewertet.
 
