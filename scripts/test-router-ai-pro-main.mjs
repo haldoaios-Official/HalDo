@@ -74,19 +74,15 @@ try{
   await startupButton.waitFor({state:'visible',timeout:5000});
   await startupButton.click();
   await welcome.waitFor({state:'detached',timeout:10000});
+  const welcomeBeforeAppLaunch=await page.locator('#haldo-v161-welcome').count();
+  assert.equal(welcomeBeforeAppLaunch,0,'The one-time OS startup Welcome was already completed.');
   await page.evaluate(()=>window.HalDo.Launch({id:'router-ai-pro',n:'HalDo Router AI Pro Max Professional',i:'🌐'}));
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='router-ai-pro';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('.hrp').count(),0,
-    'Router AI workspace must remain closed until the user confirms its app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
   const root=page.locator('.hrp').last();
   await root.waitFor({state:'visible',timeout:15000});
   await root.locator('.hrp-title').filter({hasText:'HalDo Router AI Pro Max Professional'}).waitFor();
-  pass('App startet über den echten HalDo-Hauptlauncher.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'A normal app launch must not stack another full-screen Welcome after the OS startup greeting.');
+  pass('App startet unmittelbar über den echten HalDo-Hauptlauncher; das Vollbild-Welcome bleibt OS-Start-only.');
 
   const inventoryTab=root.locator('[data-hrp-tab="devices"]');
   await inventoryTab.click();
