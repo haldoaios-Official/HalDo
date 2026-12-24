@@ -185,7 +185,7 @@
     var current=readAppOverrides(),next=Object.assign(Object.create(null),current);
     next[key]=photo.id;
     if(!persistAppOverrides(next))return null;
-    sync(document,key);
+    sync(document);
     try{
       document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{
         detail:{appId:key,photo:getAsset(photo.id),scope:'app'}
