@@ -471,6 +471,7 @@
       settingsButton.addEventListener("touchstart",function(event){event.stopPropagation();},{passive:true});
       settingsButton.addEventListener("click",function(event){
         event.preventDefault();event.stopPropagation();
+        bringWindowToFront(win);
         var panel=win.querySelector("[data-hde-app-settings-panel]");
         if(panel){panel.hidden=!panel.hidden;if(!panel.hidden)syncAppSettingsPanel(win);}
       });
@@ -522,6 +523,19 @@
     if(node.disabled===true||node.getAttribute("aria-disabled")==="true")return true;
     try{return typeof node.matches==="function"&&node.matches(":disabled");}
     catch(error){return false;}
+  }
+  function bringWindowToFront(win) {
+    if(!win||!win.isConnected)return false;
+    var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
+    var highest=windows.reduce(function(value,item){
+      var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
+      return Number.isFinite(z)?Math.max(value,z):value;
+    },0);
+    var current=Number.parseInt(window.getComputedStyle(win).zIndex,10);
+    if(win.classList.contains("active")&&Number.isFinite(current)&&current>=highest)return true;
+    windows.forEach(function(item){item.classList.toggle("active",item===win);});
+    win.style.zIndex=String(highest+1);
+    return true;
   }
   function buildAppMenuEntries(win) {
     var appId = menuAppId(win), entries = [], seen = Object.create(null);
@@ -812,6 +826,7 @@
       button.addEventListener("touchstart",function(event){event.stopPropagation();},{passive:true});
       button.addEventListener("click",function(event){
         event.preventDefault();event.stopPropagation();
+        bringWindowToFront(win);
         var menu=win.querySelector("[data-hde-window-menu-panel]");
         if(!menu)return;
         menu.hidden=!menu.hidden;
@@ -877,13 +892,7 @@
         var run=function(){
           if(entry.type==="system"){
             if(entry.action==="front"){
-              var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
-              var highest=windows.reduce(function(value,item){
-                var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
-                return Number.isFinite(z)?Math.max(value,z):value;
-              },0);
-              windows.forEach(function(item){item.classList.toggle("active",item===win);});
-              win.style.zIndex=String(highest+1);
+              bringWindowToFront(win);
             }else if(entry.action==="fit"){
               fitWindow(win,win.dataset.haldoMaximized==="true");
             }else if(entry.action==="appearance"){
