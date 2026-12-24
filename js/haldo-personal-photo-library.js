@@ -201,7 +201,7 @@
     var next=Object.assign(Object.create(null),current);
     delete next[key];
     if(!persistAppOverrides(next))return false;
-    sync(document,key);
+    sync(document);
     try{
       document.dispatchEvent(new CustomEvent('haldo:personal-photo:changed',{
         detail:{appId:key,photo:getForApp(key),scope:'app-reset'}
