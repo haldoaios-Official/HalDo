@@ -10,6 +10,8 @@ on:
       - 'start-haldo-music-ai.bat'
       - 'scripts/test-haldo-music-ai-bridge.mjs'
       - 'tools/haldo-music-ai-bridge/**'
+      - 'worker/providers/ace-step.js'
+      - 'scripts/test-ace-step-provider.mjs'
       - 'js/haldo-music-ai-local.js'
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
