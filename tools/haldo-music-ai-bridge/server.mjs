@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { URL } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 
 const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
@@ -404,6 +404,7 @@ function createHalDoMusicBridgeServer(options = {}) {
         'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Private-Network': 'true',
         'Access-Control-Max-Age': '600',
         'Vary': 'Origin'
       });
@@ -461,10 +462,16 @@ function createHalDoMusicBridgeServer(options = {}) {
 
   const server = http.createServer((request, response) => {
     handle(request, response).catch(error => {
-      if (!response.headersSent) json(response, Number(error?.status) || 500, {
-        ok: false,
-        code: safeString(error?.message, 120, 'bridge_error')
-      });
+      if (!response.headersSent) {
+        const origin = request.headers.origin || '';
+        const corsHeaders = allowedOrigins.has(origin)
+          ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' }
+          : {};
+        json(response, Number(error?.status) || 500, {
+          ok: false,
+          code: safeString(error?.message, 120, 'bridge_error')
+        }, corsHeaders);
+      }
       else response.destroy();
     });
   });
@@ -472,7 +479,7 @@ function createHalDoMusicBridgeServer(options = {}) {
   return { server, handle, health, generateSong, generateLyrics, close: () => server.close() };
 }
 
-if (import.meta.url === new URL(process.argv[1] ? 'file://' + process.argv[1] : 'file:///', 'file:///').href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const service = createHalDoMusicBridgeServer();
   const port = readPositiveInteger(process.env.HALDO_MUSIC_BRIDGE_PORT, 8787, 1024, 65535);
   service.server.listen(port, '127.0.0.1', () => {
