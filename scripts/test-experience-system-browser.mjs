@@ -268,38 +268,38 @@ try{
 
   const launchProbe=await page.evaluate(()=>{
     const H=window.HalDo;
-    const before=document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
-    window.__haldoWelcomeLaunchProbeCalls=0;
-    H['welcome-launch-probe']={
-      open:function(){
-        window.__haldoWelcomeLaunchProbeCalls++;
-        return H.Win.open('HalDo Welcome launch probe',
-          '<div class="haldo-welcome-launch-probe">Launcher probe</div>',{w:420,h:320});
-      }
+    const before=document.querySelectorAll('#winLayer [data-hd-app="datecalc"]').length;
+    window.__haldoDateCalcLaunchCalls=0;
+    window.__haldoOriginalDateCalcOpen=H.datecalc.open;
+    const originalOpen=H.datecalc.open;
+    H.datecalc.open=function(){
+      window.__haldoDateCalcLaunchCalls++;
+      return originalOpen.apply(this,arguments);
     };
-    H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
+    H.Launch({id:'datecalc',n:'HalDo Datumsrechner Pro'});
     return {
       before:before,
-      calls:window.__haldoWelcomeLaunchProbeCalls,
+      calls:window.__haldoDateCalcLaunchCalls,
       overlayCount:document.querySelectorAll('#haldo-v161-welcome').length,
       pending:H.AppWelcomeRouter.hasPending()
     };
   });
-  await page.waitForFunction(()=>window.__haldoWelcomeLaunchProbeCalls===1&&
-    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length===1,null,{timeout:10000});
+  await page.waitForFunction(()=>window.__haldoDateCalcLaunchCalls===1&&
+    document.querySelectorAll('#winLayer [data-hd-app="datecalc"]').length===launchProbe.before+1,null,{timeout:10000});
   assert.equal(launchProbe.overlayCount,0,'A normal app launch must not add another full-screen Welcome.');
-  assert.equal(launchProbe.calls,1,'A normal app launch must dispatch its app handler immediately and exactly once.');
+  assert.equal(launchProbe.calls,1,'A normal app launch must dispatch its real app handler immediately and exactly once.');
   assert.equal(launchProbe.pending,false,'Normal app launch must not leave a pending full-screen greeting.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before+1);
-  const probeRoot=page.locator('#winLayer .haldo-welcome-launch-probe').last();
+  assert.equal(await page.locator('#winLayer [data-hd-app="datecalc"]').count(),launchProbe.before+1);
+  const probeRoot=page.locator('#winLayer [data-hd-app="datecalc"]').last();
   const probeWindowId=await probeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
   assert.ok(probeWindowId,'Direct app launch must create one real HalDo app window.');
   await page.evaluate(id=>{
     window.HalDo.Win.close(id);
-    delete window.HalDo['welcome-launch-probe'];
-    delete window.__haldoWelcomeLaunchProbeCalls;
+    window.HalDo.datecalc.open=window.__haldoOriginalDateCalcOpen;
+    delete window.__haldoOriginalDateCalcOpen;
+    delete window.__haldoDateCalcLaunchCalls;
   },probeWindowId);
-  pass('Der normale Launcher öffnet echte App-Fenster direkt und ohne chaotische zusätzliche Vollbild-Begrüßung.');
+  pass('Der normale Launcher öffnet echte Registry-Apps direkt und ohne chaotische zusätzliche Vollbild-Begrüßung.');
 
   const previewProbe=await page.evaluate(()=>{
     const H=window.HalDo;
