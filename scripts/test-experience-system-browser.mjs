@@ -578,11 +578,12 @@ try{
 
   const testWindowId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Experience Layout Test',
-      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
       {w:650,h:540});
     const node=document.getElementById(id);
     node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{node.dataset.activeTab=button.dataset.tab;}));
     node.querySelector('#hde-menu-test-action').addEventListener('click',()=>{node.dataset.menuActionRan='true';});
+    node.querySelector('#hde-menu-test-auto-action').addEventListener('click',()=>{node.dataset.menuAutoActionRan='true';});
     return id;
   });
   const win=page.locator('#'+testWindowId);
@@ -631,15 +632,28 @@ try{
   const menuItemsBeforeFilter=await windowMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Übersicht')));
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Details')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Weitere Bereiche')),
+    'A real data-tab control outside nav/tablist must still become an app-menu workspace.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Testaktion ausführen')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Automatische Aktion ausführen')),
+    'Visible labelled app buttons must be discovered even without manual data-hde-menu-label registration.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Fenster nach vorn holen')));
+  await windowMenu.locator('[data-hde-menu-search]').fill('Automatische Aktion ausführen');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1,
+    'Search must find a genuine visible action that the app did not manually register.');
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  await windowMenu.waitFor({state:'hidden'});
+  assert.equal(await win.getAttribute('data-menu-auto-action-ran'),'true',
+    'Selecting an auto-discovered quick action must execute the real app button exactly once.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-menu-search]').fill('Testaktion');
   assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1,
-    'The menu search must filter to the matching registered quick action.');
+    'The menu search must filter to the matching explicitly registered quick action.');
   await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
   await windowMenu.waitFor({state:'hidden'});
   assert.equal(await win.getAttribute('data-menu-action-ran'),'true',
-    'Selecting a quick action from the menu must execute the real app control.');
+    'Selecting a registered quick action from the menu must execute the real app control.');
   await windowMenuButton.click();
   await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-menu-search]').fill('Übersicht');
@@ -648,6 +662,13 @@ try{
   assert.equal(await win.getAttribute('data-active-tab'),'overview',
     'Selecting an app area in the menu must activate the real app navigation element.');
   assert.equal(await windowMenuButton.getAttribute('aria-expanded'),'false');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Weitere Bereiche');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await win.getAttribute('data-active-tab'),'extra',
+    'A non-navigation app tab control must activate its actual destination from the menu.');
   await windowMenuButton.click();
   await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-photo-choice="selfie"]').click();
