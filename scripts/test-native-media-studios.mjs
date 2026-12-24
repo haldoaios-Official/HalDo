@@ -147,10 +147,12 @@ try {
   await page.evaluate(()=>document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'idle'}})));
   assert.equal(await musicWorld.getAttribute('data-hldp-identity-state'),'idle');
   pass('Music Live Stage: six echte persönliche Rollenbilder starten den gemeinsamen Living Avatar; Sprechzustand folgt dem Identity Bridge Ereignis.');
-  const musicCyborgPhoto = musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
-  await musicCyborgPhoto.waitFor({state:'attached'});
-  assert.equal(await musicCyborgPhoto.getAttribute('data-avatar-app'),'music-studio');
-  assert.equal(await musicCyborgPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  const musicPerformerPhoto = musicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
+  await musicPerformerPhoto.waitFor({state:'attached'});
+  assert.equal(await musicPerformerPhoto.getAttribute('data-avatar-app'),'music-studio');
+  assert.equal(await musicPerformerPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  assert.equal(await musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),0,
+    'The Cyborg coordination role must not create a duplicate portrait; the performer owns the personal stage photo.');
   const musicStageToggle = musicWorld.locator('[data-hldp-toggle]');
   await musicStageToggle.click();
   assert.equal(await musicStageToggle.getAttribute('aria-expanded'),'false');
@@ -161,7 +163,7 @@ try {
   const mobileMusicStage = await musicWorld.evaluate(node=>({clientWidth:node.clientWidth,scrollWidth:node.scrollWidth}));
   assert.ok(mobileMusicStage.scrollWidth<=mobileMusicStage.clientWidth+1,'Live Production World must not overflow at 390px: '+JSON.stringify(mobileMusicStage));
   await page.setViewportSize({width:1440,height:1000});
-  pass('Music Live Stage: persönliches Cyborg-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
+  pass('Music Live Stage: persönliches Foto-Performer-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
@@ -590,8 +592,8 @@ try {
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
   await page.emulateMedia({reducedMotion:'reduce'});
-  const reducedMotionAnimation = await musicCyborgPhoto.evaluate(image=>getComputedStyle(image).animationName);
-  assert.equal(reducedMotionAnimation,'none','Studio-Cyborg darf bei reduzierter Bewegung keine Animation starten.');
+  const reducedMotionAnimation = await musicPerformerPhoto.evaluate(image=>getComputedStyle(image).animationName);
+  assert.equal(reducedMotionAnimation,'none','Die persönliche Foto-Performer-Karte bleibt bei lokaler Synth-Wiedergabe ruhig; sie darf keinen KI-Song vortäuschen.');
   await page.emulateMedia({reducedMotion:'no-preference'});
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
