@@ -1300,7 +1300,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             var audioUrl=new URL(result.audioUrl,window.location.href);
             if(audioUrl.origin!==window.location.origin)throw new Error('Audio-URL muss aus dem gleichen HalDo-Origin stammen.');
             var response=await fetch(audioUrl.href,{credentials:'same-origin',redirect:'error',signal:controller.signal});
-            if(closed){
+            if(closed||controller.signal.aborted){
               try{if(response.body)await response.body.cancel();}catch(cancelError){}
               return;
             }
