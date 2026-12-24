@@ -676,11 +676,11 @@ try {
     window.__haldoSongServiceCalls=[];
     window.HalDoServices=Object.assign({},window.HalDoServices||{},{music:{
       async generateLyrics(payload){
-        window.__haldoSongServiceCalls.push({kind:'lyrics',payload});
+        window.__haldoSongServiceCalls.push({kind:'lyrics',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
       },
       async generateSong(payload){
-        window.__haldoSongServiceCalls.push({kind:'audio',payload});
+        window.__haldoSongServiceCalls.push({kind:'audio',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
       }
     }});
@@ -728,6 +728,9 @@ try {
     clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
+  assert.deepEqual(providerSignalAudit,[{kind:'lyrics',hasAbortSignal:true,aborted:false},{kind:'audio',hasAbortSignal:true,aborted:false}],
+    'Both real Music Studio provider contracts must receive a live AbortSignal during generation.');
   const audioPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='audio').payload);
   assert.equal(audioPayload.creationMode,'description-to-song');
   assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
@@ -743,8 +746,10 @@ try {
     window.__haldoOriginalGenerateLyrics = window.HalDoServices.music.generateLyrics;
     window.__haldoDeferredLyricsStarted = false;
     window.__haldoResolveDeferredLyrics = null;
-    window.HalDoServices.music.generateLyrics = () => new Promise(resolve => {
+    window.__haldoDeferredLyricsSignal = null;
+    window.HalDoServices.music.generateLyrics = payload => new Promise(resolve => {
       window.__haldoDeferredLyricsStarted = true;
+      window.__haldoDeferredLyricsSignal = payload.signal;
       window.__haldoResolveDeferredLyrics = resolve;
     });
   });
@@ -764,7 +769,9 @@ try {
     owner.remove();
     window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
   });
-  await page.waitForTimeout(30);
+  await page.waitForFunction(() => window.__haldoDeferredLyricsSignal && window.__haldoDeferredLyricsSignal.aborted === true, null, {timeout:5000});
+  assert.equal(await page.evaluate(()=>window.__haldoDeferredLyricsSignal.aborted),true,
+    'Closing the Music Studio must abort the in-flight Lyrics provider request.');
   await page.evaluate(() => {
     if (typeof window.__haldoResolveDeferredLyrics !== 'function') {
       throw new Error('Der verzögerte Lyrics-Testadapter wurde nicht gestartet.');
@@ -781,8 +788,9 @@ try {
     delete window.__haldoOriginalGenerateLyrics;
     delete window.__haldoDeferredLyricsStarted;
     delete window.__haldoResolveDeferredLyrics;
+    delete window.__haldoDeferredLyricsSignal;
   });
-  pass('Music Studio: ein verspätetes KI-Lyrics-Ergebnis wird nach Fensterschluss verworfen und verändert den gespeicherten Projektentwurf nicht.');
+  pass('Music Studio: Lyrics-Auftrag wird beim Fensterschluss abgebrochen; ein spätes Ergebnis ändert den gespeicherten Projektentwurf nicht.');
   // A delayed generated-audio response must be discarded before decode/IndexedDB
   // import if the owning Studio window was closed while the provider was pending.
   await page.evaluate(base64 => {
@@ -791,8 +799,10 @@ try {
     window.__haldoDeferredAudioBlob=new Blob([bytes],{type:'audio/wav'});
     window.__haldoDeferredAudioStarted=false;
     window.__haldoResolveDeferredAudio=null;
-    window.HalDoServices.music.generateSong=() => new Promise(resolve => {
+    window.__haldoDeferredAudioSignal=null;
+    window.HalDoServices.music.generateSong=payload => new Promise(resolve => {
       window.__haldoDeferredAudioStarted=true;
+      window.__haldoDeferredAudioSignal=payload.signal;
       window.__haldoResolveDeferredAudio=resolve;
     });
   }, generatedFixtureBase64);
@@ -823,7 +833,9 @@ try {
     owner.remove();
     window.__haldoTestWindows = window.__haldoTestWindows.filter(win => win.isConnected);
   });
-  await page.waitForTimeout(30);
+  await page.waitForFunction(() => window.__haldoDeferredAudioSignal && window.__haldoDeferredAudioSignal.aborted === true, null, {timeout:5000});
+  assert.equal(await page.evaluate(()=>window.__haldoDeferredAudioSignal.aborted),true,
+    'Closing the Music Studio must abort the in-flight Song Audio provider request.');
   await page.evaluate(() => {
     if(typeof window.__haldoResolveDeferredAudio!=='function')throw new Error('Der verzögerte Audio-Testadapter wurde nicht gestartet.');
     window.__haldoResolveDeferredAudio({
@@ -855,8 +867,9 @@ try {
     delete window.__haldoDeferredAudioBlob;
     delete window.__haldoDeferredAudioStarted;
     delete window.__haldoResolveDeferredAudio;
+    delete window.__haldoDeferredAudioSignal;
   });
-  pass('Music Studio: verspätetes KI-Audio wird nach Fensterschluss vor Decodierung und IndexedDB-Import verworfen; Projekt und Medienbestand bleiben unverändert.');
+  pass('Music Studio: Song-Audio-Auftrag wird beim Fensterschluss abgebrochen; kein spätes Ergebnis landet in IndexedDB oder Projekt.');
   // Closing after the IndexedDB write commits but before its completion callback
   // resumes importAudioFile must roll the binary back and never save stale project state.
   await page.evaluate(base64 => {
