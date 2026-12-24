@@ -725,8 +725,7 @@ try{
   await windowMenu.locator('[data-hde-menu-search]').fill('Verdeckte Aktion ausführen');
   assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
   await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
-  await page.waitForFunction(()=>document.getElementById('hde-menu-test-deferred-action')?.isConnected&&
-    document.getElementById('hde-menu-test-deferred-action').closest('#'+JSON.stringify(testWindowId))?.dataset.menuDeferredActionRan==='true',null,{timeout:5000});
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.menuDeferredActionRan==='true',testWindowId,{timeout:5000});
   assert.equal(await win.getAttribute('data-menu-deferred-action-ran'),'true',
     'Selecting a registered cross-tab action must find and invoke a target that is rendered only after the tab switch.');
   await windowMenuButton.click();
