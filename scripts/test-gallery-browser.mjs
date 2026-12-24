@@ -29,12 +29,18 @@ const checks=[];
 const creativeApiRequests=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
 async function confirmAppWelcome(page,appId){
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy==='os-startup-only'){
+    await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome[data-haldo-app-welcome="true"]'),null,{timeout:5000});
+    return;
+  }
   const welcome=page.locator('#haldo-v161-welcome');
   await page.waitForFunction(id=>{
     const node=document.getElementById('haldo-v161-welcome');
     return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===id;
   },appId,{timeout:10000});
   await welcome.locator('.h161-button').click();
+  await welcome.waitFor({state:'detached',timeout:10000});
 }
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
