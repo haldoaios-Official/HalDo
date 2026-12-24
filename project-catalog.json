@@ -6793,14 +6793,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 92626
+      "size": 92784
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 116660
+      "size": 117084
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
