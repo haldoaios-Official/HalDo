@@ -578,12 +578,12 @@ try{
 
   const testWindowId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Experience Layout Test',
-      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><label>Feld A<input id="hde-menu-test-field-a" aria-label="Feld A"></label><label>Feld B<input id="hde-menu-test-field-b" aria-label="Feld B"></label><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button><button type="button" role="tab" data-tab="deferred">Weitere Aktionen</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><label>Feld A<input id="hde-menu-test-field-a" aria-label="Feld A"></label><label>Feld B<input id="hde-menu-test-field-b" aria-label="Feld B"></label><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
       {w:650,h:540});
     const node=document.getElementById(id);
     node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
       node.dataset.activeTab=button.dataset.tab;
-      if(button.dataset.tab==='details'&&!node.querySelector('#hde-menu-test-deferred-action')){
+      if(button.dataset.tab==='deferred'&&!node.querySelector('#hde-menu-test-deferred-action')){
         const deferred=document.createElement('button');
         deferred.type='button';
         deferred.id='hde-menu-test-deferred-action';
@@ -621,7 +621,7 @@ try{
       label:'Verdeckte Aktion ausführen',
       category:'Schnellaktionen',
       targetSelector:'#hde-menu-test-deferred-action',
-      tabSelector:'[data-tab="details"]'
+      tabSelector:'[data-tab="deferred"]'
     }]);
   });
   await win.evaluate(async node=>{
