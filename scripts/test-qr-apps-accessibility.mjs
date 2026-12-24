@@ -68,11 +68,17 @@ async function launch(page,id){
     H.Launch(app);
   },id);
   const appWelcome=page.locator('#haldo-v161-welcome');
-  await page.waitForFunction(appId=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
-  },id,{timeout:10000});
-  await appWelcome.locator('.h161-button').click();
+  const policy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
+  if(policy!=='os-startup-only'){
+    await page.waitForFunction(appId=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId===appId;
+    },id,{timeout:10000});
+    await appWelcome.locator('.h161-button').click();
+    await appWelcome.waitFor({state:'detached',timeout:10000});
+  }else{
+    assert.equal(await appWelcome.count(),0,'The startup-only Welcome must not be repeated when launching QR Studio.');
+  }
   const root=page.locator('[data-qr-app="'+id+'"]').last();
   await root.waitFor({state:'visible',timeout:15000});
   return root;
