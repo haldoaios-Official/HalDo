@@ -546,6 +546,48 @@ function consumerOptions(provider, extra = {}) {
   assert.equal(job.status, "cancel_requested");
 }
 
+// A crash before the durable provider-submission boundary can be retried
+// safely. The old processing lease is cleared and the job returns to queued.
+{
+  const job = makeJob({
+    status: "dispatching",
+    attempt_count: 1,
+    processing_lease_owner: "crashed-worker",
+    processing_lease_token_hash: new Uint8Array(32).fill(7),
+    processing_lease_expires_at_ms: NOW - 1
+  });
+  const harness = createD1(job);
+  const provider = makeProvider();
+  const { env } = makeEnv(harness.db);
+  const result = await consumeMediaQueueMessage(QUEUE_MESSAGE, env, consumerOptions(provider.provider));
+  assert.deepEqual(result, { action: "ack", reason: "unstarted_dispatch_requeued_safely" });
+  assert.equal(job.status, "queued");
+  assert.equal(job.processing_lease_token_hash, null);
+  assert.equal(provider.calls.submit.length, 0);
+}
+
+// A scheduled recovery finds expired running leases, rechecks current grants,
+// clears the lease and writes a new durable poll event.
+{
+  const job = makeJob({
+    status: "running",
+    provider_task_ref: TASK_REF,
+    submitted_at_ms: NOW - 5000,
+    started_at_ms: NOW - 5000,
+    provider_submission_started_at_ms: NOW - 6000,
+    processing_lease_owner: "crashed-poller",
+    processing_lease_token_hash: new Uint8Array(32).fill(8),
+    processing_lease_expires_at_ms: NOW - 1
+  });
+  const harness = createD1(job, { recoverRows: [{ ...job }] });
+  const result = await recoverExpiredMediaJobLeases({ DB: harness.db }, NOW, 10);
+  assert.deepEqual(result, {
+    ok: true, examined: 1, failedAmbiguousSubmits: 0, requeuedPolls: 1
+  });
+  assert.equal(job.processing_lease_token_hash, null);
+  assert.equal(harness.outbox.length, 1);
+}
+
 // An expired dispatching lease is never blindly resubmitted after the provider
 // boundary. It is failed closed if the remote acceptance is ambiguous.
 {
@@ -590,6 +632,8 @@ console.log("PASS consent revocation immediately before submit blocks the outbou
 console.log("PASS running tasks resume from the stored provider reference without decrypting prompts again.");
 console.log("PASS successful output requires validated audio bytes, private R2 storage and a bound private media row.");
 console.log("PASS cancellation after provider submission is never falsely marked remotely cancelled.");
+console.log("PASS pre-submit crashes can safely requeue without a duplicate provider call.");
+console.log("PASS scheduled recovery requeues an expired running task for later provider polling.");
 console.log("PASS ambiguous post-submit crashes fail closed instead of creating duplicate paid songs.");
 console.log("PASS queue batch ack/retry calls follow consumer results exactly once.");
-console.log("HalDo media-generation Queue consumer: 10/10 contract groups passed.");
+console.log("HalDo media-generation Queue consumer: 12/12 contract groups passed.");
