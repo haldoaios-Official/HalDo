@@ -607,7 +607,7 @@
       })) return;
       if (node.hidden) return;
       var style=window.getComputedStyle(node);
-      if(style.display==="none"||style.visibility==="hidden")return;
+      if(style.display==="none"||style.visibility==="hidden"||!node.getClientRects().length)return;
       var label=menuText(node.getAttribute("aria-label")||node.title||node.innerText||node.textContent);
       if(!label||!/[\p{L}\p{N}]/u.test(label))return;
       var categoryNode=node.closest("[data-hde-menu-category]");
