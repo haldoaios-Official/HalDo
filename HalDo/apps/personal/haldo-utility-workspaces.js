@@ -279,7 +279,7 @@
       '<section class="hdu-hero"><div class="hdu-title">🟩 HalDo Habit Heatmap</div><div class="hdu-sub">Aktivität aus deinen vorhandenen Gewohnheits-Check-ins — nur lesend, ohne fremde App-Speicher zu durchsuchen.</div></section>'+
       '<div class="hdu-grid3"><div class="hdu-metric"><strong data-heat-total>0</strong><span>Check-ins im Zeitraum</span></div><div class="hdu-metric"><strong data-heat-days>0</strong><span>Aktive Tage</span></div><div class="hdu-metric"><strong data-heat-habits>0</strong><span>Gewohnheiten</span></div></div>'+
       '<section class="hdu-panel"><div class="hdu-actions" style="justify-content:space-between"><strong>Letzte 52 Wochen</strong><div class="hdu-actions"><button class="hdu-btn" data-heat-refresh>Aktualisieren</button><button class="hdu-btn" data-heat-open-habits>Habits öffnen</button></div></div>'+
-      '<div class="hdu-heat-grid" data-heat-grid role="group" aria-label="Gewohnheitsaktivität der letzten 52 Wochen"></div>'+
+      '<div class="hdu-heat-grid" data-heat-grid data-hde-menu-ignore role="group" aria-label="Gewohnheitsaktivität der letzten 52 Wochen"></div>'+
       '<div class="hdu-muted">Weniger · keine Aktivität bis mehr Check-ins pro Tag.</div></section>'+
       '<section class="hdu-panel"><strong>Ausgewählter Tag</strong><div class="hdu-status" data-heat-detail role="status" aria-live="polite">Wähle einen Tag im Raster aus.</div></section>'+
       '<div class="hdu-status" data-hdu-status role="status" aria-live="polite"></div></div>';
