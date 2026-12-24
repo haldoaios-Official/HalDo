@@ -55,19 +55,13 @@ try{
   'The fixed main-sidebar launch must use the requested colorful-anatomy product name.');
  assert.match(pinnedLabel,/Persönliches Porträt · 3D-Referenzen/,
   'The fixed main-sidebar launch must describe the personal portrait and 3D references without claiming the navigation label is the model catalog.');
- await pinned.click();
- const anatomyWelcome=page.locator('#haldo-v161-welcome');
- await page.waitForFunction(()=>{
-  const node=document.getElementById('haldo-v161-welcome');
-  return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='anatomy';
- },null,{timeout:10000});
- const anatomySkip=anatomyWelcome.locator('.h161-skip');
- await anatomySkip.focus();
- await anatomySkip.press('Enter');
- await anatomyWelcome.waitFor({state:'detached',timeout:5000});
- // The direct app route opens the actual viewer; the root assertion below verifies the real workspace.
- const root=page.locator('.hsa-root').last();
- await root.waitFor({state:'visible',timeout:20000});
+  await pinned.click();
+  // The full-screen welcome is reserved for OS startup. App launch must enter
+  // the Anatomy workspace directly instead of stacking another welcome.
+  const root=page.locator('.hsa-root').last();
+  await root.waitFor({state:'visible',timeout:20000});
+  assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+   'Launching Anatomy after OS startup must not create a second full-screen welcome.');
  const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
  await personalPortrait.waitFor({state:'visible',timeout:10000});
  await personalPortrait.evaluate(image=>image.decode());
