@@ -82,117 +82,6 @@ async function readJsonBody(request) {
   }
 }
 
-function unwrapAceStep(payload) {
-  if (!payload || typeof payload !== 'object') throw new Error('acestep_invalid_response');
-  if (payload.code !== undefined && Number(payload.code) !== 200) {
-    throw new Error('acestep_request_failed');
-  }
-  if (payload.error) throw new Error('acestep_provider_error');
-  return payload.data;
-}
-
-async function fetchWithTimeout(url, options = {}, timeoutMs = 20_000) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(new Error('provider_timeout')), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: options.signal || controller.signal });
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-function buildAceStepPayload(input, config) {
-  const prompt = safeString(input.prompt, 4000);
-  const lyrics = safeString(input.lyrics, 30_000);
-  if (!prompt && !lyrics) throw Object.assign(new Error('song_idea_or_lyrics_required'), { status: 400 });
-  if (input.culturalReviewRequired && input.culturalApprovalForm !== input.regionalForm) {
-    throw Object.assign(new Error('protected_cultural_form_requires_explicit_approval'), { status: 403 });
-  }
-
-  const tags = [
-    safeString(input.genre, 100),
-    safeString(input.mood, 80),
-    safeString(input.style, 100),
-    safeString(input.regionalFormName || input.regionalForm, 160),
-    safeString(input.customStyle, 500),
-    safeString(input.profile, 100),
-    safeString(input.creationMode, 100),
-    safeString(input.structure, 100),
-    safeString(input.editSection, 100),
-    safeString(input.voiceRange, 60),
-    input.instrumental ? 'Instrumental ohne Gesang' : ''
-  ].filter(Boolean);
-  const instrumentNames = Array.isArray(input.instrumentNames)
-    ? input.instrumentNames.slice(0, 40).map(value => safeString(value, 80)).filter(Boolean)
-    : [];
-  const voice = safeString(input.voice, 60);
-  const voiceTone = safeString(input.voiceTone, 60);
-  const voiceDelivery = safeString(input.voiceDelivery, 60);
-  const voiceCount = readPositiveInteger(input.voiceCount, 1, 1, 16);
-  const productionPrompt = [
-    prompt,
-    tags.length ? 'Musikalische Richtung: ' + tags.join(', ') : '',
-    instrumentNames.length ? 'Gewünschte Instrumente: ' + instrumentNames.join(', ') : '',
-    voice ? 'Gesangsbesetzung: ' + voice : '',
-    voiceTone ? 'Stimmklang: ' + voiceTone : '',
-    voiceDelivery ? 'Gesangstechnik: ' + voiceDelivery : '',
-    'Gewünschte Stimmenzahl: ' + voiceCount
-  ].filter(Boolean).join('\n');
-
-  const duration = readPositiveInteger(input.durationSeconds, 180, 10, 600);
-  const bpm = readPositiveInteger(input.bpm, null, 30, 300);
-  const keyScale = safeString(input.keyScale, 40);
-  const requestedTimeSignature = safeString(input.timeSignature, 8);
-  const timeSignatureMap = { '2/4': '2', '3/4': '3', '4/4': '4', '6/8': '6' };
-  const timeSignature = timeSignatureMap[requestedTimeSignature] || '';
-  const language = safeString(input.language, 24, 'de');
-
-  const payload = {
-    prompt: productionPrompt,
-    lyrics,
-    task_type: 'text2music',
-    vocal_language: language,
-    audio_format: 'mp3',
-    audio_duration: duration,
-    thinking: config.thinking,
-    use_format: false,
-    batch_size: 1,
-    inference_steps: 8,
-    use_random_seed: true
-  };
-  if (bpm) payload.bpm = bpm;
-  if (keyScale && keyScale !== 'auto') payload.key_scale = keyScale;
-  if (timeSignature) payload.time_signature = timeSignature;
-  if (config.model) payload.model = config.model;
-  return payload;
-}
-
-function parseAceStepTaskResult(resultValue) {
-  if (typeof resultValue === 'string') {
-    try { return JSON.parse(resultValue); }
-    catch { throw new Error('acestep_result_json_invalid'); }
-  }
-  return resultValue;
-}
-
-function detectAudio(bytes, declaredType) {
-  if (bytes.length < 44) throw new Error('generated_audio_too_small');
-  const ascii = (start, length) => bytes.subarray(start, start + length).toString('ascii');
-  if (ascii(0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) {
-    return { mimeType: 'audio/mpeg', extension: 'mp3' };
-  }
-  if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') {
-    return { mimeType: 'audio/wav', extension: 'wav' };
-  }
-  if (ascii(0, 4) === 'OggS') return { mimeType: 'audio/ogg', extension: 'ogg' };
-  if (ascii(0, 4) === 'fLaC') return { mimeType: 'audio/flac', extension: 'flac' };
-  if (ascii(4, 4) === 'ftyp') return { mimeType: 'audio/mp4', extension: 'm4a' };
-  if (String(declaredType || '').toLowerCase().startsWith('audio/')) {
-    return { mimeType: declaredType.split(';')[0], extension: 'audio' };
-  }
-  throw new Error('provider_output_is_not_recognized_audio');
-}
-
 function makePromptForLyrics(input) {
   const prompt = safeString(input.prompt, 4000);
   if (!prompt) throw Object.assign(new Error('song_idea_required'), { status: 400 });
@@ -221,9 +110,11 @@ function makePromptForLyrics(input) {
 function createHalDoMusicBridgeServer(options = {}) {
   const env = options.env || process.env;
   const aceStepBase = normalizeBaseUrl(
-    options.aceStepBaseUrl || env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001',
-    'HALDO_ACESTEP_BASE_URL'
+    options.aceStepBaseUrl || env.ACE_STEP_API_URL || env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001',
+    'ACE_STEP_API_URL'
   );
+  const aceStepApiKey = String(options.aceStepApiKey || env.ACE_STEP_API_KEY || env.ACESTEP_API_KEY || '');
+  const model = safeString(options.model || env.ACE_STEP_MODEL || env.HALDO_ACESTEP_MODEL, 120);
   const lyricsBase = safeString(options.lyricsBaseUrl || env.HALDO_LYRICS_BASE_URL, 500);
   const lyricsModel = safeString(options.lyricsModel || env.HALDO_LYRICS_MODEL, 120);
   const lyricsApiKey = String(options.lyricsApiKey || env.HALDO_LYRICS_API_KEY || '');
@@ -234,33 +125,22 @@ function createHalDoMusicBridgeServer(options = {}) {
   const pollMs = readPositiveInteger(options.pollMs || env.HALDO_ACESTEP_POLL_MS, DEFAULT_POLL_MS, 750, 30_000);
   const timeoutMs = readPositiveInteger(options.timeoutMs || env.HALDO_ACESTEP_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, 30_000, 30 * 60 * 1000);
   const fetchImpl = options.fetchImpl || fetch;
-  const activeRequests = new Set();
-
-  function aceHeaders(extra = {}) {
-    return {
-      'Content-Type': 'application/json',
-      ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}),
-      ...extra
-    };
-  }
-
-  async function aceJson(path, init = {}, requestSignal) {
-    const response = await fetchImpl(aceStepBase + path, {
-      ...init,
-      signal: requestSignal,
-      headers: { ...aceHeaders(), ...(init.headers || {}) },
-      redirect: 'error'
-    });
-    if (!response.ok) throw new Error('acestep_http_' + response.status);
-    return response.json();
-  }
+  const aceStepProvider = createAceStepProvider({
+    ACE_STEP_API_URL: aceStepBase,
+    ACE_STEP_API_KEY: aceStepApiKey,
+    ACE_STEP_MODEL: model
+  }, {
+    allowInsecureLocalhost: true,
+    maxAudioBytes: MAX_AUDIO_BYTES,
+    fetchImpl
+  });
 
   async function health() {
     let audioReady = false;
     let aceStep = null;
     try {
       const response = await fetchImpl(aceStepBase + '/health', {
-        headers: aceHeaders(),
+        headers: { ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}) },
         signal: AbortSignal.timeout(6000),
         redirect: 'error'
       });
@@ -344,19 +224,12 @@ function createHalDoMusicBridgeServer(options = {}) {
     const abort = () => requestController.abort(signal?.reason || new Error('aborted'));
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => requestController.abort(new Error('acestep_generation_timeout')), timeoutMs);
-    activeRequests.add(requestController);
+    const timer = setTimeout(() => requestController.abort(new Error('ace_step_generation_timeout')), timeoutMs);
     try {
-      const payload = buildAceStepPayload(input, { model, thinking });
-      const submitted = unwrapAceStep(await aceJson('/release_task', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      }, requestController.signal));
-      const taskId = safeString(submitted?.task_id, 160);
-      if (!taskId) throw new Error('acestep_task_id_missing');
-
+      // The local bridge reuses the same asynchronous ACE-Step adapter as the
+      // Worker Queue consumer: submit -> persistable task ref -> poll -> verify -> download.
+      const submitted = await aceStepProvider.submit(input, { signal: requestController.signal });
       const deadline = Date.now() + timeoutMs;
-      let completed = null;
       while (Date.now() < deadline) {
         if (requestController.signal.aborted) throw new Error('generation_aborted');
         await new Promise((resolve, reject) => {
@@ -373,63 +246,31 @@ function createHalDoMusicBridgeServer(options = {}) {
           if (requestController.signal.aborted) onAbort();
           else requestController.signal.addEventListener('abort', onAbort, { once: true });
         });
-        const polled = unwrapAceStep(await aceJson('/query_result', {
-          method: 'POST',
-          body: JSON.stringify({ task_id_list: [taskId] })
-        }, requestController.signal));
-        const first = Array.isArray(polled) ? polled[0] : null;
-        if (!first) throw new Error('acestep_task_result_missing');
-        const status = Number(first.status);
-        if (status === 2) throw new Error('acestep_generation_failed');
-        if (status === 1) {
-          completed = parseAceStepTaskResult(first.result);
-          break;
+        const status = await aceStepProvider.query(submitted.providerTaskRef, {
+          signal: requestController.signal
+        });
+        if (status.status === 'failed') {
+          throw new Error(status.failureCode || 'acestep_generation_failed');
         }
-      }
-      if (!completed) throw new Error('acestep_generation_timeout');
-
-      const result = Array.isArray(completed) ? completed[0] : completed;
-      const filePath = safeString(result?.file, 2000);
-      if (!filePath) throw new Error('acestep_audio_path_missing');
-      const audioUrl = new URL(filePath, aceStepBase + '/');
-      if (audioUrl.origin !== new URL(aceStepBase).origin) {
-        throw new Error('acestep_audio_origin_rejected');
-      }
-      const audioResponse = await fetchImpl(audioUrl.href, {
-        headers: aceHeaders({ Accept: 'audio/*' }),
-        signal: requestController.signal,
-        redirect: 'error'
-      });
-      if (!audioResponse.ok) throw new Error('acestep_audio_http_' + audioResponse.status);
-      const contentLength = Number(audioResponse.headers.get('content-length') || 0);
-      if (contentLength > MAX_AUDIO_BYTES) throw new Error('generated_audio_exceeds_20_mib');
-      const reader = audioResponse.body?.getReader();
-      if (!reader) throw new Error('audio_stream_unsupported');
-      const chunks = [];
-      let total = 0;
-      while (true) {
-        const part = await reader.read();
-        if (part.done) break;
-        total += part.value.byteLength;
-        if (total > MAX_AUDIO_BYTES) {
-          await reader.cancel();
-          throw new Error('generated_audio_exceeds_20_mib');
+        if (status.status === 'running') continue;
+        if (status.status !== 'succeeded' || !status.fileUrl) {
+          throw new Error('acestep_task_result_invalid');
         }
-        chunks.push(Buffer.from(part.value));
+        const audio = await aceStepProvider.download(status.fileUrl, {
+          signal: requestController.signal
+        });
+        return {
+          bytes: audio.bytes,
+          mimeType: audio.mimeType,
+          extension: audio.fileName.split('.').pop() || 'mp3',
+          durationSeconds: Number(status.durationSeconds || input.durationSeconds || input.duration || 0),
+          provider: 'ACE-Step 1.5',
+          taskId: submitted.providerTaskRef
+        };
       }
-      const bytes = Buffer.concat(chunks, total);
-      const detected = detectAudio(bytes, audioResponse.headers.get('content-type'));
-      return {
-        bytes,
-        mimeType: detected.mimeType,
-        extension: detected.extension,
-        durationSeconds: Number(result?.metas?.duration || input.durationSeconds || 0),
-        provider: 'ACE-Step 1.5',
-        taskId
-      };
+      throw new Error('acestep_generation_timeout');
     } finally {
       clearTimeout(timer);
-      activeRequests.delete(requestController);
       signal?.removeEventListener('abort', abort);
     }
   }
