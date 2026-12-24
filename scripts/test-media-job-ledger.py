@@ -72,7 +72,7 @@ def main():
            created_at_ms,last_tested_at_ms
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
         ("pc-music", "t1", "u1", "consent-music", "ace-step", "music.generate",
-         "operator_secret", "verified", "HALDO_ACE_STEP_KEY", now, now)
+         "operator_secret", "verified", "ACE_STEP_API_KEY", now, now)
     )
 
     job_columns = {
@@ -83,6 +83,11 @@ def main():
         "request_payload_nonce", "request_payload_key_version",
         "request_payload_wrapping_algorithm",
         "request_fingerprint", "idempotency_key_hash"
+    } <= job_columns
+    assert {
+        "processing_lease_owner", "processing_lease_token_hash",
+        "processing_lease_expires_at_ms", "provider_poll_attempts",
+        "last_provider_poll_at_ms", "provider_submission_started_at_ms"
     } <= job_columns
     assert not ({"prompt", "lyrics", "raw_request_json", "request_payload"} & job_columns)
     try:
@@ -220,6 +225,56 @@ def main():
     print("PASS encrypted request envelope, owner/tenant/provider/consent scope and idempotency constraints.")
     print("PASS atomic job-to-outbox insertion, leasing, acknowledgement and immutable terminal state.")
     print("PASS successful jobs require a same-owner private media record with a verified output reference.")
+
+    # A processing lease is all-or-nothing, hash-only, and may not survive a
+    # terminal state. Poll counters and provider timestamps are monotonic.
+    create_job(db, "job-consumer-lease", b"q" * 32, now + 30)
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET processing_lease_owner='consumer-1' WHERE job_id='job-consumer-lease'"
+    )
+    db.execute(
+        """UPDATE media_generation_jobs
+           SET status='dispatching',processing_lease_owner='consumer-1',
+               processing_lease_token_hash=?,processing_lease_expires_at_ms=?,
+               provider_poll_attempts=1,last_provider_poll_at_ms=?,updated_at_ms=?
+           WHERE job_id='job-consumer-lease'""",
+        (b"c" * 32, now + 90_000, now + 31, now + 31)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET provider_poll_attempts=0 WHERE job_id='job-consumer-lease'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET last_provider_poll_at_ms=? WHERE job_id='job-consumer-lease'",
+        (now + 30,)
+    )
+    expect_integrity_error(
+        db,
+        """UPDATE media_generation_jobs
+           SET status='failed',failure_code='provider_timeout',completed_at_ms=?,
+               processing_lease_owner='consumer-1'
+           WHERE job_id='job-consumer-lease'""",
+        (now + 32,)
+    )
+
+    # The exact moment a provider submission starts is immutable. It separates
+    # a retryable pre-submit crash from an ambiguous post-submit crash.
+    create_job(db, "job-submit-boundary", b"s" * 32, now + 40)
+    db.execute(
+        """UPDATE media_generation_jobs SET status='dispatching',
+           provider_submission_started_at_ms=?,updated_at_ms=?
+           WHERE job_id='job-submit-boundary'""",
+        (now + 41, now + 41)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET provider_submission_started_at_ms=? WHERE job_id='job-submit-boundary'",
+        (now + 42,)
+    )
+    print("PASS durable consumer processing leases are complete, hash-only, monotonic and terminal-safe.")
+    print("PASS provider submission boundary is immutable for safe crash recovery and duplicate prevention.")
 
 
     create_job(db, "job-retry", b"r" * 32, now + 20)
