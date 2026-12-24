@@ -32,6 +32,12 @@ window.HalDoServices.music = {
 };
 ```
 
+### Abbruch und Fensterschluss
+
+Jeder Aufruf erhält zusätzlich `request.signal` als standardkonformes `AbortSignal`. Der Provider soll bei `signal.aborted === true` den laufenden Auftrag abbrechen, Remote-Tasks nach Möglichkeit serverseitig stornieren und Ressourcen freigeben. Der Browser bricht Lyrics- und Audio-Aufträge beim Schließen des zugehörigen Musikstudiofensters ab. Der same-origin Audio-Download erhält dasselbe Signal; ein laufender Stream wird bei Abbruch beendet.
+
+Ein Provider muss trotzdem verspätete Antworten sicher behandeln: Der Browser ignoriert jedes Ergebnis nach Fensterschluss oder Abbruch und speichert dann weder Lyrics noch Audio-Assets/Arrangement-Clips. Abort ist kooperativ; der Backend-Dienst muss die Abbruchanforderung an seine Jobverwaltung weiterreichen. Ein Browser-Abort allein garantiert nicht, dass ein externer Modelljob bereits beendet wurde.
+
 ### generateLyrics(request)
 
 Der Browser übergibt:
