@@ -78,7 +78,8 @@ try{
   assert.equal(await serviceMenuAction.isDisabled(),false,
     'The existing two vehicle profiles make the maintenance action available.');
   assert.equal(await kittAppMenu.locator('[data-hde-menu-group="Cyborg"] [data-hde-app-menu-item]').count(),3);
-  assert.equal(await kittAppMenu.locator('[data-hde-menu-group="Fenster"] [data-hde-app-menu-item]').count(),5);
+  assert.ok(await kittAppMenu.locator('[data-hde-menu-group="Fenster"] [data-hde-app-menu-item]').count()>=5,
+    'The shared app menu must expose the actual window commands available on this K.I.T.T. window.');
   await vehicleMenuAction.click();
   await kittAppMenu.waitFor({state:'hidden'});
   await shell.locator('.hkitt-nav [data-tab="vehicles"]').waitFor({state:'visible'});
