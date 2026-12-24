@@ -51,7 +51,7 @@ async function launch(id){
   await menu.waitFor({state:'visible',timeout:5000});
   assert.ok(await menu.locator('[data-hde-app-menu-item]:visible').count()>0,
     'The shared A–Z menu must expose real app or window actions: '+id);
-  await menuButton.click();
+  await menu.locator('[data-hde-app-menu-close]').click();
   await menu.waitFor({state:'hidden',timeout:5000});
   pass(id+': echter App-Start und gemeinsames A–Z-Menü im bestehenden HalDo-Fenster.');
   return {root,win,windowId,before};
@@ -59,7 +59,7 @@ async function launch(id){
 async function closeApp(app){
   await page.evaluate(id=>window.HalDo.Win.close(id),app.windowId);
   await app.root.waitFor({state:'detached',timeout:10000});
-  await page.waitForFunction(()=>document.querySelectorAll('#winLayer .win-pro,#winLayer .window').length>=0);
+  await page.waitForFunction(id=>!document.getElementById(id),app.windowId,{timeout:10000});
 }
 
 try{
