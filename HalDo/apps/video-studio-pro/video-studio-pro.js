@@ -676,6 +676,10 @@
           }
           return;
         }
+        // Inputs inside a clip row control that clip; they must not bubble into
+        // row selection, which rebuilds the timeline and would detach the control
+        // during a native checkbox/range interaction.
+        if (e.target.closest('input, label, select, textarea')) return;
         if (row) {
           selectedId = row.dataset.clipId; renderClips();
           var index = selectedIndex();
