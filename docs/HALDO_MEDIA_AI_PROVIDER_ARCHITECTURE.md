@@ -82,7 +82,7 @@ ACE-Step 1.5 stellt eine asynchrone REST-Schnittstelle bereit:
 2. `POST /query_result` fragt Status ab (`0` queued/running, `1` succeeded, `2` failed).
 3. Erst nach `succeeded` wird über `GET /v1/audio?path=...` die fertige Audio-Datei heruntergeladen.
 
-Die Dokumentation nennt optionale API-Key-Authentifizierung. Der offizielle API-Server weist ausdrücklich auf seine In-Memory-Queue und In-Memory-Jobverwaltung hin und empfiehlt dafür `uvicorn workers=1`. Für skalierte Produktion ist daher eine persistente, koordinierte Queue oder ein dedizierter einzelner Provider-Worker mit durablem Job-Ledger erforderlich. Ein beliebiger Mehr-Worker-Betrieb mit getrennten In-Memory-Queues ist keine robuste HalDo-Jobverwaltung.
+Die Dokumentation nennt optionale API-Key-Authentifizierung. Der offizielle API-Server weist ausdrücklich auf seine In-Memory-Queue und In-Memory-Jobverwaltung hin und empfiehlt dafür `uvicorn workers=1`. Für skalierte Produktion braucht HalDo deshalb eine persistente, koordinierte Queue und ein dauerhaftes Job-Ledger. Die neue SQLite/D1-Schema-Grundlage mit transaktionaler Outbox und verschlüsseltem Request-Payload liegt in [HALDO_MEDIA_JOB_LEDGER.md](./HALDO_MEDIA_JOB_LEDGER.md). Sie ist durch Migration und SQLite-Vertragstest abgedeckt, aber noch nicht an eine produktive D1-Datenbank oder einen Queue-Consumer angeschlossen. Ein beliebiger Mehr-Worker-Betrieb mit getrennten In-Memory-Queues ist keine robuste HalDo-Jobverwaltung.
 
 ACE-Step-Referenzen:
 
@@ -98,7 +98,8 @@ Ein sauberer Lyrics-Writer ist separat zu verifizieren; das Formatieren bestehen
 - [ ] Serverseitige Request-Validierung, Quotas, Rate-Limits, Idempotenz und Kostenobergrenzen.
 - [ ] Provider-Geheimnisse ausschließlich als Worker Secrets / Secret Store; keine Keys in Browser, Git, Logs oder Projektdateien.
 - [ ] Private, kurzlebige Referenz-/Result-Ablage mit Eigentümerprüfung und Lösch-/Widerrufsweg.
-- [ ] Persistente Job-Queue, Polling, Abbruch, Retry-Strategie, Timeout und Providerfehler.
+- [x] Schema-Grundlage für verschlüsselte Medienjobs, Idempotenz, Statusübergänge und transaktionale Outbox erstellt und mit SQLite getestet (noch nicht produktiv angewendet).
+- [ ] D1-Binding, Queue-Binding/Consumer, Polling, Abbruch, Retry-Ausführung, Timeout und Providerfehler im Worker produktiv implementieren.
 - [ ] Ergebnis-Bytes vollständig und sicher downloaden; MIME, Container, Dauer, Dimensionen und tatsächliche Decodierung prüfen.
 - [ ] Tests für Cross-Tenant-Zugriff, Replay, falschen Origin, CSRF, Quotas, große Dateien, Redirects, Providerfehler, abgebrochene/verspätete Jobs und Browser-Fensterschluss.
 - [ ] Lizenz-, Kosten- und Datenschutzprüfung des gewählten Modells / Providers.
