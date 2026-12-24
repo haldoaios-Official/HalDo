@@ -289,7 +289,7 @@
         habits.forEach(function(habit){
           var checks=habit.checks&&typeof habit.checks==='object'?habit.checks:{};
           Object.keys(checks).forEach(function(key){
-            if(!checks[key]||!/^\\d{4}-\\d{2}-\\d{2}$/.test(key))return;
+            if(!checks[key]||!/^\d{4}-\d{2}-\d{2}$/.test(key))return;
             var parts=key.split('-').map(Number),date=new Date(parts[0],parts[1]-1,parts[2]);
             if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2])return;
             counts[key]=(counts[key]||0)+1;total++;
