@@ -1935,7 +1935,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 135071
+      "size": 136862
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6604,7 +6604,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 191214
+      "size": 193020
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
