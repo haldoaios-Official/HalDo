@@ -15136,6 +15136,27 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 @media(max-width:620px){#haldo-v161-welcome{padding:9px}#haldo-v161-welcome .h161-shell{padding:15px 12px;border-radius:22px}#haldo-v161-welcome .h161-stage{height:210px}#haldo-v161-welcome .h161-portrait{width:132px;height:132px}#haldo-v161-welcome .h161-title{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#haldo-v161-welcome *,#haldo-v161-welcome:before{animation:none!important;transition:none!important}}
 </style>
+<style id="haldo-v168-welcome-presence">
+#haldo-v161-welcome .h161-stage[data-avatar-state="speaking"] .h161-halo{animation:h161-pulse .72s ease-in-out infinite;filter:brightness(1.3)}
+#haldo-v161-welcome .h161-stage[data-avatar-state="listening"] .h161-halo{animation:h161-pulse 1.4s ease-in-out infinite;filter:brightness(1.18)}
+#haldo-v161-welcome .h161-stage[data-avatar-state="thinking"] .h161-halo{animation:h161-pulse 1.9s ease-in-out infinite;filter:hue-rotate(18deg)}
+#haldo-v161-welcome .h161-voice-state{position:absolute;z-index:5;left:50%;bottom:4px;transform:translateX(-50%);display:block;max-width:90%;padding:4px 9px;border:1px solid rgba(255,225,153,.3);border-radius:999px;background:rgba(5,13,31,.72);color:#fff0c8;font:650 10px/1.2 system-ui,sans-serif;white-space:nowrap;backdrop-filter:blur(8px)}
+#haldo-v161-welcome .h161-voice-wave{position:absolute;z-index:5;left:50%;bottom:28px;display:flex;align-items:center;justify-content:center;gap:3px;height:17px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .2s}
+#haldo-v161-welcome .h161-voice-wave i{display:block;width:3px;height:5px;border-radius:4px;background:#ffe5a0;box-shadow:0 0 8px rgba(255,216,135,.6)}
+#haldo-v161-welcome .h161-stage[data-avatar-state="speaking"] .h161-voice-wave{opacity:1}
+#haldo-v161-welcome .h161-stage[data-avatar-state="speaking"] .h161-voice-wave i{animation:h161-voice-bars .42s ease-in-out infinite alternate}
+#haldo-v161-welcome .h161-voice-wave i:nth-child(2n){animation-delay:.12s}
+#haldo-v161-welcome .h161-voice-wave i:nth-child(3n){animation-delay:.24s}
+@keyframes h161-voice-bars{from{height:4px}to{height:17px}}
+#haldo-v161-welcome .h161-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:18px}
+#haldo-v161-welcome .h161-actions .h161-button{margin-top:0}
+#haldo-v161-welcome .h161-speak{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:11px 16px;border:1px solid rgba(255,225,153,.44);border-radius:999px;background:rgba(15,31,54,.88);color:#fff0c8;font:750 12px system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+#haldo-v161-welcome .h161-speak[aria-pressed="true"]{border-color:#ffe3a0;background:rgba(133,86,31,.38);box-shadow:0 0 18px rgba(255,196,91,.18)}
+#haldo-v161-welcome .h161-speak:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+#haldo-v161-welcome .h161-speak:disabled{opacity:.5;cursor:default}
+@media(max-width:620px){#haldo-v161-welcome .h161-actions{gap:6px;margin-top:13px}#haldo-v161-welcome .h161-speak{min-height:40px;padding:9px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#haldo-v161-welcome .h161-stage[data-avatar-state] .h161-halo,#haldo-v161-welcome .h161-voice-wave i{animation:none!important}#haldo-v161-welcome .h161-voice-wave{opacity:0!important}}
+</style>
 <style id="haldo-v167-welcome-photo-chooser">
 #haldo-v161-welcome .h161-tawusi{margin:-2px auto 10px;color:#ffe1a0;font:750 11px/1.45 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 0 14px rgba(255,201,105,.48)}
 #haldo-v161-welcome .h161-photo-picker{width:min(100%,560px);margin:12px auto 0}
@@ -15202,14 +15223,14 @@ function wingSvg(){
 return '<svg class="h161-wings" viewBox="0 0 1000 420" role="presentation" aria-hidden="true"><defs><linearGradient id="h161-feather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#eac16d"/><stop offset="1" stop-color="#946126"/></linearGradient><linearGradient id="h161-edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff2bd"/><stop offset="1" stop-color="#c58b3d"/></linearGradient></defs><g fill="url(#h161-feather)" stroke="url(#h161-edge)" stroke-width="2" stroke-linejoin="round"><path d="M488 302C370 250 243 131 66 55c26 76 74 133 124 177-58-21-103-21-150-5 103 100 235 142 354 113 42-10 72-22 94-38Z"/><path d="M512 302C630 250 757 131 934 55c-26 76-74 133-124 177 58-21 103-21 150-5-103 100-235 142-354 113-42-10-72-22-94-38Z"/></g><g fill="none" stroke="#fff0bf" stroke-width="7" stroke-linecap="round" opacity=".76"><path d="M480 294Q330 190 89 70M466 303Q303 230 121 141M455 312Q315 278 180 194M520 294Q670 190 911 70M534 303Q697 230 879 141M545 312Q685 278 820 194"/></g><g fill="none" stroke="#a86d2e" stroke-width="3" opacity=".5"><path d="M470 300Q305 177 134 91M470 311Q290 258 153 174M530 300Q695 177 866 91M530 311Q710 258 847 174"/></g></svg>';
 }
 function showWelcome(app,onEnter){
-var existing=document.getElementById(OVERLAY_ID);if(existing)existing.remove();
+var existing=document.getElementById(OVERLAY_ID);if(existing){var oldSpeak=existing.querySelector('.h161-speak');if(oldSpeak&&oldSpeak.getAttribute('aria-pressed')==='true'&&H.VoiceHub&&typeof H.VoiceHub.stop==='function'){try{H.VoiceHub.stop();}catch(error){}}if(typeof existing.__haldoVoiceUnsubscribe==='function'){try{existing.__haldoVoiceUnsubscribe();}catch(error){}}existing.remove();}
 var welcomePhoto=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getSelected==='function'?H.PersonalPhotoLibrary.getSelected():{src:'logo.png',alt:'HalDo Logo mit Porträt'};
-var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'HalDo AI OS Pro Max Professional';
-var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
+var isApp=!!app,title=isApp?appName(app):'HalDo AI OS Pro Max Professional',greeting=isApp?'Willkommen bei':'Willkommen, Halil Donma';
+var sub=isApp?descriptionFor(app):'Schön, dass du da bist. Ich bin HalDo AI – dein digitaler Begleiter für Ideen, Musik, Video und deinen Alltag.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
-var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max Professional');
+var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen, Halil Donma bei HalDo AI OS Pro Max Professional');
 var skipMarkup=isApp?'<button class="h161-skip" type="button" aria-label="App-Begrüßung überspringen und App öffnen">Überspringen</button>':'';
-root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button>'+skipMarkup+'<div class="h161-small">HalDo AI OS Pro Max Professional · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-brand"><img class="h161-brand-logo" src="logo.png" alt="HalDo Original-Logo"><div class="h161-kicker">HALIL DONMA · HALDO AI OS PRO MAX PROFESSIONAL</div></div><div class="h161-stage" data-avatar-stage>'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"><div class="h161-voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="h161-voice-state" data-avatar-state aria-live="polite">Bereit</span></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">'+esc(greeting)+'<span>'+(isApp?esc(title):'bei HalDo AI OS Pro Max Professional')+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><div class="h161-actions"><button class="h161-speak" type="button" aria-pressed="false">🔊 Begrüßung anhören</button><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button></div>'+skipMarkup+'<div class="h161-small">HalDo AI OS Pro Max Professional · Build '+BUILD+'</div></div>';
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 root.querySelectorAll('[data-personal-photo-choice]').forEach(function(choice){choice.addEventListener('click',function(){
@@ -15219,12 +15240,51 @@ document.body.appendChild(root);
 if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(root);
 var buttonEl=root.querySelector('.h161-button');
 var skipEl=root.querySelector('.h161-skip');
+var speakEl=root.querySelector('.h161-speak');
+function buildWelcomeSpeech(){
+var activeRole=PERSONAS.filter(function(item){return item.id===(root.dataset.haldoPersona||'ai');})[0]||PERSONAS[0];
+return isApp?'Willkommen bei '+title+'. Ich bin '+activeRole.label+'. Schön, dass du da bist.':'Willkommen, Halil Donma. Schön, dass du da bist. Ich bin '+activeRole.label+', dein digitaler Begleiter für Musik, Video, Kreativität und deinen Alltag.';
+}
+var voiceUnsubscribe=null;
+function syncWelcomeVoiceButton(payload){
+if(!speakEl)return;
+var voiceState=String(payload&&payload.state||'');
+var speaking=voiceState==='speaking';
+speakEl.setAttribute('aria-pressed',String(speaking));
+speakEl.textContent=speaking?'⏹ Sprachausgabe stoppen':'🔊 Begrüßung anhören';
+}
+if(H.VoiceHub&&typeof H.VoiceHub.on==='function'){
+try{voiceUnsubscribe=H.VoiceHub.on('state',syncWelcomeVoiceButton);root.__haldoVoiceUnsubscribe=voiceUnsubscribe;}catch(error){console.warn('[HalDo Welcome] Voice-Status konnte nicht verbunden werden:',error);}
+}
+if(speakEl)speakEl.addEventListener('click',function(){
+var voice=H.VoiceHub;
+if(speakEl.getAttribute('aria-pressed')==='true'){
+ if(voice&&typeof voice.stop==='function'){try{voice.stop();}catch(error){console.warn('[HalDo Welcome] Sprachausgabe konnte nicht gestoppt werden:',error);}}
+ syncWelcomeVoiceButton({state:'idle'});
+ return;
+}
+if(!voice||typeof voice.speak!=='function'){
+ var status=root.querySelector('.h161-voice-state');if(status)status.textContent='Sprachausgabe nicht verfügbar';
+ return;
+}
+try{
+ var started=voice.speak(buildWelcomeSpeech());
+ if(started===false){var status=root.querySelector('.h161-voice-state');if(status)status.textContent='Sprachausgabe nicht verfügbar';return;}
+ speakEl.setAttribute('aria-pressed','true');speakEl.textContent='⏹ Sprachausgabe stoppen';
+}catch(error){
+ console.warn('[HalDo Welcome] Sprachausgabe fehlgeschlagen:',error);
+ var status=root.querySelector('.h161-voice-state');if(status)status.textContent='Sprachausgabe fehlgeschlagen';
+}
+});
 var welcomeCompleted=false;
 function completeWelcome(){
 if(welcomeCompleted)return;
 welcomeCompleted=true;
+if(speakEl&&speakEl.getAttribute('aria-pressed')==='true'&&H.VoiceHub&&typeof H.VoiceHub.stop==='function'){try{H.VoiceHub.stop();}catch(error){}}
+if(typeof voiceUnsubscribe==='function'){try{voiceUnsubscribe();}catch(error){}voiceUnsubscribe=null;}
 buttonEl.disabled=true;
 if(skipEl)skipEl.disabled=true;
+if(speakEl)speakEl.disabled=true;
 if(root.parentNode)root.parentNode.removeChild(root);
 if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}
 }
@@ -15239,7 +15299,7 @@ if(skipEl)skipEl.addEventListener('click',function(){completeWelcome();});
 return root;
 }
 function openSystem(){return showWelcome(null,function(){});}
-H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root)root.remove();}};
+H.WelcomeExperience={version:BUILD,open:openSystem,openApp:function(app,callback){return showWelcome(app,callback);},close:function(){var root=document.getElementById(OVERLAY_ID);if(root){var speak=root.querySelector('.h161-speak');if(speak&&speak.getAttribute('aria-pressed')==='true'&&H.VoiceHub&&typeof H.VoiceHub.stop==='function'){try{H.VoiceHub.stop();}catch(error){}}if(typeof root.__haldoVoiceUnsubscribe==='function'){try{root.__haldoVoiceUnsubscribe();}catch(error){}}root.remove();}}};
 /* v161 Welcome launch policy:
    - openSystem() is scheduled once for the OS startup below.
    - Never wrap H.Launch here: normal app navigation must reach its dispatcher immediately.

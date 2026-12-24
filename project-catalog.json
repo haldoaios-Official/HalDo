@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ae3c2d82ee49706f9af1b957b84d8ce817214696",
+    "commit": "9fae980eb918744f57857392926c8ef41684f202",
     "ref": "main"
   },
   "fileCount": 1044,
@@ -997,7 +997,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 17608
+      "size": 19248
     },
     {
       "path": "docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md",
@@ -1025,7 +1025,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 37006
+      "size": 38357
     },
     {
       "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
@@ -1494,7 +1494,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 10489
+      "size": 11312
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -1683,7 +1683,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 15614
+      "size": 23562
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
@@ -1711,7 +1711,7 @@
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 4172
+      "size": 4940
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
@@ -1893,7 +1893,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1112488
+      "size": 1118758
     },
     {
       "path": "init.js",
@@ -1970,14 +1970,14 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 12619
+      "size": 13467
     },
     {
       "path": "js/haldo-welcome-motion.js",
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 23671
+      "size": 23937
     },
     {
       "path": "js/HeadTTS-main.zip",
@@ -6751,7 +6751,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18963
+      "size": 21718
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
@@ -6765,14 +6765,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 91316
+      "size": 92626
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 101090
+      "size": 103477
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -6919,7 +6919,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19914
+      "size": 21739
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",

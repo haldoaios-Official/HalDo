@@ -168,8 +168,8 @@
       "path": "js/haldo-welcome-motion.js",
       "role": "welcome-cosmic-motion",
       "status": "loaded-by-main-shell",
-      "byteLength": 23671,
-      "gitBlobSha1": "909dd52118c48bdfba3f5ca4afcb9ddc360ce5b0",
+      "byteLength": 23937,
+      "gitBlobSha1": "167324337daac1ca9041c4c6f120f1a9224dc2ce",
       "reducedMotionSupported": true,
       "description": "Sonne, Lichtkranz, Partikel und programmatische Galaxie; ersetzt das Originalporträt nicht."
     },
@@ -186,8 +186,8 @@
       "path": "js/haldo-personal-photo-library.js",
       "role": "shared-personal-photo-library",
       "status": "loaded-by-main-shell",
-      "byteLength": 12619,
-      "gitBlobSha1": "eafc423e70884762becd38271eae029177e67c8c",
+      "byteLength": 13467,
+      "gitBlobSha1": "c94ed0c921b86df88b527347d38f41ea358a6dd6",
       "description": "Four authorized local WebP portraits, curated app defaults and independent per-app local photo overrides; no automatic remote upload."
     },
     {

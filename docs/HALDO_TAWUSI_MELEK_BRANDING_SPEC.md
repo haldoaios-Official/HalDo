@@ -193,3 +193,13 @@ The open implementation PR [#328](https://github.com/haldoaios-Official/HalDo/pu
 **First CI correction:** The initial run identified the malformed v161 Skip markup inside the Welcome HTML string. That was corrected and the Welcome/Identity integration contract then passed. Follow-up CI exposed stale tests that expected Anatomy and Arztbuch to open without their new app-specific welcome; those test paths were updated. The real Anatomy test reached the extensive 3D checks but timed out waiting for the animated primary CTA's overlay detachment; its real-app launch now exercises the immediate keyboard-accessible Skip path instead.
 
 **Release boundary:** The current PR head is `298d6f37394347d36b767f6b439437711eeb3292`. Its CI runs have restarted and must finish successfully on this exact head. This is still a branch implementation, not a feature shipped on `main`, and not visual acceptance of every A–Z app. Do not mark the router as shipped until all required checks pass and the post-merge GitHub Pages deployment is separately verified.
+
+## 13. Spoken OS welcome and live identity update — 24.12.2026
+
+The OS-start welcome now greets the project owner personally with **„Willkommen, Halil Donma“** and identifies the selected HalDo role. The new **„Begrüßung anhören“** control is an explicit user action; it delegates speech to the existing shared Voice Hub and can stop playback through that same API. There is no automatic microphone access or autoplay. The welcome portrait stage reflects the shared listening, thinking, speaking and idle states with restrained light / waveform movement and respects reduced-motion preferences.
+
+Normal app launches remain direct under the OS-startup-only policy introduced by the merged Experience menu work. This avoids stacking a second full-screen greeting over each app window. The same compact identity and help belong inside the relevant app workspace.
+
+The Music and Video Live Production World now exposes six compact photo-backed role shortcuts (AI, KI, Jarvis, Cyborg, Robot and Hologramm). Each shortcut opens the canonical HalDo.LivingAvatar window, and the same Identity Bridge activity events drive its visible presence state. Persona images reuse the saved local Welcome photo assignments from HalDo.PersonalPhotoLibrary; no face is fabricated and no duplicate avatar engine is introduced.
+
+**Boundary remains unchanged:** these are living 2D personal-photo presentations with light / breathing / state effects. They are not independent photorealistic 3D bodies, a facial rig or phoneme-accurate lip-sync. A validated personal voice model and a real singing-voice provider remain separate future deliverables.
