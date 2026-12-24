@@ -11752,7 +11752,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const title=root&&root.querySelector('[data-avatar-persona-label]');
       if(title)title.textContent=config.label;
       const description=root&&root.querySelector('[data-avatar-persona-description]');
-      if(description){const appId=root&&root.dataset?root.dataset.avatarAppId:'';const library=H.PersonalPhotoLibrary;const selected=library?(appId&&typeof library.getForApp==='function'?library.getForApp(appId):library.getSelected()):null;description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+config.short+' · 2D-Bewegung';}
+      if(description){const identityRoot=root&&root.querySelector?root.querySelector('[data-avatar-persona-root]'):null;const appId=identityRoot&&identityRoot.dataset?identityRoot.dataset.avatarAppId:'';const library=H.PersonalPhotoLibrary;const selected=library?(appId&&typeof library.getForApp==='function'?library.getForApp(appId):library.getSelected()):null;description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+config.short+' · 2D-Bewegung';}
       if(root)root.querySelectorAll('[data-avatar-persona-choice]').forEach(button=>{
         const selected=button.getAttribute('data-avatar-persona-choice')===persona;
         button.setAttribute('aria-pressed',String(selected));
