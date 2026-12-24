@@ -60,7 +60,7 @@
       '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
       '<div class="hdvs-muted" style="margin-top:7px">Videodateien werden lokal im Browser verarbeitet. Für ein exportiertes Projekt müssen die Quelldateien beim nächsten Öffnen erneut importiert werden.</div></div>' +
       '<div class="hdvs-stage"><video id="hdvs-preview" aria-label="Videovorschau" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
-      '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
+      '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-split" title="Ausgewählten Clip an der aktuellen Abspielkopfposition teilen" disabled>✂ Clip teilen</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
       '<div class="hdvs-progress" id="hdvs-progress" role="progressbar" aria-label="Videoexport-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" role="status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
       '<div class="hdvs-card"><div class="hdvs-cardhead">🎞 Timeline und Clip-Schnitt</div><div class="hdvs-muted">Clips auswählen, sortieren und Start-/Endzeit festlegen. Der Filmexport setzt die Clips in dieser Reihenfolge zusammen.</div><div id="hdvs-clips"></div></div>' +
       '<div class="hdvs-card"><div class="hdvs-cardhead">✨ Titel und Einblendung</div><div class="hdvs-grid2"><label>Titeltext<input class="hdvs-in" id="hdvs-title-text" maxlength="120" style="width:100%" value="' + esc(overlayTitle) + '" placeholder="Dein Titel…"></label>' +
@@ -120,6 +120,7 @@
           {id:'video-edit-project-name',label:'Projektnamen bearbeiten',category:'Projekt',hint:'Den Namen des aktuellen Video-Projekts ändern.',focusSelector:'#hdvs-project-name',isEnabled:function(){return !closed;}},
           {id:'video-edit-clip-start',label:'Start-Schnittmarke bearbeiten',category:'Timeline',hint:'Startzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="start"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-edit-clip-end',label:'End-Schnittmarke bearbeiten',category:'Timeline',hint:'Endzeit des ausgewählten Clips ändern.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-trim="end"]',isEnabled:function(){var clip=selectedClip();return !closed&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
+          {id:'video-split-clip',label:'Ausgewählten Clip am Abspielkopf teilen',category:'Timeline',hint:'Teilt den ausgewählten Clip an der aktuellen Abspielkopfposition in zwei direkt aufeinanderfolgende Abschnitte.',targetSelector:'#hdvs-split:not([hidden])',isEnabled:function(){return canSplitSelectedClip();},disabledReason:'Setze den Abspielkopf innerhalb des ausgewählten Clips.'},
           {id:'video-edit-clip-volume',label:'Clip-Lautstärke einstellen',category:'Audio-Mixer',hint:'Die Lautstärke des ausgewählten Clips zwischen 0 und 200 Prozent einstellen.',focusSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="volume"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-toggle-clip-mute',label:'Ausgewählten Clip stummschalten oder Ton aktivieren',category:'Audio-Mixer',hint:'Die Audiospur des ausgewählten Clips stummschalten oder wieder einschalten.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-audio="muted"]',isEnabled:function(){var clip=selectedClip();return !closed&&!exporting&&!!(clip&&clip.url&&!clip.missing);},disabledReason:'Wähle zuerst einen verfügbaren Clip aus.'},
           {id:'video-move-clip-up',label:'Ausgewählten Clip nach oben verschieben',category:'Timeline',hint:'Clip in der Timeline um eine Position nach oben setzen.',targetSelector:'#hdvs-clips .hdvs-clip.selected [data-action="up"]',isEnabled:function(){return !closed&&!exporting&&selectedIndex()>0;},disabledReason:'Wähle einen Clip außer dem ersten Timeline-Eintrag aus.'},
@@ -155,6 +156,20 @@
       }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
+      function canSplitSelectedClip() {
+        var clip = selectedClip();
+        if (closed || exporting || !clip || !clip.url || clip.missing || clips.length >= MAX_CLIPS) return false;
+        if (video.dataset.sourceUrl !== clip.url || video.readyState < 1) return false;
+        var at = Number(video.currentTime);
+        return Number.isFinite(at) && at > Number(clip.start || 0) + 0.1 && at < Number(clip.end || 0) - 0.1;
+      }
+      function updateSplitButton() {
+        var button = root.querySelector('#hdvs-split');
+        if (!button) return;
+        var clip = selectedClip();
+        button.hidden = !(clip && clip.url && !clip.missing);
+        button.disabled = !canSplitSelectedClip();
+      }
       function applyClipAudioSettings(clip) {
         var target = clip || selectedClip();
         var volume = target ? cleanClipVolume(target.volume) : 1;
@@ -185,6 +200,7 @@
       function renderClips() {
         if (!clips.length) {
           clipsNode.innerHTML = '<div class="hdvs-empty">Noch keine Clips. Über „Videos importieren“ kannst du MP4-, WebM- und andere Browser-kompatible Videodateien hinzufügen.</div>';
+          updateSplitButton();
           return;
         }
         var out = '';
@@ -202,12 +218,28 @@
             '<div class="hdvs-row" style="margin:0;justify-content:flex-end"><button class="hdvs-btn hdvs-mini" data-action="up" aria-label="Clip ' + esc(c.name) + ' nach oben verschieben" title="Nach oben verschieben" data-id="' + esc(c.id) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="hdvs-btn hdvs-mini" data-action="down" aria-label="Clip ' + esc(c.name) + ' nach unten verschieben" title="Nach unten verschieben" data-id="' + esc(c.id) + '"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></div>';
         });
         clipsNode.innerHTML = out;
+        updateSplitButton();
       }
       function getClipById(id) { return clips.find(function (c) { return c.id === id; }); }
+      function releaseObjectUrl(url) {
+        if (!url) return false;
+        var index = objectUrls.indexOf(url);
+        if (index < 0) return false;
+        while ((index = objectUrls.indexOf(url)) !== -1) objectUrls.splice(index, 1);
+        try { URL.revokeObjectURL(url); return true; }
+        catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); return false; }
+      }
+      function releaseAllObjectUrls() {
+        var pending = objectUrls.slice();
+        objectUrls.length = 0;
+        pending.filter(function (url, index, list) { return list.indexOf(url) === index; })
+          .forEach(function (url) { try { URL.revokeObjectURL(url); } catch (error) { say('Temporäre Videoquelle konnte nicht freigegeben werden: ' + (error.message || error)); } });
+      }
       function probeFile(file, existing) {
         var url = URL.createObjectURL(file);
         objectUrls.push(url);
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0, volume:1, muted:false};
+        clip.sourceId = String(clip.sourceId || clip.id || '').slice(0, 100);
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         clip.volume = cleanClipVolume(clip.volume);
         clip.muted = clip.muted === true;
@@ -238,6 +270,7 @@
           probe.onerror = null;
           clip.missing = true;
           clip.url = null;
+          releaseObjectUrl(url);
           probe.removeAttribute('src');
           probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
@@ -251,13 +284,18 @@
         var files = Array.prototype.slice.call(fileList || []);
         if (!files.length) return;
         files.forEach(function (file) {
-          if (clips.length >= MAX_CLIPS) { say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt.'); return; }
           if (!file.type || file.type.indexOf('video/') !== 0) { say('Übersprungen: ' + file.name + ' ist keine erkannte Videodatei.'); return; }
           var match = clips.find(function (c) { return c.missing && c.name === file.name; });
           if (match) {
-            probeFile(file, match);
+            var sourceId = String(match.sourceId || match.id);
+            var linkedSegments = clips.filter(function (c) {
+              return c.missing && c.name === file.name && String(c.sourceId || c.id) === sourceId;
+            });
+            linkedSegments.forEach(function (segment) { probeFile(file, segment); });
           } else {
+            if (clips.length >= MAX_CLIPS) { say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt.'); return; }
             var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
+            clip.sourceId = clip.id;
             clips.push(clip);
             if (!selectedId) selectedId = clip.id;
             probeFile(file, clip);
@@ -281,11 +319,11 @@
             cleanup();
             if (error) reject(error); else resolve();
           }
-          function ready() { applyClipAudioSettings(c); finish(); }
+          function ready() { applyClipAudioSettings(c); updateSplitButton(); finish(); }
           function failed() { finish(new Error('Video konnte nicht geladen werden: ' + c.name)); }
           function aborted() { finish(new Error('Studio wurde geschlossen.')); }
           if (signal && signal.aborted) { aborted(); return; }
-          if (video.dataset.sourceUrl === c.url && video.readyState >= 1) { applyClipAudioSettings(c); resolve(); return; }
+          if (video.dataset.sourceUrl === c.url && video.readyState >= 1) { applyClipAudioSettings(c); updateSplitButton(); resolve(); return; }
           video.pause();
           video.onloadedmetadata = ready;
           video.onerror = failed;
@@ -353,7 +391,35 @@
       function stopPreview() {
         playlist = false; advancing = false; playingIndex = -1;
         video.pause(); video.ontimeupdate = null; video.onended = null;
+        updateSplitButton();
         if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Die Videowiedergabe wurde gestoppt.'});
+      }
+      function splitSelectedClipAtPlayhead() {
+        var clip = selectedClip(), index = selectedIndex(), at = Number(video.currentTime);
+        if (!canSplitSelectedClip() || !clip || index < 0) {
+          say('Zum Teilen muss der Abspielkopf innerhalb des ausgewählten Clips stehen.');
+          updateSplitButton();
+          return false;
+        }
+        if (clips.length >= MAX_CLIPS) {
+          say('Maximal ' + MAX_CLIPS + ' Clips pro Projekt. Entferne zuerst einen Clip.');
+          updateSplitButton();
+          return false;
+        }
+        var second = {
+          id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+          name:clip.name, start:at, end:clip.end, duration:clip.duration,
+          volume:clip.volume, muted:clip.muted, sourceId:String(clip.sourceId || clip.id), url:clip.url, file:clip.file, missing:false
+        };
+        clip.end = at;
+        clips.splice(index + 1, 0, second);
+        stopPreview();
+        selectedId = second.id;
+        renderClips();
+        persist();
+        updateSplitButton();
+        say('Clip geteilt: ' + clip.name + ' · zwei aufeinanderfolgende Abschnitte erstellt.');
+        return true;
       }
       function ensureAudioGraph() {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -608,7 +674,7 @@
           projectName:root.querySelector('#hdvs-project-name').value,
           title:root.querySelector('#hdvs-title-text').value,
           titlePosition:root.querySelector('#hdvs-title-position').value,
-          clips:clips.map(function (c) { return {name:c.name,start:c.start,end:c.end,duration:c.duration,volume:cleanClipVolume(c.volume),muted:c.muted===true}; })
+          clips:clips.map(function (c) { return {name:c.name,sourceId:String(c.sourceId || c.id),start:c.start,end:c.end,duration:c.duration,volume:cleanClipVolume(c.volume),muted:c.muted===true}; })
         };
         var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
         download(safeName(data.projectName, 'HalDo-Video-Projekt') + '.haldo-video.json', blob);
@@ -624,8 +690,8 @@
               throw new Error('Ungültiges HalDo-Video-Projektformat.');
             }
             stopPreview();
-            clips.forEach(function (c) { if (c.url) URL.revokeObjectURL(c.url); });
-            objectUrls = []; clips = [];
+            releaseAllObjectUrls();
+            clips = [];
             projectName = String(data.projectName || 'Mein Video-Projekt').slice(0, 80);
             overlayTitle = String(data.title || '').slice(0, 120);
             titlePosition = data.titlePosition === 'top' || data.titlePosition === 'bottom' ? data.titlePosition : 'center';
@@ -637,6 +703,7 @@
               if (!c || typeof c.name !== 'string') return;
               clips.push({
                 id:'missing-' + Date.now().toString(36) + '-' + clips.length,
+                sourceId:typeof c.sourceId === 'string' && c.sourceId ? c.sourceId.slice(0, 100) : 'legacy-source-' + clips.length,
                 name:String(c.name).slice(0, 255),
                 start:Math.max(0, Number(c.start) || 0),
                 end:Math.max(0, Number(c.end) || 0),
@@ -665,6 +732,7 @@
       });
       root.querySelector('#hdvs-play-all').addEventListener('click', function () { if (!clips.length) { say('Importiere zuerst Videos.'); return; } playClip(0, true); });
       root.querySelector('#hdvs-stop').addEventListener('click', function () { stopPreview(); say('Wiedergabe gestoppt.'); });
+      root.querySelector('#hdvs-split').addEventListener('click', splitSelectedClipAtPlayhead);
       root.querySelector('#hdvs-export').addEventListener('click', exportVideo);
       root.querySelector('#hdvs-project-name').addEventListener('change', persist);
       root.querySelector('#hdvs-title-text').addEventListener('input', function () { updateOverlay(); persist(); });
@@ -679,7 +747,7 @@
           var kind = action.dataset.action;
           if (kind === 'remove') {
             var removed = clips.splice(index, 1)[0];
-            if (removed.url) URL.revokeObjectURL(removed.url);
+            if (removed.url && !clips.some(function (clip) { return clip.url === removed.url; })) releaseObjectUrl(removed.url);
             if (selectedId === id) selectedId = clips.length ? clips[Math.min(index, clips.length - 1)].id : null;
             stopPreview(); renderClips(); persist(); say('Clip entfernt.'); return;
           }
@@ -736,7 +804,11 @@
         else c.end = clamp(v, c.start + 0.1, c.duration);
         renderClips(); persist(); say('Schnittmarke aktualisiert: ' + c.name);
       });
+      video.addEventListener('timeupdate', updateSplitButton);
+      video.addEventListener('seeked', updateSplitButton);
+      video.addEventListener('loadedmetadata', updateSplitButton);
       video.addEventListener('ended', function () {
+        updateSplitButton();
         if (playlist && !advancing) { advancing = true; var next = playingIndex + 1; window.setTimeout(function () { advancing = false; playClip(next, true); }, 80); }
       });
       updateOverlay();
@@ -751,7 +823,7 @@
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
-            objectUrls.forEach(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} });
+            releaseAllObjectUrls();
             if (observer) observer.disconnect();
           }
         });
