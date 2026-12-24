@@ -106,20 +106,22 @@ assert.ok(html.includes('<script src="./js/haldo-app-welcome-router.js"></script
   'The shared app Welcome router must be loaded into the real shell.');
 assert.ok(html.indexOf('haldo-app-welcome-router.js') > html.indexOf('HalDo/apps/developer-workbench/haldo-developer-workbench.js'),
   'The app Welcome router must load after all app modules and their final launcher wrappers.');
-for (const [token, message] of [
-  ['H.WelcomeExperience','The router must delegate to the existing shared Welcome API.'],
-  ['H.LaunchDirect=function','The original direct dispatcher must remain available.'],
-  ['data-haldo-app-welcome','App Welcome overlays must be marked for duplicate prevention.'],
-  ['request.dispatched=true','The real app dispatcher must be invoked at most once.'],
-  ['function canLaunch(app)','Only apps with a real route or app adapter may receive an app Welcome.'],
-  ["existing.dataset.haldoAppWelcome==='true'","Repeated app launches must not stack full-screen Welcome overlays."]
-]) {
-  assert.ok(appWelcomeRouter.includes(token), message);
-}
-assert.ok(html.includes('canLaunch:function(appId)'),
-  'The canonical dispatcher must expose whether an app has a real, loaded implementation.');
+assert.ok(appWelcomeRouter.includes("version:'2.0.0'"),
+  'The shared App Welcome Router must expose its startup-only policy version.');
+assert.ok(appWelcomeRouter.includes("policy:'os-startup-only'"),
+  'The full-screen Welcome must be restricted to the single OS startup experience.');
+assert.ok(appWelcomeRouter.includes('return directLaunch.apply(this,arguments)'),
+  'Normal app launches must delegate immediately to the existing final dispatcher.');
+assert.ok(appWelcomeRouter.includes('launch.__haldoDirectLaunch=directLaunch'),
+  'The preserved direct dispatcher must remain inspectable for compatibility.');
+assert.ok(appWelcomeRouter.includes('H.LaunchDirect=function()'),
+  'The original direct dispatcher must remain available through H.LaunchDirect.');
+assert.ok(appWelcomeRouter.includes('function canLaunch(app)'),
+  'The router must retain a read-only capability probe for app availability.');
 assert.ok(appWelcomeRouter.includes("H.SystemV157&&typeof H.SystemV157.canLaunch==='function'"),
-  'The Welcome router must consult the canonical dispatcher rather than treating every registry route as implemented.');
+  'The capability probe must use the canonical dispatcher.');
+assert.doesNotMatch(appWelcomeRouter,/WelcomeExperience\.openApp|data-haldo-app-welcome|request\.dispatched=true/,
+  'The app router must not create or mark a per-app full-screen Welcome overlay.');
 assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
   'The shared personal photo library must be loaded before the universal welcome');
 assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),

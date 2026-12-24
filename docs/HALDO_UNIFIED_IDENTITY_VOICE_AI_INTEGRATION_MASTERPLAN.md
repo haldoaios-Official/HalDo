@@ -84,10 +84,11 @@ Unbekannte Skills, beliebiger Code, nicht verbundene Geräte und nicht erteilte 
 
 ### 5.2 Welcome-Verhalten
 
-- Ein OS-Welcome für HalDo AI OS Pro Max Professional.
-- Ein App-Welcome mit dem korrekten Namen jeder einzelnen App.
-- Freigegebene persönliche Identitätsvariante plus kosmische Sonne/Milchstraße und Golden-Angel-Motiv.
-- Originales Markenbild bleibt sichtbar und unverändert.
+- Ein großes OS-Welcome für HalDo AI OS Pro Max Professional – einmalig beim Systemstart bzw. nach ausdrücklichem Aufruf.
+- Normale App-Wechsel öffnen den echten App-Arbeitsbereich direkt; kein zusätzlicher Vollbilddialog vor jeder App.
+- Der jeweilige App-Name, das passende Icon, das persönliche Foto und die wichtigsten Funktionen erscheinen kompakt im App-Fenster und im durchsuchbaren ☰-App-Menü.
+- Das App-Menü enthält nur tatsächlich vorhandene Arbeitsbereiche und registrierte Aktionen; keine leeren Kategorien oder erfundenen Funktionen.
+- Freigegebene persönliche Identitätsvariante plus kosmische Sonne/Milchstraße und Golden-Angel-Motiv bleiben möglich. Das Original-Markenbild bleibt getrennt, sichtbar und unverändert.
 - TTS-Begrüßung verwendet nur eine tatsächlich verfügbare, vom Nutzer ausgewählte Stimme/Sprache.
 - Öffnen, Überspringen, Tastatur-/Touchbedienung, Reduced Motion, langsame Verbindung, Wiederöffnung und Startfehler funktionieren.
 - Der Welcome blockiert keine interne Navigation und erzeugt keine doppelten Splash-Ebenen.

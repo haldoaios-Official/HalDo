@@ -283,6 +283,8 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Die acht Takte werden in der vorhandenen Arrangementstruktur angeordnet und lassen sich über die bestehende Web-Audio-Engine wiedergeben und als WAV/MIDI exportieren.
 - Vorhandene Patterns und importierte Medien bleiben im Projekt erhalten. Bei bereits vorhandenen Inhalten fragt der Composer vor dem Ersetzen der aktiven Acht-Takt-Anordnung nach.
 - Die lokale Skizze ist keine KI-Generierung und kein KI-Gesang. Original-Samples für Tembûr, Daf und Duduk sind noch nicht Teil des lokalen Instrumentsystems.
+
+**App-Menü-Integration im Arbeitszweig 24.12.2026 (noch nicht nach main übernommen):** Der gemeinsame ☰-Eintrag des Musikfensters bietet den lokalen Instrumental-Entwurf, Wiedergabe/Stop, Audio-/Projektimport, JSON-/ZIP-/WAV-/MIDI-Export sowie die KI-Buttons mit ihrem tatsächlichen Verfügbarkeitsstatus. Der Menüeintrag „Instrumental-Entwurf lokal bauen“ führt denselben vorhandenen DAW-Button aus; es wird kein zweiter Composer implementiert. Ohne HalDoServices.music.generateLyrics bzw. generateSong bleiben KI-Lyrics und KI-Audio deaktiviert.
 - Die Native-Media-Chromium-Suite prüft nun Songparameter, vier Pattern, acht Arrangement-Takte und einen nichtleeren PCM-WAV-Export aus der lokalen Skizze. Der Testadapter für KI-Lyrics-/Audio ist eine deterministische Schnittstellen-Fixture und kein produktiver Provider.
 
 

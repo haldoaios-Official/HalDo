@@ -252,116 +252,56 @@ try{
     'The active Pro window manager must clamp oversized app windows to the desktop viewport: '+JSON.stringify(desktopViewportProbe));
   pass('Aktiver Pro-Fenstermanager begrenzt übergroße Fenster vollständig auf den Desktop-Viewport.');
 
-  // The shared app-start gateway must show one app-specific Welcome and defer
-  // the real app adapter until the user activates the primary button.
+  // The cosmic full-screen Welcome belongs to OS startup only. Normal app
+  // launches must invoke the existing handler immediately and must not stack
+  // another full-screen greeting over the actual app workspace.
   const routeCapabilityProbe=await page.evaluate(()=>({
     implemented:window.HalDo.SystemV157.canLaunch('jarvis'),
-    missing:window.HalDo.SystemV157.canLaunch('welcome-app-not-implemented')
+    missing:window.HalDo.SystemV157.canLaunch('welcome-app-not-implemented'),
+    policy:window.HalDo.AppWelcomeRouter.policy,
+    routerVersion:window.HalDo.AppWelcomeRouter.version,
+    pending:window.HalDo.AppWelcomeRouter.hasPending(),
+    pendingAppId:window.HalDo.AppWelcomeRouter.getPendingAppId()
   }));
-  assert.deepEqual(routeCapabilityProbe,{implemented:true,missing:false},
-    'Only an app backed by a real registered open handler may receive an app Welcome.');
-  pass('Welcome routing distinguishes real dispatcher handlers from registry IDs without implementations.');
+  assert.deepEqual(routeCapabilityProbe,{
+    implemented:true,missing:false,policy:'os-startup-only',routerVersion:'2.0.0',pending:false,pendingAppId:null
+  },'The full-screen Welcome router must be startup-only and report no pending per-app overlay.');
+  pass('Welcome-Routing: OS-Willkommen bleibt ein einmaliger Systemstart; der normale App-Start ist direkt und ohne zweiten Vollbilddialog.');
 
-  const launchProbe = await page.evaluate(() => {
-    const H = window.HalDo;
-    const before = document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
-    window.__haldoWelcomeLaunchProbeCalls = 0;
-    H['welcome-launch-probe'] = {
-      open: function () {
-        window.__haldoWelcomeLaunchProbeCalls += 1;
+  const launchProbe=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const before=document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length;
+    window.__haldoWelcomeLaunchProbeCalls=0;
+    H['welcome-launch-probe']={
+      open:function(){
+        window.__haldoWelcomeLaunchProbeCalls+=1;
         return H.Win.open('HalDo Welcome launch probe',
-          '<div class="haldo-welcome-launch-probe">Launcher probe</div>', {w:420,h:320});
+          '<div class="haldo-welcome-launch-probe">Launcher probe</div>',{w:420,h:320});
       }
     };
     H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
-    H.Launch({id:'welcome-launch-probe',n:'HalDo Welcome launch probe'});
-    const overlay=document.getElementById('haldo-v161-welcome');
     return {
       before:before,
-      overlayCount:document.querySelectorAll('#haldo-v161-welcome').length,
-      appId:overlay&&overlay.dataset.haldoWelcomeAppId,
-      appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
-      calls:window.__haldoWelcomeLaunchProbeCalls
+      overlay:!!document.getElementById('haldo-v161-welcome'),
+      calls:window.__haldoWelcomeLaunchProbeCalls,
+      windows:document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length
     };
   });
-  await page.waitForFunction(() => {
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='welcome-launch-probe';
-  }, null, {timeout:10000});
-  assert.equal(launchProbe.overlayCount,1,'Repeated launch requests must reuse one app Welcome overlay.');
-  assert.equal(launchProbe.appWelcome,'true');
-  assert.equal(launchProbe.appId,'welcome-launch-probe');
-  assert.equal(launchProbe.calls,0,'The app adapter must not run before Welcome confirmation.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before,
-    'The real app window must stay closed while its Welcome is visible.');
-  const appWelcomeTitle=await page.locator('#haldo-v161-welcome .h161-title').textContent();
-  assert.match(appWelcomeTitle,/HalDo Welcome launch probe/,
-    'The shared Welcome must identify the app that is about to open.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.waitForFunction(before =>
-    document.querySelectorAll('#winLayer .haldo-welcome-launch-probe').length===before+1 &&
-    window.__haldoWelcomeLaunchProbeCalls===1 &&
-    !document.getElementById('haldo-v161-welcome'),
-    launchProbe.before,{timeout:10000});
+  assert.equal(launchProbe.overlay,false,'Launching an app must not open another full-screen Welcome overlay.');
+  assert.equal(launchProbe.calls,1,'The real app handler must run immediately and exactly once.');
+  assert.equal(launchProbe.windows,launchProbe.before+1,'The app window must appear without a second confirmation step.');
   const probeRoot=page.locator('#winLayer .haldo-welcome-launch-probe').last();
+  await probeRoot.waitFor({state:'visible'});
   const probeWindowId=await probeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
-  assert.ok(probeWindowId,'Confirming app Welcome must create one real HalDo app window.');
-  assert.equal(await page.locator('#winLayer .haldo-welcome-launch-probe').count(),launchProbe.before+1,
-    'One confirmed launch must create exactly one app workspace.');
-  assert.equal(await page.evaluate(()=>window.__haldoWelcomeLaunchProbeCalls),1,
-    'The app adapter must be invoked exactly once after confirmation.');
+  assert.ok(probeWindowId,'Direct app launch must create a real HalDo app window.');
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,'No app-specific full-screen Welcome may remain.');
   await page.evaluate(id=>{
     window.HalDo.Win.close(id);
     delete window.HalDo['welcome-launch-probe'];
     delete window.__haldoWelcomeLaunchProbeCalls;
   },probeWindowId);
+  pass('Ein echter Registry-Start öffnet das App-Fenster unmittelbar; es erscheint kein zusätzlicher App-Welcome-Dialog und der Handler läuft genau einmal.');
 
-  // The secondary action must skip only the app greeting and still dispatch
-  // the same real app adapter exactly once, without waiting for the exit animation.
-  const skipLaunchProbe=await page.evaluate(()=>{
-    const H=window.HalDo;
-    window.__haldoWelcomeSkipProbeCalls=0;
-    H['welcome-skip-launch-probe']={
-      open:function(){
-        window.__haldoWelcomeSkipProbeCalls+=1;
-        return H.Win.open('HalDo Welcome skip probe',
-          '<div class="haldo-welcome-skip-launch-probe">Skip launcher probe</div>',{w:420,h:320});
-      }
-    };
-    H.Launch({id:'welcome-skip-launch-probe',n:'HalDo Welcome skip probe'});
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return {appId:overlay&&overlay.dataset.haldoWelcomeAppId,appWelcome:overlay&&overlay.dataset.haldoAppWelcome,
-      calls:window.__haldoWelcomeSkipProbeCalls};
-  });
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&
-      overlay.dataset.haldoWelcomeAppId==='welcome-skip-launch-probe';
-  },null,{timeout:10000});
-  assert.equal(skipLaunchProbe.appId,'welcome-skip-launch-probe');
-  assert.equal(skipLaunchProbe.appWelcome,'true');
-  assert.equal(skipLaunchProbe.calls,0,'Skipping must not dispatch the app before the user activates the skip action.');
-  const skipAction=page.locator('#haldo-v161-welcome .h161-skip');
-  await skipAction.waitFor({state:'visible',timeout:5000});
-  assert.equal(await skipAction.getAttribute('aria-label'),'App-Begrüßung überspringen und App öffnen');
-  await skipAction.focus();
-  await skipAction.press('Enter');
-  await page.waitForFunction(()=>!document.getElementById('haldo-v161-welcome')&&
-    window.__haldoWelcomeSkipProbeCalls===1&&
-    document.querySelectorAll('#winLayer .haldo-welcome-skip-launch-probe').length===1,
-    null,{timeout:10000});
-  const skipProbeRoot=page.locator('#winLayer .haldo-welcome-skip-launch-probe').last();
-  const skipProbeWindowId=await skipProbeRoot.evaluate(node=>node.closest('.window,.win-pro')?.id||'');
-  assert.ok(skipProbeWindowId,'Skipping the app Welcome must open a real app workspace.');
-  await page.evaluate(id=>{
-    window.HalDo.Win.close(id);
-    delete window.HalDo['welcome-skip-launch-probe'];
-    delete window.__haldoWelcomeSkipProbeCalls;
-  },skipProbeWindowId);
-  pass('App-Welcome ist überspringbar: der echte App-Adapter öffnet direkt und genau einmal.');
-
-  pass('Der gemeinsame App-Welcome-Router zeigt eine einzige app-spezifische Begrüßung; Bestätigung und Überspringen starten den echten App-Adapter jeweils genau einmal.');
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
   // The earlier 390-px test correctly collapses the mobile navigation. On
   // returning to desktop, explicitly reopen it before checking its contents.
@@ -636,7 +576,15 @@ try{
   assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
   assert.equal(adapterState.observed,'true','The main window layer must observe newly created app windows.');
 
-  const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
+  const testWindowId=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('Experience Layout Test',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      {w:650,h:540});
+    const node=document.getElementById(id);
+    node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{node.dataset.activeTab=button.dataset.tab;}));
+    node.querySelector('#hde-menu-test-action').addEventListener('click',()=>{node.dataset.menuActionRan='true';});
+    return id;
+  });
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
   await win.evaluate(async node=>{
@@ -666,13 +614,65 @@ try{
   assert.equal(await win.locator('[data-hde-window-menu-button]').count(),1);
   assert.equal(await win.locator('[data-hde-app-settings-button]').count(),1);
   const windowMenuButton=win.locator('[data-hde-window-menu-button]');
+  assert.match(await windowMenuButton.getAttribute('aria-label'),/App-Menü/);
   await windowMenuButton.click();
   const windowMenu=win.locator('[data-hde-window-menu-panel]');
   await windowMenu.waitFor({state:'visible'});
-  assert.equal(await windowMenu.locator('[data-hde-window-menu-action]').count(),2);
-  await windowMenu.locator('[data-hde-window-menu-action="front"]').click();
+  assert.equal(await windowMenu.locator('[data-hde-menu-search]').count(),1,
+    'Every app menu must expose one searchable A–Z function list.');
+  assert.equal(await windowMenu.locator('[data-hde-photo-choice]').count(),4,
+    'Every app menu must expose all four authorized personal-photo views.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Arbeitsbereiche"]').count(),
+    'Real app tabs must populate the App-Bereiche menu group.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Schnellaktionen"]').count(),
+    'Explicit app quick actions must populate the menu without empty placeholder sections.');
+  assert.ok(await windowMenu.locator('[data-hde-menu-group="Fenster"]').count(),
+    'Common window commands must remain available inside the app menu.');
+  const menuItemsBeforeFilter=await windowMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Übersicht')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Details')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Testaktion ausführen')));
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Fenster nach vorn holen')));
+  await windowMenu.locator('[data-hde-menu-search]').fill('Testaktion');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1,
+    'The menu search must filter to the matching registered quick action.');
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
   await windowMenu.waitFor({state:'hidden'});
-  pass('Neue App-Fenster zeigen kompakte obere Steuerung mit Menü und Darstellung; die Gruppe kann links/rechts gespiegelt werden.');
+  assert.equal(await win.getAttribute('data-menu-action-ran'),'true',
+    'Selecting a quick action from the menu must execute the real app control.');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-menu-search]').fill('Übersicht');
+  assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1);
+  await windowMenu.locator('[data-hde-app-menu-item]:visible').click();
+  assert.equal(await win.getAttribute('data-active-tab'),'overview',
+    'Selecting an app area in the menu must activate the real app navigation element.');
+  assert.equal(await windowMenuButton.getAttribute('aria-expanded'),'false');
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenu.locator('[data-hde-photo-choice="selfie"]').click();
+  const appPhotoState=await page.evaluate(appId=>({
+    app:window.HalDo.PersonalPhotoLibrary.getForApp(appId).id,
+    anatomy:window.HalDo.PersonalPhotoLibrary.getForApp('anatomy').id,
+    global:window.HalDo.PersonalPhotoLibrary.getSelected().id,
+    stored:JSON.parse(localStorage.getItem('haldo_personal_photo_app_overrides_v1')||'{}')
+  }),await win.getAttribute('data-haldo-app-key'));
+  assert.equal(appPhotoState.app,'selfie','The selected photo must apply to this app only.');
+  assert.equal(appPhotoState.anatomy,'portrait','Another app must keep its own default photo.');
+  assert.equal(appPhotoState.global,'portrait','Choosing a photo for one app must not replace the global Welcome selection.');
+  assert.equal(appPhotoState.stored['experience-layout-test'],'selfie',
+    'The selected app photo must be persisted under the per-app override key.');
+  assert.equal(await windowMenu.locator('[data-hde-photo-choice="selfie"]').getAttribute('aria-pressed'),'true');
+  await windowMenu.locator('[data-hde-photo-reset]').click();
+  assert.equal(await page.evaluate(appId=>window.HalDo.PersonalPhotoLibrary.getForApp(appId).id,await win.getAttribute('data-haldo-app-key')),'portrait');
+  await windowMenu.waitFor({state:'visible'});
+  await windowMenuButton.click();
+  await windowMenu.waitFor({state:'hidden'});
+  await windowMenuButton.click();
+  const frontMenuAction=windowMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Fenster nach vorn holen'});
+  await frontMenuAction.click();
+  await windowMenu.waitFor({state:'hidden'});
+  pass('Das App-Menü listet echte A–Z-Bereiche und Schnellaktionen, filtert die Liste, führt App-Aktionen aus und speichert persönliche Fotos pro App ohne globale Fotoänderung.');
 
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
@@ -1211,16 +1211,11 @@ try{
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
     'An app without a handler must not open a full-screen Welcome.');
   pass('Nicht implementierte Apps öffnen kein generisches Ersatz-/Begrüßungsfenster.');
-  // The A–Z Chat app ID and the sidebar Chat entry must pass through the same
-  // app-specific Welcome before reaching the canonical Chat Pro window.
+  // The OS startup Welcome has already been completed. Chat must now open
+  // directly through the canonical launcher without a second full-screen step.
   await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='chat';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('#winLayer .hdx-chat-shell').count(),0,
-    'Chat Pro must remain closed until the user confirms its app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching Chat after startup must not create another full-screen Welcome.');
   const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
   await initialChatShell.waitFor({state:'visible',timeout:15000});
   assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
@@ -2485,15 +2480,9 @@ try{
     };
     window.HalDo.Launch({id:'anatomy',n:'Farbige Anatomie Pro Max Professionell'});
   });
-  await page.waitForFunction(()=>{
-    const overlay=document.getElementById('haldo-v161-welcome');
-    return !!overlay&&overlay.dataset.haldoAppWelcome==='true'&&overlay.dataset.haldoWelcomeAppId==='anatomy';
-  },null,{timeout:10000});
-  assert.equal(await page.evaluate(()=>window.__haldoAnatomyLaunchCalls),0,
-    'The 3D Anatomy entry point must wait for the user to confirm the app Welcome.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.waitForFunction(()=>window.__haldoAnatomyLaunchCalls===1&&
-    !document.getElementById('haldo-v161-welcome'),null,{timeout:10000});
+  assert.equal(await page.locator('#haldo-v161-welcome').count(),0,
+    'Launching 3D Anatomy after OS startup must not create another full-screen Welcome.');
+  await page.waitForFunction(()=>window.__haldoAnatomyLaunchCalls===1,null,{timeout:10000});
   await page.evaluate(()=>{
     window.HalDo.Anatomy3D.open3D=window.__haldoOriginalAnatomyOpen3D;
     delete window.__haldoOriginalAnatomyOpen3D;

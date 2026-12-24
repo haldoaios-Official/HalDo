@@ -216,6 +216,22 @@
     if (!element || element.dataset.kittMounted === 'true') return;
     element.dataset.kittMounted = 'true';
     root = element;
+    var ownerWindow=root.closest('.win-pro,.window,.window-pro');
+    if(ownerWindow){
+      ownerWindow.dataset.haldoAppId=APP_ID;
+      root.dataset.haldoAppId=APP_ID;
+      if(H.Experience&&typeof H.Experience.bindWindow==='function')H.Experience.bindWindow(ownerWindow,APP_ID);
+      if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(ownerWindow,APP_ID);
+    }
+    if(H.AppMenu&&typeof H.AppMenu.register==='function'){
+      H.AppMenu.register(APP_ID,[
+        {id:'kitt-add-vehicle',label:'Fahrzeugprofil hinzufügen',category:'Fahrzeug',hint:'Öffnet das Formular für ein lokales Fahrzeugprofil.',focusSelector:'[data-vehicle-form] [name="name"]',tabSelector:'.hkitt-nav [data-tab="vehicles"]'},
+        {id:'kitt-add-service',label:'Wartungseintrag erfassen',category:'Fahrzeug',hint:'Erfasst einen lokalen Wartungsnachweis, keine Fahrzeugdiagnose.',focusSelector:'[data-service-form] [name="date"]',tabSelector:'.hkitt-nav [data-tab="service"]',isEnabled:function(){return H.CarKITT&&H.CarKITT.getVehicles().length>0;},disabledReason:'Lege zuerst ein Fahrzeugprofil an.'},
+        {id:'kitt-cyborg-friendly',label:'Cyborg: freundliche Präsenz',category:'Cyborg',targetSelector:'[data-kitt-cyborg="friendly"]',tabSelector:'.hkitt-nav [data-tab="cockpit"]',isEnabled:function(){return !!(H.AIDeviceBridge&&H.LivingIdentity);},disabledReason:'Living Identity ist aktuell nicht verfügbar.'},
+        {id:'kitt-cyborg-listening',label:'Cyborg: zuhören',category:'Cyborg',targetSelector:'[data-kitt-cyborg="listening"]',tabSelector:'.hkitt-nav [data-tab="cockpit"]',isEnabled:function(){return !!(H.AIDeviceBridge&&H.LivingIdentity);},disabledReason:'Living Identity ist aktuell nicht verfügbar.'},
+        {id:'kitt-cyborg-thinking',label:'Cyborg: denken',category:'Cyborg',targetSelector:'[data-kitt-cyborg="thinking"]',tabSelector:'.hkitt-nav [data-tab="cockpit"]',isEnabled:function(){return !!(H.AIDeviceBridge&&H.LivingIdentity);},disabledReason:'Living Identity ist aktuell nicht verfügbar.'}
+      ]);
+    }
     readState();
     root.innerHTML = styles() + '<div class="hkitt hkitt-shell"><header class="hkitt-head"><div><div class="hkitt-title">🚗 ' + APP_NAME + '</div><div class="hkitt-muted">Persönlicher Fahrzeug-Hub · HalDo AI · Jarvis · Voice · Netzwerk</div></div><span class="hkitt-pill">Lokales Browser-Profil · keine Live-Telemetrie</span></header>' +
       '<div class="hkitt-layout" data-kitt-workspace>' +

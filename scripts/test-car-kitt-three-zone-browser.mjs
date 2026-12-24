@@ -64,6 +64,29 @@ try{
   assert.equal(status.status,'inventory-only');
   assert.match(status.summary,/2 lokale Fahrzeugprofile/);
   assert.equal(await shell.locator('[data-kitt-area="navigation"] [data-tab]').count(),4);
+  const kittWindowId=await shell.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(kittWindowId,'K.I.T.T. must be owned by one shared Pro window.');
+  const kittWindow=page.locator('.win-pro[id="'+kittWindowId+'"]');
+  const kittMenuButton=kittWindow.locator('[data-hde-window-menu-button]');
+  await kittMenuButton.click();
+  const kittAppMenu=kittWindow.locator('[data-hde-window-menu-panel]');
+  await kittAppMenu.waitFor({state:'visible'});
+  assert.equal(await kittAppMenu.locator('[data-hde-menu-group="Arbeitsbereiche"] [data-hde-app-menu-item]').count(),4);
+  const vehicleMenuAction=kittAppMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Fahrzeugprofil hinzufügen'});
+  const serviceMenuAction=kittAppMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Wartungseintrag erfassen'});
+  assert.equal(await vehicleMenuAction.isDisabled(),false);
+  assert.equal(await serviceMenuAction.isDisabled(),false,
+    'The existing two vehicle profiles make the maintenance action available.');
+  assert.equal(await kittAppMenu.locator('[data-hde-menu-group="Cyborg"] [data-hde-app-menu-item]').count(),3);
+  assert.ok(await kittAppMenu.locator('[data-hde-menu-group="Fenster"] [data-hde-app-menu-item]').count()>=5,
+    'The shared app menu must expose the actual window commands available on this K.I.T.T. window.');
+  await vehicleMenuAction.click();
+  await kittAppMenu.waitFor({state:'hidden'});
+  await shell.locator('.hkitt-nav [data-tab="vehicles"]').waitFor({state:'visible'});
+  await shell.locator('.hkitt-main [data-vehicle-form] [name="name"]').waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.activeElement?.matches('.hkitt-main [data-vehicle-form] [name="name"]'),null,{timeout:5000});
+  pass('K.I.T.T. App-Menü: A–Z-Arbeitsbereiche, Fahrzeug-/Wartungsaktionen und Cyborg-Steuerung sind erreichbar; Fahrzeugprofil hinzufügen springt ins echte Formular.');
+
   pass('Car K.I.T.T. is loaded once and clearly reports local inventory only, without claiming live vehicle telemetry.');
 
   const desktop=await workspace.evaluate(node=>{
