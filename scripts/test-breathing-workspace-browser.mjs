@@ -52,13 +52,22 @@ try{
   assert.deepEqual(contract,{registry:1,dispatcher:true,handler:true,sharedMentalHealth:true,patterns:['calm','box','fourSevenEight']});
   pass('Existing breathing Registry ID and dispatcher route are retained; only one runtime identity uses the richer handler.');
   await dismissWelcome(page);
+  const appWelcomePolicy=await page.evaluate(()=>window.HalDo?.AppWelcomeRouter?.policy||'legacy-app-welcome');
   await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
-  await page.waitForFunction(()=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
-  },null,{timeout:10000});
-  await page.locator('#haldo-v161-welcome .h161-button').click();
+  if(appWelcomePolicy!=='os-startup-only'){
+    await page.waitForFunction(()=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
+    },null,{timeout:10000});
+    await page.locator('#haldo-v161-welcome .h161-button').click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
   let root=page.locator('[data-breathing-root]').last();
+  await root.waitFor({state:'visible',timeout:10000});
+  if(appWelcomePolicy==='os-startup-only'){
+    assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+      'Launching the breathing app after OS startup must open the workspace directly.');
+  }
   await root.waitFor({state:'visible',timeout:10000});
   const rootId=await root.getAttribute('id');
   await page.waitForFunction(id=>document.getElementById(id)?.dataset.breathingReady==='true',rootId,{timeout:5000});
@@ -122,16 +131,22 @@ try{
   // intentional startup priority for a broken persistence/reopen route.
   await dismissWelcome(page);
   await page.evaluate(()=>window.HalDo.Launch({id:'breathing'}));
-  await page.waitForFunction(()=>{
-    const node=document.getElementById('haldo-v161-welcome');
-    return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('[data-breathing-root]').count(),0,
-    'The relaunched breathing workspace must remain closed until its own app Welcome is confirmed.');
-  await page.locator('#haldo-v161-welcome .h161-button').click();
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  if(appWelcomePolicy!=='os-startup-only'){
+    await page.waitForFunction(()=>{
+      const node=document.getElementById('haldo-v161-welcome');
+      return !!node&&node.dataset.haldoAppWelcome==='true'&&node.dataset.haldoWelcomeAppId==='breathing';
+    },null,{timeout:10000});
+    assert.equal(await page.locator('[data-breathing-root]').count(),0,
+      'The relaunched breathing workspace must remain closed until its legacy app Welcome is confirmed.');
+    await page.locator('#haldo-v161-welcome .h161-button').click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
   root=page.locator('[data-breathing-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
+  if(appWelcomePolicy==='os-startup-only'){
+    assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
+      'Reloading and reopening the breathing app must not create another full-screen welcome.');
+  }
   assert.equal(await root.locator('[data-breathing-pattern]').inputValue(),'calm');
   assert.equal(await root.locator('[data-breathing-cycles]').inputValue(),'1');
   assert.match(await root.locator('[data-breathing-history]').innerText(),/Ruhige Atmung/);
