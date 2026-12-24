@@ -618,6 +618,7 @@ try{
       '<nav role="tablist" aria-label="Test-Arbeitsbereiche">'+
       '<button type="button" role="tab" data-tab="dashboard" aria-selected="true">Übersicht</button>'+
       '<button type="button" role="tab" data-tab="settings" aria-selected="false">Einstellungen</button></nav>'+
+      '<section><h3>Projektwerkzeuge</h3><button type="button" id="auto-discovered-menu-action">Auto-entdeckte Aktion</button></section>'+
       '<button type="button" data-hde-app-menu-item data-hde-app-menu-section="Testaktionen" data-hde-app-menu-label="Testaktion ausführen">Aktion</button>'+
       '<button type="button" data-hde-app-menu-item data-hde-app-menu-section="Testaktionen" data-hde-app-menu-label="Nicht verfügbar" disabled>Deaktiviert</button>'+
       '<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540});
@@ -625,6 +626,7 @@ try{
     node.querySelector('[data-tab="dashboard"]').addEventListener('click',()=>window.__haldoMenuSelected='dashboard');
     node.querySelector('[data-tab="settings"]').addEventListener('click',()=>window.__haldoMenuSelected='settings');
     node.querySelector('[data-hde-app-menu-label="Testaktion ausführen"]').addEventListener('click',()=>window.__haldoMenuActionCalls=(window.__haldoMenuActionCalls||0)+1);
+    node.querySelector('#auto-discovered-menu-action').addEventListener('click',()=>window.__haldoAutoMenuActionCalls=(window.__haldoAutoMenuActionCalls||0)+1);
     return id;
   });
   const win=page.locator('#'+testWindowId);
@@ -663,7 +665,10 @@ try{
   assert.equal(await windowMenu.locator('[data-hde-menu-search]').count(),1);
   assert.match(await windowMenu.innerText(),/Willkommen bei Experience Layout Test/);
   assert.equal(await windowMenu.locator('[data-hde-menu-kind="navigation"]').count(),2);
-  assert.equal(await windowMenu.locator('[data-hde-menu-kind="action"]').count(),2);
+  assert.equal(await windowMenu.locator('[data-hde-menu-kind="action"]').count(),3,
+    'The menu must include explicitly registered and automatically discovered meaningful app actions.');
+  assert.equal(await windowMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Auto-entdeckte Aktion'}).count(),1,
+    'Legacy buttons with a meaningful label must be discovered without adding a second app menu implementation.');
   assert.ok(await windowMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Nicht verfügbar'}).isDisabled());
   const menuPhoto=windowMenu.locator('[data-hde-menu-photo-select]');
   assert.equal(await menuPhoto.locator('option').count(),4,'The per-app menu must show all four authorized personal-photo views.');
@@ -683,6 +688,12 @@ try{
   await reopenedMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Testaktion ausführen'}).click();
   assert.equal(await page.evaluate(()=>window.__haldoMenuActionCalls),1,
     'The app menu must route through the original action element instead of copying its behavior.');
+  await windowMenuButton.click();
+  const automaticMenu=win.locator('[data-hde-window-menu-panel]');
+  await automaticMenu.waitFor({state:'visible'});
+  await automaticMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Auto-entdeckte Aktion'}).click();
+  assert.equal(await page.evaluate(()=>window.__haldoAutoMenuActionCalls),1,
+    'Automatic discovery must invoke the original legacy button and preserve its original handler.');
   await windowMenuButton.click();
   await windowMenu.waitFor({state:'visible'});
   await windowMenu.locator('[data-hde-menu-kind="window"][data-hde-window-action="front"]').click();
