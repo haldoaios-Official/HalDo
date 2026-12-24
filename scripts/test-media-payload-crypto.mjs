@@ -143,7 +143,7 @@ assert.throws(() => parseMediaPayloadKeyring(JSON.stringify({ 'bad version': enc
 assert.throws(() => parseMediaPayloadKeyring(JSON.stringify([])));
 
 // Envelope and payload bounds are enforced before cryptographic work.
-assert.throws(() => encryptMediaRequestPayload({
+await assert.rejects(() => encryptMediaRequestPayload({
   payload: 'x'.repeat(MEDIA_PAYLOAD_CRYPTO_CONTRACT.maxPayloadBytes + 1),
   context, keyVersion: 'v1', keyring, cryptoImpl
 }), RangeError);
