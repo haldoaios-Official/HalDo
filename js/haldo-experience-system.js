@@ -507,7 +507,8 @@
   }
 
   function menuAppId(win) {
-    return normalizeAppKey(win && (win.dataset.haldoAppId || win.dataset.appId || win.dataset.app) || appKeyForWindow(win));
+    var key=normalizeAppKey(win && (win.dataset.haldoAppId || win.dataset.appId || win.dataset.app) || appKeyForWindow(win));
+    return key.replace(/^window:/,"");
   }
   function menuText(value) {
     return String(value == null ? "" : value).replace(/\s+/g," ").trim().slice(0,100);
