@@ -481,12 +481,14 @@ function consumerOptions(provider, extra = {}) {
   assert.ok(job.provider_submission_started_at_ms);
   assert.equal(job.processing_lease_token_hash, null);
   assert.equal(harness.outbox.length, 1, "The next poll must be durably queued.");
-  const claimSql = harness.calls.find(call =>
-    call.kind === "run" && call.sql.includes("SET status = CASE WHEN status = 'queued'")
+  const claimBatch = harness.calls.find(call =>
+    call.kind === "batch" && call.sql.some(sql => sql.includes("SET status = CASE WHEN status = 'queued'"))
   );
-  assert.ok(claimSql);
-  assert.match(claimSql.sql, /provider_connections/);
-  assert.match(claimSql.sql, /consents/);
+  assert.ok(claimBatch);
+  const claimSql = claimBatch.sql.find(sql => sql.includes("SET status = CASE WHEN status = 'queued'"));
+  assert.match(claimSql, /provider_connections/);
+  assert.match(claimSql, /consents/);
+  assert.match(claimSql, /consumed_at_ms IS NULL/);
 }
 
 // A revoked consent between initial lookup and the final pre-submit check blocks
