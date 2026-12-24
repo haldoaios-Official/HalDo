@@ -578,7 +578,7 @@ try{
 
   const testWindowId=await page.evaluate(()=>{
     const id=window.HalDo.Win.open('Experience Layout Test',
-      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
+      '<div style="min-height:500px"><nav aria-label="Testbereiche" role="tablist"><button type="button" role="tab" data-tab="overview">Übersicht</button><button type="button" role="tab" data-tab="details">Details</button></nav><button type="button" data-tab="extra">Weitere Bereiche</button><button type="button" id="hde-menu-test-auto-action">Automatische Aktion ausführen</button><fieldset disabled><button type="button" id="hde-menu-test-fieldset-disabled">Gesperrte Formularaktion</button></fieldset><button type="button" id="hde-menu-test-action" data-hde-menu-label="Testaktion ausführen" data-hde-menu-category="Schnellaktionen">Testaktion</button></div>',
       {w:650,h:540});
     const node=document.getElementById(id);
     node.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{node.dataset.activeTab=button.dataset.tab;}));
@@ -637,6 +637,11 @@ try{
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Testaktion ausführen')));
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Automatische Aktion ausführen')),
     'Visible labelled app buttons must be discovered even without manual data-hde-menu-label registration.');
+  assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Gesperrte Formularaktion')),
+    'A disabled real action must remain discoverable with its unavailable state.');
+  const disabledFieldsetAction=windowMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Gesperrte Formularaktion'});
+  assert.equal(await disabledFieldsetAction.isDisabled(),true,
+    'Native disabled fieldset semantics must prevent a nested action from appearing executable.');
   assert.ok(menuItemsBeforeFilter.some(label=>label.includes('Fenster nach vorn holen')));
   await windowMenu.locator('[data-hde-menu-search]').fill('Automatische Aktion ausführen');
   assert.equal(await windowMenu.locator('[data-hde-app-menu-item]:visible').count(),1,
