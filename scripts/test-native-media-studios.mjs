@@ -362,6 +362,15 @@ try {
   assert.equal(savedSongDraft.autoArrange,true);
   assert.ok(savedSongDraft.instruments.includes('tembur'));
   const localTonePlanNode=musicRoot.locator('[data-local-synth-plan]');
+  const selectOnlySongInstrument=async function(id){
+    const checkedIds=await musicRoot.locator('[data-song-instrument]:checked').evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute('data-song-instrument')).filter(Boolean)
+    );
+    for(const checkedId of checkedIds){
+      await musicRoot.locator('[data-song-instrument="'+checkedId+'"]').uncheck();
+    }
+    await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  };
   assert.equal(await localTonePlanNode.isVisible(),true,'The local synth profile must be visible in the Song Composer.');
   assert.equal((await localTonePlanNode.textContent()).includes('var localTonePlan'),false,
     'Executable tone-plan code must never leak into the rendered HTML.');
@@ -399,7 +408,41 @@ try {
   await musicRoot.locator('[data-song-instrument="tabla"]').uncheck();
   await musicRoot.locator('[data-song-instrument="daf"]').check();
   assert.equal(await localTonePlanNode.getAttribute('data-local-percussion-kind'),'frame-drum');
-  pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; Melodie- und Drumfamilien steuern unterschiedliche Synth-Wellenformen, Filter und Hüllkurven; ohne Backend bleiben KI-Schaltflächen gesperrt.');
+
+  await selectOnlySongInstrument('accordion');
+  let selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'free-reed',instrument:'accordion'},
+    'Accordion must use its dedicated free-reed synth profile.');
+  await selectOnlySongInstrument('melodeon');
+  selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'free-reed',instrument:'melodeon'},
+    'Melodeon must share the free-reed family without being treated as a plucked string.');
+
+  for(const id of ['crwth','rabab','viol']){
+    await selectOnlySongInstrument(id);
+    selectedTone=await localTonePlanNode.evaluate(node=>({
+      family:node.getAttribute('data-local-lead-family'),
+      instrument:node.getAttribute('data-local-lead-instrument')
+    }));
+    assert.deepEqual(selectedTone,{family:'bowed',instrument:id},
+      id+' must use the bowed-string synth family.');
+  }
+  await selectOnlySongInstrument('trutruca');
+  selectedTone=await localTonePlanNode.evaluate(node=>({
+    family:node.getAttribute('data-local-lead-family'),
+    instrument:node.getAttribute('data-local-lead-instrument')
+  }));
+  assert.deepEqual(selectedTone,{family:'wind',instrument:'trutruca'},
+    'Trutruca must use the wind-synth family, not the generic fallback.');
+  await selectOnlySongInstrument('tembur');
+  for(const id of ['daf','duduk'])await musicRoot.locator('[data-song-instrument="'+id+'"]').check();
+  pass('Music Studio: Instrumente A–Z steuern geprüfte plucked, bowed, free-reed, wind, keys und percussion Synth-Familien; MIDI/Browser-Ausgaben bleiben als Näherungen gekennzeichnet.');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
