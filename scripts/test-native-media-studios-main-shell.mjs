@@ -886,7 +886,7 @@ try {
   await videoAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.querySelectorAll('.hdvs-root #hdvs-clips .hdvs-clip').length===2,null,{timeout:5000});
   const splitSegments=await videoRoot.locator('.hdvs-clip').evaluateAll(rows=>rows.map(row=>({
-    name:(row.querySelector('.hdvs-clipname')?.textContent||'').replace(/^\\d+\\.\\s*/,'').trim(),
+    name:(row.querySelector('.hdvs-clipname')?.textContent||'').replace(/^\d+\.\s*/,'').trim(),
     start:Number(row.querySelector('[data-trim="start"]')?.value),
     end:Number(row.querySelector('[data-trim="end"]')?.value),
     volume:Number(row.querySelector('[data-audio="volume"]')?.value),
@@ -909,8 +909,27 @@ try {
   const splitProjectPath=await splitProjectDownload.path();
   const splitProject=JSON.parse(await fs.readFile(splitProjectPath,'utf8'));
   assert.equal(splitProject.clips.length,2,'Project JSON must preserve both split segments.');
+  assert.ok(splitProject.clips[0].sourceId,'The exported project must retain the source-group key for split segments.');
+  assert.equal(splitProject.clips[0].sourceId,splitProject.clips[1].sourceId,
+    'Both halves must reference the same relinkable source group.');
   assert.ok(Math.abs(splitProject.clips[0].end-splitProject.clips[1].start)<0.02,
     'Saved project clip boundaries must preserve the contiguous split.');
+
+  // Reload the JSON project and relink both halves by importing the original
+  // source file only once. The shared source-group identifier must restore both.
+  await videoRoot.locator('#hdvs-project-file').setInputFiles({
+    name:'haldo-split-project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(splitProject))
+  });
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Projekt geöffnet.'}).waitFor();
+  assert.equal(await videoRoot.locator('.hdvs-missing').count(),2,
+    'Opening the split project must request the original source for both segments.');
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-valid-test-video.webm',mimeType:'video/webm',buffer:videoFixtureBytes
+  });
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hdvs-root')).at(-1)?.querySelectorAll('.hdvs-missing').length===0,
+    null,{timeout:15000});
+  assert.equal(await videoRoot.locator('.hdvs-clip').count(),2,
+    'Relinking one source file must restore both split segments, without duplicating timeline entries.');
 
   // Verify that the real WebM renderer exports both halves in order, not only
   // the currently selected segment.
