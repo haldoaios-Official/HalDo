@@ -379,7 +379,7 @@
       }
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
+      var tab=state.selected==='song'?'song':'sequencer',audio=null,graph=null,playing=false,generatedSongPerforming=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -1146,18 +1146,26 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
         });
         return duration;
       }
+      function generatedSongClipIsInArrangement(){
+        var song=state.songDraft||{},assetId=String(song.lastGeneratedAudioAssetId||'');
+        return song.lastMode==='ai-audio'&&!!assetId&&Array.isArray(state.audioClips)&&state.audioClips.some(function(clip){return clip.assetId===assetId;});
+      }
       function stop(){
         playing=false;if(timer){clearInterval(timer);timer=null;}if(raf){cancelAnimationFrame(raf);raf=0;}if(playBtn)playBtn.textContent='▶ Wiedergabe';
         if(audio){var old=audio;audio=null;graph=null;try{old.close();}catch(e){}}
+        if(generatedSongPerforming&&H.LivingAvatar&&typeof H.LivingAvatar.setState==='function')H.LivingAvatar.setState('idle');
+        generatedSongPerforming=false;
         say('Wiedergabe gestoppt.');
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die lokale Musikwiedergabe wurde gestoppt.'});
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die Musikwiedergabe wurde gestoppt; der persönliche Foto-Performer ist wieder bereit.'});
       }
       async function start(){
         if(playing)return;
         var AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Dieser Browser unterstützt Web Audio nicht.');return;}
         try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);await loadAudioClipBuffers(audio);if(audio.state==='suspended')await audio.resume();}catch(e){if(audio){try{audio.close();}catch(ignore){}audio=null;graph=null;}say('Audio konnte nicht gestartet werden: '+e.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:e.message});return;}
         playing=true;step=0;var interval=(60/state.bpm)/4,started=audio.currentTime+.04;
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','playing',{detail:state.projectName+' · '+state.bpm+' BPM · lokaler Sequencer'});
+        generatedSongPerforming=generatedSongClipIsInArrangement();
+        if(generatedSongPerforming&&H.LivingAvatar&&typeof H.LivingAvatar.setState==='function')H.LivingAvatar.setState('performing');
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',generatedSongPerforming?'performing':'playing',{detail:generatedSongPerforming?'Dein gespeicherter generierter Song wird jetzt über das Arrangement abgespielt. Der persönliche Foto-Performer begleitet die echte Audiospur.':state.projectName+' · '+state.bpm+' BPM · lokaler Sequencer'});
         if(playBtn)playBtn.textContent='⏸ Pause';
         var arrangementBars=state.arrangement.length;
         var arrangementDuration=getArrangementDurationSeconds(),patternLoopDuration=interval*16*arrangementBars,longForm=arrangementDuration>patternLoopDuration+.05;
