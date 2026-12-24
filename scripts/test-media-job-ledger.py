@@ -231,7 +231,7 @@ def main():
     create_job(db, "job-consumer-lease", b"q" * 32, now + 30)
     expect_integrity_error(
         db,
-        "UPDATE media_generation_jobs SET processing_lease_owner='consumer-1' WHERE job_id='job-consumer-lease'"
+        "UPDATE media_generation_jobs SET processing_lease_token_hash=NULL WHERE job_id='job-consumer-lease'"
     )
     db.execute(
         """UPDATE media_generation_jobs
