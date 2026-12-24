@@ -61,10 +61,6 @@ assert.match(welcome, /voice\.speak\(buildWelcomeSpeech\(\)\)/,
   'The welcome voice action must use the existing shared Voice Hub rather than another TTS engine.');
 assert.match(welcome, /H\.VoiceHub\.stop\(\)/,
   'The welcome voice action must be stoppable through the shared Voice Hub.');
-assert.match(motion, /"portrait actions"/,
-  'The welcome action row must remain in the shared desktop grid.');
-assert.match(motion, /"actions"/,
-  'The spoken greeting action row must remain in the mobile welcome grid.');
 assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
@@ -104,6 +100,10 @@ assert.ok(welcome.includes('if(skipEl)skipEl.disabled=true;')&&welcome.includes(
 
 
 const motion = read('js/haldo-welcome-motion.js');
+assert.match(motion, /"portrait actions"/,
+  'The welcome action row must remain in the shared desktop grid.');
+assert.match(motion, /"actions"/,
+  'The spoken greeting action row must remain in the mobile welcome grid.');
 assert.ok(motion.includes('grid-template-areas:')&&motion.includes('"brand brand"')&&motion.includes('"portrait tawusi"'),
   'The existing shared Welcome motion module must provide the modern desktop split composition.');
 assert.ok(motion.includes('@media(max-width:920px)')&&motion.includes('grid-template-columns:minmax(0,1fr)')&&motion.includes('"portrait"'),
