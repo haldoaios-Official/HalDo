@@ -634,7 +634,7 @@
     /* Every real app tab exposed by the app's own navigation becomes a menu
        destination. We do not invent entries for unavailable or empty views. */
     Array.prototype.forEach.call(win.querySelectorAll("[data-tab], [role='tab']"), function(node) {
-      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
       push({
         id:"tab:" + (node.getAttribute("data-tab") || node.id || menuText(node.textContent)),
         label:node.getAttribute("data-hde-menu-label") || node.getAttribute("aria-label") || node.title || node.textContent,
@@ -646,7 +646,7 @@
 
     /* App modules can mark genuine quick actions in their rendered workspace. */
     Array.prototype.forEach.call(win.querySelectorAll("[data-hde-menu-label]"), function(node) {
-      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
       var style=window.getComputedStyle(node);
       var visible=style.display!=="none"&&style.visibility!=="hidden"&&!node.hidden&&
         !menuNodeInAriaHiddenRegion(win,node)&&node.getClientRects().length>0;
@@ -665,7 +665,7 @@
 
     /* Cross-rail context links remain reachable without duplicating their UI. */
     Array.prototype.forEach.call(win.querySelectorAll("[data-context-tab]"), function(node) {
-      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
       push({
         id:"context:" + (node.getAttribute("data-context-tab") || menuText(node.textContent)),
         label:node.getAttribute("aria-label") || node.title || node.textContent,
@@ -681,7 +681,7 @@
        A hidden target is included only when a real ARIA/data-tab control can
        reveal its panel; unrelated hidden or inaccessible actions stay out. */
     Array.prototype.forEach.call(win.querySelectorAll("button,[role='button']"), function(node) {
-      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel]")) return;
+      if (node.closest("[data-hde-window-menu-panel],[data-hde-app-settings-panel],[data-hde-menu-ignore]")) return;
       if (node.matches("[data-tab],[role='tab'],[data-hde-window-menu-button],[data-hde-app-settings-button],[data-haldo-window-maximize],[data-act='min'],[data-act='maximize'],[data-act='close'],.hde-window-menu-button,.wc-min,.wc-max,.wc-close,.win-btn.min,.win-btn.max,.win-btn.close")) return;
       if (entries.some(function(entry) {
         return entry.target===node||entry.tabTarget===node||entry.focusTarget===node;
