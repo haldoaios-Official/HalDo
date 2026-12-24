@@ -266,11 +266,14 @@ function createHalDoMusicBridgeServer(options = {}) {
       });
       if (response.ok) {
         const payload = await response.json();
-        audioReady = true;
-        aceStep = payload && typeof payload === 'object' ? {
-          status: safeString(payload.status, 80, 'available'),
-          version: safeString(payload.version, 80)
-        } : null;
+        if (payload && (payload.code === undefined || Number(payload.code) === 200) && !payload.error) {
+          const detail = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+          audioReady = true;
+          aceStep = {
+            status: safeString(detail.status, 80, 'available'),
+            version: safeString(detail.version, 80)
+          };
+        }
       }
     } catch {}
     const lyricsConfigured = !!(lyricsBase && lyricsModel);
@@ -286,8 +289,9 @@ function createHalDoMusicBridgeServer(options = {}) {
           redirect: 'error'
         });
         if (response.ok) {
-          await response.json();
-          lyricsReady = true;
+          const payload = await response.json();
+          lyricsReady = !!(payload && !payload.error &&
+            (payload.code === undefined || Number(payload.code) === 200));
         }
       } catch {}
     }
