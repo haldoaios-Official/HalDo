@@ -5,14 +5,14 @@
     "commit": "1c01d5e72f796d5f5891ea5ee785e1df102c04b9",
     "ref": "main"
   },
-  "fileCount": 1068,
+  "fileCount": 1067,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 150,
     "documentation": 98,
     "loaded-in-shell": 48,
-    "repository-source": 177,
+    "repository-source": 176,
     "asset-unverified": 554,
     "standalone-entry": 23,
     "main-entry": 1,
@@ -6199,13 +6199,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 14737
-    },
-    {
-      "path": "project-catalog.json",
-      "type": "Repository-Datei",
-      "area": "Repository und Konfiguration",
-      "status": "repository-source",
-      "size": 213226
     },
     {
       "path": "projekte.js",
