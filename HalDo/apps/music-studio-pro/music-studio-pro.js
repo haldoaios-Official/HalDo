@@ -87,9 +87,10 @@
   function localInstrumentFamily(item){
     if(!item)return 'generic';
     var source=(String(item.id||'')+' '+String(item.name||'')+' '+String(item.family||'')).toLocaleLowerCase();
+    if(/akkordeon|accordion|melodeon|handzuginstrument|knopfakkordeon|freireed|free-reed/.test(source))return 'free-reed';
     if(/piano|klavier|tasten|keyboard|hackbrett|psalterium|holzstabspiel|marimba|xylophon/.test(source))return 'keys';
-    if(/streich|geige|violin|fiedel|gamben|erhu|haegeum|gadulka|kemen/.test(source))return 'bowed';
-    if(/flöte|flute|rohrblatt|oboe|schalmei|klarinette|duduk|qern/.test(source))return 'wind';
+    if(/gestrich|streich|geige|violin|fiedel|gamben|crwth|rabab|erhu|haegeum|gadulka|kemen|viol/.test(source))return 'bowed';
+    if(/flöte|flute|rohrblatt|oboe|schalmei|klarinette|duduk|qern|trutruca|naturblasinstrument/.test(source))return 'wind';
     if(/trommel|schlagzeug|percussion|drum|darbuk/.test(source))return 'percussion';
     if(/bass/.test(source))return 'bass';
     if(/laute|zither|saiten|harfe|gitarre|oud|saz|tanb|temb|dutar|sitar|vina|veena|lamellophon|musikbogen/.test(source))return 'plucked';
@@ -101,6 +102,7 @@
       waveform:'triangle',cutoff:3200,attack:.012,sustain:.36,decayPoint:.55,vibratoHz:0,vibratoDepth:0,label:'generische HalDo-Synthese'};
     if(family==='plucked')Object.assign(spec,{waveform:'triangle',cutoff:2450,attack:.003,sustain:.11,decayPoint:.42,label:'gezupfte Synth-Näherung'});
     else if(family==='bowed')Object.assign(spec,{waveform:'sawtooth',cutoff:1850,attack:.055,sustain:.72,decayPoint:.88,vibratoHz:5.1,vibratoDepth:2.5,label:'gestrichene Synth-Näherung'});
+    else if(family==='free-reed')Object.assign(spec,{waveform:'square',cutoff:2350,attack:.022,sustain:.64,decayPoint:.82,vibratoHz:4.2,vibratoDepth:1.2,label:'Freireed-Synth-Näherung'});
     else if(family==='wind')Object.assign(spec,{waveform:'sine',cutoff:2850,attack:.035,sustain:.58,decayPoint:.86,vibratoHz:4.7,vibratoDepth:1.8,label:'Bläser-Synth-Näherung'});
     else if(family==='keys')Object.assign(spec,{waveform:'triangle',cutoff:3650,attack:.004,sustain:.22,decayPoint:.62,label:'Tasten-Synth-Näherung'});
     else if(family==='bass')Object.assign(spec,{waveform:'sawtooth',cutoff:900,attack:.008,sustain:.48,decayPoint:.78,label:'Bass-Synth-Näherung'});
@@ -128,7 +130,7 @@
     var selectedIds=Array.isArray(draft&&draft.instruments)?draft.instruments:[];
     var selected=selectedIds.map(function(id){return (MUSIC_CATALOG.instruments||[]).find(function(item){return item.id===id;})||null;}).filter(Boolean);
     var melodic=selected.filter(function(item){return !['percussion','generic'].includes(localInstrumentFamily(item));});
-    var rolePriority={plucked:0,bowed:1,wind:2,keys:3,electronic:4,bass:5};
+    var rolePriority={plucked:0,bowed:1,'free-reed':2,wind:3,keys:4,electronic:5,bass:6};
     melodic.sort(function(a,b){return (rolePriority[localInstrumentFamily(a)]==null?9:rolePriority[localInstrumentFamily(a)])-(rolePriority[localInstrumentFamily(b)]==null?9:rolePriority[localInstrumentFamily(b)]);});
     var first=melodic[0]||null,second=melodic[1]||first;
     var bass=selected.find(function(item){return localInstrumentFamily(item)==='bass';})||null;
@@ -1194,11 +1196,13 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
               tembur:[24,'Nylon Guitar'],tanbur:[24,'Nylon Guitar'],dutar:[24,'Nylon Guitar'],
               saz:[24,'Nylon Guitar'],oud:[24,'Nylon Guitar'],guitar:[24,'Nylon Guitar'],
               harp:[46,'Orchestral Harp'],koto:[107,'Koto'],shamisen:[106,'Shamisen'],pipa:[105,'Banjo'],
-              violin:[40,'Violin'],erhu:[40,'Violin'],gadulka:[40,'Violin'],
-              cello:[42,'Cello'],strings:[48,'String Ensemble'],
+              violin:[40,'Violin'],erhu:[40,'Violin'],gadulka:[40,'Violin'],rabab:[40,'Violin'],
+              crwth:[110,'Fiddle'],viol:[41,'Viola'],cello:[42,'Cello'],strings:[48,'String Ensemble'],
+              accordion:[21,'Accordion'],melodeon:[21,'Accordion'],
               duduk:[68,'Oboe'],qernete:[68,'Oboe'],'duduk-balkan':[74,'Recorder'],
-              flute:[73,'Flute'],ney:[75,'Pan Flute'],nay:[75,'Pan Flute'],shabbaba:[73,'Flute'],
-              zurna:[68,'Oboe'],synth:[81,'Saw Lead'],bass:[32,'Acoustic Bass']
+              flute:[73,'Flute'],hulusi:[73,'Flute'],ney:[75,'Pan Flute'],nay:[75,'Pan Flute'],shabbaba:[73,'Flute'],
+              hichiriki:[68,'Oboe'],miṭbadj:[71,'Clarinet'],sipsi:[68,'Oboe'],
+              zurna:[68,'Oboe'],trutruca:[57,'Trombone'],synth:[81,'Saw Lead'],bass:[32,'Acoustic Bass']
             };
             var selected=map[id];
             if(selected)return {program:selected[0],name:selected[1],instrumentId:id,approximation:true};
