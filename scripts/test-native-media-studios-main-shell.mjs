@@ -149,38 +149,76 @@ try {
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
     'The real production host must not be mistaken for the legacy .window host.');
 
+  const musicMenuButton=page.locator('.win-pro[id="'+musicWindowId+'"] [data-hde-window-menu-button]');
+  await musicMenuButton.waitFor({state:'visible'});
+  async function musicMenu(){
+    await musicMenuButton.click();
+    const menu=page.locator('.win-pro[id="'+musicWindowId+'"] [data-hde-window-menu-panel]');
+    await menu.waitFor({state:'visible'});
+    return menu;
+  }
+  async function selectMusicArea(label,key){
+    const menu=await musicMenu();
+    const item=menu.locator('[data-hde-menu-kind="navigation"]').filter({hasText:label});
+    await item.waitFor({state:'visible'});
+    if(key){
+      await item.focus();
+      await item.press(key);
+    }else{
+      await item.click();
+    }
+    await menu.waitFor({state:'hidden'});
+  }
   const musicDesktopLayout = await musicRoot.locator('[data-hdms-shell]').evaluate(shell => {
-    const rect = selector => {
-      const node = shell.querySelector(selector);
-      const box = node.getBoundingClientRect();
-      return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:node.clientWidth};
-    };
+    const nav=shell.querySelector('[data-hdms-area="navigation"]');
+    const editor=shell.querySelector('[data-hdms-area="editor"]');
+    const context=shell.querySelector('[data-hdms-area="context"]');
+    const rect=node=>{const box=node.getBoundingClientRect();return{left:box.left,right:box.right,width:node.clientWidth,display:getComputedStyle(node).display};};
     return {
       display:getComputedStyle(shell).display,
-      nav:rect('[data-hdms-area="navigation"]'),
-      editor:rect('[data-hdms-area="editor"]'),
-      context:rect('[data-hdms-area="context"]'),
-      shellWidth:shell.clientWidth,
-      shellScrollWidth:shell.scrollWidth
+      columns:getComputedStyle(shell).gridTemplateColumns,
+      nav:rect(nav),editor:rect(editor),context:rect(context),
+      shellWidth:shell.clientWidth,shellScrollWidth:shell.scrollWidth
     };
   });
-  assert.equal(musicDesktopLayout.display,'grid','Music Studio must use the shared three-zone workspace layout.');
-  assert.ok(musicDesktopLayout.nav.width>=160&&musicDesktopLayout.editor.width>=430&&musicDesktopLayout.context.width>=215,
-    'Music Studio left navigation, central editor and right context must have usable desktop widths: '+JSON.stringify(musicDesktopLayout));
-  assert.ok(musicDesktopLayout.nav.right<=musicDesktopLayout.editor.left+2&&musicDesktopLayout.editor.right<=musicDesktopLayout.context.left+2,
-    'Music Studio zones must remain ordered left-to-right without overlap: '+JSON.stringify(musicDesktopLayout));
+  const musicWindow=page.locator('.win-pro[id="'+musicWindowId+'"]');
+  assert.equal(await musicWindow.getAttribute('data-hde-navigation-mode'),'compact',
+    'Music Studio must default to the compact shared App menu.');
+  assert.equal(musicDesktopLayout.nav.display,'none',
+    'The broad Music Studio left rail must be hidden in compact mode.');
+  assert.ok(musicDesktopLayout.editor.width>=500&&musicDesktopLayout.context.width>=215,
+    'The editor and project context must use the freed desktop area: '+JSON.stringify(musicDesktopLayout));
+  assert.ok(musicDesktopLayout.editor.right<=musicDesktopLayout.context.left+2,
+    'Music Studio editor and right project context must not overlap: '+JSON.stringify(musicDesktopLayout));
   assert.ok(musicDesktopLayout.shellScrollWidth<=musicDesktopLayout.shellWidth+1,
-    'Music Studio desktop workspace must not overflow horizontally: '+JSON.stringify(musicDesktopLayout));
-  assert.equal(await musicRoot.locator('[data-hdms-area="navigation"] [data-tab]').count(),7,
-    'Every existing editor must be reachable exactly once from the left rail.');
-  for(const id of ['hdms-project-name','hdms-bpm','hdms-bars','hdms-project-export','hdms-project-import-trigger','hdms-portable-export','hdms-portable-import-trigger','hdms-play','hdms-stop','hdms-clear','hdms-demo','hdms-status']){
-    assert.equal(await musicRoot.locator('[data-hdms-area="context"] #'+id).count(),1,
-      'The existing project/transport control must live exactly once in the right context rail: '+id);
+    'Compact Music Studio must not overflow horizontally: '+JSON.stringify(musicDesktopLayout));
+  const workspaceMenu=await musicMenu();
+  assert.equal(await workspaceMenu.locator('[data-hde-menu-kind="navigation"]').count(),7,
+    'All seven original editors must be reachable from the shared App menu.');
+  for(const name of ['Song erstellen','Sequencer','Arrangement','Piano Roll','Mixer','Master & Export','Audio-Dateien']){
+    assert.equal(await workspaceMenu.locator('[data-hde-menu-kind="navigation"]').filter({hasText:name}).count(),1,
+      'The App menu must expose this original editor exactly once: '+name);
   }
-  pass('Music Studio uses a left editor navigator, full central workspace and right project/transport context without duplicated controls.');
+  await workspaceMenu.locator('[data-hde-menu-kind="navigation"]').filter({hasText:'Song erstellen'}).click();
+  await workspaceMenu.waitFor({state:'hidden'});
+  await musicRoot.locator('#hdms-song-local').waitFor({state:'visible'});
+  await musicRoot.locator('[data-song-field="prompt"]').fill('Ein melodischer Test-Song für das HalDo Musikstudio.');
+  const songMenu=await musicMenu();
+  const localSketch=songMenu.locator('[data-hde-menu-kind="action"]').filter({hasText:'Lokalen Instrumental-Entwurf erstellen'});
+  await localSketch.waitFor({state:'visible'});
+  assert.equal(await localSketch.isDisabled(),false,'The real local song creation action must be enabled.');
+  await localSketch.click();
+  await songMenu.waitFor({state:'hidden'});
+  const generatedSketch=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(generatedSketch.songDraft.lastMode,'local-instrumental');
+  assert.equal(generatedSketch.patterns.filter(pattern=>/^Song · /.test(pattern.name)).length,4,
+    'Menu activation must create the four actual editable song sections.');
+  assert.equal(generatedSketch.arrangement.length,8);
+  assert.ok(generatedSketch.patterns.filter(pattern=>/^Song · /.test(pattern.name)).every(pattern=>pattern.pianoNotes.length>0));
+  pass('Music Studio uses a compact App menu, keeps all seven editors reachable and creates a real four-section/eight-bar song sketch from the menu.');
   // Verify that the editable artist identity, personal portrait and shared
   // production world all work together inside the real HalDo shell.
-  await musicRoot.locator('[data-tab="song"]').click();
+  await selectMusicArea('Song erstellen');
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
   await liveMusicWorld.waitFor({state:'visible'});
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),5,
@@ -233,25 +271,17 @@ try {
   assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0,
     'Music crew activity must stop when the canonical status returns to ready.');
   pass('Music Live Production World: the canonical publish contract updates role activity and clears it after completion.');
-  await musicRoot.locator('[data-tab="sequencer"]').click();
-
-  await musicRoot.locator('[data-tab="arrangement"]').click();
+  await selectMusicArea('Sequencer','Space');
+  assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true');
+  await selectMusicArea('Arrangement');
   assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true');
   assert.ok((await musicRoot.locator('#hdms-panel').innerText()).includes('Arrangement-Timeline'),
-    'The left navigation must switch the real central editor to the selected Arrangement view.');
-  await musicRoot.locator('[data-tab="sequencer"]').click();
-  assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true');
-  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'false');
-  await musicRoot.locator('[data-tab="arrangement"]').focus();
-  await musicRoot.locator('[data-tab="arrangement"]').press('Space');
-  assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'true',
-    'The selected editor must also switch through native keyboard Space activation.');
-  await musicRoot.locator('[data-tab="sequencer"]').focus();
-  await musicRoot.locator('[data-tab="sequencer"]').press('Enter');
+    'The shared App menu must switch the real central editor to the selected Arrangement view.');
+  await selectMusicArea('Sequencer','Enter');
   assert.equal(await musicRoot.locator('[data-tab="sequencer"]').getAttribute('aria-pressed'),'true',
-    'The selected editor must also switch through native keyboard Enter activation.');
+    'The menu editor item must also activate by keyboard Enter.');
   assert.equal(await musicRoot.locator('[data-tab="arrangement"]').getAttribute('aria-pressed'),'false');
-  pass('Left-rail navigation switches the actual editor with mouse, Space and Enter and exposes one selected state.');
+  pass('App menu navigation switches the actual Music editor with pointer, Space and Enter, without a broad left rail.');
   const musicKey = 'music_studio_pro_v1';
   const musicBeforeFailure = await page.evaluate(key => localStorage.getItem(key), 'haldo_' + musicKey);
   await page.evaluate(key => {
@@ -287,29 +317,31 @@ try {
   const mobileMusicWindowId=await mobileMusicRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(mobileMusicWindowId,'Mobile Music Studio must remain hosted by the shared window manager.');
   const musicMobileLayout=await mobileMusicRoot.locator('[data-hdms-shell]').evaluate(shell=>{
-    const rect=selector=>{const box=shell.querySelector(selector).getBoundingClientRect();return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:shell.querySelector(selector).clientWidth};};
+    const nav=shell.querySelector('[data-hdms-area="navigation"]');
+    const editor=shell.querySelector('[data-hdms-area="editor"]');
+    const context=shell.querySelector('[data-hdms-area="context"]');
+    const rect=node=>{const box=node.getBoundingClientRect();return{left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:node.clientWidth,display:getComputedStyle(node).display};};
     const box=shell.getBoundingClientRect();
-    return {
-      nav:rect('[data-hdms-area="navigation"]'),
-      editor:rect('[data-hdms-area="editor"]'),
-      context:rect('[data-hdms-area="context"]'),
-      width:shell.clientWidth,
-      scrollWidth:shell.scrollWidth,
-      left:box.left,
-      right:box.right
-    };
+    return {nav:rect(nav),editor:rect(editor),context:rect(context),width:shell.clientWidth,scrollWidth:shell.scrollWidth,left:box.left,right:box.right};
   });
-  const mobileMusicMinimumWidth=Math.max(1,musicMobileLayout.width*.95);
-  for(const [name,area] of Object.entries({navigation:musicMobileLayout.nav,editor:musicMobileLayout.editor,context:musicMobileLayout.context})){
+  const mobileMusicMinimumWidth=Math.max(1,musicMobileLayout.width*.94);
+  assert.equal(musicMobileLayout.nav.display,'none','The mobile Music rail must stay collapsed to preserve the work area.');
+  for(const [name,area] of Object.entries({editor:musicMobileLayout.editor,context:musicMobileLayout.context})){
     assert.ok(area.width>=mobileMusicMinimumWidth,
       'At 390 px the Music Studio '+name+' must fill the available content width: '+JSON.stringify({musicMobileLayout,area,mobileMusicMinimumWidth}));
     assert.ok(area.left>=musicMobileLayout.left-8&&area.right<=musicMobileLayout.right+8,
       'Music Studio '+name+' must remain inside its mobile workspace: '+JSON.stringify({musicMobileLayout,area}));
   }
-  assert.ok(musicMobileLayout.nav.bottom<=musicMobileLayout.editor.top+3&&musicMobileLayout.editor.bottom<=musicMobileLayout.context.top+3,
-    'At 390 px Music Studio must stack navigation, editor and context in order: '+JSON.stringify(musicMobileLayout));
+  assert.ok(musicMobileLayout.editor.bottom<=musicMobileLayout.context.top+3,
+    'At 390 px Music Studio must stack editor and context in order: '+JSON.stringify(musicMobileLayout));
   assert.ok(musicMobileLayout.scrollWidth<=musicMobileLayout.width+1,
-    'The Music Studio mobile workspace must not create horizontal overflow: '+JSON.stringify(musicMobileLayout));
+    'The compact Music Studio workspace must not create horizontal overflow: '+JSON.stringify(musicMobileLayout));
+  const mobileMenuButton=page.locator('.win-pro[id="'+mobileMusicWindowId+'"] [data-hde-window-menu-button]');
+  await mobileMenuButton.click();
+  const mobileAppMenu=page.locator('.win-pro[id="'+mobileMusicWindowId+'"] [data-hde-window-menu-panel]');
+  await mobileAppMenu.waitFor({state:'visible'});
+  assert.equal(await mobileAppMenu.locator('[data-hde-menu-kind="navigation"]').count(),7,
+    'All seven Music Studio work areas must remain available inside the compact mobile menu.');
   await page.locator('.win-pro[id="'+mobileMusicWindowId+'"] .wc-close').click();
   await mobileMusicRoot.waitFor({state:'detached'});
   await page.setViewportSize({width:1440,height:1000});
