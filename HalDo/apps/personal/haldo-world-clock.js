@@ -92,6 +92,7 @@
     };
     var seen = new Set();
     if (!Array.isArray(saved.zones)) return defaultState();
+    if (saved.zones.length === 0) return next;
 
     saved.zones.slice(0, 40).forEach(function (item) {
       if (!item || typeof item !== 'object') return;
