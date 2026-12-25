@@ -6,6 +6,20 @@
 Zusätzlich wird geprüft, ob das DiT-Modell tatsächlich geladen ist (`models_initialized` / `is_loaded`); ein bloß heruntergeladenes Checkpoint-Verzeichnis reicht nicht. Das 5Hz-Language-Model wird unabhängig über `llm_initialized` erkannt. Eigene Lyrics und Instrumentalstücke verwenden standardmäßig den normalen DiT-Pfad ohne 5Hz-LM. Eine Songidee ohne Lyrics (ACE-Step-Sample-Modus) benötigt dagegen ein initialisiertes 5Hz-LM. Die App blockiert diesen Fall vor dem Task-Submit, statt einen Auftrag als Erfolg zu melden.
 Der separate Lyrics-Dienst wird ebenfalls nur freigegeben, wenn sein konfigurierter Modellname exakt in der Antwort von `/models` enthalten ist. Ein erreichbarer OpenAI-kompatibler Endpunkt mit einem anderen Modell reicht nicht aus.
 
+### 5Hz-Language-Model direkt im Musikstudio laden
+
+Nach einem erfolgreichen **Verbindung prüfen** zeigt das Musikstudio unter der lokalen KI-Verbindung die Auswahl **ACE-Step 5Hz Language-Model**. Wähle eine unterstützte Größe und klicke **5Hz-Modell herunterladen & laden**. Unterstützt sind derzeit:
+
+- `acestep-5Hz-lm-0.6B` (kleinste der drei angebotenen Varianten)
+- `acestep-5Hz-lm-1.7B`
+- `acestep-5Hz-lm-4B`
+
+Wenn die Modellgewichte noch nicht im ACE-Step-Checkpoint-Ordner liegen, kann ACE-Step sie im Rahmen der Initialisierung herunterladen. Download und Initialisierung laufen auf dem Rechner, auf dem ACE-Step installiert ist. Die passende Größe hängt von GPU, verfügbarem VRAM/RAM und der ACE-Step-Konfiguration ab. Ein größerer Modellname ist keine Garantie, dass die lokale Hardware ihn laden kann.
+
+Technisch ruft das Musikstudio ausschließlich den lokalen Bridge-Endpunkt `/api/music/language-model/init` auf. Die Bridge prüft zuerst das geladene DiT-Modell, begrenzt die Auswahl auf bekannte 5Hz-Modellnamen und ruft mit lokalen, serverseitig gehaltenen Zugangsdaten den offiziellen ACE-Step-Endpunkt `POST /v1/init` auf (`init_llm: true`, `lm_model_path`). Danach liest sie den Modellstatus erneut über Healthcheck und Modellinventar. Die Browser-App erhält nie den ACE-Step-API-Schlüssel. Der Button meldet Erfolg erst dann, wenn der Healthcheck das gewählte Language-Model als geladen bestätigt.
+
+Während des Ladens bleibt der Button gesperrt. Bei einem Fehler zeigt das Musikstudio eine konkrete Meldung; prüfe zusätzlich das ACE-Step-Konsolenfenster. Eigene Lyrics und Instrumentalstücke bleiben auch ohne 5Hz-LM nutzbar. Nur Sample-Modus / Songideen ohne eigenen Liedtext benötigen das initialisierte Zusatzmodell.
+
 ### Optionales ACE-Step-5Hz-Language-Model laden
 
 Der API-Server lädt das 5Hz-LM nicht in jeder Konfiguration automatisch. Falls Sample-Modus (Songidee ohne eigene Lyrics) verwendet werden soll, zuerst in `/v1/models` den Namen eines vorhandenen `lm_models`-Eintrags ablesen und den LM-Handler mit `/v1/init` initialisieren. Beispiel (Modellnamen an die tatsächlich installierten Einträge anpassen):

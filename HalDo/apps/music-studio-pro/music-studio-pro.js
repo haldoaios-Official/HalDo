@@ -992,6 +992,18 @@
 
           if(localMusicBridge){
             out+='<div class="hdms-card hdms-ai-connection" data-music-ai-connection><div class="hdms-row" style="align-items:center;justify-content:space-between"><b>🎚 Lokale KI-Musikproduktion</b><span class="hdms-status '+(songReady?'ok':'')+'" data-music-ai-status>'+(localMusicStatus&&localMusicStatus.audioReady?'ACE-Step verbunden':localMusicStatus&&localMusicStatus.checked?'Nicht verbunden':'Noch nicht geprüft')+'</span></div><label class="hdms-label" for="'+esc(root.id)+'-music-ai-url">HalDo Music AI Bridge</label><input id="'+esc(root.id)+'-music-ai-url" class="hdms-number" type="url" data-music-ai-url value="'+esc(localMusicUrl)+'" spellcheck="false" autocomplete="url"><div class="hdms-actions"><button class="hdms-btn" type="button" data-music-ai-check>Verbindung prüfen</button></div><p class="hdms-muted" data-music-ai-detail>'+(localMusicStatus&&localMusicStatus.checked?esc(localMusicStatus.message||'Verbindung wurde geprüft.'):'Starte ACE-Step 1.5 und die lokale HalDo-Bridge auf deinem Rechner. Zugangsdaten bleiben dort; sie werden nicht im Browser gespeichert.')+'</p></div>';
+            var supportedLmModels=localMusicStatus&&Array.isArray(localMusicStatus.supportedLmModels)?localMusicStatus.supportedLmModels:['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B'];
+            var selectedLmModel=localMusicStatus&&localMusicStatus.loadedLmModel||localMusicStatus&&localMusicStatus.availableLmModels&&localMusicStatus.availableLmModels[0]||supportedLmModels[0]||'acestep-5Hz-lm-0.6B';
+            var lmIsReady=!!(localMusicStatus&&localMusicStatus.llmReady);
+            var lmCanLoad=!!(localMusicStatus&&localMusicStatus.checked&&localMusicStatus.audioReady&&supportedLmModels.length);
+            var lmStatusText=lmIsReady
+              ?'Bereit: '+String(localMusicStatus.loadedLmModel||'5Hz-Language-Model')+'. Songideen ohne eigene Lyrics können jetzt den Sample-Modus verwenden.'
+              :!localMusicStatus||!localMusicStatus.checked
+                ?'Prüfe zuerst die lokale Verbindung. Danach kannst du eines der unterstützten 5Hz-Modelle auswählen.'
+                :!localMusicStatus.audioReady
+                  ?'Zuerst muss das ACE-Step-DiT-Audiomodell geladen sein.'
+                  :'Das 5Hz-Language-Model ist noch nicht initialisiert. Beim Laden kann ACE-Step das ausgewählte Modell herunterladen.';
+            out+='<div class="hdms-card" data-music-ai-lm-controls><b>🧠 ACE-Step 5Hz Language-Model</b><p class="hdms-muted">Dieses Zusatzmodell erzeugt Audio aus einer Songidee ohne eigenen Liedtext. Eigene Lyrics und Instrumentalstücke benötigen es nicht. Der Download und die Initialisierung laufen ausschließlich über deine lokale ACE-Step-Installation.</p><label class="hdms-label" for="'+esc(root.id)+'-music-ai-lm-model">Modellgröße</label><select class="hdms-number" id="'+esc(root.id)+'-music-ai-lm-model" data-music-ai-lm-model>'+supportedLmModels.map(function(name){return '<option value="'+esc(name)+'" '+(name===selectedLmModel?'selected':'')+'>'+esc(name.replace('acestep-5Hz-lm-',''))+'</option>';}).join('')+'</select><div class="hdms-actions"><button class="hdms-btn" type="button" data-music-ai-lm-load '+(lmCanLoad&&(!lmIsReady||selectedLmModel!==localMusicStatus.loadedLmModel)?'':'disabled')+'>'+(lmIsReady&&selectedLmModel===localMusicStatus.loadedLmModel?'5Hz-Modell ist bereit':'5Hz-Modell herunterladen & laden')+'</button></div><p class="hdms-status" data-music-ai-lm-status role="status" aria-live="polite">'+esc(lmStatusText)+'</p><p class="hdms-muted">Die Modellgröße und die nötigen GPU-/RAM-Ressourcen hängen von deinem Rechner ab. Während des Ladens bleibt der Button gesperrt; Erfolg wird erst nach einem erneuten Bridge-Healthcheck bestätigt.</p></div>';
           }
           out+='<div class="hdms-card" data-artist-profile-editor><b>🎤 Bearbeitbares Künstlerprofil</b><p class="hdms-muted">Deine Künstleridentität wird zusammen mit diesem Musikprojekt gespeichert und beim Projekttransfer mitgenommen.</p><div class="hdms-song-grid"><label for="hdms-artist-profile-name">Künstlername<input id="hdms-artist-profile-name" class="hdms-number" type="text" maxlength="80" data-artist-profile-field="name" value="'+esc(artistProfile.name)+'"></label><label for="hdms-artist-profile-tagline">Künstler-Slogan<input id="hdms-artist-profile-tagline" class="hdms-number" type="text" maxlength="160" data-artist-profile-field="tagline" value="'+esc(artistProfile.tagline)+'" placeholder="Dein musikalisches Motto"></label><label for="hdms-artist-profile-avatar">HalDo-Avatar-Rolle<select id="hdms-artist-profile-avatar" class="hdms-number" data-artist-profile-field="avatarMode"><option value="ai" '+(artistProfile.avatarMode==='ai'?'selected':'')+'>HalDo AI · Mensch</option><option value="ki" '+(artistProfile.avatarMode==='ki'?'selected':'')+'>HalDo KI</option><option value="jarvis" '+(artistProfile.avatarMode==='jarvis'?'selected':'')+'>Jarvis</option><option value="cyborg" '+(artistProfile.avatarMode==='cyborg'?'selected':'')+'>Cyborg</option><option value="robot" '+(artistProfile.avatarMode==='robot'?'selected':'')+'>Roboter</option><option value="hologram" '+(artistProfile.avatarMode==='hologram'?'selected':'')+'>Hologramm</option></select></label><label for="hdms-artist-profile-bio" style="grid-column:1/-1">Biografie / Künstlerbeschreibung<textarea id="hdms-artist-profile-bio" class="hdms-song-text" rows="3" maxlength="1200" data-artist-profile-field="bio" placeholder="Beschreibe deine Musik, Einflüsse und deine künstlerische Geschichte.">'+esc(artistProfile.bio)+'</textarea></label></div><div class="hdms-status" data-artist-profile-status aria-live="polite">Name, Slogan, Biografie und Avatar-Rolle werden im Musikprojekt gespeichert.</div></div>';
           out+='<div class="hdms-card"><b>Bearbeitungsprofil</b><div class="hdms-muted">Wähle ein Musik-/Produktionsprofil als Startpunkt. Danach kannst du alle Werte ändern und deine eigene Konfiguration speichern.</div><div class="hdms-song-grid"><label>Profil auswählen<select class="hdms-number" data-song-field="profile"><option value="auto" '+(draft.profile==='auto'?'selected':'')+'>Automatisch / frei bearbeiten</option><option value="ezidi-fusion" '+(draft.profile==='ezidi-fusion'?'selected':'')+'>Êzîdî / Kurdish Fusion</option><option value="pop-vocal" '+(draft.profile==='pop-vocal'?'selected':'')+'>Pop / Vocal Song</option><option value="cinematic" '+(draft.profile==='cinematic'?'selected':'')+'>Cinematic / Orchestral</option><option value="electronic" '+(draft.profile==='electronic'?'selected':'')+'>Electronic / Club</option><option value="custom" '+(draft.profile==='custom'?'selected':'')+' '+(state.customSongProfile?'':'disabled')+'>Eigenes Profil'+(state.customSongProfile?' · '+esc(state.customSongProfile.name):' · noch nicht gespeichert')+'</option></select></label><label>Name des eigenen Profils<input class="hdms-number" maxlength="60" value="'+esc(state.customSongProfile?state.customSongProfile.name:'Mein Klangprofil')+'" data-song-profile-name></label></div><div class="hdms-actions"><button class="hdms-btn" type="button" id="hdms-song-profile-apply">Profil anwenden</button><button class="hdms-btn" type="button" id="hdms-song-profile-save">Aktuelle Auswahl als eigenes Profil speichern</button></div><div class="hdms-muted" aria-live="polite">Eigene Profile werden im Projekt gespeichert und beim Projekttransfer mitgenommen.</div></div>';
@@ -1672,6 +1684,31 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           }catch(error){
             if(detail)detail.textContent=String(error&&error.message||error);
             say('Music AI Verbindung: '+String(error&&error.message||error));
+          }finally{
+            render();bind();
+          }
+        });
+        var loadLanguageModelButton=panel.querySelector('[data-music-ai-lm-load]');
+        if(loadLanguageModelButton)loadLanguageModelButton.addEventListener('click',async function(){
+          var bridge=window.HalDoServices&&window.HalDoServices.musicLocal;
+          var modelSelect=panel.querySelector('[data-music-ai-lm-model]');
+          var statusNode=panel.querySelector('[data-music-ai-lm-status]');
+          var selectedModel=String(modelSelect&&modelSelect.value||'').trim();
+          loadLanguageModelButton.disabled=true;
+          loadLanguageModelButton.textContent='5Hz-Modell wird heruntergeladen / geladen …';
+          if(statusNode)statusNode.textContent='ACE-Step initialisiert das 5Hz-Language-Model. Das kann abhängig von Modellgröße, Download und GPU einige Zeit dauern.';
+          try{
+            if(!bridge||typeof bridge.loadLanguageModel!=='function')throw new Error('Der lokale HalDo Music AI Adapter unterstützt das Laden des 5Hz-Modells noch nicht.');
+            if(!selectedModel)throw new Error('Bitte wähle ein 5Hz-Language-Model aus.');
+            var ready=await bridge.loadLanguageModel({lmModel:selectedModel});
+            if(!ready||!ready.llmReady||ready.loadedLmModel!==selectedModel){
+              throw new Error('Der Bridge-Healthcheck bestätigt das ausgewählte 5Hz-Modell noch nicht.');
+            }
+            say('ACE-Step 5Hz-Language-Model '+selectedModel+' wurde geladen und vom Healthcheck bestätigt. Der Sample-Modus ist jetzt bereit.');
+          }catch(error){
+            var message=String(error&&error.message||error);
+            if(statusNode)statusNode.textContent=message;
+            say('5Hz-Language-Model: '+message);
           }finally{
             render();bind();
           }

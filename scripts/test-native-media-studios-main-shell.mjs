@@ -628,6 +628,56 @@ try {
   assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false);
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true);
   pass('Music Studio meldet gleichzeitig das nicht initialisierte 5Hz-LM und den fehlenden Lyrics-Modellnamen.');
+  await songLyricsInput.fill('');
+  await songVoiceSelect.selectOption('female');
+  assert.equal(await songAudioButton.isDisabled(),true,
+    'The sample-mode button must remain disabled before the 5Hz model has been loaded.');
+
+  const lmSelect=musicRoot.locator('[data-music-ai-lm-model]');
+  const lmLoadButton=musicRoot.locator('[data-music-ai-lm-load]');
+  const lmStatus=musicRoot.locator('[data-music-ai-lm-status]');
+  assert.equal(await lmSelect.count(),1,'Song Studio must offer the supported 5Hz model sizes.');
+  assert.deepEqual(await lmSelect.locator('option').evaluateAll(options=>options.map(option=>option.value)),[
+    'acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B'
+  ]);
+  assert.equal(await lmLoadButton.isDisabled(),false,'The 5Hz load action becomes available when the DiT model is ready.');
+  let languageModelInitCalls=0;
+  let languageModelInitPayload=null;
+  await page.route('http://127.0.0.1:8787/api/music/language-model/init',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    languageModelInitCalls++;
+    languageModelInitPayload=route.request().postDataJSON();
+    await route.fulfill({
+      status:200,headers,contentType:'application/json',
+      body:JSON.stringify({
+        ok:true,code:'acestep_lm_initialized',audioReady:true,llmReady:true,
+        loadedLmModel:'acestep-5Hz-lm-0.6B',
+        availableLmModels:['acestep-5Hz-lm-0.6B'],
+        supportedLmModels:['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B'],
+        model:'acestep-v15-turbo',
+        aceStep:{modelStatus:'ready',llmModelStatus:'ready',llmReady:true,loadedLmModel:'acestep-5Hz-lm-0.6B'}
+      })
+    });
+  });
+  await lmSelect.selectOption('acestep-5Hz-lm-0.6B');
+  await lmLoadButton.click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-lm-status]')?.textContent.includes('Bereit: acestep-5Hz-lm-0.6B'));
+  assert.equal(languageModelInitCalls,1);
+  assert.deepEqual(languageModelInitPayload,{lmModel:'acestep-5Hz-lm-0.6B'});
+  assert.equal(await lmLoadButton.isDisabled(),true,'An already loaded model must not be initialized again.');
+  assert.equal(await songAudioButton.isDisabled(),false,
+    'Once the verified 5Hz model is loaded, a vocal song idea without user lyrics may use sample mode.');
+  await page.unroute('http://127.0.0.1:8787/api/music/language-model/init');
+  pass('Music Studio lädt das gewählte 5Hz-Modell über die lokale Bridge, bestätigt den Erfolg im Status und gibt Sample-Modus erst danach frei.');
   await page.unroute('http://127.0.0.1:8787/health');
 
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');

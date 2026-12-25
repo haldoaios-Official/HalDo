@@ -6,6 +6,11 @@ const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const DEFAULT_POLL_MS = 4000;
 const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000;
+const SUPPORTED_LM_MODELS = Object.freeze([
+  'acestep-5Hz-lm-0.6B',
+  'acestep-5Hz-lm-1.7B',
+  'acestep-5Hz-lm-4B'
+]);
 
 function safeString(value, maxLength, fallback = '') {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : fallback;
@@ -277,6 +282,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
       llmReady,
       llmModelStatus,
       availableLmModels: availableLmModels.slice(0, 20),
+      supportedLmModels: SUPPORTED_LM_MODELS.slice(),
       loadedLmModel: loadedLmModel || null,
       lyricsReady,
       lyricsConfigured,
@@ -287,6 +293,109 @@ export function createHalDoMusicBridgeServer(options = {}) {
       model: model || null,
       aceStep
     };
+  }
+
+
+  async function initializeLanguageModel(input, signal) {
+    const requestedModel = safeString(input && input.lmModel, 120);
+    if (!/^acestep-5Hz-lm-[A-Za-z0-9._-]{1,80}$/.test(requestedModel)) {
+      throw Object.assign(new Error('invalid_lm_model_name'), { status: 400 });
+    }
+
+    const readiness = await health();
+    if (!readiness.audioReady) {
+      throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
+    }
+    const availableModels = Array.isArray(readiness.availableLmModels) ? readiness.availableLmModels : [];
+    if (!availableModels.includes(requestedModel) && !SUPPORTED_LM_MODELS.includes(requestedModel)) {
+      throw Object.assign(new Error('acestep_lm_model_unavailable'), { status: 404 });
+    }
+    if (readiness.llmReady && readiness.loadedLmModel === requestedModel) {
+      return {
+        ok: true,
+        code: 'acestep_lm_already_ready',
+        llmReady: true,
+        llmModelStatus: 'ready',
+        loadedLmModel: requestedModel,
+        availableLmModels: availableModels.slice(0, 20),
+        supportedLmModels: SUPPORTED_LM_MODELS.slice(),
+        audioReady: true,
+        model: readiness.model
+      };
+    }
+
+    const modelName = safeString(
+      readiness.model || (readiness.aceStep && (readiness.aceStep.loadedModel || readiness.aceStep.defaultModel)),
+      120
+    );
+    if (!modelName || modelName.includes('/') || modelName.includes('\\\\')) {
+      throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
+    }
+
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal && signal.reason || new Error('aborted'));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort(new Error('acestep_lm_initialization_timeout'));
+    }, timeoutMs);
+    if (signal && signal.aborted) abort();
+    else signal && signal.addEventListener('abort', abort, { once: true });
+
+    try {
+      const response = await fetchImpl(aceStepBase + '/v1/init', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...aceHeadersForLocalInit()
+        },
+        body: JSON.stringify({
+          model: modelName,
+          init_llm: true,
+          lm_model_path: requestedModel
+        }),
+        signal: controller.signal,
+        redirect: 'error'
+      });
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      if (!response.ok || (payload && payload.error) ||
+          (payload && payload.code !== undefined && Number(payload.code) !== 200)) {
+        throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+      }
+      const verified = await health();
+      if (!verified.llmReady || verified.loadedLmModel !== requestedModel) {
+        throw Object.assign(new Error('acestep_lm_initialization_unverified'), { status: 502 });
+      }
+      return {
+        ok: true,
+        code: 'acestep_lm_initialized',
+        llmReady: true,
+        llmModelStatus: 'ready',
+        loadedLmModel: verified.loadedLmModel,
+        availableLmModels: verified.availableLmModels.slice(0, 20),
+        supportedLmModels: SUPPORTED_LM_MODELS.slice(),
+        audioReady: verified.audioReady,
+        model: verified.model,
+        aceStep: verified.aceStep
+      };
+    } catch (error) {
+      if (timedOut) {
+        throw Object.assign(new Error('acestep_lm_initialization_timeout'), { status: 504 });
+      }
+      if (signal && signal.aborted) {
+        throw Object.assign(new Error('acestep_lm_initialization_aborted'), { status: 499 });
+      }
+      if (error && error.status) throw error;
+      throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+    } finally {
+      clearTimeout(timer);
+      signal && signal.removeEventListener('abort', abort);
+    }
+  }
+
+  function aceHeadersForLocalInit() {
+    return aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {};
   }
 
   async function generateLyrics(input, signal) {
@@ -413,6 +522,25 @@ export function createHalDoMusicBridgeServer(options = {}) {
     if (path === '/health' && request.method === 'GET') {
       const status = await health();
       return json(response, status.ok ? 200 : 503, status, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+    }
+    if (path === '/api/music/language-model/init' && request.method === 'POST') {
+      const input = await readJsonBody(request);
+      const abortController = new AbortController();
+      request.on('aborted', () => abortController.abort());
+      response.on('close', () => {
+        if (!response.writableEnded) abortController.abort();
+      });
+      try {
+        const initialized = await initializeLanguageModel(input, abortController.signal);
+        return json(response, 200, initialized, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+      } catch (error) {
+        if (response.writableEnded || response.destroyed) return;
+        const status = Number(error?.status) || 502;
+        return json(response, status, {
+          ok: false,
+          code: safeString(error?.message, 120, 'acestep_lm_initialization_failed')
+        }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+      }
     }
     if (path === '/api/music/lyrics' && request.method === 'POST') {
       const input = await readJsonBody(request);

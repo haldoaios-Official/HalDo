@@ -32,6 +32,9 @@ let aceQueryCount = 0;
 let lastAcePayload = null;
 let aceModelIsLoaded = true;
 let aceLlmInitialized = true;
+let aceInitCount = 0;
+let lastAceInitPayload = null;
+let aceInitShouldSucceed = true;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
@@ -61,6 +64,27 @@ const aceServer = http.createServer(async (request, response) => {
         models: [{ name: 'acestep-v15-turbo', is_default: true, is_loaded: aceModelIsLoaded }],
         default_model: 'acestep-v15-turbo',
         lm_models: [{ name: 'acestep-5Hz-lm-0.6B', is_loaded: aceLlmInitialized }],
+        loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null,
+        llm_initialized: aceLlmInitialized
+      },
+      error: null
+    });
+  }
+  if (url.pathname === '/v1/init' && request.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    lastAceInitPayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    aceInitCount += 1;
+    if (aceInitShouldSucceed && lastAceInitPayload.init_llm === true &&
+        lastAceInitPayload.lm_model_path === 'acestep-5Hz-lm-0.6B' &&
+        lastAceInitPayload.model === 'acestep-v15-turbo') {
+      aceLlmInitialized = true;
+    }
+    return json(response, {
+      code: 200,
+      data: {
+        message: 'Model initialization completed',
+        loaded_model: 'acestep-v15-turbo',
         loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null,
         llm_initialized: aceLlmInitialized
       },
@@ -210,6 +234,7 @@ try {
   assert.equal(health.lyricsReady, true);
   assert.equal(health.provider, 'ACE-Step 1.5');
   assert.equal(health.aceStep.modelStatus, 'ready');
+  assert.deepEqual(health.supportedLmModels, ['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B']);
   assert.deepEqual(health.aceStep.availableModels, ['acestep-v15-turbo']);
   assert.deepEqual(health.aceStep.loadedModels, ['acestep-v15-turbo']);
   assert.equal(health.aceStep.defaultModel, 'acestep-v15-turbo');
@@ -322,6 +347,78 @@ try {
   });
   assert.equal(aceReleaseCount, 0);
   pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
+
+  const invalidLmModel = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: '../outside-model' })
+  });
+  assert.equal(invalidLmModel.status, 400);
+  assert.deepEqual(await invalidLmModel.json(), { ok: false, code: 'invalid_lm_model_name' });
+  assert.equal(aceInitCount, 0, 'Invalid model paths must never reach ACE-Step /v1/init.');
+
+  const unknownLmModel = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-99B' })
+  });
+  assert.equal(unknownLmModel.status, 404);
+  assert.deepEqual(await unknownLmModel.json(), { ok: false, code: 'acestep_lm_model_unavailable' });
+  assert.equal(aceInitCount, 0);
+  pass('5Hz-Modellinitialisierung akzeptiert nur sichere, bekannte ACE-Step-Modellnamen und blockiert Pfadmanipulationen.');
+
+  aceModelIsLoaded = false;
+  const blockedLmInit = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(blockedLmInit.status, 503);
+  assert.deepEqual(await blockedLmInit.json(), { ok: false, code: 'acestep_dit_model_not_ready' });
+  assert.equal(aceInitCount, 0, 'The 5Hz LM must not load before the DiT model is ready.');
+  aceModelIsLoaded = true;
+
+  const loadLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(loadLmResponse.status, 200);
+  const loadedLm = await loadLmResponse.json();
+  assert.equal(loadedLm.ok, true);
+  assert.equal(loadedLm.code, 'acestep_lm_initialized');
+  assert.equal(loadedLm.llmReady, true);
+  assert.equal(loadedLm.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+  assert.deepEqual(lastAceInitPayload, {
+    model: 'acestep-v15-turbo',
+    init_llm: true,
+    lm_model_path: 'acestep-5Hz-lm-0.6B'
+  });
+  assert.equal(aceInitCount, 1);
+  assert.equal(aceApiKeySeen, true, 'ACE-Step API keys must stay server-side during model initialization.');
+  const alreadyReadyLm = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(alreadyReadyLm.status, 200);
+  assert.equal((await alreadyReadyLm.json()).code, 'acestep_lm_already_ready');
+  assert.equal(aceInitCount, 1, 'Loading an already initialized 5Hz model must not trigger another expensive initialization.');
+  pass('5Hz-Modell wird über den offiziellen /v1/init-Endpunkt geladen, mit serverseitigem Schlüssel geschützt und anschließend per Healthcheck verifiziert.');
+
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = false;
+  const unverifiedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(unverifiedLmResponse.status, 502);
+  assert.deepEqual(await unverifiedLmResponse.json(), { ok: false, code: 'acestep_lm_initialization_unverified' });
+  assert.equal(aceInitCount, 2);
+  aceLlmInitialized = true;
+  aceInitShouldSucceed = true;
+  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
 
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
