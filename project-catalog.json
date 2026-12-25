@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7054
+      "size": 7085
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -7171,7 +7171,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 512
+      "size": 1344
     },
     {
       "path": "start-haldo-music-ai.bat",
@@ -7297,7 +7297,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 9998
+      "size": 10813
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
