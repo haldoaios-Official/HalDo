@@ -986,6 +986,7 @@ try {
   assert.ok(generatedSongState.draft.lastGeneratedAudioAssetId,'The generated song must persist the actual imported audio asset id.');
   assert.equal(generatedSongState.matchingGeneratedClip,true,'The generated asset id must match a playable arrangement clip.');
   const generatedStage=reopenedWithAudio.locator('[data-live-production-world="music"]');
+  await generatedStage.waitFor({state:'visible',timeout:10000});
   await reopenedWithAudio.locator('#hdms-play').click();
   await reopenedWithAudio.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await generatedStage.locator('[data-hldp-status]').filter({hasText:'Foto-Performer begleitet'}).waitFor();
