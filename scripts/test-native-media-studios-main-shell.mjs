@@ -559,6 +559,24 @@ try {
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'The separate Lyrics button stays disabled without a configured Lyrics provider.');
   pass('Music Studio erklärt die 5Hz-Abhängigkeit, lässt aber den normalen DiT-Pfad für eigene Lyrics und Instrumental offen.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
+    llmReady:false,llmModelStatus:'not_initialized',availableLmModels:['acestep-5Hz-lm-0.6B'],
+    lyricsReady:false,lyricsConfigured:true,lyricsModelStatus:'requested_model_unavailable',
+    lyricsModel:'haldo-lyrics-missing',availableLyricsModels:['haldo-lyrics-basic'],
+    model:'acestep-v15-turbo',
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'not_initialized'}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>{
+    const detail=document.querySelector('[data-music-ai-detail]')?.textContent||'';
+    return detail.includes('5Hz-Language-Model ist noch nicht initialisiert')&&
+      detail.includes('Lyrics-Modellname ist nicht verfügbar: haldo-lyrics-missing');
+  });
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false);
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true);
+  pass('Music Studio meldet gleichzeitig das nicht initialisierte 5Hz-LM und den fehlenden Lyrics-Modellnamen.');
   await page.unroute('http://127.0.0.1:8787/health');
 
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
