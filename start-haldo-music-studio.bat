@@ -9,21 +9,22 @@ echo Es installiert keine Modelle und bestaetigt nicht automatisch deren Bereits
 echo.
 
 rem Optional: pin the exact portable Node.js executable for both child consoles.
-if defined HALDO_NODE_EXE (
-  if not exist "%HALDO_NODE_EXE%" (
-    echo [HalDo] Die angegebene Node.js-Datei wurde nicht gefunden: "%HALDO_NODE_EXE%"
-    exit /b 1
-  )
-  for %%I in ("%HALDO_NODE_EXE%") do (
-    set "HALDO_NODE_DIR=%%~dpI"
-    set "HALDO_NODE_NAME=%%~nxI"
-  )
-  if /i not "%HALDO_NODE_NAME%"=="node.exe" (
-    echo [HalDo] HALDO_NODE_EXE muss auf eine node.exe-Datei zeigen.
-    exit /b 1
-  )
-  set "PATH=%HALDO_NODE_DIR%;%PATH%"
+if not defined HALDO_NODE_EXE goto :node_path_ready
+if not exist "%HALDO_NODE_EXE%" (
+  echo [HalDo] Die angegebene Node.js-Datei wurde nicht gefunden: "%HALDO_NODE_EXE%"
+  exit /b 1
 )
+for %%I in ("%HALDO_NODE_EXE%") do (
+  set "HALDO_NODE_DIR=%%~dpI"
+  set "HALDO_NODE_NAME=%%~nxI"
+)
+if /i not "%HALDO_NODE_NAME%"=="node.exe" (
+  echo [HalDo] HALDO_NODE_EXE muss auf eine node.exe-Datei zeigen.
+  exit /b 1
+)
+set "PATH=%HALDO_NODE_DIR%;%PATH%"
+
+:node_path_ready
 
 where node >nul 2>nul
 if errorlevel 1 (
