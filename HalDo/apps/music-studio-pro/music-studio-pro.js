@@ -320,6 +320,12 @@
         '<main class="hdms-main" data-hdms-area="editor" aria-label="Aktiver Musikeditor">' +
           '<header class="hdms-main-head"><div><div class="hdms-title">Musik-Arbeitsfläche</div><div class="hdms-muted">Der ausgewählte Editor bleibt im Mittelpunkt.</div></div>' +
             '<canvas id="hdms-viz" width="900" height="52" aria-label="Audio-Visualizer"></canvas></header>' +
+          '<section id="hdms-generation-banner" class="hdms-card" role="region" aria-label="KI-Songgenerierung" aria-live="polite" aria-atomic="true" hidden style="display:none">' +
+            '<div class="hdms-row" style="align-items:center;justify-content:space-between;gap:12px">' +
+              '<div id="hdms-generation-message" class="hdms-muted" style="flex:1;min-width:0">Song wird generiert …</div>' +
+              '<button type="button" class="hdms-btn" id="hdms-generation-cancel" hidden disabled style="display:none">■ Generierung abbrechen</button>' +
+            '</div>' +
+          '</section>' +
           '<div id="hdms-panel" aria-label="Aktiver Editorinhalt"></div>' +
         '</main>' +
         '<aside class="hdms-context" data-hdms-area="context" aria-label="Projekt, Transport und Einstellungen">' +
@@ -980,7 +986,7 @@
           var musicStatus=musicApi&&typeof musicApi.getStatus==='function'?musicApi.getStatus():null;
           var lyricsReady=typeof musicApi?.generateLyrics==='function'&&(!musicStatus||musicStatus.lyricsReady!==false);
           var songReady=typeof musicApi?.generateSong==='function'&&(!musicStatus||musicStatus.audioReady!==false);
-          var songCanGenerate=songReady&&canGenerateSongAudio(musicApi,draft,musicStatus);
+          var songCanGenerate=!audioGenerationController&&songReady&&canGenerateSongAudio(musicApi,draft,musicStatus);
           var songReadinessNote=songAudioReadinessMessage(musicApi,draft,musicStatus);
           var localMusicBridge=services.musicLocal||null;
           var localMusicStatus=localMusicBridge&&typeof localMusicBridge.getStatus==='function'?localMusicBridge.getStatus():null;
@@ -1587,7 +1593,36 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           }
         }
       }
+      function setSongGenerationBanner(message,cancellable){
+        var banner=root.querySelector('#hdms-generation-banner');
+        var messageNode=root.querySelector('#hdms-generation-message');
+        var cancelButton=root.querySelector('#hdms-generation-cancel');
+        var hasMessage=!!String(message||'').trim();
+        if(banner){banner.hidden=!hasMessage;banner.style.display=hasMessage?'block':'none';}
+        if(messageNode)messageNode.textContent=hasMessage?String(message):'';
+        if(cancelButton){
+          cancelButton.hidden=!cancellable;
+          cancelButton.disabled=!cancellable;
+          cancelButton.style.display=cancellable?'':'none';
+        }
+      }
+      var songGenerationCancelledMessage='Die lokale Song-Anfrage wurde abgebrochen. HalDo wartet nicht mehr auf das Ergebnis und übernimmt keine verspätete Audiodatei. Ein bereits gestarteter ACE-Step-Job kann auf dem Modellserver weiterlaufen.';
+      function cancelSongAudioGeneration(){
+        var controller=audioGenerationController;
+        if(!controller||controller.signal.aborted)return;
+        controller.__haldoUserCancelled=true;
+        try{controller.abort();}catch(error){}
+        var status=root.querySelector('#hdms-song-status');
+        if(status)status.textContent=songGenerationCancelledMessage;
+        setSongGenerationBanner(songGenerationCancelledMessage,false);
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die Song-Anfrage wurde lokal abgebrochen. Ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'});
+      }
       async function generateSongAudio(){
+        if(audioGenerationController){
+          var alreadyAborted=audioGenerationController.signal.aborted;
+          setSongGenerationBanner(alreadyAborted?songGenerationCancelledMessage:'Eine Songgenerierung läuft bereits. Du kannst sie oben im Musikstudio abbrechen.',!alreadyAborted);
+          return;
+        }
         var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
@@ -1606,6 +1641,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
         var controller=new AbortController();
         audioGenerationController=controller;
+        setSongGenerationBanner('Song wird generiert. Du kannst die lokale Anfrage jederzeit abbrechen; ein bereits gestarteter ACE-Step-Job kann auf dem Modellserver weiterlaufen.',true);
         try{
           var result=await api.generateSong(Object.assign({},payload,{signal:controller.signal}));
           // Ignore delayed provider responses once the owning window has closed.
@@ -1653,8 +1689,9 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           if(!String(blob.type||'').toLowerCase().startsWith('audio/'))blob=new Blob([blob],{type:mime});
           var ext=mime.indexOf('wav')>=0?'wav':mime.indexOf('mpeg')>=0?'mp3':mime.indexOf('ogg')>=0?'ogg':mime.indexOf('mp4')>=0?'m4a':'webm';
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
+          setSongGenerationBanner('Audio ist eingetroffen. HalDo speichert die Datei jetzt lokal in der Audio-Bibliothek und im Arrangement.',false);
           var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true,arrangementBar:0});
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MiB / 10 Minuten) prüfen.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
           tab='arrangement';state.selected='arrangement';
@@ -1669,13 +1706,26 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
             if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.'});
           }
         }catch(error){
-          if(closed||controller.signal.aborted)return;
+          if(closed)return;
+          if(controller.signal.aborted){
+            if(controller.__haldoUserCancelled){
+              var cancelledStatus=root.querySelector('#hdms-song-status');
+              if(cancelledStatus)cancelledStatus.textContent=songGenerationCancelledMessage;
+              setSongGenerationBanner(songGenerationCancelledMessage,false);
+            }
+            return;
+          }
           var generationErrorMessage='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           if(status)status.textContent=generationErrorMessage;
           say(generationErrorMessage);
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:generationErrorMessage});
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
+          if(controller.__haldoUserCancelled){
+            setSongGenerationBanner(songGenerationCancelledMessage,false);
+          }else{
+            setSongGenerationBanner('',false);
+          }
           if(!closed){
             var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
           }
@@ -1687,7 +1737,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         var status=api&&typeof api.getStatus==='function'?api.getStatus():null;
         var draft=state.songDraft||cleanSongDraft(null);
-        var canGenerate=canGenerateSongAudio(api,draft,status);
+        var canGenerate=!audioGenerationController&&canGenerateSongAudio(api,draft,status);
         var note=songAudioReadinessMessage(api,draft,status);
         button.disabled=!canGenerate;
         button.title=note;
@@ -1854,6 +1904,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(instrumentSearch)instrumentSearch.addEventListener('input',filterSongInstruments);
         if(instrumentRegion)instrumentRegion.addEventListener('change',filterSongInstruments);
         var lyricsGenerate=root.querySelector('#hdms-song-lyrics-generate');if(lyricsGenerate)lyricsGenerate.addEventListener('click',generateSongLyrics);
+        var cancelSongGenerate=root.querySelector('#hdms-generation-cancel');if(cancelSongGenerate)cancelSongGenerate.onclick=cancelSongAudioGeneration;
         var songGenerate=root.querySelector('#hdms-song-generate');if(songGenerate)songGenerate.addEventListener('click',generateSongAudio);
         var localSong=root.querySelector('#hdms-song-local');if(localSong)localSong.addEventListener('click',buildLocalInstrumental);
         var songClear=root.querySelector('#hdms-song-clear');if(songClear)songClear.addEventListener('click',function(){state.songDraft=cleanSongDraft(null);save();render();bind();say('Songentwurf zurückgesetzt.');});

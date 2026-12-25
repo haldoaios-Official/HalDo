@@ -1196,6 +1196,133 @@ try {
     delete window.__haldoDeferredAudioSignal;
   });
   pass('Music Studio: Song-Audio-Auftrag wird beim Fensterschluss abgebrochen; kein spätes Ergebnis landet in IndexedDB oder Projekt.');
+
+  // A user must be able to cancel the local generation request without closing
+  // the Studio, including while another editor tab is active.
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    const services=window.HalDoServices||{};
+    const service=services.musicLocal||services.music;
+    if(!service)throw new Error('Der Test-Musikdienst fehlt für den Cancel-Test.');
+    window.__haldoCancelOriginalMusicLocal=services.musicLocal;
+    window.__haldoCancelOriginalMusic=services.music;
+    window.__haldoCancelOriginalGenerateSong=service.generateSong;
+    window.__haldoCancelAudioBlob=new Blob([bytes],{type:'audio/wav'});
+    window.__haldoCancelAudioStarted=false;
+    window.__haldoCancelAudioSignal=null;
+    window.__haldoResolveCancelAudio=null;
+    services.musicLocal=service;
+    services.music=service;
+    service.generateSong=payload=>new Promise(resolve=>{
+      window.__haldoCancelAudioStarted=true;
+      window.__haldoCancelAudioSignal=payload.signal;
+      window.__haldoResolveCancelAudio=resolve;
+    });
+  },generatedFixtureBase64);
+  await page.evaluate(()=>window.HalDo.MusicStudio.open());
+  const cancelAudioRoot=page.locator('.hdms-root').last();
+  await cancelAudioRoot.waitFor({state:'visible'});
+  await cancelAudioRoot.waitForFunction(root=>root.getAttribute('data-hdms-ready')==='true');
+  await cancelAudioRoot.locator('[data-tab="song"]').click();
+  await cancelAudioRoot.locator('[data-song-field="language"]').selectOption('de');
+  await cancelAudioRoot.locator('[data-song-field="regionalForm"]').selectOption('fado');
+  await cancelAudioRoot.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
+  await cancelAudioRoot.locator('[data-song-field="prompt"]').fill('Ein heller Song über Zusammenhalt und Hoffnung.');
+  await cancelAudioRoot.locator('[data-song-field="lyrics"]').fill('Wir gehen weiter, Schritt für Schritt.\nUnd nehmen alle Träume mit.');
+  const projectBeforeManualCancel=await page.evaluate(()=>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountBeforeManualCancel=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  await cancelAudioRoot.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>window.__haldoCancelAudioStarted===true,null,{timeout:10000});
+  const cancelAudioRootId=await cancelAudioRoot.getAttribute('id');
+  assert.ok(cancelAudioRootId,'The cancellation test root must have a stable unique ID.');
+  const generationBanner=cancelAudioRoot.locator('#hdms-generation-banner');
+  const generationCancelButton=cancelAudioRoot.locator('#hdms-generation-cancel');
+  await generationBanner.waitFor({state:'visible'});
+  await generationCancelButton.waitFor({state:'visible'});
+  assert.equal(await generationCancelButton.isEnabled(),true,
+    'The global generation cancellation control must be enabled while a provider request is pending.');
+  await cancelAudioRoot.locator('[data-tab="sequencer"]').click();
+  await cancelAudioRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await generationBanner.waitFor({state:'visible'});
+  assert.equal(await generationCancelButton.isVisible(),true,
+    'The generation cancellation control must remain available when the user changes editor tabs.');
+  await generationCancelButton.click();
+  await page.waitForFunction(()=>window.__haldoCancelAudioSignal&&window.__haldoCancelAudioSignal.aborted===true,null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>window.__haldoCancelAudioSignal.aborted),true,
+    'The cancel button must abort the provider AbortSignal without closing the Music Studio.');
+  await generationBanner.filter({hasText:'lokale Song-Anfrage wurde abgebrochen'}).waitFor();
+  await generationBanner.filter({hasText:'ACE-Step-Job kann auf dem Modellserver weiterlaufen'}).waitFor();
+  assert.equal(await generationCancelButton.isVisible(),false,
+    'The cancel control must disappear after the local request has been cancelled.');
+  await page.evaluate(()=>{
+    if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
+    window.__haldoResolveCancelAudio({
+      audioBlob:window.__haldoCancelAudioBlob,
+      fileName:'HalDo-Cancelled-Late-Result.wav'
+    });
+  });
+  await cancelAudioRoot.locator('[data-tab="song"]').click();
+  const resumedGenerateButton=cancelAudioRoot.locator('#hdms-song-generate');
+  await resumedGenerateButton.waitFor({state:'visible'});
+  await page.waitForFunction(rootId=>{
+    const root=document.getElementById(rootId);
+    const button=root&&root.querySelector('#hdms-song-generate');
+    return !!(button&&!button.disabled);
+  },cancelAudioRootId,{timeout:10000});
+  const projectAfterManualCancel=await page.evaluate(()=>
+    JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
+  const mediaCountAfterManualCancel=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const count=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return count;
+  });
+  assert.equal(projectAfterManualCancel,projectBeforeManualCancel,
+    'A provider result arriving after the user cancels must not update the stored project.');
+  assert.equal(mediaCountAfterManualCancel,mediaCountBeforeManualCancel,
+    'A provider result arriving after the user cancels must not create an IndexedDB audio asset.');
+  assert.match(await generationBanner.innerText(),/lokale Song-Anfrage wurde abgebrochen/);
+  await cancelAudioRoot.evaluate(root=>{
+    const owner=root.closest('.window,.win-pro,.window-pro');
+    if(!owner)throw new Error('Das Besitzerfenster fehlt nach dem Abbruchtest.');
+    owner.remove();
+    window.__haldoTestWindows=window.__haldoTestWindows.filter(win=>win.isConnected);
+    if(owner.isConnected||root.isConnected)throw new Error('Das Testfenster wurde nach dem Abbruch nicht vollständig entfernt.');
+  });
+  await page.locator('#'+cancelAudioRootId).waitFor({state:'detached'});
+  await page.evaluate(()=>{
+    if(window.__haldoCancelOriginalMusicLocal===undefined)delete window.HalDoServices.musicLocal;
+    else window.HalDoServices.musicLocal=window.__haldoCancelOriginalMusicLocal;
+    if(window.__haldoCancelOriginalMusic===undefined)delete window.HalDoServices.music;
+    else window.HalDoServices.music=window.__haldoCancelOriginalMusic;
+    const service=window.HalDoServices.musicLocal||window.HalDoServices.music;
+    if(service&&window.__haldoCancelOriginalGenerateSong)service.generateSong=window.__haldoCancelOriginalGenerateSong;
+    delete window.__haldoCancelOriginalMusicLocal;
+    delete window.__haldoCancelOriginalMusic;
+    delete window.__haldoCancelOriginalGenerateSong;
+    delete window.__haldoCancelAudioBlob;
+    delete window.__haldoCancelAudioStarted;
+    delete window.__haldoCancelAudioSignal;
+    delete window.__haldoResolveCancelAudio;
+  });
+  pass('Music Studio: Generierung lässt sich per dauerhaft sichtbarem Button abbrechen; auch ein spätes Provider-Ergebnis wird nicht gespeichert.');
+
   // Closing after the IndexedDB write commits but before its completion callback
   // resumes importAudioFile must roll the binary back and never save stale project state.
   await page.evaluate(base64 => {
