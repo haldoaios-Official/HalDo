@@ -112,7 +112,7 @@
     if(!state.audioReady){
       var lyricsNote=state.lyricsReady?' Der separate Lyrics-Dienst ist unabhängig davon verbunden.':'';
       if(state.aceStep&&state.aceStep.modelStatus==='requested_model_unavailable'){
-        return 'ACE-Step-Server erreichbar, aber das konfigurierte Modell ist nicht geladen: '+String(state.model||'').trim()+'. Prüfe ACE_STEP_MODEL und die Modellliste.'+lyricsNote;
+        return 'ACE-Step-Server erreichbar, aber das konfigurierte Modell ist nicht in /v1/models verfügbar: '+String(state.model||'').trim()+'. Prüfe ACE_STEP_MODEL und die installierten Modellnamen.'+lyricsNote;
       }
       if(state.aceStep&&state.aceStep.modelStatus==='no_models_available'){
         return 'ACE-Step-Server erreichbar, aber es ist kein Musikmodell verfügbar. Lade zuerst ein DiT-Modell.'+lyricsNote;
