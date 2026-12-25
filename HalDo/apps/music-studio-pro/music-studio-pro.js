@@ -1688,6 +1688,31 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
             render();bind();
           }
         });
+        var loadLanguageModelButton=panel.querySelector('[data-music-ai-lm-load]');
+        if(loadLanguageModelButton)loadLanguageModelButton.addEventListener('click',async function(){
+          var bridge=window.HalDoServices&&window.HalDoServices.musicLocal;
+          var modelSelect=panel.querySelector('[data-music-ai-lm-model]');
+          var statusNode=panel.querySelector('[data-music-ai-lm-status]');
+          var selectedModel=String(modelSelect&&modelSelect.value||'').trim();
+          loadLanguageModelButton.disabled=true;
+          loadLanguageModelButton.textContent='5Hz-Modell wird heruntergeladen / geladen …';
+          if(statusNode)statusNode.textContent='ACE-Step initialisiert das 5Hz-Language-Model. Das kann abhängig von Modellgröße, Download und GPU einige Zeit dauern.';
+          try{
+            if(!bridge||typeof bridge.loadLanguageModel!=='function')throw new Error('Der lokale HalDo Music AI Adapter unterstützt das Laden des 5Hz-Modells noch nicht.');
+            if(!selectedModel)throw new Error('Bitte wähle ein 5Hz-Language-Model aus.');
+            var ready=await bridge.loadLanguageModel({lmModel:selectedModel});
+            if(!ready||!ready.llmReady||ready.loadedLmModel!==selectedModel){
+              throw new Error('Der Bridge-Healthcheck bestätigt das ausgewählte 5Hz-Modell noch nicht.');
+            }
+            say('ACE-Step 5Hz-Language-Model '+selectedModel+' wurde geladen und vom Healthcheck bestätigt. Der Sample-Modus ist jetzt bereit.');
+          }catch(error){
+            var message=String(error&&error.message||error);
+            if(statusNode)statusNode.textContent=message;
+            say('5Hz-Language-Model: '+message);
+          }finally{
+            render();bind();
+          }
+        });
         var livingAvatarButton=panel.querySelector('[data-living-avatar-open]');
         if(livingAvatarButton)livingAvatarButton.addEventListener('click',function(){
           var avatar=H.LivingAvatar,photoLibrary=H.PersonalPhotoLibrary;
