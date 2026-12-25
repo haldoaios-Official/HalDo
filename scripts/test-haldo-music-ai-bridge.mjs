@@ -148,9 +148,11 @@ try {
   pass('Windows-Starter wählt den passenden offiziellen CUDA-/ROCm-API-Launcher, weist ungültige Backends ab und schützt die dokumentierten CUDA-Fallbacks.');
 
   const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
-  const lmInitExample = bridgeReadme.match(/\`\`\`bash\\n(curl -X POST[\\s\\S]*?)\\n\`\`\`/)?.[1] || '';
-  assert.ok(lmInitExample, 'The optional ACE-Step 5Hz LM initialization example must remain documented.');
-  const lmInitLines = lmInitExample.split('\\n');
+  const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
+  const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
+  const lmInitEnd = bridgeReadme.indexOf('\n' + String.fromCharCode(96).repeat(3), lmInitStart);
+  assert.ok(lmInitStart >= 0 && lmInitEnd > lmInitStart, 'The optional ACE-Step 5Hz LM initialization example must remain documented.');
+  const lmInitLines = bridgeReadme.slice(lmInitStart + bashFence.length, lmInitEnd).split(String.fromCharCode(10));
   assert.match(lmInitLines[0] || '', /\\\\$/, 'The curl command must use one shell line-continuation backslash.');
   assert.doesNotMatch(lmInitLines[0] || '', /\\\\\\\\$/, 'The curl command must not end with a doubled backslash.');
   assert.match(lmInitLines[1] || '', /\\\\$/, 'The Content-Type header must continue to the JSON body.');
