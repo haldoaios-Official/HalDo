@@ -310,6 +310,39 @@ try {
     'User-provided lyrics must use the normal DiT path without requiring the optional 5Hz LM.');
   pass('Songgenerierung sendet echte Parameter, wartet auf Providerstatus 1 und liefert erst danach dekodierbare Audio-Bytes.');
 
+  const instrumentalResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A peaceful instrumental piano and strings piece',
+      durationSeconds: 42,
+      instrumental: true,
+      voice: 'instrumental'
+    })
+  });
+  assert.equal(instrumentalResponse.status, 200);
+  assert.deepEqual(Buffer.from(await instrumentalResponse.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 2);
+  assert.equal(aceQueryCount, 2);
+  assert.equal(lastAcePayload.thinking, false);
+  assert.equal(lastAcePayload.lyrics, '');
+  assert.equal(lastAcePayload.sample_mode, undefined);
+  pass('Instrumentalproduktion verwendet den DiT-Pfad auch ohne 5Hz-LM und ohne Liedtext.');
+
+  aceLlmInitialized = true;
+  const sampleResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'A cinematic song about hope', durationSeconds: 42 })
+  });
+  assert.equal(sampleResponse.status, 200);
+  assert.deepEqual(Buffer.from(await sampleResponse.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 3);
+  assert.equal(aceQueryCount, 3);
+  assert.equal(lastAcePayload.sample_mode, true);
+  assert.equal(lastAcePayload.sample_query, 'A cinematic song about hope');
+  pass('Sample-Modus wird wieder freigegeben, sobald das ACE-Step-5Hz-LM tatsächlich initialisiert ist.');
+
   const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -321,7 +354,7 @@ try {
     })
   });
   assert.equal(protectedForm.status, 403);
-  assert.equal(aceReleaseCount, 1, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
+  assert.equal(aceReleaseCount, 3, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
   pass('Geschützte kulturelle Formen werden vor dem Provideraufruf ohne ausdrückliche Bestätigung blockiert.');
 
   const unavailableModelBridge = createHalDoMusicBridgeServer({
