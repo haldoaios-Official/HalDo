@@ -5,11 +5,11 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1067,
+  "fileCount": 1068,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 150,
+    "quality-tooling": 151,
     "documentation": 98,
     "loaded-in-shell": 48,
     "repository-source": 176,
@@ -7179,6 +7179,13 @@
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
       "size": 732
+    },
+    {
+      "path": "start-haldo-music-studio.bat",
+      "type": "Windows-Startskript",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "quality-tooling",
+      "size": 2446
     },
     {
       "path": "statistik.js",
