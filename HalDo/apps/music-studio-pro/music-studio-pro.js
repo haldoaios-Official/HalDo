@@ -1604,11 +1604,17 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             if(!bridge||typeof bridge.setBaseUrl!=='function'||typeof bridge.checkConnection!=='function')throw new Error('Lokaler HalDo Music AI Adapter ist nicht geladen.');
             if(urlInput)bridge.setBaseUrl(urlInput.value);
             var connection=await bridge.checkConnection();
-            if(detail)detail.textContent=connection.audioReady
-              ?(connection.lyricsReady?'ACE-Step Audio-KI und Lyrics-Dienst sind erreichbar.':'ACE-Step Audio-KI ist erreichbar. Für neue KI-Lyrics fehlt noch ein separater Lyrics-Dienst.')
-              :connection.lyricsReady?'Der Lyrics-Dienst ist erreichbar. Die ACE-Step Audio-KI ist noch nicht erreichbar.'
-              :'Weder ACE-Step Audio-KI noch Lyrics-Dienst sind erreichbar. Prüfe beide lokalen Dienste.';
-            say(connection.audioReady?'Lokale ACE-Step Audio-KI Verbindung erfolgreich geprüft.':connection.lyricsReady?'Lokaler Lyrics-Dienst erreichbar; Audio-KI noch nicht verbunden.':'Lokale Musik-KI-Dienste sind nicht erreichbar.');
+            if(detail)detail.textContent=connection.message||(
+              connection.audioReady
+                ?(connection.lyricsReady?'Audio- und Lyrics-KI sind verbunden.':'Audio-KI ist verbunden; der separate Lyrics-Dienst ist noch nicht bereit.')
+                :connection.lyricsReady?'Lyrics-Dienst ist verbunden; ACE-Step Audio-KI ist noch nicht bereit.'
+                :'Lokale Musik-KI-Dienste sind noch nicht bereit.'
+            );
+            say(connection.message||(
+              connection.audioReady?'Lokale ACE-Step Audio-KI Verbindung erfolgreich geprüft.':
+              connection.lyricsReady?'Lokaler Lyrics-Dienst erreichbar; Audio-KI noch nicht verbunden.':
+              'Lokale Musik-KI-Dienste sind nicht erreichbar.'
+            ));
           }catch(error){
             if(detail)detail.textContent=String(error&&error.message||error);
             say('Music AI Verbindung: '+String(error&&error.message||error));
