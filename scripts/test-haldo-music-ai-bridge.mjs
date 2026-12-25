@@ -138,11 +138,14 @@ try {
   assert.match(aceStepWindowsStarter, /ACE_STEP_HOME/);
   assert.match(aceStepWindowsStarter, /call "start_api_server\.bat"/);
   assert.match(aceStepWindowsStarter, /if exist "start_api_server_rocm\.bat" goto :run_official_rocm/);
+  assert.match(aceStepWindowsStarter, /if \/i "%ACE_STEP_BACKEND%"=="rocm" goto :run_rocm/);
+  assert.match(aceStepWindowsStarter, /if \/i not "%ACE_STEP_BACKEND%"=="cuda" goto :invalid_backend/);
+  assert.match(aceStepWindowsStarter, /AMD ROCm was selected/);
   assert.match(aceStepWindowsStarter, /ACE_STEP_BACKEND/);
   assert.match(aceStepWindowsStarter, /uv run acestep-api/);
   assert.match(aceStepWindowsStarter, /python "acestep\\api_server\.py"/);
   assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
-  pass('Windows-Starter verwendet den offiziellen ACE-Step-API-Launcher oder dokumentierte uv-/Python-Startwege im Installationsordner.');
+  pass('Windows-Starter wählt den passenden offiziellen CUDA-/ROCm-API-Launcher, weist ungültige Backends ab und schützt die dokumentierten CUDA-Fallbacks.');
 
   assert.throws(() => createHalDoMusicBridgeServer({
     aceStepBaseUrl: 'ftp://127.0.0.1:8001',
