@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21518
+      "size": 21435
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
