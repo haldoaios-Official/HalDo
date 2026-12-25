@@ -1244,6 +1244,8 @@ try {
   });
   await cancelAudioRoot.locator('#hdms-song-generate').click();
   await page.waitForFunction(()=>window.__haldoCancelAudioStarted===true,null,{timeout:10000});
+  const cancelAudioRootId=await cancelAudioRoot.getAttribute('id');
+  assert.ok(cancelAudioRootId,'The cancellation test root must have a stable unique ID.');
   const generationBanner=cancelAudioRoot.locator('#hdms-generation-banner');
   const generationCancelButton=cancelAudioRoot.locator('#hdms-generation-cancel');
   await generationBanner.waitFor({state:'visible'});
@@ -1299,7 +1301,7 @@ try {
     window.__haldoTestWindows=window.__haldoTestWindows.filter(win=>win.isConnected);
     if(owner.isConnected||root.isConnected)throw new Error('Das Testfenster wurde nach dem Abbruch nicht vollständig entfernt.');
   });
-  await cancelAudioRoot.waitFor({state:'detached'});
+  await page.locator('#'+cancelAudioRootId).waitFor({state:'detached'});
   await page.evaluate(()=>{
     if(window.__haldoCancelOriginalMusicLocal===undefined)delete window.HalDoServices.musicLocal;
     else window.HalDoServices.musicLocal=window.__haldoCancelOriginalMusicLocal;
