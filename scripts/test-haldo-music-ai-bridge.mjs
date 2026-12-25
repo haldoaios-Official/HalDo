@@ -137,6 +137,8 @@ try {
   const aceStepWindowsStarter = await readFile(new URL('../start-acestep-ai.bat', import.meta.url), 'utf8');
   assert.match(aceStepWindowsStarter, /ACE_STEP_HOME/);
   assert.match(aceStepWindowsStarter, /call "start_api_server\.bat"/);
+  assert.match(aceStepWindowsStarter, /if exist "start_api_server_rocm\.bat" goto :run_official_rocm/);
+  assert.match(aceStepWindowsStarter, /ACE_STEP_BACKEND/);
   assert.match(aceStepWindowsStarter, /uv run acestep-api/);
   assert.match(aceStepWindowsStarter, /python "acestep\\api_server\.py"/);
   assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
