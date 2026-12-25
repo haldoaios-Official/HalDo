@@ -1417,6 +1417,11 @@ try {
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  const failedImportStatus=await reopenedWithAudio.locator('#hdms-status').textContent();
+  assert.match(failedImportStatus,/Song-Generierung fehlgeschlagen/,
+    'The action-specific audio-generation failure must remain visible after a project persistence failure.');
+  assert.match(failedImportStatus,/Speichern fehlgeschlagen: Injected generated-audio project write rejection/,
+    'The status must also retain the exact persistent-store failure cause.');
   const afterFailedImport=await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
       const request=indexedDB.open('haldo_music_media_v1',1);
