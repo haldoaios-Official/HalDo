@@ -518,7 +518,7 @@ try {
     });
   });
   await localMusicConnection.locator('[data-music-ai-check]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht geladen: acestep-v15-not-loaded'));
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht in /v1/models verfügbar: acestep-v15-not-loaded'));
   pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
 
   mockedBridgeHealth={
