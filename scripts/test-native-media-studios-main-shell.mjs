@@ -224,7 +224,8 @@ try {
     'AI lyrics must be unavailable when no secure Lyrics backend is configured.');
   assert.equal(await aiAudioMenuAction.isDisabled(),true,
     'AI audio must be unavailable when no secure provider is configured.');
-  assert.match(await aiAudioMenuAction.innerText(),/(?:Kein KI-Audio-Backend(?: per Healthcheck)? verbunden|Der gewählte Songmodus benötigt ein geladenes DiT-Modell)/,\n    'The disabled AI audio action must explain whether the backend or the selected model path is not ready.');
+  assert.match(await aiAudioMenuAction.innerText(),/(?:Kein KI-Audio-Backend(?: per Healthcheck)? verbunden|Der gewählte Songmodus benötigt ein geladenes DiT-Modell)/,
+    'The disabled AI audio action must explain whether the backend or the selected model path is not ready.');
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
   const sequencerMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
