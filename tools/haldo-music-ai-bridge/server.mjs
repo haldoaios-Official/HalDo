@@ -289,6 +289,105 @@ export function createHalDoMusicBridgeServer(options = {}) {
     };
   }
 
+
+  async function initializeLanguageModel(input, signal) {
+    const requestedModel = safeString(input && input.lmModel, 120);
+    if (!/^acestep-5Hz-lm-[A-Za-z0-9._-]{1,80}$/.test(requestedModel)) {
+      throw Object.assign(new Error('invalid_lm_model_name'), { status: 400 });
+    }
+
+    const readiness = await health();
+    if (!readiness.audioReady) {
+      throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
+    }
+    const availableModels = Array.isArray(readiness.availableLmModels) ? readiness.availableLmModels : [];
+    if (!availableModels.includes(requestedModel)) {
+      throw Object.assign(new Error('acestep_lm_model_unavailable'), { status: 404 });
+    }
+    if (readiness.llmReady && readiness.loadedLmModel === requestedModel) {
+      return {
+        ok: true,
+        code: 'acestep_lm_already_ready',
+        llmReady: true,
+        loadedLmModel: requestedModel,
+        availableLmModels: availableModels.slice(0, 20),
+        audioReady: true,
+        model: readiness.model
+      };
+    }
+
+    const modelName = safeString(
+      readiness.model || (readiness.aceStep && (readiness.aceStep.loadedModel || readiness.aceStep.defaultModel)),
+      120
+    );
+    if (!modelName || modelName.includes('/') || modelName.includes('\\\\')) {
+      throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
+    }
+
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal && signal.reason || new Error('aborted'));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort(new Error('acestep_lm_initialization_timeout'));
+    }, timeoutMs);
+    if (signal && signal.aborted) abort();
+    else signal && signal.addEventListener('abort', abort, { once: true });
+
+    try {
+      const response = await fetchImpl(aceStepBase + '/v1/init', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...aceHeadersForLocalInit()
+        },
+        body: JSON.stringify({
+          model: modelName,
+          init_llm: true,
+          lm_model_path: requestedModel
+        }),
+        signal: controller.signal,
+        redirect: 'error'
+      });
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      if (!response.ok || (payload && payload.error) ||
+          (payload && payload.code !== undefined && Number(payload.code) !== 200)) {
+        throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+      }
+      const verified = await health();
+      if (!verified.llmReady || verified.loadedLmModel !== requestedModel) {
+        throw Object.assign(new Error('acestep_lm_initialization_unverified'), { status: 502 });
+      }
+      return {
+        ok: true,
+        code: 'acestep_lm_initialized',
+        llmReady: true,
+        loadedLmModel: verified.loadedLmModel,
+        availableLmModels: verified.availableLmModels.slice(0, 20),
+        audioReady: verified.audioReady,
+        model: verified.model,
+        aceStep: verified.aceStep
+      };
+    } catch (error) {
+      if (timedOut) {
+        throw Object.assign(new Error('acestep_lm_initialization_timeout'), { status: 504 });
+      }
+      if (signal && signal.aborted) {
+        throw Object.assign(new Error('acestep_lm_initialization_aborted'), { status: 499 });
+      }
+      if (error && error.status) throw error;
+      throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+    } finally {
+      clearTimeout(timer);
+      signal && signal.removeEventListener('abort', abort);
+    }
+  }
+
+  function aceHeadersForLocalInit() {
+    return aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {};
+  }
+
   async function generateLyrics(input, signal) {
     if (!lyricsBase || !lyricsModel) {
       throw Object.assign(new Error('lyrics_provider_not_configured'), { status: 503 });
