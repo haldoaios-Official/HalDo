@@ -34,6 +34,7 @@ let aceModelIsLoaded = true;
 let aceLlmInitialized = true;
 let aceInitCount = 0;
 let lastAceInitPayload = null;
+let aceInitShouldSucceed = true;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
@@ -74,7 +75,7 @@ const aceServer = http.createServer(async (request, response) => {
     for await (const chunk of request) chunks.push(chunk);
     lastAceInitPayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     aceInitCount += 1;
-    if (lastAceInitPayload.init_llm === true &&
+    if (aceInitShouldSucceed && lastAceInitPayload.init_llm === true &&
         lastAceInitPayload.lm_model_path === 'acestep-5Hz-lm-0.6B' &&
         lastAceInitPayload.model === 'acestep-v15-turbo') {
       aceLlmInitialized = true;
@@ -404,6 +405,20 @@ try {
   assert.equal((await alreadyReadyLm.json()).code, 'acestep_lm_already_ready');
   assert.equal(aceInitCount, 1, 'Loading an already initialized 5Hz model must not trigger another expensive initialization.');
   pass('5Hz-Modell wird über den offiziellen /v1/init-Endpunkt geladen, mit serverseitigem Schlüssel geschützt und anschließend per Healthcheck verifiziert.');
+
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = false;
+  const unverifiedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(unverifiedLmResponse.status, 502);
+  assert.deepEqual(await unverifiedLmResponse.json(), { ok: false, code: 'acestep_lm_initialization_unverified' });
+  assert.equal(aceInitCount, 2);
+  aceLlmInitialized = true;
+  aceInitShouldSucceed = true;
+  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
 
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
