@@ -137,9 +137,6 @@ export function buildAceStepRequest(input) {
   const language = LANGUAGES[languageKey] || { code: languageKey.slice(0, 12) || "en", label: languageKey };
   const instrumental = request.instrumental === true || request.voice === "instrumental";
   const manualLyricsOnlyLanguage = ["ku-kmr", "ku-sor", "bad", "gor"].includes(languageKey);
-  if (manualLyricsOnlyLanguage && !lyrics && !instrumental) {
-    throw aceError("ace_step_kurdish_sample_requires_user_lyrics", 400);
-  }
   const durationSeconds = Number(request.durationSeconds || request.duration || 180);
   const bpm = Number(request.bpm);
   const keyScale = trimString(request.keyScale || request.key_scale || "", 32);
@@ -159,6 +156,9 @@ export function buildAceStepRequest(input) {
   }
   if (request.creationMode === "lyrics-to-song" && !lyrics) {
     throw aceError("lyrics_required_for_lyrics_to_song");
+  }
+  if (manualLyricsOnlyLanguage && !lyrics && !instrumental) {
+    throw aceError("ace_step_kurdish_sample_requires_user_lyrics", 400);
   }
   if (Number.isFinite(bpm) && bpm !== 0 && (bpm < 30 || bpm > 300)) {
     throw aceError("song_bpm_out_of_range");
