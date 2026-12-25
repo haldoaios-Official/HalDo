@@ -61,7 +61,9 @@ function mockFetch(handler) {
     voiceTone: "warm",
     voiceDelivery: "singing"
   });
-  assert.equal(result.body.vocal_language, "ku");
+  assert.equal(result.body.vocal_language, "unknown");
+  assert.equal(result.languageMode, "manual_lyrics_unconstrained");
+  assert.equal(result.body.lyrics, "[Verse 1]\nThe light returns");
   assert.equal(result.body.audio_duration, 180);
   assert.equal(result.body.audio_format, "mp3");
   assert.equal(result.body.bpm, 96);
@@ -73,6 +75,35 @@ function mockFetch(handler) {
   assert.match(result.body.prompt, /Tembûr, Daf/);
   assert.match(result.body.prompt, /duet/i);
   assert.equal(result.requestedDialect, "ku-kmr");
+
+  for (const dialect of ["ku-kmr", "ku-sor", "bad", "gor"]) {
+    const manualLyrics = buildAceStepRequest({
+      prompt: "Traditional Kurdish folk song",
+      lyrics: "[Verse 1]\nEz ji te hez dikim.",
+      language: dialect,
+      durationSeconds: 90
+    });
+    assert.equal(manualLyrics.body.vocal_language, "unknown");
+    assert.equal(manualLyrics.body.lyrics, "[Verse 1]\nEz ji te hez dikim.");
+    assert.equal(manualLyrics.languageMode, "manual_lyrics_unconstrained");
+  }
+  assert.throws(
+    () => buildAceStepRequest({
+      prompt: "A Kurdish love song",
+      language: "ku-sor",
+      durationSeconds: 90
+    }),
+    error => error && error.code === "ace_step_kurdish_sample_requires_user_lyrics"
+  );
+  const kurdishInstrumental = buildAceStepRequest({
+    prompt: "Kurdish tembur instrumental",
+    language: "gor",
+    durationSeconds: 90,
+    instrumental: true
+  });
+  assert.equal(kurdishInstrumental.body.vocal_language, "unknown");
+  assert.equal(kurdishInstrumental.body.lyrics, "");
+  assert.equal(kurdishInstrumental.languageMode, "instrumental");
 
   const noRegionalForm = buildAceStepRequest({
     prompt: "An original contemporary song",
