@@ -1275,7 +1275,11 @@ try {
   await cancelAudioRoot.locator('[data-tab="song"]').click();
   const resumedGenerateButton=cancelAudioRoot.locator('#hdms-song-generate');
   await resumedGenerateButton.waitFor({state:'visible'});
-  await page.waitForFunction(()=>!document.querySelector('#hdms-song-generate')?.disabled,null,{timeout:10000});
+  await page.waitForFunction(rootId=>{
+    const root=document.getElementById(rootId);
+    const button=root&&root.querySelector('#hdms-song-generate');
+    return !!(button&&!button.disabled);
+  },cancelAudioRootId,{timeout:10000});
   const projectAfterManualCancel=await page.evaluate(()=>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
   const mediaCountAfterManualCancel=await page.evaluate(async()=>{
