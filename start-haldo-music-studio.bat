@@ -14,6 +14,16 @@ if errorlevel 1 (
   echo Bitte Node.js 22 oder neuer installieren oder zum PATH hinzufuegen.
   exit /b 1
 )
+set "NODE_MAJOR="
+for /f "delims=" %%V in ('node -p "process.versions.node.split('.')[0]" 2^>nul') do set "NODE_MAJOR=%%V"
+if not defined NODE_MAJOR (
+  echo [HalDo] Die Node.js-Version konnte nicht ermittelt werden.
+  exit /b 1
+)
+if %NODE_MAJOR% LSS 22 (
+  echo [HalDo] Node.js 22 oder neuer wird benoetigt. Gefunden: %NODE_MAJOR%.
+  exit /b 1
+)
 
 if not defined ACE_STEP_HOME (
   echo Beispiel fuer den ACE-Step-Ordner: C:\AI\ACE-Step-1.5
