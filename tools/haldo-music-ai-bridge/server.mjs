@@ -134,11 +134,13 @@ function createHalDoMusicBridgeServer(options = {}) {
   });
 
   async function health() {
+    let serverHealthy = false;
     let audioReady = false;
     let aceStep = null;
+    const aceHeaders = { ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}) };
     try {
       const response = await fetchImpl(aceStepBase + '/health', {
-        headers: { ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}) },
+        headers: aceHeaders,
         signal: AbortSignal.timeout(6000),
         redirect: 'error'
       });
@@ -146,7 +148,7 @@ function createHalDoMusicBridgeServer(options = {}) {
         const payload = await response.json();
         if (payload && (payload.code === undefined || Number(payload.code) === 200) && !payload.error) {
           const detail = payload.data && typeof payload.data === 'object' ? payload.data : payload;
-          audioReady = true;
+          serverHealthy = true;
           aceStep = {
             status: safeString(detail.status, 80, 'available'),
             version: safeString(detail.version, 80)
@@ -154,6 +156,48 @@ function createHalDoMusicBridgeServer(options = {}) {
         }
       }
     } catch {}
+
+    // /health only confirms that the HTTP service responds. Do not enable
+    // audio generation until ACE-Step also reports at least one available
+    // DiT model and, when configured, the requested model is in that list.
+    let modelStatus = serverHealthy ? 'model_list_unavailable' : 'server_unavailable';
+    let availableModels = [];
+    let defaultModel = '';
+    if (serverHealthy) {
+      try {
+        const response = await fetchImpl(aceStepBase + '/v1/models', {
+          method: 'GET',
+          headers: aceHeaders,
+          signal: AbortSignal.timeout(6000),
+          redirect: 'error'
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          if (payload && (payload.code === undefined || Number(payload.code) === 200) && !payload.error) {
+            const detail = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+            const models = Array.isArray(detail.models) ? detail.models : [];
+            availableModels = models.map(item => typeof item === 'string'
+              ? safeString(item, 120)
+              : safeString(item && (item.name || item.id), 120)).filter(Boolean);
+            defaultModel = safeString(detail.default_model || detail.defaultModel, 120);
+            if (!availableModels.length) {
+              modelStatus = 'no_models_available';
+            } else if (model && !availableModels.includes(model)) {
+              modelStatus = 'requested_model_unavailable';
+            } else {
+              modelStatus = 'ready';
+              audioReady = true;
+            }
+          }
+        }
+      } catch {}
+    }
+    if (aceStep) {
+      aceStep.modelStatus = modelStatus;
+      aceStep.availableModels = availableModels.slice(0, 20);
+      aceStep.defaultModel = defaultModel || null;
+    }
+
     const lyricsConfigured = !!(lyricsBase && lyricsModel);
     let lyricsReady = false;
     if (lyricsConfigured) {
@@ -175,7 +219,7 @@ function createHalDoMusicBridgeServer(options = {}) {
     }
     return {
       ok: audioReady || lyricsReady,
-      code: audioReady && lyricsReady ? 'connected' : audioReady ? 'audio_connected' : lyricsReady ? 'lyrics_connected' : 'providers_unavailable',
+      code: audioReady && lyricsReady ? 'connected' : audioReady ? 'audio_connected' : lyricsReady ? 'lyrics_connected' : serverHealthy ? 'model_unavailable' : 'providers_unavailable',
       provider: 'ACE-Step 1.5',
       audioReady,
       lyricsReady,
