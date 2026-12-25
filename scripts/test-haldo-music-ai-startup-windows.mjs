@@ -12,7 +12,7 @@ const major = Number(process.versions.node.split('.')[0]);
 assert.ok(major >= 22, 'The Windows starter requires Node.js 22 or newer.');
 
 function run(overrides) {
-  return spawnSync(commandProcessor, ['/d', '/c', `call "${launcher}"`], {
+  return spawnSync(commandProcessor, ['/d', '/c', 'call', launcher], {
     cwd: root,
     env: { ...process.env, ...overrides },
     encoding: 'utf8',
