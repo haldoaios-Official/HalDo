@@ -136,6 +136,10 @@ export function buildAceStepRequest(input) {
   const languageKey = trimString(request.language || "en", 32).toLowerCase();
   const language = LANGUAGES[languageKey] || { code: languageKey.slice(0, 12) || "en", label: languageKey };
   const instrumental = request.instrumental === true || request.voice === "instrumental";
+  const manualLyricsOnlyLanguage = ["ku-kmr", "ku-sor", "bad", "gor"].includes(languageKey);
+  if (manualLyricsOnlyLanguage && !lyrics && !instrumental) {
+    throw aceError("ace_step_kurdish_sample_requires_user_lyrics", 400);
+  }
   const durationSeconds = Number(request.durationSeconds || request.duration || 180);
   const bpm = Number(request.bpm);
   const keyScale = trimString(request.keyScale || request.key_scale || "", 32);
@@ -169,7 +173,10 @@ export function buildAceStepRequest(input) {
   const body = {
     // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
     thinking: request.thinking === true,
-    vocal_language: language.code,
+    // ACE-Step 1.5 does not list Kurdish among its constrained vocal-language
+    // codes. For Kurdish text, preserve the lyrics but use its documented
+    // "unknown" fallback instead of sending the unsupported "ku" code.
+    vocal_language: manualLyricsOnlyLanguage ? "unknown" : language.code,
     audio_format: "mp3",
     audio_duration: durationSeconds,
     task_type: "text2music",
@@ -200,6 +207,7 @@ export function buildAceStepRequest(input) {
     body,
     requestedLanguage: language.label,
     requestedDialect: languageKey,
+    languageMode: manualLyricsOnlyLanguage ? "manual_lyrics_unconstrained" : instrumental ? "instrumental" : "officially_supported",
     durationSeconds,
     audioFormat: "mp3"
   };
