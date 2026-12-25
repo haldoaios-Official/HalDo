@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 19261
+      "size": 19638
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-cultural-catalog.js",
@@ -500,7 +500,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 190758
+      "size": 193929
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -6884,14 +6884,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 103276
+      "size": 106716
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 128147
+      "size": 128243
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -6905,7 +6905,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 34007
+      "size": 34247
     },
     {
       "path": "scripts/test-personal-productivity-apps.mjs",
@@ -6926,7 +6926,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2533
+      "size": 3010
     },
     {
       "path": "scripts/test-provider-center-browser.mjs",
@@ -7017,7 +7017,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13610
+      "size": 14006
     },
     {
       "path": "scripts/test-visual-assets-contract.mjs",
@@ -7185,7 +7185,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 2950
+      "size": 3742
     },
     {
       "path": "statistik.js",
@@ -7304,7 +7304,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 12432
+      "size": 12852
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7500,7 +7500,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2639
+      "size": 3890
     },
     {
       "path": ".github/workflows/validate-windows-music-ai-startup.yml",

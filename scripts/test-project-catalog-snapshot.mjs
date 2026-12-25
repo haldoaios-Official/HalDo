@@ -32,6 +32,14 @@ for (const entry of entries) {
   assert.ok(Number.isInteger(entry.size) && entry.size >= 0,
     'Catalog entry needs a valid byte size: ' + entry.path);
   const actualSize = statSync(path.join(root, entry.path)).size;
+  if (entry.size !== actualSize) {
+    const checkedOutHead = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const checkedOutBlob = execFileSync('git', ['rev-parse', 'HEAD:' + entry.path], { encoding: 'utf8' }).trim();
+    console.error('Project catalog mismatch evidence: ' + JSON.stringify({
+      path: entry.path, catalogSize: entry.size, checkoutSize: actualSize,
+      checkoutHead: checkedOutHead, checkoutBlob: checkedOutBlob
+    }));
+  }
   assert.equal(entry.size, actualSize,
     'Catalog byte size differs from Git checkout: ' + entry.path);
   calculatedCounts[entry.status] = (calculatedCounts[entry.status] || 0) + 1;

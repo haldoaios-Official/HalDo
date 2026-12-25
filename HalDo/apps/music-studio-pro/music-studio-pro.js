@@ -366,7 +366,7 @@
           {id:'music-arrangement-add-bars',label:'8 Takte zur Timeline hinzufügen',category:'Arrangement',hint:'Erweitert die bearbeitbare Timeline in Acht-Takt-Schritten bis maximal 64 Takte.',targetSelector:'#hdms-arrangement-add-bars',tabSelector:'[data-tab="arrangement"]',isEnabled:function(){return state.arrangement.length<MAX_ARRANGEMENT_BARS;},disabledReason:'Die Timeline hat bereits 64 Takte.'},
           {id:'music-arrangement-remove-bars',label:'Letzte 8 leere Takte entfernen',category:'Arrangement',hint:'Entfernt nur vollständig leere End-Takte ohne Audio-Clips.',targetSelector:'#hdms-arrangement-remove-bars',tabSelector:'[data-tab="arrangement"]',isEnabled:function(){return arrangementTailIsEmpty();},disabledReason:'Die letzten 8 Takte müssen leer sein.'},
           {id:'music-ai-lyrics',label:'KI-Liedtext schreiben',category:'Erstellen',hint:'Nutzt nur einen verbundenen Lyrics-Dienst.',targetSelector:'#hdms-song-lyrics-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal||services.music,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return !!(api&&typeof api.generateLyrics==='function'&&(!status||status.lyricsReady!==false));},disabledReason:'Kein KI-Lyrics-Dienst per Healthcheck verbunden.'},
-          {id:'music-ai-audio',label:'KI-Song-Audio generieren',category:'Erstellen',hint:'Generiert Audio nur mit einem verbundenen Backend.',targetSelector:'#hdms-song-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal||services.music,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return !!(api&&typeof api.generateSong==='function'&&(!status||status.audioReady!==false));},disabledReason:'Kein KI-Audio-Backend per Healthcheck verbunden. Der lokale Instrumental-Entwurf bleibt verfügbar.'},
+          {id:'music-ai-audio',label:'KI-Song-Audio generieren',category:'Erstellen',hint:'Prüft das geladene DiT-Modell und je nach Songmodus auch das optionale 5Hz-Language-Model.',targetSelector:'#hdms-song-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal||services.music,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return canGenerateSongAudio(api,state.songDraft||cleanSongDraft(null),status);},disabledReason:'Der gewählte Songmodus benötigt ein geladenes DiT-Modell und gegebenenfalls das 5Hz-Language-Model. Eigene Lyrics oder Instrumental umgehen die 5Hz-Abhängigkeit.'},
           {id:'music-play',label:'Wiedergabe starten oder pausieren',category:'Wiedergabe',targetSelector:'#hdms-play'},
           {id:'music-stop',label:'Wiedergabe stoppen',category:'Wiedergabe',targetSelector:'#hdms-stop'},
           {id:'music-export-json',label:'Projekt als JSON exportieren',category:'Import & Export',targetSelector:'#hdms-project-export'},
@@ -979,6 +979,8 @@
           var musicStatus=musicApi&&typeof musicApi.getStatus==='function'?musicApi.getStatus():null;
           var lyricsReady=typeof musicApi?.generateLyrics==='function'&&(!musicStatus||musicStatus.lyricsReady!==false);
           var songReady=typeof musicApi?.generateSong==='function'&&(!musicStatus||musicStatus.audioReady!==false);
+          var songCanGenerate=songReady&&canGenerateSongAudio(musicApi,draft,musicStatus);
+          var songReadinessNote=songAudioReadinessMessage(musicApi,draft,musicStatus);
           var localMusicBridge=services.musicLocal||null;
           var localMusicStatus=localMusicBridge&&typeof localMusicBridge.getStatus==='function'?localMusicBridge.getStatus():null;
           var localMusicUrl=localMusicBridge&&typeof localMusicBridge.getBaseUrl==='function'?localMusicBridge.getBaseUrl():'http://127.0.0.1:8787';
@@ -1016,7 +1018,7 @@
 out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="duration">'+[[30,'0:30'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[210,'3:30'],[240,'4:00'],[300,'5:00'],[360,'6:00'],[420,'7:00'],[480,'8:00'],[540,'9:00'],[600,'10:00']].map(function(option){return '<option value="'+option[0]+'" '+(draft.duration===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
           out+='<label for="'+esc(songFieldId('bpm'))+'">Tempo (BPM)<input id="'+esc(songFieldId('bpm'))+'" class="hdms-number" style="width:100%" type="number" min="40" max="240" step="1" data-song-field="bpm" value="'+draft.bpm+'"></label></div><label class="hdms-muted" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-song-field="autoArrange" '+(draft.autoArrange?'checked':'')+'> Automatische Songstruktur / Arrangement verwenden</label><p class="hdms-muted">KI-Zieldauer: 0:30 bis 10:00 Minuten. Der lokale Instrumental-Entwurf bleibt ein eigener 8-Takt-DAW-Sketch. Der Audio-Import erlaubt bis zu 10 Minuten pro Datei; das 20-MiB-Dateilimit bleibt als Browserschutz bestehen. Gesangsbesetzung, Stimmlage und Stimmklang sind getrennte Wünsche und werden erst nach Provider-Hörtests als unterstützte Ausgabe bestätigt. Sakrale Formen wie Qewl und Beyt sind gesondert gekennzeichnet und benötigen kulturelle Prüfung und geeignete Erlaubnis.</p><div class="hdms-label" style="margin:12px 0 7px">Instrumente A–Z · nach Kultur und Region auswählen</div>'; var localTonePlan=buildLocalTonePlan(draft);
           out+='<div class="hdms-status" data-local-synth-plan data-local-lead-family="'+esc(localTonePlan.lead.family)+'" data-local-lead-instrument="'+esc(localTonePlan.lead.instrumentId)+'" data-local-chords-family="'+esc(localTonePlan.chords.family)+'" data-local-chords-instrument="'+esc(localTonePlan.chords.instrumentId)+'" data-local-bass-family="'+esc(localTonePlan.bass.family)+'" data-local-percussion-kind="'+esc(localTonePlan.percussion.kind)+'" data-local-percussion-instrument="'+esc(localTonePlan.percussion.instrumentId)+'">Lokale HalDo-Synthese-Näherung · '+esc(localTonePlanText(localTonePlan))+'. Die Instrumentauswahl verändert hier Filter, Hüllkurve und Klangwellenform; authentische Originalsamples sind nicht enthalten.</div><div class="hdms-song-grid"><label>Region / Kultur filtern<select class="hdms-number" data-song-instrument-region><option value="">Alle Kulturen und Regionen</option>'+sortedMusicItems(MUSIC_CATALOG.regions||[]).map(function(region){return '<option value="'+esc(region.id)+'">'+esc(region.name)+'</option>';}).join('')+'</select></label><label>Instrument suchen<input class="hdms-number" type="search" data-song-instrument-search placeholder="Name, Kultur oder Instrumentenfamilie …"></label></div><div class="hdms-song-instruments" data-song-instrument-list">'+sortedMusicItems(MUSIC_CATALOG.instruments).map(function(item){var fieldId=songFieldId('instrument-'+item.id),regionInfo=(MUSIC_CATALOG.regions||[]).find(function(region){return region.id===item.region;}),searchText=[item.name,item.culture,item.family,regionInfo&&regionInfo.name,item.description,item.review||''].join(' ').toLocaleLowerCase();return '<label for="'+esc(fieldId)+'" data-instrument-option data-instrument-region="'+esc(item.region||'global')+'" data-instrument-search-text="'+esc(searchText)+'"><input id="'+esc(fieldId)+'" type="checkbox" data-song-instrument="'+esc(item.id)+'" '+(draft.instruments.indexOf(item.id)>=0?'checked':'')+'><span><b>'+esc(item.name)+'</b><small style="display:block;color:#9eb8ca;font-size:9px">'+esc(item.family||'Instrument')+' · '+esc(item.culture||'Weltweit')+'</small>'+(item.protectedContext?'<small style="display:block;color:#f0c978;font-size:9px">Sakraler Kontext · kulturell sorgfältig behandeln</small>':'')+(item.review?'<small style="display:block;color:#f0c978;font-size:9px">Prüfung: '+esc(item.review)+'</small>':'')+'</span></label>';}).join('')+'</div><p class="hdms-muted">Die Auswahl wird im Songentwurf gespeichert und als Instrumentwunsch an einen später verbundenen Provider übergeben. Die vorhandene lokale DAW spielt weiterhin ihre geprüften Synth-/Drum-Spuren; Originalsamples aller hier aufgeführten Instrumente sind noch nicht installiert. Ein Katalogeintrag ist keine Behauptung, dass ein authentischer Klang bereits verfügbar ist.</p></div>';
-          out+='<div class="hdms-card"><b>3 · Song erstellen und in der DAW bearbeiten</b><p class="hdms-muted">Der lokale Weg erzeugt echte, editierbare Synth-/Drum-Patterns und Piano-Roll-Noten – keine KI-Singstimme. KI-Lyrics und KI-Audio verwenden nur einen verbundenen Backend-Adapter. API-Schlüssel gehören niemals in dieses öffentliche Browser-JavaScript.</p><div class="hdms-row"><button class="hdms-btn active" id="hdms-song-local" type="button">🎹 Instrumental-Entwurf lokal bauen</button><button class="hdms-btn" id="hdms-song-generate" '+(songReady?'':'disabled')+'>🎤 KI-Song-Audio generieren</button><button class="hdms-btn" id="hdms-song-clear">Entwurf leeren</button></div><div class="hdms-status" id="hdms-song-status" aria-live="polite">'+(songReady?'KI-Audio-Generator bereit.':'Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.')+'</div></div>';
+          out+='<div class="hdms-card"><b>3 · Song erstellen und in der DAW bearbeiten</b><p class="hdms-muted">Der lokale Weg erzeugt echte, editierbare Synth-/Drum-Patterns und Piano-Roll-Noten – keine KI-Singstimme. KI-Lyrics und KI-Audio verwenden nur einen verbundenen Backend-Adapter. API-Schlüssel gehören niemals in dieses öffentliche Browser-JavaScript.</p><div class="hdms-row"><button class="hdms-btn active" id="hdms-song-local" type="button">🎹 Instrumental-Entwurf lokal bauen</button><button class="hdms-btn" id="hdms-song-generate" '+(songCanGenerate?'':'disabled')+' title="'+esc(songReadinessNote)+'">🎤 KI-Song-Audio generieren</button><button class="hdms-btn" id="hdms-song-clear">Entwurf leeren</button></div><div class="hdms-status" id="hdms-song-status" aria-live="polite">'+(songReadinessNote|| (songCanGenerate?'KI-Audio-Generator bereit.':'Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.'))+'</div></div>';
         }else if(tab==='sequencer'){
 
           out+='<div class="hdms-card"><b>Pattern-Verwaltung</b><div class="hdms-row" style="margin-top:8px"><select class="hdms-number" id="hdms-pattern-select" style="min-width:145px;flex:1">';
@@ -1480,6 +1482,24 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           audioFormat:'mp3',projectName:state.projectName,format:'audio'
         };
       }
+      function songNeedsSampleLanguageModel(draft){
+        var lyrics=String(draft&&draft.lyrics||'').trim();
+        var instrumental=!!(draft&&(draft.instrumental===true||draft.creationMode==='instrumental-first'||draft.voice==='instrumental'));
+        return !lyrics&&!instrumental;
+      }
+      function canGenerateSongAudio(api,draft,status){
+        if(typeof api?.generateSong!=='function')return false;
+        var current=status||(typeof api.getStatus==='function'?api.getStatus():null);
+        if(current&&current.audioReady===false)return false;
+        if(api.kind==='local-acestep-bridge'&&songNeedsSampleLanguageModel(draft)&&current&&current.llmReady===false)return false;
+        return true;
+      }
+      function songAudioReadinessMessage(api,draft,status){
+        if(api&&api.kind==='local-acestep-bridge'&&status&&status.audioReady!==false&&status.llmReady===false&&songNeedsSampleLanguageModel(draft)){
+          return 'Für eine Gesangsversion nur aus der Songidee muss das optionale ACE-Step-5Hz-Language-Model geladen sein. Gib eigene Lyrics ein oder wähle „Zuerst Instrumental“ bzw. „Instrumental ohne Gesang“.';
+        }
+        return '';
+      }
       async function generateSongLyrics(){
         var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateLyrics!=='function'){say('Kein KI-Lyrics-Dienst verbunden. Dein eigener Liedtext bleibt bearbeitbar.');return;}
@@ -1524,6 +1544,13 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
+        var providerStatus=typeof api.getStatus==='function'?api.getStatus():null;
+        if(!canGenerateSongAudio(api,payload,providerStatus)){
+          var readinessMessage=songAudioReadinessMessage(api,payload,providerStatus)||'Der verbundene KI-Audio-Dienst ist noch nicht bereit.';
+          if(status)status.textContent=readinessMessage;
+          say(readinessMessage);
+          return;
+        }
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
         if(!payload.prompt.trim()&&!payload.lyrics.trim()){say('Bitte eine Songidee oder einen Liedtext eingeben.');return;}
         if(payload.creationMode==='lyrics-to-song'&&!payload.lyrics.trim()){say('Für „Eigener Text zu Song“ bitte zuerst deinen Liedtext eingeben. Für „Beschreibung zu Song“ genügt deine Songidee.');return;}
@@ -1601,9 +1628,24 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateSong!=='function'||!!(activeStatus&&activeStatus.audioReady===false);activeButton.textContent='🎵 Song-Audio generieren';}
+            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
           }
         }
+      }
+      function syncSongAudioGenerationControl(){
+        var button=root.querySelector('#hdms-song-generate');
+        if(!button)return;
+        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
+        var status=api&&typeof api.getStatus==='function'?api.getStatus():null;
+        var draft=state.songDraft||cleanSongDraft(null);
+        var canGenerate=canGenerateSongAudio(api,draft,status);
+        var note=songAudioReadinessMessage(api,draft,status);
+        button.disabled=!canGenerate;
+        button.title=note;
+        var message=root.querySelector('#hdms-song-status');
+        if(message&&note)message.textContent=note;
+        else if(message&&!canGenerate)message.textContent='Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.';
+        else if(message&&canGenerate)message.textContent='KI-Audio-Generator bereit.';
       }
       function bind(){
         var musicAiCheck=panel.querySelector('[data-music-ai-check]');
@@ -1695,6 +1737,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           function update(){
             var key=el.getAttribute('data-song-field');
             collectSongDraft();
+            syncSongAudioGenerationControl();
             if(key==='regionalForm'){
               state.songDraft.culturalApprovalForm='';
               save();render();bind();return;
@@ -1806,6 +1849,8 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         TRACKS.forEach(function(t){state.tracks[t.id].steps.fill(false);(patterns[t.id]||[]).forEach(function(i){state.tracks[t.id].steps[i]=true;});});save();render();bind();say('Groove-Vorlage erstellt. Passe sie im Sequencer an.');
       });
       render();bind();
+      /* Expose readiness only after the first real render and all UI event handlers are bound. */
+      root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
       if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
