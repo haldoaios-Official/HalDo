@@ -591,6 +591,10 @@ try {
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
+  assert.notEqual(await musicWorld.getAttribute('data-hldp-identity-state'),'performing',
+    'Local Synth-/Drum playback must never advertise the AI photo performer.');
+  assert.equal(await musicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),false,
+    'The personal photo performer stays inactive during local instrument playback.');
   await page.emulateMedia({reducedMotion:'reduce'});
   const reducedMotionAnimation = await musicPerformerPhoto.evaluate(image=>getComputedStyle(image).animationName);
   assert.equal(reducedMotionAnimation,'none','Die persönliche Foto-Performer-Karte bleibt bei lokaler Synth-Wiedergabe ruhig; sie darf keinen KI-Song vortäuschen.');
@@ -891,7 +895,7 @@ try {
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoSongServiceCalls=[];
-    window.HalDoServices=Object.assign({},window.HalDoServices||{},{music:{
+    const testMusicService={
       async generateLyrics(payload){
         window.__haldoSongServiceCalls.push({kind:'lyrics',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
@@ -900,7 +904,8 @@ try {
         window.__haldoSongServiceCalls.push({kind:'audio',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
       }
-    }});
+    };
+    window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:testMusicService,music:testMusicService});
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
@@ -959,7 +964,8 @@ try {
     calls:window.__haldoSongServiceCalls.map(call=>call.kind),
     draft:window.__haldoTestStore.get('music_studio_pro_v1').songDraft,
     assets:window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.map(asset=>asset.name),
-    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
+    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length,
+    matchingGeneratedClip:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.some(clip=>clip.assetId===window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId)
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
   const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
@@ -976,7 +982,29 @@ try {
   assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
   assert.equal(generatedSongState.draft.language,'ku-kmr');
   assert.equal(generatedSongState.draft.genre,'ezidi');
-  pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+  assert.equal(generatedSongState.draft.lastMode,'ai-audio');
+  assert.ok(generatedSongState.draft.lastGeneratedAudioAssetId,'The generated song must persist the actual imported audio asset id.');
+  assert.equal(generatedSongState.matchingGeneratedClip,true,'The generated asset id must match a playable arrangement clip.');
+  await reopenedWithAudio.locator('[data-living-avatar-open]').click();
+  const generatedArtistAvatar=page.locator('[data-avatar-persona-root]').last();
+  await generatedArtistAvatar.waitFor({state:'visible',timeout:10000});
+  const generatedAvatarStage=generatedArtistAvatar.locator('[data-avatar-stage]');
+  const generatedStage=reopenedWithAudio.locator('[data-live-production-world="music"]');
+  await reopenedWithAudio.locator('#hdms-play').click();
+  await reopenedWithAudio.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
+  await generatedStage.locator('[data-hldp-status]').filter({hasText:'Foto-Performer begleitet'}).waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-avatar-stage]')).some(stage=>stage.dataset.avatarState==='performing'));
+  assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'performing');
+  assert.equal(await generatedAvatarStage.getAttribute('data-avatar-state'),'performing');
+  assert.equal(await generatedStage.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true);
+  await reopenedWithAudio.locator('#hdms-stop').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  await generatedStage.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'stopped');
+  assert.equal(await generatedAvatarStage.getAttribute('data-avatar-state'),'idle');
+  const generatedAvatarWindowId=await generatedArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  if(generatedAvatarWindowId)await page.locator('.win-pro[id="'+generatedAvatarWindowId+'"] .wc-close').click();
+  pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
   // A delayed provider response must not persist a song draft after the owning
   // Music Studio window has been closed.
   await page.evaluate(() => {
