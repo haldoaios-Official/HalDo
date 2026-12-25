@@ -6849,7 +6849,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23887
+      "size": 24072
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7304,7 +7304,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 22944
+      "size": 22951
     },
     {
       "path": "uebersetzer.js",
