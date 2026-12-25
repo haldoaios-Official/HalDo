@@ -58,7 +58,7 @@ let lastSpeechViewerSnapshot='';
 function readSpeechViewer(){
   try{
     const snapshot=execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
-      encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024
+      encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:4*1024*1024
     }).replace(/\r/g,'');
     lastSpeechViewerReadError='';
     return snapshot;
@@ -93,7 +93,10 @@ function speechViewerDiagnostics(snapshot){
 async function expectSpeechViewerAnnouncement(expected,beforeViewer,description){
   const before=normalize(speechViewerContent(beforeViewer));
   const wanted=normalize(expected);
-  const deadline=Date.now()+30000;
+  // Hosted Windows desktops occasionally stall while PowerShell reads the NVDA
+  // RichEdit transcript. Allow transient reader recovery without weakening the
+  // requirement that the new announcement appears in the actual Speech Viewer.
+  const deadline=Date.now()+60000;
   let latest='';
   let current='';
   let delta='';
@@ -114,7 +117,7 @@ async function expectSpeechViewerAnnouncement(expected,beforeViewer,description)
         return current.split(/\r?\n/).slice(-6).join(' ').replace(/\s+/g,' ').trim().slice(-1200);
       }
     }
-    await delay(250);
+    await delay(500);
   }
   throw new Error('NVDA Speech Viewer did not show the newly emitted announcement "'+expected+'" for '+description+
     '. Latest Speech Viewer text: '+current.slice(-1200)+
