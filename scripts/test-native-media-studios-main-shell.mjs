@@ -530,6 +530,20 @@ try {
   await musicRoot.locator('[data-music-ai-check]').click();
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht verfügbar: haldo-lyrics-not-loaded'));
   pass('Music Studio meldet einen fehlenden Lyrics-Modellnamen präzise, während Audio-KI unabhängig verbunden bleibt.');
+
+  mockedBridgeHealth={
+    ok:true,code:'lyrics_connected',provider:'ACE-Step 1.5',audioReady:false,lyricsReady:true,
+    model:'acestep-v15-not-loaded',lyricsConfigured:true,lyricsModel:'haldo-writer-basic',
+    lyricsModelStatus:'ready',availableLyricsModels:['haldo-writer-basic'],
+    aceStep:{modelStatus:'requested_model_unavailable',availableModels:['acestep-v15-turbo']}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('Der separate Lyrics-Dienst ist unabhängig davon verbunden.'));
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'Audio generation stays disabled when the selected ACE-Step model is missing.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),false,
+    'Lyrics generation remains independently enabled when the configured Lyrics model is ready.');
+  pass('Music Studio zeigt Lyrics als unabhängig verbunden an und hält nur die Audio-Generierung gesperrt.');
   await page.unroute('http://127.0.0.1:8787/health');
 
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
