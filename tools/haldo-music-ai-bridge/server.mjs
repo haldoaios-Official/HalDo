@@ -200,6 +200,8 @@ function createHalDoMusicBridgeServer(options = {}) {
 
     const lyricsConfigured = !!(lyricsBase && lyricsModel);
     let lyricsReady = false;
+    let lyricsModelStatus = lyricsConfigured ? 'model_list_unavailable' : 'not_configured';
+    let availableLyricsModels = [];
     if (lyricsConfigured) {
       try {
         const base = normalizeBaseUrl(lyricsBase, 'HALDO_LYRICS_BASE_URL');
@@ -212,8 +214,14 @@ function createHalDoMusicBridgeServer(options = {}) {
         });
         if (response.ok) {
           const payload = await response.json();
-          lyricsReady = !!(payload && !payload.error &&
-            (payload.code === undefined || Number(payload.code) === 200));
+          if (payload && !payload.error && (payload.code === undefined || Number(payload.code) === 200)) {
+            const models = Array.isArray(payload.data) ? payload.data : [];
+            availableLyricsModels = models.map(item => typeof item === 'string'
+              ? safeString(item, 120)
+              : safeString(item && (item.id || item.name), 120)).filter(Boolean);
+            lyricsReady = availableLyricsModels.includes(lyricsModel);
+            lyricsModelStatus = lyricsReady ? 'ready' : availableLyricsModels.length ? 'requested_model_unavailable' : 'no_models_available';
+          }
         }
       } catch {}
     }
@@ -224,6 +232,8 @@ function createHalDoMusicBridgeServer(options = {}) {
       audioReady,
       lyricsReady,
       lyricsConfigured,
+      lyricsModelStatus,
+      availableLyricsModels: availableLyricsModels.slice(0, 20),
       lyricsProvider: lyricsReady ? 'OpenAI-kompatibler Lyrics-Dienst' : null,
       model: model || null,
       aceStep
