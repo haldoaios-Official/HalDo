@@ -77,7 +77,7 @@ Für den einfacheren Start beider lokalen Prozesse gibt es zusätzlich `start-ha
 Im Repository-Ordner:
 
 ```bat
-set ACE_STEP_HOME=C:\\AI\\ACE-Step-1.5
+set ACE_STEP_HOME=C:\AI\ACE-Step-1.5
 set ACE_STEP_BACKEND=cuda
 start-haldo-music-studio.bat
 ```
