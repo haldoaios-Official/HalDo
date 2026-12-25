@@ -147,7 +147,7 @@ export function buildAceStepRequest(input) {
     : trimString(request.regionalForm, 120);
 
   if (approvalRequired && (!formId || approvedForm !== formId)) {
-    throw aceError("protected_cultural_form_approval_required");
+    throw aceError("protected_cultural_form_approval_required", 403);
   }
   if (!prompt && !lyrics) throw aceError("song_prompt_or_lyrics_required");
   if (!Number.isFinite(durationSeconds) || durationSeconds < 30 || durationSeconds > 600) {
