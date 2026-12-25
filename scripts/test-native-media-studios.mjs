@@ -216,6 +216,10 @@ try {
     .slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(item=>'data-song-instrument='+item.id));
   assert.deepEqual(songControlAudit.selectors.slice(0,expectedSongMetadataSelectors.length),expectedSongMetadataSelectors,
     'The Song Studio must expose every song/artist metadata field exactly once.');
+  const durationFieldLabel=await musicRoot.locator('[data-song-field="duration"]').evaluate(element=>
+    Array.from(element.labels||[]).map(label=>label.textContent||'').join(' '));
+  assert.match(durationFieldLabel,/Songdauer\s*\(Min:Sek\)/,
+    'The Song Studio duration label must make clear that the selector uses minutes and seconds.');
   assert.deepEqual(songControlAudit.selectors.slice(expectedSongMetadataSelectors.length),expectedInstrumentSelectors,
     'Every catalogue instrument must appear as exactly one selectable checkbox in the Song Studio.');
   assert.equal(await musicRoot.locator('[data-song-instrument]').count(),expectedInstrumentSelectors.length,
