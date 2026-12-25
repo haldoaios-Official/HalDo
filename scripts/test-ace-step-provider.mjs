@@ -100,6 +100,16 @@ function mockFetch(handler) {
   });
   assert.equal(sampleMode.body.sample_mode, true);
   assert.equal(sampleMode.body.sample_query, "A cinematic song about hope");
+  assert.equal(sampleMode.body.thinking, false,
+    "The 5Hz language model must remain optional for the normal DiT path.");
+  const thinkingMode = buildAceStepRequest({
+    prompt: "An LM-assisted song",
+    lyrics: "[Verse 1] A new day starts",
+    durationSeconds: 120,
+    thinking: true
+  });
+  assert.equal(thinkingMode.body.thinking, true,
+    "Explicit opt-in may request the ACE-Step 5Hz LM path.");
 
   assert.throws(() => buildAceStepRequest({
     prompt: "Sacred protected reference",
