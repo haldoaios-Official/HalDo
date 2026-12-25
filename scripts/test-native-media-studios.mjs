@@ -1293,8 +1293,10 @@ try {
     'A provider result arriving after the user cancels must not create an IndexedDB audio asset.');
   assert.match(await generationBanner.innerText(),/lokale Song-Anfrage wurde abgebrochen/);
   const cancelAudioWindowId=await cancelAudioRoot.evaluate(root=>root.closest('.win-pro')?.id||'');
-  await page.evaluate(id=>window.HalDo.Win.close(id),cancelAudioWindowId);
-  await page.locator('#'+cancelAudioWindowId).waitFor({state:'detached'});
+  assert.ok(cancelAudioWindowId,'The cancellation test must be hosted by the shared window manager.');
+  await page.locator('.win-pro[id="'+cancelAudioWindowId+'"] .wc-close').click();
+  await cancelAudioRoot.waitFor({state:'detached'});
+  await page.locator('.win-pro[id="'+cancelAudioWindowId+'"]').waitFor({state:'detached'});
   await page.evaluate(()=>{
     if(window.__haldoCancelOriginalMusicLocal===undefined)delete window.HalDoServices.musicLocal;
     else window.HalDoServices.musicLocal=window.__haldoCancelOriginalMusicLocal;
