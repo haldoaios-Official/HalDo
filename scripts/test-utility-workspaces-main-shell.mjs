@@ -49,9 +49,6 @@ async function launch(id){
   await menuButton.click();
   const menu=win.locator('[data-hde-window-menu-panel]');
   await menu.waitFor({state:'visible',timeout:5000});
-  const menuLabels=await menu.locator('[data-hde-app-menu-item]:visible').allTextContents();
-  assert.ok(menuLabels.length>0,
-    'The shared A–Z menu must expose real app or window actions: '+id);
   const requiredActions={
     unitconv:['Umrechnen','Einheiten tauschen','Zurücksetzen'],
     'science-lab':['Berechnen','Felder leeren'],
@@ -59,6 +56,15 @@ async function launch(id){
     utilities:['Systemstatus aktualisieren','Dauerhafte Speicherung anfragen','Status kopieren'],
     'wlan-bt':['Status aktualisieren','Bluetooth-Gerät auswählen']
   }[id]||[];
+  // The shared window is created before the app-specific workspace mounts.
+  // Wait for the real controls to enter the searchable menu after the module's
+  // deferred mount refresh; otherwise this assertion races the initial shell.
+  for(const action of requiredActions){
+    await menu.locator('[data-hde-app-menu-item]').filter({hasText:action}).waitFor({state:'visible',timeout:5000});
+  }
+  const menuLabels=await menu.locator('[data-hde-app-menu-item]:visible').allTextContents();
+  assert.ok(menuLabels.length>0,
+    'The shared A–Z menu must expose real app or window actions: '+id);
   for(const action of requiredActions){
     assert.ok(menuLabels.some(label=>label.includes(action)),
       'The shared A–Z menu must expose the existing real action "'+action+'" for '+id+'. Actual entries: '+menuLabels.join(' | '));
