@@ -513,6 +513,25 @@ export function createHalDoMusicBridgeServer(options = {}) {
       const status = await health();
       return json(response, status.ok ? 200 : 503, status, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
     }
+    if (path === '/api/music/language-model/init' && request.method === 'POST') {
+      const input = await readJsonBody(request);
+      const abortController = new AbortController();
+      request.on('aborted', () => abortController.abort());
+      response.on('close', () => {
+        if (!response.writableEnded) abortController.abort();
+      });
+      try {
+        const initialized = await initializeLanguageModel(input, abortController.signal);
+        return json(response, 200, initialized, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+      } catch (error) {
+        if (response.writableEnded || response.destroyed) return;
+        const status = Number(error?.status) || 502;
+        return json(response, status, {
+          ok: false,
+          code: safeString(error?.message, 120, 'acestep_lm_initialization_failed')
+        }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+      }
+    }
     if (path === '/api/music/lyrics' && request.method === 'POST') {
       const input = await readJsonBody(request);
       const abortController = new AbortController();
