@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { URL, pathToFileURL } from 'node:url';
-import { createAceStepProvider } from '../../worker/providers/ace-step.js';
+import { buildAceStepRequest, createAceStepProvider } from '../../worker/providers/ace-step.js';
 
 const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
@@ -327,6 +327,9 @@ function createHalDoMusicBridgeServer(options = {}) {
     else signal?.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(() => requestController.abort(new Error('ace_step_generation_timeout')), timeoutMs);
     try {
+      // Validate user selections and protected cultural approvals before any
+      // model-readiness checks or provider request can be triggered.
+      buildAceStepRequest(input || {});
       const readiness = await health();
       if (!readiness.audioReady) {
         throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
