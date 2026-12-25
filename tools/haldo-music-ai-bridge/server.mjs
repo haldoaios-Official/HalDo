@@ -108,7 +108,7 @@ function makePromptForLyrics(input) {
   ].join('\n\n');
 }
 
-function createHalDoMusicBridgeServer(options = {}) {
+export function createHalDoMusicBridgeServer(options = {}) {
   const env = options.env || process.env;
   const aceStepBase = normalizeBaseUrl(
     options.aceStepBaseUrl || env.ACE_STEP_API_URL || env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001',
