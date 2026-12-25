@@ -1585,9 +1585,7 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
             if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
           }else{
             var metadataSaveMessage='Audio wurde ins Arrangement importiert, aber der KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden. Bitte exportiere dein Projekt.';
-            var updatedSongStatus=root.querySelector('#hdms-song-status');
-            if(updatedSongStatus)updatedSongStatus.textContent=metadataSaveMessage;
-            say(metadataSaveMessage);
+            if(status)status.textContent=metadataSaveMessage;
             if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.'});
           }
         }catch(error){
