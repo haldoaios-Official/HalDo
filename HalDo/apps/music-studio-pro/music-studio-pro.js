@@ -320,7 +320,7 @@
         '<main class="hdms-main" data-hdms-area="editor" aria-label="Aktiver Musikeditor">' +
           '<header class="hdms-main-head"><div><div class="hdms-title">Musik-Arbeitsfläche</div><div class="hdms-muted">Der ausgewählte Editor bleibt im Mittelpunkt.</div></div>' +
             '<canvas id="hdms-viz" width="900" height="52" aria-label="Audio-Visualizer"></canvas></header>' +
-          '<section id="hdms-generation-banner" class="hdms-card" role="status" aria-live="polite" aria-atomic="true" hidden style="display:none">' +
+          '<section id="hdms-generation-banner" class="hdms-card" role="region" aria-label="KI-Songgenerierung" aria-live="polite" aria-atomic="true" hidden style="display:none">' +
             '<div class="hdms-row" style="align-items:center;justify-content:space-between;gap:12px">' +
               '<div id="hdms-generation-message" class="hdms-muted" style="flex:1;min-width:0">Song wird generiert …</div>' +
               '<button type="button" class="hdms-btn" id="hdms-generation-cancel" hidden disabled style="display:none">■ Generierung abbrechen</button>' +
