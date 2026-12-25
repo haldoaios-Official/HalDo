@@ -5,11 +5,11 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1068,
+  "fileCount": 1070,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 151,
+    "quality-tooling": 153,
     "documentation": 98,
     "loaded-in-shell": 48,
     "repository-source": 176,
@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23116
+      "size": 23190
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7185,7 +7185,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 2793
+      "size": 2950
     },
     {
       "path": "statistik.js",
@@ -7494,6 +7494,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2643
+    },
+    {
+      "path": ".github/workflows/validate-windows-music-ai-startup.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1033
     }
   ]
 }
