@@ -843,6 +843,58 @@ try {
   await musicRoot.locator('#hdms-status')
     .filter({hasText:'Wiedergabe: '+savedGeneratedAsset.asset.name})
     .waitFor({timeout:10000});
+
+  // The generated audio asset must also be mixed into the real Arrangement
+  // export, not merely be previewable from the Audio library. The test WAV is
+  // a 440 Hz tone so a narrow FFmpeg band-pass can detect it after the mixdown.
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  const generatedArrangementWavPromise=page.waitForEvent('download',{timeout:30000});
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('WAV-Mixdown exportieren');
+  const generatedArrangementWavAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
+  assert.equal(await generatedArrangementWavAction.count(),1,
+    'The shared A-Z menu must expose WAV export while the generated clip is selected in Arrangement.');
+  assert.equal(await generatedArrangementWavAction.isDisabled(),false,
+    'The generated AI audio clip must make the Arrangement export available.');
+  await generatedArrangementWavAction.click();
+  const generatedArrangementWavDownload=await generatedArrangementWavPromise;
+  assert.match(generatedArrangementWavDownload.suggestedFilename(),/\.wav$/i);
+  const generatedArrangementWavPath=await generatedArrangementWavDownload.path();
+  assert.ok(generatedArrangementWavPath,'Generated AI Arrangement mixdown must produce a WAV file.');
+  const generatedArrangementProbe=JSON.parse(execFileSync('ffprobe',[
+    '-v','error',
+    '-select_streams','a:0',
+    '-show_entries','stream=codec_name,sample_rate,channels',
+    '-show_entries','format=duration,size',
+    '-of','json',
+    generatedArrangementWavPath
+  ],{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+  const generatedArrangementStream=generatedArrangementProbe.streams?.[0];
+  assert.ok(generatedArrangementStream,'Generated AI Arrangement WAV must contain an audio stream.');
+  assert.equal(generatedArrangementStream.codec_name,'pcm_s16le');
+  assert.equal(String(generatedArrangementStream.sample_rate),'44100');
+  assert.equal(generatedArrangementStream.channels,2);
+  assert.ok(Number(generatedArrangementProbe.format?.size)>44);
+  const generatedTonePcm=execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error',
+    '-i',generatedArrangementWavPath,
+    '-t','0.9',
+    '-af','highpass=f=420,lowpass=f=460',
+    '-ar','44100','-ac','2',
+    '-f','s16le','-acodec','pcm_s16le','-'
+  ],{encoding:'buffer',stdio:['ignore','pipe','pipe']});
+  let generatedToneSquares=0,generatedToneCount=0;
+  for(let offset=0;offset+1<generatedTonePcm.length;offset+=2){
+    const sample=generatedTonePcm.readInt16LE(offset);
+    generatedToneSquares+=sample*sample;
+    generatedToneCount++;
+  }
+  const generatedToneRms=Math.sqrt(generatedToneSquares/Math.max(1,generatedToneCount));
+  assert.ok(generatedToneRms>100,
+    'The 440 Hz test audio returned by the AI Bridge must be audible in the real Arrangement WAV mixdown; band-pass RMS='+generatedToneRms.toFixed(2)+'.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
+  pass('Music Studio: der erzeugte KI-Audio-Clip ist auch im echten Arrangement-WAV-Mixdown enthalten; das 440-Hz-Testsignal ist im Stereo-PCM nachweisbar.');
   await page.unroute('http://127.0.0.1:8787/api/music/songs');
   pass('Music Studio: KI-Audio-Button ruft die Bridge auf, decodiert eine gültige WAV-Testdatei, speichert sie in IndexedDB und im Projekt-Arrangement und spielt sie anschließend ab.');
 
