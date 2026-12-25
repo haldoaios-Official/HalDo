@@ -164,6 +164,29 @@ try {
   assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
   pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
 
+  aceModelIsLoaded = false;
+  const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(downloadedOnlyHealthResponse.status, 200,
+    'The optional Lyrics service may still be ready while the DiT model is not loaded.');
+  const downloadedOnlyHealth = await downloadedOnlyHealthResponse.json();
+  assert.equal(downloadedOnlyHealth.audioReady, false);
+  assert.equal(downloadedOnlyHealth.lyricsReady, true);
+  assert.equal(downloadedOnlyHealth.aceStep.modelStatus, 'model_not_loaded');
+  const blockedDiTSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A song with own lyrics',
+      lyrics: '[Verse 1] A new morning',
+      durationSeconds: 42
+    })
+  });
+  assert.equal(blockedDiTSong.status, 503);
+  assert.deepEqual(await blockedDiTSong.json(), { ok: false, code: 'acestep_dit_model_not_ready' });
+  assert.equal(aceReleaseCount, 0);
+  aceModelIsLoaded = true;
+  pass('Ein nur vorhandenes, aber nicht geladenes DiT-Checkpoint wird trotz erreichbarer Lyrics-KI nicht als Audio-bereit freigegeben.');
+
   const preflight = await fetch(bridgeBase + '/api/music/songs', {
     method: 'OPTIONS',
     headers: {
