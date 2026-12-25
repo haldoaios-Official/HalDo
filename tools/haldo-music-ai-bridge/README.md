@@ -42,15 +42,19 @@ Die Bridge spricht nur mit der lokalen ACE-Step-Adresse. Sie gibt keine offenen 
 
 ACE-Step-Server (Terminal 1):
 
+1. ACE-Step 1.5 separat gemäß der [offiziellen Installationsanleitung](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) installieren. Für Windows ist der offizielle `start_api_server.bat`-Launcher vorgesehen; bei einer Quellcode-Installation kann alternativ `uv run acestep-api` aus dem ACE-Step-Ordner verwendet werden.
+2. Den Installationsordner als `ACE_STEP_HOME` setzen oder beim Start des HalDo-Starters eingeben:
+```bat
+set ACE_STEP_HOME=C:\AI\ACE-Step-1.5
+```
+3. Optional den Schlüssel für den lokalen ACE-Step-Server setzen und den HalDo-Starter ausführen:
 ```bat
 set ACESTEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
-python -m acestep.api_server
+start-acestep-ai.bat
 ```
-
-Der API-Schlüssel ist optional, wenn der ACE-Step-Server ohne API-Key betrieben wird. Er gehört nicht in eine Datei im Repository und nicht in die Browser-App.
+Der HalDo-Starter ruft den offiziellen Windows-Launcher auf. Falls dieser nicht vorhanden ist, verwendet er `uv run acestep-api` aus dem Installationsordner oder – bei bereits aktivierter Python-Umgebung – `python acestep/api_server.py`. Der API-Schlüssel ist optional, wenn ACE-Step ohne Schlüssel betrieben wird. Er gehört nicht in eine Datei im Repository oder in die Browser-App.
 
 HalDo-Bridge (Terminal 2):
-
 ```bat
 set ACE_STEP_API_URL=http://127.0.0.1:8001
 set ACE_STEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
@@ -59,6 +63,7 @@ start-haldo-music-ai.bat
 ```
 
 Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
+
 
 
 ## Gemeinsamer Provider-Adapter
