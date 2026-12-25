@@ -233,6 +233,7 @@ try {
   assert.equal(health.lyricsReady, true);
   assert.equal(health.provider, 'ACE-Step 1.5');
   assert.equal(health.aceStep.modelStatus, 'ready');
+  assert.deepEqual(health.supportedLmModels, ['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B']);
   assert.deepEqual(health.aceStep.availableModels, ['acestep-v15-turbo']);
   assert.deepEqual(health.aceStep.loadedModels, ['acestep-v15-turbo']);
   assert.equal(health.aceStep.defaultModel, 'acestep-v15-turbo');
