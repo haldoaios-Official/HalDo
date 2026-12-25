@@ -500,7 +500,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 202109
+      "size": 202873
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 13732
+      "size": 14154
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6380,7 +6380,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14191
+      "size": 15409
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6884,7 +6884,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 111339
+      "size": 114044
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -7304,7 +7304,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 14617
+      "size": 16999
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7479,7 +7479,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 18626
+      "size": 19276
     },
     {
       "path": "wrangler.jsonc",

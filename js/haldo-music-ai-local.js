@@ -249,6 +249,9 @@
       if(code==='acestep_dit_model_not_ready'){
         throw new Error(statusMessage());
       }
+      if(code==='ace_step_kurdish_sample_requires_user_lyrics'){
+        throw new Error('ACE-Step führt Kurdisch derzeit nicht als offiziell unterstützte automatische Gesangssprache. Bitte füge deinen Kurmanji-, Sorani-, Badini- oder Gorani-Liedtext selbst ein. HalDo übermittelt den Text unverändert mit einer neutralen Spracheinstellung; automatische kurdische Sample-Lyrics sind noch nicht verfügbar.');
+      }
       throw new Error('Song-Generierung fehlgeschlagen: '+(code||('HTTP '+response.status)));
     }
     var mime=String(response.headers.get('content-type')||'');

@@ -18,10 +18,10 @@ const TASK_ID_PATTERN = /^[A-Za-z0-9._:-]{1,160}$/;
 const LANGUAGES = Object.freeze({
   de: { code: "de", label: "German" },
   en: { code: "en", label: "English" },
-  "ku-kmr": { code: "ku", label: "Kurdish (Kurmanji)" },
-  "ku-sor": { code: "ku", label: "Kurdish (Sorani)" },
-  bad: { code: "ku", label: "Kurdish (Badini)" },
-  gor: { code: "ku", label: "Kurdish (Gorani/Hawrami)" },
+  "ku-kmr": { code: "unknown", label: "Kurdish (Kurmanji)" },
+  "ku-sor": { code: "unknown", label: "Kurdish (Sorani)" },
+  bad: { code: "unknown", label: "Kurdish (Badini)" },
+  gor: { code: "unknown", label: "Kurdish (Gorani/Hawrami)" },
   he: { code: "he", label: "Hebrew" },
   ar: { code: "ar", label: "Arabic" },
   fr: { code: "fr", label: "French" },
@@ -136,6 +136,7 @@ export function buildAceStepRequest(input) {
   const languageKey = trimString(request.language || "en", 32).toLowerCase();
   const language = LANGUAGES[languageKey] || { code: languageKey.slice(0, 12) || "en", label: languageKey };
   const instrumental = request.instrumental === true || request.voice === "instrumental";
+  const manualLyricsOnlyLanguage = ["ku-kmr", "ku-sor", "bad", "gor"].includes(languageKey);
   const durationSeconds = Number(request.durationSeconds || request.duration || 180);
   const bpm = Number(request.bpm);
   const keyScale = trimString(request.keyScale || request.key_scale || "", 32);
@@ -156,6 +157,9 @@ export function buildAceStepRequest(input) {
   if (request.creationMode === "lyrics-to-song" && !lyrics) {
     throw aceError("lyrics_required_for_lyrics_to_song");
   }
+  if (manualLyricsOnlyLanguage && !lyrics && !instrumental) {
+    throw aceError("ace_step_kurdish_sample_requires_user_lyrics", 400);
+  }
   if (Number.isFinite(bpm) && bpm !== 0 && (bpm < 30 || bpm > 300)) {
     throw aceError("song_bpm_out_of_range");
   }
@@ -169,7 +173,10 @@ export function buildAceStepRequest(input) {
   const body = {
     // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
     thinking: request.thinking === true,
-    vocal_language: language.code,
+    // ACE-Step 1.5 does not list Kurdish among its constrained vocal-language
+    // codes. For Kurdish text, preserve the lyrics but use its documented
+    // "unknown" fallback instead of sending the unsupported "ku" code.
+    vocal_language: manualLyricsOnlyLanguage ? "unknown" : language.code,
     audio_format: "mp3",
     audio_duration: durationSeconds,
     task_type: "text2music",
@@ -200,6 +207,7 @@ export function buildAceStepRequest(input) {
     body,
     requestedLanguage: language.label,
     requestedDialect: languageKey,
+    languageMode: instrumental ? "instrumental" : manualLyricsOnlyLanguage ? "manual_lyrics_unconstrained" : "officially_supported",
     durationSeconds,
     audioFormat: "mp3"
   };
