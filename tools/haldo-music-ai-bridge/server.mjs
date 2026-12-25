@@ -6,6 +6,11 @@ const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const DEFAULT_POLL_MS = 4000;
 const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000;
+const SUPPORTED_LM_MODELS = Object.freeze([
+  'acestep-5Hz-lm-0.6B',
+  'acestep-5Hz-lm-1.7B',
+  'acestep-5Hz-lm-4B'
+]);
 
 function safeString(value, maxLength, fallback = '') {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : fallback;
@@ -277,6 +282,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
       llmReady,
       llmModelStatus,
       availableLmModels: availableLmModels.slice(0, 20),
+      supportedLmModels: SUPPORTED_LM_MODELS.slice(),
       loadedLmModel: loadedLmModel || null,
       lyricsReady,
       lyricsConfigured,
@@ -301,7 +307,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
       throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
     }
     const availableModels = Array.isArray(readiness.availableLmModels) ? readiness.availableLmModels : [];
-    if (!availableModels.includes(requestedModel)) {
+    if (!availableModels.includes(requestedModel) && !SUPPORTED_LM_MODELS.includes(requestedModel)) {
       throw Object.assign(new Error('acestep_lm_model_unavailable'), { status: 404 });
     }
     if (readiness.llmReady && readiness.loadedLmModel === requestedModel) {
@@ -311,6 +317,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
         llmReady: true,
         loadedLmModel: requestedModel,
         availableLmModels: availableModels.slice(0, 20),
+        supportedLmModels: SUPPORTED_LM_MODELS.slice(),
         audioReady: true,
         model: readiness.model
       };
@@ -365,6 +372,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
         llmReady: true,
         loadedLmModel: verified.loadedLmModel,
         availableLmModels: verified.availableLmModels.slice(0, 20),
+        supportedLmModels: SUPPORTED_LM_MODELS.slice(),
         audioReady: verified.audioReady,
         model: verified.model,
         aceStep: verified.aceStep
