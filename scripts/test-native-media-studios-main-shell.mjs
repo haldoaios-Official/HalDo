@@ -880,6 +880,12 @@ try {
     'Closing the first avatar window must remove its own avatar root.');
   pass('Music Studio: ein Persona-Schnellzugriff öffnet den echten gemeinsamen Foto-Avatar mit der gewählten Jarvis-Rolle.');
 
+  // Generated-audio verification leaves the editor on the Audio tab. The
+  // artist-profile controls live in Song Studio, so navigate explicitly before
+  // interacting with them instead of depending on an implicit prior tab state.
+  await musicRoot.locator('[data-tab="song"]').click();
+  await musicRoot.locator('[data-artist-profile-field="name"]').waitFor({state:'visible'});
+
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Eine Stimme, viele Klangwelten.');
   await musicRoot.locator('[data-artist-profile-field="bio"]').fill('Künstlerprofil mit eigener Musikidentität.');
