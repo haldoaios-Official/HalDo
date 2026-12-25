@@ -6884,7 +6884,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 106460
+      "size": 106717
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -7017,7 +7017,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13610
+      "size": 14006
     },
     {
       "path": "scripts/test-visual-assets-contract.mjs",
