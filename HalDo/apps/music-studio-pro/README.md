@@ -38,7 +38,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 
 ## Was noch nicht implementiert ist
 
-- KI-Song-/Audio-Generierung über einen tatsächlich verbundenen Provider oder ein lokales Modell.
+- Echter KI-Song-/Audio-Output auf dem Zielrechner: Der gemeinsame ACE-Step-1.5-Adapter und die Loopback-Bridge sind integriert; ACE-Step-Modellserver und DiT-Modell müssen auf dem Rechner noch installiert, gestartet und per Healthcheck bestätigt werden.
 - Line-/Audiointerface-Aufnahme, Mehrfach-Takes, Comping, Monitoring und latenzarmes Vocal-Recording.
 - Echte Vocal-Spuren, KI-Gesang, Duette, Gruppen/Chöre und persönliche Stimmgenerierung.
 - MIDI-Import und echtes externes MIDI-Hardware-I/O.
@@ -74,7 +74,7 @@ Die öffentliche GitHub-Pages-App enthält keine Zugangsschlüssel. Ein vertraue
 
 Der Adapter erhält die Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform, Dauer, Tempo und Instrumente. Generiertes Audio wird durch dieselbe geprüfte Import-/Decode-Strecke wie normale Audiodateien verarbeitet und – wenn alle Prüfungen erfolgreich sind – als lokales Audio-Asset gespeichert und in das Arrangement eingefügt. Es gelten weiterhin die Importgrenzen von 20 MB, 180 Sekunden und maximal 64 Audio-Clips. Die URL-Variante wird ausschließlich same-origin geladen.
 
-**Wichtig:** Im Arbeitsstand ist noch kein produktiver Lyrics-/Audio-Provider verbunden. ACE-Step 1.5 bleibt ein zu prüfender selbst betriebener Modellkandidat. Ein Testadapter in Chromium ist ausschließlich ein deterministischer Prüfdienst und kein echter KI-Provider. Kurmancî, Soranî, Badînî, Goranî/Hawramî und weitere Zielsprachen gelten erst nach echten Hör- und Muttersprachprüfungen als unterstützt.
+**Aktueller Verbindungsstand (25.12.2026):** ACE-Step 1.5 ist nicht mehr nur ein Kandidat im Code: Der gemeinsame Provideradapter ist über die lokale HalDo-Loopback-Bridge integriert. Der Browser speichert nur die Bridge-Adresse; API-Schlüssel bleiben als Umgebungsvariablen im lokalen Bridge-Prozess. Der Adapter prüft `/health`, `/v1/models` und den tatsächlich geladenen DiT-Modellzustand, bevor er Audio freigibt. ACE-Step selbst ist damit aber nicht automatisch auf dem Nutzerrechner installiert oder gestartet. Ohne erfolgreichen lokalen Healthcheck bleiben KI-Song-Audio und ein fehlender Lyrics-Dienst entsprechend gesperrt. Die deterministischen Chromium-Fixtures prüfen den Vertrag, nicht die Klangqualität oder echte Modellinferenz. Kurmancî, Soranî, Badînî, Goranî/Hawramî und weitere Zielsprachen gelten erst nach echten Hör- und Muttersprachprüfungen als unterstützt.
 
 ### Lokaler Text-zu-Instrumental-Entwurf
 
@@ -90,7 +90,7 @@ Der genaue Backendvertrag und die notwendigen Sicherheits-/Release-Gates sind in
 
 - Künstlerprofil mit Name, Slogan, Biografie und auswählbarer HalDo-Rolle (AI, KI, Jarvis, Cyborg, Roboter oder Hologramm). Die Auswahl eines der vier persönlichen Porträts bleibt projektbezogen und wird zusammen mit dem Musikprojekt gespeichert.
 - Gespeicherte Produktionsprofile: Êzîdî/Kurdish Fusion, Pop/Vocal, Cinematic und Electronic. Ein eigenes Profil kann benannt, gespeichert und wieder angewendet werden.
-- Erweiterte Auswahl für Entstehungsweg, Stilrichtung, regionale Musikform, Gesangsbesetzung, Stimmlage, Klangfarbe, Gesangstechnik, Songabschnitt, Songstruktur, Tonart, Taktart und Instrumente. Diese Auswahlwerte sind Produktionswünsche, keine Zusage, dass ein noch nicht verbundener KI-Dienst sie tatsächlich ausgeben kann.
+- Erweiterte Auswahl für Entstehungsweg, Stilrichtung, regionale Musikform, Gesangsbesetzung, Stimmlage, Klangfarbe, Gesangstechnik, Songabschnitt, Songstruktur, Tonart, Taktart und Instrumente. Diese Werte werden im Songprojekt gespeichert und an den integrierten Adapter übergeben; sie sind Produktionswünsche, keine Zusage für authentische Samples, Gesangsform oder Qualität.
 - KI-Zieldauer und Audio-Asset-Dauer: 0:30 bis 10:00 Minuten; maximal 20 MiB pro importierter Datei. Der ZIP-Portabilitätsvertrag validiert dieselbe 600-Sekunden-Grenze. Längere Audio-Clips können über die acht Pattern-Takte hinaus abgespielt werden.
 - Der vorhandene Browser-WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt. Ein mehrminütiger Mixdown, vollständige Langform-Timeline und echte KI-Vocals bleiben separate Ausbaustufen.
 
@@ -132,7 +132,7 @@ Der vollständige Katalog, die fachlichen Abgrenzungen und die Quellen stehen in
 
 Die erste serverseitige Provider-Implementierung liegt in `worker/providers/ace-step.js`. Sie trennt Song-Submission, Status-Polling und Ergebnis-Download und darf eine Task-ID niemals als fertigen Song melden. Die finale Datei wird erst nach erfolgreichem Task-Status, Same-Origin-Prüfung, MIME-/Dateisignatur-Check und Größenbegrenzung an den späteren Audio-Import übergeben.
 
-Der Provider nutzt die Felder Sprache, Tempo, Tonart, Takt, gewünschte Instrumente und bestehende Lyrics. Bei einer reinen Songidee ohne Lyrics kann ACE-Step seinen Song-Sample-Workflow einsetzen. Ein eigenständiger Lyrics-Schreibdienst ist damit noch nicht vorhanden.
+Der gemeinsame Provider nutzt Sprache, Tempo, Tonart, Takt, gewünschte Instrumente und bestehende Lyrics und führt den asynchronen Submit-/Poll-/Download-Ablauf aus. Bei einer reinen Songidee ohne eigene Lyrics kann ACE-Step seinen Sample-Workflow verwenden; dafür muss das 5Hz-Language-Model tatsächlich initialisiert sein. Ein eigenständiger Lyrics-Schreibdienst ist nicht im Repository enthalten, kann aber separat über die lokale Bridge konfiguriert werden.
 
 **Aktueller Verbindungsstand:** Der gemeinsame ACE-Step-Providervertrag ist jetzt zusätzlich an die lokale HalDo Music AI Bridge angebunden. Das Browsermodul speichert nur die Loopback-Adresse; Anbieter-Schlüssel bleiben als Umgebungsvariablen im lokalen Bridge-Prozess. Die Bridge verwendet denselben Submit-/Poll-/Download-Providerkern wie der Worker und gibt erst validierte Audio-Bytes an die bestehende Audio-Importstrecke weiter. Der Code allein installiert oder startet ACE-Step 1.5 nicht: Solange auf dem Rechner kein Modellserver erreichbar ist und kein eigener Healthcheck erfolgreich war, bleiben die Generierungs-Schaltflächen gesperrt. Der öffentliche GitHub-Pages-Betrieb erhält keine Provider-Schlüssel.
 
