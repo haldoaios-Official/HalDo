@@ -610,7 +610,7 @@ try {
 
   // Keep the following provider-status check on the DiT path: own lyrics must
   // remain available even while the optional 5Hz language model is unloaded.
-  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics bleiben mit dem DiT-Modell verfügbar.');
+  await songLyricsInput.fill('[Strophe 1]\nEigene Lyrics bleiben mit dem DiT-Modell verfügbar.');
   mockedBridgeHealth={
     ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
     llmReady:false,llmModelStatus:'not_initialized',availableLmModels:['acestep-5Hz-lm-0.6B'],
