@@ -522,7 +522,7 @@ try {
   pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
 
   mockedBridgeHealth={
-    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,lyricsReady:false,
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,llmReady:true,lyricsReady:false,
     model:'acestep-v15-turbo',lyricsConfigured:true,lyricsModel:'haldo-lyrics-not-loaded',
     lyricsModelStatus:'requested_model_unavailable',availableLyricsModels:['haldo-writer-basic'],
     aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo']}
