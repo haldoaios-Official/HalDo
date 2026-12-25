@@ -18,8 +18,8 @@ function readPositiveInteger(value, fallback, min, max) {
 
 function normalizeBaseUrl(value, label) {
   const url = new URL(value);
-  if (url.protocol !== 'https:' && url.hostname !== 'localhost' &&
-      url.hostname !== '127.0.0.1' && url.hostname !== '[::1]') {
+  const loopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
     throw new Error(label + '_must_use_https_or_loopback');
   }
   if (url.username || url.password) throw new Error(label + '_must_not_embed_credentials');
