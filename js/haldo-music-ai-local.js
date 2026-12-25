@@ -115,7 +115,13 @@
         return 'ACE-Step-Server erreichbar, aber das konfigurierte Modell ist nicht geladen: '+String(state.model||'').trim()+'. Prüfe ACE_STEP_MODEL und die Modellliste.'+lyricsNote;
       }
       if(state.aceStep&&state.aceStep.modelStatus==='no_models_available'){
-        return 'ACE-Step-Server erreichbar, aber es ist kein Musikmodell geladen. Lade zuerst ein Modell.'+lyricsNote;
+        return 'ACE-Step-Server erreichbar, aber es ist kein Musikmodell verfügbar. Lade zuerst ein DiT-Modell.'+lyricsNote;
+      }
+      if(state.aceStep&&state.aceStep.modelStatus==='model_not_loaded'){
+        return 'ACE-Step-Server erreichbar, aber das DiT-Modell ist noch nicht initialisiert. Lade es im ACE-Step-Server, bevor du Audio generierst.'+lyricsNote;
+      }
+      if(state.aceStep&&state.aceStep.modelStatus==='model_load_state_unavailable'){
+        return 'ACE-Step listet ein Modell, kann dessen geladenen Zustand aber nicht bestätigen. Prüfe /health und /v1/models der installierten API.'+lyricsNote;
       }
       if(state.aceStep&&state.aceStep.modelStatus==='model_list_unavailable'){
         return 'ACE-Step-Server antwortet, aber /v1/models kann nicht gelesen werden. Prüfe die installierte ACE-Step-API.'+lyricsNote;
