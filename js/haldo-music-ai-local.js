@@ -178,7 +178,7 @@
 
   async function generateSong(payload){
     if(!state.audioReady)await checkConnection({signal:payload&&payload.signal});
-    if(!state.audioReady)throw new Error('ACE-Step Audio-Engine ist nicht verbunden.');
+    if(!state.audioReady)throw new Error(statusMessage());
     var response;
     try{
       response=await fetch(baseUrl+'/api/music/songs',{
@@ -196,7 +196,14 @@
     }
     if(!response.ok){
       var problem={};try{problem=await response.json();}catch(error){}
-      throw new Error('Song-Generierung fehlgeschlagen: '+String(problem.code||('HTTP '+response.status)));
+      var code=String(problem&&problem.code||'');
+      if(code==='acestep_5hz_lm_not_initialized'){
+        throw new Error('Das ACE-Step-5Hz-Language-Model ist nicht initialisiert. Für Songs nur aus einer Beschreibung bitte zuerst ein Lyrics-Modell laden oder eigene Lyrics eingeben; Instrumentalstücke benötigen das Zusatzmodell nicht.');
+      }
+      if(code==='acestep_dit_model_not_ready'){
+        throw new Error(statusMessage());
+      }
+      throw new Error('Song-Generierung fehlgeschlagen: '+(code||('HTTP '+response.status)));
     }
     var mime=String(response.headers.get('content-type')||'');
     if(!mime.toLowerCase().startsWith('audio/'))throw new Error('Die Bridge hat keine Audio-Datei zurückgegeben.');
