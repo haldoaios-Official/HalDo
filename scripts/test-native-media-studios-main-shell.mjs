@@ -528,7 +528,7 @@ try {
     aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo']}
   };
   await musicRoot.locator('[data-music-ai-check]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht verfügbar: haldo-lyrics-not-loaded'));
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Lyrics-Modellname ist nicht verfügbar: haldo-lyrics-not-loaded'));
   pass('Music Studio meldet einen fehlenden Lyrics-Modellnamen präzise, während Audio-KI unabhängig verbunden bleibt.');
 
   mockedBridgeHealth={
