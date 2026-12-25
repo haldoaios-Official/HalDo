@@ -451,7 +451,9 @@
         // moment of each message instead of retaining a detached DOM reference.
         var target=root.querySelector('#hdms-status');
         if(!target)return;
-        target.textContent=lastSaveError?'Speichern fehlgeschlagen: '+lastSaveError:msg;
+        var saveFailure=lastSaveError?'Speichern fehlgeschlagen: '+lastSaveError:'';
+        // Keep the action-specific failure visible as well as the persistence cause.
+        target.textContent=saveFailure&&!String(msg).includes(lastSaveError)?saveFailure+' · '+msg:msg;
       }
       function setZipTask(task){
         activeZipTask=task;
