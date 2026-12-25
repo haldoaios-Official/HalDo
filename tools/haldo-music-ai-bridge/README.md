@@ -11,8 +11,8 @@ Der separate Lyrics-Dienst wird ebenfalls nur freigegeben, wenn sein konfigurier
 Der API-Server lädt das 5Hz-LM nicht in jeder Konfiguration automatisch. Falls Sample-Modus (Songidee ohne eigene Lyrics) verwendet werden soll, zuerst in `/v1/models` den Namen eines vorhandenen `lm_models`-Eintrags ablesen und den LM-Handler mit `/v1/init` initialisieren. Beispiel (Modellnamen an die tatsächlich installierten Einträge anpassen):
 
 ```bash
-curl -X POST http://127.0.0.1:8001/v1/init \\
-  -H 'Content-Type: application/json' \\
+curl -X POST http://127.0.0.1:8001/v1/init \
+  -H 'Content-Type: application/json' \
   -d '{"model":"acestep-v15-turbo","init_llm":true,"lm_model_path":"acestep-5Hz-lm-0.6B"}'
 ```
 
