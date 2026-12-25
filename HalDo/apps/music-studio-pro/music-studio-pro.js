@@ -1814,6 +1814,9 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
               state.songDraft.culturalApprovalForm='';
               save();render();bind();return;
             }
+            if(key==='language'){
+              save();render();bind();return;
+            }
             save();
           }
           el.addEventListener('input',update);el.addEventListener('change',update);
