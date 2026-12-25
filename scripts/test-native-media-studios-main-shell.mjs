@@ -544,6 +544,21 @@ try {
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),false,
     'Lyrics generation remains independently enabled when the configured Lyrics model is ready.');
   pass('Music Studio zeigt Lyrics als unabhängig verbunden an und hält nur die Audio-Generierung gesperrt.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
+    llmReady:false,llmModelStatus:'no_lm_model_available',availableLmModels:[],
+    lyricsReady:false,lyricsConfigured:false,lyricsModelStatus:'not_configured',
+    model:'acestep-v15-turbo',
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'no_lm_model_available'}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model'));
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false,
+    'The loaded DiT model must remain available for user-provided lyrics and instrumental songs.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'The separate Lyrics button stays disabled without a configured Lyrics provider.');
+  pass('Music Studio erklärt die 5Hz-Abhängigkeit, lässt aber den normalen DiT-Pfad für eigene Lyrics und Instrumental offen.');
   await page.unroute('http://127.0.0.1:8787/health');
 
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
