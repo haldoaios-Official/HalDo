@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const launcher = path.join(root, 'start-haldo-music-studio.bat');
+const commandProcessor = process.env.ComSpec || 'cmd.exe';
+const major = Number(process.versions.node.split('.')[0]);
+assert.ok(major >= 22, 'The Windows starter requires Node.js 22 or newer.');
+
+function run(overrides) {
+  return spawnSync(commandProcessor, ['/d', '/c', 'call', launcher], {
+    cwd: root,
+    env: { ...process.env, ...overrides },
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 15_000
+  });
+}
+
+const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'HalDo Music AI Windows '));
+const fakeAceHome = path.join(tempRoot, 'ACE Step Test Install');
+mkdirSync(fakeAceHome, { recursive: true });
+const fakeKey = 'HALDO-WINDOWS-STARTER-TEST-KEY-NOT-REAL';
+
+try {
+  const validCuda = run({
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'cuda',
+    ACE_STEP_API_KEY: fakeKey,
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(validCuda.error, undefined, validCuda.error && validCuda.error.message);
+  assert.equal(validCuda.status, 0, validCuda.stdout + '\n' + validCuda.stderr);
+  assert.match(validCuda.stdout, /Windows-Starter-Vorpruefung erfolgreich/);
+  assert.doesNotMatch(validCuda.stdout + validCuda.stderr, new RegExp(fakeKey));
+
+  const validRocm = run({
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'rocm',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(validRocm.status, 0, validRocm.stdout + '\n' + validRocm.stderr);
+
+  const invalidBackend = run({
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'vulkan',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(invalidBackend.status, 3, invalidBackend.stdout + '\n' + invalidBackend.stderr);
+  assert.match(invalidBackend.stdout, /cuda oder rocm/);
+
+  const missingHome = run({
+    ACE_STEP_HOME: path.join(tempRoot, 'missing ACE Step'),
+    ACE_STEP_BACKEND: 'cuda',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(missingHome.status, 2, missingHome.stdout + '\n' + missingHome.stderr);
+  assert.match(missingHome.stdout, /ACE-Step-Ordner nicht gefunden/);
+} finally {
+  rmSync(tempRoot, { recursive: true, force: true });
+}
+
+console.log('PASS Windows Music AI startup: Node version, paths with spaces, CUDA, ROCm, invalid backend, missing install folder and secret-safe preflight.');

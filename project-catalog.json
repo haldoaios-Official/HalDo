@@ -5,11 +5,11 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1067,
+  "fileCount": 1070,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 150,
+    "quality-tooling": 153,
     "documentation": 98,
     "loaded-in-shell": 48,
     "repository-source": 176,
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7172
+      "size": 7250
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 18841
+      "size": 19261
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-cultural-catalog.js",
@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21435
+      "size": 23190
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7181,6 +7181,13 @@
       "size": 732
     },
     {
+      "path": "start-haldo-music-studio.bat",
+      "type": "Windows-Startskript",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "quality-tooling",
+      "size": 2950
+    },
+    {
       "path": "statistik.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -7297,7 +7304,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 11246
+      "size": 12432
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7487,6 +7494,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2639
+    },
+    {
+      "path": ".github/workflows/validate-windows-music-ai-startup.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1033
     }
   ]
 }

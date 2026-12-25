@@ -1,0 +1,34 @@
+name: Validate HalDo Windows Music AI Startup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'start-haldo-music-studio.bat'
+      - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - '.github/workflows/validate-windows-music-ai-startup.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'start-haldo-music-studio.bat'
+      - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - '.github/workflows/validate-windows-music-ai-startup.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-startup:
+    name: Native Windows CMD startup preflight
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check Windows startup regression syntax
+        run: node --check scripts/test-haldo-music-ai-startup-windows.mjs
+      - name: Test ACE-Step and HalDo bridge preflight in native CMD
+        run: node scripts/test-haldo-music-ai-startup-windows.mjs

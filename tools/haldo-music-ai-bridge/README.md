@@ -70,6 +70,23 @@ start-haldo-music-ai.bat
 
 Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
 
+### Einmalstart unter Windows
+
+Für den einfacheren Start beider lokalen Prozesse gibt es zusätzlich `start-haldo-music-studio.bat`. Es fragt bei Bedarf nach dem ACE-Step-Installationsordner und dem GPU-Backend, öffnet ACE-Step und die HalDo-Bridge in zwei getrennten Konsolen und übernimmt optional gesetzte API-Key-Umgebungsvariablen. Es installiert keine Software oder Modellgewichte und wartet nicht stellvertretend auf das Laden des Modells.
+
+Im Repository-Ordner:
+
+```bat
+set ACE_STEP_HOME=C:\AI\ACE-Step-1.5
+set ACE_STEP_BACKEND=cuda
+start-haldo-music-studio.bat
+```
+
+Für AMD ROCm `ACE_STEP_BACKEND=rocm` verwenden. Wenn ein API-Key benötigt wird, kann er vor dem Start in der lokalen Terminal-Umgebung als `ACESTEP_API_KEY` gesetzt werden. Der Starter gibt den Schlüssel nicht aus und schreibt ihn nicht in Dateien. Wenn ACE-Step ohne Key auf Loopback läuft, ist keine Key-Variable erforderlich.
+
+Warte, bis das DiT-Modell im ACE-Step-Fenster tatsächlich geladen ist. Öffne anschließend HalDo Musik Studio und klicke auf **Verbindung prüfen**. Nur der Healthcheck der Bridge mit `/health`, `/v1/models` und dem geladenen DiT-Modell gibt die Audio-Generierung frei.
+
+
 
 
 

@@ -1,0 +1,85 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+echo.
+echo HalDo Music Studio - lokaler KI-Start
+echo Dieses Skript startet zwei getrennte Konsolen: ACE-Step und die HalDo-Bridge.
+echo Es installiert keine Modelle und bestaetigt nicht automatisch deren Bereitschaft.
+echo.
+
+where node >nul 2>nul
+if errorlevel 1 (
+  echo [HalDo] Node.js wurde nicht im PATH gefunden.
+  echo Bitte Node.js 22 oder neuer installieren oder zum PATH hinzufuegen.
+  exit /b 1
+)
+set "NODE_MAJOR="
+for /f "delims=" %%V in ('node -p "process.versions.node.split('.')[0]" 2^>nul') do set "NODE_MAJOR=%%V"
+if not defined NODE_MAJOR (
+  echo [HalDo] Die Node.js-Version konnte nicht ermittelt werden.
+  exit /b 1
+)
+if %NODE_MAJOR% LSS 22 (
+  echo [HalDo] Node.js 22 oder neuer wird benoetigt. Gefunden: %NODE_MAJOR%.
+  exit /b 1
+)
+
+if not defined ACE_STEP_HOME (
+  echo Beispiel fuer den ACE-Step-Ordner: C:\AI\ACE-Step-1.5
+  set /p "ACE_STEP_HOME=ACE-Step-Installationsordner: "
+)
+if not defined ACE_STEP_HOME (
+  echo [HalDo] ACE_STEP_HOME wurde nicht angegeben.
+  exit /b 2
+)
+if not exist "%ACE_STEP_HOME%\." (
+  echo [HalDo] ACE-Step-Ordner nicht gefunden: "%ACE_STEP_HOME%"
+  exit /b 2
+)
+
+if not defined ACE_STEP_BACKEND (
+  set "ACE_STEP_BACKEND=cuda"
+  set /p "ACE_STEP_BACKEND=GPU-Backend [cuda/rocm] (Enter = cuda): "
+)
+if /i not "%ACE_STEP_BACKEND%"=="cuda" if /i not "%ACE_STEP_BACKEND%"=="rocm" (
+  echo [HalDo] Unbekanntes Backend "%ACE_STEP_BACKEND%". Erlaubt: cuda oder rocm.
+  exit /b 3
+)
+
+if not defined ACE_STEP_API_URL set "ACE_STEP_API_URL=http://127.0.0.1:8001"
+if not defined HALDO_MUSIC_BRIDGE_PORT set "HALDO_MUSIC_BRIDGE_PORT=8787"
+
+rem Keep the official ACE-Step server and HalDo bridge in sync when a key is used.
+if not defined ACESTEP_API_KEY if defined ACE_STEP_API_KEY set "ACESTEP_API_KEY=%ACE_STEP_API_KEY%"
+if not defined ACE_STEP_API_KEY if defined ACESTEP_API_KEY set "ACE_STEP_API_KEY=%ACESTEP_API_KEY%"
+
+if /i "%HALDO_MUSIC_STARTER_VALIDATE_ONLY%"=="1" (
+  echo [HalDo] Windows-Starter-Vorpruefung erfolgreich; es werden keine Dienste gestartet.
+  exit /b 0
+)
+
+echo.
+echo [HalDo] Starte ACE-Step mit Backend %ACE_STEP_BACKEND% ...
+start "ACE-Step 1.5 API" "%ComSpec%" /k ""%~dp0start-acestep-ai.bat""
+if errorlevel 1 (
+  echo [HalDo] Das ACE-Step-Konsolenfenster konnte nicht gestartet werden.
+  exit /b 4
+)
+
+echo [HalDo] Starte die lokale Musik-KI-Bridge auf 127.0.0.1:%HALDO_MUSIC_BRIDGE_PORT% ...
+start "HalDo Music AI Bridge" "%ComSpec%" /k ""%~dp0start-haldo-music-ai.bat""
+if errorlevel 1 (
+  echo [HalDo] Das Bridge-Konsolenfenster konnte nicht gestartet werden.
+  exit /b 5
+)
+
+echo.
+echo [HalDo] Beide Konsolen wurden gestartet.
+echo Warte, bis ACE-Step das DiT-Modell geladen hat.
+echo Oeffne danach HalDo Musik Studio und klicke auf "Verbindung pruefen".
+echo Nur ein erfolgreicher Healthcheck schaltet die KI-Song-Audiofunktion frei.
+echo Dieses Fenster kann geschlossen werden; die beiden Dienst-Konsolen bleiben offen.
+echo.
+pause
+exit /b 0

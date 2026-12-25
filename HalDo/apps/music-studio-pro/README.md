@@ -67,6 +67,8 @@ Im Integrationszweig `feat/haldo-chat-emoji-pro-max-20261217` wird die vorhanden
 
 ### Sicherer Backend-Vertrag
 
+Unter Windows lassen sich ACE-Step und die lokale HalDo-Bridge mit `start-haldo-music-studio.bat` gemeinsam in zwei getrennten Konsolen starten; Anleitung und Voraussetzungen stehen im [lokalen Bridge-Handbuch](../../../tools/haldo-music-ai-bridge/README.md#einmalstart-unter-windows). Der Starter installiert keine Modellgewichte. Die KI-Schaltfläche wird erst nach dem tatsächlichen Modell-Healthcheck freigegeben.
+
 Die öffentliche GitHub-Pages-App enthält keine Zugangsschlüssel. Ein vertrauenswürdiger, separat bereitgestellter Dienst kann `window.HalDoServices.music` bereitstellen:
 
 - `generateLyrics(payload)` → Liedtext als String oder `{ lyrics: string }`.
