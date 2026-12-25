@@ -41,7 +41,7 @@
   }
 
   function getStatus(){
-    return Object.assign({},state,{baseUrl:baseUrl});
+    return Object.assign({},state,{baseUrl:baseUrl,message:statusMessage()});
   }
 
   function setBaseUrl(value){
