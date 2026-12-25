@@ -17,6 +17,7 @@
     llmModelStatus:'not_initialized',
     loadedLmModel:null,
     availableLmModels:[],
+    supportedLmModels:['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B'],
     lyricsReady:false,
     provider:'ACE-Step 1.5',
     code:'not_checked',
@@ -89,6 +90,7 @@
       llmModelStatus:String(payload&&payload.llmModelStatus||'not_initialized'),
       loadedLmModel:payload&&payload.loadedLmModel||null,
       availableLmModels:Array.isArray(payload&&payload.availableLmModels)?payload.availableLmModels.slice(0,20):[],
+      supportedLmModels:Array.isArray(payload&&payload.supportedLmModels)?payload.supportedLmModels.slice(0,10):state.supportedLmModels,
       lyricsReady:!!(payload&&payload.lyricsReady),
       provider:String(payload&&payload.provider||'ACE-Step 1.5'),
       code:String(payload&&payload.code||'bridge_unavailable'),
@@ -193,7 +195,8 @@
     options=options||{};
     var signal=options.signal;
     var selectedModel=String(options.lmModel||state.loadedLmModel||
-      (state.availableLmModels&&state.availableLmModels[0])||'').trim();
+      (state.availableLmModels&&state.availableLmModels[0])||
+      (state.supportedLmModels&&state.supportedLmModels[0])||'').trim();
     if(!selectedModel)throw new Error('ACE-Step meldet kein verfügbares 5Hz-Language-Model. Prüfe die installierten Modelle.');
     await checkConnection({signal:signal});
     if(!state.audioReady)throw new Error(statusMessage());
@@ -205,6 +208,7 @@
       llmModelStatus:result.llmReady?'ready':'not_initialized',
       loadedLmModel:result.loadedLmModel||null,
       availableLmModels:Array.isArray(result.availableLmModels)?result.availableLmModels.slice(0,20):state.availableLmModels,
+      supportedLmModels:Array.isArray(result.supportedLmModels)?result.supportedLmModels.slice(0,10):state.supportedLmModels,
       aceStep:result.aceStep||state.aceStep,
       code:String(result.code||'acestep_lm_initialized'),
       checkedAt:new Date().toISOString()
