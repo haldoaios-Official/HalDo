@@ -325,7 +325,9 @@ try{
   await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
   const globalPhotoBeforeStudio=await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1'));
   await page.evaluate(()=>window.HalDo.LivingAvatar.open('cyborg',{appId:'music-studio'}));
-  const studioAvatarRoot=page.locator('[data-avatar-persona-root]').last();
+  // Window stacking order is managed by the shared window manager and is not
+  // a DOM-order guarantee. Select the app-scoped avatar root by its contract.
+  const studioAvatarRoot=page.locator('[data-avatar-persona-root][data-avatar-app-id="music-studio"]');
   await studioAvatarRoot.waitFor({state:'visible',timeout:10000});
   assert.equal(await studioAvatarRoot.getAttribute('data-avatar-app-id'),'music-studio');
   await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').click();
