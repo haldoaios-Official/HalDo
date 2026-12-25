@@ -133,6 +133,12 @@ function pass(label) {
 }
 
 try {
+  assert.throws(() => createHalDoMusicBridgeServer({
+    aceStepBaseUrl: 'ftp://127.0.0.1:8001',
+    allowedOrigins: ['https://haldoaios-official.github.io']
+  }), /ACE_STEP_API_URL_must_use_https_or_loopback/);
+  pass('Lokale Providerziele akzeptieren nur HTTPS oder explizites HTTP-Loopback, keine fremden Protokolle.');
+
   aceBase = await listen(aceServer);
   lyricsBase = await listen(lyricsServer);
   bridge = createHalDoMusicBridgeServer({
