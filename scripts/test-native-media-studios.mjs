@@ -1020,6 +1020,46 @@ try {
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'idle',
     'Stopping the generated song must return the shared Living Avatar to idle.');
   pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
+
+  // A successful media import can be followed by a separate project-metadata
+  // write for the AI performer state. If only that final write fails, the audio
+  // clip stays saved, but the stage must report an error rather than "ready".
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  const beforeAiMetadataWriteFailure=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(()=>{
+    const original=window.HalDo.Store.setOrThrow.bind(window.HalDo.Store);
+    window.__haldoOriginalAiMetadataWriter=original;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1'&&value&&value.songDraft&&value.songDraft.lastMode==='ai-audio'){
+        throw new Error('Injected AI metadata write rejection');
+      }
+      return original(key,value);
+    };
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='error');
+  const afterAiMetadataWriteFailure=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length,lastMode:project.songDraft.lastMode};
+  });
+  assert.equal(afterAiMetadataWriteFailure.assets,beforeAiMetadataWriteFailure.assets+1,
+    'The already imported audio asset must remain available when only its AI metadata write fails.');
+  assert.equal(afterAiMetadataWriteFailure.clips,beforeAiMetadataWriteFailure.clips+1,
+    'The playable arrangement clip must remain saved when only the AI metadata write fails.');
+  assert.equal(afterAiMetadataWriteFailure.lastMode,'ai-lyrics',
+    'The persisted project must not claim the AI audio state when that metadata write failed.');
+  await page.evaluate(()=>{
+    if(window.__haldoOriginalAiMetadataWriter)window.HalDo.Store.setOrThrow=window.__haldoOriginalAiMetadataWriter;
+    delete window.__haldoOriginalAiMetadataWriter;
+  });
+  pass('Music Studio: ein fehlgeschriebener KI-Metadaten-Write lässt den bereits importierten Clip erhalten und meldet die Live-Bühne korrekt als Fehler.');
+
   // A delayed provider response must not persist a song draft after the owning
   // Music Studio window has been closed.
   await page.evaluate(() => {
