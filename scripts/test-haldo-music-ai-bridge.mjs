@@ -147,6 +147,16 @@ try {
   assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
   pass('Windows-Starter wählt den passenden offiziellen CUDA-/ROCm-API-Launcher, weist ungültige Backends ab und schützt die dokumentierten CUDA-Fallbacks.');
 
+  const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
+  const lmInitExample = bridgeReadme.match(/\`\`\`bash\\n(curl -X POST[\\s\\S]*?)\\n\`\`\`/)?.[1] || '';
+  assert.ok(lmInitExample, 'The optional ACE-Step 5Hz LM initialization example must remain documented.');
+  const lmInitLines = lmInitExample.split('\\n');
+  assert.match(lmInitLines[0] || '', /\\\\$/, 'The curl command must use one shell line-continuation backslash.');
+  assert.doesNotMatch(lmInitLines[0] || '', /\\\\\\\\$/, 'The curl command must not end with a doubled backslash.');
+  assert.match(lmInitLines[1] || '', /\\\\$/, 'The Content-Type header must continue to the JSON body.');
+  assert.doesNotMatch(lmInitLines[1] || '', /\\\\\\\\$/, 'The Content-Type line must not end with a doubled backslash.');
+  pass('Die optionale 5Hz-LM-Installationsanleitung enthält gültige Bash-Zeilenfortsetzungen für den curl-Aufruf.');
+
   assert.throws(() => createHalDoMusicBridgeServer({
     aceStepBaseUrl: 'ftp://127.0.0.1:8001',
     allowedOrigins: ['https://haldoaios-official.github.io']
