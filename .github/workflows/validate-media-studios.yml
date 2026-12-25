@@ -16,6 +16,7 @@ on:
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
+      - 'project-catalog.json'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-ai-video-generation.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
