@@ -7500,7 +7500,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2643
+      "size": 2639
     },
     {
       "path": ".github/workflows/validate-windows-music-ai-startup.yml",
