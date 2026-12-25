@@ -174,11 +174,42 @@
     try{data=await response.json();}catch(error){}
     if(!response.ok||!data.ok){
       var code=String(data&&data.code||'bridge_request_failed');
-      throw new Error(code==='lyrics_provider_not_configured'
-        ? 'Der Lyrics-Dienst ist noch nicht konfiguriert. Verbinde einen OpenAI-kompatiblen Lyrics-Dienst in der lokalen Bridge.'
-        : 'Musik-KI meldet: '+code+' (HTTP '+response.status+').');
+      var messages={
+        lyrics_provider_not_configured:'Der Lyrics-Dienst ist noch nicht konfiguriert. Verbinde einen OpenAI-kompatiblen Lyrics-Dienst in der lokalen Bridge.',
+        invalid_lm_model_name:'Das ausgewählte 5Hz-Modell hat keinen gültigen ACE-Step-Modellnamen.',
+        acestep_dit_model_not_ready:'Das DiT-Audiomodell ist noch nicht geladen. Lade zuerst das ACE-Step-Audiomodell.',
+        acestep_lm_model_unavailable:'Das ausgewählte 5Hz-Modell ist in der ACE-Step-Installation nicht verfügbar.',
+        acestep_lm_initialization_timeout:'Das Laden des 5Hz-Modells hat das Zeitlimit überschritten. Prüfe das ACE-Step-Fenster und den verfügbaren Arbeitsspeicher.',
+        acestep_lm_initialization_aborted:'Das Laden des 5Hz-Modells wurde abgebrochen.',
+        acestep_lm_initialization_unverified:'ACE-Step hat das Laden beendet, aber der Healthcheck bestätigt das 5Hz-Modell noch nicht.',
+        acestep_lm_initialization_failed:'ACE-Step konnte das 5Hz-Language-Model nicht initialisieren. Prüfe die ACE-Step-Konsole.'
+      };
+      throw new Error(messages[code]||('Musik-KI meldet: '+code+' (HTTP '+response.status+').'));
     }
     return data;
+  }
+
+  async function loadLanguageModel(options){
+    options=options||{};
+    var signal=options.signal;
+    var selectedModel=String(options.lmModel||state.loadedLmModel||
+      (state.availableLmModels&&state.availableLmModels[0])||'').trim();
+    if(!selectedModel)throw new Error('ACE-Step meldet kein verfügbares 5Hz-Language-Model. Prüfe die installierten Modelle.');
+    await checkConnection({signal:signal});
+    if(!state.audioReady)throw new Error(statusMessage());
+    var result=await requestJson('/api/music/language-model/init',{lmModel:selectedModel},signal);
+    state=Object.assign({},state,{
+      checked:true,
+      audioReady:!!result.audioReady,
+      llmReady:!!result.llmReady,
+      llmModelStatus:result.llmReady?'ready':'not_initialized',
+      loadedLmModel:result.loadedLmModel||null,
+      availableLmModels:Array.isArray(result.availableLmModels)?result.availableLmModels.slice(0,20):state.availableLmModels,
+      aceStep:result.aceStep||state.aceStep,
+      code:String(result.code||'acestep_lm_initialized'),
+      checkedAt:new Date().toISOString()
+    });
+    return getStatus();
   }
 
   async function generateLyrics(payload){
@@ -240,6 +271,7 @@
     getBaseUrl:function(){return baseUrl;},
     setBaseUrl:setBaseUrl,
     checkConnection:checkConnection,
+    loadLanguageModel:loadLanguageModel,
     generateLyrics:generateLyrics,
     generateSong:generateSong
   });
