@@ -153,6 +153,17 @@ HalDo bietet im Song Studio Kurmanji, Sorani, Badini und Gorani/Hawrami als ausw
 
 Referenz zur offiziellen Sprachliste: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/constants.py
 
+## Kurdische Gesangssprachen
+
+HalDo bietet im Song Studio Kurmanji, Sorani, Badini und Gorani/Hawrami als auswählbare kreative Sprachvarianten an. ACE-Steps aktuelle offizielle `VALID_LANGUAGES`-Liste führt Kurdisch (`ku`) jedoch nicht auf. Deshalb wird der Code `ku` nicht ungeprüft an die Generierungs-API gesendet.
+
+- Bei eigenem kurdischem Liedtext bleibt der Text unverändert erhalten. HalDo verwendet für ACE-Step die dokumentierte Fallback-Spracheinstellung `unknown`, damit keine nicht gelistete Sprache erzwungen wird.
+- Automatische Sample-Lyrics nur aus einer kurdischen Songidee sind bis zu einer offiziellen ACE-Step-Sprachunterstützung gesperrt. Bitte füge dafür deinen kurdischen Liedtext selbst ein oder lasse ihn über einen separat verbundenen Lyrics-Dienst erstellen und prüfe ihn vor der Vertonung.
+- Instrumentalstücke bleiben unabhängig von der Gesangssprache verfügbar.
+- Dieser Fallback ist keine Zusicherung korrekter kurdischer Aussprache oder Gesangsqualität. Die tatsächliche Ausgabe muss anhand erzeugter Audiodateien geprüft werden.
+
+Referenz zur offiziellen Sprachliste: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/constants.py
+
 ## Offizielle technische Referenzen
 
 - ACE-Step REST API: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
