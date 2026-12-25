@@ -984,6 +984,36 @@
           var localMusicBridge=services.musicLocal||null;
           var localMusicStatus=localMusicBridge&&typeof localMusicBridge.getStatus==='function'?localMusicBridge.getStatus():null;
           var localMusicUrl=localMusicBridge&&typeof localMusicBridge.getBaseUrl==='function'?localMusicBridge.getBaseUrl():'http://127.0.0.1:8787';
+          var musicAiDiagChecked=!!(localMusicStatus&&localMusicStatus.checked);
+          var musicAiDiagAce=localMusicStatus&&localMusicStatus.aceStep||null;
+          var musicAiDiagBridgeText=!musicAiDiagChecked?'Noch nicht geprüft':localMusicStatus.code==='bridge_unreachable'?'Nicht erreichbar':'Erreichbar';
+          var musicAiDiagAceText=!musicAiDiagChecked?'Noch nicht geprüft':musicAiDiagAce
+            ?'Erreichbar'+(musicAiDiagAce.version?' · '+String(musicAiDiagAce.version):'')
+            :'Nicht erreichbar';
+          var musicAiDiagDitText='Noch nicht geprüft';
+          if(musicAiDiagChecked){
+            var ditStatus=String(musicAiDiagAce&&musicAiDiagAce.modelStatus||'');
+            var ditName=String(musicAiDiagAce&&musicAiDiagAce.loadedModel||localMusicStatus.model||'').trim();
+            musicAiDiagDitText=localMusicStatus.audioReady
+              ?'Geladen'+(ditName?' · '+ditName:'')
+              :ditStatus==='model_not_loaded'?'Vorhanden, aber noch nicht geladen'
+                :ditStatus==='requested_model_unavailable'?'Konfiguriertes Modell fehlt in /v1/models'
+                  :ditStatus==='no_models_available'?'Kein DiT-Modell verfügbar'
+                    :ditStatus==='model_load_state_unavailable'?'Ladestatus kann nicht bestätigt werden'
+                      :musicAiDiagAce?'Nicht bereit':'ACE-Step-API nicht erreichbar';
+          }
+          var musicAiDiagLmText=!musicAiDiagChecked?'Noch nicht geprüft'
+            :localMusicStatus.llmReady
+              ?'Geladen'+(localMusicStatus.loadedLmModel?' · '+String(localMusicStatus.loadedLmModel):'')
+              :(localMusicStatus.availableLmModels&&localMusicStatus.availableLmModels.length
+                ?'Verfügbar, aber noch nicht geladen'
+                :'Nicht geladen · unten auswählbar und initialisierbar');
+          var musicAiDiagLyricsText=!musicAiDiagChecked?'Noch nicht geprüft'
+            :localMusicStatus.lyricsReady
+              ?'Verbunden'+(localMusicStatus.lyricsModel?' · '+String(localMusicStatus.lyricsModel):'')
+              :localMusicStatus.lyricsConfigured
+                ?'Konfiguriert, aber Modell/Server nicht bereit'
+                :'Optional · nicht eingerichtet';
           var photoLibrary=H.PersonalPhotoLibrary;
           var photo=photoLibrary&&typeof photoLibrary.getForApp==='function'?photoLibrary.getForApp('music-studio'):photoLibrary&&typeof photoLibrary.getAsset==='function'?photoLibrary.getAsset(state.artistPhotoId):null;
           var photos=photoLibrary&&typeof photoLibrary.list==='function'?photoLibrary.list():[];
@@ -992,6 +1022,7 @@
 
           if(localMusicBridge){
             out+='<div class="hdms-card hdms-ai-connection" data-music-ai-connection><div class="hdms-row" style="align-items:center;justify-content:space-between"><b>🎚 Lokale KI-Musikproduktion</b><span class="hdms-status '+(songReady?'ok':'')+'" data-music-ai-status>'+(localMusicStatus&&localMusicStatus.audioReady?'ACE-Step verbunden':localMusicStatus&&localMusicStatus.checked?'Nicht verbunden':'Noch nicht geprüft')+'</span></div><label class="hdms-label" for="'+esc(root.id)+'-music-ai-url">HalDo Music AI Bridge</label><input id="'+esc(root.id)+'-music-ai-url" class="hdms-number" type="url" data-music-ai-url value="'+esc(localMusicUrl)+'" spellcheck="false" autocomplete="url"><div class="hdms-actions"><button class="hdms-btn" type="button" data-music-ai-check>Verbindung prüfen</button></div><p class="hdms-muted" data-music-ai-detail>'+(localMusicStatus&&localMusicStatus.checked?esc(localMusicStatus.message||'Verbindung wurde geprüft.'):'Starte ACE-Step 1.5 und die lokale HalDo-Bridge auf deinem Rechner. Zugangsdaten bleiben dort; sie werden nicht im Browser gespeichert.')+'</p></div>';
+            out+='<details class="hdms-card" data-music-ai-diagnostics><summary>🔎 Technische Systemdiagnose</summary><div class="hdms-muted" data-music-ai-diagnostics-body><p data-music-ai-diagnostics-row="bridge"><strong>HalDo Bridge:</strong> '+esc(musicAiDiagBridgeText)+'</p><p data-music-ai-diagnostics-row="ace-step"><strong>ACE-Step API:</strong> '+esc(musicAiDiagAceText)+'</p><p data-music-ai-diagnostics-row="dit"><strong>DiT-Audiomodell:</strong> '+esc(musicAiDiagDitText)+'</p><p data-music-ai-diagnostics-row="language-model"><strong>5Hz-Language-Model:</strong> '+esc(musicAiDiagLmText)+'</p><p data-music-ai-diagnostics-row="lyrics"><strong>Lyrics-Dienst:</strong> '+esc(musicAiDiagLyricsText)+'</p></div></details>';
             var supportedLmModels=localMusicStatus&&Array.isArray(localMusicStatus.supportedLmModels)?localMusicStatus.supportedLmModels:['acestep-5Hz-lm-0.6B','acestep-5Hz-lm-1.7B','acestep-5Hz-lm-4B'];
             var selectedLmModel=localMusicStatus&&localMusicStatus.loadedLmModel||localMusicStatus&&localMusicStatus.availableLmModels&&localMusicStatus.availableLmModels[0]||supportedLmModels[0]||'acestep-5Hz-lm-0.6B';
             var lmIsReady=!!(localMusicStatus&&localMusicStatus.llmReady);
