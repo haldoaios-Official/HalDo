@@ -581,7 +581,7 @@ try {
     'The cross-tab AI audio menu action must stay disabled while sample mode lacks the 5Hz language model.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
   await musicRoot.locator('[data-tab="song"]').click();
-  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics für den Menütest.');
+  await songLyricsInput.fill('[Strophe 1]\nEigene Lyrics für den Menütest.');
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
