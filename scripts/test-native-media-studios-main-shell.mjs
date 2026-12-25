@@ -628,6 +628,10 @@ try {
   assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false);
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true);
   pass('Music Studio meldet gleichzeitig das nicht initialisierte 5Hz-LM und den fehlenden Lyrics-Modellnamen.');
+  await songLyricsInput.fill('');
+  await songVoiceSelect.selectOption('female');
+  assert.equal(await songAudioButton.isDisabled(),true,
+    'The sample-mode button must remain disabled before the 5Hz model has been loaded.');
 
   const lmSelect=musicRoot.locator('[data-music-ai-lm-model]');
   const lmLoadButton=musicRoot.locator('[data-music-ai-lm-load]');
