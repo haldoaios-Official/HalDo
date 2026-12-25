@@ -1689,8 +1689,9 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           if(!String(blob.type||'').toLowerCase().startsWith('audio/'))blob=new Blob([blob],{type:mime});
           var ext=mime.indexOf('wav')>=0?'wav':mime.indexOf('mpeg')>=0?'mp3':mime.indexOf('ogg')>=0?'ogg':mime.indexOf('mp4')>=0?'m4a':'webm';
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
+          setSongGenerationBanner('Audio ist eingetroffen. HalDo speichert die Datei jetzt lokal in der Audio-Bibliothek und im Arrangement.',false);
           var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true,arrangementBar:0});
-          if(closed)return;
+          if(closed||controller.signal.aborted)return;
           if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MiB / 10 Minuten) prüfen.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
           tab='arrangement';state.selected='arrangement';
