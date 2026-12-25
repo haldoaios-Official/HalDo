@@ -606,7 +606,9 @@ try {
   const studioQuickAvatarWindowId=await studioQuickAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(studioQuickAvatarWindowId,'Studio persona shortcuts must open the canonical shared .win-pro avatar window.');
   await page.evaluate(id=>window.HalDo.Win.close(id),studioQuickAvatarWindowId);
-  await studioQuickAvatar.waitFor({state:'detached',timeout:10000});
+  await page.locator('#'+studioQuickAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),0,
+    'Closing the first avatar window must remove its own avatar root.');
   pass('Music Studio: ein Persona-Schnellzugriff öffnet den echten gemeinsamen Foto-Avatar mit der gewählten Jarvis-Rolle.');
 
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
@@ -653,7 +655,9 @@ try {
   const lateAvatarWindowId=await newlyOpenedPerformingAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(lateAvatarWindowId,'A second live avatar instance must use the shared window manager.');
   await page.evaluate(id=>window.HalDo.Win.close(id),lateAvatarWindowId);
-  await newlyOpenedPerformingAvatar.waitFor({state:'detached',timeout:10000});
+  await page.locator('#'+lateAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),1,
+    'Closing the newly opened second avatar must leave the original artist avatar mounted.');
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true,
     'The personal photo performer must become visibly active during generated-song playback.');
   assert.match(await liveMusicWorld.locator('[data-hldp-status]').innerText(),/Foto-Performer/);
@@ -666,7 +670,9 @@ try {
   const personalAvatarWindowId=await personalArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(personalAvatarWindowId,'The artist avatar must open through the shared window manager.');
   await page.evaluate(id=>window.HalDo.Win.close(id),personalAvatarWindowId);
-  await personalArtistAvatar.waitFor({state:'detached',timeout:10000});
+  await page.locator('#'+personalAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),0,
+    'Closing the remaining artist avatar must remove its own window and root.');
   pass('Music Studio: artist profile persists and the selected personal portrait opens in the real shared Cyborg Avatar.');
 
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','composing',{detail:'Test: Songbearbeitung läuft.'}));
