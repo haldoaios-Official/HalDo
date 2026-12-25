@@ -1349,7 +1349,7 @@ try {
   });
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
   const afterRedirectAttempt = await page.evaluate(() => {
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length};
@@ -1381,7 +1381,7 @@ try {
     });
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
   const afterOversizedResponse = await page.evaluate(() => {
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length};
@@ -1416,7 +1416,7 @@ try {
   });
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
   const afterFailedImport=await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
       const request=indexedDB.open('haldo_music_media_v1',1);
