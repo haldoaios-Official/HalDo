@@ -77,12 +77,13 @@ Für den einfacheren Start beider lokalen Prozesse gibt es zusätzlich `start-ha
 Im Repository-Ordner:
 
 ```bat
+set HALDO_NODE_EXE=C:\Pfad\zu\portable-node\node.exe
 set ACE_STEP_HOME=C:\AI\ACE-Step-1.5
 set ACE_STEP_BACKEND=cuda
 start-haldo-music-studio.bat
 ```
 
-Für AMD ROCm `ACE_STEP_BACKEND=rocm` verwenden. Wenn ein API-Key benötigt wird, kann er vor dem Start in der lokalen Terminal-Umgebung als `ACESTEP_API_KEY` gesetzt werden. Der Starter gibt den Schlüssel nicht aus und schreibt ihn nicht in Dateien. Wenn ACE-Step ohne Key auf Loopback läuft, ist keine Key-Variable erforderlich.
+Für AMD ROCm `ACE_STEP_BACKEND=rocm` verwenden. Wenn ein API-Key benötigt wird, kann er vor dem Start in der lokalen Terminal-Umgebung als `ACESTEP_API_KEY` gesetzt werden. Der Starter gibt den Schlüssel nicht aus und schreibt ihn nicht in Dateien. Wenn ACE-Step ohne Key auf Loopback läuft, ist keine Key-Variable erforderlich. Wenn du eine portable Node-Installation verwendest, kannst du zusätzlich `HALDO_NODE_EXE` auf die vollständige `node.exe` setzen. Der Starter prüft diese Datei und stellt ihren Ordner an den Anfang des `PATH`, sodass auch die separat gestartete HalDo-Bridge dieselbe Node-Version nutzt. Ohne diese Variable wird weiterhin das erste `node.exe` im `PATH` verwendet.
 
 Warte, bis das DiT-Modell im ACE-Step-Fenster tatsächlich geladen ist. Öffne anschließend HalDo Musik Studio und klicke auf **Verbindung prüfen**. Nur der Healthcheck der Bridge mit `/health`, `/v1/models` und dem geladenen DiT-Modell gibt die Audio-Generierung frei.
 

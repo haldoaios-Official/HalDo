@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,9 +25,15 @@ const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'HalDo Music AI Windows '));
 const fakeAceHome = path.join(tempRoot, 'ACE Step Test Install');
 mkdirSync(fakeAceHome, { recursive: true });
 const fakeKey = 'HALDO-WINDOWS-STARTER-TEST-KEY-NOT-REAL';
+const portableNode = path.join(tempRoot, 'portable node runtime', 'node.exe');
+mkdirSync(path.dirname(portableNode), { recursive: true });
+copyFileSync(process.execPath, portableNode);
+const wrongNameNode = path.join(tempRoot, 'portable node runtime', 'not-node.exe');
+copyFileSync(process.execPath, wrongNameNode);
 
 try {
   const validCuda = run({
+    HALDO_NODE_EXE: portableNode,
     ACE_STEP_HOME: fakeAceHome,
     ACE_STEP_BACKEND: 'cuda',
     ACE_STEP_API_KEY: fakeKey,
@@ -36,7 +42,26 @@ try {
   assert.equal(validCuda.error, undefined, validCuda.error && validCuda.error.message);
   assert.equal(validCuda.status, 0, validCuda.stdout + '\n' + validCuda.stderr);
   assert.match(validCuda.stdout, /Windows-Starter-Vorpruefung erfolgreich/);
+  assert.ok(validCuda.stdout.includes(portableNode), 'The explicit portable Node.js executable in a path with spaces must be selected and reported.');
   assert.doesNotMatch(validCuda.stdout + validCuda.stderr, new RegExp(fakeKey));
+
+  const invalidNode = run({
+    HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe'),
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'cuda',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(invalidNode.status, 1, invalidNode.stdout + '\\n' + invalidNode.stderr);
+  assert.match(invalidNode.stdout, /angegebene Node\.js-Datei wurde nicht gefunden/);
+
+  const wrongName = run({
+    HALDO_NODE_EXE: wrongNameNode,
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'cuda',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(wrongName.status, 1, wrongName.stdout + '\\n' + wrongName.stderr);
+  assert.match(wrongName.stdout, /HALDO_NODE_EXE muss auf eine node\.exe-Datei zeigen/);
 
   const validRocm = run({
     ACE_STEP_HOME: fakeAceHome,
