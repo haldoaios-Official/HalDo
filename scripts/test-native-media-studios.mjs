@@ -1042,7 +1042,7 @@ try {
     };
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='error');
   const afterAiMetadataWriteFailure=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
