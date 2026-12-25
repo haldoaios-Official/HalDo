@@ -554,11 +554,36 @@ try {
   };
   await musicRoot.locator('[data-music-ai-check]').click();
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model'));
-  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false,
-    'The loaded DiT model must remain available for user-provided lyrics and instrumental songs.');
+  const songAudioButton=musicRoot.locator('#hdms-song-generate');
+  const songLyricsInput=musicRoot.locator('[data-song-field="lyrics"]');
+  const songVoiceSelect=musicRoot.locator('[data-song-field="voice"]');
+  await musicRoot.locator('[data-song-field="prompt"]').fill('Eine Songidee ohne eigenen Liedtext.');
+  assert.equal(await songAudioButton.isDisabled(),true,
+    'A vocal song created from an idea without lyrics must wait for the optional 5Hz language model.');
+  assert.match(await songAudioButton.getAttribute('title'),/5Hz-Language-Model geladen sein/);
+  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics für diesen Song.\\n[Refrain]\\nWir singen zusammen.');
+  assert.equal(await songAudioButton.isDisabled(),false,
+    'User-provided lyrics must use the ready DiT path without requiring the optional 5Hz language model.');
+  await songLyricsInput.fill('');
+  await songVoiceSelect.selectOption('instrumental');
+  assert.equal(await songAudioButton.isDisabled(),false,
+    'Instrumental generation must use the ready DiT path without the optional 5Hz language model.');
+  await songVoiceSelect.selectOption('female');
+  assert.equal(await songAudioButton.isDisabled(),true,
+    'Switching back to a vocal song without lyrics must disable sample mode again.');
+  let blockedSampleRequests=0;
+  await page.route('http://127.0.0.1:8787/api/music/songs',async route=>{
+    blockedSampleRequests++;
+    await route.fulfill({status:200,contentType:'audio/mpeg',body:Buffer.from('test-audio')});
+  });
+  await songAudioButton.evaluate(button=>{button.disabled=false;button.click();});
+  await musicRoot.locator('#hdms-song-status').filter({hasText:'5Hz-Language-Model geladen sein'}).waitFor();
+  assert.equal(blockedSampleRequests,0,
+    'The UI handler must refuse sample-mode submission when the required 5Hz language model is not ready.');
+  await page.unroute('http://127.0.0.1:8787/api/music/songs');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'The separate Lyrics button stays disabled without a configured Lyrics provider.');
-  pass('Music Studio erklärt die 5Hz-Abhängigkeit, lässt aber den normalen DiT-Pfad für eigene Lyrics und Instrumental offen.');
+  pass('Music Studio blockiert Songideen ohne Text, erlaubt eigene Lyrics und Instrumental mit dem DiT-Modell und sendet Sample-Modus ohne 5Hz-LM nicht ab.');
 
   mockedBridgeHealth={
     ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
