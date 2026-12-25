@@ -561,7 +561,7 @@ try {
   assert.equal(await songAudioButton.isDisabled(),true,
     'A vocal song created from an idea without lyrics must wait for the optional 5Hz language model.');
   assert.match(await songAudioButton.getAttribute('title'),/5Hz-Language-Model geladen sein/);
-  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics für diesen Song.\\n[Refrain]\\nWir singen zusammen.');
+  await songLyricsInput.fill('[Strophe 1]\nEigene Lyrics für diesen Song.\n[Refrain]\nWir singen zusammen.');
   assert.equal(await songAudioButton.isDisabled(),false,
     'User-provided lyrics must use the ready DiT path without requiring the optional 5Hz language model.');
   await songLyricsInput.fill('');
