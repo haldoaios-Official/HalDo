@@ -1849,6 +1849,8 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         TRACKS.forEach(function(t){state.tracks[t.id].steps.fill(false);(patterns[t.id]||[]).forEach(function(i){state.tracks[t.id].steps[i]=true;});});save();render();bind();say('Groove-Vorlage erstellt. Passe sie im Sequencer an.');
       });
       render();bind();
+      /* Expose readiness only after the first real render and all UI event handlers are bound. */
+      root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
       if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
