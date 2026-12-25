@@ -985,25 +985,21 @@ try {
   assert.equal(generatedSongState.draft.lastMode,'ai-audio');
   assert.ok(generatedSongState.draft.lastGeneratedAudioAssetId,'The generated song must persist the actual imported audio asset id.');
   assert.equal(generatedSongState.matchingGeneratedClip,true,'The generated asset id must match a playable arrangement clip.');
-  await reopenedWithAudio.locator('[data-living-avatar-open]').click();
-  const generatedArtistAvatar=page.locator('[data-avatar-persona-root]').last();
-  await generatedArtistAvatar.waitFor({state:'visible',timeout:10000});
-  const generatedAvatarStage=generatedArtistAvatar.locator('[data-avatar-stage]');
   const generatedStage=reopenedWithAudio.locator('[data-live-production-world="music"]');
   await reopenedWithAudio.locator('#hdms-play').click();
   await reopenedWithAudio.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await generatedStage.locator('[data-hldp-status]').filter({hasText:'Foto-Performer begleitet'}).waitFor();
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-avatar-stage]')).some(stage=>stage.dataset.avatarState==='performing'));
   assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'performing');
-  assert.equal(await generatedAvatarStage.getAttribute('data-avatar-state'),'performing');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'performing',
+    'The shared Living Avatar must receive the performing state only during the generated song.');
   assert.equal(await generatedStage.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true);
   await reopenedWithAudio.locator('#hdms-stop').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
   await generatedStage.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
   assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'stopped');
-  assert.equal(await generatedAvatarStage.getAttribute('data-avatar-state'),'idle');
-  const generatedAvatarWindowId=await generatedArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
-  if(generatedAvatarWindowId)await page.locator('.win-pro[id="'+generatedAvatarWindowId+'"] .wc-close').click();
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'idle',
+    'Stopping the generated song must return the shared Living Avatar to idle.');
   pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
   // A delayed provider response must not persist a song draft after the owning
   // Music Studio window has been closed.
