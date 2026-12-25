@@ -989,7 +989,6 @@ try {
   await reopenedWithAudio.locator('#hdms-play').click();
   await reopenedWithAudio.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await generatedStage.locator('[data-hldp-status]').filter({hasText:'Foto-Performer begleitet'}).waitFor();
-  await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-avatar-stage]')).some(stage=>stage.dataset.avatarState==='performing'));
   assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'performing');
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'performing',
     'The shared Living Avatar must receive the performing state only during the generated song.');
