@@ -561,6 +561,15 @@ try {
     'The canonical personal photo avatar must enter the performing state when its generated song plays.');
   assert.equal(await liveMusicWorld.getAttribute('data-hldp-identity-state'),'performing',
     'The shared music stage must receive the performing activity event.');
+  await page.evaluate(()=>window.HalDo.LivingAvatar.open('jarvis',{appId:'music-studio'}));
+  const newlyOpenedPerformingAvatar=page.locator('[data-avatar-persona-root]').last();
+  await newlyOpenedPerformingAvatar.waitFor({state:'visible',timeout:10000});
+  assert.equal(await newlyOpenedPerformingAvatar.locator('[data-avatar-stage]').getAttribute('data-avatar-state'),'performing',
+    'An avatar opened during generated-song playback must inherit the current performing state, not reset to idle.');
+  const lateAvatarWindowId=await newlyOpenedPerformingAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(lateAvatarWindowId,'A second live avatar instance must use the shared window manager.');
+  await page.locator('.win-pro[id="'+lateAvatarWindowId+'"] .wc-close').click();
+  await newlyOpenedPerformingAvatar.waitFor({state:'detached'});
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true,
     'The personal photo performer must become visibly active during generated-song playback.');
   assert.match(await liveMusicWorld.locator('[data-hldp-status]').innerText(),/Foto-Performer/);
