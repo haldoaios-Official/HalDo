@@ -61,7 +61,7 @@ try {
     HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
   });
   assert.equal(wrongName.status, 1, wrongName.stdout + '\\n' + wrongName.stderr);
-  assert.match(wrongName.stdout, /HALDO_NODE_EXE muss auf eine node\\.exe-Datei zeigen/);
+  assert.match(wrongName.stdout, /HALDO_NODE_EXE muss auf eine node\.exe-Datei zeigen/);
 
   const validRocm = run({
     ACE_STEP_HOME: fakeAceHome,
