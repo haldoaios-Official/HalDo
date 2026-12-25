@@ -644,10 +644,20 @@ try {
   let languageModelInitCalls=0;
   let languageModelInitPayload=null;
   await page.route('http://127.0.0.1:8787/api/music/language-model/init',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
     languageModelInitCalls++;
     languageModelInitPayload=route.request().postDataJSON();
     await route.fulfill({
-      status:200,contentType:'application/json',
+      status:200,headers,contentType:'application/json',
       body:JSON.stringify({
         ok:true,code:'acestep_lm_initialized',audioReady:true,llmReady:true,
         loadedLmModel:'acestep-5Hz-lm-0.6B',
