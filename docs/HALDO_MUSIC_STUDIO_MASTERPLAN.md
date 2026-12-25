@@ -111,7 +111,7 @@ Wichtige Grenzen der Recherche:
 - Die Jobqueue des offiziellen API-Servers liegt im Speicher; für den dokumentierten Einzelserverbetrieb wird ein Worker empfohlen. Ein skalierter Mehr-Worker-Betrieb braucht eine separate persistente Queue.
 - Repository-Lizenzhinweise ersetzen keine Prüfung der tatsächlich eingesetzten Modellgewichte und Drittanbieterkomponenten.
 
-Der vollständige Parameterabgleich, die asynchrone Task-/Audio-Pipeline, die Sicherheitsanforderungen und die Deployment-Gates stehen in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md). ACE-Step 1.5 bleibt ein Kandidat; es wurde weder installiert noch in HalDo eingebunden.
+Der vollständige Parameterabgleich, die asynchrone Task-/Audio-Pipeline, die Sicherheitsanforderungen und die Deployment-Gates stehen in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md). ACE-Step 1.5 ist als lokaler Provideradapter in HalDo eingebunden; das Modell selbst ist auf dem Zielrechner noch nicht nachweislich installiert, gestartet oder mit einem geladenen Checkpoint geprüft.
 
 ## 4. Sprachen, Dialekte, Stimmen und persönliche HalDo-Identität
 
