@@ -1578,9 +1578,18 @@ out+='<label>Songdauer (Minuten)<select class="hdms-number" data-song-field="dur
           if(closed)return;
           if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MiB / 10 Minuten) prüfen.');
           state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
-          tab='arrangement';state.selected='arrangement';save();render();bind();
-          say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
+          tab='arrangement';state.selected='arrangement';
+          var projectSaved=save();render();bind();
+          if(projectSaved){
+            say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
+            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
+          }else{
+            var metadataSaveMessage='Audio wurde ins Arrangement importiert, aber der KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden. Bitte exportiere dein Projekt.';
+            var updatedSongStatus=root.querySelector('#hdms-song-status');
+            if(updatedSongStatus)updatedSongStatus.textContent=metadataSaveMessage;
+            say(metadataSaveMessage);
+            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.'});
+          }
         }catch(error){
           if(closed||controller.signal.aborted)return;
           if(status)status.textContent='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
