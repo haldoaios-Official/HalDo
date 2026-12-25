@@ -668,8 +668,15 @@ try {
     aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'ready',llmReady:true,loadedLmModel:'acestep-5Hz-lm-0.6B'}
   };
   await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>{
+    const services=window.HalDoServices||{};
+    const api=services.musicLocal||services.music;
+    const status=api&&typeof api.getStatus==='function'?api.getStatus():null;
+    return !!(status&&status.checked&&status.audioReady===true&&status.llmReady===true&&status.loadedLmModel==='acestep-5Hz-lm-0.6B');
+  },null,{timeout:10000});
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('ACE-Step'));
   await songLanguageSelect.selectOption('ku-kmr');
+  await page.waitForFunction(()=>!!document.querySelector('[data-kurdish-language-notice]'));
   await songLyricsInput.fill('');
   await musicRoot.locator('[data-song-field="prompt"]').fill('A Kurdish song idea without provided lyrics.');
   assert.equal(await songAudioButton.isDisabled(),false,'The ready 5Hz model allows the sample request to reach the provider validation.');
