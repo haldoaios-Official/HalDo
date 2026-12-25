@@ -147,6 +147,23 @@ try {
   assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
   pass('Windows-Starter wählt den passenden offiziellen CUDA-/ROCm-API-Launcher, weist ungültige Backends ab und schützt die dokumentierten CUDA-Fallbacks.');
 
+  const oneClickStudioStarter = await readFile(new URL('../start-haldo-music-studio.bat', import.meta.url), 'utf8');
+  assert.match(oneClickStudioStarter, /where node/);
+  assert.match(oneClickStudioStarter, /ACE_STEP_HOME/);
+  assert.match(oneClickStudioStarter, /ACE_STEP_BACKEND/);
+  assert.match(oneClickStudioStarter, /start "ACE-Step 1\.5 API"/);
+  assert.match(oneClickStudioStarter, /start-acestep-ai\.bat/);
+  assert.match(oneClickStudioStarter, /start "HalDo Music AI Bridge"/);
+  assert.match(oneClickStudioStarter, /start-haldo-music-ai\.bat/);
+  assert.match(oneClickStudioStarter, /ACE_STEP_API_URL=http:\/\/127\.0\.0\.1:8001/);
+  assert.match(oneClickStudioStarter, /HALDO_MUSIC_BRIDGE_PORT=8787/);
+  assert.match(oneClickStudioStarter, /ACESTEP_API_KEY=%ACE_STEP_API_KEY%/);
+  assert.match(oneClickStudioStarter, /ACE_STEP_API_KEY=%ACESTEP_API_KEY%/);
+  assert.match(oneClickStudioStarter, /Nur ein erfolgreicher Healthcheck schaltet die KI-Song-Audiofunktion frei/);
+  assert.doesNotMatch(oneClickStudioStarter, /setx\s+/i);
+  assert.doesNotMatch(oneClickStudioStarter, /(?:sk-[A-Za-z0-9]{12,}|Bearer\s+[A-Za-z0-9._-]{16,})/i);
+  pass('Windows-Einmalstarter prueft Voraussetzungen, startet ACE-Step und die Loopback-Bridge in getrennten Konsolen, synchronisiert optionale lokale Key-Variablen und verlangt weiterhin den Modell-Healthcheck.');
+
   const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
   const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
   const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
