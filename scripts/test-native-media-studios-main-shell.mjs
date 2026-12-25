@@ -572,6 +572,17 @@ try {
   const songAudioButton=musicRoot.locator('#hdms-song-generate');
   const songLyricsInput=musicRoot.locator('[data-song-field="lyrics"]');
   const songVoiceSelect=musicRoot.locator('[data-song-field="voice"]');
+  const songLanguageSelect=musicRoot.locator('[data-song-field="language"]');
+  const originalSongLanguage=await songLanguageSelect.inputValue();
+  await songLanguageSelect.selectOption('ku-kmr');
+  await page.waitForFunction(()=>document.querySelector('[data-kurdish-language-notice]')?.textContent.includes('ACE-Step führt Kurdisch derzeit nicht'));
+  const kurdishLanguageNotice=await musicRoot.locator('[data-kurdish-language-notice]').textContent();
+  assert.match(kurdishLanguageNotice,/eigenen Liedtext eingeben/i);
+  assert.match(kurdishLanguageNotice,/unverändert/);
+  await songLanguageSelect.selectOption('de');
+  await page.waitForFunction(()=>!document.querySelector('[data-kurdish-language-notice]'));
+  await songLanguageSelect.selectOption(originalSongLanguage);
+  pass('Song Studio zeigt den ehrlichen Kurdish-Fallback nur bei Kurmanji, Sorani, Badini und Gorani und blendet ihn bei Deutsch wieder aus.');
   await musicRoot.locator('[data-song-field="prompt"]').fill('Eine Songidee ohne eigenen Liedtext.');
   assert.equal(await songAudioButton.isDisabled(),true,
     'A vocal song created from an idea without lyrics must wait for the optional 5Hz language model.');
