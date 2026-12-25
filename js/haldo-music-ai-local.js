@@ -129,10 +129,14 @@
       return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.'+lyricsNote;
     }
     if(!state.llmReady){
+      var lmMissing=state.llmModelStatus==='no_lm_model_available';
+      var lmMessage=lmMissing
+        ?'Für Songideen ohne eigenen Liedtext fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model.'
+        :'Das verfügbare ACE-Step-5Hz-Language-Model ist noch nicht initialisiert.';
       if(state.lyricsReady){
-        return 'ACE-Step Audio-Modell und separater Lyrics-Dienst sind bereit. Das integrierte 5Hz-Language-Model ist nicht initialisiert; verwende zuerst „KI-Liedtext schreiben“ oder füge eigene Lyrics ein.';
+        return 'ACE-Step Audio-Modell und separater Lyrics-Dienst sind bereit. '+lmMessage+' Verwende zuerst „KI-Liedtext schreiben“ oder füge eigene Lyrics ein.';
       }
-      return 'ACE-Step Audio-Modell ist bereit. Für eine Songidee ohne eigenen Liedtext muss das 5Hz-Language-Model initialisiert sein. Eigene Lyrics oder ein Instrumentalstück funktionieren auch ohne dieses Zusatzmodell.';
+      return 'ACE-Step Audio-Modell ist bereit. '+lmMessage+' Eigene Lyrics oder ein Instrumentalstück funktionieren auch ohne dieses Zusatzmodell.';
     }
     if(!state.lyricsReady){
       if(state.lyricsModelStatus==='requested_model_unavailable'){
