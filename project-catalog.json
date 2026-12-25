@@ -479,7 +479,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 18841
+      "size": 19261
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-cultural-catalog.js",
@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21435
+      "size": 23116
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7185,7 +7185,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 2446
+      "size": 2793
     },
     {
       "path": "statistik.js",
@@ -7304,7 +7304,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 11246
+      "size": 12432
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
