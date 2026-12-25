@@ -149,6 +149,8 @@ try {
 
   const oneClickStudioStarter = await readFile(new URL('../start-haldo-music-studio.bat', import.meta.url), 'utf8');
   assert.match(oneClickStudioStarter, /where node/);
+  assert.match(oneClickStudioStarter, /NODE_MAJOR/);
+  assert.match(oneClickStudioStarter, /if %NODE_MAJOR% LSS 22/);
   assert.match(oneClickStudioStarter, /ACE_STEP_HOME/);
   assert.match(oneClickStudioStarter, /ACE_STEP_BACKEND/);
   assert.match(oneClickStudioStarter, /start "ACE-Step 1\.5 API"/);
@@ -168,6 +170,9 @@ try {
   const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
   const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
   const lmInitEnd = bridgeReadme.indexOf('\n' + String.fromCharCode(96).repeat(3), lmInitStart);
+  assert.match(bridgeReadme, /start-haldo-music-studio\\.bat/);
+  assert.match(bridgeReadme, /set ACE_STEP_HOME=C:\\AI\\ACE-Step-1\\.5/);
+  assert.match(bridgeReadme, /Nur der Healthcheck der Bridge/);
   assert.ok(lmInitStart >= 0 && lmInitEnd > lmInitStart, 'The optional ACE-Step 5Hz LM initialization example must remain documented.');
   const lmInitLines = bridgeReadme.slice(lmInitStart + bashFence.length, lmInitEnd).split(String.fromCharCode(10));
   const hasSingleTrailingBackslash = (line) => line.endsWith('\\') && !line.endsWith('\\\\');
