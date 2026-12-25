@@ -53,6 +53,7 @@ try {
     const store = new Map();
     window.__haldoTestStore = store;
     window.__haldoTestWindows = [];
+    const appPhotoOverrides = new Map();
     window.HalDo = {
       Store: {
         get(key, fallback) {
@@ -84,7 +85,15 @@ try {
       },
       Toast: {show() {}},
       LivingAvatar: {
-        open(persona){window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;window.__haldoLivingAvatarPersona=persona;return true;},
+        open(persona, options={}){
+          window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;
+          window.__haldoLivingAvatarPersona=persona;
+          window.__haldoLivingAvatarAppId=options.appId||null;
+          const photoLibrary=window.HalDo&&window.HalDo.PersonalPhotoLibrary;
+          window.__haldoLivingAvatarPhotoId=photoLibrary&&options.appId&&typeof photoLibrary.getForApp==='function'
+            ?(photoLibrary.getForApp(options.appId)?.id||null):null;
+          return true;
+        },
         setState(state){window.__haldoLivingAvatarState=state;return true;}
       },
       PersonalPhotoLibrary: {
@@ -95,7 +104,13 @@ try {
           {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp'}
         ];},
         getAsset(id){return this.list().find(photo=>photo.id===id)||null;},
-        getForApp(){return this.getAsset('side-profile');},
+        getForApp(appId){return this.getAsset(appPhotoOverrides.get(String(appId||'').toLowerCase())||'side-profile');},
+        selectForApp(appId,id){
+          const photo=this.getAsset(id);
+          if(!appId||!photo)return null;
+          appPhotoOverrides.set(String(appId).toLowerCase(),id);
+          return photo;
+        },
         getForPersona(persona){var ids={ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile',robot:'three-quarter-profile',hologram:'portrait'};return this.getAsset(ids[persona]||'portrait');},
         select(id){var photo=this.getAsset(id);if(photo)window.__haldoSelectedPersonalPhotoId=id;return photo;},
         getSelected(){return this.getAsset(window.__haldoSelectedPersonalPhotoId||'portrait');},
@@ -147,10 +162,12 @@ try {
   await page.evaluate(()=>document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'idle'}})));
   assert.equal(await musicWorld.getAttribute('data-hldp-identity-state'),'idle');
   pass('Music Live Stage: six echte persönliche Rollenbilder starten den gemeinsamen Living Avatar; Sprechzustand folgt dem Identity Bridge Ereignis.');
-  const musicCyborgPhoto = musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
-  await musicCyborgPhoto.waitFor({state:'attached'});
-  assert.equal(await musicCyborgPhoto.getAttribute('data-avatar-app'),'music-studio');
-  assert.equal(await musicCyborgPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  const musicPerformerPhoto = musicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
+  await musicPerformerPhoto.waitFor({state:'attached'});
+  assert.equal(await musicPerformerPhoto.getAttribute('data-avatar-app'),'music-studio');
+  assert.equal(await musicPerformerPhoto.getAttribute('data-hldp-photo-synced'),'music-studio');
+  assert.equal(await musicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),0,
+    'The Cyborg coordination role must not create a duplicate portrait; the performer owns the personal stage photo.');
   const musicStageToggle = musicWorld.locator('[data-hldp-toggle]');
   await musicStageToggle.click();
   assert.equal(await musicStageToggle.getAttribute('aria-expanded'),'false');
@@ -161,7 +178,7 @@ try {
   const mobileMusicStage = await musicWorld.evaluate(node=>({clientWidth:node.clientWidth,scrollWidth:node.scrollWidth}));
   assert.ok(mobileMusicStage.scrollWidth<=mobileMusicStage.clientWidth+1,'Live Production World must not overflow at 390px: '+JSON.stringify(mobileMusicStage));
   await page.setViewportSize({width:1440,height:1000});
-  pass('Music Live Stage: persönliches Cyborg-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
+  pass('Music Live Stage: persönliches Foto-Performer-Porträt wird über die gemeinsame Foto-Bibliothek zugeordnet; Ein-/Ausklappen und 390px-Mobile-Layout funktionieren.');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
@@ -199,6 +216,10 @@ try {
     .slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(item=>'data-song-instrument='+item.id));
   assert.deepEqual(songControlAudit.selectors.slice(0,expectedSongMetadataSelectors.length),expectedSongMetadataSelectors,
     'The Song Studio must expose every song/artist metadata field exactly once.');
+  const durationFieldLabel=await musicRoot.locator('[data-song-field="duration"]').evaluate(element=>
+    Array.from(element.labels||[]).map(label=>label.textContent||'').join(' '));
+  assert.match(durationFieldLabel,/Songdauer\s*\(Min:Sek\)/,
+    'The Song Studio duration label must make clear that the selector uses minutes and seconds.');
   assert.deepEqual(songControlAudit.selectors.slice(expectedSongMetadataSelectors.length),expectedInstrumentSelectors,
     'Every catalogue instrument must appear as exactly one selectable checkbox in the Song Studio.');
   assert.equal(await musicRoot.locator('[data-song-instrument]').count(),expectedInstrumentSelectors.length,
@@ -267,6 +288,8 @@ try {
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
   assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
+  assert.equal(await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id),'selfie',
+    'The shared photo library must retain the music app-specific selfie override after rerender.');
   await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Music');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Musik aus einer gemeinsamen Identität.');
@@ -283,7 +306,9 @@ try {
   await musicRoot.locator('[data-living-avatar-open]').click();
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),2);
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
-  assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarAppId),'music-studio');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPhotoId),'side-profile',
+    'Opening the LivingAvatar must resolve the app-specific photo override, not the global photo selection.');
   pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
@@ -589,9 +614,13 @@ try {
   await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
   await musicWorld.locator('[data-hldp-status]').filter({hasText:'Musikwiedergabe läuft'}).waitFor();
   assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'playing');
+  assert.notEqual(await musicWorld.getAttribute('data-hldp-identity-state'),'performing',
+    'Local Synth-/Drum playback must never advertise the AI photo performer.');
+  assert.equal(await musicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),false,
+    'The personal photo performer stays inactive during local instrument playback.');
   await page.emulateMedia({reducedMotion:'reduce'});
-  const reducedMotionAnimation = await musicCyborgPhoto.evaluate(image=>getComputedStyle(image).animationName);
-  assert.equal(reducedMotionAnimation,'none','Studio-Cyborg darf bei reduzierter Bewegung keine Animation starten.');
+  const reducedMotionAnimation = await musicPerformerPhoto.evaluate(image=>getComputedStyle(image).animationName);
+  assert.equal(reducedMotionAnimation,'none','Die persönliche Foto-Performer-Karte bleibt bei lokaler Synth-Wiedergabe ruhig; sie darf keinen KI-Song vortäuschen.');
   await page.emulateMedia({reducedMotion:'no-preference'});
   await musicRoot.locator('#hdms-stop').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
@@ -889,7 +918,7 @@ try {
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoSongServiceCalls=[];
-    window.HalDoServices=Object.assign({},window.HalDoServices||{},{music:{
+    const testMusicService={
       async generateLyrics(payload){
         window.__haldoSongServiceCalls.push({kind:'lyrics',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
@@ -898,7 +927,8 @@ try {
         window.__haldoSongServiceCalls.push({kind:'audio',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
       }
-    }});
+    };
+    window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:testMusicService,music:testMusicService});
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
@@ -957,7 +987,8 @@ try {
     calls:window.__haldoSongServiceCalls.map(call=>call.kind),
     draft:window.__haldoTestStore.get('music_studio_pro_v1').songDraft,
     assets:window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.map(asset=>asset.name),
-    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
+    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length,
+    matchingGeneratedClip:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.some(clip=>clip.assetId===window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId)
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
   const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
@@ -974,7 +1005,65 @@ try {
   assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
   assert.equal(generatedSongState.draft.language,'ku-kmr');
   assert.equal(generatedSongState.draft.genre,'ezidi');
-  pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+  assert.equal(generatedSongState.draft.lastMode,'ai-audio');
+  assert.ok(generatedSongState.draft.lastGeneratedAudioAssetId,'The generated song must persist the actual imported audio asset id.');
+  assert.equal(generatedSongState.matchingGeneratedClip,true,'The generated asset id must match a playable arrangement clip.');
+  const generatedStage=reopenedWithAudio.locator('[data-live-production-world="music"]');
+  await generatedStage.waitFor({state:'visible',timeout:10000});
+  await reopenedWithAudio.locator('#hdms-play').click();
+  await reopenedWithAudio.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
+  await generatedStage.locator('[data-hldp-status]').filter({hasText:'Foto-Performer begleitet'}).waitFor();
+  assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'performing');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'performing',
+    'The shared Living Avatar must receive the performing state only during the generated song.');
+  assert.equal(await generatedStage.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true);
+  await reopenedWithAudio.locator('#hdms-stop').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  await generatedStage.locator('[data-hldp-status]').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  assert.equal(await generatedStage.getAttribute('data-hldp-phase'),'stopped');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarState),'idle',
+    'Stopping the generated song must return the shared Living Avatar to idle.');
+  pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
+
+  // A successful media import can be followed by a separate project-metadata
+  // write for the AI performer state. If only that final write fails, the audio
+  // clip stays saved, but the stage must report an error rather than "ready".
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  const beforeAiMetadataWriteFailure=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(()=>{
+    const original=window.HalDo.Store.setOrThrow.bind(window.HalDo.Store);
+    window.__haldoOriginalAiMetadataWriter=original;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1'&&value&&value.songDraft&&value.songDraft.lastMode==='ai-audio'){
+        throw new Error('Injected AI metadata write rejection');
+      }
+      return original(key,value);
+    };
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='error');
+  const afterAiMetadataWriteFailure=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length,lastMode:project.songDraft.lastMode};
+  });
+  assert.equal(afterAiMetadataWriteFailure.assets,beforeAiMetadataWriteFailure.assets+1,
+    'The already imported audio asset must remain available when only its AI metadata write fails.');
+  assert.equal(afterAiMetadataWriteFailure.clips,beforeAiMetadataWriteFailure.clips+1,
+    'The playable arrangement clip must remain saved when only the AI metadata write fails.');
+  assert.equal(afterAiMetadataWriteFailure.lastMode,'ai-lyrics',
+    'The persisted project must not claim the AI audio state when that metadata write failed.');
+  await page.evaluate(()=>{
+    if(window.__haldoOriginalAiMetadataWriter)window.HalDo.Store.setOrThrow=window.__haldoOriginalAiMetadataWriter;
+    delete window.__haldoOriginalAiMetadataWriter;
+  });
+  pass('Music Studio: ein fehlgeschriebener KI-Metadaten-Write lässt den bereits importierten Clip erhalten und meldet die Live-Bühne korrekt als Fehler.');
+
   // A delayed provider response must not persist a song draft after the owning
   // Music Studio window has been closed.
   await page.evaluate(() => {
@@ -991,6 +1080,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const closingLyricsRoot = page.locator('.hdms-root').last();
   await closingLyricsRoot.waitFor({state:'visible'});
+  await closingLyricsRoot.locator('[data-tab="sequencer"]').click();
   await closingLyricsRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await closingLyricsRoot.locator('[data-tab="song"]').click();
   await closingLyricsRoot.locator('[data-song-field="prompt"]').fill('Dieser verspätete Text darf nach Fensterschluss nicht gespeichert werden.');
@@ -1259,7 +1349,7 @@ try {
   });
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
   const afterRedirectAttempt = await page.evaluate(() => {
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length};
@@ -1291,7 +1381,7 @@ try {
     });
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen: Audiodatei zu groß'}).waitFor();
   const afterOversizedResponse = await page.evaluate(() => {
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length};
@@ -1326,7 +1416,12 @@ try {
   });
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-generate').click();
-  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  const failedImportStatus=await reopenedWithAudio.locator('#hdms-status').textContent();
+  assert.match(failedImportStatus,/Song-Generierung fehlgeschlagen/,
+    'The action-specific audio-generation failure must remain visible after a project persistence failure.');
+  assert.match(failedImportStatus,/Speichern fehlgeschlagen: Injected generated-audio project write rejection/,
+    'The status must also retain the exact persistent-store failure cause.');
   const afterFailedImport=await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
       const request=indexedDB.open('haldo_music_media_v1',1);

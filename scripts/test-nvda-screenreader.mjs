@@ -537,7 +537,7 @@ try{
   await expectNvdaAnnouncement(music.locator('[data-song-field="genre"]'),'Genre','Musikstudio · Song-Genre');
   await expectNvdaAnnouncement(music.locator('[data-song-field="mood"]'),'Stimmung','Musikstudio · Song-Stimmung');
   await expectNvdaAnnouncement(music.locator('[data-song-field="voice"]'),'Gesangsbesetzung','Musikstudio · Gesangsform');
-  await expectNvdaAnnouncement(music.locator('[data-song-field="duration"]'),'Songdauer (Minuten)','Musikstudio · gewünschte Songdauer');
+  await expectNvdaAnnouncement(music.locator('[data-song-field="duration"]'),'Songdauer (Min:Sek)','Musikstudio · gewünschte Songdauer');
   await expectNvdaAnnouncement(music.locator('[data-song-field="bpm"]'),'Tempo (BPM)','Musikstudio · Songtempo');
   await expectNvdaAnnouncement(music.locator('[data-song-instrument="tembur"]'),'Tembûr','Musikstudio · Instrumentwunsch Tembûr');
   await closeWindow(page,music);

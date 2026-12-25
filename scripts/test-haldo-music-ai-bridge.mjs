@@ -1,0 +1,486 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { Buffer } from 'node:buffer';
+import { readFile } from 'node:fs/promises';
+import { createHalDoMusicBridgeServer } from '../tools/haldo-music-ai-bridge/server.mjs';
+
+async function listen(server) {
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  return 'http://127.0.0.1:' + address.port;
+}
+
+async function close(server) {
+  if (!server.listening) return;
+  await new Promise(resolve => server.close(resolve));
+}
+
+function json(response, value, status = 200) {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(value));
+}
+
+const audioBytes = Buffer.alloc(96);
+audioBytes.write('ID3', 0, 'ascii');
+audioBytes.write('HALDO-ACE-STEP-MOCK-AUDIO', 3, 'ascii');
+
+let aceReleaseCount = 0;
+let aceQueryCount = 0;
+let lastAcePayload = null;
+let aceModelIsLoaded = true;
+let aceLlmInitialized = true;
+let llmRequest = null;
+let aceApiKeySeen = false;
+let lyricsApiKeySeen = false;
+
+const aceServer = http.createServer(async (request, response) => {
+  const url = new URL(request.url || '/', 'http://127.0.0.1');
+  if (request.headers.authorization === 'Bearer ace-test-key') aceApiKeySeen = true;
+
+  if (url.pathname === '/health' && request.method === 'GET') {
+    return json(response, {
+      code: 200,
+      data: {
+        status: 'ok',
+        version: 'mock',
+        models_initialized: aceModelIsLoaded,
+        loaded_model: aceModelIsLoaded ? 'acestep-v15-turbo' : null,
+        llm_initialized: aceLlmInitialized,
+        loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null
+      },
+      error: null
+    });
+  }
+  if (url.pathname === '/v1/models' && request.method === 'GET') {
+    return json(response, {
+      code: 200,
+      data: {
+        models: [{ name: 'acestep-v15-turbo', is_default: true, is_loaded: aceModelIsLoaded }],
+        default_model: 'acestep-v15-turbo',
+        lm_models: [{ name: 'acestep-5Hz-lm-0.6B', is_loaded: aceLlmInitialized }],
+        loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null,
+        llm_initialized: aceLlmInitialized
+      },
+      error: null
+    });
+  }
+  if (url.pathname === '/release_task' && request.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    lastAcePayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    aceReleaseCount += 1;
+    return json(response, { code: 200, data: { task_id: 'task-001', status: 'queued' }, error: null });
+  }
+  if (url.pathname === '/query_result' && request.method === 'POST') {
+    aceQueryCount += 1;
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const query = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    assert.deepEqual(query.task_id_list, ['task-001']);
+    return json(response, {
+      code: 200,
+      data: [{
+        task_id: 'task-001',
+        status: 1,
+        result: JSON.stringify([{
+          file: '/v1/audio?path=generated.mp3',
+          status: 1,
+          metas: { duration: 42, bpm: 120 }
+        }])
+      }],
+      error: null
+    });
+  }
+  if (url.pathname === '/v1/audio' && request.method === 'GET') {
+    response.writeHead(200, {
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': String(audioBytes.length),
+      'Cache-Control': 'no-store'
+    });
+    response.end(audioBytes);
+    return;
+  }
+  json(response, { error: 'not_found' }, 404);
+});
+
+const lyricsServer = http.createServer(async (request, response) => {
+  const url = new URL(request.url || '/', 'http://127.0.0.1');
+  if (request.headers.authorization === 'Bearer lyrics-test-key') lyricsApiKeySeen = true;
+  if (url.pathname === '/v1/models' && request.method === 'GET') {
+    return json(response, { data: [{ id: 'haldo-test-writer' }] });
+  }
+  if (url.pathname === '/v1/chat/completions' && request.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    llmRequest = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return json(response, {
+      choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
+    });
+  }
+  json(response, { error: 'not_found' }, 404);
+});
+
+let aceBase = '';
+let lyricsBase = '';
+let bridge;
+let bridgeBase = '';
+const checks = [];
+function pass(label) {
+  checks.push(label);
+  console.log('PASS ' + label);
+}
+
+try {
+  const aceStepWindowsStarter = await readFile(new URL('../start-acestep-ai.bat', import.meta.url), 'utf8');
+  assert.match(aceStepWindowsStarter, /ACE_STEP_HOME/);
+  assert.match(aceStepWindowsStarter, /call "start_api_server\.bat"/);
+  assert.match(aceStepWindowsStarter, /if exist "start_api_server_rocm\.bat" goto :run_official_rocm/);
+  assert.match(aceStepWindowsStarter, /if \/i "%ACE_STEP_BACKEND%"=="rocm" goto :run_rocm/);
+  assert.match(aceStepWindowsStarter, /if \/i not "%ACE_STEP_BACKEND%"=="cuda" goto :invalid_backend/);
+  assert.match(aceStepWindowsStarter, /AMD ROCm was selected/);
+  assert.match(aceStepWindowsStarter, /ACE_STEP_BACKEND/);
+  assert.match(aceStepWindowsStarter, /uv run acestep-api/);
+  assert.match(aceStepWindowsStarter, /python "acestep\\api_server\.py"/);
+  assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
+  pass('Windows-Starter wählt den passenden offiziellen CUDA-/ROCm-API-Launcher, weist ungültige Backends ab und schützt die dokumentierten CUDA-Fallbacks.');
+
+  const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
+  const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
+  const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
+  const lmInitEnd = bridgeReadme.indexOf('\n' + String.fromCharCode(96).repeat(3), lmInitStart);
+  assert.ok(lmInitStart >= 0 && lmInitEnd > lmInitStart, 'The optional ACE-Step 5Hz LM initialization example must remain documented.');
+  const lmInitLines = bridgeReadme.slice(lmInitStart + bashFence.length, lmInitEnd).split(String.fromCharCode(10));
+  const hasSingleTrailingBackslash = (line) => line.endsWith('\\') && !line.endsWith('\\\\');
+  assert.ok(hasSingleTrailingBackslash(lmInitLines[0] || ''), 'The curl command must use exactly one shell line-continuation backslash.');
+  assert.ok(hasSingleTrailingBackslash(lmInitLines[1] || ''), 'The Content-Type line must use exactly one shell line-continuation backslash.');
+  pass('Die optionale 5Hz-LM-Installationsanleitung enthält gültige Bash-Zeilenfortsetzungen für den curl-Aufruf.');
+
+  assert.throws(() => createHalDoMusicBridgeServer({
+    aceStepBaseUrl: 'ftp://127.0.0.1:8001',
+    allowedOrigins: ['https://haldoaios-official.github.io']
+  }), /ACE_STEP_API_URL_must_use_https_or_loopback/);
+  pass('Lokale Providerziele akzeptieren nur HTTPS oder explizites HTTP-Loopback, keine fremden Protokolle.');
+
+  aceBase = await listen(aceServer);
+  lyricsBase = await listen(lyricsServer);
+  bridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    aceStepApiKey: 'ace-test-key',
+    lyricsBaseUrl: lyricsBase + '/v1',
+    lyricsModel: 'haldo-test-writer',
+    lyricsApiKey: 'lyrics-test-key',
+    allowedOrigins: ['https://haldoaios-official.github.io', 'http://localhost:4173'],
+    pollMs: 750,
+    timeoutMs: 10_000
+  });
+  bridgeBase = await listen(bridge.server);
+
+  const origin = 'https://haldoaios-official.github.io';
+  const healthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(healthResponse.status, 200);
+  assert.equal(healthResponse.headers.get('access-control-allow-origin'), origin);
+  const health = await healthResponse.json();
+  assert.equal(health.audioReady, true);
+  assert.equal(health.lyricsReady, true);
+  assert.equal(health.provider, 'ACE-Step 1.5');
+  assert.equal(health.aceStep.modelStatus, 'ready');
+  assert.deepEqual(health.aceStep.availableModels, ['acestep-v15-turbo']);
+  assert.deepEqual(health.aceStep.loadedModels, ['acestep-v15-turbo']);
+  assert.equal(health.aceStep.defaultModel, 'acestep-v15-turbo');
+  assert.equal(health.llmReady, true);
+  assert.equal(health.aceStep.llmModelStatus, 'ready');
+  assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+  pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
+
+  aceModelIsLoaded = false;
+  const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(downloadedOnlyHealthResponse.status, 200,
+    'The optional Lyrics service may still be ready while the DiT model is not loaded.');
+  const downloadedOnlyHealth = await downloadedOnlyHealthResponse.json();
+  assert.equal(downloadedOnlyHealth.audioReady, false);
+  assert.equal(downloadedOnlyHealth.lyricsReady, true);
+  assert.equal(downloadedOnlyHealth.aceStep.modelStatus, 'model_not_loaded');
+  const blockedDiTSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A song with own lyrics',
+      lyrics: '[Verse 1] A new morning',
+      durationSeconds: 42
+    })
+  });
+  assert.equal(blockedDiTSong.status, 503);
+  assert.deepEqual(await blockedDiTSong.json(), { ok: false, code: 'acestep_dit_model_not_ready' });
+  assert.equal(aceReleaseCount, 0);
+  aceModelIsLoaded = true;
+  pass('Ein nur vorhandenes, aber nicht geladenes DiT-Checkpoint wird trotz erreichbarer Lyrics-KI nicht als Audio-bereit freigegeben.');
+
+  const preflight = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: origin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type'
+    }
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-private-network'), 'true');
+  pass('CORS und Private-Network-Preflight erlauben nur die exakt freigegebenen HalDo-Origins.');
+
+  const rejectedOrigin = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: 'https://attacker.example', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'must not be forwarded' })
+  });
+  assert.equal(rejectedOrigin.status, 403);
+  assert.equal(aceReleaseCount, 0);
+  assert.equal(rejectedOrigin.headers.get('access-control-allow-origin'), null);
+  pass('Fremde Origins werden abgewiesen, bevor ein Musikauftrag an ACE-Step geht.');
+
+  const lyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'Ein Lied über Hoffnung und Zusammenhalt',
+      language: 'de',
+      genre: 'pop',
+      mood: 'hopeful',
+      structure: 'verse-chorus',
+      culturalReviewRequired: false
+    })
+  });
+  assert.equal(lyricsResponse.status, 200);
+  const lyrics = await lyricsResponse.json();
+  assert.match(lyrics.lyrics, /Ein neues Lied beginnt/);
+  assert.equal(llmRequest.model, 'haldo-test-writer');
+  assert.equal(llmRequest.messages[1].content.includes('Ein Lied über Hoffnung'), true);
+  assert.equal(lyricsApiKeySeen, true);
+  pass('KI-Lyrics werden über einen separaten OpenAI-kompatiblen Dienst erzeugt; dessen Schlüssel bleibt im lokalen Server.');
+
+  aceLlmInitialized = false;
+  const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(noLmHealthResponse.status, 200);
+  const noLmHealth = await noLmHealthResponse.json();
+  assert.equal(noLmHealth.audioReady, true);
+  assert.equal(noLmHealth.llmReady, false);
+  assert.equal(noLmHealth.aceStep.llmModelStatus, 'not_initialized');
+  pass('DiT-Audio bleibt bereit, während der optionale 5Hz-LM-Status separat als nicht initialisiert erkannt wird.');
+
+  const missingLmSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'A song idea without lyrics', durationSeconds: 42 })
+  });
+  assert.equal(missingLmSong.status, 503);
+  assert.deepEqual(await missingLmSong.json(), {
+    ok: false,
+    code: 'acestep_5hz_lm_not_initialized'
+  });
+  assert.equal(aceReleaseCount, 0,
+    'Sample mode must be blocked before submitting a task when the 5Hz LM is unavailable.');
+
+  const explicitThinkingSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A song with explicit LM codes',
+      lyrics: '[Verse 1] A new morning',
+      durationSeconds: 42,
+      thinking: true
+    })
+  });
+  assert.equal(explicitThinkingSong.status, 503);
+  assert.deepEqual(await explicitThinkingSong.json(), {
+    ok: false,
+    code: 'acestep_5hz_lm_not_initialized'
+  });
+  assert.equal(aceReleaseCount, 0);
+  pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
+
+  const songResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'Emotionaler moderner Song über Licht und Hoffnung',
+      lyrics: '[Verse 1] Wir gehen weiter',
+      language: 'de',
+      genre: 'pop',
+      mood: 'hopeful',
+      style: 'modern',
+      regionalForm: 'none',
+      instrumentNames: ['Piano', 'Streicher'],
+      voice: 'female',
+      voiceTone: 'warm',
+      voiceDelivery: 'singing',
+      voiceCount: 1,
+      durationSeconds: 42,
+      bpm: 120,
+      keyScale: 'D minor',
+      timeSignature: '4/4'
+    })
+  });
+  assert.equal(songResponse.status, 200);
+  assert.equal(songResponse.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(songResponse.headers.get('x-haldo-audio-provider'), 'ACE-Step 1.5');
+  assert.equal(Number(songResponse.headers.get('x-haldo-audio-duration')), 42);
+  assert.deepEqual(Buffer.from(await songResponse.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 1);
+  assert.equal(aceQueryCount, 1);
+  assert.equal(aceApiKeySeen, true);
+  assert.equal(lastAcePayload.audio_duration, 42);
+  assert.equal(lastAcePayload.bpm, 120);
+  assert.equal(lastAcePayload.key_scale, 'D minor');
+  assert.equal(lastAcePayload.time_signature, '4');
+  assert.equal(lastAcePayload.vocal_language, 'de');
+  assert.equal(lastAcePayload.audio_format, 'mp3');
+  assert.equal(lastAcePayload.task_type, 'text2music');
+  assert.equal(lastAcePayload.thinking, false,
+    'User-provided lyrics must use the normal DiT path without requiring the optional 5Hz LM.');
+  pass('Songgenerierung sendet echte Parameter, wartet auf Providerstatus 1 und liefert erst danach dekodierbare Audio-Bytes.');
+
+  const instrumentalResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A peaceful instrumental piano and strings piece',
+      durationSeconds: 42,
+      instrumental: true,
+      voice: 'instrumental'
+    })
+  });
+  assert.equal(instrumentalResponse.status, 200);
+  assert.deepEqual(Buffer.from(await instrumentalResponse.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 2);
+  assert.equal(aceQueryCount, 2);
+  assert.equal(lastAcePayload.thinking, false);
+  assert.equal(lastAcePayload.lyrics, '');
+  assert.equal(lastAcePayload.sample_mode, undefined);
+  pass('Instrumentalproduktion verwendet den DiT-Pfad auch ohne 5Hz-LM und ohne Liedtext.');
+
+  aceLlmInitialized = true;
+  const sampleResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'A cinematic song about hope', durationSeconds: 42 })
+  });
+  assert.equal(sampleResponse.status, 200);
+  assert.deepEqual(Buffer.from(await sampleResponse.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 3);
+  assert.equal(aceQueryCount, 3);
+  assert.equal(lastAcePayload.sample_mode, true);
+  assert.equal(lastAcePayload.sample_query, 'A cinematic song about hope');
+  pass('Sample-Modus wird wieder freigegeben, sobald das ACE-Step-5Hz-LM tatsächlich initialisiert ist.');
+
+  const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'Cultural test',
+      regionalForm: 'qewl',
+      culturalReviewRequired: true,
+      culturalApprovalForm: ''
+    })
+  });
+  assert.equal(protectedForm.status, 403);
+  assert.equal(aceReleaseCount, 3, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
+  pass('Geschützte kulturelle Formen werden vor dem Provideraufruf ohne ausdrückliche Bestätigung blockiert.');
+
+  const unavailableModelBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    model: 'acestep-v15-model-not-loaded',
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const unavailableModelBase = await listen(unavailableModelBridge.server);
+  try {
+    const unavailableModelResponse = await fetch(unavailableModelBase + '/health', { headers: { Origin: origin } });
+    assert.equal(unavailableModelResponse.status, 503);
+    const unavailableModelHealth = await unavailableModelResponse.json();
+    assert.equal(unavailableModelHealth.audioReady, false);
+    assert.equal(unavailableModelHealth.code, 'model_unavailable');
+    assert.equal(unavailableModelHealth.aceStep.modelStatus, 'requested_model_unavailable');
+    pass('ACE-Step wird nicht als bereit gemeldet, wenn das konfigurierte Modell in /v1/models fehlt.');
+  } finally {
+    await unavailableModelBridge.close();
+  }
+
+  const lyricsOnlyBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    aceStepApiKey: 'ace-test-key',
+    model: 'acestep-v15-model-not-loaded',
+    lyricsBaseUrl: lyricsBase + '/v1',
+    lyricsModel: 'haldo-test-writer',
+    lyricsApiKey: 'lyrics-test-key',
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const lyricsOnlyBase = await listen(lyricsOnlyBridge.server);
+  try {
+    const lyricsOnlyResponse = await fetch(lyricsOnlyBase + '/health', { headers: { Origin: origin } });
+    assert.equal(lyricsOnlyResponse.status, 200);
+    const lyricsOnlyHealth = await lyricsOnlyResponse.json();
+    assert.equal(lyricsOnlyHealth.audioReady, false);
+    assert.equal(lyricsOnlyHealth.lyricsReady, true);
+    assert.equal(lyricsOnlyHealth.code, 'lyrics_connected');
+    assert.equal(lyricsOnlyHealth.aceStep.modelStatus, 'requested_model_unavailable');
+    pass('Lyrics-Dienst bleibt nutzbar, auch wenn das ACE-Step-Audiomodell nicht geladen ist.');
+  } finally {
+    await lyricsOnlyBridge.close();
+  }
+
+  const unavailableLyricsBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    aceStepApiKey: 'ace-test-key',
+    lyricsBaseUrl: lyricsBase + '/v1',
+    lyricsModel: 'haldo-model-that-is-not-loaded',
+    lyricsApiKey: 'lyrics-test-key',
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const unavailableLyricsBase = await listen(unavailableLyricsBridge.server);
+  try {
+    const unavailableLyricsResponse = await fetch(unavailableLyricsBase + '/health', { headers: { Origin: origin } });
+    assert.equal(unavailableLyricsResponse.status, 200);
+    const unavailableLyricsHealth = await unavailableLyricsResponse.json();
+    assert.equal(unavailableLyricsHealth.audioReady, true);
+    assert.equal(unavailableLyricsHealth.lyricsReady, false);
+    assert.equal(unavailableLyricsHealth.lyricsModelStatus, 'requested_model_unavailable');
+    assert.deepEqual(unavailableLyricsHealth.availableLyricsModels, ['haldo-test-writer']);
+    pass('Lyrics-Dienst wird nur freigegeben, wenn das konfigurierte Modell in /models vorhanden ist; Audio bleibt davon unabhängig.');
+  } finally {
+    await unavailableLyricsBridge.close();
+  }
+
+  const unconfigured = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const unconfiguredBase = await listen(unconfigured.server);
+  try {
+    const noLyrics = await fetch(unconfiguredBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Test' })
+    });
+    assert.equal(noLyrics.status, 503);
+    assert.deepEqual(await noLyrics.json(), { ok: false, code: 'lyrics_provider_not_configured' });
+    pass('Ohne getrennten Lyrics-Dienst wird kein zufälliger oder erfundener KI-Liedtext ausgegeben.');
+  } finally {
+    await unconfigured.close();
+  }
+
+  const notFound = await fetch(bridgeBase + '/api/music/not-a-route', { headers: { Origin: origin } });
+  assert.equal(notFound.status, 404);
+  assert.equal(aceApiKeySeen, true);
+  pass('Unbekannte Bridge-Routen bleiben geschlossen; Anbieterzugangsdaten werden nur serverseitig gesendet.');
+
+  console.log('HalDo local Music AI bridge: ' + checks.length + '/' + checks.length + ' contract groups passed.');
+} finally {
+  if (bridge) await bridge.close();
+  await close(aceServer);
+  await close(lyricsServer);
+}

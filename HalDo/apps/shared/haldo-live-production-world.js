@@ -14,14 +14,15 @@ var PERSONAS=[
 ];
 var selectedPersona='ai',identityActivity='idle';
 try{if(H.LivingAvatar&&typeof H.LivingAvatar.getPersona==='function')selectedPersona=H.LivingAvatar.getPersona()||'ai';}catch(e){}
-var labels={ready:'Bereit',composing:'Komposition',drafted:'Entwurf erstellt',playing:'Musikwiedergabe',recording:'Aufnahme',recorded:'Aufnahme abgeschlossen',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
+var labels={ready:'Bereit',composing:'Komposition',drafted:'Entwurf erstellt',playing:'Musikwiedergabe',performing:'HalDo Performer aktiv',recording:'Aufnahme',recorded:'Aufnahme abgeschlossen',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
 var roles={
  music:[
-  {id:'vocals',icon:'🎤',title:'Mikrofon / Gesang',role:'Lokale Audioaufnahme',fallback:'Eine KI-Singstimme ist noch nicht verbunden.',active:['recording','recorded'],messages:{recording:'Deine echte Mikrofonaufnahme läuft.',recorded:'Deine Aufnahme wurde lokal gespeichert.'}},
-  {id:'musicians',icon:'🎹',title:'Musikerinnen & Musiker',role:'Instrumentalspuren',fallback:'Lokale Synth-/Drum-Spuren im Sequencer.',active:['playing'],messages:{playing:'Die lokalen Instrumentalspuren werden abgespielt.'}},
+  {id:'vocals',icon:'🎙️',title:'Mikrofon / Gesang',role:'Lokale Audioaufnahme',fallback:'Eigene Mikrofonspur und Aufnahmeverwaltung.',active:['recording','recorded'],messages:{recording:'Deine echte Mikrofonaufnahme läuft.',recorded:'Deine Aufnahme wurde lokal gespeichert.'}},
+  {id:'performer',icon:'🎤',title:'HalDo Foto-Performer',role:'Dein persönlicher Künstler-Avatar',fallback:'Dein eigenes Foto · lebendige 2D-Bühnenpräsenz; keine erfundene KI-Stimme.',active:['performing'],messages:{performing:'Dein persönlicher Foto-Avatar begleitet den abgespielten generierten Song.'}},
+  {id:'musicians',icon:'🎹',title:'Musikerinnen & Musiker',role:'Instrumentalspuren',fallback:'Lokale Synth-/Drum-Spuren im Sequencer.',active:['playing','performing'],messages:{playing:'Die lokalen Instrumentalspuren werden abgespielt.',performing:'Die Instrumental- und Audio-Spuren deines Songs laufen.'}},
   {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing','drafted'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.',drafted:'Vier bearbeitbare Patterns und acht Takte wurden erstellt.'}},
-  {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing'],messages:{playing:'Der lokale Web-Audio-Mix läuft.'}},
-  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','recording','recorded','composing','drafted','error'],messages:{playing:'Koordiniert die laufende Musikwiedergabe.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',recorded:'Die lokale Mikrofonaufnahme wurde gespeichert.',composing:'Koordiniert den lokalen Songentwurf.',drafted:'Koordiniert den fertigen lokalen Instrumentalentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
+  {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing','performing'],messages:{playing:'Der lokale Web-Audio-Mix läuft.',performing:'Der generierte Song läuft durch den HalDo-Mixer.'}},
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','performing','recording','recorded','composing','drafted','error'],messages:{playing:'Koordiniert die laufende lokale Musikwiedergabe.',performing:'Koordiniert die Wiedergabe des generierten Songs.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',recorded:'Die lokale Mikrofonaufnahme wurde gespeichert.',composing:'Koordiniert den lokalen Songentwurf.',drafted:'Koordiniert den fertigen lokalen Instrumentalentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
  ],
  video:[
   {id:'director',icon:'🎬',title:'Regie',role:'Projekt & Szenenfolge',fallback:'Projektname, Clip-Reihenfolge und Schnittplanung.',active:['preview','rendering'],messages:{preview:'Überwacht die aktuelle Clip-Vorschau.',rendering:'Prüft die aktive Exportfolge.'}},
@@ -32,7 +33,7 @@ var roles={
  ]};
 function snapshot(studio){var s=states[studio];return s?{studio:s.studio,phase:s.phase,detail:s.detail,updatedAt:s.updatedAt}:null;}
 function safeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function identityStateLabel(){return ({idle:'Avatar bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',error:'Avatar meldet einen Fehler'})[identityActivity]||'Avatar bereit';}
+function identityStateLabel(){return ({idle:'Avatar bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',performing:'Musiziert …',error:'Avatar meldet einen Fehler'})[identityActivity]||'Avatar bereit';}
 function renderIdentityPresence(){
  Array.prototype.forEach.call(document.querySelectorAll('[data-live-production-world]'),function(panel){
   panel.setAttribute('data-hldp-identity-state',identityActivity);
@@ -57,6 +58,7 @@ function personaMarkup(){
 function statusText(studio,phase){
  if(studio==='music'){
   if(phase==='playing')return'Musikwiedergabe läuft';
+  if(phase==='performing')return'Dein HalDo Foto-Performer begleitet den generierten Song';
   if(phase==='recording')return'Mikrofonaufnahme läuft';
   if(phase==='recorded')return'Mikrofonaufnahme abgeschlossen';
   if(phase==='drafted')return'Lokaler Instrumental-Entwurf erstellt';
@@ -117,7 +119,8 @@ function makePanel(studio){
  var panel=document.createElement('section');panel.className='hldp-world';panel.setAttribute('data-live-production-world',studio);panel.setAttribute('aria-label','HalDo Live Production World');
  var appPhotoId=studio==='music'?'music-studio':'video-studio';
  var crew=roles[studio].map(function(m){
-  var avatar=m.id==='cyborg'
+  var hasPersonalPhoto=m.id==='performer'||(studio==='video'&&m.id==='cyborg');
+  var avatar=hasPersonalPhoto
    ? '<img class="hldp-world-avatar hldp-world-avatar-photo" data-avatar-photo data-avatar-app="'+appPhotoId+'" src="./logo.png" alt="HalDo persönliche Studio-Identität" loading="lazy" decoding="async">'
    : '<span class="hldp-world-avatar" aria-hidden="true">'+m.icon+'</span>';
   return '<article class="hldp-world-member" data-hldp-role-card="'+m.id+'">'+avatar+'<div class="hldp-world-copy"><strong>'+m.title+'</strong><em>'+m.role+'</em><span data-hldp-role-status>'+m.fallback+'</span></div></article>';
@@ -184,7 +187,7 @@ function scanAdded(records){
 }
 document.addEventListener('haldo:identity:activity',function(event){
  var activity=String(event&&event.detail&&event.detail.activity||'').toLowerCase();
- identityActivity=['idle','listening','thinking','speaking','error'].indexOf(activity)>=0?activity:'idle';
+ identityActivity=['idle','listening','thinking','speaking','performing','error'].indexOf(activity)>=0?activity:'idle';
  renderIdentityPresence();
 });
 H.LiveProductionWorld={__version:'1.1.0',publish:publish,getState:snapshot,getAllStates:function(){return{music:snapshot('music'),video:snapshot('video')};},subscribe:subscribe,getIdentityPresence:function(){return{persona:selectedPersona,state:identityActivity};}};

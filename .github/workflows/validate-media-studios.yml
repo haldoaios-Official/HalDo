@@ -6,9 +6,17 @@ on:
     paths:
       - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'HalDo/apps/music-studio-pro/**'
+      - 'start-acestep-ai.bat'
+      - 'start-haldo-music-ai.bat'
+      - 'scripts/test-haldo-music-ai-bridge.mjs'
+      - 'tools/haldo-music-ai-bridge/**'
+      - 'worker/providers/ace-step.js'
+      - 'scripts/test-ace-step-provider.mjs'
+      - 'js/haldo-music-ai-local.js'
       - 'scripts/test-music-project-portability.mjs'
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
+      - 'project-catalog.json'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-ai-video-generation.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
@@ -31,6 +39,13 @@ on:
     paths:
       - 'HalDo/apps/shared/haldo-live-production-world.js'
       - 'HalDo/apps/music-studio-pro/**'
+      - 'js/haldo-music-ai-local.js'
+      - 'tools/haldo-music-ai-bridge/**'
+      - 'worker/providers/ace-step.js'
+      - 'scripts/test-ace-step-provider.mjs'
+      - 'scripts/test-haldo-music-ai-bridge.mjs'
+      - 'start-haldo-music-ai.bat'
+      - 'start-acestep-ai.bat'
       - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
@@ -70,6 +85,18 @@ jobs:
         run: |
           node --check HalDo/apps/music-studio-pro/music-cultural-catalog.js
           node --check HalDo/apps/music-studio-pro/music-studio-pro.js
+      - name: Check local Music AI bridge and browser adapter
+        run: |
+          node --check js/haldo-music-ai-local.js
+          node --check tools/haldo-music-ai-bridge/server.mjs
+          node --check scripts/test-haldo-music-ai-bridge.mjs
+      # Includes a source-level contract test for the HalDo Windows ACE-Step launcher.
+      - name: Test local ACE-Step and Lyrics bridge contract
+        run: node scripts/test-haldo-music-ai-bridge.mjs
+      - name: Check and test shared ACE-Step provider adapter
+        run: |
+          node --check worker/providers/ace-step.js
+          node scripts/test-ace-step-provider.mjs
       - name: Check Music project portability service and worker
         run: |
           node --check HalDo/apps/music-studio-pro/music-studio-portability.js

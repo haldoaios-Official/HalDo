@@ -1,0 +1,118 @@
+# HalDo Musik-KI lokal verbinden (ACE-Step 1.5)
+
+**Status:** Lokaler Adapter und Browser-Vertrag vorhanden. Eine echte Generierung ist erst verfügbar, wenn ACE-Step 1.5 auf dem eigenen Rechner installiert und der lokale Modellserver gestartet ist.
+
+**Modellbereitschaft:** Der Button „Verbindung prüfen“ verlangt sowohl eine erfolgreiche Antwort von `/health` als auch mindestens ein verfügbares Modell aus `/v1/models`. Wenn `ACE_STEP_MODEL` gesetzt ist, muss genau dieses Modell dort aufgeführt sein. Ein laufender HTTP-Server ohne verfügbares oder passendes Modell schaltet die Audio-Generierung nicht frei.
+Zusätzlich wird geprüft, ob das DiT-Modell tatsächlich geladen ist (`models_initialized` / `is_loaded`); ein bloß heruntergeladenes Checkpoint-Verzeichnis reicht nicht. Das 5Hz-Language-Model wird unabhängig über `llm_initialized` erkannt. Eigene Lyrics und Instrumentalstücke verwenden standardmäßig den normalen DiT-Pfad ohne 5Hz-LM. Eine Songidee ohne Lyrics (ACE-Step-Sample-Modus) benötigt dagegen ein initialisiertes 5Hz-LM. Die App blockiert diesen Fall vor dem Task-Submit, statt einen Auftrag als Erfolg zu melden.
+Der separate Lyrics-Dienst wird ebenfalls nur freigegeben, wenn sein konfigurierter Modellname exakt in der Antwort von `/models` enthalten ist. Ein erreichbarer OpenAI-kompatibler Endpunkt mit einem anderen Modell reicht nicht aus.
+
+### Optionales ACE-Step-5Hz-Language-Model laden
+
+Der API-Server lädt das 5Hz-LM nicht in jeder Konfiguration automatisch. Falls Sample-Modus (Songidee ohne eigene Lyrics) verwendet werden soll, zuerst in `/v1/models` den Namen eines vorhandenen `lm_models`-Eintrags ablesen und den LM-Handler mit `/v1/init` initialisieren. Beispiel (Modellnamen an die tatsächlich installierten Einträge anpassen):
+
+```bash
+curl -X POST http://127.0.0.1:8001/v1/init \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"acestep-v15-turbo","init_llm":true,"lm_model_path":"acestep-5Hz-lm-0.6B"}'
+```
+
+Wenn ACE-Step-API-Key-Schutz aktiviert ist, ergänze `-H 'Authorization: Bearer DEIN_LOKALER_SCHLUESSEL'`. Der Schlüssel gehört ausschließlich in dein lokales Terminal bzw. die lokale Server-Umgebung, niemals in HalDo oder GitHub. Ohne initialisiertes 5Hz-LM kannst du weiterhin eigene Lyrics verwenden oder Instrumentalstücke erstellen; nur Songideen ohne Text/Sample-Modus bleiben gesperrt.
+
+## Was dann wirklich funktioniert
+
+- Songidee, Lyrics, Sprache, Genre, Stimmung, Stil, Tempo, Tonart, Takt, Dauer, Gesangswunsch und Instrumentwünsche werden aus dem vorhandenen Song Composer übergeben.
+- ACE-Step erhält einen echten asynchronen Auftrag über `POST /release_task`.
+- Die Bridge fragt `POST /query_result` ab und wartet auf den Status `1 = succeeded`; `2 = failed` wird als Fehler ausgegeben. Ein Task-Identifier oder `queued`-Status wird niemals als Songerfolg behandelt.
+- Erst nach Abschluss wird die Ergebnisdatei über `GET /v1/audio?path=...` von genau demselben ACE-Step-Origin heruntergeladen.
+- Audioformat, Origin, MIME/Signatur, 20-MiB-Dateigröße und Dauer werden vor der Übergabe geprüft. Danach verwendet das Musikstudio seine vorhandene Audio-Decodierung, IndexedDB-Bibliothek und Arrangement-Importstrecke.
+- Die eigene HalDo-DAW bleibt bestehen: Arrangement, Piano Roll, Mixer, WAV-/MIDI-Export und ZIP-Projekttransfer werden weiterverwendet.
+
+## Voraussetzungen
+
+1. ACE-Step 1.5 gemäß der offiziellen Installationsdokumentation installieren und ein passendes Modell laden. Die benötigte GPU-/RAM-/Speicherleistung hängt vom tatsächlich gewählten Modell und Backend ab; vor der Installation die aktuelle GPU-Kompatibilität prüfen.
+2. Den offiziellen ACE-Step API-Server starten, standardmäßig lokal auf `http://127.0.0.1:8001`. Falls ein API-Schlüssel aktiviert ist, muss er als Umgebungsvariable `ACESTEP_API_KEY` auf dem Rechner gesetzt sein. Ohne Schlüssel ist ACE-Step nur über Loopback erlaubt; entfernte HTTPS-Provider benötigen immer einen serverseitigen Schlüssel.
+3. In einem zweiten Windows-Terminal die HalDo-Bridge starten:
+   - Im Repository `start-haldo-music-ai.bat` ausführen.
+   - Sie bindet ausschließlich an `127.0.0.1` und stellt den lokalen Browseradapter standardmäßig auf Port `8787` bereit.
+4. Im Musikstudio unter **Song erstellen → Lokale KI-Musikproduktion** die Verbindung prüfen. Dort wird `http://127.0.0.1:8787` als lokale Bridge-Adresse verwendet.
+
+Die Bridge spricht nur mit der lokalen ACE-Step-Adresse. Sie gibt keine offenen LAN-Ports frei und akzeptiert Browseraufrufe nur von den explizit konfigurierten HalDo-/Entwicklungs-Origin-Adressen.
+
+## Windows starten
+
+ACE-Step-Server (Terminal 1):
+
+1. ACE-Step 1.5 separat gemäß der [offiziellen Installationsanleitung](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) installieren. Die offizielle Windows-Version stellt getrennte API-Starter für NVIDIA CUDA (`start_api_server.bat`) und AMD ROCm (`start_api_server_rocm.bat`) bereit.
+2. Den Installationsordner als `ACE_STEP_HOME` setzen oder beim Start des HalDo-Starters eingeben:
+```bat
+set ACE_STEP_HOME=C:\AI\ACE-Step-1.5
+```
+3. Für AMD ROCm vor dem Start zusätzlich `ACE_STEP_BACKEND=rocm` setzen. NVIDIA CUDA ist der Standard. Anschließend den lokalen API-Schlüssel optional setzen und den HalDo-Starter ausführen:
+```bat
+set ACE_STEP_BACKEND=cuda
+set ACESTEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
+start-acestep-ai.bat
+```
+Für AMD ROCm stattdessen:
+```bat
+set ACE_STEP_BACKEND=rocm
+start-acestep-ai.bat
+```
+Wenn `ACE_STEP_BACKEND` nicht gesetzt ist, fragt der HalDo-Starter nach `cuda` oder `rocm`. Er ruft den zum ausgewählten Backend gehörenden offiziellen Windows-API-Starter auf. Fehlt bei CUDA der offizielle Starter, kann er bei einer Quellcode-Installation auf `uv run acestep-api` oder eine bereits eingerichtete Python-Umgebung mit `python acestep/api_server.py` zurückfallen. Für ROCm wird kein CUDA-Ersatz gestartet: Fehlt der ROCm-Starter, meldet HalDo die fehlende Installation ausdrücklich. Der API-Schlüssel ist optional, wenn ACE-Step ohne Schlüssel betrieben wird. Er gehört niemals in eine Datei im Repository oder in die Browser-App.
+
+HalDo-Bridge (Terminal 2):
+```bat
+set ACE_STEP_API_URL=http://127.0.0.1:8001
+set ACE_STEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
+set HALDO_MUSIC_BRIDGE_PORT=8787
+start-haldo-music-ai.bat
+```
+
+Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
+
+
+
+
+## Gemeinsamer Provider-Adapter
+
+Die lokale Bridge implementiert keine zweite ACE-Step-Submit-/Poll-/Download-Logik. Sie verwendet denselben geprüften `worker/providers/ace-step.js`-Adapter wie der spätere Cloudflare-Worker-Queue-Consumer. Damit bleiben Sprach-/Instrument-Mapping, geschützte Kulturfreigaben, asynchrone Task-Zustände, Origin-Prüfung, MIME-/Dateisignatur und Größenlimits in einem gemeinsamen Providerkern. Die lokale Bridge ist nur ein Loopback-Transport und ein optionaler Lyrics-Proxy.
+
+## KI-Lyrics
+
+ACE-Step `/format_input` verbessert vorhandene Eingabe und ist kein garantierter vollständiger Lyrics-Neuschreiber. HalDo kennzeichnet dies deshalb nicht fälschlich als „KI-Lyrics schreiben“.
+
+Für neue Liedtexte kann zusätzlich ein OpenAI-kompatibler Lyrics-Dienst genutzt werden. Dieser wird ausschließlich in der lokalen Bridge über Umgebungsvariablen konfiguriert:
+
+```bat
+set HALDO_LYRICS_BASE_URL=http://127.0.0.1:11434/v1
+set HALDO_LYRICS_MODEL=DEIN_LOKALES_TEXTMODELL
+```
+
+Optional `HALDO_LYRICS_API_KEY` nur als lokale Umgebungsvariable setzen, wenn dein Lyrics-Endpunkt einen Schlüssel verlangt. Bei einem OpenAI-kompatiblen externen HTTPS-Endpunkt werden Songidee und gewählte Textparameter an diesen Anbieter übertragen. Vor der Nutzung dessen Datenschutz- und Nutzungsbedingungen prüfen. Ohne konfigurierten Lyrics-Dienst bleibt die Schaltfläche für neue KI-Lyrics deaktiviert; eigene Lyrics können weiterhin direkt eingegeben werden.
+
+## Sicherheitsgrenzen
+
+- Die Browser-App speichert nur die nicht geheime lokale Bridge-URL. Sie speichert weder ACE-Step-Schlüssel noch Lyrics-API-Schlüssel.
+- Der lokale Bridge-Prozess bindet ausschließlich an Loopback (`127.0.0.1`), prüft den exakten Origin und nutzt CORS-Allowlisting.
+- Die ACE-Step-Audio-URL muss denselben Origin wie die konfigurierte ACE-Step-Instanz haben; externe Result-URLs werden abgewiesen.
+- Die Bridge sendet keine Referenzdateien oder Prompts an einen von HalDo vorgegebenen Cloud-Dienst. Text geht nur an den lokal konfigurierten ACE-Step-/Lyrics-Endpunkt.
+- Ein Abbruch im Browser stoppt das Polling und die Dateiübertragung. Der aktuelle ACE-Step-API-Vertrag bietet in diesem Adapter keinen bestätigten Remote-Cancel-Endpunkt; ein bereits gestarteter Modelljob kann deshalb auf dem Modellserver weiterlaufen.
+- Keine automatische Hintergrund- oder Cloud-Generierung, keine API-Keys im Git, LocalStorage, Projekt-JSON oder in Browserantworten.
+- Der Adapter meldet nur echte fertige Audio-Bytes als Erfolg. Ein Providerfehler, Timeout, leere Datei oder Überschreiten der Importgrenze bleibt ein Fehler.
+
+## Persönlicher Künstler-Avatar
+
+Das Musikstudio verwendet weiterhin die zentrale `PersonalPhotoLibrary` und `LivingAvatar`-Implementierung. Die im Song Composer ausgewählte persönliche Ansicht wird als Musikstudio-spezifische Fotoauswahl gespeichert und an dasselbe Avatar-Fenster übergeben. So kann die Musiker-/Künstleridentität aus den vier freigegebenen persönlichen Porträts ausgewählt werden, ohne die Fotoauswahl anderer Apps zu überschreiben.
+
+Die vorhandene Foto-Avatar-Bühne nutzt echte persönliche Bilddateien mit Atem-/Lichtbewegung und Zuständen aus dem gemeinsamen Voice Hub. Sie ist eine animierte 2D-Fotoidentität, kein vollständiger 3D-Gesichts-Rig und keine präzise phonemgesteuerte Lippen-Synchronisation. Für einen echten 3D-Avatar fehlen weiterhin der riggte, personalisierte GLB-Körper, kompatible Gesichts-/Körperanimationen und geprüfte Lipsync-Daten. Die sechs Rollen (AI, KI, Jarvis, Cyborg, Roboter, Hologramm) verändern die Darstellung des persönlichen Fotos und öffnen denselben gemeinsamen Avatar – es entsteht kein zweites Avatar-System.
+
+## Grenzen der Sprach-/Gesangsausgabe
+
+Die in HalDo ausgewählte Sprache, Stimmlage, Duett-/Chorform und regionale Instrumente sind Generierungswünsche. Ob ACE-Step die gewünschte Sprache, Aussprache, weibliche/männliche Stimme, Duett, Chor oder authentische traditionelle Instrumente wirklich liefert, muss anhand tatsächlicher Dateien separat gehört und geprüft werden. Der Adapter erfindet keine Qualitätsfreigabe und behauptet nicht, dass die Auswahl eines Tembûr-/Daf-/Duduk-Feldes ein Originalsample erzeugt.
+
+## Offizielle technische Referenzen
+
+- ACE-Step REST API: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+- ACE-Step API Server: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py
+- ACE-Step Installation: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md
+- GPU-Kompatibilität: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/GPU_COMPATIBILITY.md

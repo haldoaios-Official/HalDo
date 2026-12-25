@@ -186,8 +186,8 @@
       "path": "js/haldo-personal-photo-library.js",
       "role": "shared-personal-photo-library",
       "status": "loaded-by-main-shell",
-      "byteLength": 13467,
-      "gitBlobSha1": "c94ed0c921b86df88b527347d38f41ea358a6dd6",
+      "byteLength": 13637,
+      "gitBlobSha1": "f4aa2c18337c0c7b5dfa40e816cdc7d243810b83",
       "description": "Four authorized local WebP portraits, curated app defaults and independent per-app local photo overrides; no automatic remote upload."
     },
     {

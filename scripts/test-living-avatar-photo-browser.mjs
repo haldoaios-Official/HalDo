@@ -321,6 +321,41 @@ try{
     'The failed photo must resolve to the canonical logo fallback identity.');
   pass('Das Image-error-Ereignis setzt den sichtbaren Avatar-Fehlerzustand; logo.png bleibt unverändert.');
 
+  // Music Studio keeps a private app photo override without changing Welcome.
+  await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.select('portrait'));
+  const globalPhotoBeforeStudio=await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1'));
+  await page.evaluate(()=>window.HalDo.LivingAvatar.open('cyborg',{appId:'music-studio'}));
+  // Window stacking order is managed by the shared window manager and is not
+  // a DOM-order guarantee. Select the app-scoped avatar root by its contract.
+  const studioAvatarRoot=page.locator('[data-avatar-persona-root][data-avatar-app-id="music-studio"]');
+  await studioAvatarRoot.waitFor({state:'visible',timeout:10000});
+  assert.equal(await studioAvatarRoot.getAttribute('data-avatar-app-id'),'music-studio');
+  await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').click();
+  assert.equal(await studioAvatarRoot.locator('[data-avatar-photo-choice="three-quarter-profile"]').getAttribute('aria-pressed'),'true');
+  const studioPhotoState=await studioAvatarRoot.evaluate(root=>{
+    const image=root.querySelector('[data-avatar-photo]');
+    return {
+      appId:root.dataset.avatarAppId,
+      imageApp:image.dataset.avatarApp,
+      source:new URL(image.currentSrc).pathname,
+      selectedAppPhoto:window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id,
+      globalPhoto:localStorage.getItem('haldo_personal_photo_v1')
+    };
+  });
+  assert.deepEqual(studioPhotoState,{
+    appId:'music-studio',
+    imageApp:'music-studio',
+    source:'/assets/avatars/personal/haldo-three-quarter-profile.webp',
+    selectedAppPhoto:'three-quarter-profile',
+    globalPhoto:globalPhotoBeforeStudio
+  },'Music Studio avatar must use the shared photo library with a private per-app selection.');
+  await studioAvatarRoot.locator('[data-avatar-persona-choice="robot"]').click();
+  const appCaption=await studioAvatarRoot.locator('[data-avatar-persona-description]').textContent();
+  const expectedAppPhotoLabel=await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').label);
+  assert.ok(appCaption.includes(expectedAppPhotoLabel),
+    'Changing persona modes must keep the app-scoped personal photo caption.');
+  pass('Musikstudio-Avatar verwendet ein eigenes Originalfoto; Rollenwechsel behält es und Welcome bleibt unverändert.');
+
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Foto-Avatar-Ablauf.');

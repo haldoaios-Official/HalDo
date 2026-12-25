@@ -224,7 +224,7 @@ try {
     'AI lyrics must be unavailable when no secure Lyrics backend is configured.');
   assert.equal(await aiAudioMenuAction.isDisabled(),true,
     'AI audio must be unavailable when no secure provider is configured.');
-  assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend verbunden/);
+  assert.match(await aiAudioMenuAction.innerText(),/Kein KI-Audio-Backend(?: per Healthcheck)? verbunden/);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Import & Export"]').count(),1);
   const sequencerMenuLabels=await musicAppMenu.locator('[data-hde-app-menu-item]:visible').allTextContents();
@@ -483,19 +483,117 @@ try {
   // Verify that the editable artist identity, personal portrait and shared
   // production world all work together inside the real HalDo shell.
   await musicRoot.locator('[data-tab="song"]').click();
+  const localMusicConnection=musicRoot.locator('[data-music-ai-connection]');
+  await localMusicConnection.waitFor({state:'visible'});
+  assert.equal(await localMusicConnection.locator('[data-music-ai-url]').inputValue(),'http://127.0.0.1:8787',
+    'Music Studio must show the local-only AI bridge address without provider credentials.');
+  assert.equal(await page.evaluate(()=>window.HalDoServices.musicLocal?.kind),'local-acestep-bridge');
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'AI song generation must stay disabled until a real local ACE-Step service reports ready.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'AI lyrics generation must stay disabled until a separate real Lyrics service reports ready.');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_music_ai_bridge_url_v1')),null,
+    'The default loopback URL is not persisted as a credential or secret.');
+  pass('Music Studio: lokale KI-Bridge ist sichtbar; Audio-/Lyrics-Schaltflächen bleiben bis zum echten Provider-Healthcheck gesperrt.');
+
+  let mockedBridgeHealth={
+    ok:false,code:'model_unavailable',provider:'ACE-Step 1.5',audioReady:false,lyricsReady:false,
+    model:'acestep-v15-not-loaded',
+    aceStep:{modelStatus:'requested_model_unavailable',availableModels:['acestep-v15-turbo']}
+  };
+  await page.route('http://127.0.0.1:8787/health',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    return route.fulfill({
+      status:mockedBridgeHealth.audioReady||mockedBridgeHealth.lyricsReady?200:503,
+      headers,contentType:'application/json',body:JSON.stringify(mockedBridgeHealth)
+    });
+  });
+  await localMusicConnection.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht in /v1/models verfügbar: acestep-v15-not-loaded'));
+  pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,llmReady:true,lyricsReady:false,
+    model:'acestep-v15-turbo',lyricsConfigured:true,lyricsModel:'haldo-lyrics-not-loaded',
+    lyricsModelStatus:'requested_model_unavailable',availableLyricsModels:['haldo-writer-basic'],
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo']}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Lyrics-Modellname ist nicht verfügbar: haldo-lyrics-not-loaded'));
+  pass('Music Studio meldet einen fehlenden Lyrics-Modellnamen präzise, während Audio-KI unabhängig verbunden bleibt.');
+
+  mockedBridgeHealth={
+    ok:true,code:'lyrics_connected',provider:'ACE-Step 1.5',audioReady:false,lyricsReady:true,
+    model:'acestep-v15-not-loaded',lyricsConfigured:true,lyricsModel:'haldo-writer-basic',
+    lyricsModelStatus:'ready',availableLyricsModels:['haldo-writer-basic'],
+    aceStep:{modelStatus:'requested_model_unavailable',availableModels:['acestep-v15-turbo']}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('Der separate Lyrics-Dienst ist unabhängig davon verbunden.'));
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'Audio generation stays disabled when the selected ACE-Step model is missing.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),false,
+    'Lyrics generation remains independently enabled when the configured Lyrics model is ready.');
+  pass('Music Studio zeigt Lyrics als unabhängig verbunden an und hält nur die Audio-Generierung gesperrt.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
+    llmReady:false,llmModelStatus:'no_lm_model_available',availableLmModels:[],
+    lyricsReady:false,lyricsConfigured:false,lyricsModelStatus:'not_configured',
+    model:'acestep-v15-turbo',
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'no_lm_model_available'}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model'));
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false,
+    'The loaded DiT model must remain available for user-provided lyrics and instrumental songs.');
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'The separate Lyrics button stays disabled without a configured Lyrics provider.');
+  pass('Music Studio erklärt die 5Hz-Abhängigkeit, lässt aber den normalen DiT-Pfad für eigene Lyrics und Instrumental offen.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
+    llmReady:false,llmModelStatus:'not_initialized',availableLmModels:['acestep-5Hz-lm-0.6B'],
+    lyricsReady:false,lyricsConfigured:true,lyricsModelStatus:'requested_model_unavailable',
+    lyricsModel:'haldo-lyrics-missing',availableLyricsModels:['haldo-lyrics-basic'],
+    model:'acestep-v15-turbo',
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'not_initialized'}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>{
+    const detail=document.querySelector('[data-music-ai-detail]')?.textContent||'';
+    return detail.includes('5Hz-Language-Model ist noch nicht initialisiert')&&
+      detail.includes('Lyrics-Modellname ist nicht verfügbar: haldo-lyrics-missing');
+  });
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),false);
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true);
+  pass('Music Studio meldet gleichzeitig das nicht initialisierte 5Hz-LM und den fehlenden Lyrics-Modellnamen.');
+  await page.unroute('http://127.0.0.1:8787/health');
+
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
   await liveMusicWorld.waitFor({state:'visible'});
-  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),5,
-    'Music Live Production World must show composer, vocalist, musicians, producer and HalDo Cyborg.');
-  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),1,
-    'The Music Studio Cyborg card must show the personal portrait.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),6,
+    'Music Live Production World must show microphone, personal photo performer, composer, musicians, producer and HalDo Cyborg.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]').count(),1,
+    'The Music Studio performer card must show the personal portrait.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]').count(),0,
+    'The Cyborg coordination role must not duplicate the personal performer portrait.');
   assert.equal(await liveMusicWorld.locator('.hldp-world-logo').getAttribute('src'),'./logo.png',
     'The shared music stage must retain the original HalDo logo.');
-  const musicCrewPhoto=liveMusicWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
+  const musicCrewPhoto=liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
   await musicCrewPhoto.evaluate(image=>image.decode());
   assert.equal(await musicCrewPhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile');
   assert.ok(await musicCrewPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-side-profile.webp')),
-    'The Music Studio crew must load its real personal portrait while keeping the original logo separate.');
+    'The Music Studio performer must load its real personal portrait while keeping the original logo separate.');
 
   assert.equal(await liveMusicWorld.locator('[data-hldp-persona]').count(),6,
     'The real Music Studio must show all six shared personal avatar identities.');
@@ -507,8 +605,10 @@ try {
   assert.equal(await studioQuickAvatar.locator('[data-avatar-stage]').getAttribute('data-avatar-persona'),'jarvis');
   const studioQuickAvatarWindowId=await studioQuickAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(studioQuickAvatarWindowId,'Studio persona shortcuts must open the canonical shared .win-pro avatar window.');
-  await page.locator('.win-pro[id="'+studioQuickAvatarWindowId+'"] .wc-close').click();
-  await studioQuickAvatar.waitFor({state:'detached'});
+  await page.evaluate(id=>window.HalDo.Win.close(id),studioQuickAvatarWindowId);
+  await page.locator('#'+studioQuickAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),0,
+    'Closing the first avatar window must remove its own avatar root.');
   pass('Music Studio: ein Persona-Schnellzugriff öffnet den echten gemeinsamen Foto-Avatar mit der gewählten Jarvis-Rolle.');
 
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Live Studio');
@@ -524,6 +624,11 @@ try {
     avatarMode:'cyborg'
   });
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
+  const stagePerformerPhoto=liveMusicWorld.locator('[data-hldp-role-card="performer"] img[data-avatar-photo]');
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"] [data-hldp-role-card="performer"] img[data-avatar-photo]')?.dataset.personalPhotoId==='selfie');
+  await stagePerformerPhoto.evaluate(image=>image.decode());
+  assert.ok(await stagePerformerPhoto.evaluate(image=>new URL(image.currentSrc).pathname.endsWith('/assets/avatars/personal/haldo-selfie.webp')),
+    'The music stage performer must follow the artist profile photo choice through the shared photo library.');
   await musicRoot.locator('[data-living-avatar-open]').click();
   const personalArtistAvatar=page.locator('[data-avatar-persona-root]').last();
   await personalArtistAvatar.waitFor({state:'visible',timeout:10000});
@@ -533,10 +638,41 @@ try {
     'The selected personal selfie must load from the real Pages-compatible asset path.');
   const personalAvatarStage=personalArtistAvatar.locator('[data-avatar-stage]');
   assert.equal(await personalAvatarStage.getAttribute('data-avatar-persona'),'cyborg');
+  await page.evaluate(()=>{
+    window.HalDo.LivingAvatar.setState('performing');
+    window.HalDo.LiveProductionWorld.publish('music','performing',{detail:'Test: generierter Song wird wiedergegeben.'});
+  });
+  await page.waitForFunction(()=>document.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state')==='performing');
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-state'),'performing',
+    'The canonical personal photo avatar must enter the performing state when its generated song plays.');
+  assert.equal(await liveMusicWorld.getAttribute('data-hldp-identity-state'),'performing',
+    'The shared music stage must receive the performing activity event.');
+  await page.evaluate(()=>window.HalDo.LivingAvatar.open('jarvis',{appId:'music-studio'}));
+  const newlyOpenedPerformingAvatar=page.locator('[data-avatar-persona-root]').last();
+  await newlyOpenedPerformingAvatar.waitFor({state:'visible',timeout:10000});
+  assert.equal(await newlyOpenedPerformingAvatar.locator('[data-avatar-stage]').getAttribute('data-avatar-state'),'performing',
+    'An avatar opened during generated-song playback must inherit the current performing state, not reset to idle.');
+  const lateAvatarWindowId=await newlyOpenedPerformingAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
+  assert.ok(lateAvatarWindowId,'A second live avatar instance must use the shared window manager.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),lateAvatarWindowId);
+  await page.locator('#'+lateAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),1,
+    'Closing the newly opened second avatar must leave the original artist avatar mounted.');
+  assert.equal(await liveMusicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class').then(value=>value.includes('is-active')),true,
+    'The personal photo performer must become visibly active during generated-song playback.');
+  assert.match(await liveMusicWorld.locator('[data-hldp-status]').innerText(),/Foto-Performer/);
+  await page.evaluate(()=>{
+    window.HalDo.LivingAvatar.setState('idle');
+    window.HalDo.LiveProductionWorld.publish('music','ready',{detail:'Test: Songwiedergabe beendet.'});
+  });
+  assert.equal(await personalAvatarStage.getAttribute('data-avatar-state'),'idle',
+    'The personal avatar must return to idle when generated-song playback stops.');
   const personalAvatarWindowId=await personalArtistAvatar.evaluate(root=>root.closest('.win-pro')?.id||'');
   assert.ok(personalAvatarWindowId,'The artist avatar must open through the shared window manager.');
-  await page.locator('.win-pro[id="'+personalAvatarWindowId+'"] .wc-close').click();
-  await personalArtistAvatar.waitFor({state:'detached'});
+  await page.evaluate(id=>window.HalDo.Win.close(id),personalAvatarWindowId);
+  await page.locator('#'+personalAvatarWindowId).waitFor({state:'detached',timeout:10000});
+  assert.equal(await page.locator('[data-avatar-persona-root]').count(),0,
+    'Closing the remaining artist avatar must remove its own window and root.');
   pass('Music Studio: artist profile persists and the selected personal portrait opens in the real shared Cyborg Avatar.');
 
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','composing',{detail:'Test: Songbearbeitung läuft.'}));

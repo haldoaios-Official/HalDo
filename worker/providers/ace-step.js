@@ -92,12 +92,15 @@ function buildAceStepPrompt(request) {
   const original = trimString(request.prompt, MAX_PROMPT_CHARS);
   if (original) parts.push(original);
 
-  const genre = labelOf(request.genre || request.musicGenreProfile);
+  const genre = labelOf(request.musicGenreProfile || request.genre);
   const mood = labelOf(request.mood);
   const style = labelOf(request.style);
-  const regional = labelOf(request.regionalForm || request.regionalFormProfile);
+  const regionalFormId = request.regionalForm && typeof request.regionalForm === "object"
+    ? trimString(request.regionalForm.id, 120)
+    : trimString(request.regionalForm, 120);
+  const regional = labelOf(request.regionalFormName || request.regionalForm || request.regionalFormProfile);
   const customStyle = trimString(request.customStyle, 500);
-  const instruments = normalizeInstruments(request.instruments || request.instrumentProfiles);
+  const instruments = normalizeInstruments(request.instrumentNames || request.instruments || request.instrumentProfiles);
   const voice = trimString(request.voice, 80);
   const voiceTone = trimString(request.voiceTone, 80);
   const voiceDelivery = trimString(request.voiceDelivery, 80);
@@ -107,7 +110,7 @@ function buildAceStepPrompt(request) {
 
   if (genre) parts.push("Genre: " + genre + ".");
   if (style && style.toLowerCase() !== "auto") parts.push("Musical style: " + style + ".");
-  if (regional && regional.toLowerCase() !== "none") parts.push("Regional form or tradition requested: " + regional + ".");
+  if (regional && regional.toLowerCase() !== "none" && regionalFormId.toLowerCase() !== "none") parts.push("Regional form or tradition requested: " + regional + ".");
   if (mood) parts.push("Mood: " + mood + ".");
   if (customStyle) parts.push("Additional creative direction: " + customStyle + ".");
   if (instruments.length) parts.push("Requested instruments: " + instruments.join(", ") + ".");
@@ -144,7 +147,7 @@ export function buildAceStepRequest(input) {
     : trimString(request.regionalForm, 120);
 
   if (approvalRequired && (!formId || approvedForm !== formId)) {
-    throw aceError("protected_cultural_form_approval_required");
+    throw aceError("protected_cultural_form_approval_required", 403);
   }
   if (!prompt && !lyrics) throw aceError("song_prompt_or_lyrics_required");
   if (!Number.isFinite(durationSeconds) || durationSeconds < 30 || durationSeconds > 600) {
@@ -164,7 +167,8 @@ export function buildAceStepRequest(input) {
   }
 
   const body = {
-    thinking: request.thinking !== false,
+    // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
+    thinking: request.thinking === true,
     vocal_language: language.code,
     audio_format: "mp3",
     audio_duration: durationSeconds,
@@ -205,7 +209,7 @@ function resolveProviderConfig(env, options = {}) {
   const source = env || {};
   const rawUrl = trimString(source.ACE_STEP_API_URL, 2048);
   const apiKey = trimString(source.ACE_STEP_API_KEY, 4096);
-  if (!rawUrl || !apiKey) throw aceError("ace_step_not_configured");
+  if (!rawUrl) throw aceError("ace_step_not_configured");
 
   let url;
   try {
@@ -214,10 +218,15 @@ function resolveProviderConfig(env, options = {}) {
     throw aceError("ace_step_url_invalid");
   }
 
-  const localHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  if (url.protocol !== "https:" && !(localHost && options.allowInsecureLocalhost === true)) {
+  const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname);
+  const explicitlyLocal = localHost && url.protocol === "http:" && options.allowInsecureLocalhost === true;
+  if (url.protocol !== "https:" && !explicitlyLocal) {
     throw aceError("ace_step_https_required");
   }
+  // A local development model can run without authentication, but only when
+  // the caller explicitly opts into loopback. Any remote provider must have a
+  // server-side API key; browser payloads can never override it.
+  if (!apiKey && !explicitlyLocal) throw aceError("ace_step_not_configured");
   if (url.username || url.password || url.search || url.hash || url.pathname !== "/") {
     throw aceError("ace_step_base_url_must_be_origin_only");
   }
@@ -362,7 +371,7 @@ export function createAceStepProvider(env, options = {}) {
       redirect: "error",
       signal,
       headers: {
-        "Authorization": "Bearer " + config.apiKey,
+        ...(config.apiKey ? { "Authorization": "Bearer " + config.apiKey } : {}),
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
@@ -433,7 +442,7 @@ export function createAceStepProvider(env, options = {}) {
       redirect: "error",
       signal,
       headers: {
-        "Authorization": "Bearer " + config.apiKey,
+        ...(config.apiKey ? { "Authorization": "Bearer " + config.apiKey } : {}),
         "Accept": "audio/mpeg"
       }
     });

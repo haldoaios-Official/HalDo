@@ -40,6 +40,11 @@
       if(!node||!node.isConnected)return;
       node.innerHTML=styles()+body;
       if(typeof mount==='function')mount(node,id);
+      // App windows are opened before this deferred content mount completes.
+      // Refresh the shared menu now so a menu opened during startup receives
+      // the real controls that were just rendered into this workspace.
+      var ownerWindow=node.closest('.win-pro,.window');
+      if(ownerWindow&&H.AppMenu&&typeof H.AppMenu.refresh==='function')H.AppMenu.refresh(ownerWindow);
     },75);
     return id;
   }
