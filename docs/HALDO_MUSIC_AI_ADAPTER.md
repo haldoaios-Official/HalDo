@@ -1,8 +1,8 @@
 # HalDo Musikstudio – sicherer KI-Song-Adaptervertrag
 
-**Stand:** 19.12.2026  
+**Stand:** 25.12.2026  
 **Aktives Modul:** HalDo/apps/music-studio-pro/music-studio-pro.js  
-**Status:** Lokaler Text-zu-Instrumental-Entwurf vorhanden. Ein produktiver KI-Lyrics-/Audio-Provider ist noch nicht verbunden.
+**Status (25.12.2026):** Song-Composer, gemeinsamer ACE-Step-1.5-Provideradapter und lokale HalDo-Loopback-Bridge sind über PR #378 in `main` integriert. Die Browser-/Bridge-Vertragsstrecke ist automatisiert geprüft. Der Modellserver ist auf dem Nutzerrechner jedoch noch nicht als installiert, gestartet und mit geladenem DiT-Modell bestätigt; deshalb ist dort noch kein echter KI-Song nachgewiesen. Ein separater Lyrics-Dienst ist optional und nicht standardmäßig vorkonfiguriert.
 
 ## 1. Was im Browser bereits funktioniert
 
@@ -71,7 +71,7 @@ Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decod
 5. Nutzerdaten und Outputs nicht ohne ausdrückliche Zustimmung für Voice-Training, Voice-Cloning oder andere Zwecke wiederverwenden.
 6. Sprachunterstützung separat messen. Eine Modellangabe „50+ Sprachen“ ist kein Beweis für Kurmancî, Soranî, Badînî oder Goranî/Hawramî. Gesangsform (weiblich, männlich, Duett, Chor) ist zunächst eine Anforderung, keine garantierte Ausgabe.
 
-## 4. ACE-Step 1.5 – geprüfter, aber noch nicht integrierter Kandidat
+## 4. ACE-Step 1.5 – integrierter lokaler Provideradapter (Modellserver separat)
 
 Der offizielle ACE-Step-1.5-Repository-Stand beschreibt einen lokalen Text-to-Music-Generator mit REST-API. Das Projekt-Repository zeigt eine MIT-Lizenz; vor einer Verteilung oder kommerziellen Nutzung müssen zusätzlich die tatsächlich eingesetzten Modellgewichte und alle Drittanbieterkomponenten separat auf ihre Lizenzbedingungen geprüft werden.
 
@@ -135,7 +135,7 @@ Die Health-Route antwortet absichtlich mit HTTP 503 und backend_not_configured. 
 
 Wichtige Grenze: Diese Routen sind noch keine Authentifizierung und kein produktiver Provider. Der Worker hat weiterhin keine Benutzer-Sitzungen, CSRF-Ausgabe/-Prüfung, Identitätsprüfung, Rate-Limits, Kontingente, persistente Task-Queue, Audio-Download oder Secret-gebundene ACE-Step-/LLM-Anbindung. window.HalDoServices.music wird durch diese Änderung nicht bereitgestellt. Die Song-Studio-KI-Schaltflächen bleiben daher weiterhin deaktiviert; es werden keine Prompts oder Liedtexte übertragen. Es wurde nichts deployed und keine Provider-Zugangsdaten wurden eingerichtet.
 
-## 6. Freigabegates vor einem echten KI-Provider
+## 6. Freigabegates für produktive Cloud-/Hosted-Provider
 
 - [ ] Geschütztes Backend mit Authentifizierung, CORS, Rate-Limits, Kontingenten und Secret-Verwaltung.
 - [ ] Asynchrones Task-Polling, Abbruch, Timeout und Providerfehler nachgewiesen.
@@ -145,7 +145,9 @@ Wichtige Grenze: Diese Routen sind noch keine Authentifizierung und kein produkt
 - [ ] Kurmancî, Soranî, Badînî, Deutsch, Englisch und weitere Zielsprachen mit tatsächlichen Lyrics-/Audio-Ausgaben getrennt geprüft.
 - [ ] Persönliche Stimmgenerierung und Voice-Cloning bleiben bis zu gesonderter Einwilligungs-/Identitätsprüfung deaktiviert.
 
-Bis diese Gates erfüllt sind, bleibt der Status sichtbar „KI-Audio-Dienst nicht verbunden“. Der lokale Instrumental-Entwurf bleibt als eigenständige, ehrliche Funktion verfügbar.
+**Lokaler Betrieb:** Der Adapter und die Loopback-Bridge sind vorhanden. Bis ACE-Step 1.5 auf dem Zielrechner installiert, gestartet und mit geladenem DiT-Modell durch den HalDo-Healthcheck bestätigt wurde, bleibt die KI-Audio-Schaltfläche gesperrt. Die Browser-Fixtures simulieren Providerantworten und erzeugen keinen echten Song.
+
+**Cloud-/Hosted-Betrieb:** Die Gates oben bleiben zusätzlich erforderlich, bevor ein gemeinsamer öffentlicher oder entfernter KI-Dienst produktiv bereitgestellt wird. Die lokale Bridge ist kein Ersatz für Benutzer-Authentifizierung, Kontingente und Secret-Verwaltung eines Cloud-Dienstes.
 
 ## ACE-Step Async API Adapter (24.12.2026)
 
@@ -155,5 +157,5 @@ Ein Song ohne vom Nutzer eingegebene Lyrics verwendet den ACE-Step Sample-Workfl
 
 Der Vertragstest `scripts/test-ace-step-provider.mjs` prüft Feldmapping, Submission, laufende/fehlgeschlagene/erfolgreiche Tasks, verschachteltes Ergebnis-JSON, Same-Origin-Dateipfade, Redirect-Ablehnung, Audio-MIME, Dateisignatur, Größenbegrenzung und Abort.
 
-**Status:** Adaptercode und deterministische Tests, kein verbundener Server und keine produktive Musikgenerierung.
+**Status nach PR #378:** Gemeinsamer ACE-Step-Async-Adapter, lokale Loopback-Bridge, Browserclient und deterministische Vertrags-/Chromium-Tests sind in `main` integriert. Auf dem Zielrechner ist kein laufender ACE-Step-Server mit geladenem Modell bestätigt; echte Songgenerierung und Klang-/Sprachqualität bleiben deshalb vor Ort abzunehmen. Der Cloudflare-Worker bleibt unabhängig davon fail-closed und ist kein produktiver Musikdienst.
 
