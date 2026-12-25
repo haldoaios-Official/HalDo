@@ -234,6 +234,7 @@ function createHalDoMusicBridgeServer(options = {}) {
       lyricsConfigured,
       lyricsModelStatus,
       availableLyricsModels: availableLyricsModels.slice(0, 20),
+      lyricsModel: lyricsModel || null,
       lyricsProvider: lyricsReady ? 'OpenAI-kompatibler Lyrics-Dienst' : null,
       model: model || null,
       aceStep
