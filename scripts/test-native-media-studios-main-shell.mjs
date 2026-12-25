@@ -522,11 +522,11 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht in /v1/models verfügbar: acestep-v15-not-loaded'));
   pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
   const initialMusicDiagnostics=await musicRoot.locator('[data-music-ai-diagnostics]').textContent();
-  assert.match(initialMusicDiagnostics,/HalDo Bridge:\\s*Erreichbar/);
-  assert.match(initialMusicDiagnostics,/ACE-Step API:\\s*Erreichbar/);
-  assert.match(initialMusicDiagnostics,/DiT-Audiomodell:\\s*Konfiguriertes Modell fehlt/);
-  assert.match(initialMusicDiagnostics,/5Hz-Language-Model:\\s*Nicht geladen/);
-  assert.match(initialMusicDiagnostics,/Lyrics-Dienst:\\s*Optional/);
+  assert.match(initialMusicDiagnostics,/HalDo Bridge:\s*Erreichbar/);
+  assert.match(initialMusicDiagnostics,/ACE-Step API:\s*Erreichbar/);
+  assert.match(initialMusicDiagnostics,/DiT-Audiomodell:\s*Konfiguriertes Modell fehlt/);
+  assert.match(initialMusicDiagnostics,/5Hz-Language-Model:\s*Nicht geladen/);
+  assert.match(initialMusicDiagnostics,/Lyrics-Dienst:\s*Optional/);
   pass('Music Studio zeigt Bridge, ACE-Step, DiT, 5Hz und optionalen Lyrics-Dienst getrennt in der Systemdiagnose.');
 
   mockedBridgeHealth={
@@ -563,9 +563,9 @@ try {
   await musicRoot.locator('[data-music-ai-check]').click();
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model'));
   const uninitializedLmDiagnostics=await musicRoot.locator('[data-music-ai-diagnostics]').textContent();
-  assert.match(uninitializedLmDiagnostics,/DiT-Audiomodell:\\s*Geladen/);
-  assert.match(uninitializedLmDiagnostics,/5Hz-Language-Model:\\s*Nicht geladen/);
-  assert.match(uninitializedLmDiagnostics,/Lyrics-Dienst:\\s*Optional/);
+  assert.match(uninitializedLmDiagnostics,/DiT-Audiomodell:\s*Geladen/);
+  assert.match(uninitializedLmDiagnostics,/5Hz-Language-Model:\s*Nicht geladen/);
+  assert.match(uninitializedLmDiagnostics,/Lyrics-Dienst:\s*Optional/);
   const songAudioButton=musicRoot.locator('#hdms-song-generate');
   const songLyricsInput=musicRoot.locator('[data-song-field="lyrics"]');
   const songVoiceSelect=musicRoot.locator('[data-song-field="voice"]');
