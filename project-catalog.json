@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 9165
+      "size": 11161
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6380,7 +6380,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13617
+      "size": 14026
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13526
+      "size": 18925
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -6884,7 +6884,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 100318
+      "size": 100349
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -7297,14 +7297,14 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 8471
+      "size": 9998
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 18991
+      "size": 22913
     },
     {
       "path": "uebersetzer.js",
@@ -7472,7 +7472,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 18514
+      "size": 18589
     },
     {
       "path": "wrangler.jsonc",
