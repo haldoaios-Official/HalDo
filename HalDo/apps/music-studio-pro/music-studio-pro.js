@@ -447,8 +447,11 @@
         save();render();bind();say('Pattern umbenannt.');
       }
       function say(msg){
-        if(!status)return;
-        status.textContent=lastSaveError?'Speichern fehlgeschlagen: '+lastSaveError:msg;
+        // Re-rendering replaces the panel's status node. Resolve it at the
+        // moment of each message instead of retaining a detached DOM reference.
+        var target=root.querySelector('#hdms-status');
+        if(!target)return;
+        target.textContent=lastSaveError?'Speichern fehlgeschlagen: '+lastSaveError:msg;
       }
       function setZipTask(task){
         activeZipTask=task;
@@ -1585,12 +1588,12 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
             if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
           }else{
             var metadataSaveMessage='Audio wurde ins Arrangement importiert, aber der KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden. Bitte exportiere dein Projekt.';
-            if(status)status.textContent=metadataSaveMessage;
+            var currentStatus=root.querySelector('#hdms-status');
+            if(currentStatus)currentStatus.textContent=metadataSaveMessage;
             if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.'});
           }
         }catch(error){
           if(closed||controller.signal.aborted)return;
-          if(status)status.textContent='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Song-Generierung fehlgeschlagen: '+String(error&&error.message||error));
           if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Song-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
         }finally{
