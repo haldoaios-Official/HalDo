@@ -218,12 +218,15 @@ try {
   const localSketchMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'Instrumental-Entwurf lokal bauen'});
   const aiLyricsMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Liedtext schreiben'});
   const aiAudioMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'KI-Song-Audio generieren'});
+  const lmLoadMenuAction=creationMenu.locator('[data-hde-app-menu-item]').filter({hasText:'5Hz-Language-Model herunterladen & laden'});
   assert.equal(await localSketchMenuAction.isDisabled(),false,
     'The local sketch must remain available without a connected AI provider.');
   assert.equal(await aiLyricsMenuAction.isDisabled(),true,
     'AI lyrics must be unavailable when no secure Lyrics backend is configured.');
   assert.equal(await aiAudioMenuAction.isDisabled(),true,
     'AI audio must be unavailable when no secure provider is configured.');
+  assert.equal(await lmLoadMenuAction.isDisabled(),true,
+    'The A-Z 5Hz load action must stay disabled until a successful local DiT readiness check.');
   assert.match(await aiAudioMenuAction.innerText(),/(?:Kein KI-Audio-Backend(?: per Healthcheck)? verbunden|Der gewählte Songmodus benötigt ein geladenes DiT-Modell)/,
     'The disabled AI audio action must explain whether the backend or the selected model path is not ready.');
   assert.equal(await musicAppMenu.locator('[data-hde-menu-group="Wiedergabe"]').count(),1);
@@ -680,7 +683,13 @@ try {
     });
   });
   await lmSelect.selectOption('acestep-5Hz-lm-0.6B');
-  await lmLoadButton.click();
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  const lmLoadMenuActionReady=musicAppMenu.locator('[data-hde-menu-group="Erstellen"] [data-hde-app-menu-item]').filter({hasText:'5Hz-Language-Model herunterladen & laden'});
+  assert.equal(await lmLoadMenuActionReady.isDisabled(),false,
+    'The shared A-Z action must become available when DiT is ready and the optional 5Hz model is not loaded.');
+  await lmLoadMenuActionReady.click();
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-lm-status]')?.textContent.includes('Bereit: acestep-5Hz-lm-0.6B'));
   assert.equal(languageModelInitCalls,1);
   assert.deepEqual(languageModelInitPayload,{lmModel:'acestep-5Hz-lm-0.6B'});
