@@ -135,6 +135,7 @@ function createHalDoMusicBridgeServer(options = {}) {
 
   async function health() {
     let serverHealthy = false;
+    let audioReady = false;
     let aceStep = null;
     const aceHeaders = { ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}) };
     try {
