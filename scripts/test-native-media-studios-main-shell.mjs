@@ -631,6 +631,34 @@ try {
   await page.unroute('http://127.0.0.1:8787/api/music/songs');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'The separate Lyrics button stays disabled without a configured Lyrics provider.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
+    llmReady:true,llmModelStatus:'ready',loadedLmModel:'acestep-5Hz-lm-0.6B',
+    availableLmModels:['acestep-5Hz-lm-0.6B'],lyricsReady:false,
+    model:'acestep-v15-turbo',
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo'],loadedModels:['acestep-v15-turbo'],llmModelStatus:'ready',llmReady:true,loadedLmModel:'acestep-5Hz-lm-0.6B'}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('ACE-Step'));
+  await songLanguageSelect.selectOption('ku-kmr');
+  await songLyricsInput.fill('');
+  await musicRoot.locator('[data-song-field="prompt"]').fill('A Kurdish song idea without provided lyrics.');
+  assert.equal(await songAudioButton.isDisabled(),false,'The ready 5Hz model allows the sample request to reach the provider validation.');
+  let rejectedKurdishSampleRequests=0;
+  await page.route('http://127.0.0.1:8787/api/music/songs',async route=>{
+    rejectedKurdishSampleRequests++;
+    await route.fulfill({
+      status:400,contentType:'application/json',
+      body:JSON.stringify({ok:false,code:'ace_step_kurdish_sample_requires_user_lyrics'})
+    });
+  });
+  await songAudioButton.click();
+  await page.waitForFunction(()=>document.querySelector('#hdms-song-status')?.textContent.includes('ACE-Step führt Kurdisch derzeit nicht'));
+  assert.equal(rejectedKurdishSampleRequests,1);
+  await page.unroute('http://127.0.0.1:8787/api/music/songs');
+  await songLanguageSelect.selectOption('de');
+  pass('Music Studio erklärt die serverseitig gesperrte automatische Kurdish-Sample-Erzeugung und hält den Fehler im Song-Status sichtbar.');
   pass('Music Studio blockiert Songideen ohne Text, erlaubt eigene Lyrics und Instrumental mit dem DiT-Modell und sendet Sample-Modus ohne 5Hz-LM nicht ab.');
 
   // Keep the following provider-status check on the DiT path: own lyrics must
