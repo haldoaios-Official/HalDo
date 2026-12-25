@@ -54,6 +54,11 @@ rem Keep the official ACE-Step server and HalDo bridge in sync when a key is use
 if not defined ACESTEP_API_KEY if defined ACE_STEP_API_KEY set "ACESTEP_API_KEY=%ACE_STEP_API_KEY%"
 if not defined ACE_STEP_API_KEY if defined ACESTEP_API_KEY set "ACE_STEP_API_KEY=%ACESTEP_API_KEY%"
 
+if /i "%HALDO_MUSIC_STARTER_VALIDATE_ONLY%"=="1" (
+  echo [HalDo] Windows-Starter-Vorpruefung erfolgreich; es werden keine Dienste gestartet.
+  exit /b 0
+)
+
 echo.
 echo [HalDo] Starte ACE-Step mit Backend %ACE_STEP_BACKEND% ...
 start "ACE-Step 1.5 API" "%ComSpec%" /k ""%~dp0start-acestep-ai.bat""
