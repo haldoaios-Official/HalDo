@@ -894,6 +894,7 @@ try {
   assert.ok(generatedToneRms>100,
     'The 440 Hz test audio returned by the AI Bridge must be audible in the real Arrangement WAV mixdown; band-pass RMS='+generatedToneRms.toFixed(2)+'.');
   await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert und exportiert'}).waitFor({timeout:10000});
+  pass('Music Studio: der erzeugte KI-Audio-Clip ist auch im echten Arrangement-WAV-Mixdown enthalten; das 440-Hz-Testsignal ist im Stereo-PCM nachweisbar.');
   await page.unroute('http://127.0.0.1:8787/api/music/songs');
   pass('Music Studio: KI-Audio-Button ruft die Bridge auf, decodiert eine gültige WAV-Testdatei, speichert sie in IndexedDB und im Projekt-Arrangement und spielt sie anschließend ab.');
 
