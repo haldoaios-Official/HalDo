@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { Buffer } from 'node:buffer';
+import { readFile } from 'node:fs/promises';
 import { createHalDoMusicBridgeServer } from '../tools/haldo-music-ai-bridge/server.mjs';
 
 async function listen(server) {
@@ -133,6 +134,14 @@ function pass(label) {
 }
 
 try {
+  const aceStepWindowsStarter = await readFile(new URL('../start-acestep-ai.bat', import.meta.url), 'utf8');
+  assert.match(aceStepWindowsStarter, /ACE_STEP_HOME/);
+  assert.match(aceStepWindowsStarter, /call "start_api_server\.bat"/);
+  assert.match(aceStepWindowsStarter, /uv run acestep-api/);
+  assert.match(aceStepWindowsStarter, /python "acestep\\api_server\.py"/);
+  assert.doesNotMatch(aceStepWindowsStarter, /python -m acestep\.api_server/);
+  pass('Windows-Starter verwendet den offiziellen ACE-Step-API-Launcher oder dokumentierte uv-/Python-Startwege im Installationsordner.');
+
   assert.throws(() => createHalDoMusicBridgeServer({
     aceStepBaseUrl: 'ftp://127.0.0.1:8001',
     allowedOrigins: ['https://haldoaios-official.github.io']
