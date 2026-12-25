@@ -571,6 +571,28 @@ try {
   await songVoiceSelect.selectOption('female');
   assert.equal(await songAudioButton.isDisabled(),true,
     'Switching back to a vocal song without lyrics must disable sample mode again.');
+
+  // The A–Z action menu must reuse the same readiness rule, even when the
+  // Song Studio panel is not currently rendered on the selected editor tab.
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  assert.equal(await aiAudioMenuAction.isDisabled(),true,
+    'The cross-tab AI audio menu action must stay disabled while sample mode lacks the 5Hz language model.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicRoot.locator('[data-tab="song"]').click();
+  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics für den Menütest.');
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  await musicMenuButton.click();
+  await musicAppMenu.waitFor({state:'visible'});
+  assert.equal(await aiAudioMenuAction.isDisabled(),false,
+    'The cross-tab AI audio menu action must become available for the DiT path when the user supplies lyrics.');
+  await musicAppMenu.locator('[data-hde-app-menu-close]').click();
+  await musicRoot.locator('[data-tab="song"]').click();
+  await songLyricsInput.fill('');
+  await songVoiceSelect.selectOption('female');
+  assert.equal(await songAudioButton.isDisabled(),true);
+
   let blockedSampleRequests=0;
   await page.route('http://127.0.0.1:8787/api/music/songs',async route=>{
     blockedSampleRequests++;
