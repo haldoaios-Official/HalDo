@@ -40,6 +40,16 @@ const aceServer = http.createServer(async (request, response) => {
   if (url.pathname === '/health' && request.method === 'GET') {
     return json(response, { status: 'ok', version: 'mock' });
   }
+  if (url.pathname === '/v1/models' && request.method === 'GET') {
+    return json(response, {
+      code: 200,
+      data: {
+        models: [{ name: 'acestep-v15-turbo', is_default: true }],
+        default_model: 'acestep-v15-turbo'
+      },
+      error: null
+    });
+  }
   if (url.pathname === '/release_task' && request.method === 'POST') {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
@@ -129,7 +139,10 @@ try {
   assert.equal(health.audioReady, true);
   assert.equal(health.lyricsReady, true);
   assert.equal(health.provider, 'ACE-Step 1.5');
-  pass('Health erkennt die lokale ACE-Step-Engine und den optionalen Lyrics-Dienst; kein Schlüssel wird zurückgegeben.');
+  assert.equal(health.aceStep.modelStatus, 'ready');
+  assert.deepEqual(health.aceStep.availableModels, ['acestep-v15-turbo']);
+  assert.equal(health.aceStep.defaultModel, 'acestep-v15-turbo');
+  pass('Health prüft ACE-Step /health UND /v1/models; Modell ist verfügbar und kein Schlüssel wird zurückgegeben.');
 
   const preflight = await fetch(bridgeBase + '/api/music/songs', {
     method: 'OPTIONS',
@@ -225,6 +238,25 @@ try {
   assert.equal(protectedForm.status, 403);
   assert.equal(aceReleaseCount, 1, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
   pass('Geschützte kulturelle Formen werden vor dem Provideraufruf ohne ausdrückliche Bestätigung blockiert.');
+
+  const unavailableModelBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    model: 'acestep-v15-model-not-loaded',
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const unavailableModelBase = await listen(unavailableModelBridge.server);
+  try {
+    const unavailableModelResponse = await fetch(unavailableModelBase + '/health', { headers: { Origin: origin } });
+    assert.equal(unavailableModelResponse.status, 503);
+    const unavailableModelHealth = await unavailableModelResponse.json();
+    assert.equal(unavailableModelHealth.audioReady, false);
+    assert.equal(unavailableModelHealth.code, 'model_unavailable');
+    assert.equal(unavailableModelHealth.aceStep.modelStatus, 'requested_model_unavailable');
+    pass('ACE-Step wird nicht als bereit gemeldet, wenn das konfigurierte Modell in /v1/models fehlt.');
+  } finally {
+    await unavailableModelBridge.close();
+  }
 
   const unconfigured = createHalDoMusicBridgeServer({
     aceStepBaseUrl: aceBase,
