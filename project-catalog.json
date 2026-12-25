@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9963
+      "size": 11339
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7304,7 +7304,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 16332
+      "size": 18256
     },
     {
       "path": "uebersetzer.js",
