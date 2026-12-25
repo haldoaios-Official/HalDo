@@ -1218,7 +1218,7 @@ try {
       window.__haldoCancelAudioSignal=payload.signal;
       window.__haldoResolveCancelAudio=resolve;
     });
-  });
+  },generatedFixtureBase64);
   await page.evaluate(()=>window.HalDo.MusicStudio.open());
   const cancelAudioRoot=page.locator('.hdms-root').last();
   await cancelAudioRoot.waitFor({state:'visible'});
@@ -1270,8 +1270,10 @@ try {
       fileName:'HalDo-Cancelled-Late-Result.wav'
     });
   });
-  await page.waitForFunction(()=>document.querySelector('#hdms-generation-cancel')?.hidden===true);
-  await page.waitForTimeout(100);
+  await cancelAudioRoot.locator('[data-tab="song"]').click();
+  const resumedGenerateButton=cancelAudioRoot.locator('#hdms-song-generate');
+  await resumedGenerateButton.waitFor({state:'visible'});
+  await page.waitForFunction(()=>!document.querySelector('#hdms-song-generate')?.disabled,null,{timeout:10000});
   const projectAfterManualCancel=await page.evaluate(()=>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
   const mediaCountAfterManualCancel=await page.evaluate(async()=>{
