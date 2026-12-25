@@ -4,7 +4,22 @@
 **Codepfad:** \`HalDo/apps/music-studio-pro/\`  
 **Haupt-Shell:** \`index.html\`  
 **Stand:** 17.12.2026  
-**Status:** Browser-DAW-Grundlage mit 8 Synth-/Drum-Spuren, Piano Roll, 8-Takt-Arrangement, Mixer, Audioimport und geprüfter Projektportabilität. Keine vollständige professionelle DAW und keine angeschlossene KI-Musikgenerierungs-Engine.
+**Status (25.12.2026):** Die Browser-DAW wurde um Song-Composer, kulturellen A–Z-Katalog, lokalen Instrumental-Entwurf, gemeinsamen ACE-Step-1.5-Provideradapter, Loopback-Bridge und Foto-Performer erweitert. PR #378 ist nach 20/20 erfolgreichen CI-Workflows auf `main` integriert. Der ACE-Step-Modellserver ist auf dem Nutzerrechner noch nicht nachweislich installiert, gestartet und mit geladenem Modell geprüft; ein echter KI-Song von diesem Gerät ist daher noch nicht bestätigt. Das Musikstudio ist weiterhin keine vollständige professionelle DAW.
+
+## Aktueller Integrationsstatus nach PR #378
+
+**Auf `main` vorhanden:**
+- Der Song-Composer speichert Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform, Tempo, Tonart, Takt, Dauer und Instrumentwünsche im bestehenden Musikprojekt.
+- Der kulturelle A–Z-Katalog trennt Instrumente, Genres, Lied-/Gesangsformen, Tanz-/Musikformen, Modalsysteme und Ensembletraditionen.
+- Der lokale Instrumental-Entwurf baut editierbare Patterns und Piano-Roll-Noten; er bleibt eine generische HalDo-Synth-/Drum-Skizze und ist kein KI-Gesang.
+- Browseradapter und lokale Loopback-Bridge nutzen denselben ACE-Step-Submit-/Poll-/Download-Providerkern. Die Bridge prüft echte Modellbereitschaft und übergibt nur validierte Audio-Bytes an die bestehende Importstrecke.
+- Persönliche Künstlerbilder und der Foto-Performer verwenden `PersonalPhotoLibrary` und `LivingAvatar`; die Bühne bleibt eine animierte 2D-Fotoidentität, kein vollständiger 3D-Gesichts-Rig.
+
+**Noch notwendige Nachweise / offene Funktionen:**
+- ACE-Step 1.5 und ein passendes DiT-Modell müssen auf dem Zielrechner installiert, gestartet und geladen sein. Erst ein erfolgreicher lokaler Healthcheck und eine echte erzeugte Audiodatei beweisen die nutzbare KI-Song-Produktion.
+- Ein separater Lyrics-Dienst ist optional und muss lokal oder über einen ausdrücklich gewählten externen Dienst konfiguriert werden.
+- Echte Gesangsstimmen, Duette/Chöre, persönliche Stimmgenerierung und Sprachqualität (insbesondere kurdische Dialekte) sind noch nicht durch echte Hör-/Muttersprachtests freigegeben.
+- Hardware-MIDI/MIDI-Import, Original-Samplebibliothek, unbegrenzte Timeline, Automation, professionelle FX-Kette und Undo/Redo bleiben weitere Ausbauziele.
 
 ## 1. Nutzerziel – verbindlich
 
@@ -50,7 +65,7 @@ Weiterhin nicht vorhanden sind:
 - Hardware-MIDI über navigator.requestMIDIAccess und MIDI-Dateiimport; aktuell ist MIDI-Export vorhanden.
 - Eine umfassende gesampelte Instrumentenbibliothek und echte Original-Samples für Tembûr, Daf und Duduk.
 - Eine menschliche oder KI-generierte Singstimme, echtes Mehrspur-Vocal-Comping oder eine fertige Vocal-Engine. „Vocal Synth“ ist eine Synthesizer-Spur.
-- Ein produktiv verbundener KI-Lyrics-/Text-to-Music-Provider. Der neue Song-Composer liegt im Integrationszweig, ist noch kein Bestandteil von main.
+- Ein auf dem Zielrechner laufender ACE-Step-Modellserver ist noch nicht nachgewiesen. Der Song-Composer, der gemeinsame ACE-Step-Provideradapter und die lokale Loopback-Bridge sind seit PR #378 Bestandteil von `main`; ohne installiertes und geladenes Modell bleibt die tatsächliche Audio-Erzeugung gesperrt.
 - Vollständige DAW-Funktionen wie unbegrenzte Timeline, Automation, Undo/Redo, Geräte-/Latenzverwaltung und umfassende Sample-/Plugin-Unterstützung.
 
 Die vorhandene Audio-Engine, Mikrofonaufnahme, IndexedDB-Ablage, WAV-/MIDI-Export und ZIP-Portabilität bleiben die Basis. Fehlende Funktionen dürfen nicht durch UI-Auswahlfelder oder Testadapter als fertig ausgegeben werden.
@@ -96,7 +111,7 @@ Wichtige Grenzen der Recherche:
 - Die Jobqueue des offiziellen API-Servers liegt im Speicher; für den dokumentierten Einzelserverbetrieb wird ein Worker empfohlen. Ein skalierter Mehr-Worker-Betrieb braucht eine separate persistente Queue.
 - Repository-Lizenzhinweise ersetzen keine Prüfung der tatsächlich eingesetzten Modellgewichte und Drittanbieterkomponenten.
 
-Der vollständige Parameterabgleich, die asynchrone Task-/Audio-Pipeline, die Sicherheitsanforderungen und die Deployment-Gates stehen in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md). ACE-Step 1.5 bleibt ein Kandidat; es wurde weder installiert noch in HalDo eingebunden.
+Der vollständige Parameterabgleich, die asynchrone Task-/Audio-Pipeline, die Sicherheitsanforderungen und die Deployment-Gates stehen in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md). ACE-Step 1.5 ist als lokaler Provideradapter in HalDo eingebunden; das Modell selbst ist auf dem Zielrechner noch nicht nachweislich installiert, gestartet oder mit einem geladenen Checkpoint geprüft.
 
 ## 4. Sprachen, Dialekte, Stimmen und persönliche HalDo-Identität
 
@@ -172,7 +187,7 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 - Ressourcen, Workers, AudioContexts und MediaStreams werden nach Stop/Schließen freigegeben;
 - keine API-Schlüssel oder private Voice-Referenzen im Repository/Frontend.
 
-**Aktueller Abnahmestatus auf main:** browserbasierter Produktionskern mit Audioimport, echter lokaler Mikrofonaufnahme, Projekt-/Audio-ZIP-Portabilität sowie WAV-/MIDI-Export. Ein neuer Song-Composer mit lokalem Vier-Abschnitts-Instrumental-Entwurf liegt im PR #289 und ist noch nicht nach main übernommen. Produktive KI-Lyrics-/Songgenerierung, echte Gesangsstimmen, Hardware-MIDI/MIDI-Import, Original-Samplebibliothek, unbegrenzte Timeline, Automation und Undo/Redo bleiben offen.
+**Aktueller Abnahmestatus auf `main` (25.12.2026):** Browser-DAW mit Audioimport, lokaler Mikrofonaufnahme, Projekt-/Audio-ZIP-Portabilität, WAV-/MIDI-Export, Song-Composer, Kulturkatalog, lokalem Vier-Abschnitts-Instrumental-Entwurf sowie ACE-Step-1.5-Adapter und lokaler Bridge (PR #378). Die Provider-/Bridge-Vertragsstrecken sind automatisiert geprüft. Noch offen ist der echte Praxistest auf dem Zielrechner: ACE-Step installieren, Modell laden, eine Audiodatei erzeugen, anhören und im HalDo-Arrangement speichern/wieder öffnen. Echte Gesangsstimmen, Hardware-MIDI/MIDI-Import, Original-Samplebibliothek, unbegrenzte Timeline, Automation und Undo/Redo bleiben offen.
 
 
 ## 8. Vertiefte Prüfung ACE-Step 1.5 – 17.12.2026
@@ -189,7 +204,7 @@ Die offizielle API-Server-Implementierung verwendet eine In-Memory-Queue und In-
 
 Referenzen und genaue Prüfdetails: [sicherer HalDo-Musik-KI-Adaptervertrag](./HALDO_MUSIC_AI_ADAPTER.md), [ACE-Step API](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md), [Installation](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) und [API-Server](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py).
 
-**Freigabestatus:** ACE-Step ist nicht installiert, nicht deployed und nicht mit HalDo verbunden. Die Browser-Testadapter prüfen nur den Servicevertrag und die lokale Audio-Importstrecke, nicht die Qualität oder Existenz echter KI-Songgenerierung.
+**Freigabestatus (25.12.2026):** Der lokale ACE-Step-Adapter und die HalDo-Loopback-Bridge sind in `main` integriert und durch deterministische Vertrags- sowie Chromium-Regressionen geprüft. ACE-Step selbst ist auf dem Nutzerrechner noch nicht als laufender Modellserver bestätigt. Die automatisierten Fixtures beweisen weder echte Modellinferenz noch Klangqualität, Gesang oder Sprachunterstützung. Erst ein echter lokaler Song-Output mit anschließendem Import-/Wiedergabetest schließt diese Lücke.
 
 ## 9. Bestehende Media-Studio-CI (04.12.2026)
 
@@ -243,15 +258,14 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 - KI-Ergebnisse lassen sich als importierbare Tracks bearbeiten, exportieren und nach ZIP-Restore wieder öffnen.
 - Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
 
-**Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
+**Aktueller Status:** DAW-Grundkern, Song-Composer und lokale ACE-Step-Bridge sind implementiert. Die KI-Songgenerierung ist auf dem Zielgerät erst verfügbar, wenn ACE-Step installiert, gestartet und ein DiT-Modell tatsächlich geladen ist. Eine echte Vocal-Engine und verifizierte Gesangsqualität sind weiterhin offen. Dieser Abschnitt bleibt Soll-/Abnahmespezifikation, keine Qualitätsfreigabe für nicht gehörte Outputs.
 
 
 ---
 
 ## Integrationscheckpoint 17.12.2026 – Song Studio, Chat Pro und Emoji Pro Max
 
-**Arbeitszweig:** \`feat/haldo-chat-emoji-pro-max-20261217\`  
-**Freigabe:** noch nicht nach \`main\` übernommen; die vorhandene native DAW bleibt der einzige kanonische Musikstudio-Einstieg.
+**Historischer Arbeitszweig (17.12.2026):** \`feat/haldo-chat-emoji-pro-max-20261217\`. Der Song-Composer wurde später zusammen mit der bestehenden nativen DAW weitergeführt und über PR #378 am 25.12.2026 nach `main` übernommen. Die native DAW bleibt der einzige kanonische Musikstudio-Einstieg.
 
 ### Musikstudio – neu sichtbarer Song-Composer
 
@@ -263,7 +277,7 @@ Die vorhandene Musikstudio-App bekommt einen zusätzlichen Tab „Song erstellen
 
 Der UI-Bereich ruft nur einen bewusst verbundenen \`window.HalDoServices.music\`-Adapter auf. Der Vertrag lautet \`generateLyrics(payload)\` und \`generateSong(payload)\`. Das Audio-Ergebnis muss als Blob oder same-origin URL zurückkommen; danach durchläuft es die vorhandene Audio-Decodierung, IndexedDB-Speicherung und Arrangement-Clip-Pipeline. Die bereits bestehenden Größen-/Dauergrenzen bleiben in Kraft.
 
-**Nicht behaupten:** Auf diesem Stand ist noch kein produktiver KI-Lyrics- oder Text-to-Music-Provider angeschlossen. ACE-Step 1.5 bleibt ein Kandidat für einen selbst betriebenen Backendtest. Ein deterministischer Chromium-Testadapter beweist ausschließlich den Übergabevertrag und die lokale Audio-Importstrecke, nicht echte Modellgenerierung, Gesang oder Sprachqualität.
+**Einordnung des historischen Stands:** Zum damaligen Dokumentationszeitpunkt war noch kein Provideradapter angebunden. Inzwischen sind ACE-Step-1.5-Provideradapter und Loopback-Bridge über PR #378 in `main` integriert. Weiterhin nicht behaupten: Der Code allein bedeutet nicht, dass ACE-Step auf dem Nutzerrechner installiert oder gestartet ist. Deterministische Tests beweisen den Schnittstellenvertrag, nicht echte Modellgenerierung, Gesang oder Sprachqualität.
 
 ### Chat Pro und Emoji Pro Max
 
@@ -284,7 +298,7 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Vorhandene Patterns und importierte Medien bleiben im Projekt erhalten. Bei bereits vorhandenen Inhalten fragt der Composer vor dem Ersetzen der aktiven Acht-Takt-Anordnung nach.
 - Die lokale Skizze ist keine KI-Generierung und kein KI-Gesang. Original-Samples für Tembûr, Daf und Duduk sind noch nicht Teil des lokalen Instrumentsystems.
 
-**App-Menü-Integration im Arbeitszweig 24.12.2026 (noch nicht nach main übernommen):**
+**App-Menü-Integration (Arbeitsstand 24.12.2026; mit PR #378 am 25.12.2026 nach `main` übernommen):**
 
 - Der Arbeitsbereich „Master & Export“ stellt nun sowohl den WAV-Mixdown als auch den Standard-MIDI-Export sichtbar bereit. Der MIDI-Button bleibt zusätzlich im Piano Roll erreichbar. Beide Ansichten binden denselben vorhandenen `exportMidi()`-Exporter; die Regression öffnet den Bereich über das gemeinsame A–Z-Menü und prüft `MThd`/`MTrk` der heruntergeladenen Datei. Der gemeinsame ☰-Eintrag des Musikfensters bietet den lokalen Instrumental-Entwurf, Wiedergabe/Stop, Audio-/Projektimport, JSON-/ZIP-/WAV-/MIDI-Export sowie die KI-Buttons mit ihrem tatsächlichen Verfügbarkeitsstatus. Der Menüeintrag „Instrumental-Entwurf lokal bauen“ führt denselben vorhandenen DAW-Button aus; es wird kein zweiter Composer implementiert. Ohne HalDoServices.music.generateLyrics bzw. generateSong bleiben KI-Lyrics und KI-Audio deaktiviert.
 - Die Native-Media-Chromium-Suite prüft nun Songparameter, vier Pattern, acht Arrangement-Takte und einen nichtleeren PCM-WAV-Export aus der lokalen Skizze. Der Testadapter für KI-Lyrics-/Audio ist eine deterministische Schnittstellen-Fixture und kein produktiver Provider.
