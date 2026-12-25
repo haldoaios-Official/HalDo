@@ -6884,14 +6884,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 103276
+      "size": 105040
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 128147
+      "size": 128243
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -6926,7 +6926,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2533
+      "size": 3010
     },
     {
       "path": "scripts/test-provider-center-browser.mjs",
