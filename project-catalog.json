@@ -7185,7 +7185,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 2950
+      "size": 3742
     },
     {
       "path": "statistik.js",
@@ -7304,7 +7304,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 12432
+      "size": 12852
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7500,7 +7500,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2639
+      "size": 3890
     },
     {
       "path": ".github/workflows/validate-windows-music-ai-startup.yml",
