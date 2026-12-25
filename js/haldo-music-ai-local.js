@@ -98,16 +98,17 @@
   function statusMessage(){
     if(!state.checked)return 'Verbindung noch nicht geprüft.';
     if(!state.audioReady){
+      var lyricsNote=state.lyricsReady?' Der separate Lyrics-Dienst ist unabhängig davon verbunden.':'';
       if(state.aceStep&&state.aceStep.modelStatus==='requested_model_unavailable'){
-        return 'ACE-Step-Server erreichbar, aber das konfigurierte Modell ist nicht geladen: '+String(state.model||'').trim()+'. Prüfe ACE_STEP_MODEL und die Modellliste.';
+        return 'ACE-Step-Server erreichbar, aber das konfigurierte Modell ist nicht geladen: '+String(state.model||'').trim()+'. Prüfe ACE_STEP_MODEL und die Modellliste.'+lyricsNote;
       }
       if(state.aceStep&&state.aceStep.modelStatus==='no_models_available'){
-        return 'ACE-Step-Server erreichbar, aber es ist kein Musikmodell geladen. Lade zuerst ein Modell.';
+        return 'ACE-Step-Server erreichbar, aber es ist kein Musikmodell geladen. Lade zuerst ein Modell.'+lyricsNote;
       }
       if(state.aceStep&&state.aceStep.modelStatus==='model_list_unavailable'){
-        return 'ACE-Step-Server antwortet, aber /v1/models kann nicht gelesen werden. Prüfe die installierte ACE-Step-API.';
+        return 'ACE-Step-Server antwortet, aber /v1/models kann nicht gelesen werden. Prüfe die installierte ACE-Step-API.'+lyricsNote;
       }
-      return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.';
+      return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.'+lyricsNote;
     }
     if(!state.lyricsReady){
       if(state.lyricsModelStatus==='requested_model_unavailable'){
