@@ -6884,7 +6884,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 110555
+      "size": 110547
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
