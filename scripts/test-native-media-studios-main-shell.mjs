@@ -67,6 +67,34 @@ function readMidiVlq(bytes,cursor,end) {
   } while(byte&0x80);
   return value;
 }
+function createTestPcmWav(durationSeconds=1,sampleRate=22050) {
+  const channels=1;
+  const bitsPerSample=16;
+  const frames=Math.floor(durationSeconds*sampleRate);
+  const bytesPerSample=bitsPerSample/8;
+  const dataBytes=frames*channels*bytesPerSample;
+  const wav=Buffer.alloc(44+dataBytes);
+  wav.write('RIFF',0,'ascii');
+  wav.writeUInt32LE(36+dataBytes,4);
+  wav.write('WAVE',8,'ascii');
+  wav.write('fmt ',12,'ascii');
+  wav.writeUInt32LE(16,16);
+  wav.writeUInt16LE(1,20);
+  wav.writeUInt16LE(channels,22);
+  wav.writeUInt32LE(sampleRate,24);
+  wav.writeUInt32LE(sampleRate*channels*bytesPerSample,28);
+  wav.writeUInt16LE(channels*bytesPerSample,32);
+  wav.writeUInt16LE(bitsPerSample,34);
+  wav.write('data',36,'ascii');
+  wav.writeUInt32LE(dataBytes,40);
+  for(let frame=0;frame<frames;frame++){
+    const fade=Math.min(1,frame/220,(frames-frame)/220);
+    const sample=Math.round(Math.sin(2*Math.PI*440*frame/sampleRate)*5000*Math.max(0,fade));
+    wav.writeInt16LE(sample,44+frame*bytesPerSample);
+  }
+  return wav;
+}
+
 function inspectStandardMidi(bytes) {
   assert.equal(bytes.toString('ascii',0,4),'MThd','MIDI output must begin with the Standard MIDI header.');
   assert.equal(bytes.readUInt32BE(4),6,'MIDI header length must be six bytes.');
@@ -737,6 +765,87 @@ try {
     'Once the verified 5Hz model is loaded, a vocal song idea without user lyrics may use sample mode.');
   await page.unroute('http://127.0.0.1:8787/api/music/language-model/init');
   pass('Music Studio lädt das gewählte 5Hz-Modell über die lokale Bridge, bestätigt den Erfolg im Status und gibt Sample-Modus erst danach frei.');
+  // Exercise the real Song Studio UI -> local Bridge response -> decode ->
+  // IndexedDB -> project metadata -> Arrangement path with a valid test WAV.
+  // This is a deterministic contract test, not a claim of live model inference.
+  await songLanguageSelect.selectOption('de');
+  await songLyricsInput.fill('');
+  const aiGenerationPrompt='Ein heller, melodischer Test-Popsong mit weiblicher Stimme.';
+  await musicRoot.locator('[data-song-field="prompt"]').fill(aiGenerationPrompt);
+  await songVoiceSelect.selectOption('female');
+  assert.equal(await songAudioButton.isDisabled(),false,
+    'The sample-mode generation button must be enabled after the 5Hz model has been verified.');
+
+  const generatedAiWav=createTestPcmWav(1,22050);
+  let generatedAiAudioCalls=0;
+  let generatedAiAudioPayload=null;
+  await page.route('http://127.0.0.1:8787/api/music/songs',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    assert.equal(route.request().method(),'POST','Song generation must use the Bridge POST endpoint.');
+    generatedAiAudioCalls++;
+    generatedAiAudioPayload=route.request().postDataJSON();
+    await route.fulfill({
+      status:200,
+      headers:{
+        ...headers,
+        'X-HalDo-Audio-Provider':'ACE-Step 1.5',
+        'X-HalDo-Audio-Duration':'1'
+      },
+      contentType:'audio/wav',
+      body:generatedAiWav
+    });
+  });
+  await songAudioButton.click();
+  await musicRoot.locator('#hdms-status')
+    .filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt.'})
+    .waitFor({timeout:20000});
+  assert.equal(generatedAiAudioCalls,1,'The UI must call the local Bridge exactly once.');
+  assert.equal(generatedAiAudioPayload.prompt,aiGenerationPrompt,
+    'The selected song idea must be sent to the local Bridge.');
+  assert.equal(generatedAiAudioPayload.language,'de');
+  assert.equal(generatedAiAudioPayload.voice,'female');
+
+  const savedGeneratedAsset=await page.evaluate(()=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    const assetId=project&&project.songDraft&&project.songDraft.lastGeneratedAudioAssetId;
+    const asset=(project&&project.audioAssets||[]).find(item=>item.id===assetId);
+    const clip=(project&&project.audioClips||[]).find(item=>item.assetId===assetId);
+    return {
+      assetId,
+      asset:asset?{name:asset.name,type:asset.type,size:asset.size,duration:asset.duration}:null,
+      clip:clip?{assetId:clip.assetId,bar:clip.bar}:null,
+      lastMode:project&&project.songDraft&&project.songDraft.lastMode
+    };
+  });
+  assert.ok(savedGeneratedAsset.assetId,'The generated audio ID must persist in the project.');
+  assert.ok(savedGeneratedAsset.asset,'The audio asset metadata must persist in the project.');
+  assert.match(savedGeneratedAsset.asset.name,/^HalDo-KI-Song-.*\.wav$/);
+  assert.equal(savedGeneratedAsset.asset.type,'audio/wav');
+  assert.ok(savedGeneratedAsset.asset.size>44);
+  assert.ok(savedGeneratedAsset.asset.duration>0.9&&savedGeneratedAsset.asset.duration<1.1);
+  assert.deepEqual(savedGeneratedAsset.clip,{assetId:savedGeneratedAsset.assetId,bar:0},
+    'The generated audio must be saved as an Arrangement clip at bar 1.');
+  assert.equal(savedGeneratedAsset.lastMode,'ai-audio');
+
+  await musicRoot.locator('[data-tab="audio"]').click();
+  const savedAudioPlayButton=musicRoot.locator('[data-audio-play="'+savedGeneratedAsset.assetId+'"]');
+  await savedAudioPlayButton.waitFor({state:'visible'});
+  await savedAudioPlayButton.click();
+  await musicRoot.locator('#hdms-status')
+    .filter({hasText:'Wiedergabe: '+savedGeneratedAsset.asset.name})
+    .waitFor({timeout:10000});
+  await page.unroute('http://127.0.0.1:8787/api/music/songs');
+  pass('Music Studio: KI-Audio-Button ruft die Bridge auf, decodiert eine gültige WAV-Testdatei, speichert sie in IndexedDB und im Projekt-Arrangement und spielt sie anschließend ab.');
+
   await page.unroute('http://127.0.0.1:8787/health');
 
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
