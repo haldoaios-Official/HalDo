@@ -53,6 +53,7 @@ try {
     const store = new Map();
     window.__haldoTestStore = store;
     window.__haldoTestWindows = [];
+    const appPhotoOverrides = new Map();
     window.HalDo = {
       Store: {
         get(key, fallback) {
@@ -84,7 +85,15 @@ try {
       },
       Toast: {show() {}},
       LivingAvatar: {
-        open(persona){window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;window.__haldoLivingAvatarPersona=persona;return true;},
+        open(persona, options={}){
+          window.__haldoLivingAvatarOpenCount=(window.__haldoLivingAvatarOpenCount||0)+1;
+          window.__haldoLivingAvatarPersona=persona;
+          window.__haldoLivingAvatarAppId=options.appId||null;
+          const photoLibrary=window.HalDo&&window.HalDo.PersonalPhotoLibrary;
+          window.__haldoLivingAvatarPhotoId=photoLibrary&&options.appId&&typeof photoLibrary.getForApp==='function'
+            ?(photoLibrary.getForApp(options.appId)?.id||null):null;
+          return true;
+        },
         setState(state){window.__haldoLivingAvatarState=state;return true;}
       },
       PersonalPhotoLibrary: {
@@ -95,7 +104,13 @@ try {
           {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp'}
         ];},
         getAsset(id){return this.list().find(photo=>photo.id===id)||null;},
-        getForApp(){return this.getAsset('side-profile');},
+        getForApp(appId){return this.getAsset(appPhotoOverrides.get(String(appId||'').toLowerCase())||'side-profile');},
+        selectForApp(appId,id){
+          const photo=this.getAsset(id);
+          if(!appId||!photo)return null;
+          appPhotoOverrides.set(String(appId).toLowerCase(),id);
+          return photo;
+        },
         getForPersona(persona){var ids={ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile',robot:'three-quarter-profile',hologram:'portrait'};return this.getAsset(ids[persona]||'portrait');},
         select(id){var photo=this.getAsset(id);if(photo)window.__haldoSelectedPersonalPhotoId=id;return photo;},
         getSelected(){return this.getAsset(window.__haldoSelectedPersonalPhotoId||'portrait');},
@@ -269,6 +284,8 @@ try {
   await musicRoot.locator('[data-artist-photo]').selectOption('selfie');
   assert.equal(await musicRoot.locator('.hdms-song-avatar-photo').getAttribute('src'),'assets/avatars/personal/haldo-selfie.webp');
   assert.equal((await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').artistPhotoId)),'selfie');
+  assert.equal(await page.evaluate(()=>window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id),'selfie',
+    'The shared photo library must retain the music app-specific selfie override after rerender.');
   await musicRoot.locator('[data-artist-photo]').selectOption('side-profile');
   await musicRoot.locator('[data-artist-profile-field="name"]').fill('HalDo Music');
   await musicRoot.locator('[data-artist-profile-field="tagline"]').fill('Musik aus einer gemeinsamen Identität.');
@@ -285,7 +302,9 @@ try {
   await musicRoot.locator('[data-living-avatar-open]').click();
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarOpenCount),2);
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPersona),'cyborg');
-  assert.equal(await page.evaluate(()=>window.__haldoSelectedPersonalPhotoId),'side-profile');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarAppId),'music-studio');
+  assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPhotoId),'side-profile',
+    'Opening the LivingAvatar must resolve the app-specific photo override, not the global photo selection.');
   pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
