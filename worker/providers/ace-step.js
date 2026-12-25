@@ -207,7 +207,7 @@ export function buildAceStepRequest(input) {
     body,
     requestedLanguage: language.label,
     requestedDialect: languageKey,
-    languageMode: manualLyricsOnlyLanguage ? "manual_lyrics_unconstrained" : instrumental ? "instrumental" : "officially_supported",
+    languageMode: instrumental ? "instrumental" : manualLyricsOnlyLanguage ? "manual_lyrics_unconstrained" : "officially_supported",
     durationSeconds,
     audioFormat: "mp3"
   };
