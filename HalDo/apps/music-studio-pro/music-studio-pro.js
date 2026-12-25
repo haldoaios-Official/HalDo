@@ -1618,7 +1618,11 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die Song-Anfrage wurde lokal abgebrochen. Ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'});
       }
       async function generateSongAudio(){
-        if(audioGenerationController){setSongGenerationBanner('Eine Songgenerierung läuft bereits. Du kannst sie oben im Musikstudio abbrechen.',true);return;}
+        if(audioGenerationController){
+          var alreadyAborted=audioGenerationController.signal.aborted;
+          setSongGenerationBanner(alreadyAborted?songGenerationCancelledMessage:'Eine Songgenerierung läuft bereits. Du kannst sie oben im Musikstudio abbrechen.',!alreadyAborted);
+          return;
+        }
         var services=window.HalDoServices||{},api=services.musicLocal||services.music;
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
