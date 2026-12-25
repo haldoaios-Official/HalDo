@@ -218,8 +218,8 @@ function resolveProviderConfig(env, options = {}) {
     throw aceError("ace_step_url_invalid");
   }
 
-  const localHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  const explicitlyLocal = localHost && options.allowInsecureLocalhost === true;
+  const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname);
+  const explicitlyLocal = localHost && url.protocol === "http:" && options.allowInsecureLocalhost === true;
   if (url.protocol !== "https:" && !explicitlyLocal) {
     throw aceError("ace_step_https_required");
   }
