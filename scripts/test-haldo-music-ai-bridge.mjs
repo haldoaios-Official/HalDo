@@ -159,6 +159,7 @@ try {
   assert.match(oneClickStudioStarter, /start-haldo-music-ai\.bat/);
   assert.match(oneClickStudioStarter, /ACE_STEP_API_URL=http:\/\/127\.0\.0\.1:8001/);
   assert.match(oneClickStudioStarter, /HALDO_MUSIC_BRIDGE_PORT=8787/);
+  assert.match(oneClickStudioStarter, /HALDO_MUSIC_STARTER_VALIDATE_ONLY/);
   assert.match(oneClickStudioStarter, /ACESTEP_API_KEY=%ACE_STEP_API_KEY%/);
   assert.match(oneClickStudioStarter, /ACE_STEP_API_KEY=%ACESTEP_API_KEY%/);
   assert.match(oneClickStudioStarter, /Nur ein erfolgreicher Healthcheck schaltet die KI-Song-Audiofunktion frei/);
