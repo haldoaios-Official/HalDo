@@ -327,8 +327,20 @@ function createHalDoMusicBridgeServer(options = {}) {
     else signal?.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(() => requestController.abort(new Error('ace_step_generation_timeout')), timeoutMs);
     try {
+      const readiness = await health();
+      if (!readiness.audioReady) {
+        throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
+      }
+      const hasLyrics = !!safeString(input && input.lyrics, 30_000);
+      const instrumental = !!(input && (input.instrumental === true || input.voice === 'instrumental'));
+      const needsLanguageModel = !!(input && input.thinking === true) || (!hasLyrics && !instrumental);
+      if (needsLanguageModel && !readiness.llmReady) {
+        throw Object.assign(new Error('acestep_5hz_lm_required_for_song_idea_without_lyrics'), { status: 503 });
+      }
       // The local bridge reuses the same asynchronous ACE-Step adapter as the
       // Worker Queue consumer: submit -> persistable task ref -> poll -> verify -> download.
+      // User-provided lyrics and instrumental tracks use the normal DiT path;
+      // sample mode / explicit thinking requires ACE-Step's initialized 5Hz LM.
       const submitted = await aceStepProvider.submit(input, { signal: requestController.signal });
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
