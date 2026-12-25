@@ -13,6 +13,10 @@
   var state={
     checked:false,
     audioReady:false,
+    llmReady:false,
+    llmModelStatus:'not_initialized',
+    loadedLmModel:null,
+    availableLmModels:[],
     lyricsReady:false,
     provider:'ACE-Step 1.5',
     code:'not_checked',
@@ -50,6 +54,10 @@
     catch(error){throw new Error('Die Bridge-Adresse konnte nicht lokal gespeichert werden.');}
     state.checked=false;
     state.audioReady=false;
+    state.llmReady=false;
+    state.llmModelStatus='not_initialized';
+    state.loadedLmModel=null;
+    state.availableLmModels=[];
     state.lyricsReady=false;
     state.code='not_checked';
     state.checkedAt=null;
@@ -77,6 +85,10 @@
     state={
       checked:true,
       audioReady:!!(payload&&payload.audioReady),
+      llmReady:!!(payload&&payload.llmReady),
+      llmModelStatus:String(payload&&payload.llmModelStatus||'not_initialized'),
+      loadedLmModel:payload&&payload.loadedLmModel||null,
+      availableLmModels:Array.isArray(payload&&payload.availableLmModels)?payload.availableLmModels.slice(0,20):[],
       lyricsReady:!!(payload&&payload.lyricsReady),
       provider:String(payload&&payload.provider||'ACE-Step 1.5'),
       code:String(payload&&payload.code||'bridge_unavailable'),
@@ -109,6 +121,12 @@
         return 'ACE-Step-Server antwortet, aber /v1/models kann nicht gelesen werden. Prüfe die installierte ACE-Step-API.'+lyricsNote;
       }
       return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.'+lyricsNote;
+    }
+    if(!state.llmReady){
+      if(state.lyricsReady){
+        return 'ACE-Step Audio-Modell und separater Lyrics-Dienst sind bereit. Das integrierte 5Hz-Language-Model ist nicht initialisiert; verwende zuerst „KI-Liedtext schreiben“ oder füge eigene Lyrics ein.';
+      }
+      return 'ACE-Step Audio-Modell ist bereit. Für eine Songidee ohne eigenen Liedtext muss das 5Hz-Language-Model initialisiert sein. Eigene Lyrics oder ein Instrumentalstück funktionieren auch ohne dieses Zusatzmodell.';
     }
     if(!state.lyricsReady){
       if(state.lyricsModelStatus==='requested_model_unavailable'){
