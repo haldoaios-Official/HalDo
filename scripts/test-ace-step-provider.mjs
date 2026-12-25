@@ -131,6 +131,10 @@ function mockFetch(handler) {
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN }), /ace_step_not_configured/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "http://127.0.0.1:8001" }), /ace_step_https_required/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "http://ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_https_required/);
+  assert.throws(() => createAceStepProvider(
+    { ACE_STEP_API_URL: "ftp://127.0.0.1:8001" },
+    { allowInsecureLocalhost: true }
+  ), /ace_step_https_required/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: ORIGIN + "/api", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
   assert.throws(() => createAceStepProvider({ ACE_STEP_API_URL: "https://user:pass@ace-step.example", ACE_STEP_API_KEY: KEY }), /ace_step_base_url_must_be_origin_only/);
 
