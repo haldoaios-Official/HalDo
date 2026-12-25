@@ -47,7 +47,7 @@ try {
     HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
   });
   assert.equal(invalidNode.status, 1, invalidNode.stdout + '\\n' + invalidNode.stderr);
-  assert.match(invalidNode.stdout, /angegebene Node\\.js-Datei wurde nicht gefunden/);
+  assert.match(invalidNode.stdout, /angegebene Node\.js-Datei wurde nicht gefunden/);
 
   const validRocm = run({
     ACE_STEP_HOME: fakeAceHome,
