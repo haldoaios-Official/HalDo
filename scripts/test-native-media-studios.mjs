@@ -1080,6 +1080,7 @@ try {
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   const closingLyricsRoot = page.locator('.hdms-root').last();
   await closingLyricsRoot.waitFor({state:'visible'});
+  await closingLyricsRoot.locator('[data-tab="sequencer"]').click();
   await closingLyricsRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await closingLyricsRoot.locator('[data-tab="song"]').click();
   await closingLyricsRoot.locator('[data-song-field="prompt"]').fill('Dieser verspätete Text darf nach Fensterschluss nicht gespeichert werden.');
