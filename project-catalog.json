@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19885
+      "size": 20048
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7171,7 +7171,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 1440
+      "size": 2371
     },
     {
       "path": "start-haldo-music-ai.bat",
@@ -7297,7 +7297,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 10813
+      "size": 11248
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
