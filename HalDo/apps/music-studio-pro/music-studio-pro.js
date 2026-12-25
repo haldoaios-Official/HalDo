@@ -1670,8 +1670,10 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           }
         }catch(error){
           if(closed||controller.signal.aborted)return;
-          say('Song-Generierung fehlgeschlagen: '+String(error&&error.message||error));
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Song-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
+          var generationErrorMessage='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
+          if(status)status.textContent=generationErrorMessage;
+          say(generationErrorMessage);
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:generationErrorMessage});
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
           if(!closed){
