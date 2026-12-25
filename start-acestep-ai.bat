@@ -21,35 +21,42 @@ if not exist "%ACE_STEP_HOME%\." (
 
 pushd "%ACE_STEP_HOME%" || exit /b 2
 
-if exist "start_api_server.bat" (
-  echo.
-  echo Starting the official ACE-Step Windows API launcher...
-  call "start_api_server.bat"
-  set "RESULT=%ERRORLEVEL%"
-  goto :finish
-)
+if exist "start_api_server.bat" goto :run_official
 
 where uv >nul 2>nul
-if not errorlevel 1 if exist "pyproject.toml" (
-  echo.
-  echo Starting ACE-Step with the official uv command...
-  uv run acestep-api
-  set "RESULT=%ERRORLEVEL%"
-  goto :finish
-)
+if errorlevel 1 goto :check_python
+if exist "pyproject.toml" goto :run_uv
 
+:check_python
 where python >nul 2>nul
-if not errorlevel 1 if exist "acestep\api_server.py" (
-  echo.
-  echo Starting the ACE-Step REST API in the active Python environment...
-  python "acestep\api_server.py"
-  set "RESULT=%ERRORLEVEL%"
-  goto :finish
-)
+if errorlevel 1 goto :not_found
+if exist "acestep\api_server.py" goto :run_python
 
+:not_found
 echo [HalDo] No supported ACE-Step API launcher was found.
 echo Expected start_api_server.bat, pyproject.toml with uv, or acestep\api_server.py.
 set "RESULT=3"
+goto :finish
+
+:run_official
+echo.
+echo Starting the official ACE-Step Windows API launcher...
+call "start_api_server.bat"
+set "RESULT=%ERRORLEVEL%"
+goto :finish
+
+:run_uv
+echo.
+echo Starting ACE-Step with the official uv command...
+uv run acestep-api
+set "RESULT=%ERRORLEVEL%"
+goto :finish
+
+:run_python
+echo.
+echo Starting the ACE-Step REST API in the active Python environment...
+python "acestep\api_server.py"
+set "RESULT=%ERRORLEVEL%"
 
 :finish
 popd
