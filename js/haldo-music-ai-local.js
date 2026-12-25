@@ -107,6 +107,20 @@
     return getStatus();
   }
 
+  function lyricsStatusNote(){
+    if(state.lyricsReady)return ' Der separate Lyrics-Dienst ist ebenfalls verbunden.';
+    if(state.lyricsModelStatus==='requested_model_unavailable'){
+      return ' Der konfigurierte Lyrics-Modellname ist nicht verfügbar: '+String(state.lyricsModel||'').trim()+'.';
+    }
+    if(state.lyricsModelStatus==='no_models_available'){
+      return ' Der Lyrics-Server meldet keine verfügbaren Modelle.';
+    }
+    if(state.lyricsModelStatus==='model_list_unavailable'){
+      return ' Der Lyrics-Server antwortet nicht korrekt auf /models.';
+    }
+    return ' Ein separater KI-Lyrics-Dienst ist nicht konfiguriert; eigene Lyrics kannst du weiterhin eingeben.';
+  }
+
   function statusMessage(){
     if(!state.checked)return 'Verbindung noch nicht geprüft.';
     if(!state.audioReady){
@@ -129,26 +143,13 @@
       return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.'+lyricsNote;
     }
     if(!state.llmReady){
-      var lmMissing=state.llmModelStatus==='no_lm_model_available';
-      var lmMessage=lmMissing
+      var lmMessage=state.llmModelStatus==='no_lm_model_available'
         ?'Für Songideen ohne eigenen Liedtext fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model.'
         :'Das verfügbare ACE-Step-5Hz-Language-Model ist noch nicht initialisiert.';
-      if(state.lyricsReady){
-        return 'ACE-Step Audio-Modell und separater Lyrics-Dienst sind bereit. '+lmMessage+' Verwende zuerst „KI-Liedtext schreiben“ oder füge eigene Lyrics ein.';
-      }
-      return 'ACE-Step Audio-Modell ist bereit. '+lmMessage+' Eigene Lyrics oder ein Instrumentalstück funktionieren auch ohne dieses Zusatzmodell.';
+      return 'ACE-Step Audio-Modell ist bereit. '+lmMessage+lyricsStatusNote()+' Eigene Lyrics oder ein Instrumentalstück funktionieren auch ohne dieses Zusatzmodell.';
     }
     if(!state.lyricsReady){
-      if(state.lyricsModelStatus==='requested_model_unavailable'){
-        return 'Lyrics-Server erreichbar, aber das konfigurierte Modell ist nicht verfügbar: '+String(state.lyricsModel||'').trim()+'.';
-      }
-      if(state.lyricsModelStatus==='no_models_available'){
-        return 'Lyrics-Server erreichbar, aber /models meldet keine verfügbaren Modelle.';
-      }
-      if(state.lyricsModelStatus==='model_list_unavailable'){
-        return 'Lyrics-Server antwortet nicht auf /models oder ist nicht erreichbar.';
-      }
-      return 'ACE-Step verbunden. Für neue KI-Lyrics fehlt noch ein konfigurierter OpenAI-kompatibler Lyrics-Dienst.';
+      return 'ACE-Step Audio-Modell und 5Hz-Language-Model sind bereit.'+lyricsStatusNote();
     }
     return 'Audio- und Lyrics-KI sind verbunden.';
   }
