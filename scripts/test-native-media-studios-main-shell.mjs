@@ -608,6 +608,9 @@ try {
     'The separate Lyrics button stays disabled without a configured Lyrics provider.');
   pass('Music Studio blockiert Songideen ohne Text, erlaubt eigene Lyrics und Instrumental mit dem DiT-Modell und sendet Sample-Modus ohne 5Hz-LM nicht ab.');
 
+  // Keep the following provider-status check on the DiT path: own lyrics must
+  // remain available even while the optional 5Hz language model is unloaded.
+  await songLyricsInput.fill('[Strophe 1]\\nEigene Lyrics bleiben mit dem DiT-Modell verfügbar.');
   mockedBridgeHealth={
     ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
     llmReady:false,llmModelStatus:'not_initialized',availableLmModels:['acestep-5Hz-lm-0.6B'],
