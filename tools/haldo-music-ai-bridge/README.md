@@ -2,6 +2,8 @@
 
 **Status:** Lokaler Adapter und Browser-Vertrag vorhanden. Eine echte Generierung ist erst verfügbar, wenn ACE-Step 1.5 auf dem eigenen Rechner installiert und der lokale Modellserver gestartet ist.
 
+**Modellbereitschaft:** Der Button „Verbindung prüfen“ verlangt sowohl eine erfolgreiche Antwort von `/health` als auch mindestens ein verfügbares Modell aus `/v1/models`. Wenn `ACE_STEP_MODEL` gesetzt ist, muss genau dieses Modell dort aufgeführt sein. Ein laufender HTTP-Server ohne verfügbares oder passendes Modell schaltet die Audio-Generierung nicht frei.
+
 ## Was dann wirklich funktioniert
 
 - Songidee, Lyrics, Sprache, Genre, Stimmung, Stil, Tempo, Tonart, Takt, Dauer, Gesangswunsch und Instrumentwünsche werden aus dem vorhandenen Song Composer übergeben.
