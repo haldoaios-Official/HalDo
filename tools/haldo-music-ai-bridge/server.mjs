@@ -335,7 +335,7 @@ function createHalDoMusicBridgeServer(options = {}) {
       const instrumental = !!(input && (input.instrumental === true || input.voice === 'instrumental'));
       const needsLanguageModel = !!(input && input.thinking === true) || (!hasLyrics && !instrumental);
       if (needsLanguageModel && !readiness.llmReady) {
-        throw Object.assign(new Error('acestep_5hz_lm_required_for_song_idea_without_lyrics'), { status: 503 });
+        throw Object.assign(new Error('acestep_5hz_lm_not_initialized'), { status: 503 });
       }
       // The local bridge reuses the same asynchronous ACE-Step adapter as the
       // Worker Queue consumer: submit -> persistable task ref -> poll -> verify -> download.
