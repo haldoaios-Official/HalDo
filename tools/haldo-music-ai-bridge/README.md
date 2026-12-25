@@ -6,6 +6,18 @@
 Zusätzlich wird geprüft, ob das DiT-Modell tatsächlich geladen ist (`models_initialized` / `is_loaded`); ein bloß heruntergeladenes Checkpoint-Verzeichnis reicht nicht. Das 5Hz-Language-Model wird unabhängig über `llm_initialized` erkannt. Eigene Lyrics und Instrumentalstücke verwenden standardmäßig den normalen DiT-Pfad ohne 5Hz-LM. Eine Songidee ohne Lyrics (ACE-Step-Sample-Modus) benötigt dagegen ein initialisiertes 5Hz-LM. Die App blockiert diesen Fall vor dem Task-Submit, statt einen Auftrag als Erfolg zu melden.
 Der separate Lyrics-Dienst wird ebenfalls nur freigegeben, wenn sein konfigurierter Modellname exakt in der Antwort von `/models` enthalten ist. Ein erreichbarer OpenAI-kompatibler Endpunkt mit einem anderen Modell reicht nicht aus.
 
+### Optionales ACE-Step-5Hz-Language-Model laden
+
+Der API-Server lädt das 5Hz-LM nicht in jeder Konfiguration automatisch. Falls Sample-Modus (Songidee ohne eigene Lyrics) verwendet werden soll, zuerst in `/v1/models` den Namen eines vorhandenen `lm_models`-Eintrags ablesen und den LM-Handler mit `/v1/init` initialisieren. Beispiel (Modellnamen an die tatsächlich installierten Einträge anpassen):
+
+```bash
+curl -X POST http://127.0.0.1:8001/v1/init \\
+  -H 'Content-Type: application/json' \\
+  -d '{"model":"acestep-v15-turbo","init_llm":true,"lm_model_path":"acestep-5Hz-lm-0.6B"}'
+```
+
+Wenn ACE-Step-API-Key-Schutz aktiviert ist, ergänze `-H 'Authorization: Bearer DEIN_LOKALER_SCHLUESSEL'`. Der Schlüssel gehört ausschließlich in dein lokales Terminal bzw. die lokale Server-Umgebung, niemals in HalDo oder GitHub. Ohne initialisiertes 5Hz-LM kannst du weiterhin eigene Lyrics verwenden oder Instrumentalstücke erstellen; nur Songideen ohne Text/Sample-Modus bleiben gesperrt.
+
 ## Was dann wirklich funktioniert
 
 - Songidee, Lyrics, Sprache, Genre, Stimmung, Stil, Tempo, Tonart, Takt, Dauer, Gesangswunsch und Instrumentwünsche werden aus dem vorhandenen Song Composer übergeben.
