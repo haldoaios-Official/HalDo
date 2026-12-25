@@ -1628,7 +1628,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=esc(songAudioReadinessMessage(activeApi,activeDraft,activeStatus));activeButton.textContent='🎵 Song-Audio generieren';}
+            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
           }
         }
       }
