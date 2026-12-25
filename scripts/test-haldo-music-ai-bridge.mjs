@@ -223,7 +223,7 @@ try {
   assert.equal(missingLmSong.status, 503);
   assert.deepEqual(await missingLmSong.json(), {
     ok: false,
-    code: 'acestep_5hz_lm_required_for_song_idea_without_lyrics'
+    code: 'acestep_5hz_lm_not_initialized'
   });
   assert.equal(aceReleaseCount, 0,
     'Sample mode must be blocked before submitting a task when the 5Hz LM is unavailable.');
@@ -241,7 +241,7 @@ try {
   assert.equal(explicitThinkingSong.status, 503);
   assert.deepEqual(await explicitThinkingSong.json(), {
     ok: false,
-    code: 'acestep_5hz_lm_required_for_song_idea_without_lyrics'
+    code: 'acestep_5hz_lm_not_initialized'
   });
   assert.equal(aceReleaseCount, 0);
   pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
