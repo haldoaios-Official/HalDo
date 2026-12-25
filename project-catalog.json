@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7085
+      "size": 7161
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -6758,7 +6758,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19249
+      "size": 19885
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
