@@ -29,6 +29,8 @@ audioBytes.write('HALDO-ACE-STEP-MOCK-AUDIO', 3, 'ascii');
 let aceReleaseCount = 0;
 let aceQueryCount = 0;
 let lastAcePayload = null;
+let aceModelIsLoaded = true;
+let aceLlmInitialized = true;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
@@ -38,14 +40,28 @@ const aceServer = http.createServer(async (request, response) => {
   if (request.headers.authorization === 'Bearer ace-test-key') aceApiKeySeen = true;
 
   if (url.pathname === '/health' && request.method === 'GET') {
-    return json(response, { status: 'ok', version: 'mock' });
+    return json(response, {
+      code: 200,
+      data: {
+        status: 'ok',
+        version: 'mock',
+        models_initialized: aceModelIsLoaded,
+        loaded_model: aceModelIsLoaded ? 'acestep-v15-turbo' : null,
+        llm_initialized: aceLlmInitialized,
+        loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null
+      },
+      error: null
+    });
   }
   if (url.pathname === '/v1/models' && request.method === 'GET') {
     return json(response, {
       code: 200,
       data: {
-        models: [{ name: 'acestep-v15-turbo', is_default: true }],
-        default_model: 'acestep-v15-turbo'
+        models: [{ name: 'acestep-v15-turbo', is_default: true, is_loaded: aceModelIsLoaded }],
+        default_model: 'acestep-v15-turbo',
+        lm_models: [{ name: 'acestep-5Hz-lm-0.6B', is_loaded: aceLlmInitialized }],
+        loaded_lm_model: aceLlmInitialized ? 'acestep-5Hz-lm-0.6B' : null,
+        llm_initialized: aceLlmInitialized
       },
       error: null
     });
@@ -141,8 +157,12 @@ try {
   assert.equal(health.provider, 'ACE-Step 1.5');
   assert.equal(health.aceStep.modelStatus, 'ready');
   assert.deepEqual(health.aceStep.availableModels, ['acestep-v15-turbo']);
+  assert.deepEqual(health.aceStep.loadedModels, ['acestep-v15-turbo']);
   assert.equal(health.aceStep.defaultModel, 'acestep-v15-turbo');
-  pass('Health prüft ACE-Step /health UND /v1/models; Modell ist verfügbar und kein Schlüssel wird zurückgegeben.');
+  assert.equal(health.llmReady, true);
+  assert.equal(health.aceStep.llmModelStatus, 'ready');
+  assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+  pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
 
   const preflight = await fetch(bridgeBase + '/api/music/songs', {
     method: 'OPTIONS',
@@ -186,6 +206,46 @@ try {
   assert.equal(lyricsApiKeySeen, true);
   pass('KI-Lyrics werden über einen separaten OpenAI-kompatiblen Dienst erzeugt; dessen Schlüssel bleibt im lokalen Server.');
 
+  aceLlmInitialized = false;
+  const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(noLmHealthResponse.status, 200);
+  const noLmHealth = await noLmHealthResponse.json();
+  assert.equal(noLmHealth.audioReady, true);
+  assert.equal(noLmHealth.llmReady, false);
+  assert.equal(noLmHealth.aceStep.llmModelStatus, 'not_initialized');
+  pass('DiT-Audio bleibt bereit, während der optionale 5Hz-LM-Status separat als nicht initialisiert erkannt wird.');
+
+  const missingLmSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'A song idea without lyrics', durationSeconds: 42 })
+  });
+  assert.equal(missingLmSong.status, 503);
+  assert.deepEqual(await missingLmSong.json(), {
+    ok: false,
+    code: 'acestep_5hz_lm_required_for_song_idea_without_lyrics'
+  });
+  assert.equal(aceReleaseCount, 0,
+    'Sample mode must be blocked before submitting a task when the 5Hz LM is unavailable.');
+
+  const explicitThinkingSong = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A song with explicit LM codes',
+      lyrics: '[Verse 1] A new morning',
+      durationSeconds: 42,
+      thinking: true
+    })
+  });
+  assert.equal(explicitThinkingSong.status, 503);
+  assert.deepEqual(await explicitThinkingSong.json(), {
+    ok: false,
+    code: 'acestep_5hz_lm_required_for_song_idea_without_lyrics'
+  });
+  assert.equal(aceReleaseCount, 0);
+  pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
+
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -223,6 +283,8 @@ try {
   assert.equal(lastAcePayload.vocal_language, 'de');
   assert.equal(lastAcePayload.audio_format, 'mp3');
   assert.equal(lastAcePayload.task_type, 'text2music');
+  assert.equal(lastAcePayload.thinking, false,
+    'User-provided lyrics must use the normal DiT path without requiring the optional 5Hz LM.');
   pass('Songgenerierung sendet echte Parameter, wartet auf Providerstatus 1 und liefert erst danach dekodierbare Audio-Bytes.');
 
   const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
