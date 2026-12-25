@@ -495,6 +495,43 @@ try {
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_music_ai_bridge_url_v1')),null,
     'The default loopback URL is not persisted as a credential or secret.');
   pass('Music Studio: lokale KI-Bridge ist sichtbar; Audio-/Lyrics-Schaltflächen bleiben bis zum echten Provider-Healthcheck gesperrt.');
+
+  let mockedBridgeHealth={
+    ok:false,code:'model_unavailable',provider:'ACE-Step 1.5',audioReady:false,lyricsReady:false,
+    model:'acestep-v15-not-loaded',
+    aceStep:{modelStatus:'requested_model_unavailable',availableModels:['acestep-v15-turbo']}
+  };
+  await page.route('http://127.0.0.1:8787/health',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    return route.fulfill({
+      status:mockedBridgeHealth.audioReady||mockedBridgeHealth.lyricsReady?200:503,
+      headers,contentType:'application/json',body:JSON.stringify(mockedBridgeHealth)
+    });
+  });
+  await localMusicConnection.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht geladen: acestep-v15-not-loaded'));
+  pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
+
+  mockedBridgeHealth={
+    ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,lyricsReady:false,
+    model:'acestep-v15-turbo',lyricsConfigured:true,lyricsModel:'haldo-lyrics-not-loaded',
+    lyricsModelStatus:'requested_model_unavailable',availableLyricsModels:['haldo-writer-basic'],
+    aceStep:{modelStatus:'ready',availableModels:['acestep-v15-turbo']}
+  };
+  await musicRoot.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht verfügbar: haldo-lyrics-not-loaded'));
+  pass('Music Studio meldet einen fehlenden Lyrics-Modellnamen präzise, während Audio-KI unabhängig verbunden bleibt.');
+  await page.unroute('http://127.0.0.1:8787/health');
+
   const liveMusicWorld=musicRoot.locator('[data-live-production-world="music"]');
   await liveMusicWorld.waitFor({state:'visible'});
   assert.equal(await liveMusicWorld.locator('[data-hldp-role-card]').count(),6,
