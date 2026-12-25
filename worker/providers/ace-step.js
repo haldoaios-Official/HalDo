@@ -167,7 +167,8 @@ export function buildAceStepRequest(input) {
   }
 
   const body = {
-    thinking: request.thinking !== false,
+    // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
+    thinking: request.thinking === true,
     vocal_language: language.code,
     audio_format: "mp3",
     audio_duration: durationSeconds,
