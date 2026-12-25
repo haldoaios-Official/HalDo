@@ -122,7 +122,7 @@ Der offizielle API-Server weist ausdrücklich auf eine In-Memory-Queue und In-Me
 - GPU-Kompatibilität: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/GPU_COMPATIBILITY.md
 - API-Server-Hinweis zur In-Memory-Queue / workers=1: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py
 
-ACE-Step 1.5 bleibt ein Kandidat, kein in HalDo eingebundener oder laufender Dienst. Diese Prüfung ist eine Architekturgrundlage, keine Deployment- oder Qualitätsfreigabe.
+ACE-Step 1.5 ist über den gemeinsamen Provideradapter in HalDo eingebunden. Ein laufender lokaler Modellserver ist davon getrennt: Auf dem Zielrechner ist er noch nicht nachweislich installiert, gestartet oder mit geladenem Modell geprüft. Diese Recherche ist keine Deployment- oder Qualitätsfreigabe.
 ## 5. Vorhandene Worker-Grenze – fail-closed (19.12.2026)
 
 Der Cloudflare-Worker enthält nun die getrennten Routen:
