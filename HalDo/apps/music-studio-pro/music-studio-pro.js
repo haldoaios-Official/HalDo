@@ -16,6 +16,8 @@
     {id:'piano',name:'Piano Roll',kind:'synth',color:'#60a5fa',vol:.48,pan:0}
   ];
   var MAX_SONG_DURATION_SECONDS = 600;
+  var WAV_EXPORT_CHUNK_SECONDS = 12;
+  var WAV_EXPORT_PRE_ROLL_SECONDS = 3.5;
   var MIN_ARRANGEMENT_BARS = 8;
   var MAX_ARRANGEMENT_BARS = 64;
   var ARRANGEMENT_BAR_STEP = 8;
@@ -1082,7 +1084,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           TRACKS.forEach(function(t){out+='<div class="hdms-label" style="color:'+t.color+'">'+t.name+'</div>';for(var j=0;j<16;j++){var on=state.tracks[t.id].steps[j];out+='<button class="hdms-step '+(on?'on':'')+'" style="--step:'+t.color+'" data-track="'+t.id+'" data-step="'+j+'" aria-label="'+esc(t.name)+' Schritt '+(j+1)+'" aria-pressed="'+on+'"></button>'; }});
           out+='</div></div></div>';
         }else if(tab==='arrangement'){
-          out+='<div class="hdms-card"><b>Arrangement-Timeline · '+state.arrangement.length+' Takte</b><div class="hdms-muted">Die Timeline wächst in 8-Takt-Schritten bis auf 64 Takte. Leere Takte bleiben still. Wiedergabe und MIDI/WAV-Export verwenden alle angezeigten Takte. Der WAV-Mixdown bleibt aus Speicherschutzgründen auf 180 Sekunden begrenzt.</div><div class="hdms-row" style="margin-top:10px"><span class="hdms-muted" id="hdms-arrangement-length">'+state.arrangement.length+' / '+MAX_ARRANGEMENT_BARS+' Takte</span><button class="hdms-btn" id="hdms-arrangement-add-bars" '+(state.arrangement.length>=MAX_ARRANGEMENT_BARS?'disabled':'')+'>＋ 8 Takte hinzufügen</button><button class="hdms-btn" id="hdms-arrangement-remove-bars" '+(!arrangementTailIsEmpty()?'disabled':'')+'>− 8 leere Takte entfernen</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px">';
+          out+='<div class="hdms-card"><b>Arrangement-Timeline · '+state.arrangement.length+' Takte</b><div class="hdms-muted">Die Timeline wächst in 8-Takt-Schritten bis auf 64 Takte. Leere Takte bleiben still. Wiedergabe und MIDI/WAV-Export verwenden alle angezeigten Takte. WAV wird in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf gerendert und unterstützt bis zu 10 Minuten.</div><div class="hdms-row" style="margin-top:10px"><span class="hdms-muted" id="hdms-arrangement-length">'+state.arrangement.length+' / '+MAX_ARRANGEMENT_BARS+' Takte</span><button class="hdms-btn" id="hdms-arrangement-add-bars" '+(state.arrangement.length>=MAX_ARRANGEMENT_BARS?'disabled':'')+'>＋ 8 Takte hinzufügen</button><button class="hdms-btn" id="hdms-arrangement-remove-bars" '+(!arrangementTailIsEmpty()?'disabled':'')+'>− 8 leere Takte entfernen</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px">';
           for(var bar=0;bar<state.arrangement.length;bar++){var selectedId=state.arrangement[bar]||'';out+='<label class="hdms-card" style="margin:0;padding:9px"><b>Takt '+(bar+1)+'</b><select class="hdms-number" data-arrangement-bar="'+bar+'" style="width:100%;margin-top:7px"><option value="">— Stille —</option>';state.patterns.forEach(function(p){out+='<option value="'+esc(p.id)+'" '+(p.id===selectedId?'selected':'')+'>'+esc(p.name)+'</option>';});out+='</select></label>';}
           out+='</div><div class="hdms-card"><b>Audio-Clips · '+state.audioClips.length+'</b><div class="hdms-muted">Importierte Audiodateien werden an der gewählten Taktposition in Echtzeit und im WAV-Export verwendet.</div>';
           if(!state.audioClips.length)out+='<div class="hdms-muted">Noch keine Audio-Clips. Importiere eine Datei im Tab „Audio-Dateien“ und füge sie dort zum Arrangement hinzu.</div>';
@@ -1104,23 +1106,23 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           TRACKS.forEach(function(t){var x=state.tracks[t.id];out+='<div class="hdms-mixrow"><b style="color:'+t.color+'">'+t.name+'</b><label class="hdms-muted">VOL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(x.vol*100)+'" data-vol="'+t.id+'"></label><label class="hdms-muted">PAN<input class="hdms-input" type="range" min="-100" max="100" value="'+Math.round(x.pan*100)+'" data-pan="'+t.id+'"></label><div><button class="hdms-btn '+(x.mute?'active':'')+'" data-mute="'+t.id+'">M</button><button class="hdms-btn '+(x.solo?'active':'')+'" data-solo="'+t.id+'">S</button></div></div>';});
           out+='</div>';
         }else{
-          out+='<div class="hdms-card"><b>Master-Kanal</b><div class="hdms-mixrow"><b>Master</b><label class="hdms-muted">LEVEL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.master*100)+'" data-master></label><span></span><span></span></div><div class="hdms-mixrow"><b>Reverb</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.reverb*100)+'" data-reverb></label><span></span><span></span></div><div class="hdms-mixrow"><b>Delay</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.delay*100)+'" data-delay></label><span></span><span></span></div><div class="hdms-muted">WAV-Export rendert alle angezeigten Arrangement-Takte einschließlich der gewählten Patterns und Piano-Noten (maximal 180 Sekunden). MIDI exportiert die Noten des vollständigen Arrangements als Standard-MIDI-Datei.</div><button class="hdms-btn active" id="hdms-export" style="margin-top:12px;width:100%">⬇ WAV exportieren</button><button class="hdms-btn" id="hdms-midi-export" style="margin-top:8px;width:100%">⬇ MIDI-Datei exportieren</button></div>';
+          out+='<div class="hdms-card"><b>Master-Kanal</b><div class="hdms-mixrow"><b>Master</b><label class="hdms-muted">LEVEL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.master*100)+'" data-master></label><span></span><span></span></div><div class="hdms-mixrow"><b>Reverb</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.reverb*100)+'" data-reverb></label><span></span><span></span></div><div class="hdms-mixrow"><b>Delay</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.delay*100)+'" data-delay></label><span></span><span></span></div><div class="hdms-muted">WAV-Export rendert alle angezeigten Arrangement-Takte einschließlich der gewählten Patterns und Piano-Noten bis zu 10 Minuten in speicherschonenden 12-Sekunden-Segmenten. MIDI exportiert die Noten des vollständigen Arrangements als Standard-MIDI-Datei.</div><button class="hdms-btn active" id="hdms-export" style="margin-top:12px;width:100%">⬇ WAV exportieren</button><button class="hdms-btn" id="hdms-midi-export" style="margin-top:8px;width:100%">⬇ MIDI-Datei exportieren</button></div>';
         }
         panel.innerHTML=out;
         if(tab==='song')panel.querySelectorAll('[data-song-field]').forEach(function(el){
           if(!el.id)el.id=root.id+'-song-'+el.getAttribute('data-song-field');
         });
       }
-      function makeGraph(ctx){
+      function makeGraph(ctx,reverbTemplate){
         var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),tracks={};
         master.gain.value=state.master;analyser.fftSize=128;
         var ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.35),ctx.sampleRate);
-        for(var c=0;c<2;c++){var data=ir.getChannelData(c);for(var n=0;n<data.length;n++)data[n]=(Math.random()*2-1)*Math.pow(1-n/data.length,2.4);}
+        for(var c=0;c<2;c++){var data=ir.getChannelData(c);if(reverbTemplate&&reverbTemplate.numberOfChannels>=2&&reverbTemplate.length===ir.length)data.set(reverbTemplate.getChannelData(c));else for(var n=0;n<data.length;n++)data[n]=(Math.random()*2-1)*Math.pow(1-n/data.length,2.4);}
         reverb.buffer=ir;delay.delayTime.value=.27;delayFb.gain.value=.24;delayWet.gain.value=state.delay;revWet.gain.value=state.reverb;
         delay.connect(delayFb);delayFb.connect(delay);delay.connect(delayWet);delayWet.connect(master);reverb.connect(revWet);revWet.connect(master);
         master.connect(analyser);analyser.connect(ctx.destination);
         TRACKS.forEach(function(t){var input=ctx.createGain(),pan=ctx.createStereoPanner(),gain=ctx.createGain(),sendR=ctx.createGain(),sendD=ctx.createGain();input.connect(pan);pan.connect(gain);gain.connect(master);pan.connect(sendR);sendR.connect(reverb);pan.connect(sendD);sendD.connect(delay);tracks[t.id]={input:input,pan:pan,gain:gain,sendR:sendR,sendD:sendD};});
-        return {master:master,analyser:analyser,tracks:tracks,ctx:ctx,revWet:revWet,delayWet:delayWet};
+        return {master:master,analyser:analyser,tracks:tracks,ctx:ctx,revWet:revWet,delayWet:delayWet,reverbImpulse:ir};
       }
       function syncGraph(g,source,at){var tracks=(source&&source.tracks)||state.tracks,when=at==null?g.ctx.currentTime:at;g.master.gain.setTargetAtTime(state.master,when,.015);g.revWet.gain.setTargetAtTime(state.reverb,when,.015);g.delayWet.gain.setTargetAtTime(state.delay,when,.015);var live=activeTracks(tracks);TRACKS.forEach(function(t){var x=tracks[t.id],n=g.tracks[t.id];n.gain.gain.setTargetAtTime(live.indexOf(t)>=0?1:0,when,.005);n.pan.pan.setTargetAtTime(x.pan,when,.005);n.sendR.gain.setTargetAtTime(x.sendR == null ? 0.35 : x.sendR,when,.005);n.sendD.gain.setTargetAtTime(x.sendD == null ? 0.35 : x.sendD,when,.005);});}
       function midi(n){return 440*Math.pow(2,(n-69)/12);}
@@ -1194,6 +1196,19 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           var source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();source.buffer=buffer;gain.gain.value=clip.gain;pan.pan.value=clip.pan;source.connect(gain);gain.connect(pan);pan.connect(g.master);var start=Math.max(0,Math.min(buffer.duration-0.01,Number(clip.trimStart)||0)),end=Math.max(start+0.01,Math.min(buffer.duration,Number(clip.trimEnd)||buffer.duration));source.start(when,start,end-start);
         });
       }
+      function scheduleAudioClipsInRange(ctx,g,rangeStart,rangeEnd,barSeconds){
+        state.audioClips.forEach(function(clip){
+          var buffer=audioClipBuffers[clip.assetId];if(!buffer)throw new Error('Audio-Clip konnte nicht geladen werden: '+clip.assetId);
+          var clipStart=Math.max(0,Number(clip.bar)||0)*barSeconds;
+          var trimStart=Math.max(0,Math.min(buffer.duration-0.01,Number(clip.trimStart)||0));
+          var trimEnd=Math.max(trimStart+0.01,Math.min(buffer.duration,Number(clip.trimEnd)||buffer.duration));
+          var clipEnd=clipStart+(trimEnd-trimStart),activeStart=Math.max(rangeStart,clipStart),activeEnd=Math.min(rangeEnd,clipEnd);
+          if(activeEnd<=activeStart)return;
+          var source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+          source.buffer=buffer;gain.gain.value=clip.gain;pan.pan.value=clip.pan;source.connect(gain);gain.connect(pan);pan.connect(g.master);
+          source.start(Math.max(0,activeStart-rangeStart),trimStart+(activeStart-clipStart),activeEnd-activeStart);
+        });
+      }
       function getArrangementDurationSeconds(){
         var barSeconds=60/state.bpm*4,duration=barSeconds*state.arrangement.length;
         state.audioClips.forEach(function(clip){
@@ -1242,26 +1257,54 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         function draw(){if(!playing||!graph)return;raf=requestAnimationFrame(draw);var canvas=root.querySelector('#hdms-viz');if(!canvas)return;var c=canvas.getContext('2d'),arr=new Uint8Array(graph.analyser.frequencyBinCount);graph.analyser.getByteFrequencyData(arr);c.clearRect(0,0,canvas.width,canvas.height);var w=canvas.width/arr.length;for(var i=0;i<arr.length;i++){var h=arr[i]/255*canvas.height;c.fillStyle='#22d3ee';c.fillRect(i*w,canvas.height-h,Math.max(1,w-2),h);}}
         draw();say('Arrangement läuft · '+state.bpm+' BPM · '+(longForm?(arrangementDuration/60).toFixed(1)+' Minuten Langform':arrangementBars+' Takte'));
       }
-      function renderExportGraph(ctx){
-        var g=makeGraph(ctx);syncGraph(g);return g;
+      function renderExportGraph(ctx,reverbTemplate){
+        var g=makeGraph(ctx,reverbTemplate);syncGraph(g);return g;
       }
       async function exportWav(){
         var btn=root.querySelector('#hdms-export');if(!btn)return;btn.disabled=true;btn.textContent='Rendere WAV…';
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','rendering',{detail:'Der vorhandene Arrangement-Mix wird als WAV gerendert.'});
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','rendering',{detail:'Der Arrangement-Mix wird in speicherschonenden Segmenten gerendert.'});
         try{
           var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('OfflineAudioContext wird nicht unterstützt.');
           var renderDuration=getArrangementDurationSeconds();
-          if(renderDuration>180.05)throw new Error('Der Arrangement-Mixdown ist länger als 180 Sekunden. Nutze „Originaldatei“ im Audio-Tab für den vollständigen Langform-Song.');
-          var arrangementBars=state.arrangement.length;
-          var stepDur=60/state.bpm/4,total=Math.max(stepDur*16*arrangementBars,renderDuration),renderBars=Math.max(arrangementBars,Math.ceil(total/(stepDur*16))),rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
-          await loadAudioClipBuffers(ctx);
-          for(var bar=0;bar<renderBars;bar++){var pattern=bar<arrangementBars?patternById(state.arrangement[bar]):null;if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);if(bar<arrangementBars)scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
-          var buffer=await ctx.startRendering(),channels=buffer.numberOfChannels,length=buffer.length,dataSize=length*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
-          function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+          if(renderDuration>MAX_SONG_DURATION_SECONDS+0.05)throw new Error('Der Arrangement-Mixdown ist länger als 10 Minuten. Bitte kürze die Timeline oder die Audio-Clips.');
+          var arrangementBars=state.arrangement.length,stepDur=60/state.bpm/4,barSeconds=stepDur*16;
+          var total=Math.max(barSeconds*arrangementBars,renderDuration)+.8,rate=44100,totalFrames=Math.ceil(total*rate),channels=2,dataSize=totalFrames*channels*2;
+          if(dataSize>0xFFFFFFFF-36)throw new Error('Der WAV-Export überschreitet die Dateigröße des PCM-WAV-Formats.');
+          var header=new ArrayBuffer(44),v=new DataView(header);
+          function str(o,value){for(var i=0;i<value.length;i++)v.setUint8(o+i,value.charCodeAt(i));}
           str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);
-          var ch=[];for(var c=0;c<channels;c++)ch.push(buffer.getChannelData(c));var off=44;for(var n=0;n<length;n++)for(var cc=0;cc<channels;cc++){var sample=Math.max(-1,Math.min(1,ch[cc][n]));v.setInt16(off,sample<0?sample*32768:sample*32767,true);off+=2;}
-          download('HalDo-Music-Studio-'+state.bpm+'BPM.wav',new Blob([ab],{type:'audio/wav'}));say('WAV erfolgreich gerendert und exportiert.');
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','exported',{detail:'Der WAV-Mixdown wurde erfolgreich erstellt.'});
+          var fileParts=[header],chunkFrames=Math.floor(WAV_EXPORT_CHUNK_SECONDS*rate),chunkCount=Math.ceil(totalFrames/chunkFrames),reverbTemplate=null,buffersLoaded=false;
+          for(var chunkIndex=0,chunkStartFrame=0;chunkStartFrame<totalFrames;chunkIndex++,chunkStartFrame+=chunkFrames){
+            var frames=Math.min(chunkFrames,totalFrames-chunkStartFrame),renderStartFrame=Math.max(0,chunkStartFrame-Math.ceil(WAV_EXPORT_PRE_ROLL_SECONDS*rate));
+            var renderFrameCount=chunkStartFrame+frames-renderStartFrame,renderStartSeconds=renderStartFrame/rate,renderEndSeconds=(chunkStartFrame+frames)/rate;
+            var ctx=new Offline(channels,renderFrameCount,rate),g=renderExportGraph(ctx,reverbTemplate);
+            if(!reverbTemplate)reverbTemplate=g.reverbImpulse;
+            if(!buffersLoaded){await loadAudioClipBuffers(ctx);buffersLoaded=true;}
+            for(var bar=0;bar<arrangementBars;bar++){
+              var pattern=patternById(state.arrangement[bar]);if(!pattern)continue;
+              var barStart=bar*barSeconds;if(barStart>=renderEndSeconds)break;
+              for(var i=0;i<16;i++){
+                var eventSeconds=barStart+i*stepDur;
+                if(eventSeconds<renderStartSeconds||eventSeconds>=renderEndSeconds)continue;
+                schedule(ctx,g,i,eventSeconds-renderStartSeconds,pattern);
+              }
+            }
+            scheduleAudioClipsInRange(ctx,g,renderStartSeconds,renderEndSeconds,barSeconds);
+            var buffer=await ctx.startRendering(),sourceOffsetFrames=chunkStartFrame-renderStartFrame,pcm=new ArrayBuffer(frames*channels*2),pcmView=new DataView(pcm),channelData=[];
+            for(var c=0;c<channels;c++)channelData.push(buffer.getChannelData(c));
+            for(var sampleIndex=0;sampleIndex<frames;sampleIndex++){
+              var sourceIndex=sourceOffsetFrames+sampleIndex,writeOffset=sampleIndex*channels*2;
+              for(var channelIndex=0;channelIndex<channels;channelIndex++){
+                var sample=Math.max(-1,Math.min(1,channelData[channelIndex][sourceIndex]));
+                pcmView.setInt16(writeOffset+channelIndex*2,sample<0?sample*32768:sample*32767,true);
+              }
+            }
+            fileParts.push(pcm);
+            btn.textContent='WAV '+Math.round((chunkIndex+1)/chunkCount*100)+' %';
+            if(chunkIndex+1<chunkCount){say('WAV-Export: Abschnitt '+(chunkIndex+1)+'/'+chunkCount+' gerendert …');await new Promise(function(resolve){setTimeout(resolve,0);});}
+          }
+          download('HalDo-Music-Studio-'+state.bpm+'BPM.wav',new Blob(fileParts,{type:'audio/wav'}));say('WAV erfolgreich gerendert und exportiert ('+(total/60).toFixed(1)+' Minuten).');
+          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','exported',{detail:'Der WAV-Mixdown wurde vollständig in Segmenten gerendert und exportiert.'});
         }catch(e){say('Exportfehler: '+e.message);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'WAV-Export fehlgeschlagen: '+String(e&&e.message||e)});}finally{btn.disabled=false;btn.textContent='⬇ WAV exportieren';}
       }
       function exportMidi(){
