@@ -258,6 +258,29 @@ try {
     await unavailableModelBridge.close();
   }
 
+  const unavailableLyricsBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    aceStepApiKey: 'ace-test-key',
+    lyricsBaseUrl: lyricsBase + '/v1',
+    lyricsModel: 'haldo-model-that-is-not-loaded',
+    lyricsApiKey: 'lyrics-test-key',
+    allowedOrigins: [origin],
+    timeoutMs: 5000
+  });
+  const unavailableLyricsBase = await listen(unavailableLyricsBridge.server);
+  try {
+    const unavailableLyricsResponse = await fetch(unavailableLyricsBase + '/health', { headers: { Origin: origin } });
+    assert.equal(unavailableLyricsResponse.status, 200);
+    const unavailableLyricsHealth = await unavailableLyricsResponse.json();
+    assert.equal(unavailableLyricsHealth.audioReady, true);
+    assert.equal(unavailableLyricsHealth.lyricsReady, false);
+    assert.equal(unavailableLyricsHealth.lyricsModelStatus, 'requested_model_unavailable');
+    assert.deepEqual(unavailableLyricsHealth.availableLyricsModels, ['haldo-test-writer']);
+    pass('Lyrics-Dienst wird nur freigegeben, wenn das konfigurierte Modell in /models vorhanden ist; Audio bleibt davon unabhängig.');
+  } finally {
+    await unavailableLyricsBridge.close();
+  }
+
   const unconfigured = createHalDoMusicBridgeServer({
     aceStepBaseUrl: aceBase,
     allowedOrigins: [origin],
