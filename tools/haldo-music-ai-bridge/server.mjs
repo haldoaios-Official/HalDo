@@ -135,7 +135,6 @@ function createHalDoMusicBridgeServer(options = {}) {
 
   async function health() {
     let serverHealthy = false;
-    let audioReady = false;
     let aceStep = null;
     const aceHeaders = { ...(aceStepApiKey ? { Authorization: 'Bearer ' + aceStepApiKey } : {}) };
     try {
@@ -151,18 +150,27 @@ function createHalDoMusicBridgeServer(options = {}) {
           serverHealthy = true;
           aceStep = {
             status: safeString(detail.status, 80, 'available'),
-            version: safeString(detail.version, 80)
+            version: safeString(detail.version, 80),
+            modelsInitialized: typeof detail.models_initialized === 'boolean' ? detail.models_initialized : null,
+            loadedModel: safeString(detail.loaded_model, 120),
+            llmInitialized: detail.llm_initialized === true,
+            loadedLmModel: safeString(detail.loaded_lm_model, 120)
           };
         }
       }
     } catch {}
 
-    // /health only confirms that the HTTP service responds. Do not enable
-    // audio generation until ACE-Step also reports at least one available
-    // DiT model and, when configured, the requested model is in that list.
+    // A successful HTTP health response is not enough: a DiT checkpoint may
+    // exist on disk but not be loaded into the active handler.
     let modelStatus = serverHealthy ? 'model_list_unavailable' : 'server_unavailable';
     let availableModels = [];
+    let loadedModels = [];
     let defaultModel = '';
+    let modelListHasLoadState = false;
+    let llmReady = !!(aceStep && aceStep.llmInitialized);
+    let llmModelStatus = llmReady ? 'ready' : 'not_initialized';
+    let availableLmModels = [];
+    let loadedLmModel = aceStep ? aceStep.loadedLmModel : '';
     if (serverHealthy) {
       try {
         const response = await fetchImpl(aceStepBase + '/v1/models', {
@@ -179,15 +187,45 @@ function createHalDoMusicBridgeServer(options = {}) {
             availableModels = models.map(item => typeof item === 'string'
               ? safeString(item, 120)
               : safeString(item && (item.name || item.id), 120)).filter(Boolean);
+            modelListHasLoadState = models.some(item => item && typeof item === 'object' && typeof item.is_loaded === 'boolean');
+            loadedModels = models.filter(item => item && typeof item === 'object' && item.is_loaded === true)
+              .map(item => safeString(item.name || item.id, 120)).filter(Boolean);
             defaultModel = safeString(detail.default_model || detail.defaultModel, 120);
+
+            const selectedModel = model || defaultModel || (aceStep && aceStep.loadedModel) || loadedModels[0] || '';
             if (!availableModels.length) {
               modelStatus = 'no_models_available';
             } else if (model && !availableModels.includes(model)) {
               modelStatus = 'requested_model_unavailable';
-            } else {
+            } else if (modelListHasLoadState) {
+              if (selectedModel && loadedModels.includes(selectedModel)) {
+                modelStatus = 'ready';
+                audioReady = true;
+              } else {
+                modelStatus = 'model_not_loaded';
+              }
+            } else if (aceStep && aceStep.modelsInitialized === true &&
+                       aceStep.loadedModel && (!model || aceStep.loadedModel === model)) {
               modelStatus = 'ready';
               audioReady = true;
+              loadedModels = [aceStep.loadedModel];
+            } else if (aceStep && aceStep.modelsInitialized === false) {
+              modelStatus = 'model_not_loaded';
+            } else {
+              modelStatus = 'model_load_state_unavailable';
             }
+
+            const lmModels = Array.isArray(detail.lm_models) ? detail.lm_models : [];
+            availableLmModels = lmModels.map(item => typeof item === 'string'
+              ? safeString(item, 120)
+              : safeString(item && (item.name || item.id), 120)).filter(Boolean);
+            const loadedLmModels = lmModels.filter(item => item && typeof item === 'object' && item.is_loaded === true)
+              .map(item => safeString(item.name || item.id, 120)).filter(Boolean);
+            loadedLmModel = safeString(detail.loaded_lm_model, 120) || loadedLmModel ||
+              loadedLmModels[0] || '';
+            llmReady = detail.llm_initialized === true || !!(aceStep && aceStep.llmInitialized);
+            if (loadedLmModels.length && !loadedLmModel) loadedLmModel = loadedLmModels[0];
+            llmModelStatus = llmReady ? 'ready' : availableLmModels.length ? 'not_initialized' : 'no_lm_model_available';
           }
         }
       } catch {}
@@ -195,7 +233,12 @@ function createHalDoMusicBridgeServer(options = {}) {
     if (aceStep) {
       aceStep.modelStatus = modelStatus;
       aceStep.availableModels = availableModels.slice(0, 20);
+      aceStep.loadedModels = loadedModels.slice(0, 20);
       aceStep.defaultModel = defaultModel || null;
+      aceStep.llmModelStatus = llmModelStatus;
+      aceStep.availableLmModels = availableLmModels.slice(0, 20);
+      aceStep.llmReady = llmReady;
+      aceStep.loadedLmModel = loadedLmModel || null;
     }
 
     const lyricsConfigured = !!(lyricsBase && lyricsModel);
@@ -230,6 +273,10 @@ function createHalDoMusicBridgeServer(options = {}) {
       code: audioReady && lyricsReady ? 'connected' : audioReady ? 'audio_connected' : lyricsReady ? 'lyrics_connected' : serverHealthy ? 'model_unavailable' : 'providers_unavailable',
       provider: 'ACE-Step 1.5',
       audioReady,
+      llmReady,
+      llmModelStatus,
+      availableLmModels: availableLmModels.slice(0, 20),
+      loadedLmModel: loadedLmModel || null,
       lyricsReady,
       lyricsConfigured,
       lyricsModelStatus,
