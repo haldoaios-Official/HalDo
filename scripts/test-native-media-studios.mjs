@@ -1199,13 +1199,15 @@ try {
 
   // A user must be able to cancel the local generation request without closing
   // the Studio, including while another editor tab is active.
-  await page.evaluate(() => {
+  await page.evaluate(base64 => {
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     const services=window.HalDoServices||{};
     const service=services.musicLocal||services.music;
     if(!service)throw new Error('Der Test-Musikdienst fehlt für den Cancel-Test.');
     window.__haldoCancelOriginalMusicLocal=services.musicLocal;
     window.__haldoCancelOriginalMusic=services.music;
     window.__haldoCancelOriginalGenerateSong=service.generateSong;
+    window.__haldoCancelAudioBlob=new Blob([bytes],{type:'audio/wav'});
     window.__haldoCancelAudioStarted=false;
     window.__haldoCancelAudioSignal=null;
     window.__haldoResolveCancelAudio=null;
@@ -1264,7 +1266,7 @@ try {
   await page.evaluate(()=>{
     if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
     window.__haldoResolveCancelAudio({
-      audioBlob:new Blob([Uint8Array.from([82,73,70,70,36,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,68,172,0,0,136,88,1,0,2,0,16,0,100,97,116,97,0,0,0,0])],{type:'audio/wav'}),
+      audioBlob:window.__haldoCancelAudioBlob,
       fileName:'HalDo-Cancelled-Late-Result.wav'
     });
   });
@@ -1301,6 +1303,7 @@ try {
     delete window.__haldoCancelOriginalMusicLocal;
     delete window.__haldoCancelOriginalMusic;
     delete window.__haldoCancelOriginalGenerateSong;
+    delete window.__haldoCancelAudioBlob;
     delete window.__haldoCancelAudioStarted;
     delete window.__haldoCancelAudioSignal;
     delete window.__haldoResolveCancelAudio;
