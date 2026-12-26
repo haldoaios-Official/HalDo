@@ -1113,10 +1113,17 @@ try {
   });
   pass('Music Studio: ein echter localStorage-Quota-Fehler wird angezeigt und der letzte bestätigte Projektstand bleibt erhalten.');
 
+  const musicRootForCleanup=await musicRoot.elementHandle();
   await page.locator('.win-pro[id="' + musicWindowId + '"] .wc-close').click();
   await musicRoot.waitFor({state:'detached'});
   await page.locator('.win-pro[id="' + musicWindowId + '"]').waitFor({state:'detached'});
-  pass('Music Studio: sein reales HalDo-Fenster kann geschlossen werden; die App-Ansicht wird entfernt.');
+  const clearListenerWasReleased=await musicRootForCleanup.evaluate(root=>
+    root.dataset.hdmsArrangementClearListenerActive==='false'
+  );
+  assert.equal(clearListenerWasReleased,true,
+    'Closing the Music Studio must remove its global arrangement-clear listener.');
+  await musicRootForCleanup.dispose();
+  pass('Music Studio: das Fenster schließt, seine Ansicht wird entfernt und der globale Arrangement-Listener wird freigegeben.');
 
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(() => window.HalDo.MusicStudio.open());
