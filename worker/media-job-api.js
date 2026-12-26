@@ -526,6 +526,16 @@ export async function createMusicSongJob(request, url, env, dependencies) {
     return fail(503, "backend_unavailable", { "Retry-After": "60" });
   }
 
+  // ACE-Step prompt-only sample mode depends on the separately installed 5Hz
+  // language-model add-on. Authored lyrics and instrumental requests use DiT
+  // and do not require that add-on. Treat readiness as an operator assertion:
+  // the flag must only be set after the model is installed and health-checked.
+  const needs5HzAddon = !payload.lyrics && payload.instrumental !== true &&
+    payload.voice !== "instrumental";
+  if (needs5HzAddon && env.ACE_STEP_5HZ_ADDON_READY !== "true") {
+    return fail(409, "ace_step_5hz_addon_not_ready");
+  }
+
   const estimatedCost = configuration.costPerSecond * payload.durationSeconds;
   if (!Number.isSafeInteger(estimatedCost) || estimatedCost > configuration.dailyBudget) {
     return fail(429, "tenant_daily_budget_exceeded");
