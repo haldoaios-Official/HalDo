@@ -71,7 +71,7 @@
       '<label class="hdvs-ai-wide" id="hdvs-ai-image-wrap" for="hdvs-ai-image" hidden>Referenzbild<input class="hdvs-in" id="hdvs-ai-image" type="file" accept="image/png,image/jpeg,image/webp"><span class="hdvs-muted">PNG, JPEG oder WebP · maximal 25 MiB</span></label>' +
       '<label class="hdvs-ai-wide" id="hdvs-ai-audio-wrap" for="hdvs-ai-audio" hidden>Referenzton / Musik<input class="hdvs-in" id="hdvs-ai-audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac"><span class="hdvs-muted">Audio-Datei · maximal 25 MiB</span></label>' +
       '<label class="hdvs-ai-wide" style="flex-direction:row;align-items:center"><input id="hdvs-ai-sync-audio" type="checkbox" checked> Synchronisiertes Audio erzeugen, sofern der Provider dies unterstützt</label></div>' +
-      '<div class="hdvs-row"><button class="hdvs-btn primary hdvs-ai-generate" id="hdvs-ai-generate" type="button" disabled>✨ KI-Video generieren</button></div>' +
+      '<div class="hdvs-row"><button class="hdvs-btn primary hdvs-ai-generate" id="hdvs-ai-generate" type="button" disabled>✨ KI-Video generieren</button><button class="hdvs-btn" id="hdvs-ai-cancel" type="button" hidden>■ Generierung abbrechen</button></div>' +
       '<div class="hdvs-ai-status" id="hdvs-ai-status" role="status" aria-live="polite">KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert, bis ein sicherer HalDo-Provider bereitsteht.</div>' +
       '<div class="hdvs-ai-note">Referenzdateien werden nur nach deinem Klick an den ausdrücklich verbundenen HalDo-Dienst übergeben. Anbieter-Schlüssel bleiben serverseitig. Der Provider muss den fertigen Clip liefern; ein Warteschlangen-Token gilt nicht als fertiges Video.</div></details>' +
       '<div class="hdvs-stage"><video id="hdvs-preview" aria-label="Videovorschau" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
@@ -101,6 +101,7 @@
       var exporting = false;
       var generatingVideo = false;
       var aiGenerationController = null;
+      var aiGenerationTask = null;
       var closed = false;
       var metadataSaveError = '';
       var observer = null;
@@ -157,7 +158,7 @@
         return field ? field.value : 'text-to-video';
       }
       function canGenerateAiVideo() {
-        if (closed || exporting || generatingVideo || clips.length >= MAX_CLIPS) return false;
+        if (closed || exporting || generatingVideo || aiGenerationController || clips.length >= MAX_CLIPS) return false;
         var api = getVideoAIService();
         if (!api) return false;
         var prompt = String(root.querySelector('#hdvs-ai-prompt')?.value || '').trim();
@@ -178,6 +179,7 @@
       }
       function updateAiControls() {
         var button = root.querySelector('#hdvs-ai-generate');
+        var cancelButton = root.querySelector('#hdvs-ai-cancel');
         var message = root.querySelector('#hdvs-ai-status');
         if (!button || !message) return;
         var api = getVideoAIService();
@@ -187,6 +189,7 @@
         var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
         button.disabled = !canGenerateAiVideo();
         button.textContent = generatingVideo ? 'KI erstellt …' : '✨ KI-Video generieren';
+        if(cancelButton)cancelButton.hidden=!generatingVideo;
         if (generatingVideo) message.textContent = 'Der KI-Provider arbeitet. Der Clip wird erst nach Rückgabe und Browser-Decodierung importiert.';
         else if (!api) message.textContent = 'KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert; HalDo zeigt keinen simulierten KI-Erfolg.';
         else if (!prompt) message.textContent = 'Beschreibe zuerst deine Szene.';
@@ -198,6 +201,10 @@
         else if (clips.length >= MAX_CLIPS) message.textContent = 'Das Projekt hat bereits die maximale Clip-Anzahl erreicht.';
         else message.textContent = 'KI-Provider bereit. Deine Angaben werden erst nach dem Klick übertragen.';
       }
+      function waitForAbortable(operationFactory,signal){return new Promise(function(resolve,reject){var settled=false;function cleanup(){if(signal)signal.removeEventListener('abort',onAbort);}function finish(error,value){if(settled)return;settled=true;cleanup();if(error)reject(error);else resolve(value);}function onAbort(){var error=new Error('Die lokale Video-Anfrage wurde abgebrochen.');error.name='AbortError';finish(error);}if(signal&&signal.aborted){onAbort();return;}if(signal)signal.addEventListener('abort',onAbort,{once:true});Promise.resolve().then(operationFactory).then(function(value){finish(null,value);},function(error){finish(error);});});}
+      function createVideoProductionTask(api){return H.LiveProductionWorld&&typeof H.LiveProductionWorld.createTask==='function'?H.LiveProductionWorld.createTask('video','video-generation',api):{taskId:'video-'+Date.now().toString(36),providerId:String(api&&(api.providerId||api.id||api.kind)||'connected-video-provider'),taskType:'video-generation',progress:null};}
+      function cancelAiVideo(){var controller=aiGenerationController,task=aiGenerationTask;if(!controller||controller.signal.aborted)return;controller.__haldoUserCancelled=true;try{controller.abort();}catch(error){}messageText('Lokale Video-Anfrage abgebrochen. Ein bereits gestarteter Providerauftrag kann serverseitig weiterlaufen; ein spätes Ergebnis wird nicht importiert.');if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','cancelled',Object.assign({},task||{},{detail:'Die lokale Video-Anfrage wurde vom Nutzer abgebrochen. Ein entfernter Providerjob kann weiterlaufen.'}));}
+      function publishVideoProviderAvailability(){var api=getVideoAIService();if(!H.LiveProductionWorld)return;if(!api)H.LiveProductionWorld.publish('video','not-configured',{detail:'Kein verbundener KI-Video-Provider. Import, Vorschau und lokaler Schnitt bleiben verfügbar.'});else H.LiveProductionWorld.publish('video','ready',{detail:'KI-Video-Provideradapter ist verbunden; noch läuft kein Produktionsauftrag.'});}
       async function normalizeGeneratedVideo(result, signal) {
         if (!result || typeof result !== 'object') throw new Error('Der KI-Provider hat kein Videoergebnis geliefert.');
         var blob = result.videoBlob instanceof Blob ? result.videoBlob : null;
@@ -246,7 +253,9 @@
         var audio = root.querySelector('#hdvs-ai-audio')?.files?.[0] || null;
         var controller = new AbortController();
         aiGenerationController = controller;
+        var task=aiGenerationTask=createVideoProductionTask(api);
         generatingVideo = true;
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','preparing',Object.assign({},task,{detail:'Szene, Referenzmedien und Provider werden vorbereitet.'}));
         updateAiControls();
         try {
           var request = {
@@ -260,8 +269,9 @@
             referenceAudio:mode === 'audio-to-video' ? audio : null,
             signal:controller.signal
           };
-          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','generating',{detail:mode + ' · ' + request.durationSeconds + ' Sekunden · ' + request.resolution});
-          var result = await api.generateVideo(request);
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','generating',Object.assign({},task,{detail:mode + ' · ' + request.durationSeconds + ' Sekunden · ' + request.resolution}));
+          var result = await waitForAbortable(function(){return api.generateVideo(request);},controller.signal);
+          if(result&&['queued','pending','waiting'].indexOf(String(result.status||'').toLowerCase())>=0){var queuedId=result.jobId||result.id||task.taskId;if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','queued',Object.assign({},task,{taskId:String(queuedId),detail:'Der Provider hat den Auftrag angenommen und in die Warteschlange gestellt. HalDo bietet für diesen Provider noch kein Status-Polling; ohne fertige Video-Bytes wird nichts importiert.'}));throw new Error('Der Provider hat nur einen Warteschlangen-Job zurückgegeben. Für diesen Provider ist noch kein Job-Polling angebunden; es wurden keine fertigen Video-Bytes geliefert.');}
           if (closed || controller.signal.aborted) return;
           var file = await normalizeGeneratedVideo(result, controller.signal);
           if (closed || controller.signal.aborted) return;
@@ -272,33 +282,24 @@
           selectedId = clip.id;
           renderClips();
           messageText('KI-Video erhalten. Browser-Decodierung und Timeline-Import laufen …');
-          probeFile(file, clip, {
-            onLoaded:function(loadedClip){
-              if (closed) return;
-              messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: ' + loadedClip.name);
-              if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:'KI-Video: ' + loadedClip.name});
-            },
-            onError:function(errorText){
-              var failedIndex=clips.indexOf(clip);
-              if(failedIndex>=0)clips.splice(failedIndex,1);
-              if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
-              if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: ' + errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','error',{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText});}
-            }
-          });
+          await new Promise(function(resolve,reject){probeFile(file,clip,{onLoaded:function(loadedClip){if(closed){resolve();return;}messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: '+loadedClip.name);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','completed',Object.assign({},task,{detail:'KI-Video erfolgreich decodiert und in die Timeline übernommen: '+loadedClip.name}));resolve();},onError:function(errorText){var failedIndex=clips.indexOf(clip);if(failedIndex>=0)clips.splice(failedIndex,1);if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: '+errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText}));}reject(new Error(errorText));}});});
         } catch (error) {
-          if (!closed && !controller.signal.aborted) {
+          if(!closed&&controller.signal.aborted&&controller.__haldoUserCancelled){messageText('Lokale Video-Anfrage abgebrochen. Ein spätes Provider-Ergebnis wird verworfen.');}
+          else if (!closed && !controller.signal.aborted) {
             var reason = String(error && error.message || error || 'Unbekannter Providerfehler');
             messageText('KI-Generierung fehlgeschlagen: ' + reason);
             say('KI-Video fehlgeschlagen: ' + reason);
-            if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','error',{detail:'KI-Video: ' + reason});
+            if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video: ' + reason}));
           }
         } finally {
           if (aiGenerationController === controller) aiGenerationController = null;
+          if(aiGenerationTask===task)aiGenerationTask=null;
           generatingVideo = false;
           if (!closed) {
             // Preserve a real success/error message written by the generation
             // workflow; only refresh the action's enabled/busy presentation.
-            var activeButton = root.querySelector('#hdvs-ai-generate');
+            var activeButton = root.querySelector('#hdvs-ai-generate'),cancelButton=root.querySelector('#hdvs-ai-cancel');
+            if(cancelButton)cancelButton.hidden=true;
             if (activeButton) {
               activeButton.disabled = !canGenerateAiVideo();
               activeButton.textContent = '✨ KI-Video generieren';
@@ -939,14 +940,17 @@
       var aiImageField = root.querySelector('#hdvs-ai-image');
       var aiAudioField = root.querySelector('#hdvs-ai-audio');
       var aiGenerateButton = root.querySelector('#hdvs-ai-generate');
-      function onVideoServicesChanged() { updateAiControls(); }
+      var aiCancelButton = root.querySelector('#hdvs-ai-cancel');
+      function onVideoServicesChanged() { if(!aiGenerationController)publishVideoProviderAvailability(); updateAiControls(); }
       aiModeField.addEventListener('change',function(){updateAiFields();updateAiControls();});
       aiPromptField.addEventListener('input',updateAiControls);
       aiImageField.addEventListener('change',updateAiControls);
       aiAudioField.addEventListener('change',updateAiControls);
       aiGenerateButton.addEventListener('click',generateAiVideo);
+      if(aiCancelButton)aiCancelButton.addEventListener('click',cancelAiVideo);
       window.addEventListener('haldo:services:changed',onVideoServicesChanged);
       updateAiFields();
+      publishVideoProviderAvailability();
       updateAiControls();
       root.querySelector('#hdvs-project-name').addEventListener('change', persist);
       root.querySelector('#hdvs-title-text').addEventListener('input', function () { updateOverlay(); persist(); });
@@ -1032,7 +1036,7 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
-            if (aiGenerationController) { var pendingVideoGeneration = aiGenerationController; try { pendingVideoGeneration.abort(); } catch (e) {} aiGenerationController = null; if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Die lokale Video-Anfrage wurde beim Schließen des Studios abgebrochen; ein bereits gestarteter Providerjob kann serverseitig weiterlaufen.'}); }
+            if (aiGenerationController) { var pendingVideoGeneration = aiGenerationController; try { pendingVideoGeneration.abort(); } catch (e) {} aiGenerationController = null; if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','interrupted',Object.assign({},aiGenerationTask||{},{detail:'Die lokale Video-Anfrage wurde beim Schließen des Studios unterbrochen; ein bereits gestarteter Providerjob kann serverseitig weiterlaufen.'})); }
             window.removeEventListener('haldo:services:changed', onVideoServicesChanged);
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
             stopPreview();
