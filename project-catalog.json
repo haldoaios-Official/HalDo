@@ -948,7 +948,7 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 10730
+      "size": 10766
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -6898,7 +6898,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23218
+      "size": 23324
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7528,7 +7528,7 @@
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 28203
+      "size": 28252
     },
     {
       "path": "worker/media-payload-crypto.js",
