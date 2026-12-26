@@ -340,6 +340,22 @@ try {
   await musicRoot.locator('#hdms-arrangement-clear').waitFor({state:'visible'});
   await musicRoot.locator('#hdms-bpm').fill('40');
   await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
+  await page.evaluate(rootId=>{
+    const root=document.getElementById(rootId);
+    const button=root?.querySelector('#hdms-arrangement-clear');
+    const trace=[];
+    window.__hdmsClearEventTrace=trace;
+    const nodes=[['window',window],['document',document],['root',root],['button',button]];
+    ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(type=>{
+      nodes.forEach(([label,node])=>{
+        if(!node||typeof node.addEventListener!=='function')return;
+        node.addEventListener(type,event=>{
+          trace.push(label+':'+type+':'+event.eventPhase+':'+(event.target?.id||event.target?.tagName||'unknown'));
+        },true);
+      });
+    });
+    if(!root||!button)throw new Error('Arrangement clear diagnostic target is missing before click.');
+  },musicRootId);
   await musicRoot.locator('#hdms-arrangement-clear').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Arrangement-Timeline geleert.'}).waitFor({timeout:3000}).catch(()=>{});
   const clearedTimelineDiagnostics=await page.evaluate(rootId=>{
@@ -351,6 +367,7 @@ try {
       ready:root?.getAttribute('data-hdms-ready')||null,
       clearDirectBound:root?.querySelector('#hdms-arrangement-clear')?.dataset.hdmsArrangementClearBound==='true',
       clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
+      clickEventTrace:window.__hdmsClearEventTrace||[],
       activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
       clearButton:(()=>{
         const button=root?.querySelector('#hdms-arrangement-clear');
