@@ -187,3 +187,13 @@ Die lokale Loopback-Bridge akzeptiert jetzt höchstens **einen aktiven Song-Audi
 Die Slot-Freigabe erfolgt in einem `finally`-Pfad, also auch bei ungültigem JSON, Modell-/Providerfehler, Timeout oder Abbruch. Das schützt vor parallelen Aufträgen aus mehreren Browserfenstern; die UI-Sperre allein wäre dafür kein ausreichender Schutz.
 
 **Grenze:** Der Zähler ist absichtlich pro lokalem Node-Prozess. Er ist weder ein mandantenfähiger Cloud-Quota-Dienst noch eine verteilte Sperre über mehrere Bridge-Prozesse oder Rechner. Für Hosted-Jobs bleibt ausschließlich die gemeinsame atomare D1-Job-/Outbox-Architektur zuständig. `scripts/test-haldo-music-ai-bridge.mjs` hält einen synthetischen ACE-Step-Submit künstlich offen und prüft, dass ein zweiter Request mit 429 stoppt, genau ein Providerjob angelegt wird und der erste Song weiterhin regulär als Audio-Bytes zurückkommt.
+
+## Lokale 5Hz-Modellinitialisierung: Parallelstarts blockiert (26.12.2026)
+
+Das Herunterladen und Initialisieren eines ACE-Step-5Hz-Language-Models ist ein speicher- und GPU-intensiver Vorgang. Die lokale Bridge erlaubt deshalb nur eine aktive Initialisierung pro Node-Prozess. Die Sperre greift vor dem Einlesen eines zweiten Request-Bodys und gilt über alle Tabs/Fenster, die dieselbe Loopback-Bridge verwenden.
+
+Ein paralleler `POST /api/music/language-model/init` erhält HTTP `429`, den stabilen Code `acestep_lm_initialization_in_progress` und `Retry-After: 10`; er löst keinen zweiten `/v1/init`-Aufruf gegen ACE-Step aus. Der lokale Browser-Adapter übersetzt den Status in einen verständlichen Hinweis, dass das Modell bereits in einem anderen HalDo-Fenster geladen wird.
+
+Die Slot-Freigabe erfolgt mit `finally`, auch wenn Body-Parsing, Modellinitialisierung, Healthcheck oder Provideraufruf fehlschlagen. Ein Erfolg wird weiterhin nur gemeldet, wenn ein anschließender Healthcheck exakt das gewünschte geladene 5Hz-Modell bestätigt.
+
+**Grenze:** Der Guard gilt pro Bridge-Prozess. Er ist keine verteilte Sperre zwischen mehreren lokalen Bridge-Prozessen, Windows-Benutzern oder Rechnern und ersetzt keine Cloud-Quota. `scripts/test-haldo-music-ai-bridge.mjs` verzögert den synthetischen ACE-Step-`/v1/init`-Aufruf und beweist, dass ein zweiter Browser-Request mit 429 abgewiesen wird, während der erste Init-Aufruf genau einmal erfolgreich verifiziert wird.
