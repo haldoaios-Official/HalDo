@@ -891,7 +891,7 @@ Die persönlichen Gesichtszüge aus den freigegebenen Referenzbildern sollen als
 
 ### Exakter Ist-Befund
 - Acht vorhandene Tracks: Kick, Snare, Hi-Hat, Bass, Chords, Lead, Vocal Synth und Piano Roll.
-- Sequencer, Piano Roll, Patternverwaltung, acht Takte Arrangement, Web Audio Wiedergabe, Track-Mixer und Master-Verarbeitung mit Delay/Reverb.
+- Sequencer, Piano Roll, Patternverwaltung, paginierte Arrangement-Timeline bis zu 600 tempoabhängigen Takten (10 Minuten), Web Audio Wiedergabe, Track-Mixer und Master-Verarbeitung mit Delay/Reverb.
 - Audio-Dateiimport in IndexedDB (UI-Limits: 20 MiB, 600 Sekunden je Asset) und Arrangement-Clips mit Trim, Gain und Pan.
 - WAV- und MIDI-Export; MIDI-Import wurde nicht nachgewiesen.
 - Projekt-JSON/ZIP mit echten Audiodateien, SHA-256 und Restore-/Rollbacktests ist implementiert.
