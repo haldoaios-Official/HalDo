@@ -410,7 +410,7 @@
       }
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab=state.selected==='song'?'song':'sequencer',arrangementPage=0,audio=null,graph=null,playing=false,generatedSongPerforming=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
+      var tab=state.selected==='song'?'song':'sequencer',arrangementPage=0,audio=null,graph=null,playing=false,generatedSongPerforming=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null,lyricsProductionTask=null,audioProductionTask=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -1676,7 +1676,24 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         }
         return '';
       }
+      function createProductionTask(studio,type,api){return H.LiveProductionWorld&&typeof H.LiveProductionWorld.createTask==='function'?H.LiveProductionWorld.createTask(studio,type,api):{taskId:studio+'-'+Date.now().toString(36),providerId:String(api&&(api.providerId||api.id||api.kind)||'connected-'+studio+'-provider'),taskType:type,progress:null};}
+      function waitForMusicProvider(operationFactory,signal){
+        return new Promise(function(resolve,reject){
+          var settled=false;
+          function cleanup(){if(signal)signal.removeEventListener('abort',onAbort);}
+          function finish(error,value){if(settled)return;settled=true;cleanup();if(error)reject(error);else resolve(value);}
+          function onAbort(){var error=new Error('Die lokale Musik-Anfrage wurde abgebrochen.');error.name='AbortError';finish(error);}
+          if(signal&&signal.aborted){onAbort();return;}
+          if(signal)signal.addEventListener('abort',onAbort,{once:true});
+          Promise.resolve().then(operationFactory).then(function(value){finish(null,value);},function(error){finish(error);});
+        });
+      }
+      function publishProductionTask(studio,phase,task,detail){if(H.LiveProductionWorld)H.LiveProductionWorld.publish(studio,phase,Object.assign({},task||{},{detail:detail}));}
+      function publishMusicProviderAvailability(){var api=getMusicService('generateSong'),status=api&&typeof api.getStatus==='function'?api.getStatus():null;if(!api)publishProductionTask('music','not-configured',null,'Kein verbundener KI-Audio-Provider. Lokaler Instrumental-Entwurf bleibt verfügbar.');else if(status&&status.audioReady===false)publishProductionTask('music','unavailable',null,String(status.message||'Die lokale Audio-KI ist erreichbar, aber das ausgewählte Audiomodell ist nicht bereit.'));else publishProductionTask('music','ready',null,'Musikstudio ist bereit; noch läuft kein Produktionsauftrag.');}
+      function syncSongLyricsGenerationControl(preserveLabel){var button=root.querySelector('#hdms-song-lyrics-generate');if(!button)return;var api=getMusicService('generateLyrics'),status=api&&typeof api.getStatus==='function'?api.getStatus():null,busy=!!audioGenerationController||!!lyricsGenerationController;button.disabled=busy||typeof api?.generateLyrics!=='function'||!!(status&&status.lyricsReady===false);if(!busy&&!preserveLabel)button.textContent='✨ Liedtext mit KI schreiben';}
+      function onMusicServicesChanged(){if(!audioGenerationController&&!lyricsGenerationController)publishMusicProviderAvailability();syncSongAudioGenerationControl();syncSongLyricsGenerationControl();}
       async function generateSongLyrics(){
+        if(audioGenerationController||lyricsGenerationController){say('Im Musikstudio läuft bereits ein KI-Produktionsauftrag. Bitte schließe ihn ab oder brich ihn zuerst ab.');return;}
         var api=getMusicService('generateLyrics');
         if(typeof api?.generateLyrics!=='function'){say('Kein KI-Lyrics-Dienst verbunden. Dein eigener Liedtext bleibt bearbeitbar.');return;}
         var payload=songPayload(),status=root.querySelector('#hdms-song-status'),button=root.querySelector('#hdms-song-lyrics-generate');
@@ -1686,11 +1703,14 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(!payload.prompt.trim()){say('Bitte zuerst eine Songidee beschreiben.');return;}
         if(button){button.disabled=true;button.textContent='KI schreibt …';}
         if(status)status.textContent='Der verbundene Lyrics-Dienst arbeitet …';
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Lyrics-Dienst wurde tatsächlich aufgerufen.'});
+        var task=lyricsProductionTask=createProductionTask('music','lyrics-generation',api);
+        publishProductionTask('music','preparing',task,'Songidee und verbundener Lyrics-Provider werden vorbereitet.');
         var controller=new AbortController();
         lyricsGenerationController=controller;
+        syncSongAudioGenerationControl(true);syncSongLyricsGenerationControl(true);
+        publishProductionTask('music','generating',task,'Der verbundene Lyrics-Dienst wurde tatsächlich aufgerufen.');
         try{
-          var result=await api.generateLyrics(Object.assign({},payload,{signal:controller.signal}));
+          var result=await waitForMusicProvider(function(){return api.generateLyrics(Object.assign({},payload,{signal:controller.signal}));},controller.signal);
           // A provider may resolve after the user closes the owning studio window.
           // Discard that late result instead of mutating or saving a closed project.
           if(closed||controller.signal.aborted)return;
@@ -1705,16 +1725,17 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           say(projectSaved
             ? 'KI-Liedtext übernommen und im Projekt gespeichert.'
             : 'KI-Liedtext empfangen, aber das Speichern ist fehlgeschlagen. Der Text bleibt im offenen Editor; bitte exportiere das Projekt.');
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music',projectSaved?'ready':'error',{detail:projectSaved?'Der verbundene Lyrics-Dienst hat Text geliefert und der Projektstand wurde gespeichert.':'Lyrics wurden empfangen, aber das Speichern des Projektstands ist fehlgeschlagen.'});
+          publishProductionTask('music',projectSaved?'completed':'failed',task,projectSaved?'Der verbundene Lyrics-Dienst hat Text geliefert und der Projektstand wurde gespeichert.':'Lyrics wurden empfangen, aber das Speichern des Projektstands ist fehlgeschlagen.');
         }catch(error){
           if(closed||controller.signal.aborted)return;
           if(status)status.textContent='Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error)});
+          publishProductionTask('music','failed',task,'Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
         }finally{
            if(lyricsGenerationController===controller)lyricsGenerationController=null;
+          if(lyricsProductionTask===task)lyricsProductionTask=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-lyrics-generate'),activeApi=getMusicService('generateLyrics'),activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateLyrics!=='function'||!!(activeStatus&&activeStatus.lyricsReady===false);activeButton.textContent='✨ Liedtext mit KI schreiben';}
+            syncSongLyricsGenerationControl();syncSongAudioGenerationControl(true);
           }
         }
       }
@@ -1740,7 +1761,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         var status=root.querySelector('#hdms-song-status');
         if(status)status.textContent=songGenerationCancelledMessage;
         setSongGenerationBanner(songGenerationCancelledMessage,false);
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die Song-Anfrage wurde lokal abgebrochen. Ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'});
+        publishProductionTask('music','cancelled',audioProductionTask,'Die lokale Song-Anfrage wurde abgebrochen. Ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.');
       }
       async function generateSongAudio(){
         if(audioGenerationController){
@@ -1748,6 +1769,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           setSongGenerationBanner(alreadyAborted?songGenerationCancelledMessage:'Eine Songgenerierung läuft bereits. Du kannst sie oben im Musikstudio abbrechen.',!alreadyAborted);
           return;
         }
+        if(lyricsGenerationController){say('Der KI-Liedtext wird noch erstellt. Bitte warte auf den Abschluss, bevor du Song-Audio startest.');return;}
         var api=getMusicService('generateSong');
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
@@ -1761,14 +1783,17 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
         if(!payload.prompt.trim()&&!payload.lyrics.trim()){say('Bitte eine Songidee oder einen Liedtext eingeben.');return;}
         if(payload.creationMode==='lyrics-to-song'&&!payload.lyrics.trim()){say('Für „Eigener Text zu Song“ bitte zuerst deinen Liedtext eingeben. Für „Beschreibung zu Song“ genügt deine Songidee.');return;}
+        var task=audioProductionTask=createProductionTask('music','audio-generation',api);
         if(button){button.disabled=true;button.textContent='Song wird generiert …';}
         if(status)status.textContent='Der verbundene Musikdienst generiert '+(payload.durationSeconds/60).toFixed(1)+' Minuten Audio. Die Erzeugung kann mehrere Minuten dauern; das Fenster bitte geöffnet lassen.';
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','generating',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
+        publishProductionTask('music','preparing',task,'Songdaten und verbundener Audio-Provider werden vorbereitet.');
         var controller=new AbortController();
         audioGenerationController=controller;
+        syncSongLyricsGenerationControl(true);syncSongAudioGenerationControl(true);
+        publishProductionTask('music','generating',task,'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.');
         setSongGenerationBanner('Song wird generiert. Du kannst die lokale Anfrage jederzeit abbrechen; ein bereits gestarteter ACE-Step-Job kann auf dem Modellserver weiterlaufen.',true);
         try{
-          var result=await api.generateSong(Object.assign({},payload,{signal:controller.signal}));
+          var result=await waitForMusicProvider(function(){return api.generateSong(Object.assign({},payload,{signal:controller.signal}));},controller.signal);
           // Ignore delayed provider responses once the owning window has closed.
           if(closed||controller.signal.aborted)return;
           var blob=result&& (result.audioBlob||result.audio);
@@ -1823,12 +1848,12 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           var projectSaved=save();render();bind();
           if(projectSaved){
             say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
-            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','ready',{detail:'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.'});
+            publishProductionTask('music','completed',task,'Generierte Audio-Datei wurde decodiert, lokal gespeichert und ins Arrangement übernommen.');
           }else{
             var metadataSaveMessage='Audio wurde ins Arrangement importiert, aber der KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden. Bitte exportiere dein Projekt.';
             var currentStatus=root.querySelector('#hdms-status');
             if(currentStatus)currentStatus.textContent=metadataSaveMessage;
-            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.'});
+            publishProductionTask('music','failed',task,'Der Audio-Clip wurde importiert; der zusätzliche KI-Produktionsstatus konnte nicht gespeichert werden. Projekt bitte exportieren.');
           }
         }catch(error){
           if(closed)return;
@@ -1843,33 +1868,40 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           var generationErrorMessage='Song-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           if(status)status.textContent=generationErrorMessage;
           say(generationErrorMessage);
-          if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','error',{detail:generationErrorMessage});
+          publishProductionTask('music','failed',task,generationErrorMessage);
         }finally{
            if(audioGenerationController===controller)audioGenerationController=null;
+          if(audioProductionTask===task)audioProductionTask=null;
           if(controller.__haldoUserCancelled){
             setSongGenerationBanner(songGenerationCancelledMessage,false);
           }else{
             setSongGenerationBanner('',false);
           }
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-generate'),activeApi=getMusicService('generateSong'),activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
+            var activeButton=root.querySelector('#hdms-song-generate');if(activeButton)activeButton.textContent='🎵 Song-Audio generieren';
+            syncSongAudioGenerationControl(true);syncSongLyricsGenerationControl();
           }
         }
       }
-      function syncSongAudioGenerationControl(){
+      function syncSongAudioGenerationControl(preserveStatus){
         var button=root.querySelector('#hdms-song-generate');
         if(!button)return;
         var api=getMusicService('generateSong');
         var status=api&&typeof api.getStatus==='function'?api.getStatus():null;
         var draft=state.songDraft||cleanSongDraft(null);
-        var canGenerate=!audioGenerationController&&canGenerateSongAudio(api,draft,status);
+        var busy=!!audioGenerationController||!!lyricsGenerationController;
+        var canGenerate=!busy&&canGenerateSongAudio(api,draft,status);
         var note=songAudioReadinessMessage(api,draft,status);
         button.disabled=!canGenerate;
         button.title=note;
         var message=root.querySelector('#hdms-song-status');
-        if(message&&note)message.textContent=note;
-        else if(message&&!canGenerate)message.textContent='Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.';
-        else if(message&&canGenerate)message.textContent='KI-Audio-Generator bereit.';
+        if(message&&!preserveStatus){
+          if(lyricsGenerationController)message.textContent='Der verbundene KI-Lyrics-Dienst erstellt gerade deinen Liedtext.';
+          else if(audioGenerationController)message.textContent='Der verbundene Musikdienst generiert gerade dein Audio.';
+          else if(note)message.textContent=note;
+          else if(!canGenerate)message.textContent='Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.';
+          else message.textContent='KI-Audio-Generator bereit.';
+        }
       }
       function bind(){
         var musicAiCheck=panel.querySelector('[data-music-ai-check]');
@@ -1897,7 +1929,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
             if(detail)detail.textContent=String(error&&error.message||error);
             say('Music AI Verbindung: '+String(error&&error.message||error));
           }finally{
-            render();bind();
+            render();bind();publishMusicProviderAvailability();
           }
         });
         var loadLanguageModelButton=panel.querySelector('[data-music-ai-lm-load]');
@@ -2122,10 +2154,12 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         TRACKS.forEach(function(t){state.tracks[t.id].steps.fill(false);(patterns[t.id]||[]).forEach(function(i){state.tracks[t.id].steps[i]=true;});});save();render();bind();say('Groove-Vorlage erstellt. Passe sie im Sequencer an.');
       });
       render();bind();
+      publishMusicProviderAvailability();
+      window.addEventListener('haldo:services:changed',onMusicServicesChanged);
       /* Expose readiness only after the first real render and all UI event handlers are bound. */
       root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController){var pendingAudioGeneration=audioGenerationController;try{pendingAudioGeneration.abort();}catch(error){}if(!pendingAudioGeneration.__haldoUserCancelled&&H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die lokale Song-Anfrage wurde beim Schließen des Studios abgebrochen; ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'});}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController){var pendingLyricsGeneration=lyricsGenerationController;try{pendingLyricsGeneration.abort();}catch(error){}if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','interrupted',Object.assign({},lyricsProductionTask||{},{detail:'Die lokale Lyrics-Anfrage wurde beim Schließen des Studios unterbrochen.'}));}if(audioGenerationController){var pendingAudioGeneration=audioGenerationController;try{pendingAudioGeneration.abort();}catch(error){}if(!pendingAudioGeneration.__haldoUserCancelled&&H.LiveProductionWorld)H.LiveProductionWorld.publish('music','interrupted',Object.assign({},audioProductionTask||{},{detail:'Die lokale Song-Anfrage wurde beim Schließen des Studios unterbrochen; ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'}));}window.removeEventListener('haldo:services:changed',onMusicServicesChanged);cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};

@@ -143,9 +143,26 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  // Wait until the studio has completed its delayed first render and published provider readiness.
+  await page.waitForFunction(root => root && root.getAttribute('data-hdms-ready') === 'true', await musicRoot.elementHandle());
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
-  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
+  const initialMusicProviderState=await page.evaluate(()=>{
+    const services=window.HalDoServices||{};
+    const unified=services.music;
+    const local=services.musicLocal;
+    const api=unified&&unified!==local&&typeof unified.generateSong==='function'
+      ?unified
+      :local&&typeof local.generateSong==='function'?local
+      :unified&&typeof unified.generateSong==='function'?unified:null;
+    const status=api&&typeof api.getStatus==='function'?api.getStatus():null;
+    return {connected:!!api,audioReady:status?.audioReady};
+  });
+  const expectedInitialMusicPhase=!initialMusicProviderState.connected
+    ?'not-configured'
+    :initialMusicProviderState.audioReady===false?'unavailable':'ready';
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),expectedInitialMusicPhase,
+    'The Music Live Stage must reflect the provider actually registered in this native test harness.');
   const musicPersonaButtons=musicWorld.locator('[data-hldp-persona]');
   assert.equal(await musicPersonaButtons.count(),6,'Music Live Stage must expose AI, KI, Jarvis, Cyborg, Robot and Hologramm.');
   const personaPhotoPaths={ai:'assets/avatars/personal/haldo-portrait.webp',ki:'assets/avatars/personal/haldo-side-profile.webp',jarvis:'assets/avatars/personal/haldo-selfie.webp',cyborg:'assets/avatars/personal/haldo-three-quarter-profile.webp',robot:'assets/avatars/personal/haldo-three-quarter-profile.webp',hologram:'assets/avatars/personal/haldo-portrait.webp'};
@@ -953,6 +970,7 @@ try {
     };
     window.__haldoLocalFallbackCalls=[];
     window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:localFallbackService,music:testMusicService});
+    window.dispatchEvent(new Event('haldo:services:changed'));
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
@@ -1008,6 +1026,12 @@ try {
   assert.equal(generatedLyricsDraft.lastMode,'ai-lyrics',
     'A successfully generated Lyrics draft must retain ai-lyrics after cleanSongDraft validation and persistence.');
   const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
+  const lyricProviderAudit=await page.evaluate(()=>{
+    const call=window.__haldoSongServiceCalls.find(item=>item.kind==='lyrics');
+    return {provider:call.provider,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted};
+  });
+  assert.deepEqual(lyricProviderAudit,{provider:'unified',hasAbortSignal:true,aborted:false},
+    'Lyrics generation must call the unified provider with its live AbortSignal rather than the local fallback.');
   assert.equal(lyricPayload.language,'ku-kmr');
   assert.equal(lyricPayload.genre,'ezidi');
   assert.equal(lyricPayload.voice,'duet');
@@ -1021,6 +1045,83 @@ try {
   assert.equal(lyricPayload.regionalFormProfile.providerPolicy,'protected-cultural-review');
   assert.ok(lyricPayload.instrumentProfiles.some(profile=>profile.id==='tembur'&&profile.culture.includes('Êzîdî')));
   assert.ok(lyricPayload.instruments.includes('tembur'));
+
+  // The shared Live Production World carries one active task per studio. Do not
+  // allow Lyrics and Audio provider requests to overlap and overwrite each other's
+  // task identity or terminal phase.
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    window.__haldoConcurrencyOriginalLyrics=service.generateLyrics;
+    window.__haldoConcurrencyOriginalSong=service.generateSong;
+    service.generateLyrics=payload=>new Promise(resolve=>{
+      window.__haldoConcurrencyResolveLyrics=async()=>{
+        resolve(await window.__haldoConcurrencyOriginalLyrics(payload));
+      };
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveLyrics==='function');
+  const activeLyricsTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(activeLyricsTask.phase,'generating');
+  assert.equal(activeLyricsTask.taskType,'lyrics-generation');
+  assert.ok(activeLyricsTask.taskId);
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isDisabled(),true,
+    'An active Lyrics task must disable Audio generation so the shared stage cannot lose its task reference.');
+  const callsWhileLyricsBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('#hdms-song-generate').dispatchEvent('click');
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsWhileLyricsBusy,
+    'A programmatic click must not start Audio while Lyrics owns the shared production stage.');
+  await page.evaluate(()=>window.__haldoConcurrencyResolveLyrics());
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  const completedLyricsTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(completedLyricsTask.phase,'completed');
+  assert.equal(completedLyricsTask.taskType,'lyrics-generation');
+  assert.equal(completedLyricsTask.taskId,activeLyricsTask.taskId);
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true,
+    'Audio generation must become available again after Lyrics completes.');
+
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    service.generateSong=payload=>new Promise(resolve=>{
+      window.__haldoConcurrencyResolveSong=async()=>{
+        resolve(await window.__haldoConcurrencyOriginalSong(payload));
+      };
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveSong==='function');
+  const activeAudioTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(activeAudioTask.phase,'generating');
+  assert.equal(activeAudioTask.taskType,'audio-generation');
+  assert.ok(activeAudioTask.taskId);
+  assert.notEqual(activeAudioTask.taskId,activeLyricsTask.taskId);
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'An active Audio task must disable Lyrics generation so the shared stage cannot lose its task reference.');
+  const callsWhileAudioBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').dispatchEvent('click');
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsWhileAudioBusy,
+    'A programmatic click must not start Lyrics while Audio owns the shared production stage.');
+  await page.evaluate(()=>window.__haldoConcurrencyResolveSong());
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  const completedAudioTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(completedAudioTask.phase,'completed');
+  assert.equal(completedAudioTask.taskType,'audio-generation');
+  assert.equal(completedAudioTask.taskId,activeAudioTask.taskId);
+  // Successful AI audio intentionally opens the Arrangement tab. Return to
+  // Song Studio before asserting the Lyrics control has recovered.
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  const resumedLyricsButton=reopenedWithAudio.locator('#hdms-song-lyrics-generate');
+  await resumedLyricsButton.waitFor({state:'attached'});
+  assert.equal(await resumedLyricsButton.isEnabled(),true,
+    'Lyrics generation must become available again after Audio completes and Song Studio is reopened.');
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    service.generateLyrics=window.__haldoConcurrencyOriginalLyrics;
+    service.generateSong=window.__haldoConcurrencyOriginalSong;
+    window.__haldoSongServiceCalls.length=0;
+  });
+  pass('Music Studio: Lyrics and Audio provider tasks are serialized; both shared task states keep their identity and controls recover after completion.');
+
   await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
   await reopenedWithAudio.locator('[data-song-field="lyrics"]').fill('');
   await reopenedWithAudio.locator('#hdms-song-generate').click();
@@ -1033,14 +1134,15 @@ try {
     clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length,
     matchingGeneratedClip:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.some(clip=>clip.assetId===window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId)
   }));
-  assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  assert.deepEqual(generatedSongState.calls,['audio'],
+    'The provider call log is reset after the dedicated Lyrics/Audio serialization regression, so this generation must contribute exactly one audio call.');
   assert.deepEqual(await page.evaluate(()=>window.__haldoLocalFallbackCalls),[],
     'When the unified HalDo music service implements a capability, the local bridge must not shadow it.');
-  assert.deepEqual(await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>call.provider)),['unified','unified'],
-    'Both Lyrics and audio requests must use the unified music service when it provides those capabilities.');
+  assert.deepEqual(await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>call.provider)),['unified'],
+    'The generated audio request must use the unified music service rather than the local fallback.');
   const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
-  assert.deepEqual(providerSignalAudit,[{kind:'lyrics',hasAbortSignal:true,aborted:false},{kind:'audio',hasAbortSignal:true,aborted:false}],
-    'Both real Music Studio provider contracts must receive a live AbortSignal during generation.');
+  assert.deepEqual(providerSignalAudit,[{kind:'audio',hasAbortSignal:true,aborted:false}],
+    'The audio provider contract must receive a live AbortSignal during generation.');
   const audioPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='audio').payload);
   assert.equal(audioPayload.creationMode,'description-to-song');
   assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
@@ -1158,7 +1260,7 @@ try {
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
-  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='error');
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='failed');
   const afterAiMetadataWriteFailure=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length,lastMode:project.songDraft.lastMode};
@@ -1376,13 +1478,6 @@ try {
   await generationBanner.filter({hasText:'ACE-Step-Job kann auf dem Modellserver weiterlaufen'}).waitFor();
   assert.equal(await generationCancelButton.isVisible(),false,
     'The cancel control must disappear after the local request has been cancelled.');
-  await page.evaluate(()=>{
-    if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
-    window.__haldoResolveCancelAudio({
-      audioBlob:window.__haldoCancelAudioBlob,
-      fileName:'HalDo-Cancelled-Late-Result.wav'
-    });
-  });
   await cancelAudioRoot.locator('[data-tab="song"]').click();
   const resumedGenerateButton=cancelAudioRoot.locator('#hdms-song-generate');
   await resumedGenerateButton.waitFor({state:'visible'});
@@ -1390,7 +1485,19 @@ try {
     const root=document.getElementById(rootId);
     const button=root&&root.querySelector('#hdms-song-generate');
     return !!(button&&!button.disabled);
-  },cancelAudioRootId,{timeout:10000});
+  },cancelAudioRootId,{timeout:5000});
+  assert.equal(await page.evaluate(()=>typeof window.__haldoResolveCancelAudio), 'function',
+    'The provider promise deliberately remains pending after cancellation; local controls must recover without waiting for it.');
+  await page.evaluate(()=>{
+    if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
+    window.__haldoResolveCancelAudio({
+      audioBlob:window.__haldoCancelAudioBlob,
+      fileName:'HalDo-Cancelled-Late-Result.wav'
+    });
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music').phase),'cancelled',
+    'A late provider result must not overwrite the cancelled shared production state.');
   const projectAfterManualCancel=await page.evaluate(()=>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
   const mediaCountAfterManualCancel=await page.evaluate(async()=>{
@@ -1909,9 +2016,15 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
+  await page.waitForFunction(root => root && root.getAttribute('data-hdvs-ready') === 'true', await videoRoot.elementHandle());
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
-  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
+  const initialVideoProviderConnected=await page.evaluate(()=>{
+    const api=window.HalDoServices&&window.HalDoServices.video;
+    return !!(api&&typeof api.generateVideo==='function');
+  });
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),initialVideoProviderConnected?'ready':'not-configured',
+    'The Video Live Stage must reflect whether the native test harness has registered a real video capability.');
   assert.equal(await videoWorld.locator('[data-hldp-persona]').count(),6,'Video Live Stage must expose the same six shared HalDo identities.');
   assert.equal(await videoWorld.locator('[data-hldp-persona="cyborg"] img').getAttribute('src'),'assets/avatars/personal/haldo-three-quarter-profile.webp');
   const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
