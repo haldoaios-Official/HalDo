@@ -1026,6 +1026,12 @@ try {
   assert.equal(generatedLyricsDraft.lastMode,'ai-lyrics',
     'A successfully generated Lyrics draft must retain ai-lyrics after cleanSongDraft validation and persistence.');
   const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
+  const lyricProviderAudit=await page.evaluate(()=>{
+    const call=window.__haldoSongServiceCalls.find(item=>item.kind==='lyrics');
+    return {provider:call.provider,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted};
+  });
+  assert.deepEqual(lyricProviderAudit,{provider:'unified',hasAbortSignal:true,aborted:false},
+    'Lyrics generation must call the unified provider with its live AbortSignal rather than the local fallback.');
   assert.equal(lyricPayload.language,'ku-kmr');
   assert.equal(lyricPayload.genre,'ezidi');
   assert.equal(lyricPayload.voice,'duet');
@@ -1128,14 +1134,15 @@ try {
     clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length,
     matchingGeneratedClip:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.some(clip=>clip.assetId===window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId)
   }));
-  assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  assert.deepEqual(generatedSongState.calls,['audio'],
+    'The provider call log is reset after the dedicated Lyrics/Audio serialization regression, so this generation must contribute exactly one audio call.');
   assert.deepEqual(await page.evaluate(()=>window.__haldoLocalFallbackCalls),[],
     'When the unified HalDo music service implements a capability, the local bridge must not shadow it.');
-  assert.deepEqual(await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>call.provider)),['unified','unified'],
-    'Both Lyrics and audio requests must use the unified music service when it provides those capabilities.');
+  assert.deepEqual(await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>call.provider)),['unified'],
+    'The generated audio request must use the unified music service rather than the local fallback.');
   const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
-  assert.deepEqual(providerSignalAudit,[{kind:'lyrics',hasAbortSignal:true,aborted:false},{kind:'audio',hasAbortSignal:true,aborted:false}],
-    'Both real Music Studio provider contracts must receive a live AbortSignal during generation.');
+  assert.deepEqual(providerSignalAudit,[{kind:'audio',hasAbortSignal:true,aborted:false}],
+    'The audio provider contract must receive a live AbortSignal during generation.');
   const audioPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='audio').payload);
   assert.equal(audioPayload.creationMode,'description-to-song');
   assert.equal(audioPayload.lyrics,'','Description-to-song must accept an empty lyrics field when the user supplies a song idea.');
