@@ -16,6 +16,7 @@ async function importSource(path) {
 }
 
 const api = await importSource("../worker/media-job-api.js");
+const aceStepProvider = await importSource("../worker/providers/ace-step.js");
 const payloadCrypto = await importSource("../worker/media-payload-crypto.js");
 const csrfToken = "C".repeat(43);
 const cookieToken = "S".repeat(43);
@@ -561,4 +562,56 @@ const idempotencyHeaders = {
   console.log("PASS protected cultural-form approval is checked against server-owned policy, not browser claims.");
 }
 
-console.log("HalDo authenticated Music job API: 13/13 contract groups passed.");
+// 14. The provider adapter independently enforces protected forms and profile identity.
+{
+  const protectedNames = {
+    qewl: "Qewl / Qawl · sakrale Hymne",
+    beyt: "Beyt · sakrale poetische Form",
+    semah: "Semah",
+    gnawa: "Gnawa"
+  };
+  for (const [formId, formName] of Object.entries(protectedNames)) {
+    assert.throws(() => aceStepProvider.buildAceStepRequest({
+      prompt: "Adapter-level protected cultural form test",
+      lyrics: "User-supplied test lyrics",
+      durationSeconds: 60,
+      regionalForm: formId,
+      regionalFormName: formName,
+      culturalReviewRequired: false,
+      culturalApprovalForm: ""
+    }), error => error.code === "protected_cultural_form_approval_required",
+    formId + " must be protected even when a caller omits the review flag.");
+  }
+
+  assert.throws(() => aceStepProvider.buildAceStepRequest({
+    prompt: "Mismatched regional profile test",
+    lyrics: "User-supplied test lyrics",
+    durationSeconds: 60,
+    regionalForm: "none",
+    regionalFormProfile: { id: "qewl", name: protectedNames.qewl },
+    regionalFormName: "Keine besondere regionale Form"
+  }), error => error.code === "regional_form_profile_mismatch");
+
+  assert.throws(() => aceStepProvider.buildAceStepRequest({
+    prompt: "Mismatched protected display name test",
+    lyrics: "User-supplied test lyrics",
+    durationSeconds: 60,
+    regionalForm: "none",
+    regionalFormName: protectedNames.qewl
+  }), error => error.code === "protected_cultural_form_mismatch");
+
+  const approved = aceStepProvider.buildAceStepRequest({
+    prompt: "Reviewed protected form test",
+    lyrics: "User-supplied test lyrics",
+    durationSeconds: 60,
+    regionalForm: "qewl",
+    regionalFormName: protectedNames.qewl,
+    regionalFormProfile: { id: "qewl", name: protectedNames.qewl },
+    culturalReviewRequired: true,
+    culturalApprovalForm: "qewl"
+  });
+  assert.equal(approved.body.lyrics, "User-supplied test lyrics");
+  console.log("PASS provider-level cultural safeguards reject unapproved sacred forms and mismatched profiles.");
+}
+
+console.log("HalDo authenticated Music job API: 14/14 contract groups passed.");
