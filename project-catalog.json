@@ -6891,7 +6891,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 28240
+      "size": 29731
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7514,7 +7514,7 @@
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 46619
+      "size": 46657
     },
     {
       "path": "worker/media-payload-crypto.js",
