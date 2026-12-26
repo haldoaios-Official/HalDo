@@ -180,7 +180,7 @@ try {
   ]);
   const labelsMatch = liveWorldSource.match(/var labels=\{([^;]+);/);
   assert.ok(labelsMatch,'Shared Live Production World must expose a phase-label contract.');
-  const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/([A-Za-z][A-Za-z0-9_-]*)\s*:/g),match=>match[1]));
+  const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/(?:'([^']+)'|"([^"]+)"|([A-Za-z][A-Za-z0-9_-]*))\s*:/g),match=>match[1]||match[2]||match[3]));
   const publishedPhases = [
     ...Array.from(musicSource.matchAll(/publishProductionTask\(\s*['"]music['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1]),
     ...[musicSource,videoSource].flatMap(source=>Array.from(source.matchAll(/LiveProductionWorld\.publish\(\s*['"](?:music|video)['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1]))
