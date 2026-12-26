@@ -345,6 +345,22 @@ try {
     const button=root?.querySelector('#hdms-arrangement-clear');
     const trace=[];
     window.__hdmsClearEventTrace=trace;
+    const stopTrace=[];
+    window.__hdmsClearStopTrace=stopTrace;
+    const originalStop=Event.prototype.stopPropagation;
+    const originalImmediateStop=Event.prototype.stopImmediatePropagation;
+    Event.prototype.stopPropagation=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'stopPropagation',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalStop.call(this);
+    };
+    Event.prototype.stopImmediatePropagation=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'stopImmediatePropagation',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalImmediateStop.call(this);
+    };
     const nodes=[['window',window],['document',document],['root',root],['button',button]];
     ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(type=>{
       nodes.forEach(([label,node])=>{
@@ -368,6 +384,7 @@ try {
       clearDirectBound:root?.querySelector('#hdms-arrangement-clear')?.dataset.hdmsArrangementClearBound==='true',
       clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
       clickEventTrace:window.__hdmsClearEventTrace||[],
+      propagationStopTrace:window.__hdmsClearStopTrace||[],
       activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
       clearButton:(()=>{
         const button=root?.querySelector('#hdms-arrangement-clear');
