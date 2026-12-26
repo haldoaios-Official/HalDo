@@ -35,6 +35,7 @@ let aceLlmInitialized = true;
 let aceInitCount = 0;
 let lastAceInitPayload = null;
 let aceInitShouldSucceed = true;
+let aceInitDelayMs = 0;
 let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
@@ -80,6 +81,9 @@ const aceServer = http.createServer(async (request, response) => {
         lastAceInitPayload.lm_model_path === 'acestep-5Hz-lm-0.6B' &&
         lastAceInitPayload.model === 'acestep-v15-turbo') {
       aceLlmInitialized = true;
+    }
+    if (aceInitDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, aceInitDelayMs));
     }
     return json(response, {
       code: 200,
@@ -410,8 +414,51 @@ try {
   assert.equal(aceInitCount, 1, 'Loading an already initialized 5Hz model must not trigger another expensive initialization.');
   pass('5Hz-Modell wird über den offiziellen /v1/init-Endpunkt geladen, mit serverseitigem Schlüssel geschützt und anschließend per Healthcheck verifiziert.');
 
+  // Simulate a slow model download/init. A second browser window must be
+  // rejected before it can start another expensive /v1/init request.
+  aceLlmInitialized = false;
+  aceInitDelayMs = 1200;
+  const initCountBeforeParallel = aceInitCount;
+  let firstParallelInit;
+  try {
+    firstParallelInit = fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    const deadline = Date.now() + 3000;
+    while (aceInitCount === initCountBeforeParallel && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(aceInitCount, initCountBeforeParallel + 1,
+      'The first 5Hz request must reach ACE-Step and hold the initialization slot.');
+    const duplicateInit = await fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    assert.equal(duplicateInit.status, 429);
+    assert.deepEqual(await duplicateInit.json(), {
+      ok: false, code: 'acestep_lm_initialization_in_progress'
+    });
+    assert.equal(duplicateInit.headers.get('retry-after'), '10');
+    assert.equal(aceInitCount, initCountBeforeParallel + 1,
+      'A parallel request must not reach ACE-Step /v1/init.');
+    const firstInitResponse = await firstParallelInit;
+    assert.equal(firstInitResponse.status, 200);
+    const firstInitResult = await firstInitResponse.json();
+    assert.equal(firstInitResult.ok, true);
+    assert.equal(firstInitResult.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+    assert.equal(aceInitCount, initCountBeforeParallel + 1);
+    pass('Die lokale Bridge verhindert parallele 5Hz-Modellinitialisierung; ein zweiter Browser-Request erhält 429 ohne zusätzlichen /v1/init-Aufruf.');
+  } finally {
+    aceInitDelayMs = 0;
+    if (firstParallelInit) await firstParallelInit;
+  }
+
   aceLlmInitialized = false;
   aceInitShouldSucceed = false;
+  const initCountBeforeUnverified = aceInitCount;
   const unverifiedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -419,7 +466,7 @@ try {
   });
   assert.equal(unverifiedLmResponse.status, 502);
   assert.deepEqual(await unverifiedLmResponse.json(), { ok: false, code: 'acestep_lm_initialization_unverified' });
-  assert.equal(aceInitCount, 2);
+  assert.equal(aceInitCount, initCountBeforeUnverified + 1);
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;
   pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
