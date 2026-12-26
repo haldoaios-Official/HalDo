@@ -6880,12 +6880,12 @@
       "size": 28400
     },
     {
-      "path": "scripts/test-native-media-studios-main-shell.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 132234
-    },
+        "path": "scripts/test-native-media-studios-main-shell.mjs",
+        "type": "JavaScript-Modul",
+        "area": "Tests und Entwicklungswerkzeuge",
+        "status": "quality-tooling",
+        "size": 132285
+      },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
