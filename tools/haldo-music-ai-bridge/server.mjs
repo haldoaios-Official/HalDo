@@ -131,6 +131,9 @@ export function createHalDoMusicBridgeServer(options = {}) {
   // One local model job at a time across every tab/window. The UI guard is
   // not a resource boundary because other tabs can call this loopback API.
   let songGenerationActive = false;
+  // Loading a 5Hz model can download large weights and consume substantial
+  // RAM/VRAM. Enforce one initialization across all local browser windows.
+  let languageModelInitializationActive = false;
   const aceStepProvider = createAceStepProvider({
     ACE_STEP_API_URL: aceStepBase,
     ACE_STEP_API_KEY: aceStepApiKey,
@@ -527,22 +530,34 @@ export function createHalDoMusicBridgeServer(options = {}) {
       return json(response, status.ok ? 200 : 503, status, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
     }
     if (path === '/api/music/language-model/init' && request.method === 'POST') {
-      const input = await readJsonBody(request);
-      const abortController = new AbortController();
-      request.on('aborted', () => abortController.abort());
-      response.on('close', () => {
-        if (!response.writableEnded) abortController.abort();
-      });
+      if (languageModelInitializationActive) {
+        return json(response, 429, { ok: false, code: 'acestep_lm_initialization_in_progress' }, {
+          'Retry-After': '10',
+          'Access-Control-Allow-Origin': origin,
+          'Vary': 'Origin'
+        });
+      }
+      languageModelInitializationActive = true;
       try {
-        const initialized = await initializeLanguageModel(input, abortController.signal);
-        return json(response, 200, initialized, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
-      } catch (error) {
-        if (response.writableEnded || response.destroyed) return;
-        const status = Number(error?.status) || 502;
-        return json(response, status, {
-          ok: false,
-          code: safeString(error?.message, 120, 'acestep_lm_initialization_failed')
-        }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        const input = await readJsonBody(request);
+        const abortController = new AbortController();
+        request.on('aborted', () => abortController.abort());
+        response.on('close', () => {
+          if (!response.writableEnded) abortController.abort();
+        });
+        try {
+          const initialized = await initializeLanguageModel(input, abortController.signal);
+          return json(response, 200, initialized, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        } catch (error) {
+          if (response.writableEnded || response.destroyed) return;
+          const status = Number(error?.status) || 502;
+          return json(response, status, {
+            ok: false,
+            code: safeString(error?.message, 120, 'acestep_lm_initialization_failed')
+          }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        }
+      } finally {
+        languageModelInitializationActive = false;
       }
     }
     if (path === '/api/music/lyrics' && request.method === 'POST') {
