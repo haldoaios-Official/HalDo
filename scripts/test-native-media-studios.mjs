@@ -1708,7 +1708,7 @@ try {
   });
   assert.equal(rejectedLateMove.bar,69,'A clip that would exceed ten minutes must roll back to its last valid position.');
   assert.equal(await lateClipInput.inputValue(),'70','The rejected UI edit must restore the previous visible bar value.');
-  assert.match(await reopenedWithAudio.locator('#hdms-status').innerText(),/10 Minuten verlängern/);
+  assert.match(await reopenedWithAudio.locator('#hdms-status').innerText(),/über 10 Minuten verlängern/);
   await reopenedWithAudio.locator('#hdms-arrangement-page-label').filter({hasText:/Takte 65–96 · Seite 3\/4/}).waitFor({timeout:5000});
   assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
 
