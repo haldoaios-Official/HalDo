@@ -719,9 +719,18 @@ try {
   // useful Studio status rather than exposing only an opaque HTTP error code.
   await page.route('http://127.0.0.1:8787/api/music/lyrics',async route=>{
     const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
     return route.fulfill({
       status:429,
-      headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'},
+      headers,
       contentType:'application/json',
       body:JSON.stringify({ok:false,code:'lyrics_generation_in_progress'})
     });
