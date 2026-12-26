@@ -381,6 +381,7 @@ async function loadProviderConnection(db, tenantId, userId, connectionId, now) {
       "AND pc.created_by_user_id = ? AND pc.provider_id = ? AND pc.capability_id = ? " +
       "AND m.member_role IN ('owner','admin','member') " +
       "AND pc.connection_status = 'verified' AND pc.revoked_at_ms IS NULL " +
+       "AND pc.last_tested_at_ms IS NOT NULL " +
       "AND pc.credential_kind = 'operator_secret' " +
       "AND pc.operator_secret_ref = 'ACE_STEP_API_KEY' " +
       "AND m.membership_status = 'active' AND t.tenant_status = 'active' " +
