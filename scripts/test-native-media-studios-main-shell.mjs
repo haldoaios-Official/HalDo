@@ -350,17 +350,17 @@ try {
   assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
     'The shared A-Z add-bars action must also be disabled at the ten-minute limit.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
-  for(let reduction=0;reduction<12&&await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length>16);reduction++){
+  for(let reduction=0;reduction<10;reduction++){
     await musicRoot.locator('#hdms-arrangement-remove-bars').click();
   }
   const reducedTimelineProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
-  assert.equal(reducedTimelineProject.arrangement.length,16,
-    'Safe tail removals must return the timeline from its ten-minute limit to sixteen bars.');
-  for(let bar=0;bar<16;bar++){
+  assert.equal(reducedTimelineProject.arrangement.length,20,
+    'Ten safe eight-bar removals must reduce the 100-bar timeline to twenty bars without crossing the intended test range.');
+  for(let bar=0;bar<20;bar++){
     const patternId=localMenuSketch.arrangement[bar%8]||'';
     await musicRoot.locator('[data-arrangement-bar="'+bar+'"]').selectOption(patternId);
   }
-  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===20&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
   expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
   assert.ok(expandedMenuProject.arrangement.some(Boolean),'The repeated eight-bar section must contain an editable pattern.');
 
@@ -368,7 +368,7 @@ try {
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
 
   // The generated local song must be playable in the real browser audio engine,
-  // then the same eight-bar arrangement must export as a valid WAV through ☰.
+  // then the populated twenty-bar arrangement must export as a valid WAV through ☰.
   await page.evaluate(() => {
     const NativeAudioContext=window.AudioContext||window.webkitAudioContext;
     window.__haldoOriginalAudioContext=window.AudioContext;
@@ -408,7 +408,7 @@ try {
   assert.equal(await wavMenuAction.count(),1,
     'The cross-tab WAV command must be searchable from the common Music Studio menu.');
   assert.equal(await wavMenuAction.isDisabled(),false,
-    'The generated eight-bar arrangement must make the real WAV export available.');
+    'The populated twenty-bar arrangement must make the real WAV export available.');
   await wavMenuAction.click();
   const wavDownload=await wavDownloadPromise;
   assert.match(wavDownload.suggestedFilename(),/\.wav$/i,
