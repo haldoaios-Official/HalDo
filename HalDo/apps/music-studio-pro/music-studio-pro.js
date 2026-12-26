@@ -1763,7 +1763,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         if(payload.creationMode==='lyrics-to-song'&&!payload.lyrics.trim()){say('Für „Eigener Text zu Song“ bitte zuerst deinen Liedtext eingeben. Für „Beschreibung zu Song“ genügt deine Songidee.');return;}
         if(button){button.disabled=true;button.textContent='Song wird generiert …';}
         if(status)status.textContent='Der verbundene Musikdienst generiert '+(payload.durationSeconds/60).toFixed(1)+' Minuten Audio. Die Erzeugung kann mehrere Minuten dauern; das Fenster bitte geöffnet lassen.';
-        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','composing',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
+        if(H.LiveProductionWorld)H.LiveProductionWorld.publish('music','generating',{detail:'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.'});
         var controller=new AbortController();
         audioGenerationController=controller;
         setSongGenerationBanner('Song wird generiert. Du kannst die lokale Anfrage jederzeit abbrechen; ein bereits gestarteter ACE-Step-Job kann auf dem Modellserver weiterlaufen.',true);
@@ -2125,7 +2125,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
       /* Expose readiness only after the first real render and all UI event handlers are bound. */
       root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController){var pendingAudioGeneration=audioGenerationController;try{pendingAudioGeneration.abort();}catch(error){}if(!pendingAudioGeneration.__haldoUserCancelled&&H.LiveProductionWorld)H.LiveProductionWorld.publish('music','stopped',{detail:'Die lokale Song-Anfrage wurde beim Schließen des Studios abgebrochen; ein bereits gestarteter Modelljob kann serverseitig weiterlaufen.'});}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};

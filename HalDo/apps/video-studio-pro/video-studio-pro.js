@@ -260,6 +260,7 @@
             referenceAudio:mode === 'audio-to-video' ? audio : null,
             signal:controller.signal
           };
+          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','generating',{detail:mode + ' · ' + request.durationSeconds + ' Sekunden · ' + request.resolution});
           var result = await api.generateVideo(request);
           if (closed || controller.signal.aborted) return;
           var file = await normalizeGeneratedVideo(result, controller.signal);
@@ -281,7 +282,7 @@
               var failedIndex=clips.indexOf(clip);
               if(failedIndex>=0)clips.splice(failedIndex,1);
               if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
-              if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: ' + errorText);}
+              if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: ' + errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','error',{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText});}
             }
           });
         } catch (error) {
@@ -1031,7 +1032,7 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
-            if (aiGenerationController) { try { aiGenerationController.abort(); } catch (e) {} aiGenerationController = null; }
+            if (aiGenerationController) { var pendingVideoGeneration = aiGenerationController; try { pendingVideoGeneration.abort(); } catch (e) {} aiGenerationController = null; if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','stopped',{detail:'Die lokale Video-Anfrage wurde beim Schließen des Studios abgebrochen; ein bereits gestarteter Providerjob kann serverseitig weiterlaufen.'}); }
             window.removeEventListener('haldo:services:changed', onVideoServicesChanged);
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
             stopPreview();
