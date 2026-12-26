@@ -23,7 +23,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Acht Synth-/Drum-Spuren: Kick, Snare, Hi-Hat, Bass, Chords, Lead, Vocal Synth und Piano Roll.
 - 16-Step-Sequencer mit Pattern-Verwaltung.
 - Piano Roll mit Noten, Velocity und Dauer.
-- Erweiterbares Arrangement mit 8 bis 64 Takten in 8-Takt-Schritten und Pattern-Zuordnung; ältere 8-Takt-Projekte bleiben unverändert kompatibel.
+- Erweiterbares Arrangement mit bis zu 600 Takten, tempoabhängig auf maximal 10 Minuten begrenzt. Die Oberfläche zeigt 32 Takte pro Seite; Erweiterung in 8-Takt-Schritten, der letzte Schritt kann kleiner sein. Ältere 8-Takt-Projekte bleiben unverändert kompatibel.
 - Web Audio Wiedergabe mit programmierter Oszillator-/Drum-Synthese.
 - Track-Mixer mit Volume, Pan, Mute, Solo und Effekt-Sends.
 - Master-Routing mit Delay und Convolution-Reverb.
@@ -31,7 +31,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Browser-Mikrofonaufnahme über getUserMedia/MediaRecorder mit manueller Start-/Stop-/Verwerfen-Steuerung; Aufnahmen werden nach dem Stoppen decodiert und lokal als Audio-Asset gespeichert (kein Upload).
 - WAV-Export aller angezeigten Arrangement-Takte und Audio-Clips bis zu 10 Minuten. Der Mixdown wird in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf gerendert, damit kein einzelner 10-Minuten-Offlinepuffer im Browser angelegt wird.
 - MIDI-Export aller vorhandenen Piano-Roll-/Pattern-Daten über die vollständige Arrangement-Länge.
-- Audio-Clips können an jeder Position innerhalb der angezeigten Timeline platziert werden; beim Speichern, Wiederöffnen, Abspielen und Export bleibt ihre Taktposition erhalten.
+- Audio-Clips können per Taktzahl an jeder Position innerhalb der vollständigen Timeline platziert werden; beim Speichern, Wiederöffnen, Abspielen und Export bleibt ihre Taktposition auch über Seite 1 hinaus erhalten.
 - Projekt-JSON, Autosave und ZIP-Projekttransfer mit tatsächlichen Audio-Binärdateien, SHA-256, Importvalidierung und Rollback.
 
 **Projekttransfer:** Im Audio-Dateien-Tab liegen Medien lokal in IndexedDB. Der Befehl „Projekt + Audio (ZIP)“ exportiert Projekt und referenzierte Audiodateien zusammen und stellt sie über den ZIP-Import wieder her. JSON allein enthält weiterhin keine Audio-Binärdaten.
@@ -43,7 +43,7 @@ Die Chromium-Hauptshell-Prüfung misst die drei Desktop-Bereiche, prüft die ein
 - Echte Vocal-Spuren, KI-Gesang, Duette, Gruppen/Chöre und persönliche Stimmgenerierung.
 - MIDI-Import und echtes externes MIDI-Hardware-I/O.
 - Vollständige Instrumenten-/Sample-/Soundfont-Bibliothek.
-- Mehrspurige Audio-/MIDI-Timeline über die 64-Takt-Grenze hinaus.
+- Eine unbegrenzte Timeline über die 600-Takt-/10-Minuten-Grenze hinaus.
 - EQ, Kompressor, Gate, Limiter, Automation, umfassende Mastering-Kette und Undo/Redo.
 - Individuelle Sprach-/Dialektabnahme für Kurmanji, Sorani, Badini, Gorani, Hebräisch, Latein und weitere Sprachen.
 
