@@ -63,14 +63,14 @@ function handleJarvisApi(request, url) {
   return json(404, { ok: false, code: "not_found" });
 }
 
-function handleMusicApi(request, url) {
+async function handleMusicApi(request, url, env) {
   const route = url.pathname.slice(MUSIC_API_ROOT.length);
 
   if (route === "/health") {
     if (request.method !== "GET") return methodNotAllowed("GET");
-    // This route advertises the real boundary, not a fictional provider connection.
-    // It must remain unavailable until identity, sessions, CSRF, quotas and a
-    // server-side provider implementation have all been reviewed and deployed.
+    // A configured queue is not proof of a usable end-to-end music backend.
+    // Keep health fail-closed until D1, sessions, provider and private storage
+    // have been deliberately configured and a live audio round-trip is proven.
     return json(503, {
       status: "not_configured",
       service: "haldo-music-provider",
@@ -79,21 +79,54 @@ function handleMusicApi(request, url) {
     }, { "Retry-After": "60" });
   }
 
-  if (route === "/lyrics" || route === "/songs") {
+  if (route === "/songs") {
     if (request.method !== "POST") return methodNotAllowed("POST");
-
-    // Reject foreign and origin-less browser requests before any future auth handler.
-    // Do not consume the body or forward prompts/lyrics until session and CSRF
-    // validation, request limits, quotas and provider policy exist.
     const origin = request.headers.get("Origin");
     if (!origin || origin !== url.origin) {
       return json(403, { ok: false, code: "origin_rejected" });
     }
+    // Preserve the no-read boundary when production bindings are absent.
+    if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+      return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
+    }
+    const mediaApi = await import("./media-job-api.js");
+    const payloadCrypto = await import("./media-payload-crypto.js");
+    return mediaApi.createMusicSongJob(request, url, env, {
+      findActiveSession,
+      constantTimeBytesEqual,
+      parseMediaPayloadKeyring: payloadCrypto.parseMediaPayloadKeyring,
+      encryptMediaRequestPayload: payloadCrypto.encryptMediaRequestPayload
+    });
+  }
 
-    return json(503, {
-      ok: false,
-      code: "backend_not_configured"
-    }, { "Retry-After": "60" });
+  const jobMatch = route.match(/^\/jobs\/([A-Za-z0-9_-]{1,128})(?:\/result)?$/);
+  if (jobMatch) {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+    if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+      return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
+    }
+    const mediaApi = await import("./media-job-api.js");
+    return mediaApi.readMusicJob(
+      request, url, env,
+      { findActiveSession, constantTimeBytesEqual },
+      jobMatch[1],
+      route.endsWith("/result")
+    );
+  }
+
+  if (route === "/lyrics") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+    // A dedicated Lyrics Writer provider is not implemented. Do not treat
+    // ACE-Step's song sample workflow as a text-only lyrics service.
+    return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
   }
 
   return json(404, { ok: false, code: "not_found" });
@@ -542,7 +575,7 @@ export default {
         return handleJarvisApi(request, url);
       }
       if (url.pathname === MUSIC_API_ROOT || url.pathname.startsWith(MUSIC_API_ROOT + "/")) {
-        return handleMusicApi(request, url);
+        return handleMusicApi(request, url, env);
       }
       if (url.pathname === VIDEO_API_ROOT || url.pathname.startsWith(VIDEO_API_ROOT + "/")) {
         return handleVideoApi(request, url);

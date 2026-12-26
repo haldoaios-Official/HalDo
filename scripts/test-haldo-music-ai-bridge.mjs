@@ -35,9 +35,14 @@ let aceLlmInitialized = true;
 let aceInitCount = 0;
 let lastAceInitPayload = null;
 let aceInitShouldSucceed = true;
+let aceInitDelayMs = 0;
+let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
+let lyricsRequestCount = 0;
+let lyricsDelayMs = 0;
+let lyricsShouldFailNext = false;
 
 const aceServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
@@ -80,6 +85,9 @@ const aceServer = http.createServer(async (request, response) => {
         lastAceInitPayload.model === 'acestep-v15-turbo') {
       aceLlmInitialized = true;
     }
+    if (aceInitDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, aceInitDelayMs));
+    }
     return json(response, {
       code: 200,
       data: {
@@ -96,6 +104,9 @@ const aceServer = http.createServer(async (request, response) => {
     for await (const chunk of request) chunks.push(chunk);
     lastAcePayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     aceReleaseCount += 1;
+    if (aceReleaseDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, aceReleaseDelayMs));
+    }
     return json(response, { code: 200, data: { task_id: 'task-001', status: 'queued' }, error: null });
   }
   if (url.pathname === '/query_result' && request.method === 'POST') {
@@ -140,6 +151,14 @@ const lyricsServer = http.createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     llmRequest = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    lyricsRequestCount += 1;
+    if (lyricsDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, lyricsDelayMs));
+    }
+    if (lyricsShouldFailNext) {
+      lyricsShouldFailNext = false;
+      return json(response, { error: 'synthetic_provider_failure' }, 500);
+    }
     return json(response, {
       choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
     });
@@ -308,6 +327,63 @@ try {
   assert.equal(lyricsApiKeySeen, true);
   pass('KI-Lyrics werden über einen separaten OpenAI-kompatiblen Dienst erzeugt; dessen Schlüssel bleibt im lokalen Server.');
 
+  // The local Lyrics provider is shared by all browser windows. A slow first
+  // request must reserve the process slot before a second body is accepted.
+  lyricsDelayMs = 1200;
+  const lyricsCountBeforeParallel = lyricsRequestCount;
+  let firstParallelLyrics;
+  try {
+    firstParallelLyrics = fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein weiterer Song über Zusammenhalt' })
+    });
+    const lyricsDeadline = Date.now() + 3000;
+    while (lyricsRequestCount === lyricsCountBeforeParallel && Date.now() < lyricsDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1,
+      'The first Lyrics request must reach the provider and hold the process slot.');
+    const duplicateLyrics = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'A second simultaneous lyrics request' })
+    });
+    assert.equal(duplicateLyrics.status, 429);
+    assert.deepEqual(await duplicateLyrics.json(), {
+      ok: false, code: 'lyrics_generation_in_progress'
+    });
+    assert.equal(duplicateLyrics.headers.get('retry-after'), '5');
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1,
+      'A parallel Lyrics request must not reach the provider.');
+    const firstLyricsResponse = await firstParallelLyrics;
+    assert.equal(firstLyricsResponse.status, 200);
+    assert.match((await firstLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1);
+    pass('Die lokale Bridge begrenzt parallele Lyrics-Anfragen pro Prozess: zweiter Request erhält 429 ohne zusätzlichen Provideraufruf.');
+  } finally {
+    lyricsDelayMs = 0;
+    if (firstParallelLyrics) await firstParallelLyrics;
+  }
+
+  // A provider error must also release the slot so the user can retry.
+  lyricsShouldFailNext = true;
+  const failedLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Ein Lied nach einem Providerfehler erneut versuchen' })
+  });
+  assert.equal(failedLyricsResponse.status, 502);
+  assert.deepEqual(await failedLyricsResponse.json(), { ok: false, code: 'lyrics_provider_http_500' });
+  const retryLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Wiederholung nach Providerfehler' })
+  });
+  assert.equal(retryLyricsResponse.status, 200);
+  assert.match((await retryLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Ein Lyrics-Providerfehler gibt den Slot frei; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
+
   aceLlmInitialized = false;
   const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
   assert.equal(noLmHealthResponse.status, 200);
@@ -347,6 +423,29 @@ try {
   });
   assert.equal(aceReleaseCount, 0);
   pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
+
+  const instrumentalFirstWithoutLm = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A slow instrumental with daf and strings',
+      durationSeconds: 42,
+      creationMode: 'instrumental-first',
+      thinking: true
+    })
+  });
+  assert.equal(instrumentalFirstWithoutLm.status, 200);
+  assert.equal(instrumentalFirstWithoutLm.headers.get('content-type'), 'audio/mpeg');
+  assert.deepEqual(Buffer.from(await instrumentalFirstWithoutLm.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 1);
+  assert.equal(lastAcePayload.thinking, false,
+    'Instrumental-first must stay on the DiT path even when a stale thinking flag is present.');
+  assert.equal(lastAcePayload.lyrics, '');
+  pass('Instrumental-first generiert ohne 5Hz-Zusatzmodell, auch wenn thinking=true mitgesendet wird.');
+
+  // Reset the counters so the following submit/poll fixtures stay independent.
+  aceReleaseCount = 0;
+  aceQueryCount = 0;
 
   const invalidLmModel = await fetch(bridgeBase + '/api/music/language-model/init', {
     method: 'POST',
@@ -406,8 +505,51 @@ try {
   assert.equal(aceInitCount, 1, 'Loading an already initialized 5Hz model must not trigger another expensive initialization.');
   pass('5Hz-Modell wird über den offiziellen /v1/init-Endpunkt geladen, mit serverseitigem Schlüssel geschützt und anschließend per Healthcheck verifiziert.');
 
+  // Simulate a slow model download/init. A second browser window must be
+  // rejected before it can start another expensive /v1/init request.
+  aceLlmInitialized = false;
+  aceInitDelayMs = 1200;
+  const initCountBeforeParallel = aceInitCount;
+  let firstParallelInit;
+  try {
+    firstParallelInit = fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    const deadline = Date.now() + 3000;
+    while (aceInitCount === initCountBeforeParallel && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(aceInitCount, initCountBeforeParallel + 1,
+      'The first 5Hz request must reach ACE-Step and hold the initialization slot.');
+    const duplicateInit = await fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    assert.equal(duplicateInit.status, 429);
+    assert.deepEqual(await duplicateInit.json(), {
+      ok: false, code: 'acestep_lm_initialization_in_progress'
+    });
+    assert.equal(duplicateInit.headers.get('retry-after'), '10');
+    assert.equal(aceInitCount, initCountBeforeParallel + 1,
+      'A parallel request must not reach ACE-Step /v1/init.');
+    const firstInitResponse = await firstParallelInit;
+    assert.equal(firstInitResponse.status, 200);
+    const firstInitResult = await firstInitResponse.json();
+    assert.equal(firstInitResult.ok, true);
+    assert.equal(firstInitResult.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+    assert.equal(aceInitCount, initCountBeforeParallel + 1);
+    pass('Die lokale Bridge verhindert parallele 5Hz-Modellinitialisierung; ein zweiter Browser-Request erhält 429 ohne zusätzlichen /v1/init-Aufruf.');
+  } finally {
+    aceInitDelayMs = 0;
+    if (firstParallelInit) await firstParallelInit;
+  }
+
   aceLlmInitialized = false;
   aceInitShouldSucceed = false;
+  const initCountBeforeUnverified = aceInitCount;
   const unverifiedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -415,10 +557,48 @@ try {
   });
   assert.equal(unverifiedLmResponse.status, 502);
   assert.deepEqual(await unverifiedLmResponse.json(), { ok: false, code: 'acestep_lm_initialization_unverified' });
-  assert.equal(aceInitCount, 2);
+  assert.equal(aceInitCount, initCountBeforeUnverified + 1);
+  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
+
+  // A failed verification must release the per-process initialization slot.
+  // Retry the same model immediately and require a real second provider call.
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = true;
+  const initCountBeforeFailureRetry = aceInitCount;
+  const retriedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(retriedLmResponse.status, 200);
+  const retriedLm = await retriedLmResponse.json();
+  assert.equal(retriedLm.ok, true);
+  assert.equal(retriedLm.code, 'acestep_lm_initialized');
+  assert.equal(retriedLm.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+  assert.equal(aceInitCount, initCountBeforeFailureRetry + 1,
+    'A failed initialization must not leave the slot locked; retry must reach ACE-Step exactly once.');
+  pass('Nach einem nicht verifizierten Provider-Init wird die 5Hz-Sperre freigegeben; ein erneuter Init kann das Modell erfolgreich laden.');
+
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;
-  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
+
+  const releasesBeforeUnsupportedMode = aceReleaseCount;
+  const unsupportedModeResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A melody hummed into the microphone',
+      durationSeconds: 42,
+      creationMode: 'hummed-melody'
+    })
+  });
+  assert.equal(unsupportedModeResponse.status, 422);
+  assert.deepEqual(await unsupportedModeResponse.json(), {
+    ok: false, code: 'ace_step_creation_mode_not_supported'
+  });
+  assert.equal(aceReleaseCount, releasesBeforeUnsupportedMode,
+    'An unsupported creation mode must be rejected before the ACE-Step provider receives a job.');
+  pass('Noch nicht implementierte Audio-/MIDI-/Edit-Modi werden vor dem ACE-Step-Aufruf klar abgewiesen.');
 
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
@@ -494,6 +674,55 @@ try {
   assert.equal(lastAcePayload.sample_query, 'A cinematic song about hope');
   pass('Sample-Modus wird wieder freigegeben, sobald das ACE-Step-5Hz-LM tatsächlich initialisiert ist.');
 
+  const releaseCountBeforeParallel = aceReleaseCount;
+  aceReleaseDelayMs = 1500;
+  let firstParallelSong;
+  try {
+    firstParallelSong = fetch(bridgeBase + '/api/music/songs', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'A controlled single-flight concurrency test',
+        lyrics: '[Verse 1] A quiet morning rises',
+        durationSeconds: 42
+      })
+    });
+    const deadline = Date.now() + 3000;
+    while (aceReleaseCount === releaseCountBeforeParallel && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1,
+      'The first local song must hold the server-side generation slot.');
+    const duplicateSong = await fetch(bridgeBase + '/api/music/songs', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'A second tab must not start another expensive model job',
+        lyrics: '[Verse 1] Duplicate request',
+        durationSeconds: 42
+      })
+    });
+    assert.equal(duplicateSong.status, 429);
+    assert.deepEqual(await duplicateSong.json(), {
+      ok: false, code: 'song_generation_in_progress'
+    });
+    assert.equal(duplicateSong.headers.get('retry-after'), '5');
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1,
+      'A parallel request must not reach ACE-Step.');
+    const firstResponse = await firstParallelSong;
+    assert.equal(firstResponse.status, 200);
+    assert.deepEqual(Buffer.from(await firstResponse.arrayBuffer()), audioBytes);
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1);
+    pass('Die lokale Bridge erzwingt tabübergreifend genau einen laufenden Songjob; parallele Requests erhalten 429 ohne Provider-Aufruf.');
+  } finally {
+    aceReleaseDelayMs = 0;
+    if (firstParallelSong) {
+      const completed = await firstParallelSong;
+      if (!completed.bodyUsed) await completed.arrayBuffer();
+    }
+  }
+
+  const releaseCountBeforeProtectedForm = aceReleaseCount;
   const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -505,7 +734,8 @@ try {
     })
   });
   assert.equal(protectedForm.status, 403);
-  assert.equal(aceReleaseCount, 3, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
+  assert.equal(aceReleaseCount, releaseCountBeforeProtectedForm,
+    'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
   pass('Geschützte kulturelle Formen werden vor dem Provideraufruf ohne ausdrückliche Bestätigung blockiert.');
 
   const unavailableModelBridge = createHalDoMusicBridgeServer({

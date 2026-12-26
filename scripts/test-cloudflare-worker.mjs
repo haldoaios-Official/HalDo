@@ -307,6 +307,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   async function accountCall(pathname, options = {}) {
     const headers = {};
     if (options.cookie !== undefined) headers.Cookie = options.cookie;
+    if (options.authorization !== undefined) headers.Authorization = options.authorization;
     if (options.csrf !== undefined) headers['X-HalDo-CSRF'] = options.csrf;
     if (options.origin !== null) headers.Origin = options.origin || 'https://haldo-test.example';
     const request = new Request('https://haldo-test.example' + pathname, {
@@ -374,6 +375,26 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     db: validDb, cookie: cookie + '; ' + cookie
   });
   assert.equal(duplicateCookie.response.status, 401);
+
+  // The platform accepts the session token only in its host-only cookie.
+  // Authorization headers and URL parameters must never become alternate token channels.
+  const callsBeforeAlternateCredentialChannels = validDb.calls.length;
+  const authorizationOnly = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, authorization: 'Bearer ' + validToken
+  });
+  assert.equal(authorizationOnly.response.status, 401,
+    'A bearer token must not authenticate an account request that requires the host-only session cookie.');
+  assert.equal(validDb.calls.length, callsBeforeAlternateCredentialChannels,
+    'A bearer token must be rejected before session lookup in D1.');
+
+  const queryTokenOnly = await accountCall(
+    '/api/haldo/account/v1/tenants/tenant-one?session_token=' + encodeURIComponent(validToken),
+    { db: validDb }
+  );
+  assert.equal(queryTokenOnly.response.status, 401,
+    'A session token in the URL query must not authenticate an account request.');
+  assert.equal(validDb.calls.length, callsBeforeAlternateCredentialChannels,
+    'A URL-carried token must be rejected before session lookup in D1.');
 
   const ownTenant = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
     db: validDb, cookie
@@ -465,6 +486,16 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     assert.equal(afterLogout.response.status, 401,
       'The revoked bearer cookie must no longer authorize tenant access.');
     assert.equal(logoutDb.calls.filter(call => call.sql.includes('FROM tenant_memberships AS m')).length, 0);
+
+    const replayLogout = await accountCall('/api/haldo/account/v1/session/logout', {
+      db: logoutDb, cookie, csrf: validCsrfToken, method: 'POST'
+    });
+    assert.equal(replayLogout.response.status, 401,
+      'A second logout with an already revoked session must not report a new success.');
+    assert.equal(replayLogout.response.headers.get('set-cookie'), null,
+      'A replayed logout must not issue another session-expiration success response.');
+    assert.equal(logoutDb.calls.filter(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')).length, 1,
+      'A replayed logout must not attempt a second session revocation.');
   }
 
   for (const invalidCsrf of [undefined, 'not-a-token', Buffer.alloc(32, 9).toString('base64url')]) {
@@ -519,6 +550,32 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   assert.equal((await accountCall('/api/haldo/account/v1/tenants/tenant-one/extra', {
     db: validDb, cookie
   })).response.status, 404);
+
+  // Registration, login, verification, CSRF bootstrap, recovery and passkey
+  // issuance are not implemented yet. They must stay absent rather than
+  // presenting a fake success or falling through to a public asset.
+  const unimplementedIdentityRoutes = [
+    ['/register', 'POST'],
+    ['/login', 'POST'],
+    ['/email/verify', 'POST'],
+    ['/session/csrf', 'GET'],
+    ['/password/recovery', 'POST'],
+    ['/passkeys/login', 'POST']
+  ];
+  const d1CallsBeforeUnsupportedRoutes = validDb.calls.length;
+  for (const [route, method] of unimplementedIdentityRoutes) {
+    const unavailable = await accountCall('/api/haldo/account/v1' + route, {
+      db: validDb, cookie, method
+    });
+    assert.equal(unavailable.response.status, 404,
+      'Unimplemented identity route must remain absent: ' + method + ' ' + route);
+    assert.deepEqual(await unavailable.response.json(), {
+      ok: false, code: 'not_found'
+    });
+    assert.equal(unavailable.response.headers.get('set-cookie'), null);
+  }
+  assert.equal(validDb.calls.length, d1CallsBeforeUnsupportedRoutes,
+    'Unimplemented identity routes must not inspect or mutate D1.');
   assert.equal(assetRequests.length, 1,
     'Account API requests must never fall through to public static assets.');
 }

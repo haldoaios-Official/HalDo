@@ -14,6 +14,42 @@ const DEFAULT_POLL_AFTER_MS = 2500;
 const MAX_PROMPT_CHARS = 8000;
 const MAX_LYRICS_CHARS = 30000;
 const TASK_ID_PATTERN = /^[A-Za-z0-9._:-]{1,160}$/;
+const SUPPORTED_CREATION_MODES = new Set([
+  "auto", "description-to-song", "lyrics-to-song", "instrumental-first", "with-vocals"
+]);
+const SUPPORTED_PROFILES = new Set([
+  "auto", "ezidi-fusion", "pop-vocal", "cinematic", "electronic", "custom"
+]);
+const STRUCTURE_LABELS = Object.freeze({
+  "verse-chorus": "verse and chorus",
+  "verse-chorus-bridge": "verse, chorus and bridge",
+  "instrumental-build": "instrumental build",
+  "cinematic-journey": "cinematic progression",
+  "ambient-evolving": "evolving ambient structure"
+});
+const EDIT_SECTION_LABELS = Object.freeze({
+  intro: "intro",
+  verse: "verse",
+  "pre-chorus": "pre-chorus",
+  chorus: "chorus",
+  bridge: "bridge",
+  solo: "solo",
+  break: "break",
+  outro: "outro"
+});
+const PROFILE_LABELS = Object.freeze({
+  "ezidi-fusion": "Êzîdî / Kurdish Fusion",
+  "pop-vocal": "Pop / Vocal",
+  cinematic: "Cinematic",
+  electronic: "Electronic"
+});
+
+const PROTECTED_CULTURAL_FORMS = new Map([
+  ["qewl", "Qewl / Qawl · sakrale Hymne"],
+  ["beyt", "Beyt · sakrale poetische Form"],
+  ["semah", "Semah"],
+  ["gnawa", "Gnawa"]
+]);
 
 const LANGUAGES = Object.freeze({
   de: { code: "de", label: "German" },
@@ -73,6 +109,29 @@ function labelOf(value) {
   return "";
 }
 
+function culturalFormId(value) {
+  return value && typeof value === "object"
+    ? trimString(value.id, 120)
+    : trimString(value, 120);
+}
+
+function protectedFormIdForName(value) {
+  const candidate = trimString(value, 180).toLocaleLowerCase();
+  if (!candidate) return "";
+  for (const [id, name] of PROTECTED_CULTURAL_FORMS) {
+    if (candidate === id || candidate === name.toLocaleLowerCase()) return id;
+  }
+  return "";
+}
+
+export function isProtectedCulturalForm(value) {
+  return PROTECTED_CULTURAL_FORMS.has(culturalFormId(value));
+}
+
+export function getProtectedCulturalFormName(value) {
+  return PROTECTED_CULTURAL_FORMS.get(culturalFormId(value)) || "";
+}
+
 function normalizeInstruments(value) {
   if (!Array.isArray(value)) return [];
   return value.map(labelOf).filter(Boolean).slice(0, 24);
@@ -100,18 +159,36 @@ function buildAceStepPrompt(request) {
     : trimString(request.regionalForm, 120);
   const regional = labelOf(request.regionalFormName || request.regionalForm || request.regionalFormProfile);
   const customStyle = trimString(request.customStyle, 500);
+  const profileKey = trimString(request.profile || "auto", 48).toLowerCase();
+  const profileLabel = PROFILE_LABELS[profileKey] || "";
+  const structureKey = trimString(request.structure || "auto", 48).toLowerCase();
+  const structureLabel = STRUCTURE_LABELS[structureKey] || "";
+  const editSectionKey = trimString(request.editSection || "full-song", 48).toLowerCase();
+  const editSectionLabel = EDIT_SECTION_LABELS[editSectionKey] || "";
   const instruments = normalizeInstruments(request.instrumentNames || request.instruments || request.instrumentProfiles);
   const voice = trimString(request.voice, 80);
   const voiceTone = trimString(request.voiceTone, 80);
   const voiceDelivery = trimString(request.voiceDelivery, 80);
   const voiceRange = trimString(request.voiceRange, 80);
   const voiceCount = Number(request.voiceCount);
-  const instrumental = request.instrumental === true || voice === "instrumental";
+  const instrumental = request.instrumental === true ||
+    voice === "instrumental" || request.creationMode === "instrumental-first";
 
   if (genre) parts.push("Genre: " + genre + ".");
+  if (profileLabel) parts.push("Production profile: " + profileLabel + ".");
   if (style && style.toLowerCase() !== "auto") parts.push("Musical style: " + style + ".");
   if (regional && regional.toLowerCase() !== "none" && regionalFormId.toLowerCase() !== "none") parts.push("Regional form or tradition requested: " + regional + ".");
   if (mood) parts.push("Mood: " + mood + ".");
+  if (structureLabel) parts.push("Requested song structure: " + structureLabel + ".");
+  if (request.autoArrange === false) {
+    parts.push("Keep the arrangement flexible; do not force a fixed sequence of sections.");
+  } else if (structureLabel) {
+    parts.push("Arrange the complete song according to the requested structure.");
+  }
+  if (editSectionLabel) {
+    parts.push("Creative focus: emphasize the " + editSectionLabel +
+      " section while still generating a complete track; this is not a request to replace an existing audio clip.");
+  }
   if (customStyle) parts.push("Additional creative direction: " + customStyle + ".");
   if (instruments.length) parts.push("Requested instruments: " + instruments.join(", ") + ".");
   if (instrumental) {
@@ -130,22 +207,67 @@ function buildAceStepPrompt(request) {
 }
 
 export function buildAceStepRequest(input) {
-  const request = input && typeof input === "object" ? input : {};
+  const rawRequest = input && typeof input === "object" ? input : {};
+  const creationMode = trimString(rawRequest.creationMode || "auto", 48).toLowerCase();
+  const profile = trimString(rawRequest.profile || "auto", 48).toLowerCase();
+  const structure = trimString(rawRequest.structure || "auto", 48).toLowerCase();
+  const editSection = trimString(rawRequest.editSection || "full-song", 48).toLowerCase();
+  if (!SUPPORTED_CREATION_MODES.has(creationMode)) {
+    throw aceError("ace_step_creation_mode_not_supported", 422);
+  }
+  if (!SUPPORTED_PROFILES.has(profile) ||
+      !(structure === "auto" || Object.prototype.hasOwnProperty.call(STRUCTURE_LABELS, structure)) ||
+      !(editSection === "full-song" || Object.prototype.hasOwnProperty.call(EDIT_SECTION_LABELS, editSection))) {
+    throw aceError("music_composition_option_invalid", 400);
+  }
+  if (rawRequest.autoArrange !== undefined && typeof rawRequest.autoArrange !== "boolean") {
+    throw aceError("music_auto_arrange_flag_invalid", 400);
+  }
+  const formId = culturalFormId(rawRequest.regionalForm);
+  const profileFormId = culturalFormId(rawRequest.regionalFormProfile);
+  const requestedProtectedName = protectedFormIdForName(rawRequest.regionalFormName);
+  const profileProtectedName = protectedFormIdForName(
+    rawRequest.regionalFormProfile && rawRequest.regionalFormProfile.name
+  );
+
+  if (profileFormId && profileFormId !== formId) {
+    throw aceError("regional_form_profile_mismatch", 403);
+  }
+  if ((requestedProtectedName && requestedProtectedName !== formId) ||
+      (profileProtectedName && profileProtectedName !== formId)) {
+    throw aceError("protected_cultural_form_mismatch", 403);
+  }
+
+  const protectedName = getProtectedCulturalFormName(formId);
+  const normalizedRequest = {
+    ...rawRequest,
+    creationMode,
+    profile,
+    structure,
+    editSection,
+    autoArrange: rawRequest.autoArrange !== false
+  };
+  const request = protectedName
+    ? {
+        ...normalizedRequest,
+        regionalFormName: protectedName,
+        regionalFormProfile: { id: formId, name: protectedName }
+      }
+    : normalizedRequest;
   const prompt = buildAceStepPrompt(request);
   const lyrics = trimString(request.lyrics, MAX_LYRICS_CHARS);
   const languageKey = trimString(request.language || "en", 32).toLowerCase();
   const language = LANGUAGES[languageKey] || { code: languageKey.slice(0, 12) || "en", label: languageKey };
-  const instrumental = request.instrumental === true || request.voice === "instrumental";
+  const instrumental = request.instrumental === true ||
+    request.voice === "instrumental" || creationMode === "instrumental-first";
   const manualLyricsOnlyLanguage = ["ku-kmr", "ku-sor", "bad", "gor"].includes(languageKey);
   const durationSeconds = Number(request.durationSeconds || request.duration || 180);
   const bpm = Number(request.bpm);
   const keyScale = trimString(request.keyScale || request.key_scale || "", 32);
   const timeSignature = normalizeTimeSignature(request.timeSignature || request.time_signature);
-  const approvalRequired = request.culturalReviewRequired === true;
+  const clientApprovalRequired = request.culturalReviewRequired === true;
   const approvedForm = trimString(request.culturalApprovalForm, 120);
-  const formId = request.regionalForm && typeof request.regionalForm === "object"
-    ? trimString(request.regionalForm.id, 120)
-    : trimString(request.regionalForm, 120);
+  const approvalRequired = clientApprovalRequired || isProtectedCulturalForm(formId);
 
   if (approvalRequired && (!formId || approvedForm !== formId)) {
     throw aceError("protected_cultural_form_approval_required", 403);
@@ -172,7 +294,7 @@ export function buildAceStepRequest(input) {
 
   const body = {
     // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
-    thinking: request.thinking === true,
+    thinking: request.thinking === true && !instrumental,
     // ACE-Step 1.5 does not list Kurdish among its constrained vocal-language
     // codes. For Kurdish text, preserve the lyrics but use its documented
     // "unknown" fallback instead of sending the unsupported "ku" code.

@@ -59,7 +59,12 @@ function mockFetch(handler) {
     instruments: [{ id: "tembur", name: "Tembûr" }, "Daf"],
     voice: "duet",
     voiceTone: "warm",
-    voiceDelivery: "singing"
+    voiceDelivery: "singing",
+    profile: "ezidi-fusion",
+    creationMode: "with-vocals",
+    structure: "verse-chorus-bridge",
+    editSection: "chorus",
+    autoArrange: true
   });
   assert.equal(result.body.vocal_language, "unknown");
   assert.equal(result.languageMode, "manual_lyrics_unconstrained");
@@ -74,6 +79,10 @@ function mockFetch(handler) {
   assert.match(result.body.prompt, /Halay/);
   assert.match(result.body.prompt, /Tembûr, Daf/);
   assert.match(result.body.prompt, /duet/i);
+  assert.match(result.body.prompt, /Production profile: Êzîdî \/ Kurdish Fusion/);
+  assert.match(result.body.prompt, /Requested song structure: verse, chorus and bridge/);
+  assert.match(result.body.prompt, /Arrange the complete song according to the requested structure/);
+  assert.match(result.body.prompt, /Creative focus: emphasize the chorus section/);
   assert.equal(result.requestedDialect, "ku-kmr");
 
   for (const dialect of ["ku-kmr", "ku-sor", "bad", "gor"]) {
@@ -118,11 +127,24 @@ function mockFetch(handler) {
     language: "de",
     durationSeconds: 90,
     instrumental: true,
-    voice: "instrumental"
+    voice: "instrumental",
+    thinking: true
   });
   assert.equal(instrumental.body.lyrics, "");
   assert.equal(instrumental.body.use_format, false);
+  assert.equal(instrumental.body.thinking, false,
+    "Instrumental requests must never opt into the 5Hz language-model path.");
   assert.match(instrumental.body.prompt, /Instrumental arrangement only/);
+
+  const instrumentalFirstWithThinking = buildAceStepRequest({
+    prompt: "Instrumental-first without a language model",
+    durationSeconds: 60,
+    creationMode: "instrumental-first",
+    thinking: true
+  });
+  assert.equal(instrumentalFirstWithThinking.body.thinking, false);
+  assert.equal(instrumentalFirstWithThinking.body.lyrics, "");
+  assert.equal(instrumentalFirstWithThinking.body.sample_mode, undefined);
 
   const sampleMode = buildAceStepRequest({
     prompt: "A cinematic song about hope",
@@ -149,6 +171,24 @@ function mockFetch(handler) {
     culturalReviewRequired: true
   }), /protected_cultural_form_approval_required/);
 
+  const flexibleStructure = buildAceStepRequest({
+    prompt: "A slowly evolving instrumental",
+    durationSeconds: 60,
+    instrumental: true,
+    structure: "ambient-evolving",
+    editSection: "bridge",
+    autoArrange: false
+  });
+  assert.match(flexibleStructure.body.prompt, /Keep the arrangement flexible/);
+  assert.match(flexibleStructure.body.prompt, /Creative focus: emphasize the bridge section/);
+  assert.throws(
+    () => buildAceStepRequest({
+      prompt: "A melody to hum",
+      durationSeconds: 60,
+      creationMode: "hummed-melody"
+    }),
+    error => error && error.code === "ace_step_creation_mode_not_supported"
+  );
   assert.throws(() => buildAceStepRequest({ prompt: "Too short", durationSeconds: 5 }), /song_duration_out_of_range/);
   assert.throws(() => buildAceStepRequest({ prompt: "Too long", durationSeconds: 601 }), /song_duration_out_of_range/);
   assert.throws(() => buildAceStepRequest({ prompt: "No prompt", durationSeconds: 120, creationMode: "lyrics-to-song" }), /lyrics_required_for_lyrics_to_song/);

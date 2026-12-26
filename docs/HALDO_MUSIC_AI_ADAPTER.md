@@ -159,3 +159,57 @@ Der Vertragstest `scripts/test-ace-step-provider.mjs` prüft Feldmapping, Submis
 
 **Status nach PR #378:** Gemeinsamer ACE-Step-Async-Adapter, lokale Loopback-Bridge, Browserclient und deterministische Vertrags-/Chromium-Tests sind in `main` integriert. Auf dem Zielrechner ist kein laufender ACE-Step-Server mit geladenem Modell bestätigt; echte Songgenerierung und Klang-/Sprachqualität bleiben deshalb vor Ort abzunehmen. Der Cloudflare-Worker bleibt unabhängig davon fail-closed und ist kein produktiver Musikdienst.
 
+
+
+## Authenticated Music job API groundwork (26.12.2026)
+
+The Worker now has a code-level Music job API in `worker/media-job-api.js`, routed through the existing shared job ledger/outbox:
+
+- `POST /api/haldo/music/v1/songs`: active session + CSRF, same-origin, bounded request, approved provider connection/model, encrypted prompt/lyrics, idempotency and tenant estimated-budget/daily/active-job limits.
+- `GET /api/haldo/music/v1/jobs/{jobId}`: owner-scoped status.
+- `GET /api/haldo/music/v1/jobs/{jobId}/result`: owner-scoped private MP3 stream after the consumer has persisted a successful private-media record. Read-only GETs still require the active session; they allow a missing Origin header and reject an explicitly foreign one.
+
+This supersedes the older Section 5 description that every Music route was only a static 503 stub: the `/songs` and job routes now delegate to the new module when a D1 binding is present. With the current repository Wrangler configuration, D1 is not bound, so the route remains unavailable and returns 503 without consuming a submission body. The Health route remains 503 and `/lyrics` remains unavailable; ACE-Step's song sample mode is not represented as a separate Lyrics Writer.
+
+Protected cultural forms require a server-owned `HALDO_CULTURAL_FORM_POLICY_JSON` policy; a browser flag cannot approve a form. Cost is a conservative estimated reservation, not the provider's final cost or billing reconciliation. The API also enforces a rolling per-user/per-tenant window of five successfully persisted jobs per 60 seconds by default, configurable through `HALDO_MEDIA_USER_PER_MINUTE_JOB_LIMIT` (1–30). This does not rate-limit IPs or failed login/request attempts; IP-level abuse controls and failed-attempt throttling remain separate work.
+
+**Release boundary:** This API is not yet connected to `window.HalDoServices.music`, no reviewed login/session issuer or CSRF bootstrap exists, the D1/Queue/Cron/private-R2 bindings and Worker Secrets are not provisioned, and no live ACE-Step inference or real output round-trip has been proven. `scripts/test-media-job-api.mjs` uses synthetic fixtures only. Do not enable the Song button or report live AI generation until a real authenticated end-to-end song has been created and imported into the existing Music Studio project/Arrangement flow.
+
+
+The API now also requires two explicit operator gates, `HALDO_MEDIA_GENERATION_ENABLED=true` and `HALDO_MEDIA_QUEUE_DISPATCH_ENABLED=true`, in addition to the Worker bindings and secrets. They are intentionally absent from the repository configuration and must remain off until the complete authenticated dispatch path is reviewed and tested.
+
+Prompt-only sample jobs and non-instrumental requests with explicit `thinking=true` additionally require `ACE_STEP_5HZ_ADDON_READY=true`; without it, the API rejects the request before creating a job. User-supplied lyrics with `thinking=false` and instrumental-only requests remain on the DiT path and do not require the add-on. The provider adapter suppresses the thinking flag for instrumentals. This setting is an operator assertion, not automatic model detection, and may be enabled only after the add-on is installed, loaded and independently health-checked.
+
+## Lokale Bridge: tabübergreifende Songjob-Begrenzung (26.12.2026)
+
+Die lokale Loopback-Bridge akzeptiert jetzt höchstens **einen aktiven Song-Audiojob pro laufendem Bridge-Prozess**. Die Sperre wird serverseitig vor dem Lesen des zweiten Song-Request-Bodys gesetzt. Ein weiterer Request erhält HTTP `429`, den stabilen Fehlercode `song_generation_in_progress` und `Retry-After: 5`; er wird nicht an ACE-Step weitergeleitet.
+
+Die Slot-Freigabe erfolgt in einem `finally`-Pfad, also auch bei ungültigem JSON, Modell-/Providerfehler, Timeout oder Abbruch. Das schützt vor parallelen Aufträgen aus mehreren Browserfenstern; die UI-Sperre allein wäre dafür kein ausreichender Schutz.
+
+**Grenze:** Der Zähler ist absichtlich pro lokalem Node-Prozess. Er ist weder ein mandantenfähiger Cloud-Quota-Dienst noch eine verteilte Sperre über mehrere Bridge-Prozesse oder Rechner. Für Hosted-Jobs bleibt ausschließlich die gemeinsame atomare D1-Job-/Outbox-Architektur zuständig. `scripts/test-haldo-music-ai-bridge.mjs` hält einen synthetischen ACE-Step-Submit künstlich offen und prüft, dass ein zweiter Request mit 429 stoppt, genau ein Providerjob angelegt wird und der erste Song weiterhin regulär als Audio-Bytes zurückkommt.
+
+## Lokale 5Hz-Modellinitialisierung: Parallelstarts blockiert (26.12.2026)
+
+Das Herunterladen und Initialisieren eines ACE-Step-5Hz-Language-Models ist ein speicher- und GPU-intensiver Vorgang. Die lokale Bridge erlaubt deshalb nur eine aktive Initialisierung pro Node-Prozess. Die Sperre greift vor dem Einlesen eines zweiten Request-Bodys und gilt über alle Tabs/Fenster, die dieselbe Loopback-Bridge verwenden.
+
+Ein paralleler `POST /api/music/language-model/init` erhält HTTP `429`, den stabilen Code `acestep_lm_initialization_in_progress` und `Retry-After: 10`; er löst keinen zweiten `/v1/init`-Aufruf gegen ACE-Step aus. Der lokale Browser-Adapter übersetzt den Status in einen verständlichen Hinweis, dass das Modell bereits in einem anderen HalDo-Fenster geladen wird.
+
+Die Slot-Freigabe erfolgt mit `finally`, auch wenn Body-Parsing, Modellinitialisierung, Healthcheck oder Provideraufruf fehlschlagen. Ein Erfolg wird weiterhin nur gemeldet, wenn ein anschließender Healthcheck exakt das gewünschte geladene 5Hz-Modell bestätigt.
+
+**Grenze:** Der Guard gilt pro Bridge-Prozess. Er ist keine verteilte Sperre zwischen mehreren lokalen Bridge-Prozessen, Windows-Benutzern oder Rechnern und ersetzt keine Cloud-Quota. `scripts/test-haldo-music-ai-bridge.mjs` verzögert den synthetischen ACE-Step-`/v1/init`-Aufruf und beweist, dass ein zweiter Browser-Request mit 429 abgewiesen wird, während der erste Init-Aufruf genau einmal erfolgreich verifiziert wird. Der Test prüft zusätzlich den Fehlerpfad: Nach einem HTTP-502, weil der Provider das geladene Modell nicht bestätigt, wird ein zweiter Init zugelassen, erreicht ACE-Step genau einmal und gilt erst nach erfolgreichem Healthcheck als bereit.
+
+
+## Einheitliche Musikdienst-Auswahl im Studio (26.12.2026)
+
+Das native Musikstudio löst Lyrics- und Audiofähigkeiten getrennt auf. `window.HalDoServices.music` ist der gemeinsame HalDo-Dienst und erhält Vorrang, wenn er die angeforderte Methode tatsächlich anbietet. `window.HalDoServices.musicLocal` bleibt ein capability-spezifischer Fallback für Funktionen, die der gemeinsame Dienst noch nicht bereitstellt. Der lokale Adapter darf sich aus Legacy-Gründen weiterhin als `music` aliasieren, solange kein gemeinsamer Dienst registriert ist. Die 5Hz-Modellinitialisierung und lokale Bridge-Diagnose bleiben ausdrücklich an `musicLocal` gebunden.
+
+Der native Chromium-Vertragstest hält jetzt absichtlich zwei verschiedene Dienste gleichzeitig registriert: einen unified Dienst und einen lokalen Fallback, dessen Generierungsfunktionen bei versehentlicher Auswahl sofort fehlschlagen. Lyrics und Audio müssen den unified Dienst aufrufen; die Testassertion verlangt null lokale Fallback-Aufrufe. Das ist ein Provider-Routing-Vertragsnachweis, kein Nachweis einer aktiven Anmeldung oder eines echten Cloud-Provideraufrufs. Die authentifizierte Cloud-Job-API wird weiterhin erst nach einem vollständigen Session-/CSRF-Lifecycle eingebunden.
+
+
+## Lokale Lyrics-Bridge: Parallelstarts und Provider-Timeout geschützt (26.12.2026)
+
+Der lokale Lyrics-Endpunkt erlaubt pro laufendem Bridge-Prozess höchstens eine aktive Provideranfrage. Ein zweiter paralleler `POST /api/music/lyrics` erhält HTTP `429`, den Fehlercode `lyrics_generation_in_progress` und `Retry-After: 5`; die Ablehnung erfolgt vor dem Lesen eines weiteren Request-Bodys und damit vor einem zweiten Provideraufruf. Der Guard gilt über Browser-Tabs/Fenster, die dieselbe Loopback-Bridge verwenden.
+
+Die Lyrics-Anfrage nutzt dasselbe konfigurierte Bridge-Zeitlimit wie die übrigen lokalen Generierungsjobs. Bei Ablauf wird der Provider-Fetch abgebrochen und HTTP `504 lyrics_generation_timeout` geliefert. Ein Browserabbruch wird als `499 lyrics_generation_aborted` behandelt, soweit die Antwortverbindung noch besteht. Die Sperre wird in `finally` nach Erfolg, fehlerhaftem JSON, Providerfehler, Timeout oder Abbruch freigegeben.
+
+`scripts/test-haldo-music-ai-bridge.mjs` verzögert den synthetischen Lyrics-Provider, prüft den parallelen 429-Pfad ohne zweiten Provideraufruf und weist anschließend nach, dass auch ein Provider-HTTP-500 den Slot freigibt und der unmittelbar folgende Retry wieder erfolgreich ist. Dies sind lokale Bridge-Vertragstests mit synthetischen Antworten, kein Nachweis eines realen Lyrics-Anbieters oder echter Songproduktion.

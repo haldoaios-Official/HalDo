@@ -5,18 +5,18 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1075,
+  "fileCount": 1077,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 154,
+    "quality-tooling": 155,
     "repository-source": 176,
     "standalone-entry": 23,
     "documentation": 99,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 11
+    "backend-scaffold": 12
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3305
+      "size": 3641
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -668,7 +668,7 @@
       "type": "Markdown",
       "area": "Cloudflare Workers",
       "status": "documentation",
-      "size": 17441
+      "size": 20387
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -948,21 +948,21 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 6640
+      "size": 12201
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 34278
+      "size": 38432
     },
     {
       "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 16792
+      "size": 25626
     },
     {
       "path": "docs/HALDO_MUSIC_CULTURAL_CATALOG.md",
@@ -1550,7 +1550,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 216338
+      "size": 218561
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 14154
+      "size": 15212
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6408,7 +6408,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15409
+      "size": 17133
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6688,7 +6688,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27204
+      "size": 30235
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27881
+      "size": 38826
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -6894,6 +6894,13 @@
       "size": 31012
     },
     {
+      "path": "scripts/test-media-job-api.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 29231
+    },
+    {
       "path": "scripts/test-media-job-ledger.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6926,14 +6933,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 132438
+      "size": 133787
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 147899
+      "size": 155831
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
@@ -7353,7 +7360,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 28060
+      "size": 31243
     },
     {
       "path": "uebersetzer.js",
@@ -7507,7 +7514,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 21713
+      "size": 23224
     },
     {
       "path": "worker/media-generation-queue-consumer.js",
@@ -7515,6 +7522,13 @@
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
       "size": 46657
+    },
+    {
+      "path": "worker/media-job-api.js",
+      "type": "Cloudflare Worker-Modul",
+      "area": "HalDo Medien-Backend",
+      "status": "backend-scaffold",
+      "size": 30436
     },
     {
       "path": "worker/media-payload-crypto.js",
@@ -7528,7 +7542,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 19276
+      "size": 24190
     },
     {
       "path": "wrangler.jsonc",

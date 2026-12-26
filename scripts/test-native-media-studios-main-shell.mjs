@@ -715,6 +715,32 @@ try {
     'Lyrics generation remains independently enabled when the configured Lyrics model is ready.');
   pass('Music Studio zeigt Lyrics als unabhängig verbunden an und hält nur die Audio-Generierung gesperrt.');
 
+  // The local Bridge's new concurrency response must be translated into a
+  // useful Studio status rather than exposing only an opaque HTTP error code.
+  await page.route('http://127.0.0.1:8787/api/music/lyrics',async route=>{
+    const origin=new URL(page.url()).origin;
+    const headers={
+      'Access-Control-Allow-Origin':origin,
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Allow-Private-Network':'true',
+      'Access-Control-Max-Age':'600',
+      'Vary':'Origin'
+    };
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    return route.fulfill({
+      status:429,
+      headers,
+      contentType:'application/json',
+      body:JSON.stringify({ok:false,code:'lyrics_generation_in_progress'})
+    });
+  });
+  await musicRoot.locator('[data-song-field="prompt"]').fill('Ein Liedtext, während ein anderes Fenster bereits arbeitet.');
+  await musicRoot.locator('#hdms-song-lyrics-generate').click();
+  await musicRoot.locator('#hdms-song-status').filter({hasText:'bereits in einem anderen HalDo-Fenster'}).waitFor();
+  await page.unroute('http://127.0.0.1:8787/api/music/lyrics');
+  pass('Music Studio übersetzt einen parallelen Lyrics-429 in einen verständlichen Hinweis und nicht in einen Roh-Fehlercode.');
+
   mockedBridgeHealth={
     ok:true,code:'audio_connected',provider:'ACE-Step 1.5',audioReady:true,
     llmReady:false,llmModelStatus:'no_lm_model_available',availableLmModels:[],
