@@ -1039,6 +1039,61 @@ try {
   assert.equal(lyricPayload.regionalFormProfile.providerPolicy,'protected-cultural-review');
   assert.ok(lyricPayload.instrumentProfiles.some(profile=>profile.id==='tembur'&&profile.culture.includes('Êzîdî')));
   assert.ok(lyricPayload.instruments.includes('tembur'));
+
+  // The shared Live Production World carries one active task per studio. Do not
+  // allow Lyrics and Audio provider requests to overlap and overwrite each other's
+  // task identity or terminal phase.
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    window.__haldoConcurrencyOriginalLyrics=service.generateLyrics;
+    window.__haldoConcurrencyOriginalSong=service.generateSong;
+    service.generateLyrics=payload=>new Promise(resolve=>{
+      window.__haldoConcurrencyResolveLyrics=async()=>{
+        resolve(await window.__haldoConcurrencyOriginalLyrics(payload));
+      };
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveLyrics==='function');
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isDisabled(),true,
+    'An active Lyrics task must disable Audio generation so the shared stage cannot lose its task reference.');
+  const callsWhileLyricsBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('#hdms-song-generate').dispatchEvent('click');
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsWhileLyricsBusy,
+    'A programmatic click must not start Audio while Lyrics owns the shared production stage.');
+  await page.evaluate(()=>window.__haldoConcurrencyResolveLyrics());
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true,
+    'Audio generation must become available again after Lyrics completes.');
+
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    service.generateSong=payload=>new Promise(resolve=>{
+      window.__haldoConcurrencyResolveSong=async()=>{
+        resolve(await window.__haldoConcurrencyOriginalSong(payload));
+      };
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveSong==='function');
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'An active Audio task must disable Lyrics generation so the shared stage cannot lose its task reference.');
+  const callsWhileAudioBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').dispatchEvent('click');
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsWhileAudioBusy,
+    'A programmatic click must not start Lyrics while Audio owns the shared production stage.');
+  await page.evaluate(()=>window.__haldoConcurrencyResolveSong());
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true,
+    'Lyrics generation must become available again after Audio completes.');
+  await page.evaluate(()=>{
+    const service=window.HalDoServices.music;
+    service.generateLyrics=window.__haldoConcurrencyOriginalLyrics;
+    service.generateSong=window.__haldoConcurrencyOriginalSong;
+    window.__haldoSongServiceCalls.length=0;
+  });
+  pass('Music Studio: Lyrics and Audio provider tasks are serialized; both shared task states keep their identity and controls recover after completion.');
+
   await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('description-to-song');
   await reopenedWithAudio.locator('[data-song-field="lyrics"]').fill('');
   await reopenedWithAudio.locator('#hdms-song-generate').click();
