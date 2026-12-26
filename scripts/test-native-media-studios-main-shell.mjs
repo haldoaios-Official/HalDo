@@ -329,26 +329,33 @@ try {
     'The shared menu must refuse to remove a populated eight-bar tail.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
 
+  await musicRoot.locator('#hdms-bpm').fill('40');
+  await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
   await musicRoot.locator('#hdms-arrangement-clear').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Timeline geleert'}).waitFor();
-  for(let expansion=0;expansion<6;expansion++){
+  for(let expansion=0;expansion<20&&await musicRoot.locator('#hdms-arrangement-add-bars').isEnabled();expansion++){
     await musicRoot.locator('#hdms-arrangement-add-bars').click();
   }
-  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),64,
-    'The arrangement must stop exactly at the documented 64-bar maximum.');
+  const maxTimelineProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(maxTimelineProject.bpm,40);
+  assert.equal(maxTimelineProject.arrangement.length,100,
+    'At 40 BPM, the arrangement must stop at exactly ten minutes (100 four-beat bars).');
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),4,
+    'The final paginated page must render only the four remaining bars.');
   assert.equal(await musicRoot.locator('#hdms-arrangement-add-bars').isDisabled(),true,
-    'The add-bars control must be disabled at 64 bars.');
+    'The add-bars control must be disabled at the tempo-derived ten-minute limit.');
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
   await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
-    'The shared A-Z add-bars action must also be disabled at 64 bars.');
+    'The shared A-Z add-bars action must also be disabled at the ten-minute limit.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
-  for(let reduction=0;reduction<6;reduction++){
+  for(let reduction=0;reduction<12&&await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length>16);reduction++){
     await musicRoot.locator('#hdms-arrangement-remove-bars').click();
   }
-  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
-    'Six safe tail removals must return the timeline from 64 to 16 bars.');
+  const reducedTimelineProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(reducedTimelineProject.arrangement.length,16,
+    'Safe tail removals must return the timeline from its ten-minute limit to sixteen bars.');
   for(let bar=0;bar<16;bar++){
     const patternId=localMenuSketch.arrangement[bar%8]||'';
     await musicRoot.locator('[data-arrangement-bar="'+bar+'"]').selectOption(patternId);
