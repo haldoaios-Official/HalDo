@@ -10,7 +10,7 @@ import {
   encryptMediaRequestPayload,
   parseMediaPayloadKeyring
 } from "./media-payload-crypto.js";
-import { buildAceStepRequest } from "./providers/ace-step.js";
+import { buildAceStepRequest, isProtectedCulturalForm } from "./providers/ace-step.js";
 
 const APP_ID = "music-studio-pro";
 const PROVIDER_ID = "ace-step";
@@ -21,17 +21,22 @@ const ACTIVE_JOB_LIMIT = 3;
 const SONG_FIELDS = new Set([
   "prompt", "lyrics", "durationSeconds", "duration", "bpm",
   "keyScale", "key_scale", "timeSignature", "time_signature",
-  "language", "instrumental", "creationMode", "thinking",
+  "language", "instrumental", "creationMode", "thinking", "profile",
   "musicGenreProfile", "genre", "mood", "style", "customStyle",
   "regionalForm", "regionalFormName", "regionalFormProfile",
   "instrumentNames", "instruments", "instrumentProfiles",
   "voice", "voiceTone", "voiceDelivery", "voiceRange", "voiceCount",
-  "useFormat"
+  "structure", "editSection", "autoArrange", "musicCatalogVersion",
+  "culturalApprovalForm", "culturalReviewRequired",
+  "audioFormat", "projectName", "format", "useFormat"
 ]);
 const STRING_LIMITS = Object.freeze({
   prompt: 8000, lyrics: 30000, keyScale: 32, key_scale: 32,
   timeSignature: 16, time_signature: 16, language: 32,
-  creationMode: 80, customStyle: 500, regionalFormName: 180,
+  creationMode: 80, profile: 80, genre: 120, style: 120,
+  customStyle: 500, regionalFormName: 180, structure: 120,
+  editSection: 120, musicCatalogVersion: 120, culturalApprovalForm: 120,
+  audioFormat: 16, projectName: 160, format: 16,
   voice: 80, voiceTone: 80, voiceDelivery: 80, voiceRange: 80
 });
 const LABEL_FIELDS = new Set([
@@ -39,7 +44,7 @@ const LABEL_FIELDS = new Set([
 ]);
 const ARRAY_FIELDS = new Set(["instrumentNames", "instruments", "instrumentProfiles"]);
 const NUMBER_FIELDS = new Set(["durationSeconds", "duration", "bpm", "voiceCount"]);
-const BOOLEAN_FIELDS = new Set(["instrumental", "thinking", "useFormat"]);
+const BOOLEAN_FIELDS = new Set(["instrumental", "thinking", "useFormat", "autoArrange", "culturalReviewRequired"]);
 
 function json(status, payload, headers = {}) {
   const outputHeaders = new Headers({
@@ -81,16 +86,29 @@ function normalizeLabel(value, field) {
     }
     return normalized;
   }
-  if (!isRecord(value) ||
-      Object.keys(value).some(key => !["id", "name", "label", "title"].includes(key))) {
+  const allowed = new Set([
+    "id", "name", "label", "title", "region", "culture", "family",
+    "availability", "protectedContext", "review", "source", "kind",
+    "providerPolicy", "description"
+  ]);
+  if (!isRecord(value) || Object.keys(value).some(key => !allowed.has(key))) {
     throw new TypeError("song_field_invalid:" + field);
   }
   const normalized = {};
+  // Keep only display identity; catalogue metadata is not authoritative here.
   for (const key of ["id", "name", "label", "title"]) {
     if (value[key] === undefined) continue;
     if (typeof value[key] !== "string" || value[key].length > 180 ||
         value[key].includes("\u0000")) throw new TypeError("song_field_invalid:" + field);
     normalized[key] = value[key].trim();
+  }
+  for (const [key, item] of Object.entries(value)) {
+    if (key === "protectedContext") {
+      if (typeof item !== "boolean") throw new TypeError("song_field_invalid:" + field);
+    } else if (typeof item !== "string" || item.length > 2000 ||
+        item.includes("\u0000")) {
+      throw new TypeError("song_field_invalid:" + field);
+    }
   }
   if (!Object.keys(normalized).length) throw new TypeError("song_field_invalid:" + field);
   return normalized;
@@ -105,7 +123,11 @@ function normalizeSongPayload(input) {
           value.includes("\u0000")) throw new TypeError("song_field_invalid:" + field);
       normalized[field] = value.trim();
     } else if (LABEL_FIELDS.has(field)) {
-      normalized[field] = normalizeLabel(value, field);
+      if (value === null && ["musicGenreProfile", "regionalFormProfile"].includes(field)) {
+        normalized[field] = null;
+      } else {
+        normalized[field] = normalizeLabel(value, field);
+      }
     } else if (ARRAY_FIELDS.has(field)) {
       if (!Array.isArray(value) || value.length > 24) {
         throw new TypeError("song_field_invalid:" + field);
@@ -127,15 +149,15 @@ async function readBoundedJson(request) {
   const contentType = (request.headers.get("Content-Type") || "")
     .split(";", 1)[0].trim().toLowerCase();
   if (contentType !== "application/json") {
-    throw Object.assign(new Error("content_type_rejected"), { status: 415 });
+    throw Object.assign(new Error("content_type_rejected"), { status: 415, code: "content_type_rejected" });
   }
   const declaredLength = request.headers.get("Content-Length");
   if (declaredLength !== null &&
       (!/^[0-9]+$/.test(declaredLength) || Number(declaredLength) > MAX_BODY_BYTES)) {
-    throw Object.assign(new Error("request_too_large"), { status: 413 });
+    throw Object.assign(new Error("request_too_large"), { status: 413, code: "request_too_large" });
   }
   if (!request.body || typeof request.body.getReader !== "function") {
-    throw Object.assign(new Error("request_body_required"), { status: 400 });
+    throw Object.assign(new Error("request_body_required"), { status: 400, code: "request_body_required" });
   }
   const reader = request.body.getReader();
   const chunks = [];
@@ -145,12 +167,12 @@ async function readBoundedJson(request) {
       const part = await reader.read();
       if (part.done) break;
       if (!(part.value instanceof Uint8Array)) {
-        throw Object.assign(new Error("request_body_invalid"), { status: 400 });
+        throw Object.assign(new Error("request_body_invalid"), { status: 400, code: "request_body_invalid" });
       }
       size += part.value.byteLength;
       if (size > MAX_BODY_BYTES) {
         try { await reader.cancel(); } catch {}
-        throw Object.assign(new Error("request_too_large"), { status: 413 });
+        throw Object.assign(new Error("request_too_large"), { status: 413, code: "request_too_large" });
       }
       chunks.push(part.value);
     }
@@ -166,7 +188,7 @@ async function readBoundedJson(request) {
   try {
     return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    throw Object.assign(new Error("json_body_invalid"), { status: 400 });
+    throw Object.assign(new Error("json_body_invalid"), { status: 400, code: "json_body_invalid" });
   } finally {
     bytes.fill(0);
   }
@@ -289,15 +311,27 @@ export async function createMusicSongJob({
     body = await readBoundedJson(request);
     if (!isRecord(body) ||
         Object.keys(body).sort().join(",") !== "providerConnectionId,song,tenantId") {
-      throw Object.assign(new Error("request_shape_invalid"), { status: 400 });
+      throw Object.assign(new Error("request_shape_invalid"), { status: 400, code: "request_shape_invalid" });
     }
     if (typeof body.tenantId !== "string" ||
         !/^[A-Za-z0-9._:-]{1,128}$/.test(body.tenantId) ||
         typeof body.providerConnectionId !== "string" ||
         !/^[A-Za-z0-9._:-]{1,128}$/.test(body.providerConnectionId)) {
-      throw Object.assign(new Error("request_identity_invalid"), { status: 400 });
+      throw Object.assign(new Error("request_identity_invalid"), { status: 400, code: "request_identity_invalid" });
     }
-    song = normalizeSongPayload(body.song);
+    const normalizedSong = normalizeSongPayload(body.song);
+    const regionalFormId = typeof normalizedSong.regionalForm === "string"
+      ? normalizedSong.regionalForm
+      : isRecord(normalizedSong.regionalForm) ? normalizedSong.regionalForm.id : "";
+    const culturalReviewRequired = isProtectedCulturalForm(regionalFormId);
+    song = {
+      ...normalizedSong,
+      // Never trust the browser's culturalReviewRequired flag.
+      culturalReviewRequired,
+      culturalApprovalForm: culturalReviewRequired
+        ? (normalizedSong.culturalApprovalForm || "")
+        : ""
+    };
     prepared = buildRequest(song);
   } catch (error) {
     const status = Number.isInteger(error && error.status) ? error.status :

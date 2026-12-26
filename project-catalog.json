@@ -7528,7 +7528,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 19276
+      "size": 20972
     },
     {
       "path": "wrangler.jsonc",
@@ -7549,21 +7549,21 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 6888
+      "size": 7387
     },
     {
       "path": "scripts/test-media-job-submission.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10782
+      "size": 14794
     },
     {
       "path": "worker/music-job-submission.js",
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 20136
+      "size": 22080
     }
   ]
 }

@@ -41,9 +41,9 @@ The JSON body has exactly three top-level properties:
 }
 ```
 
-The request body is streamed with a 64 KiB maximum. Song fields are allowlisted; provider, capability, model, cost, credentials, object keys and output destinations are never accepted from the browser. The existing ACE-Step request builder remains responsible for music-specific duration, lyrics, BPM, language and arrangement validation.
+The request body is streamed with a 64 KiB maximum. The allowlist matches the current Music Studio composer payload, including genre/instrument/form profiles, arrangement options, voice settings and project metadata. Profile metadata is validated but reduced to safe display identifiers before it is sent to the provider. Provider, capability, model, cost, credentials, object keys and output destinations are never accepted from the browser. The existing ACE-Step request builder remains responsible for music-specific duration, lyrics, BPM, language and arrangement validation.
 
-The route currently accepts only Music Studio's exact `music-studio-pro` / `ace-step` / `music.generate` identity. The selected model comes from `ACE_STEP_MODEL` and must appear in the exact verified provider connection's `allowed_models_json` allowlist. That connection must belong to the authenticated user and tenant, reference an active provider-connection consent, and remain verified.
+The route currently accepts only Music Studio's exact `music-studio-pro` / `ace-step` / `music.generate` identity. The selected model comes from `ACE_STEP_MODEL` and must appear in the exact verified provider connection's `allowed_models_json` allowlist. That connection must belong to the authenticated user and tenant, reference an active provider-connection consent, and remain verified. The backend derives protected-form policy itself: Qewl, Beyt, Semah and Gnawa require the form-specific user acknowledgement. The client-supplied `culturalReviewRequired` boolean is never trusted; the ACE-Step adapter independently enforces the same policy.
 
 ## Encryption and idempotency
 

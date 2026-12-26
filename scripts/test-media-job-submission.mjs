@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import { createMusicSongJob } from "../worker/music-job-submission.js";
+import { buildAceStepRequest } from "../worker/providers/ace-step.js";
 
 const MODEL = "acestep-v1";
 const USER = "user-001";
@@ -269,6 +270,131 @@ async function body(response) {
   assert.equal((await body(largeResponse)).code, "request_too_large");
 }
 
+// The real Music Studio payload includes catalogue metadata; accept its shape
+// while stripping browser-supplied policy metadata and deriving protected review server-side.
+{
+  const uiPayload = {
+    ...baseSong,
+    genre: "ezidi",
+    profile: "folk",
+    creationMode: "with-vocals",
+    style: "modern",
+    regionalForm: "none",
+    regionalFormName: "Keine besondere regionale Form",
+    structure: "verse-chorus-bridge",
+    editSection: "full",
+    voiceRange: "alto",
+    voiceTone: "clear",
+    voiceDelivery: "warm",
+    voiceCount: 1,
+    keyScale: "",
+    timeSignature: "",
+    autoArrange: true,
+    duration: 60,
+    bpm: 95,
+    instruments: ["tembur", "daf"],
+    instrumentNames: ["Tembûr", "Daf"],
+    musicCatalogVersion: "2026.12.24.1",
+    instrumentProfiles: [{
+      id: "tembur",
+      name: "Tembûr",
+      region: "ezidi",
+      culture: "Êzîdî / Mesopotamien",
+      family: "Langhalslaute",
+      availability: "provider-request-only",
+      protectedContext: false,
+      review: "",
+      source: "yezidi-instruments"
+    }],
+    musicGenreProfile: {
+      id: "ezidi",
+      name: "Êzîdî",
+      region: "ezidi",
+      providerPolicy: "community-review",
+      description: "Test catalogue profile"
+    },
+    regionalFormProfile: {
+      id: "none",
+      name: "Keine besondere regionale Form",
+      region: "global",
+      kind: "none",
+      providerPolicy: "open"
+    },
+    culturalApprovalForm: "",
+    culturalReviewRequired: false,
+    audioFormat: "mp3",
+    projectName: "HalDo test",
+    format: "audio"
+  };
+  const studioResponse = await submit(
+    makeRequest(uiPayload),
+    configuredEnv(new FakeD1())
+  );
+  assert.equal(studioResponse.status, 202);
+  assert.equal((await body(studioResponse)).job.status, "queued");
+
+  const noOptionalGenreProfile = {
+    ...uiPayload,
+    musicGenreProfile: null
+  };
+  const withoutGenreProfile = await submit(
+    makeRequest(noOptionalGenreProfile),
+    configuredEnv(new FakeD1())
+  );
+  assert.equal(withoutGenreProfile.status, 202,
+    "The composer may have a fallback genre without a matching catalog profile.");
+
+  for (const protectedForm of ["qewl", "beyt", "semah", "gnawa"]) {
+    assert.throws(() => buildAceStepRequest({
+      prompt: "Protected form direct adapter test",
+      lyrics: "User-supplied test lyric",
+      durationSeconds: 60,
+      regionalForm: protectedForm,
+      regionalFormName: protectedForm,
+      culturalReviewRequired: false,
+      culturalApprovalForm: ""
+    }), error => error.code === "protected_cultural_form_approval_required",
+    protectedForm + " must be enforced by the provider adapter itself.");
+
+    const protectedSong = {
+      ...baseSong,
+      regionalForm: protectedForm,
+      regionalFormName: protectedForm,
+      culturalReviewRequired: false,
+      culturalApprovalForm: ""
+    };
+    const blocked = await submit(
+      makeRequest(protectedSong),
+      configuredEnv(new FakeD1())
+    );
+    assert.equal(blocked.status, 403, protectedForm + " must require explicit review.");
+    assert.equal((await body(blocked)).code, "protected_cultural_form_approval_required");
+  }
+
+  assert.throws(() => buildAceStepRequest({
+    prompt: "Conflicting form ID and profile",
+    lyrics: "User-supplied test lyric",
+    regionalForm: "none",
+    regionalFormName: "Qewl / Qawl · sakrale Hymne",
+    regionalFormProfile: { id: "qewl", name: "Qewl / Qawl · sakrale Hymne" }
+  }), error => error.code === "regional_form_profile_mismatch" ||
+      error.code === "protected_cultural_form_mismatch");
+
+  const approvedSong = {
+    ...baseSong,
+    regionalForm: "qewl",
+    regionalFormName: "Qewl / Qawl",
+    culturalReviewRequired: false,
+    culturalApprovalForm: "qewl"
+  };
+  const approved = await submit(
+    makeRequest(approvedSong),
+    configuredEnv(new FakeD1())
+  );
+  assert.equal(approved.status, 202,
+    "The explicit selected-form confirmation should be accepted.");
+}
+
 console.log("PASS authenticated Music job contract validates session owner input, connection, consent and model boundaries.");
 console.log("PASS prompt/lyrics are AES-GCM/AES-KW enveloped and never stored as plaintext.");
 console.log("PASS request idempotency reuses matching jobs and rejects payload collisions.");
@@ -276,4 +402,4 @@ console.log("PASS daily estimated-cost budget and active-job limits are enforced
 console.log("PASS missing provider/keyring/queue/private-storage/cost configuration fails closed.");
 console.log("PASS 5Hz sample-mode gate and instrumental path are distinguished.");
 console.log("PASS bounded JSON, duration, content-type and idempotency validation reject malformed requests.");
-console.log("HalDo Music job submission: 7/7 contract groups passed.");
+console.log("HalDo Music job submission: 8/8 contract groups passed.");
