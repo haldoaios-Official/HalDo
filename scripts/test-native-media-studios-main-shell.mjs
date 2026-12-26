@@ -311,7 +311,7 @@ try {
 
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   await musicAppMenu.locator('[data-hde-app-menu-item]:visible').click();
   await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
@@ -340,7 +340,7 @@ try {
     'The add-bars control must be disabled at 64 bars.');
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
     'The shared A-Z add-bars action must also be disabled at 64 bars.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
