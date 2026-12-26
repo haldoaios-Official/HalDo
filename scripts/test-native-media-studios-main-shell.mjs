@@ -291,7 +291,7 @@ try {
 
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   const addBarsMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
   assert.equal(await addBarsMenuAction.count(),1,'The common Music Studio menu must expose arrangement expansion.');
   assert.equal(await addBarsMenuAction.isDisabled(),false,'The timeline must allow expansion beyond the initial eight bars.');
