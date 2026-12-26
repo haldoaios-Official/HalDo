@@ -955,7 +955,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 34278
+      "size": 38432
     },
     {
       "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
@@ -6688,7 +6688,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27204
+      "size": 28343
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
