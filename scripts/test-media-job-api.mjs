@@ -501,7 +501,7 @@ const idempotencyHeaders = {
     makeEnv(new FakeD1()),
     dependencies
   );
-  assert.equal(deniedMissingPolicy.status, 400);
+  assert.equal(deniedMissingPolicy.status, 503);
 
   const deniedUnapproved = await api.createMusicSongJob(
     request(songPath, "POST", body, {
@@ -517,7 +517,7 @@ const idempotencyHeaders = {
     }),
     dependencies
   );
-  assert.equal(deniedUnapproved.status, 400);
+  assert.equal(deniedUnapproved.status, 403);
 
   const approvedDb = new FakeD1();
   const approved = await api.createMusicSongJob(
