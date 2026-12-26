@@ -1038,6 +1038,64 @@ try {
     'Stopping the generated song must return the shared Living Avatar to idle.');
   pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
 
+  // The unified service may provide audio while the local bridge supplies only Lyrics.
+  // This proves capability-level fallback instead of selecting one service globally.
+  await page.evaluate(() => {
+    const services=window.HalDoServices||{};
+    const unified=services.music,local=services.musicLocal;
+    if(!unified||typeof unified.generateSong!=='function'||!local||typeof local.getStatus!=='function'){
+      throw new Error('Die gemeinsamen und lokalen Musikdienst-Fixtures fehlen für den Capability-Fallback-Test.');
+    }
+    window.__haldoCapabilityFallbackOriginalServices={music:unified,musicLocal:local};
+    window.__haldoCapabilityFallbackCalls=[];
+    services.music={
+      kind:'test-cloud-audio-only-service',
+      async generateSong(payload){
+        window.__haldoCapabilityFallbackCalls.push('unified-audio');
+        return unified.generateSong(payload);
+      }
+    };
+    services.musicLocal=Object.assign({},local,{
+      async generateLyrics(){
+        window.__haldoCapabilityFallbackCalls.push('local-lyrics');
+        return {lyrics:'[Strophe]\\nLyrics-Fallback aus der lokalen HalDo-Bridge.'};
+      },
+      async generateSong(){
+        window.__haldoCapabilityFallbackCalls.push('local-audio');
+        throw new Error('Der lokale Dienst darf den Audio-Auftrag nicht übernehmen, wenn der gemeinsame Dienst Audio bereitstellt.');
+      }
+    });
+  });
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hdms-root [data-song-field="lyrics"]'))
+    .some(field=>field.value.includes('Lyrics-Fallback aus der lokalen HalDo-Bridge.')));
+  assert.match(await reopenedWithAudio.locator('[data-song-field="lyrics"]').inputValue(),/lokalen HalDo-Bridge/);
+  assert.deepEqual(await page.evaluate(()=>window.__haldoCapabilityFallbackCalls.slice()),['local-lyrics'],
+    'Lyrics must fall back locally when the unified service does not implement generateLyrics.');
+  const mixedFallbackBeforeAudio=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.length);
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await page.waitForFunction(()=>window.__haldoCapabilityFallbackCalls.includes('unified-audio'));
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  const mixedFallbackAudit=await page.evaluate(()=>({
+    calls:window.__haldoCapabilityFallbackCalls.slice(),
+    assetCount:window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.length,
+    generatedAssetId:window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId
+  }));
+  assert.deepEqual(mixedFallbackAudit.calls,['local-lyrics','unified-audio'],
+    'The local bridge must handle Lyrics only while the unified service handles audio.');
+  assert.ok(mixedFallbackAudit.assetCount>mixedFallbackBeforeAudio,
+    'The unified audio response must still be imported into the editable local project.');
+  assert.ok(mixedFallbackAudit.generatedAssetId,
+    'The mixed-service audio result must retain its imported asset identity.');
+  await page.evaluate(()=>{
+    const original=window.__haldoCapabilityFallbackOriginalServices;
+    window.HalDoServices.music=original.music;
+    window.HalDoServices.musicLocal=original.musicLocal;
+    delete window.__haldoCapabilityFallbackOriginalServices;
+    delete window.__haldoCapabilityFallbackCalls;
+  });
+  pass('Music Studio: capability-weiser Fallback bewiesen – Lyrics lokal, Audio über den gemeinsamen HalDo-Dienst mit importiertem Arrangement-Clip.');
+
   // A successful media import can be followed by a separate project-metadata
   // write for the AI performer state. If only that final write fails, the audio
   // clip stays saved, but the stage must report an error rather than "ready".
