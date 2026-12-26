@@ -349,7 +349,7 @@ try {
       rootConnected:!!root&&root.isConnected,
       ownerWindowConnected:!!root?.closest('.win-pro')?.isConnected,
       ready:root?.getAttribute('data-hdms-ready')||null,
-      clearDelegateBound:root?.dataset.hdmsArrangementClearDelegated==='true',
+      clearDirectBound:root?.querySelector('#hdms-arrangement-clear')?.dataset.hdmsArrangementClearBound==='true',
       clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
       activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
       clearButton:(()=>{
@@ -371,6 +371,10 @@ try {
       arrangement:Array.isArray(project?.arrangement)?project.arrangement:null
     };
   },musicRootId);
+  assert.equal(clearedTimelineDiagnostics.clearDirectBound,true,
+    'The visible Timeline clear button must own its direct click handler. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics));
+  assert.equal(clearedTimelineDiagnostics.clearClickCount,1,
+    'The direct Timeline clear handler must receive the real browser click exactly once. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics));
   assert.ok(
     Array.isArray(clearedTimelineDiagnostics.arrangement)&&
     clearedTimelineDiagnostics.arrangement.length===16&&
@@ -1117,13 +1121,14 @@ try {
   await page.locator('.win-pro[id="' + musicWindowId + '"] .wc-close').click();
   await musicRoot.waitFor({state:'detached'});
   await page.locator('.win-pro[id="' + musicWindowId + '"]').waitFor({state:'detached'});
-  const clearListenerWasReleased=await musicRootForCleanup.evaluate(root=>
-    root.dataset.hdmsArrangementClearListenerActive==='false'
-  );
-  assert.equal(clearListenerWasReleased,true,
-    'Closing the Music Studio must remove its global arrangement-clear listener.');
+  const clearControlWasDetached=await musicRootForCleanup.evaluate(root=>{
+    const button=root.querySelector('#hdms-arrangement-clear');
+    return !root.isConnected&&!!button&&!button.isConnected;
+  });
+  assert.equal(clearControlWasDetached,true,
+    'Closing the Music Studio must detach the directly bound arrangement-clear control with its window.');
   await musicRootForCleanup.dispose();
-  pass('Music Studio: das Fenster schließt, seine Ansicht wird entfernt und der globale Arrangement-Listener wird freigegeben.');
+  pass('Music Studio: das Fenster schließt; die direkt gebundene Arrangement-Aktion wird mit dem Fenster entfernt.');
 
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(() => window.HalDo.MusicStudio.open());
