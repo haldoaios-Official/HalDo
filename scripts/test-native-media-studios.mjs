@@ -1687,7 +1687,13 @@ try {
   assert.deepEqual({bars:lateClipState.bars,bpm:lateClipState.bpm,lateClipBar:lateClipState.lateClipBar},{bars:100,bpm:40,lateClipBar:68});
   assert.ok(lateClipState.lastPattern,'The final timeline page must retain its selected pattern.');
   assert.ok(lateClipState.lateClipDuration>180.9);
+  // Moving the clip from page 4 to page 3 schedules a render/rebind. Wait for
+  // that real UI transition before issuing another edit through the new input.
+  await reopenedWithAudio.locator('#hdms-arrangement-page-label')
+    .filter({hasText:'Takte 65–96 · Seite 3/4'}).waitFor({timeout:5000});
   const lateClipInput=reopenedWithAudio.locator('[data-clip-bar]').last();
+  assert.equal(await lateClipInput.inputValue(),'69',
+    'The clip moved to bar 69 must be displayed on the newly rendered page before the next edit.');
   await lateClipInput.fill('70');
   await lateClipInput.dispatchEvent('change');
   const withinLimitClip=await page.evaluate(()=>{
