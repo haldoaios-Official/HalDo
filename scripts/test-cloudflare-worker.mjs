@@ -2,16 +2,15 @@ import assert from 'node:assert/strict';
 import { readFile, access, stat } from 'node:fs/promises';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
-import { fileURLToPath } from 'node:url';
+import { webcrypto } from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const atRoot = (...parts) => path.join(root, ...parts);
 
 const workerSource = await readFile(atRoot('worker/index.js'), 'utf8');
-const workerModule = await import(
-  'data:text/javascript;base64,' + Buffer.from(workerSource, 'utf8').toString('base64')
-);
+const workerModule = await import(pathToFileURL(atRoot('worker/index.js')).href);
 const worker = workerModule.default;
 assert.equal(typeof worker?.fetch, 'function', 'Worker muss einen fetch-Handler exportieren.');
 
@@ -142,6 +141,112 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   }
   assert.equal(assetRequests.length, 1, 'Music API requests must never fall through to static assets.');
 }
+// Music song submission requires a real active session and the matching CSRF token.
+// These checks occur before the Worker consumes the song prompt or lyrics.
+{
+  const sessionToken = Buffer.alloc(32, 17).toString('base64url');
+  const csrfToken = Buffer.alloc(32, 29).toString('base64url');
+  const tokenHash = new Uint8Array(await webcrypto.subtle.digest(
+    'SHA-256', Buffer.from(sessionToken, 'utf8')
+  ));
+  const csrfHash = new Uint8Array(await webcrypto.subtle.digest(
+    'SHA-256', Buffer.from(csrfToken, 'utf8')
+  ));
+  const dbCalls = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              dbCalls.push({ sql, values });
+              assert.ok(sql.includes('FROM sessions AS s'));
+              if (!Buffer.from(values[0]).equals(Buffer.from(tokenHash))) return null;
+              return {
+                session_id: 'session-music-1',
+                user_id: 'music-user-1',
+                csrf_token_hash: csrfHash
+              };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  async function musicRequest({ cookie, csrf, origin = 'https://haldo-test.example' } = {}) {
+    const headers = {
+      Origin: origin,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': 'worker-auth-test-key-001'
+    };
+    if (cookie !== undefined) headers.Cookie = cookie;
+    if (csrf !== undefined) headers['X-HalDo-CSRF'] = csrf;
+    const request = new Request('https://haldo-test.example/api/haldo/music/v1/songs', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        tenantId: 'tenant-1',
+        providerConnectionId: 'provider-1',
+        song: { prompt: 'private prompt', lyrics: 'private lyrics', durationSeconds: 60 }
+      })
+    });
+    const response = await worker.fetch(request, {
+      ASSETS: env.ASSETS,
+      DB: db
+    });
+    return { request, response };
+  }
+
+  const missingSession = await musicRequest({ csrf: csrfToken });
+  assert.equal(missingSession.response.status, 401);
+  assert.deepEqual(await missingSession.response.json(), {
+    ok: false, code: 'authentication_required'
+  });
+  assert.equal(missingSession.request.bodyUsed, false);
+
+  const malformedCsrf = await musicRequest({
+    cookie: '__Host-haldo_session=' + sessionToken,
+    csrf: 'short'
+  });
+  assert.equal(malformedCsrf.response.status, 403);
+  assert.deepEqual(await malformedCsrf.response.json(), {
+    ok: false, code: 'csrf_rejected'
+  });
+  assert.equal(malformedCsrf.request.bodyUsed, false);
+
+  const mismatchedCsrf = await musicRequest({
+    cookie: '__Host-haldo_session=' + sessionToken,
+    csrf: Buffer.alloc(32, 30).toString('base64url')
+  });
+  assert.equal(mismatchedCsrf.response.status, 403);
+  assert.equal(mismatchedCsrf.request.bodyUsed, false);
+
+  const foreignOrigin = await musicRequest({
+    cookie: '__Host-haldo_session=' + sessionToken,
+    csrf: csrfToken,
+    origin: 'https://attacker.example'
+  });
+  assert.equal(foreignOrigin.response.status, 403);
+  assert.deepEqual(await foreignOrigin.response.json(), {
+    ok: false, code: 'origin_rejected'
+  });
+  assert.equal(foreignOrigin.request.bodyUsed, false);
+
+  const validSessionButUnconfiguredProvider = await musicRequest({
+    cookie: '__Host-haldo_session=' + sessionToken,
+    csrf: csrfToken
+  });
+  assert.equal(validSessionButUnconfiguredProvider.response.status, 503);
+  assert.deepEqual(await validSessionButUnconfiguredProvider.response.json(), {
+    ok: false, code: 'backend_not_configured'
+  });
+  assert.equal(validSessionButUnconfiguredProvider.request.bodyUsed, false,
+    'Missing Queue/R2/model/key configuration must stop before reading song prompts.');
+  assert.ok(dbCalls.length >= 3, 'Active sessions should be checked in D1 before CSRF acceptance.');
+  assert.equal(assetRequests.length, 1, 'Music job POST must not fall through to static assets.');
+}
+
 // Video generation exposes a fail-closed boundary; prompts and reference media
 // must remain unread until session, CSRF, private storage and provider policy exist.
 {

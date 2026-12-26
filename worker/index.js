@@ -1,3 +1,5 @@
+import { createMusicSongJob } from "./music-job-submission.js";
+
 /* HalDo AI OS — Cloudflare Worker entrypoint.
  * Static files are served through the ASSETS binding.
  * API routes fail closed until real auth/session/CSRF and provider services exist.
@@ -63,7 +65,7 @@ function handleJarvisApi(request, url) {
   return json(404, { ok: false, code: "not_found" });
 }
 
-function handleMusicApi(request, url) {
+async function handleMusicApi(request, url, env) {
   const route = url.pathname.slice(MUSIC_API_ROOT.length);
 
   if (route === "/health") {
@@ -82,18 +84,28 @@ function handleMusicApi(request, url) {
   if (route === "/lyrics" || route === "/songs") {
     if (request.method !== "POST") return methodNotAllowed("POST");
 
-    // Reject foreign and origin-less browser requests before any future auth handler.
-    // Do not consume the body or forward prompts/lyrics until session and CSRF
-    // validation, request limits, quotas and provider policy exist.
     const origin = request.headers.get("Origin");
     if (!origin || origin !== url.origin) {
       return json(403, { ok: false, code: "origin_rejected" });
     }
 
-    return json(503, {
-      ok: false,
-      code: "backend_not_configured"
-    }, { "Retry-After": "60" });
+    // Lyrics generation has no configured provider yet. It remains fail-closed
+    // and never consumes prompt or lyrics bytes.
+    if (route === "/lyrics") {
+      return json(503, {
+        ok: false,
+        code: "backend_not_configured"
+      }, { "Retry-After": "60" });
+    }
+
+    const authentication = await findCsrfAuthenticatedSession(request, url, env);
+    if (authentication.response) return authentication.response;
+
+    return createMusicSongJob({
+      request,
+      env,
+      session: authentication.session
+    });
   }
 
   return json(404, { ok: false, code: "not_found" });
@@ -200,6 +212,57 @@ function constantTimeBytesEqual(left, right) {
     difference |= a[index] ^ b[index];
   }
   return difference === 0;
+}
+
+async function findCsrfAuthenticatedSession(request, url, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin || origin !== url.origin) {
+    return { response: json(403, { ok: false, code: "origin_rejected" }) };
+  }
+  if (!env || !env.DB || typeof env.DB.prepare !== "function") {
+    return {
+      response: json(503, { ok: false, code: "backend_not_configured" }, {
+        "Retry-After": "60"
+      })
+    };
+  }
+
+  let session;
+  try {
+    session = await findActiveSession(request, env);
+  } catch {
+    return {
+      response: json(503, { ok: false, code: "backend_unavailable" }, {
+        "Retry-After": "60"
+      })
+    };
+  }
+  if (!session || !session.session_id || !session.user_id) {
+    return { response: json(401, { ok: false, code: "authentication_required" }) };
+  }
+
+  const csrfToken = request.headers.get("X-HalDo-CSRF");
+  if (!csrfToken || !/^[A-Za-z0-9_-]{43}$/.test(csrfToken)) {
+    return { response: json(403, { ok: false, code: "csrf_rejected" }) };
+  }
+
+  let csrfHash;
+  try {
+    csrfHash = new Uint8Array(await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(csrfToken)
+    ));
+  } catch {
+    return {
+      response: json(503, { ok: false, code: "backend_unavailable" }, {
+        "Retry-After": "60"
+      })
+    };
+  }
+  if (!constantTimeBytesEqual(csrfHash, session.csrf_token_hash)) {
+    return { response: json(403, { ok: false, code: "csrf_rejected" }) };
+  }
+  return { session };
 }
 
 async function handleSessionLogout(request, url, env) {
@@ -542,7 +605,7 @@ export default {
         return handleJarvisApi(request, url);
       }
       if (url.pathname === MUSIC_API_ROOT || url.pathname.startsWith(MUSIC_API_ROOT + "/")) {
-        return handleMusicApi(request, url);
+        return handleMusicApi(request, url, env);
       }
       if (url.pathname === VIDEO_API_ROOT || url.pathname.startsWith(VIDEO_API_ROOT + "/")) {
         return handleVideoApi(request, url);
