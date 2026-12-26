@@ -307,6 +307,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   async function accountCall(pathname, options = {}) {
     const headers = {};
     if (options.cookie !== undefined) headers.Cookie = options.cookie;
+    if (options.authorization !== undefined) headers.Authorization = options.authorization;
     if (options.csrf !== undefined) headers['X-HalDo-CSRF'] = options.csrf;
     if (options.origin !== null) headers.Origin = options.origin || 'https://haldo-test.example';
     const request = new Request('https://haldo-test.example' + pathname, {
@@ -374,6 +375,26 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     db: validDb, cookie: cookie + '; ' + cookie
   });
   assert.equal(duplicateCookie.response.status, 401);
+
+  // The platform accepts the session token only in its host-only cookie.
+  // Authorization headers and URL parameters must never become alternate token channels.
+  const callsBeforeAlternateCredentialChannels = validDb.calls.length;
+  const authorizationOnly = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
+    db: validDb, authorization: 'Bearer ' + validToken
+  });
+  assert.equal(authorizationOnly.response.status, 401,
+    'A bearer token must not authenticate an account request that requires the host-only session cookie.');
+  assert.equal(validDb.calls.length, callsBeforeAlternateCredentialChannels,
+    'A bearer token must be rejected before session lookup in D1.');
+
+  const queryTokenOnly = await accountCall(
+    '/api/haldo/account/v1/tenants/tenant-one?session_token=' + encodeURIComponent(validToken),
+    { db: validDb }
+  );
+  assert.equal(queryTokenOnly.response.status, 401,
+    'A session token in the URL query must not authenticate an account request.');
+  assert.equal(validDb.calls.length, callsBeforeAlternateCredentialChannels,
+    'A URL-carried token must be rejected before session lookup in D1.');
 
   const ownTenant = await accountCall('/api/haldo/account/v1/tenants/tenant-one', {
     db: validDb, cookie
