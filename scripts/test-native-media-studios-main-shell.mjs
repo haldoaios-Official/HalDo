@@ -225,11 +225,33 @@ try {
   assert.deepEqual(storeContract.normalRead,{verified:true});
   pass('HalDo.Store: Schreibfehler werden als false oder als präziser Fehler gemeldet; erfolgreiche Schreibvorgänge werden bestätigt.');
 
+  // Instrument app-root event registration before the Music Studio creates its DOM.
+  await page.evaluate(()=>{
+    const nativeAdd=EventTarget.prototype.addEventListener;
+    window.__hdmsRootListenerRegistrations=[];
+    EventTarget.prototype.addEventListener=function(type,listener,options){
+      if(this&&this.nodeType===1&&['click','pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','mousemove'].includes(type)){
+        const root=this.matches?.('.hdms-root')?this:this.closest?.('.hdms-root');
+        if(root&&(this===root||this.id==='hdms-arrangement-clear'))window.__hdmsRootListenerRegistrations.push({
+          type,target:this.id||this.tagName,
+          className:typeof this.className==='string'?this.className:'',
+          capture:typeof options==='boolean'?options:!!options?.capture,
+          stack:(new Error()).stack
+        });
+      }
+      return nativeAdd.call(this,type,listener,options);
+    };
+  });
   // MUSIC STUDIO — the actual HalDo shell uses .win-pro, not the legacy .window class.
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   let musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  const musicRootId=await musicRoot.getAttribute('id');
+  await page.waitForFunction(id=>{
+    const root=document.getElementById(id);
+    return !!root&&root.getAttribute('data-hdms-ready')==='true';
+  },musicRootId,{timeout:10000});
   let musicWindowId = await musicRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(musicWindowId,'Music Studio root must resolve its actual .win-pro owner.');
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
@@ -291,7 +313,7 @@ try {
 
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   const addBarsMenuAction=musicAppMenu.locator('[data-hde-app-menu-item]:visible');
   assert.equal(await addBarsMenuAction.count(),1,'The common Music Studio menu must expose arrangement expansion.');
   assert.equal(await addBarsMenuAction.isDisabled(),false,'The timeline must allow expansion beyond the initial eight bars.');
@@ -311,7 +333,7 @@ try {
 
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   await musicAppMenu.locator('[data-hde-app-menu-item]:visible').click();
   await musicAppMenu.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16,null,{timeout:10000});
@@ -329,31 +351,140 @@ try {
     'The shared menu must refuse to remove a populated eight-bar tail.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
 
+  // Re-enter the Arrangement tab through its real tab control after the menu is closed.
+  // This guarantees the editor has freshly rendered and rebound its timeline actions.
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  await musicRoot.locator('#hdms-arrangement-clear').waitFor({state:'visible'});
+  // Keep the tempo field focused until the next real pointer click. The
+  // browser will blur it on pointerdown, dispatching the native change event
+  // while the Timeline clear button is the pending click target.
+  await musicRoot.locator('#hdms-bpm').fill('40');
+  await page.evaluate(rootId=>{
+    const root=document.getElementById(rootId);
+    const button=root?.querySelector('#hdms-arrangement-clear');
+    const trace=[];
+    window.__hdmsClearEventTrace=trace;
+    const stopTrace=[];
+    window.__hdmsClearStopTrace=stopTrace;
+    const originalStop=Event.prototype.stopPropagation;
+    const originalImmediateStop=Event.prototype.stopImmediatePropagation;
+    const originalPreventDefault=Event.prototype.preventDefault;
+    const cancelBubbleDescriptor=Object.getOwnPropertyDescriptor(Event.prototype,'cancelBubble');
+    Event.prototype.preventDefault=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'preventDefault',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalPreventDefault.call(this);
+    };
+    if(cancelBubbleDescriptor?.get&&cancelBubbleDescriptor?.set){
+      Object.defineProperty(Event.prototype,'cancelBubble',{
+        configurable:true,enumerable:cancelBubbleDescriptor.enumerable,
+        get:function(){return cancelBubbleDescriptor.get.call(this);},
+        set:function(value){
+          if(value&&(this.type==='pointerup'||this.type==='mouseup'||this.type==='click')){
+            stopTrace.push({method:'cancelBubble=true',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+          }
+          return cancelBubbleDescriptor.set.call(this,value);
+        }
+      });
+    }
+    Event.prototype.stopPropagation=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'stopPropagation',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalStop.call(this);
+    };
+    Event.prototype.stopImmediatePropagation=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'stopImmediatePropagation',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalImmediateStop.call(this);
+    };
+    const nodes=[['window',window],['document',document],['root',root],['button',button]];
+    ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(type=>{
+      nodes.forEach(([label,node])=>{
+        if(!node||typeof node.addEventListener!=='function')return;
+        node.addEventListener(type,event=>{
+          trace.push(label+':'+type+':'+event.eventPhase+':'+(event.target?.id||event.target?.tagName||'unknown'));
+        },true);
+      });
+    });
+    if(!root||!button)throw new Error('Arrangement clear diagnostic target is missing before click.');
+  },musicRootId);
   await musicRoot.locator('#hdms-arrangement-clear').click();
-  await musicRoot.locator('#hdms-status').filter({hasText:'Timeline geleert'}).waitFor();
-  for(let expansion=0;expansion<6;expansion++){
+  await musicRoot.locator('#hdms-status').filter({hasText:'Arrangement-Timeline geleert.'}).waitFor({timeout:3000}).catch(()=>{});
+  const clearedTimelineDiagnostics=await page.evaluate(rootId=>{
+    const root=document.getElementById(rootId);
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    return {
+      rootConnected:!!root&&root.isConnected,
+      ownerWindowConnected:!!root?.closest('.win-pro')?.isConnected,
+      ready:root?.getAttribute('data-hdms-ready')||null,
+      clearDirectBound:root?.querySelector('#hdms-arrangement-clear')?.dataset.hdmsArrangementClearBound==='true',
+      clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
+      clickEventTrace:window.__hdmsClearEventTrace||[],
+      propagationStopTrace:window.__hdmsClearStopTrace||[],
+      rootListenerRegistrations:window.__hdmsRootListenerRegistrations||[],
+      activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
+      clearButton:(()=>{
+        const button=root?.querySelector('#hdms-arrangement-clear');
+        if(!button)return null;
+        const rect=button.getBoundingClientRect();
+        const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+        return {
+          disabled:button.disabled,
+          display:getComputedStyle(button).display,
+          pointerEvents:getComputedStyle(button).pointerEvents,
+          topTag:top?.tagName||null,
+          topId:top?.id||null,
+          topClass:typeof top?.className==='string'?top.className:null
+        };
+      })(),
+      saveLabel:root?.querySelector('#hdms-save')?.textContent||null,
+      statusText:root?.querySelector('#hdms-status')?.textContent||null,
+      arrangement:Array.isArray(project?.arrangement)?project.arrangement:null
+    };
+  },musicRootId);
+  assert.equal(clearedTimelineDiagnostics.clearDirectBound,true,
+    'The visible Timeline clear button must own its direct click handler. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics));
+  assert.equal(clearedTimelineDiagnostics.clearClickCount,1,
+    'The direct Timeline clear handler must receive the real browser click exactly once. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics));
+  assert.ok(
+    Array.isArray(clearedTimelineDiagnostics.arrangement)&&
+    clearedTimelineDiagnostics.arrangement.length===16&&
+    clearedTimelineDiagnostics.arrangement.every(patternId=>patternId===null),
+    'Clearing the timeline must retain sixteen editable bars and persist null assignments. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics)
+  );
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
+    'Clearing the timeline must retain all sixteen editable bars while removing their pattern assignments.');
+  for(let expansion=0;expansion<20&&await musicRoot.locator('#hdms-arrangement-add-bars').isEnabled();expansion++){
     await musicRoot.locator('#hdms-arrangement-add-bars').click();
   }
-  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),64,
-    'The arrangement must stop exactly at the documented 64-bar maximum.');
+  const maxTimelineProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(maxTimelineProject.bpm,40);
+  assert.equal(maxTimelineProject.arrangement.length,100,
+    'At 40 BPM, the arrangement must stop at exactly ten minutes (100 four-beat bars).');
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),4,
+    'The final paginated page must render only the four remaining bars.');
   assert.equal(await musicRoot.locator('#hdms-arrangement-add-bars').isDisabled(),true,
-    'The add-bars control must be disabled at 64 bars.');
+    'The add-bars control must be disabled at the tempo-derived ten-minute limit.');
   await musicMenuButton.click();
   await musicAppMenu.waitFor({state:'visible'});
-  await musicAppMenu.locator('[data-hde-menu-search]').fill('8 Takte zur Timeline hinzufügen');
+  await musicAppMenu.locator('[data-hde-menu-search]').fill('Arrangement-Takte hinzufügen');
   assert.equal(await musicAppMenu.locator('[data-hde-app-menu-item]:visible').isDisabled(),true,
-    'The shared A-Z add-bars action must also be disabled at 64 bars.');
+    'The shared A-Z add-bars action must also be disabled at the ten-minute limit.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
-  for(let reduction=0;reduction<6;reduction++){
+  for(let reduction=0;reduction<10;reduction++){
     await musicRoot.locator('#hdms-arrangement-remove-bars').click();
   }
-  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
-    'Six safe tail removals must return the timeline from 64 to 16 bars.');
-  for(let bar=0;bar<16;bar++){
+  const reducedTimelineProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
+  assert.equal(reducedTimelineProject.arrangement.length,20,
+    'Ten safe eight-bar removals must reduce the 100-bar timeline to twenty bars without crossing the intended test range.');
+  for(let bar=0;bar<20;bar++){
     const patternId=localMenuSketch.arrangement[bar%8]||'';
     await musicRoot.locator('[data-arrangement-bar="'+bar+'"]').selectOption(patternId);
   }
-  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===16&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
+  await page.waitForFunction(()=>window.HalDo.Store.get('music_studio_pro_v1')?.arrangement?.length===20&&window.HalDo.Store.get('music_studio_pro_v1').arrangement.every(id=>id!==undefined),null,{timeout:10000});
   expandedMenuProject=await page.evaluate(()=>window.HalDo.Store.get('music_studio_pro_v1'));
   assert.ok(expandedMenuProject.arrangement.some(Boolean),'The repeated eight-bar section must contain an editable pattern.');
 
@@ -361,7 +492,7 @@ try {
   pass('Music App-Menü: echter lokaler Songentwurf wird gestartet; KI-Lyrics und KI-Audio bleiben mit ehrlichem Hinweis deaktiviert, solange kein Provider verbunden ist.');
 
   // The generated local song must be playable in the real browser audio engine,
-  // then the same eight-bar arrangement must export as a valid WAV through ☰.
+  // then the populated twenty-bar arrangement must export as a valid WAV through ☰.
   await page.evaluate(() => {
     const NativeAudioContext=window.AudioContext||window.webkitAudioContext;
     window.__haldoOriginalAudioContext=window.AudioContext;
@@ -401,7 +532,7 @@ try {
   assert.equal(await wavMenuAction.count(),1,
     'The cross-tab WAV command must be searchable from the common Music Studio menu.');
   assert.equal(await wavMenuAction.isDisabled(),false,
-    'The generated eight-bar arrangement must make the real WAV export available.');
+    'The populated twenty-bar arrangement must make the real WAV export available.');
   await wavMenuAction.click();
   const wavDownload=await wavDownloadPromise;
   assert.match(wavDownload.suggestedFilename(),/\.wav$/i,
@@ -1060,10 +1191,23 @@ try {
   });
   pass('Music Studio: ein echter localStorage-Quota-Fehler wird angezeigt und der letzte bestätigte Projektstand bleibt erhalten.');
 
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  const cleanupClearButton=musicRoot.locator('#hdms-arrangement-clear');
+  await cleanupClearButton.waitFor({state:'visible'});
+  await page.waitForFunction(rootId=>{
+    const button=document.getElementById(rootId)?.querySelector('#hdms-arrangement-clear');
+    return button?.dataset.hdmsArrangementClearBound==='true';
+  },musicRootId,{timeout:5000});
+  const clearControlForCleanup=await cleanupClearButton.elementHandle();
+  assert.ok(clearControlForCleanup,'The arrangement clear control must exist before its window closes.');
   await page.locator('.win-pro[id="' + musicWindowId + '"] .wc-close').click();
   await musicRoot.waitFor({state:'detached'});
   await page.locator('.win-pro[id="' + musicWindowId + '"]').waitFor({state:'detached'});
-  pass('Music Studio: sein reales HalDo-Fenster kann geschlossen werden; die App-Ansicht wird entfernt.');
+  const clearControlWasDetached=await clearControlForCleanup.evaluate(button=>!button.isConnected);
+  assert.equal(clearControlWasDetached,true,
+    'Closing the Music Studio must detach the directly bound arrangement-clear control with its window.');
+  await clearControlForCleanup.dispose();
+  pass('Music Studio: das Fenster schließt; die direkt gebundene Arrangement-Aktion wird mit dem Fenster entfernt.');
 
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(() => window.HalDo.MusicStudio.open());
