@@ -1115,10 +1115,7 @@
     "testedCommit": "a8562d33f05c9aa9e5c83a780e982a6307052e36",
     "testedOn": "2026-12-27",
     "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/52015085373",
-    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317748657",
     "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/52015085475",
-    "mediaStudiosPushRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750611",
-    "nvdaRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/51317750784",
     "runtimeCategorySnapshot": {
       "categories": 26,
       "configuredPlacements": 135,
