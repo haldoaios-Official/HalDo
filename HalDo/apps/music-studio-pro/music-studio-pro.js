@@ -2065,7 +2065,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           }
           render();bind();
           say('Arrangement-Timeline geleert.');
-        });
+        },true);
         root.dataset.hdmsArrangementClearDelegated='true';
       }
       /* Expose readiness only after the first real render and all UI event handlers are bound. */
