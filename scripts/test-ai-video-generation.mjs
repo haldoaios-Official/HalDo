@@ -57,6 +57,7 @@ try{
   await page.evaluate(()=>window.HalDo.VideoStudio.open());
   const root=page.locator('.hdvs-root').last();
   await root.waitFor({state:'visible'});
+  await root.locator('[data-hdvs-ready="true"]').waitFor({state:'attached'});
   await root.locator('#hdvs-ai-generate').waitFor({state:'attached'});
 
   const aiButton=root.locator('#hdvs-ai-generate');
