@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 14343
+      "size": 14726
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6933,7 +6933,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 132438
+      "size": 133504
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
