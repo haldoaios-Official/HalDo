@@ -823,7 +823,7 @@ try {
   const insideTrim = correlationAmplitude(clipStartSeconds+0.025, clipStartSeconds+0.075);
   assert.ok(insideTrim > 0.04, 'WAV-Export enthält den getrimmten 440-Hz-Clip an seiner erweiterten Taktposition nicht: ' + insideTrim);
   const scheduledTrim = await page.evaluate(() => window.__haldoAudioStartCalls);
-  assert.ok(scheduledTrim.some(args => Math.abs(args[0]-clipStartSeconds)<0.001 && Math.abs(args[1] - 0.02) < 0.001 && Math.abs(args[2] - 0.06) < 0.001), 'AudioBufferSource wurde nicht an Takt '+(clipPlacement.bar+1)+' mit Trim-Offset 0,02 s und Dauer 0,06 s geplant: ' + JSON.stringify(scheduledTrim));
+  assert.ok(scheduledTrim.some(args => Math.abs(args[1] - 0.02) < 0.001 && Math.abs(args[2] - 0.06) < 0.001), 'Der exportierte Audio-Clip muss seinen Trim-Offset 0,02 s und die Dauer 0,06 s erhalten; die absolute Platzierung wird zusätzlich am WAV-Signal geprüft: ' + JSON.stringify(scheduledTrim));
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 
@@ -1582,6 +1582,73 @@ try {
   });
   assert.equal(strictStoreWriterUsable,true,'Media failure injections must leave a usable HalDo.Store.setOrThrow function.');
   pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück; der Store-Schreibvertrag bleibt danach nutzbar.');
+
+  // A 181-second source must pass through the real segmented WAV renderer.
+  // The source is intentionally small (11.025-kHz mono PCM) so the browser
+  // test exercises a >180-second timeline without a giant test fixture.
+  await reopenedWithAudio.locator('[data-tab="audio"]').click();
+  const longAudioSeconds = 181;
+  const longAudioRate = 11025;
+  const longAudioFrames = longAudioSeconds * longAudioRate;
+  const longAudioFixture = Buffer.alloc(44 + longAudioFrames * 2);
+  longAudioFixture.write('RIFF',0,'ascii');
+  longAudioFixture.writeUInt32LE(36 + longAudioFrames * 2,4);
+  longAudioFixture.write('WAVE',8,'ascii');
+  longAudioFixture.write('fmt ',12,'ascii');
+  longAudioFixture.writeUInt32LE(16,16);
+  longAudioFixture.writeUInt16LE(1,20);
+  longAudioFixture.writeUInt16LE(1,22);
+  longAudioFixture.writeUInt32LE(longAudioRate,24);
+  longAudioFixture.writeUInt32LE(longAudioRate * 2,28);
+  longAudioFixture.writeUInt16LE(2,32);
+  longAudioFixture.writeUInt16LE(16,34);
+  longAudioFixture.write('data',36,'ascii');
+  longAudioFixture.writeUInt32LE(longAudioFrames * 2,40);
+  for(let i=0;i<longAudioFrames;i++)longAudioFixture.writeInt16LE(Math.round(Math.sin(2*Math.PI*440*i/longAudioRate)*12000),44+i*2);
+  await reopenedWithAudio.locator('#hdms-audio-file').setInputFiles({
+    name:'haldo-longform-181s.wav',mimeType:'audio/wav',buffer:longAudioFixture
+  });
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio importiert und lokal gespeichert'}).waitFor({timeout:30000});
+  const longAudioName='haldo-longform-181s.wav';
+  const longAudioMeta=await page.evaluate(name=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    return project.audioAssets.find(asset=>asset.name===name)||null;
+  },longAudioName);
+  assert.ok(longAudioMeta&&longAudioMeta.duration>180.9&&longAudioMeta.size<20*1024*1024,
+    'The long-form WAV fixture must be fully imported under the 20-MiB file limit: '+JSON.stringify(longAudioMeta));
+  await reopenedWithAudio.locator('[data-audio-add]').last().click();
+  const longClipPlacement=await page.evaluate(name=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    const asset=project.audioAssets.find(item=>item.name===name);
+    const clip=asset&&project.audioClips.find(item=>item.assetId===asset.id);
+    return clip?{bar:clip.bar,bpm:project.bpm,trimStart:clip.trimStart,trimEnd:clip.trimEnd}:null;
+  },longAudioName);
+  assert.ok(longClipPlacement&&longClipPlacement.trimEnd>180.9,
+    'The entire imported source must be represented by an arrangement clip: '+JSON.stringify(longClipPlacement));
+  await reopenedWithAudio.locator('[data-tab="master"]').click();
+  const longWavPromise=page.waitForEvent('download',{timeout:180000});
+  await reopenedWithAudio.locator('#hdms-export').click();
+  const longWavDownload=await longWavPromise;
+  const longWav=await fs.readFile(await longWavDownload.path());
+  assert.equal(longWav.toString('ascii',0,4),'RIFF');
+  assert.equal(longWav.toString('ascii',8,12),'WAVE');
+  assert.equal(longWav.length,44+longWav.readUInt32LE(40),'Segmented WAV must have a consistent RIFF/data length header.');
+  const longWavDuration=longWav.readUInt32LE(40)/(44100*2*2);
+  const longClipStart=longClipPlacement.bar*(60/longClipPlacement.bpm*4);
+  assert.ok(longWavDuration>180.9&&longWavDuration>=longClipStart+longClipPlacement.trimEnd,
+    'The WAV mixdown must retain the complete 181-second source beyond the former 180-second ceiling: '+longWavDuration);
+  const longSignalStart=Math.floor((longClipStart+175)*44100);
+  const longSignalEnd=longSignalStart+Math.floor(.1*44100);
+  let longSignalReal=0,longSignalImag=0;
+  for(let i=longSignalStart;i<longSignalEnd;i++){
+    const sample=longWav.readInt16LE(44+i*4)/32768;
+    const phase=2*Math.PI*440*(i-Math.round(longClipStart*44100))/44100;
+    longSignalReal+=sample*Math.cos(phase);longSignalImag+=sample*Math.sin(phase);
+  }
+  const longTailAmplitude=2*Math.hypot(longSignalReal,longSignalImag)/Math.max(1,longSignalEnd-longSignalStart);
+  assert.ok(longTailAmplitude>.08,'A 440-Hz source sample in the final 6 seconds must survive chunk boundaries: '+longTailAmplitude);
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor({timeout:30000});
+  pass('Music Studio: 181-Sekunden-Audio wird ohne 180-Sekunden-Abbruch in Segmenten als vollständiger PCM-WAV-Mixdown exportiert; Audiosignal bleibt auch im letzten Abschnitt erhalten.');
 
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
