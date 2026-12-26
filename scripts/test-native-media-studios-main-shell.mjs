@@ -232,7 +232,7 @@ try {
     EventTarget.prototype.addEventListener=function(type,listener,options){
       if(this&&this.nodeType===1&&['click','pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','mousemove'].includes(type)){
         const root=this.matches?.('.hdms-root')?this:this.closest?.('.hdms-root');
-        if(root)window.__hdmsRootListenerRegistrations.push({
+        if(root&&(this===root||this.id==='hdms-arrangement-clear'))window.__hdmsRootListenerRegistrations.push({
           type,target:this.id||this.tagName,
           className:typeof this.className==='string'?this.className:'',
           capture:typeof options==='boolean'?options:!!options?.capture,
