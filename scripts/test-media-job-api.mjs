@@ -320,7 +320,7 @@ const idempotencyHeaders = {
   const instrumentalDb = new FakeD1();
   const instrumental = await api.createMusicSongJob(
     request(songPath, "POST", songBody({
-      lyrics: "", instrumental: true, thinking: true
+      lyrics: "", creationMode: "instrumental-first", thinking: true
     }), {
       ...idempotencyHeaders,
       "Idempotency-Key": "haldo-5hz-instrumental-0001"
@@ -331,6 +331,8 @@ const idempotencyHeaders = {
   );
   assert.equal(instrumental.status, 202);
   assert.equal(instrumentalDb.insertCount, 1);
+  assert.equal(lastEncryptedPayload.instrumental, true,
+    "The instrumental-first composer mode must normalize to the protected DiT-only path.");
 
   const providerInstrumental = aceStepProvider.buildAceStepRequest({
     prompt: "Instrumental-only provider adapter test",

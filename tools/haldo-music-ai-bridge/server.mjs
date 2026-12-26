@@ -480,7 +480,8 @@ export function createHalDoMusicBridgeServer(options = {}) {
         input.instrumental === true || input.voice === 'instrumental' ||
         input.creationMode === 'instrumental-first'
       ));
-      const needsLanguageModel = !!(input && input.thinking === true) || (!hasLyrics && !instrumental);
+      const needsLanguageModel = !instrumental &&
+        (!!(input && input.thinking === true) || !hasLyrics);
       if (needsLanguageModel && !readiness.llmReady) {
         throw Object.assign(new Error('acestep_5hz_lm_not_initialized'), { status: 503 });
       }

@@ -181,7 +181,6 @@
         lyrics_generation_in_progress:'Der Lyrics-Dienst arbeitet bereits in einem anderen HalDo-Fenster. Warte auf den Abschluss und versuche es danach erneut.',
         lyrics_generation_timeout:'Die KI-Lyrics-Anfrage hat das Zeitlimit überschritten. Prüfe den Lyrics-Server und versuche es erneut.',
         lyrics_generation_aborted:'Die KI-Lyrics-Anfrage wurde abgebrochen.',
-        ace_step_creation_mode_not_supported:'Dieser Erstellungsweg benötigt noch eine eigene Audio-, MIDI- oder Bearbeitungsintegration. Aktuell funktionieren Songidee, eigener Liedtext, Gesang aus einer Songidee und Instrumentalproduktion.',
         acestep_lm_initialization_in_progress:'Das 5Hz-Modell wird bereits in einem anderen HalDo-Fenster geladen. Warte auf den Abschluss und prüfe danach erneut den Verbindungsstatus.',
         invalid_lm_model_name:'Das ausgewählte 5Hz-Modell hat keinen gültigen ACE-Step-Modellnamen.',
         acestep_dit_model_not_ready:'Das DiT-Audiomodell ist noch nicht geladen. Lade zuerst das ACE-Step-Audiomodell.',
@@ -256,6 +255,12 @@
       }
       if(code==='ace_step_kurdish_sample_requires_user_lyrics'){
         throw new Error('ACE-Step führt Kurdisch derzeit nicht als offiziell unterstützte automatische Gesangssprache. Bitte füge deinen Kurmanji-, Sorani-, Badini- oder Gorani-Liedtext selbst ein. HalDo übermittelt den Text unverändert mit einer neutralen Spracheinstellung; automatische kurdische Sample-Lyrics sind noch nicht verfügbar.');
+      }
+      if(code==='ace_step_creation_mode_not_supported'){
+        throw new Error('Dieser Erstellungsweg benötigt noch eine eigene Audio-, MIDI- oder Bearbeitungsintegration. Aktuell funktionieren Songidee, eigener Liedtext, Gesang aus einer Songidee und Instrumentalproduktion.');
+      }
+      if(code==='music_composition_option_invalid'){
+        throw new Error('Eine Song-Einstellung ist nicht gültig. Bitte prüfe Produktionsprofil, Songstruktur und Fokus-Abschnitt.');
       }
       throw new Error('Song-Generierung fehlgeschlagen: '+(code||('HTTP '+response.status)));
     }

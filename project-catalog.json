@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 14971
+      "size": 15212
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6408,7 +6408,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16715
+      "size": 17133
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 37776
+      "size": 38826
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -6898,7 +6898,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 29067
+      "size": 29231
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7360,7 +7360,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 31235
+      "size": 31243
     },
     {
       "path": "uebersetzer.js",

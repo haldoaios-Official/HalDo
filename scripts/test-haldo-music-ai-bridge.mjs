@@ -424,6 +424,29 @@ try {
   assert.equal(aceReleaseCount, 0);
   pass('Songideen ohne Lyrics und expliziter LM-Modus werden ohne initialisiertes 5Hz-LM vor dem Submit abgewiesen.');
 
+  const instrumentalFirstWithoutLm = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A slow instrumental with daf and strings',
+      durationSeconds: 42,
+      creationMode: 'instrumental-first',
+      thinking: true
+    })
+  });
+  assert.equal(instrumentalFirstWithoutLm.status, 200);
+  assert.equal(instrumentalFirstWithoutLm.headers.get('content-type'), 'audio/mpeg');
+  assert.deepEqual(Buffer.from(await instrumentalFirstWithoutLm.arrayBuffer()), audioBytes);
+  assert.equal(aceReleaseCount, 1);
+  assert.equal(lastAcePayload.thinking, false,
+    'Instrumental-first must stay on the DiT path even when a stale thinking flag is present.');
+  assert.equal(lastAcePayload.lyrics, '');
+  pass('Instrumental-first generiert ohne 5Hz-Zusatzmodell, auch wenn thinking=true mitgesendet wird.');
+
+  // Reset the counters so the following submit/poll fixtures stay independent.
+  aceReleaseCount = 0;
+  aceQueryCount = 0;
+
   const invalidLmModel = await fetch(bridgeBase + '/api/music/language-model/init', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
