@@ -395,7 +395,7 @@
       }
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab=state.selected==='song'?'song':'sequencer',arrangementPage=0,audio=null,graph=null,playing=false,generatedSongPerforming=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
+      var tab=state.selected==='song'?'song':'sequencer',arrangementPage=0,audio=null,graph=null,playing=false,generatedSongPerforming=false,step=0,timer=null,raf=0,observer=null,arrangementClearClickHandler=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={},lyricsGenerationController=null,audioGenerationController=null;var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -2050,7 +2050,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
       // clear action from the persistent studio root so it cannot lose its
       // click handler when the editor re-renders.
       if(root.dataset.hdmsArrangementClearDelegated!=='true'){
-        window.addEventListener('click',function(event){
+        arrangementClearClickHandler=function(event){
           var target=event.target;
           if(!target||typeof target.closest!=='function')return;
           var clearButton=target.closest('#hdms-arrangement-clear');
@@ -2068,13 +2068,15 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           }
           render();bind();
           say('Arrangement-Timeline geleert.');
-        },true);
+        };
+        window.addEventListener('click',arrangementClearClickHandler,true);
         root.dataset.hdmsArrangementClearDelegated='true';
+        root.dataset.hdmsArrangementClearListenerActive='true';
       }
       /* Expose readiness only after the first real render and all UI event handlers are bound. */
       root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;if(lyricsGenerationController)try{lyricsGenerationController.abort();}catch(error){}if(audioGenerationController)try{audioGenerationController.abort();}catch(error){}cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(arrangementClearClickHandler){window.removeEventListener('click',arrangementClearClickHandler,true);arrangementClearClickHandler=null;root.dataset.hdmsArrangementClearListenerActive='false';}if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};
