@@ -10,7 +10,9 @@ on:
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
       - 'scripts/test-ace-step-provider.mjs'
+      - 'scripts/test-media-generation-queue-consumer.mjs'
       - 'docs/HALDO_ACE_STEP_PROVIDER_ADAPTER.md'
+      - 'docs/HALDO_MEDIA_QUEUE_CONSUMER.md'
       - 'migrations/**'
       - 'index.html'
       - 'project-catalog.json'
@@ -54,6 +56,8 @@ jobs:
         run: node scripts/test-media-payload-crypto.mjs
       - name: Test leased media outbox Queue dispatcher contract
         run: node scripts/test-media-outbox-dispatcher.mjs
+      - name: Test idempotent media-generation Queue consumer
+        run: node scripts/test-media-generation-queue-consumer.mjs
       - name: Apply identity migration through Wrangler local D1 (no remote database)
         shell: bash
         run: |
