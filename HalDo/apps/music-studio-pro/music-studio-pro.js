@@ -2054,7 +2054,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           var target=event.target;
           if(!target||typeof target.closest!=='function')return;
           var clearButton=target.closest('#hdms-arrangement-clear');
-          if(!clearButton||!root.contains(clearButton)||tab!=='arrangement')return;
+          if(!clearButton||!root.contains(clearButton))return;
           root.dataset.hdmsArrangementClearClickCount=String(
             Number(root.dataset.hdmsArrangementClearClickCount||0)+1
           );
