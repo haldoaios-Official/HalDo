@@ -5,18 +5,18 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1070,
+  "fileCount": 1075,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 153,
-    "documentation": 98,
+    "quality-tooling": 154,
+    "documentation": 99,
     "loaded-in-shell": 48,
     "repository-source": 176,
     "asset-unverified": 554,
     "standalone-entry": 23,
     "main-entry": 1,
-    "backend-scaffold": 8
+    "backend-scaffold": 11
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3072
+      "size": 3305
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -221,6 +221,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1157
+    },
+    {
+      "path": ".github/workflows/validate-windows-music-ai-startup.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1033
     },
     {
       "path": "HALDO_MASTERPLAN.md",
@@ -1532,6 +1539,13 @@
       "size": 2946
     },
     {
+      "path": "docs/HALDO_MEDIA_QUEUE_CONSUMER.md",
+      "type": "Architektur-Dokumentation",
+      "area": "KI-Musik- und Videoproduktion",
+      "status": "documentation",
+      "size": 5567
+    },
+    {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -2230,6 +2244,20 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 1171
+    },
+    {
+      "path": "migrations/0005_media_generation_processing_leases.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 3717
+    },
+    {
+      "path": "migrations/0006_media_submission_boundary.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 1658
     },
     {
       "path": "migrations/0007_media_generation_outbox_consumer_claim.sql",
@@ -6761,6 +6789,13 @@
       "size": 27881
     },
     {
+      "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 3890
+    },
+    {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6852,18 +6887,25 @@
       "size": 24072
     },
     {
+      "path": "scripts/test-media-generation-queue-consumer.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 28240
+    },
+    {
       "path": "scripts/test-media-job-ledger.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14894
+      "size": 18613
     },
     {
       "path": "scripts/test-media-outbox-dispatcher.mjs",
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14994
+      "size": 18014
     },
     {
       "path": "scripts/test-media-payload-crypto.mjs",
@@ -7465,7 +7507,14 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 19820
+      "size": 21713
+    },
+    {
+      "path": "worker/media-generation-queue-consumer.js",
+      "type": "Cloudflare Worker-Modul",
+      "area": "HalDo Medien-Backend",
+      "status": "backend-scaffold",
+      "size": 46619
     },
     {
       "path": "worker/media-payload-crypto.js",
@@ -7494,20 +7543,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 3890
-    },
-    {
-      "path": ".github/workflows/validate-windows-music-ai-startup.yml",
-      "type": "Workflow-Konfiguration",
-      "area": "CI/CD und GitHub",
-      "status": "quality-tooling",
-      "size": 1033
     }
   ]
 }
