@@ -1050,14 +1050,25 @@
         observer = new MutationObserver(function () {
           if (!win.isConnected && !closed) {
             closed = true;
-            if (aiGenerationController) { var pendingVideoGeneration = aiGenerationController; try { pendingVideoGeneration.abort(); } catch (e) {} aiGenerationController = null; if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','interrupted',Object.assign({},aiGenerationTask||{},{detail:'Die lokale Video-Anfrage wurde beim Schließen des Studios unterbrochen; ein bereits gestarteter Providerjob kann serverseitig weiterlaufen.'})); }
+            var pendingVideoGeneration = aiGenerationController;
+            var interruptedVideoTask = aiGenerationTask;
+            var shouldPublishVideoInterrupted = !!(pendingVideoGeneration && !pendingVideoGeneration.signal.aborted && !pendingVideoGeneration.__haldoUserCancelled);
+            if (pendingVideoGeneration) {
+              try { pendingVideoGeneration.abort(); } catch (e) {}
+              aiGenerationController = null;
+            }
             window.removeEventListener('haldo:services:changed', onVideoServicesChanged);
             if (exportAbortController) { try { exportAbortController.abort(); } catch (e) {} }
+            // stopPreview publishes "stopped"; run it before the terminal provider state
+            // so closing the window cannot overwrite "interrupted" with a playback status.
             stopPreview();
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
             releaseAllObjectUrls();
+            if (shouldPublishVideoInterrupted && H.LiveProductionWorld) {
+              H.LiveProductionWorld.publish('video','interrupted',Object.assign({},interruptedVideoTask||{},{detail:'Die lokale Video-Anfrage wurde beim Schließen des Studios unterbrochen; ein bereits gestarteter Providerjob kann serverseitig weiterlaufen.'}));
+            }
             if (observer) observer.disconnect();
           }
         });

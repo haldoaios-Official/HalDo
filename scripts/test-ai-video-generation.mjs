@@ -317,6 +317,11 @@ try{
   await owner.evaluate(element=>element.remove());
   await page.waitForFunction(()=>window.__haldoPendingVideoSignal&&window.__haldoPendingVideoSignal.aborted===true);
   await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='interrupted',null,{timeout:5000});
+  const interruptedVideoTask=await page.evaluate(()=>window.__haldoVideoStates.at(-1));
+  assert.equal(interruptedVideoTask.taskType,'video-generation',
+    'Window cleanup must keep the actual in-flight video task type on the terminal interrupted state.');
+  assert.ok(interruptedVideoTask.taskId,
+    'Window cleanup must keep the original provider task identity on the terminal interrupted state.');
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoResolveLateVideo({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'late-video.webm',mimeType:'video/webm'});

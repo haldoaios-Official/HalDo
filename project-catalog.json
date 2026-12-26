@@ -1781,7 +1781,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 80594
+      "size": 81130
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -6429,7 +6429,7 @@
       "type": "Browser-Regressionstest",
       "area": "KI-Video-Adapter",
       "status": "quality-tooling",
-      "size": 20070
+      "size": 20473
     },
     {
       "path": "scripts/test-anatomy-app-browser.mjs",
