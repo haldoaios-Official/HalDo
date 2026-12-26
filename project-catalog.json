@@ -6429,7 +6429,7 @@
       "type": "Browser-Regressionstest",
       "area": "KI-Video-Adapter",
       "status": "quality-tooling",
-      "size": 18903
+      "size": 18981
     },
     {
       "path": "scripts/test-anatomy-app-browser.mjs",
