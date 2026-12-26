@@ -682,8 +682,8 @@ function consumerOptions(provider, extra = {}) {
     call.kind === "all" && call.sql.includes("processing_lease_owner IS NOT NULL")
   );
   assert.ok(recoverySelect);
-  assert.match(recoverySelect.sql, /\\battempt_count\\b/);
-  assert.match(recoverySelect.sql, /\\bmax_attempts\\b/);
+  assert.ok(recoverySelect.sql.includes("attempt_count"));
+  assert.ok(recoverySelect.sql.includes("max_attempts"));
 }
 
 // An expired dispatching lease is never blindly resubmitted after the provider
