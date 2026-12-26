@@ -1980,7 +1980,8 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         var addArrangementBars=root.querySelector('#hdms-arrangement-add-bars');if(addArrangementBars)addArrangementBars.addEventListener('click',function(){var previous=state.arrangement.slice(),nextLength=Math.min(maxArrangementBarsForTempo(state.bpm),previous.length+ARRANGEMENT_BAR_STEP);if(nextLength<=previous.length)return;var added=nextLength-previous.length;state.arrangement=previous.concat(Array(added).fill(null));arrangementPage=Math.max(0,Math.ceil(state.arrangement.length/ARRANGEMENT_PAGE_BARS)-1);if(!save()){state.arrangement=previous;render();bind();return;}render();bind();say(added+' Takte hinzugefügt · '+state.arrangement.length+' Takte insgesamt.');});
         var removeArrangementBars=root.querySelector('#hdms-arrangement-remove-bars');if(removeArrangementBars)removeArrangementBars.addEventListener('click',function(){if(!arrangementTailIsEmpty()){say('Die letzten 8 Takte sind nicht leer und bleiben erhalten.');return;}var previous=state.arrangement.slice();state.arrangement=previous.slice(0,Math.max(MIN_ARRANGEMENT_BARS,previous.length-ARRANGEMENT_BAR_STEP));arrangementPage=Math.min(arrangementPage,Math.max(0,Math.ceil(state.arrangement.length/ARRANGEMENT_PAGE_BARS)-1));if(!save()){state.arrangement=previous;render();bind();return;}render();bind();say('8 leere Takte entfernt · '+state.arrangement.length+' Takte bleiben.');});
         var fillArrangement=root.querySelector('#hdms-arrangement-fill');if(fillArrangement)fillArrangement.addEventListener('click',function(){var previous=state.arrangement.slice();state.arrangement=previous.map(function(){return state.activePatternId;});if(!save()){state.arrangement=previous;render();bind();return;}render();bind();say('Aktives Pattern auf alle '+state.arrangement.length+' Takte verteilt.');});
-        var clearArrangement=root.querySelector('#hdms-arrangement-clear');if(clearArrangement)clearArrangement.addEventListener('click',function(){var previous=state.arrangement.slice();state.arrangement=previous.map(function(){return null;});if(!save()){state.arrangement=previous;render();bind();return;}render();bind();say('Arrangement-Timeline geleert.');});
+        // Clear is handled by the stable root-level delegate installed once below.
+        // This keeps the action alive across repeated panel.innerHTML replacements.
         var patternSelect=root.querySelector('#hdms-pattern-select');
         if(patternSelect)patternSelect.addEventListener('change',function(){switchPattern(this.value);});
         var newPattern=root.querySelector('#hdms-pattern-new');if(newPattern)newPattern.addEventListener('click',function(){createPattern(false);});
@@ -2045,6 +2046,28 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         TRACKS.forEach(function(t){state.tracks[t.id].steps.fill(false);(patterns[t.id]||[]).forEach(function(i){state.tracks[t.id].steps[i]=true;});});save();render();bind();say('Groove-Vorlage erstellt. Passe sie im Sequencer an.');
       });
       render();bind();
+      // The arrangement panel is replaced on every tab change. Delegate the
+      // clear action from the persistent studio root so it cannot lose its
+      // click handler when the editor re-renders.
+      if(root.dataset.hdmsArrangementClearDelegated!=='true'){
+        root.addEventListener('click',function(event){
+          var target=event.target;
+          if(!target||typeof target.closest!=='function')return;
+          var clearButton=target.closest('#hdms-arrangement-clear');
+          if(!clearButton||!root.contains(clearButton)||tab!=='arrangement')return;
+          event.preventDefault();
+          var previous=state.arrangement.slice();
+          state.arrangement=previous.map(function(){return null;});
+          if(!save()){
+            state.arrangement=previous;
+            render();bind();
+            return;
+          }
+          render();bind();
+          say('Arrangement-Timeline geleert.');
+        });
+        root.dataset.hdmsArrangementClearDelegated='true';
+      }
       /* Expose readiness only after the first real render and all UI event handlers are bound. */
       root.setAttribute('data-hdms-ready','true');
       /* Clean up audio/timers when the owning desktop window is actually removed. */
