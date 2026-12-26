@@ -1055,6 +1055,10 @@ try {
   });
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
   await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveLyrics==='function');
+  const activeLyricsTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(activeLyricsTask.phase,'generating');
+  assert.equal(activeLyricsTask.taskType,'lyrics-generation');
+  assert.ok(activeLyricsTask.taskId);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isDisabled(),true,
     'An active Lyrics task must disable Audio generation so the shared stage cannot lose its task reference.');
   const callsWhileLyricsBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
@@ -1063,6 +1067,10 @@ try {
     'A programmatic click must not start Audio while Lyrics owns the shared production stage.');
   await page.evaluate(()=>window.__haldoConcurrencyResolveLyrics());
   await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
+  const completedLyricsTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(completedLyricsTask.phase,'completed');
+  assert.equal(completedLyricsTask.taskType,'lyrics-generation');
+  assert.equal(completedLyricsTask.taskId,activeLyricsTask.taskId);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true,
     'Audio generation must become available again after Lyrics completes.');
 
@@ -1076,6 +1084,11 @@ try {
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await page.waitForFunction(()=>typeof window.__haldoConcurrencyResolveSong==='function');
+  const activeAudioTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(activeAudioTask.phase,'generating');
+  assert.equal(activeAudioTask.taskType,'audio-generation');
+  assert.ok(activeAudioTask.taskId);
+  assert.notEqual(activeAudioTask.taskId,activeLyricsTask.taskId);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'An active Audio task must disable Lyrics generation so the shared stage cannot lose its task reference.');
   const callsWhileAudioBusy=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
@@ -1084,6 +1097,10 @@ try {
     'A programmatic click must not start Lyrics while Audio owns the shared production stage.');
   await page.evaluate(()=>window.__haldoConcurrencyResolveSong());
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  const completedAudioTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(completedAudioTask.phase,'completed');
+  assert.equal(completedAudioTask.taskType,'audio-generation');
+  assert.equal(completedAudioTask.taskId,activeAudioTask.taskId);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true,
     'Lyrics generation must become available again after Audio completes.');
   await page.evaluate(()=>{
