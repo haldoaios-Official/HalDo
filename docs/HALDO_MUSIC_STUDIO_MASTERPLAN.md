@@ -339,7 +339,7 @@ Der vorhandene Musikstudio-Code wurde erweitert, nicht durch eine zweite Musik-A
 
 - Der lokale Instrumentalentwurf ist weiterhin eine editierbare Acht-Takt-Skizze und erzeugt keine KI-Singstimme.
 - Ohne einen sicher verbundenen Musikprovider bleiben KI-Lyrics- und KI-Audio-Aufrufe gesperrt. Auswahlfelder für Sprache, Stimme, Stil und Instrumente beschreiben Produktionswünsche, aber garantieren keine entsprechende Audioausgabe.
-- Der browserbasierte WAV-Mixdown rendert bis zu 10 Minuten in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf. Die Pattern-/Arrangement-Timeline bleibt auf 64 Takte begrenzt; längere Audio-Clips können die Exportdauer erweitern. Stems, echte KI-Vocals und eine professionelle Langform-DAW sind weiterhin eigene Ausbaustufen.
+- Der browserbasierte WAV-Mixdown rendert bis zu 10 Minuten in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf. Die Pattern-/Arrangement-Timeline unterstützt bis zu 600 Takte, wird in 32-Takt-Seiten angezeigt und begrenzt die Länge tempoabhängig auf 10 Minuten. Längere Audio-Clips zählen zur selben Zeitgrenze. Stems, echte KI-Vocals und eine professionelle Langform-DAW sind weiterhin eigene Ausbaustufen.
 - Der 185-Sekunden-Test belegt Audio-Decodierung, lokale Speicherung, ZIP-Übertragung und Wiederherstellung – nicht die Qualität oder Existenz eines KI-Musikproviders.
 
 ## 12. A–Z-Produkt-Roadmap und verbindliche Freigabekriterien
