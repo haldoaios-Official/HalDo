@@ -178,6 +178,7 @@
       var code=String(data&&data.code||'bridge_request_failed');
       var messages={
         lyrics_provider_not_configured:'Der Lyrics-Dienst ist noch nicht konfiguriert. Verbinde einen OpenAI-kompatiblen Lyrics-Dienst in der lokalen Bridge.',
+        acestep_lm_initialization_in_progress:'Das 5Hz-Modell wird bereits in einem anderen HalDo-Fenster geladen. Warte auf den Abschluss und prüfe danach erneut den Verbindungsstatus.',
         invalid_lm_model_name:'Das ausgewählte 5Hz-Modell hat keinen gültigen ACE-Step-Modellnamen.',
         acestep_dit_model_not_ready:'Das DiT-Audiomodell ist noch nicht geladen. Lade zuerst das ACE-Step-Audiomodell.',
         acestep_lm_model_unavailable:'Das ausgewählte 5Hz-Modell ist in der ACE-Step-Installation nicht verfügbar.',
