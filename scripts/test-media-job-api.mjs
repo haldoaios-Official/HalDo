@@ -34,6 +34,7 @@ const connection = {
   provider_id: "ace-step",
   capability_id: "music.generate",
   connection_status: "verified",
+  last_tested_at_ms: 1766750400000,
   revoked_at_ms: null,
   credential_kind: "operator_secret",
   operator_secret_ref: "ACE_STEP_API_KEY",
@@ -63,6 +64,7 @@ class FakeD1 {
               assert.match(sql, /m\.member_role IN \('owner','admin','member'\)/);
               assert.match(sql, /t\.tenant_status = 'active'/);
               assert.match(sql, /pc\.connection_status = 'verified'/);
+              assert.match(sql, /pc\.last_tested_at_ms IS NOT NULL/);
               assert.match(sql, /pc\.operator_secret_ref = 'ACE_STEP_API_KEY'/);
               assert.match(sql, /c\.revoked_at_ms IS NULL/);
               assert.deepEqual(values.slice(0, 5), [
