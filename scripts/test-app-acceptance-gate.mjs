@@ -504,12 +504,13 @@ assert.ok(securityCamera.includes("var APP_ID = 'security-camera-ai-pro'"));
 assert.ok(routerAI.includes("var appId = 'router-ai-pro'"));
 assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
-assert.ok(gateDoc.includes('100/100 sichtbare Platzierungen'));
-assert.ok(gateDoc.includes('0 doppelte Zuordnungen und 0 Apps ohne Kategorie'));
+assert.ok(gateDoc.includes('100/100 Apps auf Desktop (1440 px)'));
+assert.ok(gateDoc.includes('100/100 auf Mobile (390 px)'));
+assert.ok(gateDoc.includes('Doppelte Zuordnungen und registrierte Apps ohne Kategorie: jeweils 0.'));
 assert.ok(auditDoc.includes('**100 aktive Registry-Apps**'));
 assert.ok(auditDoc.includes('Historischer PR-Kandidat #289'));
-assert.ok(gateDoc.includes('Historischer PR-Kandidat #289'));
-assert.ok(gateDoc.includes('96 Registry-Apps'));
+assert.ok(gateDoc.includes('Historischer, bewusst konservativer Bestand (Snapshot vom 04.12.2026)'));
+assert.ok(gateDoc.includes('alle 90 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Zuordnungen'));
 
 console.log('HalDo app acceptance gate: PASS');
