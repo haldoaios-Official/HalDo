@@ -1687,6 +1687,7 @@ try {
   assert.deepEqual({bars:lateClipState.bars,bpm:lateClipState.bpm,lateClipBar:lateClipState.lateClipBar},{bars:100,bpm:40,lateClipBar:68});
   assert.ok(lateClipState.lastPattern,'The final timeline page must retain its selected pattern.');
   assert.ok(lateClipState.lateClipDuration>180.9);
+  await reopenedWithAudio.locator('#hdms-arrangement-page-label').filter({hasText:/Takte 65–96 · Seite 3\/4/}).waitFor({timeout:5000});
   assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
 
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
