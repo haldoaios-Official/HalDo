@@ -177,3 +177,5 @@ Protected cultural forms require a server-owned `HALDO_CULTURAL_FORM_POLICY_JSON
 
 
 The API now also requires two explicit operator gates, `HALDO_MEDIA_GENERATION_ENABLED=true` and `HALDO_MEDIA_QUEUE_DISPATCH_ENABLED=true`, in addition to the Worker bindings and secrets. They are intentionally absent from the repository configuration and must remain off until the complete authenticated dispatch path is reviewed and tested.
+
+Prompt-only song ideas without user-supplied lyrics additionally require `ACE_STEP_5HZ_ADDON_READY=true`; without it, the API rejects the request before creating a job. User-supplied lyrics and instrumental-only requests remain on the DiT path and do not require the 5Hz add-on. This flag is an operator assertion, not automatic model detection, and may be enabled only after the add-on is installed, loaded and independently health-checked.
