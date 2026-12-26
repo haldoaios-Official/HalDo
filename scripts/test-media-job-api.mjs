@@ -3,7 +3,12 @@ import { webcrypto } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Buffer } from "node:buffer";
 
-globalThis.crypto = webcrypto;
+if (!globalThis.crypto || !globalThis.crypto.subtle) {
+  Object.defineProperty(globalThis, "crypto", {
+    value: webcrypto,
+    configurable: true
+  });
+}
 
 async function importSource(path) {
   const source = await readFile(new URL(path, import.meta.url), "utf8");

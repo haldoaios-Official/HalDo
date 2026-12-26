@@ -6898,7 +6898,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20046
+      "size": 20171
     },
     {
       "path": "scripts/test-media-job-ledger.py",
