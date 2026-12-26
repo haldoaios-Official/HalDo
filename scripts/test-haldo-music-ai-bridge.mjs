@@ -546,6 +546,7 @@ try {
     }
   }
 
+  const releaseCountBeforeProtectedForm = aceReleaseCount;
   const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -557,7 +558,8 @@ try {
     })
   });
   assert.equal(protectedForm.status, 403);
-  assert.equal(aceReleaseCount, 3, 'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
+  assert.equal(aceReleaseCount, releaseCountBeforeProtectedForm,
+    'Geschützte Form muss vor dem Provideraufruf gestoppt werden.');
   pass('Geschützte kulturelle Formen werden vor dem Provideraufruf ohne ausdrückliche Bestätigung blockiert.');
 
   const unavailableModelBridge = createHalDoMusicBridgeServer({
