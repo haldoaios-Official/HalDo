@@ -538,8 +538,8 @@ export async function createMusicSongJob(request, url, env, dependencies) {
   // language-model add-on. Authored lyrics and instrumental requests use DiT
   // and do not require that add-on. Treat readiness as an operator assertion:
   // the flag must only be set after the model is installed and health-checked.
-  const needs5HzAddon = !payload.lyrics && payload.instrumental !== true &&
-    payload.voice !== "instrumental";
+  const needs5HzAddon = payload.instrumental !== true &&
+    (payload.thinking === true || !payload.lyrics);
   if (needs5HzAddon && env.ACE_STEP_5HZ_ADDON_READY !== "true") {
     return fail(409, "ace_step_5hz_addon_not_ready");
   }
