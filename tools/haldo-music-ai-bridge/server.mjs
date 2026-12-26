@@ -131,6 +131,9 @@ export function createHalDoMusicBridgeServer(options = {}) {
   // One local model job at a time across every tab/window. The UI guard is
   // not a resource boundary because other tabs can call this loopback API.
   let songGenerationActive = false;
+  // A separate Lyrics provider may also be a constrained local model server.
+  // Bound requests across tabs before reading another request body.
+  let lyricsGenerationActive = false;
   // Loading a 5Hz model can download large weights and consume substantial
   // RAM/VRAM. Enforce one initialization across all local browser windows.
   let languageModelInitializationActive = false;
@@ -411,28 +414,51 @@ export function createHalDoMusicBridgeServer(options = {}) {
     const base = normalizeBaseUrl(lyricsBase, 'HALDO_LYRICS_BASE_URL');
     const endpoint = base.endsWith('/chat/completions') ? base : base + '/chat/completions';
     const prompt = makePromptForLyrics(input);
-    const response = await fetchImpl(endpoint, {
-      method: 'POST',
-      signal,
-      redirect: 'error',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(lyricsApiKey ? { Authorization: 'Bearer ' + lyricsApiKey } : {})
-      },
-      body: JSON.stringify({
-        model: lyricsModel,
-        temperature: 0.8,
-        messages: [
-          { role: 'system', content: 'Du bist ein professioneller Songwriter. Schreibe originelle, respektvolle und singbare Texte.' },
-          { role: 'user', content: prompt }
-        ]
-      })
-    });
-    if (!response.ok) throw new Error('lyrics_provider_http_' + response.status);
-    const data = await response.json();
-    const lyrics = data?.choices?.[0]?.message?.content;
-    if (typeof lyrics !== 'string' || !lyrics.trim()) throw new Error('lyrics_provider_empty_response');
-    return { lyrics: lyrics.trim().slice(0, 30_000) };
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal && signal.reason || new Error('aborted'));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort(new Error('lyrics_generation_timeout'));
+    }, timeoutMs);
+    if (signal && signal.aborted) abort();
+    else signal && signal.addEventListener('abort', abort, { once: true });
+    try {
+      const response = await fetchImpl(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        redirect: 'error',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(lyricsApiKey ? { Authorization: 'Bearer ' + lyricsApiKey } : {})
+        },
+        body: JSON.stringify({
+          model: lyricsModel,
+          temperature: 0.8,
+          messages: [
+            { role: 'system', content: 'Du bist ein professioneller Songwriter. Schreibe originelle, respektvolle und singbare Texte.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+      if (!response.ok) throw new Error('lyrics_provider_http_' + response.status);
+      const data = await response.json();
+      const lyrics = data?.choices?.[0]?.message?.content;
+      if (typeof lyrics !== 'string' || !lyrics.trim()) throw new Error('lyrics_provider_empty_response');
+      return { lyrics: lyrics.trim().slice(0, 30_000) };
+    } catch (error) {
+      if (timedOut) {
+        throw Object.assign(new Error('lyrics_generation_timeout'), { status: 504 });
+      }
+      if (signal && signal.aborted) {
+        throw Object.assign(new Error('lyrics_generation_aborted'), { status: 499 });
+      }
+      if (error && error.status) throw error;
+      throw Object.assign(error instanceof Error ? error : new Error('lyrics_provider_failed'), { status: 502 });
+    } finally {
+      clearTimeout(timer);
+      signal && signal.removeEventListener('abort', abort);
+    }
   }
 
   async function generateSong(input, signal) {
@@ -561,16 +587,33 @@ export function createHalDoMusicBridgeServer(options = {}) {
       }
     }
     if (path === '/api/music/lyrics' && request.method === 'POST') {
-      const input = await readJsonBody(request);
-      const abortController = new AbortController();
-      request.on('aborted', () => abortController.abort());
+      if (lyricsGenerationActive) {
+        return json(response, 429, { ok: false, code: 'lyrics_generation_in_progress' }, {
+          'Retry-After': '5',
+          'Access-Control-Allow-Origin': origin,
+          'Vary': 'Origin'
+        });
+      }
+      lyricsGenerationActive = true;
       try {
-        const result = await generateLyrics(input, abortController.signal);
-        return json(response, 200, { ok: true, ...result }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
-      } catch (error) {
-        const status = Number(error?.status) || 502;
-        return json(response, status, { ok: false, code: safeString(error?.message, 120, 'lyrics_provider_failed') },
-          { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        const input = await readJsonBody(request);
+        const abortController = new AbortController();
+        request.on('aborted', () => abortController.abort());
+        response.on('close', () => {
+          if (!response.writableEnded) abortController.abort();
+        });
+        try {
+          const result = await generateLyrics(input, abortController.signal);
+          if (response.writableEnded || response.destroyed) return;
+          return json(response, 200, { ok: true, ...result }, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        } catch (error) {
+          if (response.writableEnded || response.destroyed) return;
+          const status = Number(error?.status) || 502;
+          return json(response, status, { ok: false, code: safeString(error?.message, 120, 'lyrics_provider_failed') },
+            { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        }
+      } finally {
+        lyricsGenerationActive = false;
       }
     }
     if (path === '/api/music/songs' && request.method === 'POST') {
