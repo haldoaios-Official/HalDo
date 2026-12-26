@@ -337,10 +337,25 @@ try {
   await musicRoot.locator('#hdms-bpm').fill('40');
   await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
   await musicRoot.locator('#hdms-arrangement-clear').click();
-  await page.waitForFunction(()=>{
+  await musicRoot.locator('#hdms-status').filter({hasText:'Arrangement-Timeline geleert.'}).waitFor({timeout:3000}).catch(()=>{});
+  const clearedTimelineDiagnostics=await page.evaluate(rootId=>{
+    const root=document.getElementById(rootId);
     const project=window.HalDo.Store.get('music_studio_pro_v1');
-    return !!project&&Array.isArray(project.arrangement)&&project.arrangement.length===16&&project.arrangement.every(patternId=>patternId===null);
-  },null,{timeout:10000});
+    return {
+      rootConnected:!!root&&root.isConnected,
+      ownerWindowConnected:!!root?.closest('.win-pro')?.isConnected,
+      ready:root?.getAttribute('data-hdms-ready')||null,
+      saveLabel:root?.querySelector('#hdms-save')?.textContent||null,
+      statusText:root?.querySelector('#hdms-status')?.textContent||null,
+      arrangement:Array.isArray(project?.arrangement)?project.arrangement:null
+    };
+  },musicRootId);
+  assert.ok(
+    Array.isArray(clearedTimelineDiagnostics.arrangement)&&
+    clearedTimelineDiagnostics.arrangement.length===16&&
+    clearedTimelineDiagnostics.arrangement.every(patternId=>patternId===null),
+    'Clearing the timeline must retain sixteen editable bars and persist null assignments. Diagnose: '+JSON.stringify(clearedTimelineDiagnostics)
+  );
   assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
     'Clearing the timeline must retain all sixteen editable bars while removing their pattern assignments.');
   for(let expansion=0;expansion<20&&await musicRoot.locator('#hdms-arrangement-add-bars').isEnabled();expansion++){
