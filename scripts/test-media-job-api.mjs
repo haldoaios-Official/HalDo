@@ -240,6 +240,75 @@ const idempotencyHeaders = {
   console.log("PASS idempotent retries reuse the exact existing job.");
 }
 
+// 3. Prompt-only samples and explicit thinking mode require 5Hz readiness.
+{
+  const promptOnlyDb = new FakeD1();
+  const promptOnly = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ lyrics: "", thinking: false }), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-5hz-prompt-only-0001"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(promptOnlyDb),
+    dependencies
+  );
+  assert.equal(promptOnly.status, 409);
+  assert.equal((await promptOnly.json()).code, "ace_step_5hz_addon_not_ready");
+  assert.equal(promptOnlyDb.insertCount, 0);
+
+  const lyricsThinkingDb = new FakeD1();
+  const lyricsThinking = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ thinking: true }), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-5hz-lyrics-thinking-0001"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(lyricsThinkingDb),
+    dependencies
+  );
+  assert.equal(lyricsThinking.status, 409);
+  assert.equal((await lyricsThinking.json()).code, "ace_step_5hz_addon_not_ready");
+  assert.equal(lyricsThinkingDb.insertCount, 0);
+
+  const readyLyricsDb = new FakeD1();
+  const readyLyrics = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ thinking: true }), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-5hz-lyrics-thinking-0002"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(readyLyricsDb, { ACE_STEP_5HZ_ADDON_READY: "true" }),
+    dependencies
+  );
+  assert.equal(readyLyrics.status, 202);
+  assert.equal(readyLyricsDb.insertCount, 1);
+
+  const instrumentalDb = new FakeD1();
+  const instrumental = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({
+      lyrics: "", instrumental: true, thinking: true
+    }), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-5hz-instrumental-0001"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(instrumentalDb),
+    dependencies
+  );
+  assert.equal(instrumental.status, 202);
+  assert.equal(instrumentalDb.insertCount, 1);
+
+  const providerInstrumental = aceStepProvider.buildAceStepRequest({
+    prompt: "Instrumental-only provider adapter test",
+    durationSeconds: 60,
+    instrumental: true,
+    thinking: true
+  });
+  assert.equal(providerInstrumental.body.thinking, false,
+    "Instrumental requests must stay on the DiT-only path even if the UI sends thinking=true.");
+  console.log("PASS 5Hz gate covers sample and thinking paths; instrumental remains DiT-only.");
+}
+
 // 4. Reusing the same idempotency key for different content is rejected.
 {
   const db = new FakeD1();
@@ -426,7 +495,7 @@ const idempotencyHeaders = {
   console.log("PASS the atomic D1 insert enforces daily cost, daily job and active job limits.");
 }
 
-// 12. A single atomic D1 insert enforces a rolling per-user job window.
+// 11. A single atomic D1 insert enforces a rolling per-user job window.
 {
   const db = new FakeD1({ rateLimitDenied: true });
   const response = await api.createMusicSongJob(
@@ -659,4 +728,4 @@ const idempotencyHeaders = {
   console.log("PASS provider-level cultural safeguards reject unapproved sacred forms and mismatched profiles.");
 }
 
-console.log("HalDo authenticated Music job API: 15/15 contract groups passed.");
+console.log("HalDo authenticated Music job API: 16/16 contract groups passed.");
