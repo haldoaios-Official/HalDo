@@ -1746,7 +1746,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 24944
+      "size": 28399
     },
     {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
