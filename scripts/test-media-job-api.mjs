@@ -230,7 +230,7 @@ const idempotencyHeaders = {
   console.log("PASS idempotent retries reuse the exact existing job.");
 }
 
-// 3. Reusing the same idempotency key for different content is rejected.
+// 4. Reusing the same idempotency key for different content is rejected.
 {
   const db = new FakeD1();
   await api.createMusicSongJob(
@@ -251,7 +251,7 @@ const idempotencyHeaders = {
   console.log("PASS idempotency-key content mismatch is rejected without a second job.");
 }
 
-// 4. Missing sessions and invalid CSRF are rejected before the request body is read.
+// 5. Missing sessions and invalid CSRF are rejected before the request body is read.
 {
   const noSessionDeps = { ...dependencies, findActiveSession: async () => null };
   const unauthenticated = request(songPath, "POST", songBody(), idempotencyHeaders);
@@ -273,7 +273,7 @@ const idempotencyHeaders = {
   console.log("PASS absent sessions and incorrect CSRF hashes cannot consume song prompts.");
 }
 
-// 5. Foreign or absent Origin is denied before database access.
+// 6. Foreign or absent Origin is denied before database access.
 {
   const db = new FakeD1();
   const foreign = request(songPath, "POST", songBody(), {
@@ -289,7 +289,7 @@ const idempotencyHeaders = {
   console.log("PASS cross-origin submission is rejected before session or D1 access.");
 }
 
-// 6. Provider connection, consent and model allowlist are required.
+// 7. Provider connection, consent and model allowlist are required.
 {
   const noConnection = new FakeD1({ connection: null });
   const noGrant = await api.createMusicSongJob(
@@ -321,7 +321,7 @@ const idempotencyHeaders = {
   console.log("PASS inactive provider grants, unavailable D1 and unapproved models cannot create jobs.");
 }
 
-// 7. Missing runtime services and missing budgets fail closed before body read.
+// 8. Missing runtime services and missing budgets fail closed before body read.
 {
   const noBudget = request(songPath, "POST", songBody(), idempotencyHeaders);
   const response = await api.createMusicSongJob(
@@ -375,7 +375,7 @@ const idempotencyHeaders = {
   console.log("PASS missing Queue, private storage or cost-budget configuration stays fail-closed.");
 }
 
-// 8. Bounded schema rejects invalid lengths, unsupported durations and empty ideas.
+// 9. Bounded schema rejects invalid lengths, unsupported durations and empty ideas.
 {
   const tooLong = request(songPath, "POST", songBody({ prompt: "x".repeat(8001) }), idempotencyHeaders);
   const response = await api.createMusicSongJob(
@@ -403,7 +403,7 @@ const idempotencyHeaders = {
   console.log("PASS request bounds, field types, song duration and required song content are enforced.");
 }
 
-// 9. Daily estimated-cost, daily-job and active-job limits gate the atomic INSERT.
+// 10. Daily estimated-cost, daily-job and active-job limits gate the atomic INSERT.
 {
   const db = new FakeD1({ quotaDenied: true });
   const response = await api.createMusicSongJob(
@@ -416,7 +416,7 @@ const idempotencyHeaders = {
   console.log("PASS the atomic D1 insert enforces daily cost, daily job and active job limits.");
 }
 
-// 10. Job status is visible only to the authenticated owner with active membership.
+// 11. Job status is visible only to the authenticated owner with active membership.
 {
   const jobId = "job_" + "a".repeat(32);
   const db = new FakeD1({
@@ -470,7 +470,7 @@ const idempotencyHeaders = {
   console.log("PASS status lookup is owner- and active-membership-scoped.");
 }
 
-// 11. A completed result is streamed only from private R2 after owner checks.
+// 12. A completed result is streamed only from private R2 after owner checks.
 {
   const jobId = "job_" + "b".repeat(32);
   const audio = new Uint8Array([0x49, 0x44, 0x33, 0x01, 0x02]);
@@ -507,7 +507,7 @@ const idempotencyHeaders = {
 }
 
 
-// 12. Protected cultural-form approvals are derived only from server-owned policy.
+// 13. Protected cultural-form approvals are derived only from server-owned policy.
 {
   const body = songBody({
     regionalForm: { id: "sacred-form-a", name: "Protected form A" },
@@ -561,4 +561,4 @@ const idempotencyHeaders = {
   console.log("PASS protected cultural-form approval is checked against server-owned policy, not browser claims.");
 }
 
-console.log("HalDo authenticated Music job API: 12/12 contract groups passed.");
+console.log("HalDo authenticated Music job API: 13/13 contract groups passed.");
