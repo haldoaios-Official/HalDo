@@ -852,7 +852,8 @@ export async function recoverExpiredMediaJobLeases(env, nowMs = Date.now(), limi
   const boundedLimit = Math.max(1, Math.min(100, Number.isFinite(limit) ? Math.floor(limit) : 50));
   const rows = await env.DB.prepare(
     "SELECT job_id, tenant_id, requested_by_user_id, status, provider_task_ref, " +
-    "provider_submission_started_at_ms, processing_lease_token_hash FROM media_generation_jobs " +
+    "provider_submission_started_at_ms, attempt_count, max_attempts, " +
+    "processing_lease_token_hash FROM media_generation_jobs " +
     "WHERE processing_lease_owner IS NOT NULL " +
     "AND processing_lease_expires_at_ms <= ? " +
     "AND status IN ('dispatching','running') " +
