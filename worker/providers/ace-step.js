@@ -223,7 +223,7 @@ export function buildAceStepRequest(input) {
 
   const body = {
     // Use the DiT text2music path by default; 5Hz LM usage is opt-in.
-    thinking: request.thinking === true,
+    thinking: request.thinking === true && !instrumental,
     // ACE-Step 1.5 does not list Kurdish among its constrained vocal-language
     // codes. For Kurdish text, preserve the lyrics but use its documented
     // "unknown" fallback instead of sending the unsupported "ku" code.
