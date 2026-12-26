@@ -159,3 +159,18 @@ Der Vertragstest `scripts/test-ace-step-provider.mjs` prüft Feldmapping, Submis
 
 **Status nach PR #378:** Gemeinsamer ACE-Step-Async-Adapter, lokale Loopback-Bridge, Browserclient und deterministische Vertrags-/Chromium-Tests sind in `main` integriert. Auf dem Zielrechner ist kein laufender ACE-Step-Server mit geladenem Modell bestätigt; echte Songgenerierung und Klang-/Sprachqualität bleiben deshalb vor Ort abzunehmen. Der Cloudflare-Worker bleibt unabhängig davon fail-closed und ist kein produktiver Musikdienst.
 
+
+
+## Authenticated Music job API groundwork (26.12.2026)
+
+The Worker now has a code-level Music job API in `worker/media-job-api.js`, routed through the existing shared job ledger/outbox:
+
+- `POST /api/haldo/music/v1/songs`: active session + CSRF, same-origin, bounded request, approved provider connection/model, encrypted prompt/lyrics, idempotency and tenant estimated-budget/daily/active-job limits.
+- `GET /api/haldo/music/v1/jobs/{jobId}`: owner-scoped status.
+- `GET /api/haldo/music/v1/jobs/{jobId}/result`: owner-scoped private MP3 stream after the consumer has persisted a successful private-media record. Read-only GETs still require the active session; they allow a missing Origin header and reject an explicitly foreign one.
+
+This supersedes the older Section 5 description that every Music route was only a static 503 stub: the `/songs` and job routes now delegate to the new module when a D1 binding is present. With the current repository Wrangler configuration, D1 is not bound, so the route remains unavailable and returns 503 without consuming a submission body. The Health route remains 503 and `/lyrics` remains unavailable; ACE-Step's song sample mode is not represented as a separate Lyrics Writer.
+
+Protected cultural forms require a server-owned `HALDO_CULTURAL_FORM_POLICY_JSON` policy; a browser flag cannot approve a form. Cost is a conservative estimated reservation, not the provider's final cost or billing reconciliation. Per-minute/IP rate limiting is not yet implemented.
+
+**Release boundary:** This API is not yet connected to `window.HalDoServices.music`, no reviewed login/session issuer or CSRF bootstrap exists, the D1/Queue/Cron/private-R2 bindings and Worker Secrets are not provisioned, and no live ACE-Step inference or real output round-trip has been proven. `scripts/test-media-job-api.mjs` uses synthetic fixtures only. Do not enable the Song button or report live AI generation until a real authenticated end-to-end song has been created and imported into the existing Music Studio project/Arrangement flow.

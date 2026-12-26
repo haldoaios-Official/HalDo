@@ -5,18 +5,18 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1075,
+  "fileCount": 1077,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 154,
+    "quality-tooling": 155,
     "repository-source": 176,
     "standalone-entry": 23,
     "documentation": 99,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 11
+    "backend-scaffold": 12
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3305
+      "size": 3641
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -668,7 +668,7 @@
       "type": "Markdown",
       "area": "Cloudflare Workers",
       "status": "documentation",
-      "size": 17441
+      "size": 20115
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -948,7 +948,7 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 6640
+      "size": 10103
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -962,7 +962,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 16792
+      "size": 18847
     },
     {
       "path": "docs/HALDO_MUSIC_CULTURAL_CATALOG.md",
@@ -6894,6 +6894,13 @@
       "size": 31012
     },
     {
+      "path": "scripts/test-media-job-api.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 20046
+    },
+    {
       "path": "scripts/test-media-job-ledger.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7507,7 +7514,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 21713
+      "size": 23224
     },
     {
       "path": "worker/media-generation-queue-consumer.js",
@@ -7515,6 +7522,13 @@
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
       "size": 46657
+    },
+    {
+      "path": "worker/media-job-api.js",
+      "type": "Cloudflare Worker-Modul",
+      "area": "HalDo Medien-Backend",
+      "status": "backend-scaffold",
+      "size": 27436
     },
     {
       "path": "worker/media-payload-crypto.js",

@@ -18,12 +18,14 @@ The Worker delegates non-API requests to env.ASSETS.fetch(). The Jarvis and Musi
 - GET /api/haldo/jarvis/v1/health returns HTTP 503 with not_configured.
 - POST /api/haldo/jarvis/v1/chat requires an exact same-origin Origin header and otherwise returns 403. Even with the correct origin, it returns 503 and does not read the request body.
 - GET /api/haldo/music/v1/health returns HTTP 503 with service=haldo-music-provider and not_configured.
-- POST /api/haldo/music/v1/lyrics and /api/haldo/music/v1/songs require an exact same-origin Origin header and otherwise return 403. Even with the correct origin, each returns HTTP 503 and does not read the request body.
+- POST /api/haldo/music/v1/lyrics requires an exact same-origin Origin header and remains HTTP 503; no dedicated text-only Lyrics Writer is connected.
+- POST /api/haldo/music/v1/songs requires exact same-origin Origin, an already-issued active session and the matching CSRF hash. When D1 is not bound, it returns HTTP 503 without reading the body. When D1 is present, the route delegates to the authenticated Music job API, which remains fail-closed unless every provider, Queue, storage, keyring and quota setting is present.
+- GET /api/haldo/music/v1/jobs/{jobId} and /result are owner/membership-scoped through the authenticated session; they remain unavailable without D1. Read-only GETs allow a missing Origin header but reject an explicitly foreign one.
 - Unsupported methods return 405. Unknown API routes return 404. API requests never fall through to static assets.
 
-The Music routes define a stable, fail-closed boundary for a future Lyrics/Audio backend. They do not authenticate a user, validate CSRF, issue sessions, call ACE-Step or any other provider, or mount window.HalDoServices.music. The browser Song Studio therefore remains disabled for provider generation until the complete authenticated backend and provider adapter are deployed and verified.
+The Music job API groundwork now authenticates an existing session, verifies CSRF for submissions, validates an active tenant membership and verified ACE-Step grant/model allowlist, encrypts prompts/lyrics, enforces idempotency and configured tenant limits, and serves output only from the private media binding. This is source/test code only; it does not create sessions, provision Cloudflare resources, call the provider in CI, or activate live generation. The dedicated Lyrics route is still unavailable, and the browser Music Studio is not yet wired to `window.HalDoServices.music`.
 
-The current index.html loads js/haldo-jarvis-provider.js, but has no provider endpoint or CSRF meta tags. The client therefore remains not-configured and does not contact a provider. No login, server-side session, CSRF-token issuer/validator, D1 binding, provider call or production Worker deployment is implemented by this scaffold.
+The current `index.html` loads `js/haldo-jarvis-provider.js`, but has no reviewed account login/session issuer or CSRF bootstrap. `wrangler.jsonc` still has no production D1, Queue, scheduled trigger or R2 bindings. The Worker therefore remains unavailable for live hosted generation and no production deployment is being made.
 
 ## 2. Asset boundary correction
 
@@ -173,3 +175,14 @@ Zusätzlich unterstützt der Worker den eng begrenzten Baustein:
 - Tests prüfen erfolgreichen Logout, dass der widerrufene Cookie keinen Tenant-Kontext mehr lesen kann, sowie fehlende/falsche CSRF- und Origin-Werte, falsche Methoden und D1-Ausfälle.
 
 **Freigabegrenze:** `wrangler.jsonc` hat weiterhin keine D1-Bindung. Es gibt keine bereitgestellte Datenbank, keine remote angewendete Migration, keinen Login-/Registrierungsendpunkt, keine Session-Ausstellung, keinen CSRF-Token-Bootstrap und keine UI-Logout-Aktion. Ohne D1-Bindung antworten die neuen Account-Routen mit HTTP 503. Das ist noch kein vollständiges Login-System, keine produktive Tenant-Isolation und keine Write-/Ressourcenautorisierung. Jarvis und Music bleiben fail-closed.
+
+
+## 14. Authenticated Music job API groundwork (26.12.2026)
+
+The branch adds `worker/media-job-api.js` and connects the existing Music routes in `worker/index.js` to it. The API reuses the already-reviewed D1 job ledger, transactional outbox, envelope-crypto module and ACE-Step Queue consumer. It adds no second user store, job queue or media library.
+
+The submission route checks an existing active session and session-bound CSRF token before consuming the bounded request body. It verifies active tenant membership (owner/admin/member only), a verified operator-secret ACE-Step connection, active consent and an approved model. It encrypts the submitted song data, stores only a hashed idempotency key, rejects key reuse with different content, and inserts through one conditional D1 statement with configured estimated-cost, daily-job and active-job limits. Status and MP3 result reads are restricted to the authenticated job owner and active tenant membership. Safe GETs may omit Origin, but an explicitly foreign Origin is rejected. The result is streamed from private R2 only, with no-store headers.
+
+The optional server-owned `HALDO_CULTURAL_FORM_POLICY_JSON` format uses `protectedFormIds` and `approvedFormIds`. Any protected form is rejected unless the exact ID is present in both arrays; a browser-supplied approval value is not trusted. The daily estimated-cost reservation is not a final provider charge. Minute/IP rate limiting, final usage-ledger reconciliation, browser polling/import integration and a dedicated Lyrics Writer remain separate work.
+
+**No activation:** `wrangler.jsonc` still contains no D1/Queue/R2 bindings or scheduled trigger. A reviewed login/session issuer and CSRF bootstrap do not yet exist. Provider/keyring/model/quota secrets are not provisioned. The local CI contract test uses fake D1 and synthetic R2 audio, not an actual ACE-Step server. The Worker is not deployed or enabled for live generation.

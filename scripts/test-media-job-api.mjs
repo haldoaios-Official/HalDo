@@ -1,0 +1,537 @@
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { Buffer } from "node:buffer";
+
+globalThis.crypto = webcrypto;
+
+async function importSource(path) {
+  const source = await readFile(new URL(path, import.meta.url), "utf8");
+  return import("data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64"));
+}
+
+const api = await importSource("../worker/media-job-api.js");
+const payloadCrypto = await importSource("../worker/media-payload-crypto.js");
+const csrfToken = "C".repeat(43);
+const cookieToken = "S".repeat(43);
+const csrfHash = new Uint8Array(await crypto.subtle.digest(
+  "SHA-256", new TextEncoder().encode(csrfToken)
+));
+const session = {
+  session_id: "session-test",
+  user_id: "user-test",
+  csrf_token_hash: csrfHash
+};
+const connection = {
+  connection_id: "connection-test",
+  consent_id: "consent-test",
+  provider_id: "ace-step",
+  capability_id: "music.generate",
+  connection_status: "verified",
+  revoked_at_ms: null,
+  credential_kind: "operator_secret",
+  operator_secret_ref: "ACE_STEP_API_KEY",
+  allowed_models_json: JSON.stringify(["ace-step-1.5"])
+};
+
+class FakeD1 {
+  constructor(options = {}) {
+    this.connection = options.connection === undefined ? connection : options.connection;
+    this.existing = options.existing || null;
+    this.job = options.job || null;
+    this.quotaDenied = options.quotaDenied === true;
+    this.calls = [];
+    this.insertCount = 0;
+    this.insertValues = null;
+  }
+
+  prepare(sql) {
+    const db = this;
+    return {
+      bind(...values) {
+        return {
+          async first() {
+            db.calls.push({ kind: "first", sql, values });
+            if (sql.includes("FROM provider_connections AS pc")) {
+              assert.match(sql, /m\.membership_status = 'active'/);
+              assert.match(sql, /m\.member_role IN \('owner','admin','member'\)/);
+              assert.match(sql, /t\.tenant_status = 'active'/);
+              assert.match(sql, /pc\.connection_status = 'verified'/);
+              assert.match(sql, /pc\.operator_secret_ref = 'ACE_STEP_API_KEY'/);
+              assert.match(sql, /c\.revoked_at_ms IS NULL/);
+              assert.deepEqual(values.slice(0, 5), [
+                "connection-test", "tenant-test", "user-test", "ace-step", "music.generate"
+              ]);
+              return db.connection;
+            }
+            if (sql.includes("idempotency_key_hash")) return db.existing;
+            if (sql.includes("FROM media_generation_jobs AS j")) {
+              assert.match(sql, /j\.requested_by_user_id = \?/);
+              assert.match(sql, /m\.membership_status = 'active'/);
+              assert.match(sql, /t\.tenant_status = 'active'/);
+              assert.deepEqual(values, [values[0], "user-test"]);
+              return db.job;
+            }
+            throw new Error("unexpected_first_query");
+          },
+          async run() {
+            db.calls.push({ kind: "run", sql, values });
+            if (!sql.startsWith("INSERT INTO media_generation_jobs")) {
+              throw new Error("unexpected_run_query");
+            }
+            db.insertCount += 1;
+            db.insertValues = values;
+            assert.match(sql, /SUM\(estimated_cost_micros\)/);
+            assert.match(sql, /'queued','dispatching','running','cancel_requested'/);
+            if (db.quotaDenied) return { meta: { changes: 0 } };
+            db.existing = {
+              job_id: values[0],
+              status: "queued",
+              request_fingerprint: values[9]
+            };
+            return { meta: { changes: 1 } };
+          }
+        };
+      }
+    };
+  }
+}
+
+const dependencies = {
+  findActiveSession: async () => session,
+  constantTimeBytesEqual(left, right) {
+    const a = Buffer.from(left || []);
+    const b = Buffer.from(right || []);
+    return a.length === b.length && a.equals(b);
+  },
+  parseMediaPayloadKeyring: payloadCrypto.parseMediaPayloadKeyring,
+  encryptMediaRequestPayload: payloadCrypto.encryptMediaRequestPayload,
+  now: () => Date.UTC(2026, 11, 26, 12, 0, 0)
+};
+
+function makeEnv(db, overrides = {}) {
+  const keyring = JSON.stringify({
+    v1: Buffer.alloc(32, 7).toString("base64url")
+  });
+  return {
+    DB: db,
+    ACE_STEP_API_URL: "https://ace-step.example",
+    ACE_STEP_API_KEY: "test-secret-not-for-provider-call",
+    ACE_STEP_MODEL: "ace-step-1.5",
+    HALDO_MEDIA_PAYLOAD_KEYRING: keyring,
+    HALDO_MEDIA_PAYLOAD_ACTIVE_KEY_VERSION: "v1",
+    HALDO_ACE_STEP_ESTIMATED_COST_PER_SECOND_MICROS: "1000",
+    HALDO_MEDIA_TENANT_DAILY_BUDGET_MICROS: "1000000",
+    HALDO_MEDIA_TENANT_MAX_ACTIVE_JOBS: "2",
+    HALDO_MEDIA_TENANT_DAILY_JOB_LIMIT: "10",
+    MEDIA_GENERATION_QUEUE: { async send() {} },
+    MEDIA_PRIVATE: {
+      async put() {},
+      async delete() {},
+      async get() { return null; }
+    },
+    ...overrides
+  };
+}
+
+function request(path, method = "POST", body, headers = {}) {
+  const baseHeaders = {
+    Origin: "https://haldo.example",
+    Cookie: "__Host-haldo_session=" + cookieToken,
+    "X-HalDo-CSRF": csrfToken,
+    ...headers
+  };
+  return new Request("https://haldo.example" + path, {
+    method,
+    headers: baseHeaders,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+}
+
+function songBody(overrides = {}) {
+  return {
+    tenantId: "tenant-test",
+    providerConnectionId: "connection-test",
+    prompt: "A hopeful acoustic song with warm strings",
+    lyrics: "[Verse 1]\nThe morning opens wide",
+    language: "en",
+    durationSeconds: 120,
+    bpm: 96,
+    instrumental: false,
+    genre: "acoustic folk",
+    mood: "hopeful",
+    instrumentNames: ["daf", "tanbur"],
+    ...overrides
+  };
+}
+
+const songPath = "/api/haldo/music/v1/songs";
+const idempotencyHeaders = {
+  "Content-Type": "application/json",
+  "Idempotency-Key": "haldo-test-idempotency-0001"
+};
+
+// 1. Authenticated song submission creates exactly one encrypted ledger job.
+{
+  const db = new FakeD1();
+  const response = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  assert.equal(response.status, 202);
+  const data = await response.json();
+  assert.equal(data.ok, true);
+  assert.match(data.job.id, /^job_[0-9a-f]{32}$/);
+  assert.equal(data.job.status, "queued");
+  assert.equal(db.insertCount, 1);
+  assert.equal(db.insertValues[3], "music-studio-pro");
+  assert.equal(db.insertValues[4], "ace-step");
+  assert.equal(db.insertValues[5], "music.generate");
+  assert.equal(db.insertValues[6], "ace-step-1.5");
+  assert.equal(db.insertValues[16], 120000);
+  assert.equal(db.insertValues.some(value =>
+    typeof value === "string" && value.includes("hopeful acoustic song")
+  ), false, "The plaintext prompt must never be bound to the D1 job insert.");
+  assert.ok(db.insertValues[12] instanceof Uint8Array);
+  assert.ok(db.insertValues[13] instanceof Uint8Array);
+  assert.ok(db.insertValues[14] instanceof Uint8Array);
+  console.log("PASS authenticated submission encrypts prompts and creates a tenant-scoped queued job.");
+}
+
+// 2. A repeated idempotency key returns the existing job, never a second insert.
+{
+  const db = new FakeD1();
+  const first = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  const firstData = await first.json();
+  const retry = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  const retryData = await retry.json();
+  assert.equal(retry.status, 200);
+  assert.equal(retryData.job.id, firstData.job.id);
+  assert.equal(db.insertCount, 1);
+  console.log("PASS idempotent retries reuse the exact existing job.");
+}
+
+// 3. Reusing the same idempotency key for different content is rejected.
+{
+  const db = new FakeD1();
+  await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  const response = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ prompt: "A different song" }), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { ok: false, code: "idempotency_key_reused" });
+  assert.equal(db.insertCount, 1);
+  console.log("PASS idempotency-key content mismatch is rejected without a second job.");
+}
+
+// 4. Missing sessions and invalid CSRF are rejected before the request body is read.
+{
+  const noSessionDeps = { ...dependencies, findActiveSession: async () => null };
+  const unauthenticated = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const denied = await api.createMusicSongJob(
+    unauthenticated, new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), noSessionDeps
+  );
+  assert.equal(denied.status, 401);
+  assert.equal(unauthenticated.bodyUsed, false);
+
+  const badCsrf = request(songPath, "POST", songBody(), {
+    ...idempotencyHeaders,
+    "X-HalDo-CSRF": "X".repeat(43)
+  });
+  const csrfDenied = await api.createMusicSongJob(
+    badCsrf, new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), dependencies
+  );
+  assert.equal(csrfDenied.status, 403);
+  assert.equal(badCsrf.bodyUsed, false);
+  console.log("PASS absent sessions and incorrect CSRF hashes cannot consume song prompts.");
+}
+
+// 5. Foreign or absent Origin is denied before database access.
+{
+  const db = new FakeD1();
+  const foreign = request(songPath, "POST", songBody(), {
+    ...idempotencyHeaders,
+    Origin: "https://attacker.example"
+  });
+  const response = await api.createMusicSongJob(
+    foreign, new URL("https://haldo.example" + songPath), makeEnv(db), dependencies
+  );
+  assert.equal(response.status, 403);
+  assert.equal(foreign.bodyUsed, false);
+  assert.equal(db.calls.length, 0);
+  console.log("PASS cross-origin submission is rejected before session or D1 access.");
+}
+
+// 6. Provider connection, consent and model allowlist are required.
+{
+  const noConnection = new FakeD1({ connection: null });
+  const noGrant = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(noConnection), dependencies
+  );
+  assert.equal(noGrant.status, 403);
+
+  const wrongModel = new FakeD1({
+    connection: { ...connection, allowed_models_json: JSON.stringify(["different-model"]) }
+  });
+  const noModelGrant = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(wrongModel), dependencies
+  );
+  assert.equal(noModelGrant.status, 403);
+  assert.equal(wrongModel.insertCount, 0);
+
+  const brokenDb = {
+    prepare() { throw new Error("synthetic_d1_unavailable"); }
+  };
+  const dbFailure = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(brokenDb),
+    dependencies
+  );
+  assert.equal(dbFailure.status, 503);
+  console.log("PASS inactive provider grants, unavailable D1 and unapproved models cannot create jobs.");
+}
+
+// 7. Missing runtime services and missing budgets fail closed before body read.
+{
+  const noBudget = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const response = await api.createMusicSongJob(
+    noBudget,
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), { HALDO_MEDIA_TENANT_DAILY_BUDGET_MICROS: undefined }),
+    dependencies
+  );
+  assert.equal(response.status, 503);
+  assert.equal(noBudget.bodyUsed, false);
+
+  const noQueue = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const queueResponse = await api.createMusicSongJob(
+    noQueue,
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), { MEDIA_GENERATION_QUEUE: undefined }),
+    dependencies
+  );
+  assert.equal(queueResponse.status, 503);
+  assert.equal(noQueue.bodyUsed, false);
+
+  const noPrivateBucket = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const bucketResponse = await api.createMusicSongJob(
+    noPrivateBucket,
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), { MEDIA_PRIVATE: undefined }),
+    dependencies
+  );
+  assert.equal(bucketResponse.status, 503);
+  assert.equal(noPrivateBucket.bodyUsed, false);
+  console.log("PASS missing Queue, private storage or cost-budget configuration stays fail-closed.");
+}
+
+// 8. Bounded schema rejects invalid lengths, unsupported durations and empty ideas.
+{
+  const tooLong = request(songPath, "POST", songBody({ prompt: "x".repeat(8001) }), idempotencyHeaders);
+  const response = await api.createMusicSongJob(
+    tooLong, new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), dependencies
+  );
+  assert.equal(response.status, 400);
+
+  const badDuration = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ durationSeconds: 601 }), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), dependencies
+  );
+  assert.equal(badDuration.status, 400);
+
+  const empty = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ prompt: "", lyrics: "" }), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), dependencies
+  );
+  assert.equal(empty.status, 400);
+
+  const wrongType = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ prompt: 123 }), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(new FakeD1()), dependencies
+  );
+  assert.equal(wrongType.status, 400);
+  console.log("PASS request bounds, field types, song duration and required song content are enforced.");
+}
+
+// 9. Daily estimated-cost, daily-job and active-job limits gate the atomic INSERT.
+{
+  const db = new FakeD1({ quotaDenied: true });
+  const response = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), idempotencyHeaders),
+    new URL("https://haldo.example" + songPath), makeEnv(db), dependencies
+  );
+  assert.equal(response.status, 429);
+  assert.equal(db.insertCount, 1);
+  assert.match(db.calls.find(call => call.kind === "run").sql, /created_at_ms >= \? AND created_at_ms < \?/);
+  console.log("PASS the atomic D1 insert enforces daily cost, daily job and active job limits.");
+}
+
+// 10. Job status is visible only to the authenticated owner with active membership.
+{
+  const jobId = "job_" + "a".repeat(32);
+  const db = new FakeD1({
+    job: {
+      job_id: jobId, status: "running", failure_code: null, model_id: "ace-step-1.5",
+      created_at_ms: 10, updated_at_ms: 20, output_media_id: null,
+      object_key: null, mime_type: null, byte_size: null
+    }
+  });
+  const response = await api.readMusicJob(
+    request("/api/haldo/music/v1/jobs/" + jobId, "GET"),
+    new URL("https://haldo.example/api/haldo/music/v1/jobs/" + jobId),
+    makeEnv(db), dependencies, jobId, false
+  );
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).job.status, "running");
+
+  // A safe same-origin GET may omit Origin; the active session is still required.
+  const noOriginRequest = new Request(
+    "https://haldo.example/api/haldo/music/v1/jobs/" + jobId,
+    { method: "GET", headers: { Cookie: "__Host-haldo_session=" + cookieToken } }
+  );
+  const noOriginRead = await api.readMusicJob(
+    noOriginRequest,
+    new URL("https://haldo.example/api/haldo/music/v1/jobs/" + jobId),
+    makeEnv(db), dependencies, jobId, false
+  );
+  assert.equal(noOriginRead.status, 200);
+
+  const foreignOriginRequest = new Request(
+    "https://haldo.example/api/haldo/music/v1/jobs/" + jobId,
+    { method: "GET", headers: {
+      Cookie: "__Host-haldo_session=" + cookieToken,
+      Origin: "https://attacker.example"
+    } }
+  );
+  const foreignOriginRead = await api.readMusicJob(
+    foreignOriginRequest,
+    new URL("https://haldo.example/api/haldo/music/v1/jobs/" + jobId),
+    makeEnv(db), dependencies, jobId, false
+  );
+  assert.equal(foreignOriginRead.status, 403);
+
+  db.job = null;
+  const hidden = await api.readMusicJob(
+    request("/api/haldo/music/v1/jobs/" + jobId, "GET"),
+    new URL("https://haldo.example/api/haldo/music/v1/jobs/" + jobId),
+    makeEnv(db), dependencies, jobId, false
+  );
+  assert.equal(hidden.status, 404);
+  console.log("PASS status lookup is owner- and active-membership-scoped.");
+}
+
+// 11. A completed result is streamed only from private R2 after owner checks.
+{
+  const jobId = "job_" + "b".repeat(32);
+  const audio = new Uint8Array([0x49, 0x44, 0x33, 0x01, 0x02]);
+  const db = new FakeD1({
+    job: {
+      job_id: jobId, status: "succeeded", failure_code: null, model_id: "ace-step-1.5",
+      created_at_ms: 10, updated_at_ms: 20, output_media_id: "media-one",
+      object_key: "private/tenant-test/user-test/media-one.mp3",
+      mime_type: "audio/mpeg", byte_size: audio.byteLength
+    }
+  });
+  const env = makeEnv(db, {
+    MEDIA_PRIVATE: {
+      async put() {},
+      async delete() {},
+      async get(key) {
+        assert.equal(key, "private/tenant-test/user-test/media-one.mp3");
+        return { body: new Response(audio).body, size: audio.byteLength };
+      }
+    }
+  });
+  const response = await api.readMusicJob(
+    request("/api/haldo/music/v1/jobs/" + jobId + "/result", "GET"),
+    new URL("https://haldo.example/api/haldo/music/v1/jobs/" + jobId + "/result"),
+    env, dependencies, jobId, true
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "audio/mpeg");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(response.headers.get("content-disposition"),
+    'attachment; filename="HalDo-' + jobId + '.mp3"');
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), audio);
+  console.log("PASS completed audio is served as a private no-store owner-scoped stream.");
+}
+
+
+// 12. Protected cultural-form approvals are derived only from server-owned policy.
+{
+  const body = songBody({
+    regionalForm: { id: "sacred-form-a", name: "Protected form A" },
+    culturalReviewRequired: true,
+    culturalApprovalForm: "sacred-form-a"
+  });
+  const deniedMissingPolicy = await api.createMusicSongJob(
+    request(songPath, "POST", body, {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-test-idempotency-0002"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1()),
+    dependencies
+  );
+  assert.equal(deniedMissingPolicy.status, 400);
+
+  const deniedUnapproved = await api.createMusicSongJob(
+    request(songPath, "POST", body, {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-test-idempotency-0003"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), {
+      HALDO_CULTURAL_FORM_POLICY_JSON: JSON.stringify({
+        protectedFormIds: ["sacred-form-a"],
+        approvedFormIds: []
+      })
+    }),
+    dependencies
+  );
+  assert.equal(deniedUnapproved.status, 400);
+
+  const approvedDb = new FakeD1();
+  const approved = await api.createMusicSongJob(
+    request(songPath, "POST", body, {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-test-idempotency-0004"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(approvedDb, {
+      HALDO_CULTURAL_FORM_POLICY_JSON: JSON.stringify({
+        protectedFormIds: ["sacred-form-a"],
+        approvedFormIds: ["sacred-form-a"]
+      })
+    }),
+    dependencies
+  );
+  assert.equal(approved.status, 202);
+  assert.equal(approvedDb.insertCount, 1);
+  console.log("PASS protected cultural-form approval is checked against server-owned policy, not browser claims.");
+}
+
+console.log("HalDo authenticated Music job API: 12/12 contract groups passed.");

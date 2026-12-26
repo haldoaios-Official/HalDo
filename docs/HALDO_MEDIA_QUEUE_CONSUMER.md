@@ -60,6 +60,25 @@ ACE-Step 1.5 currently has no cancellation endpoint in the adapter contract. If 
 
 The repository still has no production D1 database binding, Queue binding/consumer configuration, scheduled trigger, private R2 bucket, login/session issuer, CSRF/bootstrap flow, payload-keyring Worker Secret, ACE-Step endpoint or ACE-Step API key. The Cloudflare Worker path cannot yet generate a live AI song; the queue consumer is dormant until those exact resources and secrets are deliberately configured and deployed. Video Studio generation is also not implemented by this ACE-Step audio consumer.
 
-Before live music generation: add a session-authenticated, CSRF-protected job-creation/status/result API; enforce tenant quotas, rate limits and cost budgets; apply reviewed D1 migrations to a real D1 database; configure Queue, Cron and private R2 bindings; provision the payload keyring and ACE-Step secrets in Cloudflare Worker Secrets; then test a real ACE-Step request and private audio round-trip end to end. Before live video generation, add and verify a video-specific provider adapter and output-validation/storage contract on this same shared job infrastructure.
+The session-authenticated Music job API groundwork is now implemented in `worker/media-job-api.js` and wired to the existing Worker route. It provides authenticated song submission, idempotency, encrypted request storage, tenant daily/active-job limits, job status and owner-scoped private MP3 retrieval. This is code and contract-test coverage only; it is not deployed or active. The remaining production gates are: a reviewed session issuer/login and CSRF bootstrap; a deliberate production D1 binding with reviewed migrations; Queue consumer and scheduled trigger bindings; private R2; payload-keyring and ACE-Step Worker Secrets including a trusted model allowlist; operational rate limiting and real cost reconciliation; Browser `window.HalDoServices.music` integration; and a live ACE-Step request plus private audio round-trip. No prompt or lyric is submitted by CI. Before live video generation, add and verify a video-specific provider adapter and output-validation/storage contract on this same shared job infrastructure.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## Authenticated Music job API groundwork (26.12.2026)
+
+**Module:** `worker/media-job-api.js`  
+**Worker routes:**
+- `POST /api/haldo/music/v1/songs` creates a Music Studio job.
+- `GET /api/haldo/music/v1/jobs/{jobId}` reads the authenticated owner's status.
+- `GET /api/haldo/music/v1/jobs/{jobId}/result` streams the completed private MP3.
+
+Submission validates the exact same-origin `Origin`, an already-issued active host-only session, and the session-bound `X-HalDo-CSRF` hash before reading the bounded JSON request. The API accepts only a verified `ace-step` / `music.generate` connection, active membership/tenant/consent, and a model explicitly listed in that connection's server-side allowlist. Viewer-role memberships cannot submit. The provider key remains a Worker Secret reference; no key is accepted from the browser.
+
+Prompt and lyrics are envelope-encrypted with AES-256-GCM and AES-KW using the existing `worker/media-payload-crypto.js`. An idempotency key is stored only as a SHA-256 hash; retries with the same content reuse the existing job, while changed content with the same key returns HTTP 409. A single conditional D1 insert enforces positive estimated-cost reservation, daily budget, daily job count and active-job limits before the existing outbox trigger queues the job. The result route checks current owner/membership/tenant, then streams only the matching private R2 object with `private, no-store` headers. The mutating POST requires an exact Origin header; read-only GETs require the active session, allow a missing Origin header for normal same-origin browser fetches, and reject an explicitly foreign Origin.
+
+Protected cultural-form approvals are derived from `HALDO_CULTURAL_FORM_POLICY_JSON` on the server. A browser-supplied approval flag is ignored. The policy format contains `protectedFormIds` and `approvedFormIds`; a protected ID must appear in both lists before the ACE-Step adapter receives the derived approval.
+
+**Important limits:** The configured per-second cost is an estimate used for conservative quota reservation, not the actual provider charge or final usage-ledger reconciliation. Failed jobs are still counted against that day's estimated budget until a separately reviewed refund/reconciliation flow exists. Per-minute/IP rate limiting is not implemented. The dedicated text-only `/lyrics` endpoint remains unavailable because a separate Lyrics Writer service is not implemented. Cancellation and browser-side queue polling/import are not part of this phase.
+
+**Not live:** The current `wrangler.jsonc` still has no D1, Queue, scheduled-trigger or private R2 bindings, and there is no login/session issuer or CSRF bootstrap. The browser Music Studio is not yet wired to these routes. The API remains fail-closed until all reviewed resources/secrets and a real end-to-end ACE-Step run are in place. The contract test `scripts/test-media-job-api.mjs` uses synthetic D1/provider fixtures; it does not call ACE-Step or generate an actual song.
