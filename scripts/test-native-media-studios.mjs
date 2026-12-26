@@ -144,7 +144,7 @@ try {
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
   // Wait until the studio has completed its delayed first render and published provider readiness.
-  await musicRoot.locator('[data-hdms-ready="true"]').waitFor({state:'attached'});
+  await page.waitForFunction(root => root && root.getAttribute('data-hdms-ready') === 'true', await musicRoot.elementHandle());
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
   const initialMusicProviderState=await page.evaluate(()=>{
@@ -1927,7 +1927,7 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
-  await videoRoot.locator('[data-hdvs-ready="true"]').waitFor({state:'attached'});
+  await page.waitForFunction(root => root && root.getAttribute('data-hdvs-ready') === 'true', await videoRoot.elementHandle());
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
   const initialVideoProviderConnected=await page.evaluate(()=>{
