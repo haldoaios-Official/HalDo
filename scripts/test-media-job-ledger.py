@@ -225,19 +225,14 @@ def main():
         """SELECT event_id FROM media_generation_outbox
            WHERE job_id='job-success' AND event_type='dispatch'"""
     ).fetchone()[0]
-    db.execute(
-        """UPDATE media_generation_outbox
-           SET status='leased',delivery_attempts=1,lease_owner='dispatcher-1',
-               lease_token_hash=?,lease_expires_at_ms=?,updated_at_ms=?
+    delivered_state = db.execute(
+        """SELECT status,consumed_at_ms FROM media_generation_outbox
            WHERE event_id=?""",
-        (b"l" * 32, now + 10_000, now + 6, dispatch_id)
-    )
-    db.execute(
-        """UPDATE media_generation_outbox
-           SET status='delivered',lease_owner=NULL,lease_token_hash=NULL,
-               lease_expires_at_ms=NULL,finalized_at_ms=?,updated_at_ms=?
-           WHERE event_id=?""",
-        (now + 7, now + 7, dispatch_id)
+        (dispatch_id,)
+    ).fetchone()
+    assert delivered_state == ("delivered", now + 4), (
+        "The already-consumed dispatch must remain delivered; a completed job "
+        "cannot be dispatched a second time."
     )
     expect_integrity_error(
         db,
