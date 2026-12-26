@@ -40,6 +40,9 @@ let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
+let lyricsRequestCount = 0;
+let lyricsDelayMs = 0;
+let lyricsShouldFailNext = false;
 
 const aceServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
@@ -148,6 +151,14 @@ const lyricsServer = http.createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     llmRequest = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    lyricsRequestCount += 1;
+    if (lyricsDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, lyricsDelayMs));
+    }
+    if (lyricsShouldFailNext) {
+      lyricsShouldFailNext = false;
+      return json(response, { error: 'synthetic_provider_failure' }, 500);
+    }
     return json(response, {
       choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
     });
@@ -315,6 +326,63 @@ try {
   assert.equal(llmRequest.messages[1].content.includes('Ein Lied über Hoffnung'), true);
   assert.equal(lyricsApiKeySeen, true);
   pass('KI-Lyrics werden über einen separaten OpenAI-kompatiblen Dienst erzeugt; dessen Schlüssel bleibt im lokalen Server.');
+
+  // The local Lyrics provider is shared by all browser windows. A slow first
+  // request must reserve the process slot before a second body is accepted.
+  lyricsDelayMs = 1200;
+  const lyricsCountBeforeParallel = lyricsRequestCount;
+  let firstParallelLyrics;
+  try {
+    firstParallelLyrics = fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein weiterer Song über Zusammenhalt' })
+    });
+    const lyricsDeadline = Date.now() + 3000;
+    while (lyricsRequestCount === lyricsCountBeforeParallel && Date.now() < lyricsDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1,
+      'The first Lyrics request must reach the provider and hold the process slot.');
+    const duplicateLyrics = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'A second simultaneous lyrics request' })
+    });
+    assert.equal(duplicateLyrics.status, 429);
+    assert.deepEqual(await duplicateLyrics.json(), {
+      ok: false, code: 'lyrics_generation_in_progress'
+    });
+    assert.equal(duplicateLyrics.headers.get('retry-after'), '5');
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1,
+      'A parallel Lyrics request must not reach the provider.');
+    const firstLyricsResponse = await firstParallelLyrics;
+    assert.equal(firstLyricsResponse.status, 200);
+    assert.match((await firstLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
+    assert.equal(lyricsRequestCount, lyricsCountBeforeParallel + 1);
+    pass('Die lokale Bridge begrenzt parallele Lyrics-Anfragen pro Prozess: zweiter Request erhält 429 ohne zusätzlichen Provideraufruf.');
+  } finally {
+    lyricsDelayMs = 0;
+    if (firstParallelLyrics) await firstParallelLyrics;
+  }
+
+  // A provider error must also release the slot so the user can retry.
+  lyricsShouldFailNext = true;
+  const failedLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Ein Lied nach einem Providerfehler erneut versuchen' })
+  });
+  assert.equal(failedLyricsResponse.status, 502);
+  assert.deepEqual(await failedLyricsResponse.json(), { ok: false, code: 'lyrics_provider_http_500' });
+  const retryLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Wiederholung nach Providerfehler' })
+  });
+  assert.equal(retryLyricsResponse.status, 200);
+  assert.match((await retryLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Ein Lyrics-Providerfehler gibt den Slot frei; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
 
   aceLlmInitialized = false;
   const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
