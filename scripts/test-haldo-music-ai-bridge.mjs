@@ -35,6 +35,7 @@ let aceLlmInitialized = true;
 let aceInitCount = 0;
 let lastAceInitPayload = null;
 let aceInitShouldSucceed = true;
+let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
 let lyricsApiKeySeen = false;
@@ -96,6 +97,9 @@ const aceServer = http.createServer(async (request, response) => {
     for await (const chunk of request) chunks.push(chunk);
     lastAcePayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     aceReleaseCount += 1;
+    if (aceReleaseDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, aceReleaseDelayMs));
+    }
     return json(response, { code: 200, data: { task_id: 'task-001', status: 'queued' }, error: null });
   }
   if (url.pathname === '/query_result' && request.method === 'POST') {
@@ -493,6 +497,54 @@ try {
   assert.equal(lastAcePayload.sample_mode, true);
   assert.equal(lastAcePayload.sample_query, 'A cinematic song about hope');
   pass('Sample-Modus wird wieder freigegeben, sobald das ACE-Step-5Hz-LM tatsächlich initialisiert ist.');
+
+  const releaseCountBeforeParallel = aceReleaseCount;
+  aceReleaseDelayMs = 1500;
+  let firstParallelSong;
+  try {
+    firstParallelSong = fetch(bridgeBase + '/api/music/songs', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'A controlled single-flight concurrency test',
+        lyrics: '[Verse 1] A quiet morning rises',
+        durationSeconds: 42
+      })
+    });
+    const deadline = Date.now() + 3000;
+    while (aceReleaseCount === releaseCountBeforeParallel && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1,
+      'The first local song must hold the server-side generation slot.');
+    const duplicateSong = await fetch(bridgeBase + '/api/music/songs', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'A second tab must not start another expensive model job',
+        lyrics: '[Verse 1] Duplicate request',
+        durationSeconds: 42
+      })
+    });
+    assert.equal(duplicateSong.status, 429);
+    assert.deepEqual(await duplicateSong.json(), {
+      ok: false, code: 'song_generation_in_progress'
+    });
+    assert.equal(duplicateSong.headers.get('retry-after'), '5');
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1,
+      'A parallel request must not reach ACE-Step.');
+    const firstResponse = await firstParallelSong;
+    assert.equal(firstResponse.status, 200);
+    assert.deepEqual(Buffer.from(await firstResponse.arrayBuffer()), audioBytes);
+    assert.equal(aceReleaseCount, releaseCountBeforeParallel + 1);
+    pass('Die lokale Bridge erzwingt tabübergreifend genau einen laufenden Songjob; parallele Requests erhalten 429 ohne Provider-Aufruf.');
+  } finally {
+    aceReleaseDelayMs = 0;
+    if (firstParallelSong) {
+      const completed = await firstParallelSong;
+      if (!completed.bodyUsed) await completed.arrayBuffer();
+    }
+  }
 
   const protectedForm = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
