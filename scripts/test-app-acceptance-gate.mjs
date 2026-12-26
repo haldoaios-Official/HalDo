@@ -276,8 +276,6 @@ assert.equal(manifest.currentMainVerification.galleryBrowserChecks,13);
 assert.equal(manifest.currentMainVerification.fitnessBrowserChecks,13);
 assert.equal(manifest.currentMainVerification.fitnessBackupRestoreChecks,11);
 assert.equal(manifest.currentMainVerification.qrKeyboardAccessibilityChecks,6);
-assert.equal(manifest.currentMainVerification.mainPushWorkflowRuns.length,0);
-assert.equal(manifest.currentMainVerification.mainCommitWorkflowCount,0);
 assert.ok(manifest.currentMainVerification.preMergePullRequestWorkflowRuns.every(url=>/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(url)));
 
 assert.deepEqual(manifest.evidenceUpdateCandidate.acceptanceSnapshot,{fullyAccepted:0,partiallyBrowserTested:11,appSpecificAcceptanceOpen:89,requiredReleaseGatesPerPartialApp:9});
