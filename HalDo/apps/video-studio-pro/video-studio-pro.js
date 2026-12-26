@@ -1063,6 +1063,8 @@
         });
         observer.observe(document.body, {childList:true, subtree:true});
       }
+      // Publish readiness only after provider checks, controls and cleanup hooks are bound.
+      root.setAttribute('data-hdvs-ready','true');
     }, 90);
   }
 
