@@ -179,3 +179,11 @@ Protected cultural forms require a server-owned `HALDO_CULTURAL_FORM_POLICY_JSON
 The API now also requires two explicit operator gates, `HALDO_MEDIA_GENERATION_ENABLED=true` and `HALDO_MEDIA_QUEUE_DISPATCH_ENABLED=true`, in addition to the Worker bindings and secrets. They are intentionally absent from the repository configuration and must remain off until the complete authenticated dispatch path is reviewed and tested.
 
 Prompt-only sample jobs and non-instrumental requests with explicit `thinking=true` additionally require `ACE_STEP_5HZ_ADDON_READY=true`; without it, the API rejects the request before creating a job. User-supplied lyrics with `thinking=false` and instrumental-only requests remain on the DiT path and do not require the add-on. The provider adapter suppresses the thinking flag for instrumentals. This setting is an operator assertion, not automatic model detection, and may be enabled only after the add-on is installed, loaded and independently health-checked.
+
+## Lokale Bridge: tabübergreifende Songjob-Begrenzung (26.12.2026)
+
+Die lokale Loopback-Bridge akzeptiert jetzt höchstens **einen aktiven Song-Audiojob pro laufendem Bridge-Prozess**. Die Sperre wird serverseitig vor dem Lesen des zweiten Song-Request-Bodys gesetzt. Ein weiterer Request erhält HTTP `429`, den stabilen Fehlercode `song_generation_in_progress` und `Retry-After: 5`; er wird nicht an ACE-Step weitergeleitet.
+
+Die Slot-Freigabe erfolgt in einem `finally`-Pfad, also auch bei ungültigem JSON, Modell-/Providerfehler, Timeout oder Abbruch. Das schützt vor parallelen Aufträgen aus mehreren Browserfenstern; die UI-Sperre allein wäre dafür kein ausreichender Schutz.
+
+**Grenze:** Der Zähler ist absichtlich pro lokalem Node-Prozess. Er ist weder ein mandantenfähiger Cloud-Quota-Dienst noch eine verteilte Sperre über mehrere Bridge-Prozesse oder Rechner. Für Hosted-Jobs bleibt ausschließlich die gemeinsame atomare D1-Job-/Outbox-Architektur zuständig. `scripts/test-haldo-music-ai-bridge.mjs` hält einen synthetischen ACE-Step-Submit künstlich offen und prüft, dass ein zweiter Request mit 429 stoppt, genau ein Providerjob angelegt wird und der erste Song weiterhin regulär als Audio-Bytes zurückkommt.
