@@ -350,6 +350,7 @@ try {
       ownerWindowConnected:!!root?.closest('.win-pro')?.isConnected,
       ready:root?.getAttribute('data-hdms-ready')||null,
       clearDelegateBound:root?.dataset.hdmsArrangementClearDelegated==='true',
+      clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
       activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
       clearButton:(()=>{
         const button=root?.querySelector('#hdms-arrangement-clear');
