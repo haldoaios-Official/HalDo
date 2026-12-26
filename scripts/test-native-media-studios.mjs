@@ -145,7 +145,7 @@ try {
   await musicRoot.waitFor({state:'visible'});
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
-  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'ready');
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'not-configured');
   const musicPersonaButtons=musicWorld.locator('[data-hldp-persona]');
   assert.equal(await musicPersonaButtons.count(),6,'Music Live Stage must expose AI, KI, Jarvis, Cyborg, Robot and Hologramm.');
   const personaPhotoPaths={ai:'assets/avatars/personal/haldo-portrait.webp',ki:'assets/avatars/personal/haldo-side-profile.webp',jarvis:'assets/avatars/personal/haldo-selfie.webp',cyborg:'assets/avatars/personal/haldo-three-quarter-profile.webp',robot:'assets/avatars/personal/haldo-three-quarter-profile.webp',hologram:'assets/avatars/personal/haldo-portrait.webp'};
@@ -953,6 +953,7 @@ try {
     };
     window.__haldoLocalFallbackCalls=[];
     window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:localFallbackService,music:testMusicService});
+    window.dispatchEvent(new Event('haldo:services:changed'));
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
@@ -1158,7 +1159,7 @@ try {
   });
   await reopenedWithAudio.locator('#hdms-song-generate').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'KI-Produktionsstatus konnte nicht dauerhaft gespeichert werden'}).waitFor({timeout:20000});
-  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='error');
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='failed');
   const afterAiMetadataWriteFailure=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {assets:project.audioAssets.length,clips:project.audioClips.length,lastMode:project.songDraft.lastMode};
@@ -1911,7 +1912,7 @@ try {
   await videoRoot.waitFor({state:'visible'});
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
-  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'ready');
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'not-configured');
   assert.equal(await videoWorld.locator('[data-hldp-persona]').count(),6,'Video Live Stage must expose the same six shared HalDo identities.');
   assert.equal(await videoWorld.locator('[data-hldp-persona="cyborg"] img').getAttribute('src'),'assets/avatars/personal/haldo-three-quarter-profile.webp');
   const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');

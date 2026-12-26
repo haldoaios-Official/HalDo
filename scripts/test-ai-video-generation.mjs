@@ -48,7 +48,7 @@ try{
         }
       },
       AppMenu:{register(_appId,items){window.__haldoMenuItems=items;}},
-      LiveProductionWorld:{publish(studio,phase,options){window.__haldoVideoStates=window.__haldoVideoStates||[];window.__haldoVideoStates.push({studio,phase,detail:options&&options.detail||''});return true;}},
+      LiveProductionWorld:{publish(studio,phase,options){window.__haldoVideoStates=window.__haldoVideoStates||[];window.__haldoVideoStates.push({studio,phase,detail:options&&options.detail||'',taskId:options&&options.taskId||null,providerId:options&&options.providerId||null,taskType:options&&options.taskType||null,progress:options&&typeof options.progress==='number'?options.progress:null});return true;}},
       PersonalPhotoLibrary:{sync(){}},
       Toast:{show(){}}
     };
@@ -63,6 +63,8 @@ try{
   const aiStatus=root.locator('#hdvs-ai-status');
   assert.equal(await aiButton.isDisabled(),true,
     'KI-Video muss ohne HalDoServices.video deaktiviert bleiben.');
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'not-configured',
+    'The shared stage must explicitly report a missing provider instead of appearing ready.');
   assert.match(await aiStatus.innerText(),/nicht verbunden/i);
   await page.waitForFunction(()=>Array.isArray(window.__haldoMenuItems)&&window.__haldoMenuItems.length>0,null,{timeout:5000});
   const menuAction=await page.evaluate(()=>window.__haldoMenuItems);
@@ -179,9 +181,84 @@ try{
   },videoBase64);
   await aiStatus.filter({hasText:'KI-Video erstellt und als Clip in die Timeline eingefügt'}).waitFor();
   await root.locator('.hdvs-clipname').filter({hasText:'deferred-generated-video.webm'}).waitFor();
-  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'imported',
-    'After browser decode and timeline import, the stage must leave generating for imported.');
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'completed',
+    'After browser decode and timeline import, the production task must complete.');
+  const completedVideoTask=await page.evaluate(()=>window.__haldoVideoStates?.at(-1)||null);
+  assert.match(completedVideoTask?.taskId||'',/^video-/);
+  assert.ok(completedVideoTask?.providerId);
+  assert.equal(completedVideoTask?.progress,null,'Unknown provider progress must remain unknown, not be fabricated.');
   pass('Video Live Stage: a delayed provider request publishes generating while pending, then imported after a valid decoded result.');
+
+  const clipCountBeforeCancel=await root.locator('.hdvs-clip').count();
+  await page.evaluate(()=>{
+    window.__haldoCancelVideoSignal=null;
+    window.__haldoResolveCancelVideo=null;
+    window.HalDoServices.video.generateVideo=request=>{
+      window.__haldoCancelVideoSignal=request.signal;
+      return new Promise(resolve=>{window.__haldoResolveCancelVideo=resolve;});
+    };
+  });
+  await root.locator('#hdvs-ai-mode').selectOption('text-to-video');
+  await root.locator('#hdvs-ai-image').setInputFiles([]);
+  await root.locator('#hdvs-ai-audio').setInputFiles([]);
+  await aiButton.click();
+  await page.waitForFunction(()=>window.__haldoCancelVideoSignal&&window.__haldoCancelVideoSignal.aborted===false);
+  const cancelButton=root.locator('#hdvs-ai-cancel');
+  await cancelButton.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'generating');
+  await cancelButton.click();
+  await page.waitForFunction(()=>window.__haldoCancelVideoSignal&&window.__haldoCancelVideoSignal.aborted===true);
+  await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='cancelled');
+  assert.equal(await root.locator('.hdvs-clip').count(),clipCountBeforeCancel,
+    'Cancellation must not add an empty or premature clip.');
+  await page.evaluate(base64=>{
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoResolveCancelVideo({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'late-cancelled-video.webm',mimeType:'video/webm'});
+  },videoBase64);
+  await page.waitForTimeout(100);
+  assert.equal(await root.locator('.hdvs-clip').count(),clipCountBeforeCancel,
+    'A provider result resolving after cancellation must never be imported.');
+  pass('Video Live Stage: the user can abort a pending provider request; a late result is discarded and no clip is created.');
+
+  // Cancellation after a provider returned bytes but before browser metadata decoding completes.
+  const clipCountBeforeDecodeCancel=await root.locator('.hdvs-clip').count();
+  await page.evaluate(base64=>{
+    const nativeLoad=HTMLMediaElement.prototype.load;
+    window.__haldoNativeMediaLoad=nativeLoad;
+    window.__haldoDecodeProbes=[];
+    window.__haldoBlockVideoProbeLoads=true;
+    HTMLMediaElement.prototype.load=function(){
+      if(!this.isConnected&&this.preload==='metadata'&&window.__haldoBlockVideoProbeLoads){window.__haldoDecodeProbes.push(this);return;}
+      return nativeLoad.apply(this,arguments);
+    };
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoDecodeCancelSignal=null;
+    window.HalDoServices.video.generateVideo=request=>{
+      window.__haldoDecodeCancelSignal=request.signal;
+      return Promise.resolve({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'decode-cancelled-video.webm',mimeType:'video/webm'});
+    };
+  },videoBase64);
+  await aiButton.click();
+  await page.waitForFunction(()=>window.__haldoDecodeProbes?.length===1);
+  await cancelButton.waitFor({state:'visible'});
+  await cancelButton.click();
+  await page.waitForFunction(()=>window.__haldoDecodeCancelSignal&&window.__haldoDecodeCancelSignal.aborted===true);
+  await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='cancelled');
+  await page.evaluate(()=>{
+    const probe=window.__haldoDecodeProbes[0],handler=probe&&probe.onloadedmetadata;
+    window.__haldoBlockVideoProbeLoads=false;
+    HTMLMediaElement.prototype.load=window.__haldoNativeMediaLoad;
+    if(probe&&typeof handler==='function'){
+      Object.defineProperty(probe,'duration',{configurable:true,value:4});
+      handler.call(probe);
+    }
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await root.locator('.hdvs-clip').count(),clipCountBeforeDecodeCancel,
+    'Cancelling while browser metadata is decoding must discard the decoded file before it enters the timeline.');
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'cancelled',
+    'A late decoder callback must not overwrite the cancelled terminal state.');
+  pass('Video Live Stage: cancellation during browser decode discards the pending clip before timeline insertion.');
 
   const clipCountBeforeQueued=await root.locator('.hdvs-clip').count();
   await page.evaluate(()=>{
@@ -192,7 +269,10 @@ try{
   await root.locator('#hdvs-ai-image').setInputFiles([]);
   await root.locator('#hdvs-ai-audio').setInputFiles([]);
   await aiButton.click();
-  await aiStatus.filter({hasText:'muss fertige Video-Bytes liefern'}).waitFor();
+  await aiStatus.filter({hasText:'noch kein Job-Polling angebunden'}).waitFor();
+  assert.ok(await page.evaluate(()=>window.__haldoVideoStates.some(item=>item.phase==='queued')),
+    'A real queued provider response must be visible as queued before the unsupported polling path is rejected.');
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates.at(-1)?.phase),'failed');
   assert.equal(await root.locator('.hdvs-clip').count(),clipCountBeforeQueued,
     'Ein queued-Jobstatus darf keinen leeren Clip oder Erfolgsmeldung erzeugen.');
   pass('Provider-Schutz: ein Warteschlangen-Job ohne fertige Video-Bytes wird als Fehler behandelt, nicht als generierter Clip.');
@@ -218,7 +298,7 @@ try{
   const owner=root.locator('xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," window ")][1]');
   await owner.evaluate(element=>element.remove());
   await page.waitForFunction(()=>window.__haldoPendingVideoSignal&&window.__haldoPendingVideoSignal.aborted===true);
-  await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='stopped',null,{timeout:5000});
+  await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='interrupted',null,{timeout:5000});
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoResolveLateVideo({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'late-video.webm',mimeType:'video/webm'});

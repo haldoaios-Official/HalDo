@@ -464,7 +464,7 @@
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
-          if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','imported',{detail:clip.name});
+          if (H.LiveProductionWorld && !(callbacks && typeof callbacks.onLoaded === 'function')) H.LiveProductionWorld.publish('video','imported',{detail:clip.name});
           persist();
           renderClips();
           if (callbacks && typeof callbacks.onLoaded === 'function') callbacks.onLoaded(clip);

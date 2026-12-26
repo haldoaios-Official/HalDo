@@ -181,17 +181,20 @@ try {
   const labelsMatch = liveWorldSource.match(/var labels=\{([^;]+);/);
   assert.ok(labelsMatch,'Shared Live Production World must expose a phase-label contract.');
   const allowedPhases = new Set(Array.from(labelsMatch[1].matchAll(/([A-Za-z][A-Za-z0-9_-]*)\s*:/g),match=>match[1]));
-  const publishedPhases = [musicSource,videoSource].flatMap(source =>
-    Array.from(source.matchAll(/LiveProductionWorld\.publish\(\s*['"](?:music|video)['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1])
-  );
+  const publishedPhases = [
+    ...Array.from(musicSource.matchAll(/publishProductionTask\(\s*['"]music['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1]),
+    ...[musicSource,videoSource].flatMap(source=>Array.from(source.matchAll(/LiveProductionWorld\.publish\(\s*['"](?:music|video)['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1]))
+  ];
   assert.ok(publishedPhases.includes('generating'),'Both studios must publish the shared generating phase for actual provider requests.');
-  assert.match(musicSource,/LiveProductionWorld\.publish\(['"]music['"],['"]generating['"]/,
-    'Music Studio must publish generating when the connected audio provider is called.');
+  assert.match(musicSource,/publishProductionTask\(['"]music['"],['"]generating['"],/,
+    'Music Studio must publish generating through the shared production-task adapter when the connected audio provider is called.');
   assert.match(videoSource,/LiveProductionWorld\.publish\(['"]video['"],['"]generating['"]/,
     'Video Studio must publish generating when the connected video provider is called.');
   const unknownPhases = Array.from(new Set(publishedPhases.filter(phase=>!allowedPhases.has(phase)))).sort();
   assert.deepEqual(unknownPhases,[],
     'Every Music/Video Studio publish phase must be accepted by the shared Live Production World.');
+  for(const phase of ['queued','preparing','completed','failed','cancelled','interrupted','not-configured','unavailable'])assert.ok(allowedPhases.has(phase),'The shared stage must accept canonical task phase '+phase+'.');
+  assert.ok(publishedPhases.includes('preparing'),'Both actual provider workflows must publish a preparation phase.');
   pass('Music and Video Studio: every published status belongs to the canonical shared phase contract.');
   pass('Die echte index.html-Haupt-Shell und ihre aktiven Fenster-, Speicher-, Musik-, Video- und Jarvis-Module sind geladen.');
 
@@ -1672,6 +1675,24 @@ try {
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','ready',{detail:'Test: Providerauftrag abgeschlossen.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='ready');
   assert.equal(await liveVideoWorld.locator('.hldp-world-member.is-active').count(),0);
+  await page.evaluate(()=>{
+    const stage=window.HalDo.LiveProductionWorld;
+    const task=stage.createTask('video','video-generation',{kind:'test-video-provider'});
+    stage.publish('video','queued',Object.assign({},task,{detail:'Test: queued ohne Prozentfortschritt.'}));
+  });
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='queued');
+  const queuedTaskMetadata=await liveVideoWorld.evaluate(panel=>({taskId:panel.getAttribute('data-hldp-task-id'),providerId:panel.getAttribute('data-hldp-provider-id'),progress:panel.getAttribute('data-hldp-progress')}));
+  assert.match(queuedTaskMetadata.taskId||'',/^video-/);
+  assert.equal(queuedTaskMetadata.providerId,'test-video-provider');
+  assert.equal(queuedTaskMetadata.progress,null,'No fabricated percentage may appear when the provider does not report progress.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','preparing',{detail:'Test: Provider vorbereitet.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='preparing');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','failed',{detail:'Test: Providerfehler.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='failed');
+  assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/fehlgeschlagen/i);
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','ready',{detail:'Test: Status zurückgesetzt.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='ready');
+  pass('Video Live Production World: queued/preparing/failed states expose a stable task/provider reference and leave unknown progress blank.');
   pass('Video Live Production World: provider-generating state activates director/Cyborg, but not actors, before imported video exists.');
   pass('Video Live Production World: roles, source-only actors, original logo and canonical preview/ready states are verified.');
 
