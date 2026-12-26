@@ -1927,6 +1927,7 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
+  await videoRoot.locator('[data-hdvs-ready="true"]').waitFor({state:'attached'});
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
   const initialVideoProviderConnected=await page.evaluate(()=>{
