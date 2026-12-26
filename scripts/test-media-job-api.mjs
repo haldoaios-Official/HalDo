@@ -47,6 +47,7 @@ class FakeD1 {
     this.existing = options.existing || null;
     this.job = options.job || null;
     this.quotaDenied = options.quotaDenied === true;
+    this.rateLimitDenied = options.rateLimitDenied === true;
     this.calls = [];
     this.insertCount = 0;
     this.insertValues = null;
@@ -91,7 +92,13 @@ class FakeD1 {
             db.insertValues = values;
             assert.match(sql, /SUM\(estimated_cost_micros\)/);
             assert.match(sql, /'queued','dispatching','running','cancel_requested'/);
-            if (db.quotaDenied) return { meta: { changes: 0 } };
+            assert.match(sql, /requested_by_user_id = \? AND created_at_ms >= \? AND created_at_ms <= \?/);
+            const userWindow = values.slice(-5);
+            assert.deepEqual(userWindow.slice(0, 4), [
+              "tenant-test", "user-test", dependencies.now() - 60_000, dependencies.now()
+            ]);
+            assert.ok(Number.isInteger(userWindow[4]) && userWindow[4] >= 1 && userWindow[4] <= 30);
+            if (db.quotaDenied || db.rateLimitDenied) return { meta: { changes: 0 } };
             db.existing = {
               job_id: values[0],
               status: "queued",
@@ -419,7 +426,43 @@ const idempotencyHeaders = {
   console.log("PASS the atomic D1 insert enforces daily cost, daily job and active job limits.");
 }
 
-// 11. Job status is visible only to the authenticated owner with active membership.
+// 12. A single atomic D1 insert enforces a rolling per-user job window.
+{
+  const db = new FakeD1({ rateLimitDenied: true });
+  const response = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-user-minute-limit-0001"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).code, "tenant_generation_limit_exceeded");
+  const insert = db.calls.find(call => call.kind === "run");
+  assert.ok(insert);
+  assert.match(insert.sql, /requested_by_user_id = \? AND created_at_ms >= \? AND created_at_ms <= \?/);
+  assert.deepEqual(insert.values.slice(-5), [
+    "tenant-test", "user-test", dependencies.now() - 60_000, dependencies.now(), 5
+  ]);
+
+  const stricterDb = new FakeD1();
+  const stricter = await api.createMusicSongJob(
+    request(songPath, "POST", songBody(), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-user-minute-limit-0002"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(stricterDb, { HALDO_MEDIA_USER_PER_MINUTE_JOB_LIMIT: "2" }),
+    dependencies
+  );
+  assert.equal(stricter.status, 202);
+  assert.equal(stricterDb.insertValues.slice(-1)[0], 2);
+  console.log("PASS atomic per-user rolling minute window defaults to five jobs and supports a stricter operator limit.");
+}
+
+// 12. Job status is visible only to the authenticated owner with active membership.
 {
   const jobId = "job_" + "a".repeat(32);
   const db = new FakeD1({
@@ -473,7 +516,7 @@ const idempotencyHeaders = {
   console.log("PASS status lookup is owner- and active-membership-scoped.");
 }
 
-// 12. A completed result is streamed only from private R2 after owner checks.
+// 13. A completed result is streamed only from private R2 after owner checks.
 {
   const jobId = "job_" + "b".repeat(32);
   const audio = new Uint8Array([0x49, 0x44, 0x33, 0x01, 0x02]);
@@ -510,7 +553,7 @@ const idempotencyHeaders = {
 }
 
 
-// 13. Protected cultural-form approvals are derived only from server-owned policy.
+// 14. Protected cultural-form approvals are derived only from server-owned policy.
 {
   const body = songBody({
     regionalForm: { id: "sacred-form-a", name: "Protected form A" },
@@ -564,7 +607,7 @@ const idempotencyHeaders = {
   console.log("PASS protected cultural-form approval is checked against server-owned policy, not browser claims.");
 }
 
-// 14. The provider adapter independently enforces protected forms and profile identity.
+// 15. The provider adapter independently enforces protected forms and profile identity.
 {
   const protectedNames = {
     qewl: "Qewl / Qawl · sakrale Hymne",
@@ -616,4 +659,4 @@ const idempotencyHeaders = {
   console.log("PASS provider-level cultural safeguards reject unapproved sacred forms and mismatched profiles.");
 }
 
-console.log("HalDo authenticated Music job API: 14/14 contract groups passed.");
+console.log("HalDo authenticated Music job API: 15/15 contract groups passed.");
