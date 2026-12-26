@@ -184,6 +184,11 @@ try {
   const publishedPhases = [musicSource,videoSource].flatMap(source =>
     Array.from(source.matchAll(/LiveProductionWorld\.publish\(\s*['"](?:music|video)['"]\s*,\s*['"]([^'"]+)['"]/g),match=>match[1])
   );
+  assert.ok(publishedPhases.includes('generating'),'Both studios must publish the shared generating phase for actual provider requests.');
+  assert.match(musicSource,/LiveProductionWorld\.publish\(['"]music['"],['"]generating['"]/,
+    'Music Studio must publish generating when the connected audio provider is called.');
+  assert.match(videoSource,/LiveProductionWorld\.publish\(['"]video['"],['"]generating['"]/,
+    'Video Studio must publish generating when the connected video provider is called.');
   const unknownPhases = Array.from(new Set(publishedPhases.filter(phase=>!allowedPhases.has(phase)))).sort();
   assert.deepEqual(unknownPhases,[],
     'Every Music/Video Studio publish phase must be accepted by the shared Live Production World.');
@@ -1175,7 +1180,17 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='ready');
   assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0,
     'Music crew activity must stop when the canonical status returns to ready.');
-  pass('Music Live Production World: the canonical publish contract updates role activity and clears it after completion.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','generating',{detail:'Test: verbundener Musik-KI-Provider arbeitet.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='generating');
+  assert.match(await liveMusicWorld.locator('[data-hldp-status]').innerText(),/Musikdienst erzeugt Audio/);
+  assert.equal((await liveMusicWorld.locator('[data-hldp-role-card="composer"]').getAttribute('class')).includes('is-active'),true);
+  assert.equal((await liveMusicWorld.locator('[data-hldp-role-card="producer"]').getAttribute('class')).includes('is-active'),true);
+  assert.equal((await liveMusicWorld.locator('[data-hldp-role-card="performer"]').getAttribute('class')).includes('is-active'),false,
+    'The performer must not appear to sing before generated audio is returned and played.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('music','ready',{detail:'Test: Providerauftrag abgeschlossen.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="music"]')?.getAttribute('data-hldp-phase')==='ready');
+  assert.equal(await liveMusicWorld.locator('.hldp-world-member.is-active').count(),0);
+  pass('Music Live Production World: composing, provider-generating and ready states activate only their matching roles.');
   await musicRoot.locator('[data-tab="sequencer"]').click();
 
   await musicRoot.locator('[data-tab="arrangement"]').click();
@@ -1647,6 +1662,17 @@ try {
   await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','ready',{detail:'Test: Vorschau abgeschlossen.'}));
   await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='ready');
   assert.equal(await liveVideoWorld.locator('.hldp-world-member.is-active').count(),0);
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','generating',{detail:'Test: verbundener Video-KI-Provider arbeitet.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='generating');
+  assert.match(await liveVideoWorld.locator('[data-hldp-status]').innerText(),/Video-KI-Provider erzeugt den Clip/);
+  assert.equal((await liveVideoWorld.locator('[data-hldp-role-card="director"]').getAttribute('class')).includes('is-active'),true);
+  assert.equal((await liveVideoWorld.locator('[data-hldp-role-card="cyborg"]').getAttribute('class')).includes('is-active'),true);
+  assert.equal((await liveVideoWorld.locator('[data-hldp-role-card="actors"]').getAttribute('class')).includes('is-active'),false,
+    'No actor role may appear to perform a generated scene before the provider returns video.');
+  await page.evaluate(()=>window.HalDo.LiveProductionWorld.publish('video','ready',{detail:'Test: Providerauftrag abgeschlossen.'}));
+  await page.waitForFunction(()=>document.querySelector('[data-live-production-world="video"]')?.getAttribute('data-hldp-phase')==='ready');
+  assert.equal(await liveVideoWorld.locator('.hldp-world-member.is-active').count(),0);
+  pass('Video Live Production World: provider-generating state activates director/Cyborg, but not actors, before imported video exists.');
   pass('Video Live Production World: roles, source-only actors, original logo and canonical preview/ready states are verified.');
 
   const videoWindowId = await videoRoot.evaluate(root => root.closest('.win-pro')?.id || '');

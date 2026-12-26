@@ -53,7 +53,7 @@ Ein importierter Clip wird nicht als KI-generierte Szene oder als autonom spiele
 
 ## 6. Status und Bewegungsregeln
 
-Der zentrale Dienst veröffentlicht nur definierte Phasen (unter anderem Bereitschaft, Komposition, Entwurf, Wiedergabe, Aufnahme, Import, Vorschau, Rendern, Exportergebnis und Fehler). Die Rollen werden abhängig von ihrem tatsächlichen Aufgabenbereich markiert. Fehler dürfen nicht als erfolgreicher Abschluss erscheinen.
+Der zentrale Dienst veröffentlicht nur definierte Phasen (unter anderem Bereitschaft, Komposition, KI-Generierung, Entwurf, Wiedergabe, Aufnahme, Import, Vorschau, Rendern, Exportergebnis und Fehler). `generating` wird erst veröffentlicht, wenn ein verbundener KI-Provider tatsächlich aufgerufen wurde; ein deaktivierter Button oder ein bloßer UI-Klick löst diesen Zustand nicht aus. Währenddessen werden bei Musik Komposition/Produktion und bei Video Regie/Cyborg markiert – nicht Sänger- oder Schauspielerrollen, solange noch keine Audio-/Videodaten vorliegen. Die Rollen werden abhängig von ihrem tatsächlichen Aufgabenbereich markiert. Fehler dürfen nicht als erfolgreicher Abschluss erscheinen.
 
 Bewegungseffekte sind an aktive Statuszustände gebunden. `prefers-reduced-motion` wird respektiert. Es gibt keine dauerhaft laufenden Demo-Animationen, die echte Arbeit simulieren.
 

@@ -154,6 +154,35 @@ try{
   assert.equal(await root.locator('.hdvs-clip').count(),3);
   pass('Audio-zu-Video: die ausgewählte Audio-Referenz wird erst nach Klick übertragen und der fertige Clip zur Timeline hinzugefügt.');
 
+
+  // A connected provider call must be visible while its result is still pending.
+  await page.evaluate(()=>{
+    window.__haldoDeferredVideoSignal=null;
+    window.HalDoServices.video.generateVideo=request=>{
+      window.__haldoDeferredVideoSignal=request.signal;
+      return new Promise(resolve=>{window.__haldoResolveDeferredVideo=resolve;});
+    };
+  });
+  await root.locator('#hdvs-ai-mode').selectOption('text-to-video');
+  await root.locator('#hdvs-ai-image').setInputFiles([]);
+  await root.locator('#hdvs-ai-audio').setInputFiles([]);
+  await aiButton.click();
+  await page.waitForFunction(()=>window.__haldoDeferredVideoSignal&&window.__haldoDeferredVideoSignal.aborted===false);
+  const inFlightVideoState=await page.evaluate(()=>window.__haldoVideoStates?.at(-1)||null);
+  assert.equal(inFlightVideoState?.studio,'video');
+  assert.equal(inFlightVideoState?.phase,'generating',
+    'The shared stage must report generating while the connected video provider request is pending.');
+  assert.match(inFlightVideoState?.detail||'',/text-to-video/);
+  await page.evaluate(base64=>{
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoResolveDeferredVideo({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'deferred-generated-video.webm',mimeType:'video/webm'});
+  },videoBase64);
+  await aiStatus.filter({hasText:'KI-Video erstellt und als Clip in die Timeline eingefügt'}).waitFor();
+  await root.locator('.hdvs-clipname').filter({hasText:'deferred-generated-video.webm'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'imported',
+    'After browser decode and timeline import, the stage must leave generating for imported.');
+  pass('Video Live Stage: a delayed provider request publishes generating while pending, then imported after a valid decoded result.');
+
   const clipCountBeforeQueued=await root.locator('.hdvs-clip').count();
   await page.evaluate(()=>{
     window.__haldoVideoOriginalGenerate=window.HalDoServices.video.generateVideo;
@@ -184,9 +213,12 @@ try{
   });
   await aiButton.click();
   await page.waitForFunction(()=>window.__haldoPendingVideoSignal&&window.__haldoPendingVideoSignal.aborted===false);
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'generating',
+    'A live video provider request must publish generating before the studio is closed.');
   const owner=root.locator('xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," window ")][1]');
   await owner.evaluate(element=>element.remove());
   await page.waitForFunction(()=>window.__haldoPendingVideoSignal&&window.__haldoPendingVideoSignal.aborted===true);
+  await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='stopped',null,{timeout:5000});
   await page.evaluate(base64=>{
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoResolveLateVideo({videoBlob:new Blob([bytes],{type:'video/webm'}),fileName:'late-video.webm',mimeType:'video/webm'});

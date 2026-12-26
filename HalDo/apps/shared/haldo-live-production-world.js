@@ -14,22 +14,22 @@ var PERSONAS=[
 ];
 var selectedPersona='ai',identityActivity='idle';
 try{if(H.LivingAvatar&&typeof H.LivingAvatar.getPersona==='function')selectedPersona=H.LivingAvatar.getPersona()||'ai';}catch(e){}
-var labels={ready:'Bereit',composing:'Komposition',drafted:'Entwurf erstellt',playing:'Musikwiedergabe',performing:'HalDo Performer aktiv',recording:'Aufnahme',recorded:'Aufnahme abgeschlossen',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
+var labels={ready:'Bereit',generating:'KI-Generierung',composing:'Komposition',drafted:'Entwurf erstellt',playing:'Musikwiedergabe',performing:'HalDo Performer aktiv',recording:'Aufnahme',recorded:'Aufnahme abgeschlossen',stopped:'Gestoppt',imported:'Material importiert',preview:'Videovorschau',rendering:'WebM-Export',exported:'Export abgeschlossen',error:'Fehler'};
 var roles={
  music:[
   {id:'vocals',icon:'🎙️',title:'Mikrofon / Gesang',role:'Lokale Audioaufnahme',fallback:'Eigene Mikrofonspur und Aufnahmeverwaltung.',active:['recording','recorded'],messages:{recording:'Deine echte Mikrofonaufnahme läuft.',recorded:'Deine Aufnahme wurde lokal gespeichert.'}},
   {id:'performer',icon:'🎤',title:'HalDo Foto-Performer',role:'Dein persönlicher Künstler-Avatar',fallback:'Dein eigenes Foto · lebendige 2D-Bühnenpräsenz; keine erfundene KI-Stimme.',active:['performing'],messages:{performing:'Dein persönlicher Foto-Avatar begleitet den abgespielten generierten Song.'}},
   {id:'musicians',icon:'🎹',title:'Musikerinnen & Musiker',role:'Instrumentalspuren',fallback:'Lokale Synth-/Drum-Spuren im Sequencer.',active:['playing','performing'],messages:{playing:'Die lokalen Instrumentalspuren werden abgespielt.',performing:'Die Instrumental- und Audio-Spuren deines Songs laufen.'}},
-  {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing','drafted'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.',drafted:'Vier bearbeitbare Patterns und acht Takte wurden erstellt.'}},
-  {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing','performing'],messages:{playing:'Der lokale Web-Audio-Mix läuft.',performing:'Der generierte Song läuft durch den HalDo-Mixer.'}},
-  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','performing','recording','recorded','composing','drafted','error'],messages:{playing:'Koordiniert die laufende lokale Musikwiedergabe.',performing:'Koordiniert die Wiedergabe des generierten Songs.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',recorded:'Die lokale Mikrofonaufnahme wurde gespeichert.',composing:'Koordiniert den lokalen Songentwurf.',drafted:'Koordiniert den fertigen lokalen Instrumentalentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
+  {id:'composer',icon:'🎼',title:'Komposition',role:'Song & Arrangement',fallback:'Pattern, Piano Roll und Acht-Takt-Arrangement.',active:['composing','generating','drafted'],messages:{composing:'Der lokale Instrumentalentwurf wird aufgebaut.',generating:'Der verbundene KI-Musikdienst erzeugt Audio.',drafted:'Vier bearbeitbare Patterns und acht Takte wurden erstellt.'}},
+  {id:'producer',icon:'🎚️',title:'Produktion',role:'Mixer & Master',fallback:'Mixer, Effekte sowie WAV-/MIDI-Export.',active:['playing','performing','generating'],messages:{playing:'Der lokale Web-Audio-Mix läuft.',performing:'Der generierte Song läuft durch den HalDo-Mixer.',generating:'Der verbundene Provider verarbeitet den Musikauftrag.'}},
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['playing','performing','recording','recorded','composing','generating','drafted','error'],messages:{playing:'Koordiniert die laufende lokale Musikwiedergabe.',performing:'Koordiniert die Wiedergabe des generierten Songs.',recording:'Zeigt den aktiven Mikrofon-Aufnahmestatus.',recorded:'Die lokale Mikrofonaufnahme wurde gespeichert.',composing:'Koordiniert den lokalen Songentwurf.',generating:'Koordiniert den tatsächlichen Musik-KI-Auftrag.',drafted:'Koordiniert den fertigen lokalen Instrumentalentwurf.',error:'Meldet einen Fehler aus dem Musikstudio.'}}
  ],
  video:[
-  {id:'director',icon:'🎬',title:'Regie',role:'Projekt & Szenenfolge',fallback:'Projektname, Clip-Reihenfolge und Schnittplanung.',active:['preview','rendering'],messages:{preview:'Überwacht die aktuelle Clip-Vorschau.',rendering:'Prüft die aktive Exportfolge.'}},
+  {id:'director',icon:'🎬',title:'Regie',role:'Projekt & Szenenfolge',fallback:'Projektname, Clip-Reihenfolge und Schnittplanung.',active:['preview','generating','rendering'],messages:{preview:'Überwacht die aktuelle Clip-Vorschau.',generating:'Koordiniert die tatsächlich gestartete Video-KI-Generierung.',rendering:'Prüft die aktive Exportfolge.'}},
   {id:'actors',icon:'🎭',title:'Darsteller',role:'Im Quellmaterial',fallback:'Darsteller aus importiertem Quellmaterial; kein KI-Schauspieler verbunden.',active:[],messages:{preview:'Sichtbar sind ausschließlich Darsteller im Quellvideo.',rendering:'Das importierte Quellmaterial wird verarbeitet.'}},
   {id:'camera',icon:'📹',title:'Kamera',role:'Bild & Vorschau',fallback:'Lokale Videovorschau aus importierten Quelldateien.',active:['preview','rendering'],messages:{preview:'Das Quellvideo läuft in der Vorschau.',rendering:'Quellframes werden in den WebM-Export übernommen.'}},
   {id:'editor',icon:'✂️',title:'Schnitt & Postproduktion',role:'Timeline & Export',fallback:'Clips, Trimmung, Titel und WebM-Export.',active:['rendering'],messages:{rendering:'Der WebM-Export wird tatsächlich gerendert.'}},
-  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['preview','rendering','error'],messages:{preview:'Koordiniert die laufende Videovorschau.',rendering:'Koordiniert den aktiven WebM-Export.',error:'Meldet einen Fehler aus dem Videostudio.'}}
+  {id:'cyborg',icon:'🤖',title:'HalDo Cyborg',role:'Studio-Koordination',fallback:'Gemeinsame Status- und Ablaufkoordination.',active:['preview','generating','rendering','error'],messages:{preview:'Koordiniert die laufende Videovorschau.',generating:'Koordiniert den tatsächlich gestarteten Video-KI-Auftrag.',rendering:'Koordiniert den aktiven WebM-Export.',error:'Meldet einen Fehler aus dem Videostudio.'}}
  ]};
 function snapshot(studio){var s=states[studio];return s?{studio:s.studio,phase:s.phase,detail:s.detail,updatedAt:s.updatedAt}:null;}
 function safeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -57,6 +57,7 @@ function personaMarkup(){
 }
 function statusText(studio,phase){
  if(studio==='music'){
+  if(phase==='generating')return'Der verbundene Musikdienst erzeugt Audio';
   if(phase==='playing')return'Musikwiedergabe läuft';
   if(phase==='performing')return'Dein HalDo Foto-Performer begleitet den generierten Song';
   if(phase==='recording')return'Mikrofonaufnahme läuft';
@@ -67,6 +68,7 @@ function statusText(studio,phase){
   if(phase==='error')return'Musikstudio meldet einen Fehler';
   return'Musikstudio wartet auf deinen Auftrag';
  }
+ if(phase==='generating')return'Der Video-KI-Provider erzeugt den Clip';
  if(phase==='preview')return'Videovorschau läuft';
  if(phase==='rendering')return'WebM-Export läuft';
  if(phase==='exported')return'WebM-Export abgeschlossen';
