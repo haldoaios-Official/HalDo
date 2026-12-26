@@ -6,7 +6,17 @@
 
 ## Purpose
 
-The shared media job ledger and outbox create a durable job and dispatch event atomically. The outbox dispatcher sends only opaque event/job IDs to Cloudflare Queue. This consumer is the next shared processing layer for Music Studio and Video Studio; it does not create per-app queues, login systems, media libraries or timeline formats.
+The shared media job ledger and outbox create a durable job and dispatch event atomically. The outbox dispatcher sends only opaque event/job IDs to Cloudflare Queue. The ledger, outbox and Queue transport are designed to be reused by Music Studio and Video Studio without per-app queues, login systems, media libraries or timeline formats. The consumer currently implemented here is deliberately limited to ACE-Step music jobs.
+
+## Current provider scope
+
+The current consumer accepts only jobs with all three exact values:
+
+- `app_id = 'music-studio-pro'`
+- `provider_id = 'ace-step'`
+- `capability_id = 'music.generate'`
+
+It downloads and stores audio output as `audio_sample` after the ACE-Step task succeeds and the MP3/audio checks pass. Video Studio jobs are rejected before payload decryption or ACE-Step provider construction. **This consumer is not a Video Studio generator.** A video provider needs its own reviewed provider adapter, video container/codec/size/duration validation, private-storage mapping and end-to-end tests before any video job is accepted. It can reuse this shared ledger/outbox/Queue foundation; a second app-specific queue is not required.
 
 ## Trust boundaries
 
@@ -48,8 +58,8 @@ ACE-Step 1.5 currently has no cancellation endpoint in the adapter contract. If 
 
 **Code/schema/tests only. Not active in production.**
 
-The repository still has no production D1 database binding, Queue binding/consumer configuration, scheduled trigger, private R2 bucket, login/session issuer, CSRF/bootstrap flow, payload-keyring Worker Secret, ACE-Step endpoint or ACE-Step API key. The current public Music Studio still cannot generate a live AI song. The queue consumer is dormant until those exact resources and secrets are deliberately configured and deployed.
+The repository still has no production D1 database binding, Queue binding/consumer configuration, scheduled trigger, private R2 bucket, login/session issuer, CSRF/bootstrap flow, payload-keyring Worker Secret, ACE-Step endpoint or ACE-Step API key. The Cloudflare Worker path cannot yet generate a live AI song; the queue consumer is dormant until those exact resources and secrets are deliberately configured and deployed. Video Studio generation is also not implemented by this ACE-Step audio consumer.
 
-Before live generation: add a session-authenticated, CSRF-protected job-creation/status/result API; enforce tenant quotas, rate limits and cost budgets; apply reviewed D1 migrations to a real D1 database; configure Queue, Cron and private R2 bindings; provision the payload keyring and ACE-Step secrets in Cloudflare Worker Secrets; then test a real provider request and private audio round-trip end to end.
+Before live music generation: add a session-authenticated, CSRF-protected job-creation/status/result API; enforce tenant quotas, rate limits and cost budgets; apply reviewed D1 migrations to a real D1 database; configure Queue, Cron and private R2 bindings; provision the payload keyring and ACE-Step secrets in Cloudflare Worker Secrets; then test a real ACE-Step request and private audio round-trip end to end. Before live video generation, add and verify a video-specific provider adapter and output-validation/storage contract on this same shared job infrastructure.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**

@@ -948,7 +948,7 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 5567
+      "size": 6640
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -6891,7 +6891,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 29731
+      "size": 31012
     },
     {
       "path": "scripts/test-media-job-ledger.py",
