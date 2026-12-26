@@ -948,7 +948,7 @@
       "type": "Architektur-Dokumentation",
       "area": "KI-Musik- und Videoproduktion",
       "status": "documentation",
-      "size": 11224
+      "size": 12201
     },
     {
       "path": "docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md",
@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 14726
+      "size": 14971
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6408,7 +6408,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15558
+      "size": 16715
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 36944
+      "size": 37776
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -6898,7 +6898,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27788
+      "size": 29067
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7360,7 +7360,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 31164
+      "size": 31235
     },
     {
       "path": "uebersetzer.js",
@@ -7528,7 +7528,7 @@
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 28821
+      "size": 30436
     },
     {
       "path": "worker/media-payload-crypto.js",
@@ -7542,7 +7542,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 20990
+      "size": 24190
     },
     {
       "path": "wrangler.jsonc",
