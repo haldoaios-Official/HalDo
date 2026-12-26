@@ -254,10 +254,6 @@ def main():
     # A processing lease is all-or-nothing, hash-only, and may not survive a
     # terminal state. Poll counters and provider timestamps are monotonic.
     create_job(db, "job-consumer-lease", b"q" * 32, now + 30)
-    expect_integrity_error(
-        db,
-        "UPDATE media_generation_jobs SET processing_lease_token_hash=NULL WHERE job_id='job-consumer-lease'"
-    )
     db.execute(
         """UPDATE media_generation_jobs
            SET status='dispatching',processing_lease_owner='consumer-1',
@@ -265,6 +261,10 @@ def main():
                provider_poll_attempts=1,last_provider_poll_at_ms=?,updated_at_ms=?
            WHERE job_id='job-consumer-lease'""",
         (b"c" * 32, now + 90_000, now + 31, now + 31)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET processing_lease_token_hash=NULL WHERE job_id='job-consumer-lease'"
     )
     expect_integrity_error(
         db,
