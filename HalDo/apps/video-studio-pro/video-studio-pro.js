@@ -280,7 +280,7 @@
           var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
           clip.sourceId = clip.id;
           messageText('KI-Video erhalten. Browser-Decodierung läuft; die Timeline wird erst nach gültigen Metadaten verändert.');
-          await new Promise(function(resolve,reject){probeFile(file,clip,{onLoaded:function(loadedClip){
+          await waitForAbortable(function(){return new Promise(function(resolve,reject){probeFile(file,clip,{onLoaded:function(loadedClip){
             if(closed||controller.signal.aborted){
               if(loadedClip.url){releaseObjectUrl(loadedClip.url);loadedClip.url=null;}
               loadedClip.file=null;loadedClip.missing=true;
@@ -294,9 +294,9 @@
             resolve();
           },onError:function(errorText){
             if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
-            if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: '+errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText}));}
+            if(!closed&&!controller.signal.aborted){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: '+errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText}));}
             reject(new Error(errorText));
-          }});});
+          }});});},controller.signal);
         } catch (error) {
           if(!closed&&controller.signal.aborted&&controller.__haldoUserCancelled){messageText('Lokale Video-Anfrage abgebrochen. Ein spätes Provider-Ergebnis wird verworfen.');}
           else if (!closed && !controller.signal.aborted) {
