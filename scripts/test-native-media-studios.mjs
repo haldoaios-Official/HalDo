@@ -310,6 +310,21 @@ try {
   assert.equal(await page.evaluate(()=>window.__haldoLivingAvatarPhotoId),'side-profile',
     'Opening the LivingAvatar must resolve the app-specific photo override, not the global photo selection.');
   pass('Music Studio: editable artist name, tagline, biography and avatar persona persist; the saved portrait opens in the canonical photo-backed LivingAvatar.');
+  const creationModeOptions=await musicRoot.locator('[data-song-field="creationMode"] option').evaluateAll(options=>
+    options.map(option=>({value:option.value,label:option.textContent||'',disabled:option.disabled}))
+  );
+  const supportedCreationModes=['auto','description-to-song','lyrics-to-song','instrumental-first','with-vocals'];
+  for(const mode of supportedCreationModes){
+    const option=creationModeOptions.find(item=>item.value===mode);
+    assert.ok(option&&!option.disabled,'Supported provider mode must stay selectable: '+mode);
+  }
+  for(const mode of ['voice-first','hummed-melody','single-track','midi-notes','develop-existing','section-replace','style-variants','karaoke','extend-song']){
+    const option=creationModeOptions.find(item=>item.value===mode);
+    assert.ok(option&&option.disabled,'Unsupported mode must remain visible but disabled: '+mode);
+    assert.match(option.label,/noch nicht verfügbar/i);
+  }
+  assert.equal(await musicRoot.locator('[data-song-field="creationMode"] option[value="with-vocals"]').count(),1,
+    'The working with-vocals path must have one explicit selectable mode.');
   const durationValues=await musicRoot.locator('[data-song-field="duration"] option').evaluateAll(options=>options.map(option=>Number(option.value)));
   assert.ok(durationValues.includes(300)&&durationValues.includes(600),
     'The AI song composer must expose five-minute and ten-minute durations.');
@@ -945,6 +960,25 @@ try {
     'The Song Studio must expose exactly one unique lyrics-generation control when a provider is present.');
   assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true);
+  const callsBeforeLegacyMode=await page.evaluate(()=>window.__haldoSongServiceCalls.length);
+  await reopenedWithAudio.locator('[data-song-field="creationMode"]').evaluate(select=>{
+    select.value='hummed-melody';
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isDisabled(),true,
+    'A legacy saved mode that is not implemented must never reach the provider.');
+  assert.match(await reopenedWithAudio.locator('#hdms-song-status').textContent(),/noch nicht verfügbar/i);
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  assert.equal(await page.evaluate(()=>window.__haldoSongServiceCalls.length),callsBeforeLegacyMode,
+    'The Lyrics Writer must not silently reinterpret a legacy hummed-melody request.');
+  const patternCountBeforeLegacyLocalDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').patterns.length);
+  await reopenedWithAudio.locator('#hdms-song-local').click();
+  assert.equal(await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').patterns.length),patternCountBeforeLegacyLocalDraft,
+    'The local sketch builder must not reinterpret a legacy hummed-melody request as a text prompt.');
+  assert.match(await reopenedWithAudio.locator('#hdms-status').textContent(),/noch nicht verfügbar/i);
+  await reopenedWithAudio.locator('[data-song-field="creationMode"]').selectOption('lyrics-to-song');
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true,
+    'Selecting a supported mode must re-enable the provider action.');
   await reopenedWithAudio.locator('[data-song-field="prompt"]').fill('Ein traditioneller kurdischer Song über Heimat und Zusammenhalt.');
   await reopenedWithAudio.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await reopenedWithAudio.locator('[data-song-field="genre"]').selectOption('ezidi');

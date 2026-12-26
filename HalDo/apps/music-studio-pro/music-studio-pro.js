@@ -28,6 +28,9 @@
     {id:'piano',name:'Piano Roll',kind:'synth',color:'#60a5fa',vol:.48,pan:0}
   ];
   var MAX_SONG_DURATION_SECONDS = 600;
+  var SUPPORTED_PROVIDER_CREATION_MODES = Object.freeze([
+    'auto','description-to-song','lyrics-to-song','instrumental-first','with-vocals'
+  ]);
   var WAV_EXPORT_CHUNK_SECONDS = 12;
   var WAV_EXPORT_PRE_ROLL_SECONDS = 3.5;
   var MIN_ARRANGEMENT_BARS = 8;
@@ -1097,7 +1100,20 @@
           out+='<label for="'+esc(songFieldId('genre'))+'">Genre<select id="'+esc(songFieldId('genre'))+'" class="hdms-number" style="width:100%" data-song-field="genre">'+musicCatalogOptions(MUSIC_CATALOG.genres,draft.genre,false,true)+'</select></label>';
           out+='<label for="'+esc(songFieldId('mood'))+'">Stimmung<select id="'+esc(songFieldId('mood'))+'" class="hdms-number" style="width:100%" data-song-field="mood"><option value="emotional" '+(draft.mood==='emotional'?'selected':'')+'>Emotional</option><option value="hopeful" '+(draft.mood==='hopeful'?'selected':'')+'>Hoffnungsvoll</option><option value="joyful" '+(draft.mood==='joyful'?'selected':'')+'>Fröhlich</option><option value="romantic" '+(draft.mood==='romantic'?'selected':'')+'>Romantisch</option><option value="melancholic" '+(draft.mood==='melancholic'?'selected':'')+'>Melancholisch</option><option value="epic" '+(draft.mood==='epic'?'selected':'')+'>Episch</option><option value="calm" '+(draft.mood==='calm'?'selected':'')+'>Ruhig</option><option value="dark" '+(draft.mood==='dark'?'selected':'')+'>Düster</option><option value="energetic" '+(draft.mood==='energetic'?'selected':'')+'>Energetisch</option><option value="spiritual" '+(draft.mood==='spiritual'?'selected':'')+'>Spirituell</option></select></label>';
           out+='<label for="'+esc(songFieldId('voice'))+'">Gesangsbesetzung<select id="'+esc(songFieldId('voice'))+'" class="hdms-number" style="width:100%" data-song-field="voice"><option value="female" '+(draft.voice==='female'?'selected':'')+'>Weibliche Lead-Stimme</option><option value="male" '+(draft.voice==='male'?'selected':'')+'>Männliche Lead-Stimme</option><option value="duet" '+(draft.voice==='duet'?'selected':'')+'>Duett · gemischt</option><option value="duet-female-female" '+(draft.voice==='duet-female-female'?'selected':'')+'>Duett · zwei Frauen</option><option value="duet-male-male" '+(draft.voice==='duet-male-male'?'selected':'')+'>Duett · zwei Männer</option><option value="group-female" '+(draft.voice==='group-female'?'selected':'')+'>Frauengruppe</option><option value="group-male" '+(draft.voice==='group-male'?'selected':'')+'>Männergruppe</option><option value="group-mixed" '+(draft.voice==='group-mixed'?'selected':'')+'>Gemischte Gruppe</option><option value="choir" '+(draft.voice==='choir'?'selected':'')+'>Chor / mehrstimmig</option><option value="call-response" '+(draft.voice==='call-response'?'selected':'')+'>Call-and-response</option><option value="lead-backing" '+(draft.voice==='lead-backing'?'selected':'')+'>Lead + Background-Gesang</option><option value="instrumental" '+(draft.voice==='instrumental'?'selected':'')+'>Instrumental ohne Gesang</option></select></label>';
-          out+='<label>Erstellungsweg<select class="hdms-number" data-song-field="creationMode">'+[['auto','Automatisch aus Idee'],['description-to-song','Beschreibung zu Song'],['lyrics-to-song','Eigener Text zu Song'],['instrumental-first','Zuerst Instrumental'],['voice-first','Zuerst Gesang / Stimme'],['hummed-melody','Gesummte Melodie als Vorlage'],['single-track','Einzelne Instrumentenspur als Vorlage'],['midi-notes','MIDI / Noten als Vorlage'],['develop-existing','Eigenen Song weiterentwickeln'],['section-replace','Einzelnen Abschnitt neu erzeugen'],['style-variants','Mehrere Stilvarianten'],['karaoke','Karaoke / Begleitversion'],['extend-song','Song verlängern / kürzen']].map(function(option){return '<option value="'+option[0]+'" '+(draft.creationMode===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
+          var creationModeOptions=[
+             ['auto','Automatisch aus Idee'],['description-to-song','Beschreibung zu Song'],
+             ['lyrics-to-song','Eigener Text zu Song'],['instrumental-first','Zuerst Instrumental'],
+             ['with-vocals','Gesangsversion aus Songidee / Liedtext'],
+             ['voice-first','Zuerst Gesang / Stimme'],['hummed-melody','Gesummte Melodie als Vorlage'],
+             ['single-track','Einzelne Instrumentenspur als Vorlage'],['midi-notes','MIDI / Noten als Vorlage'],
+             ['develop-existing','Eigenen Song weiterentwickeln'],['section-replace','Einzelnen Abschnitt neu erzeugen'],
+             ['style-variants','Mehrere Stilvarianten'],['karaoke','Karaoke / Begleitversion'],
+             ['extend-song','Song verlängern / kürzen']
+           ];
+           out+='<label>Erstellungsweg<select class="hdms-number" data-song-field="creationMode">'+creationModeOptions.map(function(option){
+             var supported=SUPPORTED_PROVIDER_CREATION_MODES.indexOf(option[0])>=0;
+             return '<option value="'+option[0]+'" '+(draft.creationMode===option[0]?'selected':'')+(supported?'':' disabled')+'>'+option[1]+(supported?'':' · noch nicht verfügbar')+'</option>';
+           }).join('')+'</select></label>';
           out+='<label>Stilrichtung<select class="hdms-number" data-song-field="style">'+[['auto','Automatisch passend'],['traditional','Traditionell'],['modern','Modern'],['world-fusion','World Fusion'],['acoustic','Akustisch'],['orchestral','Orchestral'],['cinematic','Filmisch'],['electronic','Elektronisch'],['live-band','Live-Band'],['lofi','Lo-Fi'],['minimal','Minimalistisch'],['dance','Tanz / Club'],['arabesk','Arabesk'],['turku','Türküler'],['halay','Halay'],['zeybek','Zeybek'],['horon','Horon'],['makam','Makam'],['fasıl','Fasıl'],['dengbej','Dengbêj'],['kilam','Kilam'],['govend','Govend'],['dabke','Dabke'],['maqam','Arabische Maqam-Tradition'],['tarab','Tarab'],['flamenco','Flamenco'],['fado','Fado'],['sevdalinka','Sevdalinka'],['salsa','Salsa'],['cumbia','Cumbia'],['samba','Samba'],['tango','Tango'],['highlife','Highlife'],['amapiano','Amapiano'],['gamelan','Gamelan'],['qawwali','Qawwali'],['bhajan','Bhajan'],['k-pop','K-Pop']].map(function(option){return '<option value="'+option[0]+'" '+(draft.style===option[0]?'selected':'')+'>'+option[1]+'</option>';}).join('')+'</select></label>';
           out+='<label>Regionale Musikform / Tradition / Tonsystem<select class="hdms-number" data-song-field="regionalForm">'+musicCatalogOptions(allMusicForms(),draft.regionalForm,true,true)+'</select></label>';
           var selectedMusicForm=allMusicForms().find(function(item){return item.id===draft.regionalForm;});
@@ -1505,8 +1521,18 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           say('MIDI-Datei exportiert · '+state.arrangement.length+' Takte · Instrument-Patches und Percussion-Wünsche aus der Songauswahl enthalten (GM-Näherungen).');
         }catch(e){say('MIDI-Exportfehler: '+e.message);}
       }
+      function isSongCreationModeSupported(mode){
+        return SUPPORTED_PROVIDER_CREATION_MODES.indexOf(String(mode||'auto'))>=0;
+      }
+      function unsupportedSongCreationModeMessage(draft){
+        var mode=String(draft&&draft.creationMode||'auto');
+        if(isSongCreationModeSupported(mode))return '';
+        return 'Der Erstellungsweg „'+mode+'“ ist noch nicht verfügbar. Unterstützt sind derzeit Songidee, eigener Liedtext, Gesangsversion und Instrumentalproduktion. MIDI-, Summen-, Einzelspur- und Abschnitts-Bearbeitung werden erst nach eigener Integration freigeschaltet.';
+      }
       function buildLocalInstrumental(){
         var draft=songPayload();
+        var unsupportedModeMessage=unsupportedSongCreationModeMessage(draft);
+        if(unsupportedModeMessage){say(unsupportedModeMessage);return;}
         if(musicFormApprovalMissing(draft)){say('Diese geschützte Form benötigt eine ausdrückliche kulturelle Bestätigung, bevor eine lokale Skizze erstellt wird.');return;}
         if(!draft.prompt.trim()&&!draft.lyrics.trim()){
           say('Bitte zuerst eine Songidee oder einen Liedtext eingeben.');
@@ -1635,6 +1661,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         return !lyrics&&!instrumental;
       }
       function canGenerateSongAudio(api,draft,status){
+        if(!isSongCreationModeSupported(draft&&draft.creationMode))return false;
         if(typeof api?.generateSong!=='function')return false;
         var current=status||(typeof api.getStatus==='function'?api.getStatus():null);
         if(current&&current.audioReady===false)return false;
@@ -1642,6 +1669,8 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         return true;
       }
       function songAudioReadinessMessage(api,draft,status){
+        var unsupportedModeMessage=unsupportedSongCreationModeMessage(draft);
+        if(unsupportedModeMessage)return unsupportedModeMessage;
         if(api&&api.kind==='local-acestep-bridge'&&status&&status.audioReady!==false&&status.llmReady===false&&songNeedsSampleLanguageModel(draft)){
           return 'Für eine Gesangsversion nur aus der Songidee muss das optionale ACE-Step-5Hz-Language-Model geladen sein. Gib eigene Lyrics ein oder wähle „Zuerst Instrumental“ bzw. „Instrumental ohne Gesang“.';
         }
@@ -1651,6 +1680,8 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         var api=getMusicService('generateLyrics');
         if(typeof api?.generateLyrics!=='function'){say('Kein KI-Lyrics-Dienst verbunden. Dein eigener Liedtext bleibt bearbeitbar.');return;}
         var payload=songPayload(),status=root.querySelector('#hdms-song-status'),button=root.querySelector('#hdms-song-lyrics-generate');
+        var unsupportedModeMessage=unsupportedSongCreationModeMessage(payload);
+        if(unsupportedModeMessage){say(unsupportedModeMessage);return;}
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
         if(!payload.prompt.trim()){say('Bitte zuerst eine Songidee beschreiben.');return;}
         if(button){button.disabled=true;button.textContent='KI schreibt …';}
