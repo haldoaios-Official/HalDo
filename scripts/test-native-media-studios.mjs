@@ -1687,6 +1687,28 @@ try {
   assert.deepEqual({bars:lateClipState.bars,bpm:lateClipState.bpm,lateClipBar:lateClipState.lateClipBar},{bars:100,bpm:40,lateClipBar:68});
   assert.ok(lateClipState.lastPattern,'The final timeline page must retain its selected pattern.');
   assert.ok(lateClipState.lateClipDuration>180.9);
+  const lateClipInput=reopenedWithAudio.locator('[data-clip-bar]').last();
+  await lateClipInput.fill('70');
+  await lateClipInput.dispatchEvent('change');
+  const withinLimitClip=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const asset=project.audioAssets.find(item=>item.name==='haldo-longform-181s.wav');
+    const clip=project.audioClips.find(item=>item.assetId===asset?.id);
+    return {bar:clip?.bar,endSeconds:(clip?.bar||0)*(240/project.bpm)+(clip?.trimEnd-clip?.trimStart)};
+  });
+  assert.equal(withinLimitClip.bar,69,'A clip ending before the ten-minute boundary must remain movable.');
+  assert.ok(withinLimitClip.endSeconds<600);
+  await lateClipInput.fill('71');
+  await lateClipInput.dispatchEvent('change');
+  const rejectedLateMove=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const asset=project.audioAssets.find(item=>item.name==='haldo-longform-181s.wav');
+    const clip=project.audioClips.find(item=>item.assetId===asset?.id);
+    return {bar:clip?.bar};
+  });
+  assert.equal(rejectedLateMove.bar,69,'A clip that would exceed ten minutes must roll back to its last valid position.');
+  assert.equal(await lateClipInput.inputValue(),'70','The rejected UI edit must restore the previous visible bar value.');
+  assert.match(await reopenedWithAudio.locator('#hdms-status').innerText(),/10 Minuten verlängern/);
   await reopenedWithAudio.locator('#hdms-arrangement-page-label').filter({hasText:/Takte 65–96 · Seite 3\/4/}).waitFor({timeout:5000});
   assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
 
