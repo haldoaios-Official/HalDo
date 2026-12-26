@@ -467,9 +467,29 @@ try {
   assert.equal(unverifiedLmResponse.status, 502);
   assert.deepEqual(await unverifiedLmResponse.json(), { ok: false, code: 'acestep_lm_initialization_unverified' });
   assert.equal(aceInitCount, initCountBeforeUnverified + 1);
+  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
+
+  // A failed verification must release the per-process initialization slot.
+  // Retry the same model immediately and require a real second provider call.
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = true;
+  const initCountBeforeFailureRetry = aceInitCount;
+  const retriedLmResponse = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(retriedLmResponse.status, 200);
+  const retriedLm = await retriedLmResponse.json();
+  assert.equal(retriedLm.ok, true);
+  assert.equal(retriedLm.code, 'acestep_lm_initialized');
+  assert.equal(retriedLm.loadedLmModel, 'acestep-5Hz-lm-0.6B');
+  assert.equal(aceInitCount, initCountBeforeFailureRetry + 1,
+    'A failed initialization must not leave the slot locked; retry must reach ACE-Step exactly once.');
+  pass('Nach einem nicht verifizierten Provider-Init wird die 5Hz-Sperre freigegeben; ein erneuter Init kann das Modell erfolgreich laden.');
+
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;
-  pass('Ein HTTP-200-Init ohne bestätigtes geladenes Language-Model wird niemals als Erfolg gemeldet.');
 
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
