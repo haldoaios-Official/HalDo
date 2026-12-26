@@ -118,10 +118,13 @@ function mockFetch(handler) {
     language: "de",
     durationSeconds: 90,
     instrumental: true,
-    voice: "instrumental"
+    voice: "instrumental",
+    thinking: true
   });
   assert.equal(instrumental.body.lyrics, "");
   assert.equal(instrumental.body.use_format, false);
+  assert.equal(instrumental.body.thinking, false,
+    "Instrumental requests must never opt into the 5Hz language-model path.");
   assert.match(instrumental.body.prompt, /Instrumental arrangement only/);
 
   const sampleMode = buildAceStepRequest({
