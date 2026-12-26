@@ -68,6 +68,23 @@ function createHarness({
             },
             async run() {
               calls.push({ kind: 'run', sql, values });
+              if (sql.includes("consumed_at_ms IS NOT NULL") &&
+                  sql.includes("WHERE status = 'leased'")) {
+                const [finalizedAt, updatedAt, expiredAt] = values;
+                let changes = 0;
+                for (const event of state.events) {
+                  if (event.status !== 'leased' || event.leaseExpiresAt > expiredAt ||
+                      event.consumedAt === null) continue;
+                  event.status = 'delivered';
+                  event.leaseOwner = null;
+                  event.leaseTokenHash = null;
+                  event.leaseExpiresAt = null;
+                  event.finalizedAt = finalizedAt;
+                  event.updatedAt = updatedAt;
+                  changes += 1;
+                }
+                return { meta: { changes } };
+              }
               if (sql.includes("SET status = 'superseded'")) {
                 const [finalizedAt, updatedAt, expiredAt] = values;
                 let changes = 0;
