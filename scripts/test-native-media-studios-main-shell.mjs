@@ -355,21 +355,10 @@ try {
   // This guarantees the editor has freshly rendered and rebound its timeline actions.
   await musicRoot.locator('[data-tab="arrangement"]').click();
   await musicRoot.locator('#hdms-arrangement-clear').waitFor({state:'visible'});
-  // Commit the BPM through the real browser blur event before the next pointer
-  // gesture. The change handler re-renders the Arrangement, so the click target
-  // must be reacquired only after that render has completed.
-  const tempoControl=musicRoot.locator('#hdms-bpm');
-  await tempoControl.fill('40');
-  await tempoControl.evaluate(element=>element.blur());
-  await page.waitForFunction(id=>{
-    const root=document.getElementById(id);
-    const control=root?.querySelector('#hdms-bpm');
-    const clear=root?.querySelector('#hdms-arrangement-clear');
-    return !!root&&control!==document.activeElement&&
-      Number(window.HalDo.Store.get('music_studio_pro_v1')?.bpm)===40&&
-      clear?.dataset.hdmsArrangementClearBound==='true';
-  },musicRootId,{timeout:10000});
-  await musicRoot.locator('#hdms-arrangement-clear').waitFor({state:'visible'});
+  // Keep the tempo field focused until the next real pointer click. The
+  // browser will blur it on pointerdown, dispatching the native change event
+  // while the Timeline clear button is the pending click target.
+  await musicRoot.locator('#hdms-bpm').fill('40');
   await page.evaluate(rootId=>{
     const root=document.getElementById(rootId);
     const button=root?.querySelector('#hdms-arrangement-clear');
