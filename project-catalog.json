@@ -6905,7 +6905,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18014
+      "size": 18831
     },
     {
       "path": "scripts/test-media-payload-crypto.mjs",
