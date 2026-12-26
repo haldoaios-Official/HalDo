@@ -128,6 +128,9 @@ export function createHalDoMusicBridgeServer(options = {}) {
   const pollMs = readPositiveInteger(options.pollMs || env.HALDO_ACESTEP_POLL_MS, DEFAULT_POLL_MS, 750, 30_000);
   const timeoutMs = readPositiveInteger(options.timeoutMs || env.HALDO_ACESTEP_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, 30_000, 30 * 60 * 1000);
   const fetchImpl = options.fetchImpl || fetch;
+  // One local model job at a time across every tab/window. The UI guard is
+  // not a resource boundary because other tabs can call this loopback API.
+  let songGenerationActive = false;
   const aceStepProvider = createAceStepProvider({
     ACE_STEP_API_URL: aceStepBase,
     ACE_STEP_API_KEY: aceStepApiKey,
@@ -556,30 +559,42 @@ export function createHalDoMusicBridgeServer(options = {}) {
       }
     }
     if (path === '/api/music/songs' && request.method === 'POST') {
-      const input = await readJsonBody(request);
-      const abortController = new AbortController();
-      request.on('aborted', () => abortController.abort());
-      response.on('close', () => {
-        if (!response.writableEnded) abortController.abort();
-      });
-      try {
-        const generated = await generateSong(input, abortController.signal);
-        response.writeHead(200, {
-          'Content-Type': generated.mimeType,
-          'Content-Length': generated.bytes.length,
-          'Content-Disposition': 'attachment; filename="HalDo-KI-Song.' + generated.extension + '"',
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-          'X-HalDo-Audio-Provider': generated.provider,
-          'X-HalDo-Audio-Duration': String(generated.durationSeconds)
+      if (songGenerationActive) {
+        return json(response, 429, { ok: false, code: 'song_generation_in_progress' }, {
+          'Retry-After': '5',
+          'Access-Control-Allow-Origin': origin,
+          'Vary': 'Origin'
         });
-        response.end(generated.bytes);
-        return;
-      } catch (error) {
-        if (response.writableEnded || response.destroyed) return;
-        const status = Number(error?.status) || 502;
-        return json(response, status, { ok: false, code: safeString(error?.message, 120, 'music_provider_failed') },
-          { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+      }
+      songGenerationActive = true;
+      try {
+        const input = await readJsonBody(request);
+        const abortController = new AbortController();
+        request.on('aborted', () => abortController.abort());
+        response.on('close', () => {
+          if (!response.writableEnded) abortController.abort();
+        });
+        try {
+          const generated = await generateSong(input, abortController.signal);
+          response.writeHead(200, {
+            'Content-Type': generated.mimeType,
+            'Content-Length': generated.bytes.length,
+            'Content-Disposition': 'attachment; filename="HalDo-KI-Song.' + generated.extension + '"',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-HalDo-Audio-Provider': generated.provider,
+            'X-HalDo-Audio-Duration': String(generated.durationSeconds)
+          });
+          response.end(generated.bytes);
+          return;
+        } catch (error) {
+          if (response.writableEnded || response.destroyed) return;
+          const status = Number(error?.status) || 502;
+          return json(response, status, { ok: false, code: safeString(error?.message, 120, 'music_provider_failed') },
+            { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+        }
+      } finally {
+        songGenerationActive = false;
       }
     }
     return json(response, 404, { ok: false, code: 'not_found' },
