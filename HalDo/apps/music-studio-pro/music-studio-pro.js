@@ -1677,6 +1677,17 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         return '';
       }
       function createProductionTask(studio,type,api){return H.LiveProductionWorld&&typeof H.LiveProductionWorld.createTask==='function'?H.LiveProductionWorld.createTask(studio,type,api):{taskId:studio+'-'+Date.now().toString(36),providerId:String(api&&(api.providerId||api.id||api.kind)||'connected-'+studio+'-provider'),taskType:type,progress:null};}
+      function waitForMusicProvider(operationFactory,signal){
+        return new Promise(function(resolve,reject){
+          var settled=false;
+          function cleanup(){if(signal)signal.removeEventListener('abort',onAbort);}
+          function finish(error,value){if(settled)return;settled=true;cleanup();if(error)reject(error);else resolve(value);}
+          function onAbort(){var error=new Error('Die lokale Musik-Anfrage wurde abgebrochen.');error.name='AbortError';finish(error);}
+          if(signal&&signal.aborted){onAbort();return;}
+          if(signal)signal.addEventListener('abort',onAbort,{once:true});
+          Promise.resolve().then(operationFactory).then(function(value){finish(null,value);},function(error){finish(error);});
+        });
+      }
       function publishProductionTask(studio,phase,task,detail){if(H.LiveProductionWorld)H.LiveProductionWorld.publish(studio,phase,Object.assign({},task||{},{detail:detail}));}
       function publishMusicProviderAvailability(){var api=getMusicService('generateSong'),status=api&&typeof api.getStatus==='function'?api.getStatus():null;if(!api)publishProductionTask('music','not-configured',null,'Kein verbundener KI-Audio-Provider. Lokaler Instrumental-Entwurf bleibt verfügbar.');else if(status&&status.audioReady===false)publishProductionTask('music','unavailable',null,String(status.message||'Die lokale Audio-KI ist erreichbar, aber das ausgewählte Audiomodell ist nicht bereit.'));else publishProductionTask('music','ready',null,'Musikstudio ist bereit; noch läuft kein Produktionsauftrag.');}
       function syncSongLyricsGenerationControl(preserveLabel){var button=root.querySelector('#hdms-song-lyrics-generate');if(!button)return;var api=getMusicService('generateLyrics'),status=api&&typeof api.getStatus==='function'?api.getStatus():null,busy=!!audioGenerationController||!!lyricsGenerationController;button.disabled=busy||typeof api?.generateLyrics!=='function'||!!(status&&status.lyricsReady===false);if(!busy&&!preserveLabel)button.textContent='✨ Liedtext mit KI schreiben';}
@@ -1699,7 +1710,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         syncSongAudioGenerationControl(true);syncSongLyricsGenerationControl(true);
         publishProductionTask('music','generating',task,'Der verbundene Lyrics-Dienst wurde tatsächlich aufgerufen.');
         try{
-          var result=await api.generateLyrics(Object.assign({},payload,{signal:controller.signal}));
+          var result=await waitForMusicProvider(function(){return api.generateLyrics(Object.assign({},payload,{signal:controller.signal}));},controller.signal);
           // A provider may resolve after the user closes the owning studio window.
           // Discard that late result instead of mutating or saving a closed project.
           if(closed||controller.signal.aborted)return;
@@ -1782,7 +1793,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         publishProductionTask('music','generating',task,'Der verbundene Musikdienst erzeugt Audio für '+(payload.durationSeconds/60).toFixed(1)+' Minuten.');
         setSongGenerationBanner('Song wird generiert. Du kannst die lokale Anfrage jederzeit abbrechen; ein bereits gestarteter ACE-Step-Job kann auf dem Modellserver weiterlaufen.',true);
         try{
-          var result=await api.generateSong(Object.assign({},payload,{signal:controller.signal}));
+          var result=await waitForMusicProvider(function(){return api.generateSong(Object.assign({},payload,{signal:controller.signal}));},controller.signal);
           // Ignore delayed provider responses once the owning window has closed.
           if(closed||controller.signal.aborted)return;
           var blob=result&& (result.audioBlob||result.audio);

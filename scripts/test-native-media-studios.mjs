@@ -1466,13 +1466,6 @@ try {
   await generationBanner.filter({hasText:'ACE-Step-Job kann auf dem Modellserver weiterlaufen'}).waitFor();
   assert.equal(await generationCancelButton.isVisible(),false,
     'The cancel control must disappear after the local request has been cancelled.');
-  await page.evaluate(()=>{
-    if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
-    window.__haldoResolveCancelAudio({
-      audioBlob:window.__haldoCancelAudioBlob,
-      fileName:'HalDo-Cancelled-Late-Result.wav'
-    });
-  });
   await cancelAudioRoot.locator('[data-tab="song"]').click();
   const resumedGenerateButton=cancelAudioRoot.locator('#hdms-song-generate');
   await resumedGenerateButton.waitFor({state:'visible'});
@@ -1480,7 +1473,19 @@ try {
     const root=document.getElementById(rootId);
     const button=root&&root.querySelector('#hdms-song-generate');
     return !!(button&&!button.disabled);
-  },cancelAudioRootId,{timeout:10000});
+  },cancelAudioRootId,{timeout:5000});
+  assert.equal(await page.evaluate(()=>typeof window.__haldoResolveCancelAudio), 'function',
+    'The provider promise deliberately remains pending after cancellation; local controls must recover without waiting for it.');
+  await page.evaluate(()=>{
+    if(typeof window.__haldoResolveCancelAudio!=='function')throw new Error('Der verzögerte Cancel-Testadapter wurde nicht gestartet.');
+    window.__haldoResolveCancelAudio({
+      audioBlob:window.__haldoCancelAudioBlob,
+      fileName:'HalDo-Cancelled-Late-Result.wav'
+    });
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music').phase),'cancelled',
+    'A late provider result must not overwrite the cancelled shared production state.');
   const projectAfterManualCancel=await page.evaluate(()=>
     JSON.stringify(window.__haldoTestStore.get('music_studio_pro_v1')));
   const mediaCountAfterManualCancel=await page.evaluate(async()=>{

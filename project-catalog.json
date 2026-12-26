@@ -906,7 +906,7 @@
       "type": "Markdown",
       "area": "Dokumentation",
       "status": "documentation",
-      "size": 7570
+      "size": 7725
     },
     {
       "path": "docs/HALDO_LIVE_WALLPAPER.md",
@@ -1550,7 +1550,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 221872
+      "size": 222759
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -6940,7 +6940,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 162154
+      "size": 162609
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
