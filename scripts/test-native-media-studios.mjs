@@ -773,7 +773,8 @@ try {
   assert.equal(await reopenedMusic.locator('[data-arrangement-bar]').count(),16,
     'The expanded arrangement must survive closing and reopening the studio window.');
   assert.match(await reopenedMusic.locator('#hdms-panel').innerText(), /haldo-440hz-test\.wav/);
-  await reopenedMusic.locator('[data-clip-bar]').selectOption('12');
+  await reopenedMusic.locator('[data-clip-bar]').fill('13');
+  await reopenedMusic.locator('[data-clip-bar]').dispatchEvent('change');
   const clipPlacement=await page.evaluate(()=>{
     const project=window.__haldoTestStore.get('music_studio_pro_v1');
     return {bar:project.audioClips[0].bar,bpm:project.bpm,bars:project.arrangement.length};
@@ -1650,8 +1651,74 @@ try {
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor({timeout:30000});
   pass('Music Studio: 181-Sekunden-Audio wird ohne 180-Sekunden-Abbruch in Segmenten als vollständiger PCM-WAV-Mixdown exportiert; Audiosignal bleibt auch im letzten Abschnitt erhalten.');
 
+  // Expand a complete 10-minute arrangement at 40 BPM, verify pagination,
+  // and persist a late audio clip beyond the former 64-bar ceiling.
+  await reopenedWithAudio.locator('#hdms-bpm').fill('40');
+  await reopenedWithAudio.locator('#hdms-bpm').dispatchEvent('change');
+  await reopenedWithAudio.locator('[data-tab="arrangement"]').click();
+  for(let i=0;i<11;i++){
+    const addBars=reopenedWithAudio.locator('#hdms-arrangement-add-bars');
+    assert.equal(await addBars.isEnabled(),true,'Timeline add must remain enabled until the tempo-specific 10-minute limit.');
+    await addBars.click();
+  }
+  const longArrangementState=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1'));
+  assert.equal(longArrangementState.bpm,40);
+  assert.equal(longArrangementState.arrangement.length,100,
+    'At 40 BPM, 100 four-beat bars represent exactly ten minutes.');
+  assert.equal(await reopenedWithAudio.locator('#hdms-arrangement-add-bars').isDisabled(),true,
+    'The arrangement must stop at its tempo-derived 10-minute boundary.');
+  assert.equal(await reopenedWithAudio.locator('[data-arrangement-bar]').count(),4,
+    'The final page should show only the remaining four bars instead of rendering all 100.');
+  assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 97–100 · Seite 4\/4/);
+  await reopenedWithAudio.locator('#hdms-arrangement-page-prev').click();
+  assert.equal(await reopenedWithAudio.locator('[data-arrangement-bar]').count(),32,
+    'A full intermediate arrangement page must render 32 bars.');
+  assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
+  await reopenedWithAudio.locator('#hdms-arrangement-page-next').click();
+  await reopenedWithAudio.locator('[data-arrangement-bar="98"]').selectOption({index:1});
+  await reopenedWithAudio.locator('[data-clip-bar]').last().fill('69');
+  await reopenedWithAudio.locator('[data-clip-bar]').last().dispatchEvent('change');
+  const lateClipState=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const asset=project.audioAssets.find(item=>item.name==='haldo-longform-181s.wav');
+    const clip=project.audioClips.find(item=>item.assetId===asset?.id);
+    return {bars:project.arrangement.length,bpm:project.bpm,lastPattern:project.arrangement[98],lateClipBar:clip?.bar,lateClipDuration:asset?.duration};
+  });
+  assert.deepEqual({bars:lateClipState.bars,bpm:lateClipState.bpm,lateClipBar:lateClipState.lateClipBar},{bars:100,bpm:40,lateClipBar:68});
+  assert.ok(lateClipState.lastPattern,'The final timeline page must retain its selected pattern.');
+  assert.ok(lateClipState.lateClipDuration>180.9);
+  assert.match(await reopenedWithAudio.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
+
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
+  await page.evaluate(() => HalDo.MusicStudio.open());
+  const longTimelineRoot=page.locator('.hdms-root').last();
+  await longTimelineRoot.waitFor({state:'visible'});
+  await longTimelineRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await longTimelineRoot.locator('[data-tab="arrangement"]').click();
+  assert.equal(await longTimelineRoot.locator('[data-arrangement-bar]').count(),32,
+    'Reopening must restore the paginated first page without dropping the remaining arrangement.');
+  const restoredLongTimeline=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const asset=project.audioAssets.find(item=>item.name==='haldo-longform-181s.wav');
+    const clip=project.audioClips.find(item=>item.assetId===asset?.id);
+    return {bars:project.arrangement.length,bpm:project.bpm,finalPattern:project.arrangement[98],lateClipBar:clip?.bar};
+  });
+  assert.deepEqual({bars:restoredLongTimeline.bars,bpm:restoredLongTimeline.bpm,lateClipBar:restoredLongTimeline.lateClipBar},{bars:100,bpm:40,lateClipBar:68},
+    'The full 100-bar sequence and a clip positioned after bar 64 must survive close/reopen.');
+  await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
+  await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
+  assert.match(await longTimelineRoot.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
+  assert.equal(await longTimelineRoot.locator('[data-clip-bar]').last().inputValue(),'69');
+  assert.equal(await longTimelineRoot.locator('[data-arrangement-bar="98"]').count(),0,
+    'The last page must remain outside the visible range when page three is active.');
+  await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
+  assert.equal(await longTimelineRoot.locator('[data-arrangement-bar="98"]').count(),1,
+    'The fourth page must retain the final pattern cell after restoring the project.');
+  pass('Music Studio: 100-bar/10-minute arrangement at 40 BPM is paginated in 32-bar pages; pattern and audio clip after bar 64 survive save, close and reopen.');
+
+  await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
+  await longTimelineRoot.waitFor({state:'detached'});
 
   // VIDEO STUDIO — generate a deterministic source clip, decode it in Chromium,
   // send it through the real production importer, then verify both failure recovery
