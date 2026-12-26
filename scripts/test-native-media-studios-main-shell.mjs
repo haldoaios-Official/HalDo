@@ -230,6 +230,11 @@ try {
   let musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  const musicRootId=await musicRoot.getAttribute('id');
+  await page.waitForFunction(id=>{
+    const root=document.getElementById(id);
+    return !!root&&root.getAttribute('data-hdms-ready')==='true';
+  },musicRootId,{timeout:10000});
   let musicWindowId = await musicRoot.evaluate(root => root.closest('.win-pro')?.id || '');
   assert.ok(musicWindowId,'Music Studio root must resolve its actual .win-pro owner.');
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
