@@ -72,7 +72,7 @@ def main():
            created_at_ms,last_tested_at_ms
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
         ("pc-music", "t1", "u1", "consent-music", "ace-step", "music.generate",
-         "operator_secret", "verified", "HALDO_ACE_STEP_KEY", now, now)
+         "operator_secret", "verified", "ACE_STEP_API_KEY", now, now)
     )
 
     job_columns = {
@@ -84,6 +84,11 @@ def main():
         "request_payload_wrapping_algorithm",
         "request_fingerprint", "idempotency_key_hash"
     } <= job_columns
+    assert {
+        "processing_lease_owner", "processing_lease_token_hash",
+        "processing_lease_expires_at_ms", "provider_poll_attempts",
+        "last_provider_poll_at_ms", "provider_submission_started_at_ms"
+    } <= job_columns
     assert not ({"prompt", "lyrics", "raw_request_json", "request_payload"} & job_columns)
     try:
         create_job(db, "job-bad-key-wrap", b"w" * 32, now + 4, wrapped_key=b"x" * 39)
@@ -94,6 +99,7 @@ def main():
     outbox_columns = {
         row[1] for row in db.execute("PRAGMA table_info(media_generation_outbox)")
     }
+    assert "consumed_at_ms" in outbox_columns
     assert not ({"payload", "prompt", "lyrics", "provider_secret", "signed_url"} & outbox_columns)
 
     create_job(db, "job-success", b"k" * 32, now + 1)
@@ -105,6 +111,35 @@ def main():
            WHERE job_id='job-success'"""
     ).fetchall()
     assert dispatch == [("dispatch", "pending", 1)], "A job and its dispatch event must be committed together."
+
+    pending_event = db.execute(
+        "SELECT event_id FROM media_generation_outbox WHERE job_id='job-success'"
+    ).fetchone()[0]
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_outbox SET consumed_at_ms=? WHERE event_id=?",
+        (now + 2, pending_event)
+    )
+    db.execute(
+        """UPDATE media_generation_outbox SET status='leased',lease_owner='consumer-1',
+           lease_token_hash=?,lease_expires_at_ms=?,updated_at_ms=? WHERE event_id=?""",
+        (b"l" * 32, now + 90_000, now + 2, pending_event)
+    )
+    db.execute(
+        """UPDATE media_generation_outbox SET status='delivered',lease_owner=NULL,
+           lease_token_hash=NULL,lease_expires_at_ms=NULL,finalized_at_ms=?,updated_at_ms=?
+           WHERE event_id=?""",
+        (now + 3, now + 3, pending_event)
+    )
+    db.execute(
+        "UPDATE media_generation_outbox SET consumed_at_ms=? WHERE event_id=?",
+        (now + 4, pending_event)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_outbox SET consumed_at_ms=NULL WHERE event_id=?",
+        (pending_event,)
+    )
 
     expect_integrity_error(
         db,
@@ -221,6 +256,57 @@ def main():
     print("PASS atomic job-to-outbox insertion, leasing, acknowledgement and immutable terminal state.")
     print("PASS successful jobs require a same-owner private media record with a verified output reference.")
 
+    # A processing lease is all-or-nothing, hash-only, and may not survive a
+    # terminal state. Poll counters and provider timestamps are monotonic.
+    create_job(db, "job-consumer-lease", b"q" * 32, now + 30)
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET processing_lease_token_hash=NULL WHERE job_id='job-consumer-lease'"
+    )
+    db.execute(
+        """UPDATE media_generation_jobs
+           SET status='dispatching',processing_lease_owner='consumer-1',
+               processing_lease_token_hash=?,processing_lease_expires_at_ms=?,
+               provider_poll_attempts=1,last_provider_poll_at_ms=?,updated_at_ms=?
+           WHERE job_id='job-consumer-lease'""",
+        (b"c" * 32, now + 90_000, now + 31, now + 31)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET provider_poll_attempts=0 WHERE job_id='job-consumer-lease'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET last_provider_poll_at_ms=? WHERE job_id='job-consumer-lease'",
+        (now + 30,)
+    )
+    expect_integrity_error(
+        db,
+        """UPDATE media_generation_jobs
+           SET status='failed',failure_code='provider_timeout',completed_at_ms=?,
+               processing_lease_owner='consumer-1'
+           WHERE job_id='job-consumer-lease'""",
+        (now + 32,)
+    )
+
+    # The exact moment a provider submission starts is immutable. It separates
+    # a retryable pre-submit crash from an ambiguous post-submit crash.
+    create_job(db, "job-submit-boundary", b"s" * 32, now + 40)
+    db.execute(
+        """UPDATE media_generation_jobs SET status='dispatching',
+           provider_submission_started_at_ms=?,updated_at_ms=?
+           WHERE job_id='job-submit-boundary'""",
+        (now + 41, now + 41)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE media_generation_jobs SET provider_submission_started_at_ms=? WHERE job_id='job-submit-boundary'",
+        (now + 42,)
+    )
+    print("PASS outbox consumer acknowledgement is allowed only after delivery and is irreversible.")
+    print("PASS durable consumer processing leases are complete, hash-only, monotonic and terminal-safe.")
+    print("PASS provider submission boundary is immutable for safe crash recovery and duplicate prevention.")
+
 
     create_job(db, "job-retry", b"r" * 32, now + 20)
     first_retry_event = db.execute(
@@ -322,7 +408,7 @@ def main():
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
     print("PASS job/outbox retention and foreign-key integrity.")
-    print("HalDo media job ledger: 6/6 assertion groups passed.")
+    print("HalDo media job ledger: 10/10 assertion groups passed.")
 
 
 if __name__ == "__main__":
