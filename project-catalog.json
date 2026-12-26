@@ -962,7 +962,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 22755
+      "size": 22998
     },
     {
       "path": "docs/HALDO_MUSIC_CULTURAL_CATALOG.md",
@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 32457
+      "size": 33537
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
