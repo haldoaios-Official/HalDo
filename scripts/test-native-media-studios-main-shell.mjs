@@ -332,7 +332,12 @@ try {
   await musicRoot.locator('#hdms-bpm').fill('40');
   await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
   await musicRoot.locator('#hdms-arrangement-clear').click();
-  await musicRoot.locator('#hdms-status').filter({hasText:'Timeline geleert'}).waitFor();
+  await page.waitForFunction(()=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    return !!project&&Array.isArray(project.arrangement)&&project.arrangement.length===16&&project.arrangement.every(patternId=>patternId===null);
+  },null,{timeout:10000});
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(),16,
+    'Clearing the timeline must retain all sixteen editable bars while removing their pattern assignments.');
   for(let expansion=0;expansion<20&&await musicRoot.locator('#hdms-arrangement-add-bars').isEnabled();expansion++){
     await musicRoot.locator('#hdms-arrangement-add-bars').click();
   }
