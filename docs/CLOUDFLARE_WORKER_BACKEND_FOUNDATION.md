@@ -186,3 +186,6 @@ The submission route checks an existing active session and session-bound CSRF to
 The optional server-owned `HALDO_CULTURAL_FORM_POLICY_JSON` format uses `protectedFormIds` and `approvedFormIds`. Any protected form is rejected unless the exact ID is present in both arrays; a browser-supplied approval value is not trusted. The daily estimated-cost reservation is not a final provider charge. Minute/IP rate limiting, final usage-ledger reconciliation, browser polling/import integration and a dedicated Lyrics Writer remain separate work.
 
 **No activation:** `wrangler.jsonc` still contains no D1/Queue/R2 bindings or scheduled trigger. A reviewed login/session issuer and CSRF bootstrap do not yet exist. Provider/keyring/model/quota secrets are not provisioned. The local CI contract test uses fake D1 and synthetic R2 audio, not an actual ACE-Step server. The Worker is not deployed or enabled for live generation.
+
+
+The Music submit path additionally requires explicit `HALDO_MEDIA_GENERATION_ENABLED=true` and `HALDO_MEDIA_QUEUE_DISPATCH_ENABLED=true` Worker variables. The repository does not configure either flag; bindings and secrets alone are not sufficient to accept a song job.

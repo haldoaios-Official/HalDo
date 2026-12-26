@@ -299,6 +299,9 @@ function providerConfiguration(env) {
   const endpoint = isText(env && env.ACE_STEP_API_URL, 2048) ? env.ACE_STEP_API_URL.trim() : "";
   const apiKey = isText(env && env.ACE_STEP_API_KEY, 4096) ? env.ACE_STEP_API_KEY.trim() : "";
   const modelId = isText(env && env.ACE_STEP_MODEL, 120) ? env.ACE_STEP_MODEL.trim() : "";
+  // Explicit operator gates prevent accidental activation from bindings/secrets alone.
+  if (env.HALDO_MEDIA_GENERATION_ENABLED !== "true" ||
+      env.HALDO_MEDIA_QUEUE_DISPATCH_ENABLED !== "true") return null;
   let url;
   try { url = new URL(endpoint); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.password ||

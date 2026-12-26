@@ -123,6 +123,8 @@ function makeEnv(db, overrides = {}) {
     ACE_STEP_API_URL: "https://ace-step.example",
     ACE_STEP_API_KEY: "test-secret-not-for-provider-call",
     ACE_STEP_MODEL: "ace-step-1.5",
+    HALDO_MEDIA_GENERATION_ENABLED: "true",
+    HALDO_MEDIA_QUEUE_DISPATCH_ENABLED: "true",
     HALDO_MEDIA_PAYLOAD_KEYRING: keyring,
     HALDO_MEDIA_PAYLOAD_ACTIVE_KEY_VERSION: "v1",
     HALDO_ACE_STEP_ESTIMATED_COST_PER_SECOND_MICROS: "1000",
@@ -330,6 +332,26 @@ const idempotencyHeaders = {
   );
   assert.equal(response.status, 503);
   assert.equal(noBudget.bodyUsed, false);
+
+  const noGenerationGate = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const gateResponse = await api.createMusicSongJob(
+    noGenerationGate,
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), { HALDO_MEDIA_GENERATION_ENABLED: "false" }),
+    dependencies
+  );
+  assert.equal(gateResponse.status, 503);
+  assert.equal(noGenerationGate.bodyUsed, false);
+
+  const noDispatchGate = request(songPath, "POST", songBody(), idempotencyHeaders);
+  const dispatchGateResponse = await api.createMusicSongJob(
+    noDispatchGate,
+    new URL("https://haldo.example" + songPath),
+    makeEnv(new FakeD1(), { HALDO_MEDIA_QUEUE_DISPATCH_ENABLED: undefined }),
+    dependencies
+  );
+  assert.equal(dispatchGateResponse.status, 503);
+  assert.equal(noDispatchGate.bodyUsed, false);
 
   const noQueue = request(songPath, "POST", songBody(), idempotencyHeaders);
   const queueResponse = await api.createMusicSongJob(

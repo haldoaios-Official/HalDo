@@ -174,3 +174,6 @@ This supersedes the older Section 5 description that every Music route was only 
 Protected cultural forms require a server-owned `HALDO_CULTURAL_FORM_POLICY_JSON` policy; a browser flag cannot approve a form. Cost is a conservative estimated reservation, not the provider's final cost or billing reconciliation. Per-minute/IP rate limiting is not yet implemented.
 
 **Release boundary:** This API is not yet connected to `window.HalDoServices.music`, no reviewed login/session issuer or CSRF bootstrap exists, the D1/Queue/Cron/private-R2 bindings and Worker Secrets are not provisioned, and no live ACE-Step inference or real output round-trip has been proven. `scripts/test-media-job-api.mjs` uses synthetic fixtures only. Do not enable the Song button or report live AI generation until a real authenticated end-to-end song has been created and imported into the existing Music Studio project/Arrangement flow.
+
+
+The API now also requires two explicit operator gates, `HALDO_MEDIA_GENERATION_ENABLED=true` and `HALDO_MEDIA_QUEUE_DISPATCH_ENABLED=true`, in addition to the Worker bindings and secrets. They are intentionally absent from the repository configuration and must remain off until the complete authenticated dispatch path is reviewed and tested.
