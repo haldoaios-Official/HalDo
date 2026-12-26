@@ -1101,8 +1101,13 @@ try {
   assert.equal(completedAudioTask.phase,'completed');
   assert.equal(completedAudioTask.taskType,'audio-generation');
   assert.equal(completedAudioTask.taskId,activeAudioTask.taskId);
-  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true,
-    'Lyrics generation must become available again after Audio completes.');
+  // Successful AI audio intentionally opens the Arrangement tab. Return to
+  // Song Studio before asserting the Lyrics control has recovered.
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  const resumedLyricsButton=reopenedWithAudio.locator('#hdms-song-lyrics-generate');
+  await resumedLyricsButton.waitFor({state:'attached'});
+  assert.equal(await resumedLyricsButton.isEnabled(),true,
+    'Lyrics generation must become available again after Audio completes and Song Studio is reopened.');
   await page.evaluate(()=>{
     const service=window.HalDoServices.music;
     service.generateLyrics=window.__haldoConcurrencyOriginalLyrics;
