@@ -2050,11 +2050,14 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
       // clear action from the persistent studio root so it cannot lose its
       // click handler when the editor re-renders.
       if(root.dataset.hdmsArrangementClearDelegated!=='true'){
-        root.addEventListener('click',function(event){
+        window.addEventListener('click',function(event){
           var target=event.target;
           if(!target||typeof target.closest!=='function')return;
           var clearButton=target.closest('#hdms-arrangement-clear');
           if(!clearButton||!root.contains(clearButton)||tab!=='arrangement')return;
+          root.dataset.hdmsArrangementClearClickCount=String(
+            Number(root.dataset.hdmsArrangementClearClickCount||0)+1
+          );
           event.preventDefault();
           var previous=state.arrangement.slice();
           state.arrangement=previous.map(function(){return null;});
