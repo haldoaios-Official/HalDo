@@ -962,7 +962,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 19635
+      "size": 20037
     },
     {
       "path": "docs/HALDO_MUSIC_CULTURAL_CATALOG.md",
@@ -6408,7 +6408,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15409
+      "size": 15558
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -6898,7 +6898,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 25256
+      "size": 27788
     },
     {
       "path": "scripts/test-media-job-ledger.py",
@@ -7528,7 +7528,7 @@
       "type": "Cloudflare Worker-Modul",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 28836
+      "size": 28831
     },
     {
       "path": "worker/media-payload-crypto.js",
@@ -7542,7 +7542,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 20973
+      "size": 20990
     },
     {
       "path": "wrangler.jsonc",
