@@ -341,12 +341,26 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
   if (!env.MEDIA_GENERATION_QUEUE || typeof env.MEDIA_GENERATION_QUEUE.send !== "function") {
     return { ok: false, skipped: true, reason: "queue_not_configured" };
   }
+  const canDispatchJobs = !!(
+    env.MEDIA_PRIVATE && typeof env.MEDIA_PRIVATE.put === "function" &&
+    typeof env.MEDIA_PRIVATE.delete === "function" &&
+    env.ACE_STEP_API_URL && env.ACE_STEP_API_KEY && env.HALDO_MEDIA_PAYLOAD_KEYRING
+  );
 
   const db = env.DB;
   const queue = env.MEDIA_GENERATION_QUEUE;
   const boundedLimit = Number.isFinite(limit)
     ? Math.max(1, Math.min(25, Math.floor(limit)))
     : MEDIA_OUTBOX_BATCH_SIZE;
+
+  // If a consumer acknowledged an event before the dispatcher could persist
+  // its Queue-send acknowledgement, finalize that expired lease as delivered.
+  await db.prepare(
+    "UPDATE media_generation_outbox " +
+    "SET status = 'delivered', lease_owner = NULL, lease_token_hash = NULL, " +
+    "lease_expires_at_ms = NULL, finalized_at_ms = ?, updated_at_ms = ? " +
+    "WHERE status = 'leased' AND lease_expires_at_ms <= ? AND consumed_at_ms IS NOT NULL"
+  ).bind(nowMs, nowMs, nowMs).run();
 
   // Retire only pending events or leases that have expired. A live lease is
   // never superseded while a dispatcher may still be sending it.
@@ -359,7 +373,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
     "AND j.tenant_id = media_generation_outbox.tenant_id " +
     "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
-    "AND j.status = 'queued')) OR (event_type = 'cancel' AND NOT EXISTS (" +
+    "AND j.status IN ('queued','running'))) OR (event_type = 'cancel' AND NOT EXISTS (" +
     "SELECT 1 FROM media_generation_jobs AS j WHERE j.job_id = media_generation_outbox.job_id " +
     "AND j.tenant_id = media_generation_outbox.tenant_id " +
     "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
@@ -373,10 +387,11 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     "AND j.tenant_id = o.tenant_id AND j.requested_by_user_id = o.requested_by_user_id " +
     "WHERE ((o.status = 'pending' AND o.available_at_ms <= ?) " +
     "OR (o.status = 'leased' AND o.lease_expires_at_ms <= ?)) " +
-    "AND ((o.event_type = 'dispatch' AND j.status = 'queued') " +
+    "AND o.consumed_at_ms IS NULL " +
+    "AND ((o.event_type = 'dispatch' AND j.status IN ('queued','running') AND ? = 1) " +
     "OR (o.event_type = 'cancel' AND j.status = 'cancel_requested')) " +
     "ORDER BY o.available_at_ms ASC, o.created_at_ms ASC LIMIT ?"
-  ).bind(nowMs, nowMs, boundedLimit).all();
+  ).bind(nowMs, nowMs, canDispatchJobs ? 1 : 0, boundedLimit).all();
 
   const candidates = Array.isArray(selected && selected.results) ? selected.results : [];
   const summary = {
@@ -399,20 +414,23 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
     }
 
     const leaseHash = await newMediaOutboxLeaseHash();
-    const expectedJobStatus = candidate.event_type === "dispatch" ? "queued" : "cancel_requested";
+    const jobStatusPredicate = candidate.event_type === "dispatch"
+      ? "j.status IN ('queued','running')"
+      : "j.status = 'cancel_requested'";
     const lease = await db.prepare(
       "UPDATE media_generation_outbox " +
       "SET status = 'leased', lease_owner = ?, lease_token_hash = ?, " +
       "lease_expires_at_ms = ?, delivery_attempts = delivery_attempts + 1, " +
       "last_error_code = NULL, finalized_at_ms = NULL, updated_at_ms = ? " +
       "WHERE event_id = ? AND event_type = ? AND tenant_id = ? AND requested_by_user_id = ? " +
+      "AND consumed_at_ms IS NULL " +
       "AND ((status = 'pending' AND available_at_ms <= ?) " +
       "OR (status = 'leased' AND lease_expires_at_ms <= ?)) " +
       "AND EXISTS (SELECT 1 FROM media_generation_jobs AS j " +
       "WHERE j.job_id = media_generation_outbox.job_id " +
       "AND j.tenant_id = media_generation_outbox.tenant_id " +
       "AND j.requested_by_user_id = media_generation_outbox.requested_by_user_id " +
-      "AND j.status = ?)"
+      "AND " + jobStatusPredicate + " AND (? = 1 OR media_generation_outbox.event_type = 'cancel'))"
     ).bind(
       MEDIA_OUTBOX_DISPATCHER_ID,
       leaseHash,
@@ -424,7 +442,7 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
       candidate.requested_by_user_id,
       nowMs,
       nowMs,
-      expectedJobStatus
+      canDispatchJobs ? 1 : 0
     ).run();
 
     if (!lease || !lease.meta || lease.meta.changes !== 1) {
@@ -485,12 +503,31 @@ export async function dispatchMediaOutbox(env, nowMs = Date.now(), limit = MEDIA
 
 export default {
   async scheduled(controller, env, context) {
-    const task = dispatchMediaOutbox(env);
+    const task = (async () => {
+      if (env && env.DB && env.MEDIA_GENERATION_QUEUE &&
+          env.MEDIA_PRIVATE && env.ACE_STEP_API_URL &&
+          env.ACE_STEP_API_KEY && env.HALDO_MEDIA_PAYLOAD_KEYRING) {
+        const consumer = await import("./media-generation-queue-consumer.js");
+        await consumer.recoverExpiredMediaJobLeases(env);
+      }
+      return dispatchMediaOutbox(env);
+    })();
     if (context && typeof context.waitUntil === "function") {
       context.waitUntil(task);
       return;
     }
     return task;
+  },
+  async queue(batch, env) {
+    if (!env || !env.DB) {
+      const messages = Array.isArray(batch && batch.messages) ? batch.messages : [];
+      for (const message of messages) {
+        if (message && typeof message.retry === "function") message.retry({ delaySeconds: 60 });
+      }
+      return { received: messages.length, acknowledged: 0, retried: messages.length };
+    }
+    const consumer = await import("./media-generation-queue-consumer.js");
+    return consumer.consumeMediaQueueBatch(batch, env);
   },
   async fetch(request, env) {
     const url = new URL(request.url);
