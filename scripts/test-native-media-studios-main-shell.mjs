@@ -225,6 +225,23 @@ try {
   assert.deepEqual(storeContract.normalRead,{verified:true});
   pass('HalDo.Store: Schreibfehler werden als false oder als präziser Fehler gemeldet; erfolgreiche Schreibvorgänge werden bestätigt.');
 
+  // Instrument app-root event registration before the Music Studio creates its DOM.
+  await page.evaluate(()=>{
+    const nativeAdd=EventTarget.prototype.addEventListener;
+    window.__hdmsRootListenerRegistrations=[];
+    EventTarget.prototype.addEventListener=function(type,listener,options){
+      if(this&&this.nodeType===1&&['click','pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','mousemove'].includes(type)){
+        const root=this.matches?.('.hdms-root')?this:this.closest?.('.hdms-root');
+        if(root)window.__hdmsRootListenerRegistrations.push({
+          type,target:this.id||this.tagName,
+          className:typeof this.className==='string'?this.className:'',
+          capture:typeof options==='boolean'?options:!!options?.capture,
+          stack:(new Error()).stack
+        });
+      }
+      return nativeAdd.call(this,type,listener,options);
+    };
+  });
   // MUSIC STUDIO — the actual HalDo shell uses .win-pro, not the legacy .window class.
   await page.evaluate(() => window.HalDo.MusicStudio.open());
   let musicRoot = page.locator('.hdms-root').last();
@@ -349,6 +366,26 @@ try {
     window.__hdmsClearStopTrace=stopTrace;
     const originalStop=Event.prototype.stopPropagation;
     const originalImmediateStop=Event.prototype.stopImmediatePropagation;
+    const originalPreventDefault=Event.prototype.preventDefault;
+    const cancelBubbleDescriptor=Object.getOwnPropertyDescriptor(Event.prototype,'cancelBubble');
+    Event.prototype.preventDefault=function(){
+      if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
+        stopTrace.push({method:'preventDefault',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+      }
+      return originalPreventDefault.call(this);
+    };
+    if(cancelBubbleDescriptor?.get&&cancelBubbleDescriptor?.set){
+      Object.defineProperty(Event.prototype,'cancelBubble',{
+        configurable:true,enumerable:cancelBubbleDescriptor.enumerable,
+        get:function(){return cancelBubbleDescriptor.get.call(this);},
+        set:function(value){
+          if(value&&(this.type==='pointerup'||this.type==='mouseup'||this.type==='click')){
+            stopTrace.push({method:'cancelBubble=true',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
+          }
+          return cancelBubbleDescriptor.set.call(this,value);
+        }
+      });
+    }
     Event.prototype.stopPropagation=function(){
       if(this.type==='pointerup'||this.type==='mouseup'||this.type==='click'){
         stopTrace.push({method:'stopPropagation',type:this.type,currentTarget:this.currentTarget?.id||this.currentTarget?.nodeName||null,target:this.target?.id||this.target?.nodeName||null,stack:(new Error()).stack});
@@ -385,6 +422,7 @@ try {
       clearClickCount:Number(root?.dataset.hdmsArrangementClearClickCount||0),
       clickEventTrace:window.__hdmsClearEventTrace||[],
       propagationStopTrace:window.__hdmsClearStopTrace||[],
+      rootListenerRegistrations:window.__hdmsRootListenerRegistrations||[],
       activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
       clearButton:(()=>{
         const button=root?.querySelector('#hdms-arrangement-clear');
