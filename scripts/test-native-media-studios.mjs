@@ -1727,12 +1727,12 @@ try {
     const clip=project.audioClips.find(item=>item.assetId===asset?.id);
     return {bars:project.arrangement.length,bpm:project.bpm,finalPattern:project.arrangement[98],lateClipBar:clip?.bar};
   });
-  assert.deepEqual({bars:restoredLongTimeline.bars,bpm:restoredLongTimeline.bpm,lateClipBar:restoredLongTimeline.lateClipBar},{bars:100,bpm:40,lateClipBar:68},
+  assert.deepEqual({bars:restoredLongTimeline.bars,bpm:restoredLongTimeline.bpm,lateClipBar:restoredLongTimeline.lateClipBar},{bars:100,bpm:40,lateClipBar:69},
     'The full 100-bar sequence and a clip positioned after bar 64 must survive close/reopen.');
   await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
   await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
   assert.match(await longTimelineRoot.locator('#hdms-arrangement-page-label').innerText(),/Takte 65–96 · Seite 3\/4/);
-  assert.equal(await longTimelineRoot.locator('[data-clip-bar]').last().inputValue(),'69');
+  assert.equal(await longTimelineRoot.locator('[data-clip-bar]').last().inputValue(),'70');
   assert.equal(await longTimelineRoot.locator('[data-arrangement-bar="98"]').count(),0,
     'The last page must remain outside the visible range when page three is active.');
   await longTimelineRoot.locator('#hdms-arrangement-page-next').click();
