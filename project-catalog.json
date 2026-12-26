@@ -962,7 +962,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 21277
+      "size": 22755
     },
     {
       "path": "docs/HALDO_MUSIC_CULTURAL_CATALOG.md",
@@ -2033,7 +2033,7 @@
       "type": "JavaScript-Modul",
       "area": "KI-Musik- und Medienproduktion",
       "status": "repository-source",
-      "size": 14154
+      "size": 14343
     },
     {
       "path": "js/haldo-personal-photo-library.js",
@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30193
+      "size": 32457
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -7360,7 +7360,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 28658
+      "size": 29303
     },
     {
       "path": "uebersetzer.js",
