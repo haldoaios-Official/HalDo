@@ -433,6 +433,34 @@ function consumerOptions(provider, extra = {}) {
   assert.equal(decrypts, 0);
 }
 
+// The shared ledger may represent different app IDs, but this consumer is wired
+// only to ACE-Step music. A Video Studio job must be rejected before provider
+// construction or payload decryption, even if its provider grant is otherwise active.
+{
+  const job = makeJob({
+    app_id: "video-studio-pro",
+    provider_id: "video-renderer",
+    capability_id: "video.generate",
+    connection_provider_id: "video-renderer",
+    connection_capability_id: "video.generate",
+    consent_provider_id: "video-renderer",
+    consent_capability_id: "video.generate"
+  });
+  const harness = createD1(job);
+  const provider = makeProvider();
+  let providerBuilds = 0;
+  let decrypts = 0;
+  const { env } = makeEnv(harness.db);
+  const result = await consumeMediaQueueMessage(QUEUE_MESSAGE, env, consumerOptions(provider.provider, {
+    providerFactory: async () => { providerBuilds += 1; return provider.provider; },
+    decryptPayload: async () => { decrypts += 1; return {}; }
+  }));
+  assert.deepEqual(result, { action: "ack", reason: "provider_authorization_not_active" });
+  assert.equal(providerBuilds, 0);
+  assert.equal(provider.calls.submit.length, 0);
+  assert.equal(decrypts, 0);
+}
+
 // A genuine outbox message is not actionable before its persisted due time.
 {
   const job = makeJob({ outbox_available_at_ms: NOW + 60_000 });
@@ -726,6 +754,7 @@ console.log("PASS malformed queue messages are acknowledged and missing D1 safel
 console.log("PASS a Queue message cannot start a job before its exact D1 outbox due time.");
 console.log("PASS cancellation before provider submission works without provider or R2 bindings.");
 console.log("PASS revoked provider authorization and duplicate live leases never decrypt or submit prompts.");
+console.log("PASS Video Studio jobs are rejected before reaching the ACE-Step music provider.");
 console.log("PASS initial submit claims a lease, revalidates consent, saves a task reference and schedules polling.");
 console.log("PASS consent revocation immediately before submit blocks the outbound provider call.");
 console.log("PASS running tasks resume from the stored provider reference without decrypting prompts again.");
@@ -735,4 +764,4 @@ console.log("PASS pre-submit crashes can safely requeue without a duplicate prov
 console.log("PASS scheduled recovery requeues an expired running task for later provider polling.");
 console.log("PASS ambiguous post-submit crashes fail closed instead of creating duplicate paid songs.");
 console.log("PASS queue batch ack/retry calls follow consumer results exactly once.");
-console.log("HalDo media-generation Queue consumer: 14/14 contract groups passed.");
+console.log("HalDo media-generation Queue consumer: 15/15 contract groups passed.");
