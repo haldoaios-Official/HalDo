@@ -334,6 +334,10 @@ try {
     'The shared menu must refuse to remove a populated eight-bar tail.');
   await musicAppMenu.locator('[data-hde-app-menu-close]').click();
 
+  // Re-enter the Arrangement tab through its real tab control after the menu is closed.
+  // This guarantees the editor has freshly rendered and rebound its timeline actions.
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  await musicRoot.locator('#hdms-arrangement-clear').waitFor({state:'visible'});
   await musicRoot.locator('#hdms-bpm').fill('40');
   await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
   await musicRoot.locator('#hdms-arrangement-clear').click();
@@ -345,6 +349,21 @@ try {
       rootConnected:!!root&&root.isConnected,
       ownerWindowConnected:!!root?.closest('.win-pro')?.isConnected,
       ready:root?.getAttribute('data-hdms-ready')||null,
+      activeTab:root?.querySelector('[data-tab].active')?.getAttribute('data-tab')||null,
+      clearButton:(()=>{
+        const button=root?.querySelector('#hdms-arrangement-clear');
+        if(!button)return null;
+        const rect=button.getBoundingClientRect();
+        const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+        return {
+          disabled:button.disabled,
+          display:getComputedStyle(button).display,
+          pointerEvents:getComputedStyle(button).pointerEvents,
+          topTag:top?.tagName||null,
+          topId:top?.id||null,
+          topClass:typeof top?.className==='string'?top.className:null
+        };
+      })(),
       saveLabel:root?.querySelector('#hdms-save')?.textContent||null,
       statusText:root?.querySelector('#hdms-status')?.textContent||null,
       arrangement:Array.isArray(project?.arrangement)?project.arrangement:null
