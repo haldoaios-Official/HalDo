@@ -416,6 +416,21 @@
         var tailStart=state.arrangement.length-ARRANGEMENT_BAR_STEP;
         return !state.arrangement.slice(tailStart).some(Boolean)&&!state.audioClips.some(function(clip){return clip.bar>=tailStart;});
       }
+      function refreshArrangementTempoUi(){
+        if(tab!=='arrangement'||!isWindowActive())return;
+        var tempoBarLimit=maxArrangementBarsForTempo(state.bpm);
+        var addCount=Math.max(0,Math.min(ARRANGEMENT_BAR_STEP,tempoBarLimit-state.arrangement.length));
+        var durationOverLimit=getArrangementDurationSeconds()>MAX_SONG_DURATION_SECONDS+.05;
+        var lengthLabel=root.querySelector('#hdms-arrangement-length');
+        if(lengthLabel)lengthLabel.textContent=state.arrangement.length+' / '+tempoBarLimit+' Takte bei '+state.bpm+' BPM';
+        var addButton=root.querySelector('#hdms-arrangement-add-bars');
+        if(addButton){
+          addButton.textContent='＋ '+addCount+' Takte hinzufügen';
+          addButton.disabled=addCount<=0||durationOverLimit;
+        }
+        var removeButton=root.querySelector('#hdms-arrangement-remove-bars');
+        if(removeButton)removeButton.disabled=!arrangementTailIsEmpty();
+      }
       function save(){
         if(!isWindowActive())return false;
         syncActivePattern();
@@ -2052,7 +2067,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
       var portableCancel=root.querySelector('#hdms-portable-cancel');
       if(portableCancel)portableCancel.addEventListener('click',cancelActiveZipTask);
       if(portableFile)portableFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importPortableProjectFile(file);});
-      root.querySelector('#hdms-bpm').addEventListener('change',function(){var previous=state.bpm,next=Math.max(40,Math.min(240,Number(this.value)||110));state.bpm=next;if(getArrangementDurationSeconds()>MAX_SONG_DURATION_SECONDS+.05){state.bpm=previous;this.value=previous;say('Dieses Tempo würde die vorhandene Anordnung über 10 Minuten verlängern. Entferne zuerst Takte oder kürze/verschiebe Audio-Clips.');return;}this.value=state.bpm;save();if(tab==='arrangement'){render();bind();}});
+      root.querySelector('#hdms-bpm').addEventListener('change',function(){var previous=state.bpm,next=Math.max(40,Math.min(240,Number(this.value)||110));state.bpm=next;if(getArrangementDurationSeconds()>MAX_SONG_DURATION_SECONDS+.05){state.bpm=previous;this.value=previous;say('Dieses Tempo würde die vorhandene Anordnung über 10 Minuten verlängern. Entferne zuerst Takte oder kürze/verschiebe Audio-Clips.');return;}this.value=state.bpm;save();refreshArrangementTempoUi();});
       root.querySelector('#hdms-bars').addEventListener('change',function(){state.bars=Number(this.value);save();});
       playBtn.addEventListener('click',function(){if(playing)stop();else start();});
       root.querySelector('#hdms-stop').addEventListener('click',stop);
