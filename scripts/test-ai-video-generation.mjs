@@ -222,16 +222,31 @@ try{
   pass('Video Live Stage: the user can abort a pending provider request; a late result is discarded and no clip is created.');
 
   // Cancellation after a provider returned bytes but before browser metadata decoding completes.
+  // Intercept the detached probe's src setter as well as avoiding a real load(): assigning
+  // src can start resource selection before load(), which otherwise makes this race flaky.
   const clipCountBeforeDecodeCancel=await root.locator('.hdvs-clip').count();
   await page.evaluate(base64=>{
-    const nativeLoad=HTMLMediaElement.prototype.load;
-    window.__haldoNativeMediaLoad=nativeLoad;
+    const nativeSrc=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+    if(!nativeSrc||!nativeSrc.configurable||typeof nativeSrc.get!=='function'||typeof nativeSrc.set!=='function'){
+      throw new Error('Chromium does not expose a patchable HTMLMediaElement src descriptor for the deterministic decode fixture.');
+    }
+    window.__haldoNativeMediaSrcDescriptor=nativeSrc;
     window.__haldoDecodeProbes=[];
     window.__haldoBlockVideoProbeLoads=true;
-    HTMLMediaElement.prototype.load=function(){
-      if(!this.isConnected&&this.preload==='metadata'&&window.__haldoBlockVideoProbeLoads){window.__haldoDecodeProbes.push(this);return;}
-      return nativeLoad.apply(this,arguments);
-    };
+    window.__haldoCapturedProbeSrc=null;
+    Object.defineProperty(HTMLMediaElement.prototype,'src',{
+      configurable:true,
+      enumerable:nativeSrc.enumerable,
+      get(){return nativeSrc.get.call(this);},
+      set(value){
+        if(this.tagName==='VIDEO'&&!this.isConnected&&this.preload==='metadata'&&window.__haldoBlockVideoProbeLoads){
+          window.__haldoDecodeProbes.push(this);
+          window.__haldoCapturedProbeSrc=String(value);
+          return;
+        }
+        nativeSrc.set.call(this,value);
+      }
+    });
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoDecodeCancelSignal=null;
     window.HalDoServices.video.generateVideo=request=>{
@@ -240,15 +255,17 @@ try{
     };
   },videoBase64);
   await aiButton.click();
-  await page.waitForFunction(()=>window.__haldoDecodeProbes?.length===1);
+  await page.waitForFunction(()=>window.__haldoDecodeProbes?.length===1&&!!window.__haldoCapturedProbeSrc);
   await cancelButton.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>window.__haldoVideoStates?.at(-1)?.phase),'generating',
+    'The task must remain generating while its detached browser decoder is deliberately held pending.');
   await cancelButton.click();
   await page.waitForFunction(()=>window.__haldoDecodeCancelSignal&&window.__haldoDecodeCancelSignal.aborted===true);
   await page.waitForFunction(()=>window.__haldoVideoStates?.at(-1)?.phase==='cancelled');
   await page.evaluate(()=>{
     const probe=window.__haldoDecodeProbes[0],handler=probe&&probe.onloadedmetadata;
     window.__haldoBlockVideoProbeLoads=false;
-    HTMLMediaElement.prototype.load=window.__haldoNativeMediaLoad;
+    Object.defineProperty(HTMLMediaElement.prototype,'src',window.__haldoNativeMediaSrcDescriptor);
     if(probe&&typeof handler==='function'){
       Object.defineProperty(probe,'duration',{configurable:true,value:4});
       handler.call(probe);
