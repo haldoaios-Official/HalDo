@@ -728,4 +728,4 @@ const idempotencyHeaders = {
   console.log("PASS provider-level cultural safeguards reject unapproved sacred forms and mismatched profiles.");
 }
 
-console.log("HalDo authenticated Music job API: 16/16 contract groups passed.");
+console.log("HalDo authenticated Music job API: 15/15 contract groups passed.");
