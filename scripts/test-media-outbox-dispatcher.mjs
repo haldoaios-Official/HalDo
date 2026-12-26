@@ -420,6 +420,21 @@ function envFor(harness) {
   });
 }
 
+// The Worker's own Queue entrypoint retries safely when D1 is not bound.
+{
+  const retries = [];
+  const batch = {
+    messages: [{
+      body: { event_id: 'event-no-d1', job_id: 'job-no-d1', event_type: 'dispatch' },
+      ack() { throw new Error('A message without D1 must never be acknowledged.'); },
+      retry(options) { retries.push(options); }
+    }]
+  };
+  const result = await worker.queue(batch, {});
+  assert.deepEqual(result, { received: 1, acknowledged: 0, retried: 1 });
+  assert.deepEqual(retries, [{ delaySeconds: 60 }]);
+}
+
 // A consumed dispatch event is never sent twice, even after its job lease is released.
 {
   const consumed = event({ eventId: 'event-consumed', status: 'delivered' });
