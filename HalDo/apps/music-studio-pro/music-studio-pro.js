@@ -5,6 +5,18 @@
   if (!H || !H.Win || !H.Store || H.MusicStudio && H.MusicStudio.__nativePro) return;
 
   var KEY = 'music_studio_pro_v1';
+  // Prefer the unified HalDo media service when it implements the requested
+  // capability; retain the local ACE-Step bridge as a capability-level fallback.
+  // The local adapter may alias itself as services.music for legacy callers.
+  function getMusicService(capability){
+    var services=window.HalDoServices||{};
+    var unified=services.music;
+    var local=services.musicLocal;
+    if(unified&&unified!==local&&typeof unified[capability]==='function')return unified;
+    if(local&&typeof local[capability]==='function')return local;
+    if(unified&&typeof unified[capability]==='function')return unified;
+    return null;
+  }
   var TRACKS = [
     {id:'kick',name:'Kick',kind:'drum',color:'#fb7185',vol:.85,pan:0},
     {id:'snare',name:'Snare',kind:'drum',color:'#fbbf24',vol:.72,pan:0},
@@ -380,9 +392,9 @@
           {id:'music-local-sketch',label:'Instrumental-Entwurf lokal bauen',category:'Erstellen',hint:'Erstellt vier editierbare Patterns und einen acht Takte langen Startentwurf; keine KI-Singstimme.',targetSelector:'#hdms-song-local',tabSelector:'[data-tab="song"]'},
           {id:'music-arrangement-add-bars',label:'Arrangement-Takte hinzufügen',category:'Arrangement',hint:'Erweitert die paginierte Pattern-Timeline in 8-Takt-Schritten bis zur tempoabhängigen 10-Minuten-Grenze.',targetSelector:'#hdms-arrangement-add-bars',tabSelector:'[data-tab="arrangement"]',isEnabled:function(){return state.arrangement.length<maxArrangementBarsForTempo(state.bpm);},disabledReason:'Die Timeline hat bei diesem Tempo bereits die 10-Minuten-Grenze erreicht.'},
           {id:'music-arrangement-remove-bars',label:'Letzte 8 leere Takte entfernen',category:'Arrangement',hint:'Entfernt nur vollständig leere End-Takte ohne Audio-Clips.',targetSelector:'#hdms-arrangement-remove-bars',tabSelector:'[data-tab="arrangement"]',isEnabled:function(){return arrangementTailIsEmpty();},disabledReason:'Die letzten 8 Takte müssen leer sein.'},
-          {id:'music-ai-lyrics',label:'KI-Liedtext schreiben',category:'Erstellen',hint:'Nutzt nur einen verbundenen Lyrics-Dienst.',targetSelector:'#hdms-song-lyrics-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal||services.music,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return !!(api&&typeof api.generateLyrics==='function'&&(!status||status.lyricsReady!==false));},disabledReason:'Kein KI-Lyrics-Dienst per Healthcheck verbunden.'},
+          {id:'music-ai-lyrics',label:'KI-Liedtext schreiben',category:'Erstellen',hint:'Nutzt nur einen verbundenen Lyrics-Dienst.',targetSelector:'#hdms-song-lyrics-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var api=getMusicService('generateLyrics'),status=api&&typeof api.getStatus==='function'?api.getStatus():null;return !!(api&&typeof api.generateLyrics==='function'&&(!status||status.lyricsReady!==false));},disabledReason:'Kein KI-Lyrics-Dienst per Healthcheck verbunden.'},
           {id:'music-ai-lm-load',label:'5Hz-Language-Model herunterladen & laden',category:'Erstellen',hint:'Initialisiert das ausgewählte ACE-Step-5Hz-Modell über die lokale HalDo-Bridge. Kein zweiter Generator wird gestartet.',targetSelector:'[data-music-ai-lm-load]',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return !!(api&&typeof api.loadLanguageModel==='function'&&status&&status.checked&&status.audioReady&&!(status.llmReady&&status.loadedLmModel));},disabledReason:'Zuerst die lokale Verbindung prüfen und das DiT-Audiomodell laden. Ein bereits bestätigtes 5Hz-Modell muss nicht erneut geladen werden.'},
-          {id:'music-ai-audio',label:'KI-Song-Audio generieren',category:'Erstellen',hint:'Prüft das geladene DiT-Modell und je nach Songmodus auch das optionale 5Hz-Language-Model.',targetSelector:'#hdms-song-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var services=window.HalDoServices||{},api=services.musicLocal||services.music,status=api&&typeof api.getStatus==='function'?api.getStatus():null;return canGenerateSongAudio(api,state.songDraft||cleanSongDraft(null),status);},disabledReason:'Der gewählte Songmodus benötigt ein geladenes DiT-Modell und gegebenenfalls das 5Hz-Language-Model. Eigene Lyrics oder Instrumental umgehen die 5Hz-Abhängigkeit.'},
+          {id:'music-ai-audio',label:'KI-Song-Audio generieren',category:'Erstellen',hint:'Prüft das geladene DiT-Modell und je nach Songmodus auch das optionale 5Hz-Language-Model.',targetSelector:'#hdms-song-generate',tabSelector:'[data-tab="song"]',isEnabled:function(){var api=getMusicService('generateSong'),status=api&&typeof api.getStatus==='function'?api.getStatus():null;return canGenerateSongAudio(api,state.songDraft||cleanSongDraft(null),status);},disabledReason:'Der gewählte Songmodus benötigt ein geladenes DiT-Modell und gegebenenfalls das 5Hz-Language-Model. Eigene Lyrics oder Instrumental umgehen die 5Hz-Abhängigkeit.'},
           {id:'music-play',label:'Wiedergabe starten oder pausieren',category:'Wiedergabe',targetSelector:'#hdms-play'},
           {id:'music-stop',label:'Wiedergabe stoppen',category:'Wiedergabe',targetSelector:'#hdms-stop'},
           {id:'music-export-json',label:'Projekt als JSON exportieren',category:'Import & Export',targetSelector:'#hdms-project-export'},
@@ -1013,13 +1025,14 @@
         if(tab==='song'){
           var songFieldId=function(field){return root.id+'-song-'+field;};
           var songPromptId=songFieldId('prompt'),songLyricsId=songFieldId('lyrics');
-          var draft=cleanSongDraft(state.songDraft),services=window.HalDoServices||{},musicApi=services.musicLocal||services.music;
+          var draft=cleanSongDraft(state.songDraft),musicApi=getMusicService('generateSong'),lyricsApi=getMusicService('generateLyrics');
           var musicStatus=musicApi&&typeof musicApi.getStatus==='function'?musicApi.getStatus():null;
-          var lyricsReady=typeof musicApi?.generateLyrics==='function'&&(!musicStatus||musicStatus.lyricsReady!==false);
+          var lyricsStatus=lyricsApi&&typeof lyricsApi.getStatus==='function'?lyricsApi.getStatus():null;
+          var lyricsReady=typeof lyricsApi?.generateLyrics==='function'&&(!lyricsStatus||lyricsStatus.lyricsReady!==false);
           var songReady=typeof musicApi?.generateSong==='function'&&(!musicStatus||musicStatus.audioReady!==false);
           var songCanGenerate=!audioGenerationController&&songReady&&canGenerateSongAudio(musicApi,draft,musicStatus);
           var songReadinessNote=songAudioReadinessMessage(musicApi,draft,musicStatus);
-          var localMusicBridge=services.musicLocal||null;
+          var services=window.HalDoServices||{},localMusicBridge=services.musicLocal||null;
           var localMusicStatus=localMusicBridge&&typeof localMusicBridge.getStatus==='function'?localMusicBridge.getStatus():null;
           var localMusicUrl=localMusicBridge&&typeof localMusicBridge.getBaseUrl==='function'?localMusicBridge.getBaseUrl():'http://127.0.0.1:8787';
           var musicAiDiagChecked=!!(localMusicStatus&&localMusicStatus.checked);
@@ -1635,7 +1648,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         return '';
       }
       async function generateSongLyrics(){
-        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
+        var api=getMusicService('generateLyrics');
         if(typeof api?.generateLyrics!=='function'){say('Kein KI-Lyrics-Dienst verbunden. Dein eigener Liedtext bleibt bearbeitbar.');return;}
         var payload=songPayload(),status=root.querySelector('#hdms-song-status'),button=root.querySelector('#hdms-song-lyrics-generate');
         if(musicFormApprovalMissing(payload)){say('Bitte bestätige zuerst ausdrücklich den kulturellen Kontext dieser geschützten Form.');return;}
@@ -1670,7 +1683,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
         }finally{
            if(lyricsGenerationController===controller)lyricsGenerationController=null;
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-lyrics-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateLyrics!=='function'||!!(activeStatus&&activeStatus.lyricsReady===false);activeButton.textContent='✨ Liedtext mit KI schreiben';}
+            var activeButton=root.querySelector('#hdms-song-lyrics-generate'),activeApi=getMusicService('generateLyrics'),activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null;if(activeButton){activeButton.disabled=typeof activeApi?.generateLyrics!=='function'||!!(activeStatus&&activeStatus.lyricsReady===false);activeButton.textContent='✨ Liedtext mit KI schreiben';}
           }
         }
       }
@@ -1704,7 +1717,7 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
           setSongGenerationBanner(alreadyAborted?songGenerationCancelledMessage:'Eine Songgenerierung läuft bereits. Du kannst sie oben im Musikstudio abbrechen.',!alreadyAborted);
           return;
         }
-        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
+        var api=getMusicService('generateSong');
         if(typeof api?.generateSong!=='function'){say('Kein KI-Audio-Dienst verbunden. Es wurde keine Simulation gestartet.');return;}
         var payload=songPayload(),button=root.querySelector('#hdms-song-generate'),status=root.querySelector('#hdms-song-status');
         var providerStatus=typeof api.getStatus==='function'?api.getStatus():null;
@@ -1808,14 +1821,14 @@ out+='<label>Songdauer (Min:Sek)<select class="hdms-number" data-song-field="dur
             setSongGenerationBanner('',false);
           }
           if(!closed){
-            var activeButton=root.querySelector('#hdms-song-generate'),services=window.HalDoServices||{},activeApi=services.musicLocal||services.music,activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
+            var activeButton=root.querySelector('#hdms-song-generate'),activeApi=getMusicService('generateSong'),activeStatus=activeApi&&typeof activeApi.getStatus==='function'?activeApi.getStatus():null,activeDraft=state.songDraft||cleanSongDraft(null);if(activeButton){activeButton.disabled=!canGenerateSongAudio(activeApi,activeDraft,activeStatus);activeButton.title=songAudioReadinessMessage(activeApi,activeDraft,activeStatus);activeButton.textContent='🎵 Song-Audio generieren';}
           }
         }
       }
       function syncSongAudioGenerationControl(){
         var button=root.querySelector('#hdms-song-generate');
         if(!button)return;
-        var services=window.HalDoServices||{},api=services.musicLocal||services.music;
+        var api=getMusicService('generateSong');
         var status=api&&typeof api.getStatus==='function'?api.getStatus():null;
         var draft=state.songDraft||cleanSongDraft(null);
         var canGenerate=!audioGenerationController&&canGenerateSongAudio(api,draft,status);
