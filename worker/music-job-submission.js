@@ -192,7 +192,8 @@ function configuredBackend(env) {
   if (!env || !env.DB || typeof env.DB.prepare !== "function" ||
       !env.MEDIA_GENERATION_QUEUE || typeof env.MEDIA_GENERATION_QUEUE.send !== "function" ||
       !env.MEDIA_PRIVATE || typeof env.MEDIA_PRIVATE.put !== "function" ||
-      typeof env.MEDIA_PRIVATE.get !== "function") return null;
+      typeof env.MEDIA_PRIVATE.get !== "function" ||
+      env.HALDO_MEDIA_QUEUE_PIPELINE_READY !== "true") return null;
   const apiUrl = typeof env.ACE_STEP_API_URL === "string" ? env.ACE_STEP_API_URL.trim() : "";
   const apiKey = typeof env.ACE_STEP_API_KEY === "string" ? env.ACE_STEP_API_KEY.trim() : "";
   const modelId = typeof env.ACE_STEP_MODEL === "string" ? env.ACE_STEP_MODEL.trim() : "";
@@ -215,9 +216,17 @@ function configuredBackend(env) {
 }
 async function findExistingJob(db, tenantId, userId, idempotencyHash) {
   return db.prepare(
-    "SELECT job_id, status, model_id, estimated_cost_micros, currency_code, request_fingerprint " +
-    "FROM media_generation_jobs WHERE tenant_id = ? AND requested_by_user_id = ? " +
-    "AND app_id = ? AND idempotency_key_hash = ? LIMIT 1"
+    "SELECT j.job_id, j.status, j.model_id, j.estimated_cost_micros, " +
+    "j.currency_code, j.request_fingerprint " +
+    "FROM media_generation_jobs AS j " +
+    "INNER JOIN users AS u ON u.user_id = j.requested_by_user_id " +
+    "INNER JOIN tenants AS t ON t.tenant_id = j.tenant_id " +
+    "INNER JOIN tenant_memberships AS m ON m.tenant_id = j.tenant_id " +
+      "AND m.user_id = j.requested_by_user_id " +
+    "WHERE j.tenant_id = ? AND j.requested_by_user_id = ? " +
+      "AND j.app_id = ? AND j.idempotency_key_hash = ? " +
+      "AND u.account_status = 'active' AND t.tenant_status = 'active' " +
+      "AND m.membership_status = 'active' LIMIT 1"
   ).bind(tenantId, userId, APP_ID, idempotencyHash).first();
 }
 function existingJobResponse(job, fingerprint) {
@@ -306,12 +315,6 @@ export async function createMusicSongJob({
   if (!Number.isFinite(durationSeconds) || durationSeconds < 30 || durationSeconds > 600) {
     return json(400, { ok: false, code: "song_duration_out_of_range" });
   }
-  const needs5HzAddon = !song.lyrics && song.instrumental !== true &&
-    song.voice !== "instrumental";
-  if (needs5HzAddon && env.ACE_STEP_5HZ_ADDON_READY !== "true") {
-    return json(409, { ok: false, code: "ace_step_5hz_addon_not_ready" });
-  }
-
   const estimatedCostMicros = Math.ceil(durationSeconds * configured.costPerSecond);
   if (!Number.isSafeInteger(estimatedCostMicros) || estimatedCostMicros < 1 ||
       estimatedCostMicros > configured.dailyBudget) {
@@ -342,6 +345,12 @@ export async function createMusicSongJob({
     return json(503, { ok: false, code: "backend_unavailable" }, { "Retry-After": "60" });
   }
   if (existing) return existingJobResponse(existing, fingerprint);
+
+  const needs5HzAddon = !song.lyrics && song.instrumental !== true &&
+    song.voice !== "instrumental";
+  if (needs5HzAddon && env.ACE_STEP_5HZ_ADDON_READY !== "true") {
+    return json(409, { ok: false, code: "ace_step_5hz_addon_not_ready" });
+  }
 
   const now = Date.now();
   let connection;

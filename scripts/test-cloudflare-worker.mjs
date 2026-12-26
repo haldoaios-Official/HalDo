@@ -9,7 +9,6 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const atRoot = (...parts) => path.join(root, ...parts);
 
-const workerSource = await readFile(atRoot('worker/index.js'), 'utf8');
 const workerModule = await import(pathToFileURL(atRoot('worker/index.js')).href);
 const worker = workerModule.default;
 assert.equal(typeof worker?.fetch, 'function', 'Worker muss einen fetch-Handler exportieren.');

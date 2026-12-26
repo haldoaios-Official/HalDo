@@ -14,6 +14,7 @@ on:
       - 'scripts/test-media-job-submission.mjs'
       - 'docs/HALDO_ACE_STEP_PROVIDER_ADAPTER.md'
       - 'docs/HALDO_MEDIA_QUEUE_CONSUMER.md'
+      - 'docs/HALDO_MUSIC_JOB_SUBMISSION_API.md'
       - 'migrations/**'
       - 'index.html'
       - 'project-catalog.json'

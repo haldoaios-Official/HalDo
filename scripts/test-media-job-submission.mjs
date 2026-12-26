@@ -67,6 +67,7 @@ function configuredEnv(db = new FakeD1(), overrides = {}) {
     ACE_STEP_API_URL: "https://ace-step.example/",
     ACE_STEP_API_KEY: "server-only-test-secret",
     ACE_STEP_MODEL: MODEL,
+    HALDO_MEDIA_QUEUE_PIPELINE_READY: "true",
     HALDO_MEDIA_PAYLOAD_KEYRING: JSON.stringify({ v1: SECRET_KEY }),
     HALDO_MEDIA_PAYLOAD_ACTIVE_KEY_VERSION: "v1",
     HALDO_ACE_STEP_ESTIMATED_COST_PER_SECOND_MICROS: "10",
@@ -151,7 +152,8 @@ async function body(response) {
   const env = configuredEnv(db);
   const first = await submit(makeRequest(baseSong), env);
   assert.equal(first.status, 202);
-  const repeated = await submit(makeRequest(baseSong), env);
+  const reorderedSong = Object.fromEntries(Object.entries(baseSong).reverse());
+  const repeated = await submit(makeRequest(reorderedSong), env);
   assert.equal(repeated.status, 200);
   assert.equal((await body(repeated)).reused, true);
   assert.equal(db.insertCalls.length, 1);
@@ -198,6 +200,7 @@ async function body(response) {
     { HALDO_MEDIA_PAYLOAD_ACTIVE_KEY_VERSION: "missing" },
     { HALDO_ACE_STEP_ESTIMATED_COST_PER_SECOND_MICROS: "0" },
     { HALDO_MEDIA_TENANT_DAILY_BUDGET_MICROS: "0" },
+    { HALDO_MEDIA_QUEUE_PIPELINE_READY: "false" },
     { ACE_STEP_API_URL: "http://ace-step.example/" },
     { MEDIA_GENERATION_QUEUE: undefined },
     { MEDIA_PRIVATE: undefined }
