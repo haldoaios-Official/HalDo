@@ -59,7 +59,7 @@ Die aktive Implementierung ist \`HalDo/apps/music-studio-pro/music-studio-pro.js
 
 ### Noch offen im aktiven Musikstudio-Code auf main
 
-Die Mikrofonaufnahme ist inzwischen im kanonischen Audio-Dateien-Tab vorhanden: getUserMedia/MediaRecorder, ausdrückliche Nutzerfreigabe, Start/Stop/Verwerfen und lokale Übernahme nach IndexedDB. Es gelten weiterhin 20 MiB und maximal 180 Sekunden. Die Regression auf PR #264 hat den Browser-MediaRecorder-Ablauf geprüft.
+Die Mikrofonaufnahme ist inzwischen im kanonischen Audio-Dateien-Tab vorhanden: getUserMedia/MediaRecorder, ausdrückliche Nutzerfreigabe, Start/Stop/Verwerfen und lokale Übernahme nach IndexedDB. Es gelten weiterhin 20 MiB und maximal 600 Sekunden pro Audio-Asset. Der WAV-Mixdown wird bis zu 600 Sekunden in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf gerendert; die Regression auf PR #264 hat den Browser-MediaRecorder-Ablauf geprüft.
 
 Weiterhin nicht vorhanden sind:
 - Hardware-MIDI über navigator.requestMIDIAccess und MIDI-Dateiimport; aktuell ist MIDI-Export vorhanden.
@@ -194,7 +194,7 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 
 Die aktuellen offiziellen ACE-Step-1.5-Unterlagen wurden erneut geprüft. Die REST-API ist asynchron: POST /release_task gibt eine task_id zurück, POST /query_result meldet 0=queued/running, 1=succeeded und 2=failed, und erst bei Erfolg wird die Datei über GET /v1/audio geladen.
 
-Dokumentierte Parameter umfassen prompt, lyrics, thinking, vocal_language, audio_format, bpm und audio_duration. HalDos Browserparameter müssen im sicheren Backend übersetzt werden: language → vocal_language und durationSeconds → audio_duration. ACE-Step unterstützt laut API-Auskunft mehrere Audioformate, darunter MP3; HalDos aktueller Importweg bleibt dennoch auf 20 MiB und 180 Sekunden begrenzt.
+Dokumentierte Parameter umfassen prompt, lyrics, thinking, vocal_language, audio_format, bpm und audio_duration. HalDos Browserparameter müssen im sicheren Backend übersetzt werden: language → vocal_language und durationSeconds → audio_duration. ACE-Step unterstützt laut API-Auskunft mehrere Audioformate, darunter MP3; HalDos aktueller Importweg bleibt dennoch auf 20 MiB und 600 Sekunden pro Audio-Asset begrenzt. Der Browser-WAV-Mixdown unterstützt bis zu 600 Sekunden durch segmentweises Rendering.
 
 Die Installation nennt Python 3.11–3.12, mindestens 4 GB VRAM für DiT-only bzw. 6 GB für LLM+DiT sowie ungefähr 10 GB Speicher für Kernmodelle. Das XL-4B-DiT-Modell nennt mindestens 12 GB VRAM mit Offloading und 20 GB Empfehlung. Vor einer Modellwahl müssen die tatsächliche GPU, der nutzbare VRAM, RAM und freie Speicherkapazität des Zielsystems gemessen werden.
 
@@ -339,7 +339,7 @@ Der vorhandene Musikstudio-Code wurde erweitert, nicht durch eine zweite Musik-A
 
 - Der lokale Instrumentalentwurf ist weiterhin eine editierbare Acht-Takt-Skizze und erzeugt keine KI-Singstimme.
 - Ohne einen sicher verbundenen Musikprovider bleiben KI-Lyrics- und KI-Audio-Aufrufe gesperrt. Auswahlfelder für Sprache, Stimme, Stil und Instrumente beschreiben Produktionswünsche, aber garantieren keine entsprechende Audioausgabe.
-- Der browserbasierte WAV-Mixdown bleibt aus Speicherschutzgründen auf höchstens 180 Sekunden begrenzt. Ein vollständiger 10-Minuten-Mehrspur-Mixdown, Stems, echte KI-Vocals und eine professionelle Langform-DAW sind noch eigene Ausbaustufen.
+- Der browserbasierte WAV-Mixdown rendert bis zu 10 Minuten in 12-Sekunden-Segmenten mit 3,5 Sekunden Vorlauf. Die Pattern-/Arrangement-Timeline bleibt auf 64 Takte begrenzt; längere Audio-Clips können die Exportdauer erweitern. Stems, echte KI-Vocals und eine professionelle Langform-DAW sind weiterhin eigene Ausbaustufen.
 - Der 185-Sekunden-Test belegt Audio-Decodierung, lokale Speicherung, ZIP-Übertragung und Wiederherstellung – nicht die Qualität oder Existenz eines KI-Musikproviders.
 
 ## 12. A–Z-Produkt-Roadmap und verbindliche Freigabekriterien
