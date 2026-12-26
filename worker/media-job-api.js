@@ -16,6 +16,7 @@ const MAX_PROMPT_CHARS = 8000;
 const MAX_LYRICS_CHARS = 30000;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 const SESSION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._:-]{16,128}$/;
 const JOB_ID_PATTERN = /^job_[0-9a-f]{32}$/;
@@ -316,7 +317,12 @@ function providerConfiguration(env) {
   const dailyBudget = positiveInteger(env.HALDO_MEDIA_TENANT_DAILY_BUDGET_MICROS);
   const maxActiveJobs = positiveInteger(env.HALDO_MEDIA_TENANT_MAX_ACTIVE_JOBS, 50);
   const dailyJobLimit = positiveInteger(env.HALDO_MEDIA_TENANT_DAILY_JOB_LIMIT, 500);
-  if (!costPerSecond || !dailyBudget || !maxActiveJobs || !dailyJobLimit) return null;
+  const userJobLimitRaw = env.HALDO_MEDIA_USER_PER_MINUTE_JOB_LIMIT === undefined
+    ? "5"
+    : env.HALDO_MEDIA_USER_PER_MINUTE_JOB_LIMIT;
+  const maxUserJobsPerMinute = positiveInteger(userJobLimitRaw, 30);
+  if (!costPerSecond || !dailyBudget || !maxActiveJobs || !dailyJobLimit ||
+      !maxUserJobsPerMinute) return null;
 
   return {
     modelId,
@@ -324,7 +330,8 @@ function providerConfiguration(env) {
     costPerSecond,
     dailyBudget,
     maxActiveJobs,
-    dailyJobLimit
+    dailyJobLimit,
+    maxUserJobsPerMinute
   };
 }
 
@@ -583,7 +590,9 @@ export async function createMusicSongJob(request, url, env, dependencies) {
     "AND (SELECT COUNT(*) FROM media_generation_jobs WHERE tenant_id = ? " +
       "AND status IN ('queued','dispatching','running','cancel_requested')) < ? " +
     "AND (SELECT COUNT(*) FROM media_generation_jobs WHERE tenant_id = ? " +
-      "AND created_at_ms >= ? AND created_at_ms < ?) < ?";
+      "AND created_at_ms >= ? AND created_at_ms < ?) < ? " +
+    "AND (SELECT COUNT(*) FROM media_generation_jobs WHERE tenant_id = ? " +
+      "AND requested_by_user_id = ? AND created_at_ms >= ? AND created_at_ms <= ?) < ?";
 
   try {
     const inserted = await env.DB.prepare(insertSql).bind(
@@ -617,7 +626,12 @@ export async function createMusicSongJob(request, url, env, dependencies) {
       tenantId,
       dayStart,
       dayEnd,
-      configuration.dailyJobLimit
+      configuration.dailyJobLimit,
+      tenantId,
+      auth.session.user_id,
+      now - MINUTE_MS,
+      now,
+      configuration.maxUserJobsPerMinute
     ).run();
 
     if (!inserted || !inserted.meta || inserted.meta.changes !== 1) {
