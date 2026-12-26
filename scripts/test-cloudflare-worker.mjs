@@ -519,6 +519,32 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   assert.equal((await accountCall('/api/haldo/account/v1/tenants/tenant-one/extra', {
     db: validDb, cookie
   })).response.status, 404);
+
+  // Registration, login, verification, CSRF bootstrap, recovery and passkey
+  // issuance are not implemented yet. They must stay absent rather than
+  // presenting a fake success or falling through to a public asset.
+  const unimplementedIdentityRoutes = [
+    ['/register', 'POST'],
+    ['/login', 'POST'],
+    ['/email/verify', 'POST'],
+    ['/session/csrf', 'GET'],
+    ['/password/recovery', 'POST'],
+    ['/passkeys/login', 'POST']
+  ];
+  const d1CallsBeforeUnsupportedRoutes = validDb.calls.length;
+  for (const [route, method] of unimplementedIdentityRoutes) {
+    const unavailable = await accountCall('/api/haldo/account/v1' + route, {
+      db: validDb, cookie, method
+    });
+    assert.equal(unavailable.response.status, 404,
+      'Unimplemented identity route must remain absent: ' + method + ' ' + route);
+    assert.deepEqual(await unavailable.response.json(), {
+      ok: false, code: 'not_found'
+    });
+    assert.equal(unavailable.response.headers.get('set-cookie'), null);
+  }
+  assert.equal(validDb.calls.length, d1CallsBeforeUnsupportedRoutes,
+    'Unimplemented identity routes must not inspect or mutate D1.');
   assert.equal(assetRequests.length, 1,
     'Account API requests must never fall through to public static assets.');
 }
