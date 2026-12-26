@@ -190,7 +190,7 @@
         button.disabled = !canGenerateAiVideo();
         button.textContent = generatingVideo ? 'KI erstellt …' : '✨ KI-Video generieren';
         if(cancelButton)cancelButton.hidden=!generatingVideo;
-        if (generatingVideo) message.textContent = 'Der KI-Provider arbeitet. Der Clip wird erst nach Rückgabe und Browser-Decodierung importiert.';
+        if (generatingVideo) message.textContent = 'Produktionsauftrag wird vorbereitet. Der Clip wird erst nach Rückgabe und Browser-Decodierung importiert.';
         else if (!api) message.textContent = 'KI-Video-Dienst nicht verbunden. Die Generierung bleibt deaktiviert; HalDo zeigt keinen simulierten KI-Erfolg.';
         else if (!prompt) message.textContent = 'Beschreibe zuerst deine Szene.';
         else if (mode === 'image-to-video' && !image) message.textContent = 'Wähle ein Referenzbild für Bild-zu-Video.';
@@ -270,6 +270,7 @@
             signal:controller.signal
           };
           if (H.LiveProductionWorld) H.LiveProductionWorld.publish('video','generating',Object.assign({},task,{detail:mode + ' · ' + request.durationSeconds + ' Sekunden · ' + request.resolution}));
+          messageText('Der KI-Provider wurde tatsächlich aufgerufen. HalDo wartet auf fertige Video-Bytes und die Browser-Decodierung.');
           var result = await waitForAbortable(function(){return api.generateVideo(request);},controller.signal);
           if(result&&['queued','pending','waiting'].indexOf(String(result.status||'').toLowerCase())>=0){var queuedId=result.jobId||result.id||task.taskId;if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','queued',Object.assign({},task,{taskId:String(queuedId),detail:'Der Provider hat den Auftrag angenommen und in die Warteschlange gestellt. HalDo bietet für diesen Provider noch kein Status-Polling; ohne fertige Video-Bytes wird nichts importiert.'}));throw new Error('Der Provider hat nur einen Warteschlangen-Job zurückgegeben. Für diesen Provider ist noch kein Job-Polling angebunden; es wurden keine fertigen Video-Bytes geliefert.');}
           if (closed || controller.signal.aborted) return;
@@ -278,11 +279,24 @@
           if (clips.length >= MAX_CLIPS) throw new Error('Das Projekt hat während der Generierung die maximale Clip-Anzahl erreicht.');
           var clip = {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),name:file.name,start:0,end:0,duration:0,volume:1,muted:false};
           clip.sourceId = clip.id;
-          clips.push(clip);
-          selectedId = clip.id;
-          renderClips();
-          messageText('KI-Video erhalten. Browser-Decodierung und Timeline-Import laufen …');
-          await new Promise(function(resolve,reject){probeFile(file,clip,{onLoaded:function(loadedClip){if(closed){resolve();return;}messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: '+loadedClip.name);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','completed',Object.assign({},task,{detail:'KI-Video erfolgreich decodiert und in die Timeline übernommen: '+loadedClip.name}));resolve();},onError:function(errorText){var failedIndex=clips.indexOf(clip);if(failedIndex>=0)clips.splice(failedIndex,1);if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: '+errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText}));}reject(new Error(errorText));}});});
+          messageText('KI-Video erhalten. Browser-Decodierung läuft; die Timeline wird erst nach gültigen Metadaten verändert.');
+          await new Promise(function(resolve,reject){probeFile(file,clip,{onLoaded:function(loadedClip){
+            if(closed||controller.signal.aborted){
+              if(loadedClip.url){releaseObjectUrl(loadedClip.url);loadedClip.url=null;}
+              loadedClip.file=null;loadedClip.missing=true;
+              if(selectedId===loadedClip.id)selectedId=clips.length?clips[0].id:null;
+              reject(new Error('Die lokale Video-Anfrage wurde vor dem Timeline-Import abgebrochen.'));
+              return;
+            }
+            clips.push(loadedClip);selectedId=loadedClip.id;renderClips();persist();
+            messageText('KI-Video erstellt und als Clip in die Timeline eingefügt: '+loadedClip.name);
+            if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','completed',Object.assign({},task,{detail:'KI-Video erfolgreich decodiert und in die Timeline übernommen: '+loadedClip.name}));
+            resolve();
+          },onError:function(errorText){
+            if(selectedId===clip.id)selectedId=clips.length?clips[0].id:null;
+            if(!closed){persist();renderClips();messageText('KI-Video konnte nicht importiert werden: '+errorText);if(H.LiveProductionWorld)H.LiveProductionWorld.publish('video','failed',Object.assign({},task,{detail:'KI-Video konnte nicht decodiert oder importiert werden: '+errorText}));}
+            reject(new Error(errorText));
+          }});});
         } catch (error) {
           if(!closed&&controller.signal.aborted&&controller.__haldoUserCancelled){messageText('Lokale Video-Anfrage abgebrochen. Ein spätes Provider-Ergebnis wird verworfen.');}
           else if (!closed && !controller.signal.aborted) {
