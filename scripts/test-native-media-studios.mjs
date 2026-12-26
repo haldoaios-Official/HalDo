@@ -1038,6 +1038,12 @@ try {
     'Stopping the generated song must return the shared Living Avatar to idle.');
   pass('Music Studio: nur ein gespeicherter KI-Audio-Clip aktiviert den persönlichen Foto-Performer; Stopp setzt Avatar und Bühne auf bereit zurück.');
 
+  // The playback regression leaves the studio on the Sequencer tab. Open Song Studio
+  // explicitly before querying its Lyrics controls so the regression tests the resolver,
+  // not a hidden-tab locator.
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
+
   // The unified service may provide audio while the local bridge supplies only Lyrics.
   // This proves capability-level fallback instead of selecting one service globally.
   await page.evaluate(() => {
