@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30100
+      "size": 30193
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
