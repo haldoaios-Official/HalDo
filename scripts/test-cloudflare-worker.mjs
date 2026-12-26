@@ -486,6 +486,16 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     assert.equal(afterLogout.response.status, 401,
       'The revoked bearer cookie must no longer authorize tenant access.');
     assert.equal(logoutDb.calls.filter(call => call.sql.includes('FROM tenant_memberships AS m')).length, 0);
+
+    const replayLogout = await accountCall('/api/haldo/account/v1/session/logout', {
+      db: logoutDb, cookie, csrf: validCsrfToken, method: 'POST'
+    });
+    assert.equal(replayLogout.response.status, 401,
+      'A second logout with an already revoked session must not report a new success.');
+    assert.equal(replayLogout.response.headers.get('set-cookie'), null,
+      'A replayed logout must not issue another session-expiration success response.');
+    assert.equal(logoutDb.calls.filter(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')).length, 1,
+      'A replayed logout must not attempt a second session revocation.');
   }
 
   for (const invalidCsrf of [undefined, 'not-a-token', Buffer.alloc(32, 9).toString('base64url')]) {
