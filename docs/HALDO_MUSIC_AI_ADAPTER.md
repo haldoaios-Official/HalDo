@@ -102,7 +102,7 @@ Die ACE-Step-API dokumentiert unter anderem:
 - optionales use_format zur Verbesserung/Formatierung von Prompt/Lyrics;
 - optionale API-Key-Authentifizierung, die ausschließlich serverseitig konfiguriert werden darf.
 
-**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Browserimport akzeptiert maximal 600 Sekunden pro Audio-Asset und 20 MiB; der lokale WAV-Mixdown unterstützt bis zu 600 Sekunden durch segmentweises Rendering. Die Pattern-Timeline bleibt auf 64 Takte beschränkt; längere Audio-Clips können die Exportdauer erweitern. Längere oder größere ACE-Step-Ausgaben müssen serverseitig begrenzt oder vor Übergabe kontrolliert abgewiesen werden.
+**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Browserimport akzeptiert maximal 600 Sekunden pro Audio-Asset und 20 MiB; der lokale WAV-Mixdown unterstützt bis zu 600 Sekunden durch segmentweises Rendering. Die Pattern-Timeline unterstützt bis zu 600 Takte, wird in 32-Takt-Seiten angezeigt und ist bei jedem Tempo auf höchstens 10 Minuten begrenzt. Längere oder größere ACE-Step-Ausgaben müssen serverseitig begrenzt oder vor Übergabe kontrolliert abgewiesen werden.
 
 ### 4.3 Lyrics-Generierung und Stimme – keine falsche Gleichsetzung
 
