@@ -42,14 +42,15 @@ function createHarness({
               calls.push({ kind: 'all', sql, values });
               assert.match(sql, /media_generation_outbox/);
               assert.match(sql, /media_generation_jobs/);
-              const [dueAt, expiredAt, limit] = values;
+              const [dueAt, expiredAt, canDispatch, limit] = values;
               const results = state.events
                 .filter(event => {
-                  const due = (event.status === 'pending' && event.availableAt <= dueAt) ||
-                    (event.status === 'leased' && event.leaseExpiresAt <= expiredAt);
+                  const due = event.consumedAt === null &&
+                    ((event.status === 'pending' && event.availableAt <= dueAt) ||
+                     (event.status === 'leased' && event.leaseExpiresAt <= expiredAt));
                   const job = state.jobs[event.jobId];
                   const authorizedState = job &&
-                    ((event.eventType === 'dispatch' && job.status === 'queued') ||
+                    ((event.eventType === 'dispatch' && canDispatch === 1 && ['queued', 'running'].includes(job.status)) ||
                      (event.eventType === 'cancel' && job.status === 'cancel_requested'));
                   return due && authorizedState;
                 })
@@ -90,16 +91,18 @@ function createHarness({
               }
               if (sql.includes("SET status = 'leased'")) {
                 const [owner, leaseTokenHash, leaseExpiresAt, updatedAt,
-                  eventId, eventType, tenantId, userId, dueAt, expiredAt, expectedJobStatus] = values;
+                  eventId, eventType, tenantId, userId, dueAt, expiredAt, canDispatch] = values;
                 const event = state.events.find(item => item.eventId === eventId);
                 const job = event && state.jobs[event.jobId];
                 if (!event || !job ||
                     event.eventType !== eventType ||
                     event.tenantId !== tenantId ||
                     event.userId !== userId ||
+                    event.consumedAt !== null ||
                     !((event.status === 'pending' && event.availableAt <= dueAt) ||
                       (event.status === 'leased' && event.leaseExpiresAt <= expiredAt)) ||
-                    job.status !== expectedJobStatus ||
+                    (eventType === 'dispatch' && (!canDispatch || !['queued', 'running'].includes(job.status))) ||
+                    (eventType === 'cancel' && job.status !== 'cancel_requested') ||
                     leaseChanges !== 1) {
                   return { meta: { changes: 0 } };
                 }
@@ -178,12 +181,22 @@ function event({
     eventId, jobId, eventType, status, availableAt, leaseExpiresAt,
     deliveryAttempts, tenantId, userId, createdAt: now - 500,
     leaseOwner: null, leaseTokenHash: null, lastErrorCode: null,
-    finalizedAt: null, updatedAt: now - 500
+    finalizedAt: null, consumedAt: null, updatedAt: now - 500
   };
 }
 
 function envFor(harness) {
-  return { DB: harness.db, MEDIA_GENERATION_QUEUE: harness.queue };
+  return {
+    DB: harness.db,
+    MEDIA_GENERATION_QUEUE: harness.queue,
+    MEDIA_PRIVATE: {
+      async put() {},
+      async delete() {}
+    },
+    ACE_STEP_API_URL: "https://ace-step.test",
+    ACE_STEP_API_KEY: "test-secret",
+    HALDO_MEDIA_PAYLOAD_KEYRING: JSON.stringify({ v1: "test-keyring-value" })
+  };
 }
 
 // Missing bindings leave the dispatcher dormant and do not touch D1.
@@ -346,6 +359,39 @@ function envFor(harness) {
   assert.ok(pending.leaseExpiresAt <= now + 45_000);
 }
 
+// Cancellation-only queue delivery remains possible when provider keys, the
+// payload keyring or private output storage are unavailable.
+{
+  const dispatch = event({ eventId: 'event-needs-provider', jobId: 'job-needs-provider' });
+  const cancel = event({
+    eventId: 'event-cancel-without-provider',
+    jobId: 'job-needs-cancel',
+    eventType: 'cancel'
+  });
+  const harness = createHarness({
+    events: [dispatch, cancel],
+    jobs: {
+      'job-needs-provider': { status: 'queued' },
+      'job-needs-cancel': { status: 'cancel_requested' }
+    }
+  });
+  const restricted = envFor(harness);
+  delete restricted.MEDIA_PRIVATE;
+  delete restricted.ACE_STEP_API_URL;
+  delete restricted.ACE_STEP_API_KEY;
+  delete restricted.HALDO_MEDIA_PAYLOAD_KEYRING;
+  const result = await dispatchMediaOutbox(restricted, now);
+  assert.equal(result.delivered, 1);
+  assert.deepEqual(harness.messages, [{
+    event_id: 'event-cancel-without-provider',
+    job_id: 'job-needs-cancel',
+    event_type: 'cancel'
+  }]);
+  assert.equal(dispatch.status, 'pending');
+  assert.equal(cancel.status, 'delivered');
+}
+
+
 // The scheduled handler uses waitUntil and leaves behavior disabled without bindings.
 {
   let waited = null;
@@ -355,6 +401,43 @@ function envFor(harness) {
   assert.deepEqual(await waited, {
     ok: false, skipped: true, reason: 'database_not_configured'
   });
+}
+
+// A consumed dispatch event is never sent twice, even after its job lease is released.
+{
+  const consumed = event({ eventId: 'event-consumed', status: 'delivered' });
+  consumed.consumedAt = now - 1;
+  const harness = createHarness({
+    events: [consumed],
+    jobs: { 'job-0001': { status: 'running' } }
+  });
+  const result = await dispatchMediaOutbox(envFor(harness), now);
+  assert.equal(result.examined, 0);
+  assert.equal(harness.messages.length, 0);
+  assert.equal(consumed.status, 'delivered');
+}
+
+// If the Queue accepted an event and the consumer claimed it before the
+// dispatcher acknowledgement was persisted, recovery finalizes the expired
+// send lease as delivered instead of sending a duplicate.
+{
+  const consumedLease = event({
+    eventId: 'event-consumed-lease',
+    status: 'leased',
+    leaseExpiresAt: now - 1
+  });
+  consumedLease.consumedAt = now - 2;
+  consumedLease.leaseOwner = 'dispatcher-crashed';
+  consumedLease.leaseTokenHash = new Uint8Array(32).fill(7);
+  const harness = createHarness({
+    events: [consumedLease],
+    jobs: { 'job-0001': { status: 'running' } }
+  });
+  const result = await dispatchMediaOutbox(envFor(harness), now);
+  assert.equal(result.examined, 0);
+  assert.equal(harness.messages.length, 0);
+  assert.equal(consumedLease.status, 'delivered');
+  assert.equal(consumedLease.leaseTokenHash, null);
 }
 
 console.log('PASS D1 outbox dispatcher claims due events with an expiring conditional lease.');
