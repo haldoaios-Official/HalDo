@@ -143,6 +143,8 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  // Wait until the studio has completed its delayed first render and published provider readiness.
+  await musicRoot.locator('[data-hdms-ready="true"]').waitFor({state:'attached'});
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
   const initialMusicProviderState=await page.evaluate(()=>{
