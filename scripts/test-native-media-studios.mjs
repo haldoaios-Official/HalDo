@@ -1927,7 +1927,12 @@ try {
   await videoRoot.waitFor({state:'visible'});
   const videoWorld = videoRoot.locator('[data-live-production-world="video"]');
   await videoWorld.waitFor({state:'visible'});
-  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),'not-configured');
+  const initialVideoProviderConnected=await page.evaluate(()=>{
+    const api=window.HalDoServices&&window.HalDoServices.video;
+    return !!(api&&typeof api.generateVideo==='function');
+  });
+  assert.equal(await videoWorld.getAttribute('data-hldp-phase'),initialVideoProviderConnected?'ready':'not-configured',
+    'The Video Live Stage must reflect whether the native test harness has registered a real video capability.');
   assert.equal(await videoWorld.locator('[data-hldp-persona]').count(),6,'Video Live Stage must expose the same six shared HalDo identities.');
   assert.equal(await videoWorld.locator('[data-hldp-persona="cyborg"] img').getAttribute('src'),'assets/avatars/personal/haldo-three-quarter-profile.webp');
   const videoCyborgPhoto = videoWorld.locator('[data-hldp-role-card="cyborg"] img[data-avatar-photo]');
