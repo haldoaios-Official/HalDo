@@ -125,7 +125,15 @@ function createD1(job, options = {}) {
           calls.push({ kind: "all", sql, values: this.values });
           if (sql.includes("FROM media_generation_jobs") &&
               sql.includes("processing_lease_owner IS NOT NULL")) {
-            return { results: recoverRows.map(row => ({ ...row })) };
+            const selectStart = sql.indexOf("SELECT") + "SELECT".length;
+            const fromStart = sql.indexOf("FROM media_generation_jobs");
+            const selectedColumns = sql.slice(selectStart, fromStart)
+              .split(",").map(column => column.trim());
+            return {
+              results: recoverRows.map(row => Object.fromEntries(
+                selectedColumns.map(column => [column, row[column]])
+              ))
+            };
           }
           throw new Error("unexpected_all_query");
         },
@@ -650,6 +658,32 @@ function consumerOptions(provider, extra = {}) {
   });
   assert.equal(job.processing_lease_token_hash, null);
   assert.equal(harness.outbox.length, 1);
+}
+
+// Scheduled recovery can safely requeue a dispatch that never crossed the
+// provider-submit boundary. The D1 mock returns only columns present in SELECT,
+// so attempt_count/max_attempts must be explicitly fetched for this decision.
+{
+  const job = makeJob({
+    status: "dispatching",
+    attempt_count: 1,
+    processing_lease_owner: "crashed-worker",
+    processing_lease_token_hash: new Uint8Array(32).fill(9),
+    processing_lease_expires_at_ms: NOW - 1
+  });
+  const harness = createD1(job, { recoverRows: [{ ...job }] });
+  const result = await recoverExpiredMediaJobLeases({ DB: harness.db }, NOW, 10);
+  assert.deepEqual(result, {
+    ok: true, examined: 1, failedAmbiguousSubmits: 0, requeuedPolls: 1
+  });
+  assert.equal(job.status, "queued");
+  assert.equal(job.processing_lease_token_hash, null);
+  const recoverySelect = harness.calls.find(call =>
+    call.kind === "all" && call.sql.includes("processing_lease_owner IS NOT NULL")
+  );
+  assert.ok(recoverySelect);
+  assert.match(recoverySelect.sql, /\\battempt_count\\b/);
+  assert.match(recoverySelect.sql, /\\bmax_attempts\\b/);
 }
 
 // An expired dispatching lease is never blindly resubmitted after the provider
