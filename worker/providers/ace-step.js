@@ -15,6 +15,13 @@ const MAX_PROMPT_CHARS = 8000;
 const MAX_LYRICS_CHARS = 30000;
 const TASK_ID_PATTERN = /^[A-Za-z0-9._:-]{1,160}$/;
 
+const PROTECTED_CULTURAL_FORMS = new Map([
+  ["qewl", "Qewl / Qawl · sakrale Hymne"],
+  ["beyt", "Beyt · sakrale poetische Form"],
+  ["semah", "Semah"],
+  ["gnawa", "Gnawa"]
+]);
+
 const LANGUAGES = Object.freeze({
   de: { code: "de", label: "German" },
   en: { code: "en", label: "English" },
@@ -71,6 +78,29 @@ function labelOf(value) {
     return trimString(value.name || value.label || value.title || value.id, 180);
   }
   return "";
+}
+
+function culturalFormId(value) {
+  return value && typeof value === "object"
+    ? trimString(value.id, 120)
+    : trimString(value, 120);
+}
+
+function protectedFormIdForName(value) {
+  const candidate = trimString(value, 180).toLocaleLowerCase();
+  if (!candidate) return "";
+  for (const [id, name] of PROTECTED_CULTURAL_FORMS) {
+    if (candidate === id || candidate === name.toLocaleLowerCase()) return id;
+  }
+  return "";
+}
+
+export function isProtectedCulturalForm(value) {
+  return PROTECTED_CULTURAL_FORMS.has(culturalFormId(value));
+}
+
+export function getProtectedCulturalFormName(value) {
+  return PROTECTED_CULTURAL_FORMS.get(culturalFormId(value)) || "";
 }
 
 function normalizeInstruments(value) {
@@ -130,7 +160,30 @@ function buildAceStepPrompt(request) {
 }
 
 export function buildAceStepRequest(input) {
-  const request = input && typeof input === "object" ? input : {};
+  const rawRequest = input && typeof input === "object" ? input : {};
+  const formId = culturalFormId(rawRequest.regionalForm);
+  const profileFormId = culturalFormId(rawRequest.regionalFormProfile);
+  const requestedProtectedName = protectedFormIdForName(rawRequest.regionalFormName);
+  const profileProtectedName = protectedFormIdForName(
+    rawRequest.regionalFormProfile && rawRequest.regionalFormProfile.name
+  );
+
+  if (profileFormId && profileFormId !== formId) {
+    throw aceError("regional_form_profile_mismatch", 403);
+  }
+  if ((requestedProtectedName && requestedProtectedName !== formId) ||
+      (profileProtectedName && profileProtectedName !== formId)) {
+    throw aceError("protected_cultural_form_mismatch", 403);
+  }
+
+  const protectedName = getProtectedCulturalFormName(formId);
+  const request = protectedName
+    ? {
+        ...rawRequest,
+        regionalFormName: protectedName,
+        regionalFormProfile: { id: formId, name: protectedName }
+      }
+    : rawRequest;
   const prompt = buildAceStepPrompt(request);
   const lyrics = trimString(request.lyrics, MAX_LYRICS_CHARS);
   const languageKey = trimString(request.language || "en", 32).toLowerCase();
@@ -141,11 +194,9 @@ export function buildAceStepRequest(input) {
   const bpm = Number(request.bpm);
   const keyScale = trimString(request.keyScale || request.key_scale || "", 32);
   const timeSignature = normalizeTimeSignature(request.timeSignature || request.time_signature);
-  const approvalRequired = request.culturalReviewRequired === true;
+  const clientApprovalRequired = request.culturalReviewRequired === true;
   const approvedForm = trimString(request.culturalApprovalForm, 120);
-  const formId = request.regionalForm && typeof request.regionalForm === "object"
-    ? trimString(request.regionalForm.id, 120)
-    : trimString(request.regionalForm, 120);
+  const approvalRequired = clientApprovalRequired || isProtectedCulturalForm(formId);
 
   if (approvalRequired && (!formId || approvedForm !== formId)) {
     throw aceError("protected_cultural_form_approval_required", 403);
