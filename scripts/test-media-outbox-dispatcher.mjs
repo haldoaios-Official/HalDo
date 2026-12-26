@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { fileURLToPath } from 'node:url';
-import { readFile } from 'node:fs/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const workerSource = await readFile(new URL('../worker/index.js', import.meta.url), 'utf8');
-const workerModule = await import(
-  'data:text/javascript;base64,' + Buffer.from(workerSource, 'utf8').toString('base64')
-);
+const workerModule = await import(new URL('../worker/index.js', import.meta.url).href);
 const dispatchMediaOutbox = workerModule.dispatchMediaOutbox;
 const worker = workerModule.default;
 
