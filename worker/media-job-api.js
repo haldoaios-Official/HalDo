@@ -534,10 +534,10 @@ export async function createMusicSongJob(request, url, env, dependencies) {
     return fail(503, "backend_unavailable", { "Retry-After": "60" });
   }
 
-  // ACE-Step prompt-only sample mode depends on the separately installed 5Hz
-  // language-model add-on. Authored lyrics and instrumental requests use DiT
-  // and do not require that add-on. Treat readiness as an operator assertion:
-  // the flag must only be set after the model is installed and health-checked.
+  // ACE-Step prompt-only sample mode and explicit non-instrumental thinking
+  // require the separately installed 5Hz language-model add-on. Authored lyrics
+  // with thinking=false and instrumental requests remain on the DiT path.
+  // Readiness is an operator assertion, not automatic model detection.
   const needs5HzAddon = payload.instrumental !== true &&
     (payload.thinking === true || !payload.lyrics);
   if (needs5HzAddon && env.ACE_STEP_5HZ_ADDON_READY !== "true") {
