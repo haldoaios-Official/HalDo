@@ -1117,17 +1117,22 @@ try {
   });
   pass('Music Studio: ein echter localStorage-Quota-Fehler wird angezeigt und der letzte bestätigte Projektstand bleibt erhalten.');
 
-  const musicRootForCleanup=await musicRoot.elementHandle();
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  const cleanupClearButton=musicRoot.locator('#hdms-arrangement-clear');
+  await cleanupClearButton.waitFor({state:'visible'});
+  await page.waitForFunction(rootId=>{
+    const button=document.getElementById(rootId)?.querySelector('#hdms-arrangement-clear');
+    return button?.dataset.hdmsArrangementClearBound==='true';
+  },musicRootId,{timeout:5000});
+  const clearControlForCleanup=await cleanupClearButton.elementHandle();
+  assert.ok(clearControlForCleanup,'The arrangement clear control must exist before its window closes.');
   await page.locator('.win-pro[id="' + musicWindowId + '"] .wc-close').click();
   await musicRoot.waitFor({state:'detached'});
   await page.locator('.win-pro[id="' + musicWindowId + '"]').waitFor({state:'detached'});
-  const clearControlWasDetached=await musicRootForCleanup.evaluate(root=>{
-    const button=root.querySelector('#hdms-arrangement-clear');
-    return !root.isConnected&&!!button&&!button.isConnected;
-  });
+  const clearControlWasDetached=await clearControlForCleanup.evaluate(button=>!button.isConnected);
   assert.equal(clearControlWasDetached,true,
     'Closing the Music Studio must detach the directly bound arrangement-clear control with its window.');
-  await musicRootForCleanup.dispose();
+  await clearControlForCleanup.dispose();
   pass('Music Studio: das Fenster schließt; die direkt gebundene Arrangement-Aktion wird mit dem Fenster entfernt.');
 
   await page.setViewportSize({width:390,height:844});
