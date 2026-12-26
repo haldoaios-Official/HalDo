@@ -17,6 +17,20 @@ const MAX_LYRICS_CHARS = 30000;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
+const SUPPORTED_CREATION_MODES = new Set([
+  "auto", "description-to-song", "lyrics-to-song", "instrumental-first", "with-vocals"
+]);
+const SUPPORTED_PROFILES = new Set([
+  "auto", "ezidi-fusion", "pop-vocal", "cinematic", "electronic", "custom"
+]);
+const SUPPORTED_STRUCTURES = new Set([
+  "auto", "verse-chorus", "verse-chorus-bridge",
+  "instrumental-build", "cinematic-journey", "ambient-evolving"
+]);
+const SUPPORTED_EDIT_SECTIONS = new Set([
+  "full-song", "intro", "verse", "pre-chorus", "chorus",
+  "bridge", "solo", "break", "outro"
+]);
 const SESSION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._:-]{16,128}$/;
 const JOB_ID_PATTERN = /^job_[0-9a-f]{32}$/;
@@ -99,9 +113,34 @@ function normalizeMusicPayload(input) {
   if (input.instrumental !== undefined && typeof input.instrumental !== "boolean") {
     throw new TypeError("music_instrumental_flag_invalid");
   }
+  const creationMode = input.creationMode === undefined
+    ? "auto"
+    : copyText(input.creationMode, 48).toLowerCase();
+  const profile = input.profile === undefined
+    ? "auto"
+    : copyText(input.profile, 48).toLowerCase();
+  const structure = input.structure === undefined
+    ? "auto"
+    : copyText(input.structure, 48).toLowerCase();
+  const editSection = input.editSection === undefined
+    ? "full-song"
+    : copyText(input.editSection, 48).toLowerCase();
+  if (!SUPPORTED_CREATION_MODES.has(creationMode)) {
+    throw new TypeError("music_creation_mode_not_supported");
+  }
+  if (!SUPPORTED_PROFILES.has(profile) ||
+      !SUPPORTED_STRUCTURES.has(structure) ||
+      !SUPPORTED_EDIT_SECTIONS.has(editSection)) {
+    throw new TypeError("music_composition_option_invalid");
+  }
+  if (input.autoArrange !== undefined && typeof input.autoArrange !== "boolean") {
+    throw new TypeError("music_auto_arrange_flag_invalid");
+  }
+
   const prompt = copyText(input.prompt || "", MAX_PROMPT_CHARS);
   const lyrics = copyText(input.lyrics || "", MAX_LYRICS_CHARS);
-  const instrumental = input.instrumental === true || input.voice === "instrumental";
+  const instrumental = input.instrumental === true ||
+    input.voice === "instrumental" || creationMode === "instrumental-first";
   const durationSeconds = input.durationSeconds;
   if (!Number.isInteger(durationSeconds) || durationSeconds < 30 || durationSeconds > 600) {
     throw new TypeError("song_duration_out_of_range");
@@ -130,11 +169,15 @@ function normalizeMusicPayload(input) {
     lyrics,
     language,
     durationSeconds,
-    instrumental
+    instrumental,
+    creationMode,
+    profile,
+    structure,
+    editSection,
+    autoArrange: input.autoArrange !== false
   };
 
   const optionalTextFields = [
-    ["creationMode", 48],
     ["genre", 180],
     ["mood", 180],
     ["style", 180],

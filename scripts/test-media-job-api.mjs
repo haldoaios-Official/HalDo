@@ -112,6 +112,7 @@ class FakeD1 {
   }
 }
 
+let lastEncryptedPayload = null;
 const dependencies = {
   findActiveSession: async () => session,
   constantTimeBytesEqual(left, right) {
@@ -120,7 +121,10 @@ const dependencies = {
     return a.length === b.length && a.equals(b);
   },
   parseMediaPayloadKeyring: payloadCrypto.parseMediaPayloadKeyring,
-  encryptMediaRequestPayload: payloadCrypto.encryptMediaRequestPayload,
+  async encryptMediaRequestPayload(options) {
+    lastEncryptedPayload = JSON.parse(JSON.stringify(options.payload));
+    return payloadCrypto.encryptMediaRequestPayload(options);
+  },
   now: () => Date.UTC(2026, 11, 26, 12, 0, 0)
 };
 
@@ -178,6 +182,10 @@ function songBody(overrides = {}) {
     genre: "acoustic folk",
     mood: "hopeful",
     instrumentNames: ["daf", "tanbur"],
+    profile: "ezidi-fusion",
+    structure: "verse-chorus-bridge",
+    editSection: "chorus",
+    autoArrange: true,
     ...overrides
   };
 }
@@ -208,6 +216,11 @@ const idempotencyHeaders = {
   assert.equal(db.insertValues[5], "music.generate");
   assert.equal(db.insertValues[6], "ace-step-1.5");
   assert.equal(db.insertValues[16], 120000);
+  assert.equal(lastEncryptedPayload.creationMode, "auto");
+  assert.equal(lastEncryptedPayload.profile, "ezidi-fusion");
+  assert.equal(lastEncryptedPayload.structure, "verse-chorus-bridge");
+  assert.equal(lastEncryptedPayload.editSection, "chorus");
+  assert.equal(lastEncryptedPayload.autoArrange, true);
   assert.equal(db.insertValues.some(value =>
     typeof value === "string" && value.includes("hopeful acoustic song")
   ), false, "The plaintext prompt must never be bound to the D1 job insert.");
@@ -215,6 +228,27 @@ const idempotencyHeaders = {
   assert.ok(db.insertValues[13] instanceof Uint8Array);
   assert.ok(db.insertValues[14] instanceof Uint8Array);
   console.log("PASS authenticated submission encrypts prompts and creates a tenant-scoped queued job.");
+}
+
+// Unsupported composer modes are rejected before encryption or D1 insertion.
+{
+  const db = new FakeD1();
+  const response = await api.createMusicSongJob(
+    request(songPath, "POST", songBody({ creationMode: "hummed-melody" }), {
+      ...idempotencyHeaders,
+      "Idempotency-Key": "haldo-unsupported-mode-0001"
+    }),
+    new URL("https://haldo.example" + songPath),
+    makeEnv(db),
+    dependencies
+  );
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    code: "music_creation_mode_not_supported"
+  });
+  assert.equal(db.insertCount, 0);
+  console.log("PASS unsupported audio/MIDI/edit modes are rejected before an encrypted job is persisted.");
 }
 
 // 2. A repeated idempotency key returns the existing job, never a second insert.

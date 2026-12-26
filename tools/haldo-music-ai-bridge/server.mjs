@@ -476,7 +476,10 @@ export function createHalDoMusicBridgeServer(options = {}) {
         throw Object.assign(new Error('acestep_dit_model_not_ready'), { status: 503 });
       }
       const hasLyrics = !!safeString(input && input.lyrics, 30_000);
-      const instrumental = !!(input && (input.instrumental === true || input.voice === 'instrumental'));
+      const instrumental = !!(input && (
+        input.instrumental === true || input.voice === 'instrumental' ||
+        input.creationMode === 'instrumental-first'
+      ));
       const needsLanguageModel = !!(input && input.thinking === true) || (!hasLyrics && !instrumental);
       if (needsLanguageModel && !readiness.llmReady) {
         throw Object.assign(new Error('acestep_5hz_lm_not_initialized'), { status: 503 });

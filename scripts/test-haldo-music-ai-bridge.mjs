@@ -559,6 +559,24 @@ try {
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;
 
+  const releasesBeforeUnsupportedMode = aceReleaseCount;
+  const unsupportedModeResponse = await fetch(bridgeBase + '/api/music/songs', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: 'A melody hummed into the microphone',
+      durationSeconds: 42,
+      creationMode: 'hummed-melody'
+    })
+  });
+  assert.equal(unsupportedModeResponse.status, 422);
+  assert.deepEqual(await unsupportedModeResponse.json(), {
+    ok: false, code: 'ace_step_creation_mode_not_supported'
+  });
+  assert.equal(aceReleaseCount, releasesBeforeUnsupportedMode,
+    'An unsupported creation mode must be rejected before the ACE-Step provider receives a job.');
+  pass('Noch nicht implementierte Audio-/MIDI-/Edit-Modi werden vor dem ACE-Step-Aufruf klar abgewiesen.');
+
   const songResponse = await fetch(bridgeBase + '/api/music/songs', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },

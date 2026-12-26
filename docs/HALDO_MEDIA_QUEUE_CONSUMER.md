@@ -62,6 +62,12 @@ The repository still has no production D1 database binding, Queue binding/consum
 
 The session-authenticated Music job API groundwork is now implemented in `worker/media-job-api.js` and wired to the existing Worker route. It provides authenticated song submission, idempotency, encrypted request storage, tenant daily/active-job limits, job status and owner-scoped private MP3 retrieval. This is code and contract-test coverage only; it is not deployed or active. The remaining production gates are: a reviewed session issuer/login and CSRF bootstrap; a deliberate production D1 binding with reviewed migrations; Queue consumer and scheduled trigger bindings; private R2; payload-keyring and ACE-Step Worker Secrets including a trusted model allowlist; operational rate limiting and real cost reconciliation; Browser `window.HalDoServices.music` integration; and a live ACE-Step request plus private audio round-trip. No prompt or lyric is submitted by CI. Before live video generation, add and verify a video-specific provider adapter and output-validation/storage contract on this same shared job infrastructure.
 
+### Song-Composer capability boundary
+
+The current ACE-Step path accepts `auto`, `description-to-song`, `lyrics-to-song`, `instrumental-first` and `with-vocals`. The authenticated payload now preserves the selected production profile, requested song structure, focus section and automatic-arrangement preference; these are prompt-level creative directions, not proof that ACE-Step can reproduce a cultural form or edit an existing audio file.
+
+Modes that require an input recording or MIDI stream, one-track extraction, source-audio extension, karaoke separation, multi-variant output or replacement of an existing section remain unsupported. Examples include `hummed-melody`, `midi-notes`, `develop-existing`, `section-replace`, `style-variants`, `karaoke` and `extend-song`. They are rejected before a provider submission instead of being silently treated as ordinary text-to-music. Dedicated adapters and real media fixtures are required before those modes can be enabled.
+
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
 
 
