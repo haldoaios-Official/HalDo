@@ -145,7 +145,22 @@ try {
   await musicRoot.waitFor({state:'visible'});
   const musicWorld = musicRoot.locator('[data-live-production-world="music"]');
   await musicWorld.waitFor({state:'visible'});
-  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),'not-configured');
+  const initialMusicProviderState=await page.evaluate(()=>{
+    const services=window.HalDoServices||{};
+    const unified=services.music;
+    const local=services.musicLocal;
+    const api=unified&&unified!==local&&typeof unified.generateSong==='function'
+      ?unified
+      :local&&typeof local.generateSong==='function'?local
+      :unified&&typeof unified.generateSong==='function'?unified:null;
+    const status=api&&typeof api.getStatus==='function'?api.getStatus():null;
+    return {connected:!!api,audioReady:status?.audioReady};
+  });
+  const expectedInitialMusicPhase=!initialMusicProviderState.connected
+    ?'not-configured'
+    :initialMusicProviderState.audioReady===false?'unavailable':'ready';
+  assert.equal(await musicWorld.getAttribute('data-hldp-phase'),expectedInitialMusicPhase,
+    'The Music Live Stage must reflect the provider actually registered in this native test harness.');
   const musicPersonaButtons=musicWorld.locator('[data-hldp-persona]');
   assert.equal(await musicPersonaButtons.count(),6,'Music Live Stage must expose AI, KI, Jarvis, Cyborg, Robot and Hologramm.');
   const personaPhotoPaths={ai:'assets/avatars/personal/haldo-portrait.webp',ki:'assets/avatars/personal/haldo-side-profile.webp',jarvis:'assets/avatars/personal/haldo-selfie.webp',cyborg:'assets/avatars/personal/haldo-three-quarter-profile.webp',robot:'assets/avatars/personal/haldo-three-quarter-profile.webp',hologram:'assets/avatars/personal/haldo-portrait.webp'};
