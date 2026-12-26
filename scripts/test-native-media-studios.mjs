@@ -920,16 +920,24 @@ try {
     const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
     window.__haldoSongServiceCalls=[];
     const testMusicService={
+      kind:'test-cloud-job-service',
       async generateLyrics(payload){
-        window.__haldoSongServiceCalls.push({kind:'lyrics',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
+        window.__haldoSongServiceCalls.push({kind:'lyrics',provider:'unified',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
       },
       async generateSong(payload){
-        window.__haldoSongServiceCalls.push({kind:'audio',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
+        window.__haldoSongServiceCalls.push({kind:'audio',provider:'unified',payload,hasAbortSignal:!!(payload.signal&&typeof payload.signal.aborted==='boolean')});
         return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
       }
     };
-    window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:testMusicService,music:testMusicService});
+    const localFallbackService={
+      kind:'local-acestep-bridge',
+      getStatus(){return {checked:true,audioReady:true,llmReady:true,loadedLmModel:'acestep-5Hz-lm-0.6B',lyricsReady:true};},
+      async generateLyrics(){window.__haldoLocalFallbackCalls.push('lyrics');throw new Error('Der lokale Fallback darf bei verfügbarer unified capability nicht aufgerufen werden.');},
+      async generateSong(){window.__haldoLocalFallbackCalls.push('audio');throw new Error('Der lokale Fallback darf bei verfügbarer unified capability nicht aufgerufen werden.');}
+    };
+    window.__haldoLocalFallbackCalls=[];
+    window.HalDoServices=Object.assign({},window.HalDoServices||{},{musicLocal:localFallbackService,music:testMusicService});
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
@@ -992,6 +1000,10 @@ try {
     matchingGeneratedClip:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.some(clip=>clip.assetId===window.__haldoTestStore.get('music_studio_pro_v1').songDraft.lastGeneratedAudioAssetId)
   }));
   assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  assert.deepEqual(await page.evaluate(()=>window.__haldoLocalFallbackCalls),[],
+    'When the unified HalDo music service implements a capability, the local bridge must not shadow it.');
+  assert.deepEqual(await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>call.provider)),['unified','unified'],
+    'Both Lyrics and audio requests must use the unified music service when it provides those capabilities.');
   const providerSignalAudit=await page.evaluate(()=>window.__haldoSongServiceCalls.map(call=>({kind:call.kind,hasAbortSignal:call.hasAbortSignal,aborted:call.payload.signal.aborted})));
   assert.deepEqual(providerSignalAudit,[{kind:'lyrics',hasAbortSignal:true,aborted:false},{kind:'audio',hasAbortSignal:true,aborted:false}],
     'Both real Music Studio provider contracts must receive a live AbortSignal during generation.');
