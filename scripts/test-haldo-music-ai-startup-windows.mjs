@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,14 @@ assert.ok(major >= 22, 'The Windows starter requires Node.js 22 or newer.');
 function pass(message) {
   console.log('PASS ' + message);
 }
+
+const studioLauncherSource = readFileSync(launcher, 'utf8');
+assert.match(studioLauncherSource, /check-haldo-acestep-local-environment\\.mjs/);
+assert.match(studioLauncherSource, /--local-start-preflight/);
+assert.match(studioLauncherSource, /--backend/);
+assert.ok(studioLauncherSource.indexOf('--local-start-preflight') < studioLauncherSource.indexOf('Starte ACE-Step mit Backend'),
+  'Local model preflight must complete before either service console is opened.');
+pass('Studio launcher: read-only local model preflight is wired before service startup.');
 
 function run(overrides) {
   return spawnSync(commandProcessor, ['/d', '/c', 'call', launcher], {
