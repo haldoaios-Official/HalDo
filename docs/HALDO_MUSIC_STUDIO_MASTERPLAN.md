@@ -435,7 +435,7 @@ Musik- und Videostudio verwenden dieselbe Status- und Crew-Architektur. Der kano
 
 Das Musikstudio speichert die Künstleridentität im Projekt und verwendet die gemeinsame Foto-Bibliothek für die Bildauswahl. Der Künstlerprofil-Button öffnet die zentrale `H.LivingAvatar`-Engine mit der gewählten Rolle und dem ausgewählten Foto. Das Foto selbst wird dadurch nicht zu einem geriggten 3D-Kopf; Gesichts-Morphs, phonemgenaue Lippen-Synchronisation und ein personalisiertes 3D-Modell sind noch nicht nachgewiesen.
 
-## 12. Kulturübergreifender A–Z-Katalog im Song Composer – 24.12.2026
+## Nachtrag – Kulturübergreifender A–Z-Katalog im Song Composer – 24.12.2026
 
 **Implementierungszweig:** `feat/music-cultural-instrument-genre-catalog-20261224`
 
@@ -470,6 +470,6 @@ Der MIDI-Export schreibt jetzt GM-Program-Changes entsprechend dem aktiven Instr
 
 ## Opt-in-Nachweis einer echten lokalen KI-Audioausgabe – 27.12.2026
 
-`scripts/check-haldo-music-ai-generation.mjs` stellt einen lokalen Ende-zu-Ende-Smoke-Test bereit. Der Standardlauf prüft nur Bridge und geladenes DiT-Modell und sendet keinen Songauftrag. Erst `--confirm-generation` löst ausdrücklich einen einzelnen 30-Sekunden-Instrumentalauftrag aus (Dauer konfigurierbar von 30 bis 600 Sekunden). Der Test spricht ausschließlich die Loopback-Bridge, verwendet den vorhandenen ACE-Step-Adapter und decodiert die vollständige MP3-Antwort vor dem Speichern zwingend mit FFmpeg; FFprobe prüft ergänzend die tatsächliche Dauer. Die decodierte Dauer wird mit der Providerangabe abgeglichen. Ohne FFmpeg/FFprobe oder bei Decoder-/Dauerfehlern wird keine Ausgabedatei geschrieben.
+`scripts/check-haldo-music-ai-generation.mjs` stellt einen lokalen Ende-zu-Ende-Smoke-Test bereit. Der Standardlauf prüft nur Bridge und geladenes DiT-Modell und sendet keinen Songauftrag. Erst `--confirm-generation` löst ausdrücklich einen einzelnen 30-Sekunden-Instrumentalauftrag aus (Dauer konfigurierbar von 30 bis 600 Sekunden). Der Test spricht ausschließlich die Loopback-Bridge, verwendet den vorhandenen ACE-Step-Adapter und decodiert die vollständige MP3-Antwort vor dem Speichern zwingend mit FFmpeg; FFprobe prüft ergänzend die tatsächliche Dauer. Die dekodierte Dauer wird sowohl mit der Providerangabe als auch mit der ursprünglich angeforderten Songlänge abgeglichen (10-%-Toleranz, mindestens 2 Sekunden). Der Erfolgsbericht nennt angeforderte und dekodierte Dauer getrennt. Die lokale Generierungsregression umfasst 20 Szenarien. Ohne FFmpeg/FFprobe oder bei Decoder-/Dauerfehlern wird keine Ausgabedatei geschrieben.
 
 Der CI-Test verwendet ausschließlich einen lokalen Mock-Bridge-Server und beweist nur die Sicherheit und das Verhalten des Diagnosewerkzeugs. Eine tatsächliche Modellgenerierung bleibt bis zum erfolgreichen Lauf auf dem Nutzergerät offen. Ein erfolgreicher Instrumental-Smoke-Test ist noch keine Abnahme von KI-Gesang, Sprache/Dialekt, authentischen regionalen Instrumenten, Mehrspur-Stems oder menschlicher Hörqualität.

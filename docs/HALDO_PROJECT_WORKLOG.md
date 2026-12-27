@@ -1051,3 +1051,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 - Die README enthielt den Abschnitt `Kurdische Gesangssprachen` zweimal mit identischem Inhalt. Der zweite identische Abschnitt wurde entfernt; der fachliche Hinweis zu ACE-Steps Sprachunterstützung bleibt vollständig erhalten.
 - Die Überschriftensuche bestätigt jetzt, dass dieser Abschnitt nur einmal vorkommt. Die Bytegröße der README wurde im Project Catalog neu synchronisiert.
+### Musik-Masterplan nummeriert den nachträglich ergänzten A–Z-Katalog jetzt als datierten Nachtrag – 28.12.2026
+
+- Der Masterplan enthielt nach Abschnitt 14 einen später eingefügten Abschnitt mit der Nummer 12. Die Nummer wurde entfernt und durch die klare Kennzeichnung `Nachtrag` ersetzt; der Inhalt blieb erhalten.
+- Der abschließende Opt-in-Audioabschnitt wurde an den aktuellen Smoke-Test angepasst: FFprobe-Dauer wird gegen Providerangabe und angeforderte Songlänge geprüft; die CLI zeigt angeforderte und dekodierte Dauer separat; 20 lokale Regression-Szenarien.
+- Masterplan und Worklog wurden im Project Catalog bytegenau synchronisiert. Die Korrektur ändert keine produktive Musikgenerierungslogik.
