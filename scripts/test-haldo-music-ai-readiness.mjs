@@ -113,7 +113,7 @@ const serverUnavailable = buildReadinessReport({
   aceStep: null
 }, 'http://127.0.0.1:8787/health', 503);
 assert.equal(serverUnavailable.audio.status, 'server_unavailable');
-assert.ok(serverUnavailable.recommendations.some(item => /start-haldo-music-studio\\.bat.*Checkpoints, PyTorch-Build und RAM/.test(item)));
+assert.ok(serverUnavailable.recommendations.some(item => /start-haldo-music-studio\.bat.*Checkpoints, PyTorch-Build und RAM/.test(item)));
 pass('Ein nicht erreichbarer ACE-Step-API-Server wird als server_unavailable erkannt und löst nur nach vorheriger Checkpoint-/GPU-/RAM-Prüfung eine lokale Startempfehlung aus.');
 
 const lyricsOnly = buildReadinessReport({
@@ -130,7 +130,7 @@ const lyricsOnly = buildReadinessReport({
 assert.equal(lyricsOnly.lyrics.ready, true);
 assert.equal(lyricsOnly.audio.ready, false);
 assert.equal(lyricsOnly.audio.status, 'server_unavailable');
-assert.ok(lyricsOnly.recommendations.some(item => /start-haldo-music-studio\\.bat.*Checkpoints, PyTorch-Build und RAM/.test(item)));
+assert.ok(lyricsOnly.recommendations.some(item => /start-haldo-music-studio\.bat.*Checkpoints, PyTorch-Build und RAM/.test(item)));
 pass('Ein verbundener Lyrics-Dienst bleibt separat bereit; der nicht erreichbare ACE-Step-Audio-Server wird dennoch korrekt erkannt.');
 
 let remoteRequestCalled = false;
