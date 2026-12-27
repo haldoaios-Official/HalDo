@@ -23,6 +23,10 @@ assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5',
 assert.equal(parseArguments(['--help']).help, true);
 assert.throws(() => parseArguments(['--unknown']), /unknown_argument/);
 assert.throws(() => parseArguments(['--ace-home', '']), /unknown_argument/);
+const preflightArgs = parseArguments(['--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\AI\\ACE-Step 1.5\\.venv\\Scripts\\python.exe', '--local-start-preflight', '--backend', 'cuda']);
+assert.equal(preflightArgs.localStartPreflight, true);
+assert.equal(preflightArgs.backend, 'cuda');
+assert.throws(() => parseArguments(['--local-start-preflight']), /backend_required/);
 console.log('PASS CLI options support quoted paths, JSON and safe help; unknown options fail closed.');
 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'haldo-acestep-local-check-'));
