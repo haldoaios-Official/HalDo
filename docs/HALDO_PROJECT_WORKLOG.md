@@ -913,3 +913,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
   `node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --python "C:\AI\ACE-Step-1.5\.venv\Scripts\python.exe"`
 - Die Media-Studio-CI führt Syntaxprüfung und vier lokale Regressionstest-Gruppen gegen temporäre Dateien und einen Loopback-Fixture-Server aus. Sie startet kein ACE-Step-Modell und sendet keinen Songauftrag.
 
+### Diagnose-Regression: synthetische Speicher-Fixture korrigiert – 27.12.2026
+
+- Der erste CI-Lauf der neuen Nur-Lese-Diagnose fand einen Fehler ausschließlich in der Test-Fixture: eine 32-Byte-Modellattrappe wurde mit 1 GiB freiem RAM verglichen, sodass der erwartete „freier RAM kleiner als Checkpoint“-Blocker korrekt nicht erschien.
+- Der Test verwendet jetzt 16 Byte synthetischen freien RAM bei unveränderter 32-Byte-Fixture. Die Produktionslogik bleibt unverändert; die Regression prüft weiterhin den echten Größenvergleich und lockert keine Readiness- oder Sicherheitsbedingung.
+
