@@ -74,6 +74,12 @@ Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Pytho
 
 ## Windows starten
 
+### Sicherer Vorabcheck vor lokalem Modellstart
+
+\`start-haldo-music-studio.bat\` führt vor dem Öffnen der ACE-Step- und Bridge-Konsolen eine lokale Nur-Lese-Prüfung aus. Der lokale Start wird blockiert, wenn keine bekannten Modellgewichtungsdateien gefunden werden, PyTorch als CPU-only-Build erkannt wird oder der freie Arbeitsspeicher kleiner als die größte gefundene Checkpoint-Datei ist. Der API-Key wird dabei nicht gelesen. Mit \`ACE_STEP_PYTHON\` kann ein abweichender Python-Interpreter explizit angegeben werden; Standard ist \`%ACE_STEP_HOME%\\.venv\\Scripts\\python.exe\`.
+
+Der Checkpoint-/RAM-Vergleich ist nur eine konservative Untergrenze und kein Beweis für ausreichenden GPU-VRAM oder ein verfügbares CUDA-/ROCm-Gerät. Selbst bei bestandenem Vorabcheck muss der gestartete ACE-Step-Server die echte Modellbereitschaft über den HalDo-Healthcheck bestätigen. Fehlen Gewichte oder ein passendes GPU-PyTorch-Build, verwende stattdessen den vorbereiteten HTTPS-Remote-GPU-Pfad weiter unten. Die Prüfung startet selbst weder Dienste noch Modell, lädt keine Dateien und sendet keinen Songauftrag.
+
 ACE-Step-Server (Terminal 1):
 
 1. ACE-Step 1.5 separat gemäß der [offiziellen Installationsanleitung](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) installieren. Die offizielle Windows-Version stellt getrennte API-Starter für NVIDIA CUDA (`start_api_server.bat`) und AMD ROCm (`start_api_server_rocm.bat`) bereit.
