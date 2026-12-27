@@ -13,11 +13,14 @@ const MAX_REPORTED_FILES = 20;
 const DEFAULT_PORT_TIMEOUT_MS = 900;
 
 export function parseArguments(argv = []) {
-  const result = { json: false, aceHome: '', python: '', help: false };
+  const result = { json: false, aceHome: '', python: '', help: false, localStartPreflight: false, backend: '' };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === '--json') result.json = true;
     else if (value === '--help' || value === '-h') result.help = true;
+    else if (value === '--local-start-preflight') result.localStartPreflight = true;
+    else if (value === '--backend' && argv[index + 1]) result.backend = String(argv[++index]).trim().toLowerCase();
+    else if (value.startsWith('--backend=')) result.backend = value.slice('--backend='.length).trim().toLowerCase();
     else if (value === '--ace-home' && argv[index + 1]) result.aceHome = argv[++index];
     else if (value.startsWith('--ace-home=')) result.aceHome = value.slice('--ace-home='.length);
     else if (value === '--python' && argv[index + 1]) result.python = argv[++index];
@@ -26,6 +29,8 @@ export function parseArguments(argv = []) {
   }
   if (result.aceHome && !result.aceHome.trim()) throw new Error('empty_ace_home');
   if (result.python && !result.python.trim()) throw new Error('empty_python_path');
+  if (result.backend && !['cuda', 'rocm'].includes(result.backend)) throw new Error('invalid_backend');
+  if (result.localStartPreflight && !result.backend) throw new Error('backend_required');
   return result;
 }
 
@@ -249,6 +254,44 @@ export function buildLocalEnvironmentReport(input) {
   };
 }
 
+export function evaluateLocalStartPreflight(report, backend) {
+  const selectedBackend = String(backend || '').trim().toLowerCase();
+  const python = report?.aceStep?.python || {};
+  const blockers = [];
+
+  if (!['cuda', 'rocm'].includes(selectedBackend)) {
+    blockers.push('Für den lokalen Modellstart muss ein unterstütztes GPU-Backend (cuda oder rocm) ausgewählt sein.');
+  }
+  if (!report?.aceStep?.homeExists) {
+    blockers.push('ACE_STEP_HOME wurde nicht gefunden; der lokale Modellstart ist gesperrt.');
+  }
+  if (!python.available || !python.torchInstalled) {
+    blockers.push('PyTorch-Metadaten konnten in der ACE-Step-Python-Umgebung nicht bestätigt werden.');
+  }
+  if (python.torchCpuBuild) {
+    blockers.push('Die erkannte PyTorch-Installation ist ein CPU-Build. Der lokale CUDA-/ROCm-Starter benötigt ein passendes GPU-PyTorch-Build.');
+  }
+
+  const checkpointCount = Number(report?.aceStep?.checkpointFileCount || 0);
+  const largestCheckpointBytes = Number(report?.aceStep?.largestCheckpointFileBytes || 0);
+  const freeRamBytes = Number(report?.hardware?.freeRamBytes || 0);
+  if (!checkpointCount || !largestCheckpointBytes) {
+    blockers.push('Es wurde kein lokaler Modell-Checkpoint gefunden. Der Starter lädt keine Modellgewichte automatisch nach.');
+  } else if (freeRamBytes < largestCheckpointBytes) {
+    blockers.push('Der freie RAM ist kleiner als die größte Modell-Datei. Ein lokaler Modellstart wird vorsorglich blockiert.');
+  }
+
+  return {
+    ok: blockers.length === 0,
+    backend: selectedBackend,
+    blockers,
+    warnings: [
+      'Dieser Vorabcheck prüft nur offensichtliche Voraussetzungen und ist keine Zusage ausreichenden GPU-VRAMs oder erfolgreicher ACE-Step-Inferenz.',
+      'Die tatsächliche CUDA-/ROCm-Geräteverfügbarkeit muss der ACE-Step-Server beim Start weiterhin selbst bestätigen.'
+    ]
+  };
+}
+
 export function formatReport(report) {
   const yesNo = value => value ? 'erreichbar' : 'nicht erreichbar';
   const lines = [
@@ -322,8 +365,10 @@ export async function main(argv = process.argv.slice(2), environment = process.e
     process.stdout.write([
       'Nutzung:',
       '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--json]',
+      '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> --local-start-preflight --backend <cuda|rocm>',
       '',
       'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
+      'Der optionale lokale Start-Vorabcheck blockiert fehlende Checkpoints, CPU-only-PyTorch und RAM unter Checkpoint-Dateigröße.',
       'Startet weder ACE-Step noch ein Modell. Es wird kein Download, Songauftrag oder externer Netzwerkzugriff ausgeführt.',
       'API-Schlüssel werden nicht gelesen oder ausgegeben.',
       ''
@@ -334,6 +379,20 @@ export async function main(argv = process.argv.slice(2), environment = process.e
     aceHome: args.aceHome || environment.ACE_STEP_HOME,
     python: args.python
   });
+  if (args.localStartPreflight) {
+    const localStartPreflight = evaluateLocalStartPreflight(report, args.backend);
+    if (args.json) {
+      process.stdout.write(JSON.stringify({ ...report, localStartPreflight }, null, 2) + '\n');
+    } else {
+      const lines = [formatReport(report), '', localStartPreflight.ok
+        ? 'Lokaler Modellstart: offensichtliche Vorbedingungen erfüllt.'
+        : 'LOKALER MODELLSTART BLOCKIERT:'];
+      localStartPreflight.blockers.forEach((value, index) => lines.push((index + 1) + '. ' + value));
+      localStartPreflight.warnings.forEach(value => lines.push('Hinweis: ' + value));
+      process.stdout.write(lines.join('\n') + '\n');
+    }
+    return localStartPreflight.ok ? 0 : 1;
+  }
   process.stdout.write(args.json ? JSON.stringify(report, null, 2) + '\n' : formatReport(report) + '\n');
   return 0;
 }
