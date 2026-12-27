@@ -835,6 +835,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 ### RunPod-HTTPS-Proxy und GPU-Pilotpfad geprüft – 27.12.2026
 
+- RunPod-Secret-Injektion wurde anhand der offiziellen Credentials-/Environment-Variables-Dokumentation präzisiert: Secret-Name mit `RUNPOD_SECRET_`-Präfix, Pod-Variable `ACESTEP_API_KEY={{ RUNPOD_SECRET_HALDO_ACESTEP_KEY }}`. Keine Secrets im Klartext in Git oder Image hinterlegen.
+
+
 - Die RunPod-Dokumentation zum HTTP-Port-Proxy wurde geprüft: Ein Pod-Port wird über eine HTTPS-Origin der Form `https://<POD_ID>-<INTERNAL_PORT>.proxy.runpod.net` erreichbar; der Anbieter terminiert TLS automatisch.
 - RunPod weist ausdrücklich darauf hin, dass diese Proxy-URLs öffentlich erreichbar sind und einzelne HTTP-Anfragen einem 100-Sekunden-Limit unterliegen. Eine geheime Pod-ID ist keine Zugriffskontrolle. Deshalb muss ACE-Step `ACESTEP_API_KEY` als Bearer-Token serverseitig erzwingen; ausschließlich Port 8001 wird exponiert, Gradio 7860 bleibt privat.
 - Der HalDo-Providerpfad wurde im PR-Head nochmals im Quellcode geprüft: `POST /release_task` liefert eine Task-ID; `POST /query_result` fragt den Fortschritt ab; `GET /v1/audio` lädt erst nach abgeschlossenem Auftrag das Ergebnis. Damit blockiert HalDo den Proxy nicht mit einem minutenlangen einzelnen Generierungsaufruf. Die Eignung des konkreten RunPod-Proxy-Endpunkts ist dennoch erst durch einen echten Ende-zu-Ende-Test belegt.
