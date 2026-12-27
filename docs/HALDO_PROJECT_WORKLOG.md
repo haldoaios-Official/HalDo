@@ -865,3 +865,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Ungültige Werte werden abgewiesen, statt durch die Node-Bridge still auf einen anderen Port begrenzt zu werden. Die Validierungsanzeige und der tatsächliche Listener verwenden damit denselben normalisierten Port.
 - Windows-Regressionen decken den Standardport, einen benutzerdefinierten gültigen Port sowie `80`, `65536` und einen nichtnumerischen Wert ab. Die Prüfungen laufen im nicht-startenden `-ValidateOnly`-Modus und geben den Testschlüssel nicht aus.
 - Kein Server wurde gestartet, keine Zugangsdaten gespeichert, kein Songauftrag gesendet und keine GPU-Miete ausgelöst.
+
+
+### Windows-Remote-Launcher-Regression stabilisiert – 27.12.2026
+
+- Die GitHub-Actions-Protokolle auf dem vorherigen PR-Head zeigten: Der erste nicht-interaktive PowerShell-Preflight war erfolgreich; der zweite unmittelbar gestartete Node-Prozess scheiterte mit `Die angegebene Node.js-Datei konnte nicht gestartet werden.`. Der Fehler lag vor der eigentlichen Port-Assertion.
+- Die Reihenfolge wurde deshalb geändert: HTTPS-Origin und Bridge-Port werden zuerst validiert; bei `-ValidateOnly` wird das Vorhandensein des API-Schlüssels ebenfalls vor dem Node-Aufruf geprüft. Ein ungültiger Port oder fehlender Schlüssel startet keinen Node-Prozess und löst keine interaktive Geheimnisabfrage aus.
+- Der positive Windows-Regressionsfall prüft jetzt einen benutzerdefinierten Port `9021` mit genau einem Node-Aufruf. Der Standardport `8787` wird separat gegen den Startervertrag geprüft. Negative Fälle umfassen `80`, `65536`, einen nichtnumerischen Wert, fehlenden Schlüssel, HTTP und eine URL mit Pfad.
+- Die Änderung ist im bestehenden PR-Branch; `main` bleibt unberührt. Eine erfolgreiche CI-Abnahme des neuen Heads ist noch erforderlich.
