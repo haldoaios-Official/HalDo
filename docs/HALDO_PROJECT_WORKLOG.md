@@ -920,3 +920,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 - Sicherheitsfeinschliff am Python-Preflight: Er prüft das ACE-Step-Paket nun über Verzeichnis-/Dateimetadaten und verwendet ausschließlich `importlib.metadata`; es werden keine ACE-Step-Module oder PyTorch-Module importiert. `PYTHONDONTWRITEBYTECODE=1` verhindert Python-Bytecode-Schreibvorgänge für den Diagnose-Unterprozess.
 
+### Windows-Nur-Leseprüfung: lokale ACE-Step-Blocker bestätigt – 27.12.2026
+
+- Der Nutzer hat die neue Diagnose auf dem Windows-Testsystem im Verzeichnis `HalDo-PR406-Test` ausgeführt. `node --check scripts/check-haldo-acestep-local-environment.mjs` lief ohne Syntaxfehler; der Diagnoseaufruf wurde mit ACE-Step-Pfad `C:\AI\ACE-Step-1.5` und dem zugehörigen Python-Interpreter gestartet.
+- Die Diagnose fand ACE_STEP_HOME, Python 3.12.10, PyTorch 2.7.1+cpu und den ACE-Step-API-Code.
+- Ergebnis des Checkpoint-Scans: **0 Dateien, 0,00 GiB**. Freier Arbeitsspeicher: **1,35 GiB von 7,85 GiB**.
+- HalDo-Bridge auf 127.0.0.1:8787: erreichbar. ACE-Step-API auf 127.0.0.1:8001: nicht erreichbar.
+- **Bewertung:** Die lokale Bridge läuft, aber auf den geprüften Checkpoint-Pfaden liegt kein Modellgewicht und es gibt keinen erreichbaren ACE-Step-API-Server. Eine lokale ACE-Step-Inferenz oder Songgenerierung ist damit weiterhin nicht möglich. Das installierte Python-/PyTorch-Paket und auffindbarer API-Code allein belegen keine Modellbereitschaft.
+- **Sicherheitsgrenze eingehalten:** Die Prüfung las nur lokale Datei-/Metadaten und testete die beiden Loopback-Ports. Sie startete kein Modell, lud keine Dateien herunter, sendete keinen Songauftrag und gab keine API-Schlüssel aus.
+- Das verwendete Node.js v27.0.0-alpha.0.1.1 führte sowohl die Syntaxprüfung als auch das Diagnoseprogramm ohne sichtbaren Laufzeitfehler aus. Dies ist ein erfolgreicher Lauf der Nur-Lese-Diagnose, ausdrücklich kein Nachweis einer produktiven Musikgenerierung.
+
