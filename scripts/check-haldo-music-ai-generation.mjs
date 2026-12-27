@@ -94,11 +94,36 @@ async function readBoundedAudio(response) {
   return Buffer.concat(chunks, size);
 }
 
-function probeAudioFile(filePath, command = 'ffprobe') {
-  if (command === false || command === null || command === '') {
-    return { status: 'skipped', durationSeconds: null, reason: 'decoder_check_disabled' };
+function verifyAudioFile(filePath, decoderCommand = 'ffmpeg', probeCommand = 'ffprobe') {
+  if (!decoderCommand || !probeCommand) {
+    return { status: 'unavailable', durationSeconds: null, reason: 'audio_decoder_tools_required' };
   }
-  const result = spawnSync(command, [
+
+  // FFprobe inspects stream/container metadata; FFmpeg performs the actual
+  // full-file decode. Both must succeed before the output path is written.
+  const decoded = spawnSync(decoderCommand, [
+    '-nostdin',
+    '-hide_banner',
+    '-v', 'error',
+    '-xerror',
+    '-err_detect', 'explode',
+    '-i', filePath,
+    '-f', 'null',
+    '-'
+  ], {
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 120_000,
+    maxBuffer: 128 * 1024
+  });
+  if (decoded.error && decoded.error.code === 'ENOENT') {
+    return { status: 'unavailable', durationSeconds: null, reason: 'ffmpeg_decoder_not_found' };
+  }
+  if (decoded.error || decoded.status !== 0) {
+    return { status: 'failed', durationSeconds: null, reason: 'ffmpeg_full_decode_failed' };
+  }
+
+  const probed = spawnSync(probeCommand, [
     '-v', 'error',
     '-show_entries', 'format=duration',
     '-of', 'default=noprint_wrappers=1:nokey=1',
@@ -109,17 +134,17 @@ function probeAudioFile(filePath, command = 'ffprobe') {
     timeout: 20_000,
     maxBuffer: 128 * 1024
   });
-  if (result.error && result.error.code === 'ENOENT') {
+  if (probed.error && probed.error.code === 'ENOENT') {
     return { status: 'unavailable', durationSeconds: null, reason: 'ffprobe_not_found' };
   }
-  if (result.error || result.status !== 0) {
-    return { status: 'failed', durationSeconds: null, reason: 'ffprobe_decode_failed' };
+  if (probed.error || probed.status !== 0) {
+    return { status: 'failed', durationSeconds: null, reason: 'ffprobe_duration_check_failed' };
   }
-  const durationSeconds = Number(String(result.stdout || '').trim());
+  const durationSeconds = Number(String(probed.stdout || '').trim());
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
     return { status: 'failed', durationSeconds: null, reason: 'ffprobe_duration_invalid' };
   }
-  return { status: 'passed', durationSeconds, reason: null };
+  return { status: 'passed', durationSeconds, decoder: 'ffmpeg', durationProbe: 'ffprobe', reason: null };
 }
 
 export async function runGenerationSmokeTest(options = {}) {
@@ -292,17 +317,18 @@ export async function runGenerationSmokeTest(options = {}) {
     verificationDirectory = await mkdtemp(join(tmpdir(), 'haldo-music-ai-verify-'));
     const verificationPath = join(verificationDirectory, 'response.mp3');
     await writeFile(verificationPath, bytes, { flag: 'wx' });
-    const probe = probeAudioFile(
+    const probe = verifyAudioFile(
       verificationPath,
+      options.decoderCommand === undefined ? 'ffmpeg' : options.decoderCommand,
       options.probeCommand === undefined ? 'ffprobe' : options.probeCommand
     );
     if (probe.status !== 'passed') {
       return {
         exitCode: 1,
         stage: 'decode',
-        code: probe.status === 'unavailable'
-          ? 'ffprobe_required_for_audio_verification'
-          : safeCode(probe.reason, 'ffprobe_decode_failed'),
+        code: safeCode(probe.reason, probe.status === 'unavailable'
+          ? 'audio_decoder_tools_required'
+          : 'audio_full_decode_failed'),
         byteLength: bytes.length,
         provider,
         durationSeconds: actualDurationSeconds,
