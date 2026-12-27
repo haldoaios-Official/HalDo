@@ -930,3 +930,17 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - **Sicherheitsgrenze eingehalten:** Die Prüfung las nur lokale Datei-/Metadaten und testete die beiden Loopback-Ports. Sie startete kein Modell, lud keine Dateien herunter, sendete keinen Songauftrag und gab keine API-Schlüssel aus.
 - Das verwendete Node.js v27.0.0-alpha.0.1.1 führte sowohl die Syntaxprüfung als auch das Diagnoseprogramm ohne sichtbaren Laufzeitfehler aus. Dies ist ein erfolgreicher Lauf der Nur-Lese-Diagnose, ausdrücklich kein Nachweis einer produktiven Musikgenerierung.
 
+### PR #406: vollständige Pflicht-CI auf dem Dokumentationsstand erfolgreich – 27.12.2026
+
+- Nach Aufnahme des lokalen Windows-Diagnoseergebnisses wurden die sieben Pflicht-Workflows erneut vollständig ausgeführt. Alle sieben Jobs sind mit `success` abgeschlossen; kein Workflow und kein Job meldete einen fehlgeschlagenen Schritt.
+- Media Studios: Run [52172544887](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544887), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: Run [52172544852](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544852), **103/103** Schritte.
+- Visual Assets: Run [52172544835](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544835), **8/8** Schritte.
+- Experience System: Run [52172544861](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544861), **14/14** Schritte.
+- Windows Music AI Startup: Run [52172544858](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544858), **12/12** Schritte.
+- Shared Control Contract: Run [52172544834](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544834), **10/10** Schritte.
+- Cloudflare Worker Foundation: Run [52172544988](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544988), **18/18** Schritte.
+- Zusammen sind damit **195/195** beobachtete Workflow-Schritte erfolgreich. Die Browser-/Mock-/Vertrags- und Windows-Starter-Tests sind grün; sie ersetzen ausdrücklich keine echte ACE-Step-Modellinferenz.
+- Der vom Nutzer ausgeführte lokale Read-only-Scan bestätigt weiterhin: ACE-Step-Code vorhanden, aber 0 Modell-Checkpoint-Dateien, 1,35 GiB freier RAM, HalDo-Bridge-Port 8787 erreichbar und ACE-Step-API-Port 8001 nicht erreichbar. Es fand kein lokaler Modellstart und kein Songauftrag statt.
+- PR #406 bleibt offen und ungemergt. `main` wurde nicht verändert. Die Freigabe für echte Musikgenerierung bleibt an einen tatsächlich geladenen DiT-Provider und einen echten MP3-Ende-zu-Ende-Nachweis gebunden.
+
