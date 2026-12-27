@@ -1042,3 +1042,8 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die formatierte Erfolgsausgabe ist als reine Funktion testbar. Die Regression prüft beide Dauerangaben sowie die bestätigten FFmpeg-/FFprobe-Nachweise.
 - Die Generierungsregression umfasst jetzt **20 Szenarien**. Die README beschreibt zusätzlich die Prüfung gegen die ursprünglich angeforderte Songlänge und den getrennten Erfolgsbericht.
 - Dies verbessert Transparenz und Testbarkeit, ändert aber nichts an der Freigabegrenze: Mock-Audio ist keine echte ACE-Step-Inferenz oder Hörabnahme.
+### Regression-Korrektur: FFprobe-Dauerformat wird mit Ziffern statt Literal-Backslashes geprüft – 28.12.2026
+
+- Bei der abschließenden Quellprüfung des Erfolgsbericht-Tests wurde ein zu stark maskierter Regex entdeckt. Er hätte Backslashes im Text gesucht statt die formatierte Dezimaldauer zu erkennen.
+- Die Assertion prüft jetzt die tatsächliche Ziffern-/Dezimaldarstellung der FFprobe-Dauer. Die Generierungslogik bleibt unverändert.
+- Der korrigierte Test muss im neuen Commit zusammen mit allen sieben Pflicht-Workflows erneut erfolgreich laufen.

@@ -222,7 +222,7 @@ try {
   assert.ok(successOutput.includes('Angeforderte Dauer: 30 Sekunden'));
   assert.ok(successOutput.includes('Dekodierte Dauer: ' + generated.durationSeconds + ' Sekunden'));
   assert.match(successOutput, /FFmpeg: vollständige Audio-Decodierung erfolgreich/);
-  assert.match(successOutput, /FFprobe: tatsächliche Dauer \\d+\\.\\d{2} Sekunden/);
+  assert.match(successOutput, /FFprobe: tatsächliche Dauer \d+\.\d{2} Sekunden/);
   assert.equal(state.generationCount, 1);
   assert.equal(state.lastRequest.instrumental, true);
   assert.equal(state.lastRequest.voice, 'instrumental');
