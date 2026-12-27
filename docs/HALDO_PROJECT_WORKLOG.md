@@ -802,3 +802,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Das Wissenschafts-Tastenfeld erhält eine eigene `=`-Taste für die History; beide Rechner-Modi verwenden dieselbe SafeMath-Engine und jeweils fenstergebundene Handler.
 - Chromium-Verträge prüfen Standard- und Wissenschaftsmodus, `sin(0)`, `√(81)`, `π`, Prozent, History, Code-Injection-Abweisung und die Isolation zweier gleichzeitig geöffneter Rechnerfenster.
 - A–Z-Triage-Quellenlinien, Dokumentationsverweise, Projekt-Worklog und bytegenauer Projektkatalog werden mit dem aktuellen Main-Stand synchronisiert. Keine neue Registry-ID und keine zweite Rechner-App.
+
+
+### Opt-in-Smoke-Test für echte lokale KI-Musikgenerierung – 27.12.2026
+
+- `scripts/check-haldo-music-ai-generation.mjs` prüft zunächst nur die lokale Loopback-Bridge und den tatsächlich geladenen ACE-Step-DiT-Zustand. Ohne explizites `--confirm-generation` wird kein Songauftrag gesendet.
+- Mit expliziter Bestätigung sendet das Werkzeug einen Instrumentalauftrag ohne Lyrics und ohne 5Hz-Sample-Modus. Standarddauer 30 Sekunden; die Providergrenze von 30 bis 600 Sekunden wird vor dem Auftrag validiert.
+- Die Antwort muss als MP3 von ACE-Step 1.5 gekennzeichnet sein, die erwartete CORS-Origin enthalten, eine gültige Dauer und eine begrenzte Dateigröße haben sowie eine MP3-/ID3-Signatur besitzen. Erst dann wird sie lokal gespeichert. Vorhandene Dateien werden ohne `--overwrite` nicht ersetzt.
+- FFprobe wird automatisch verwendet, wenn es installiert ist, um die gespeicherte Datei zusätzlich zu decodieren. Ohne FFprobe wird die fehlende Decoderprüfung ausdrücklich gemeldet.
+- `scripts/test-haldo-music-ai-generation.mjs` prüft den Standardlauf ohne Generierung, Modell-nicht-bereit, Remote-Host-Abweisung, Dauergrenzen, Dateischutz, echte MP3-Response-Verarbeitung, Overwrite-Bestätigung und negative Response-Fälle gegen einen lokalen Mock-Bridge-Server.
+- Die Media-Studio-CI führt Syntax- und Mock-Regressionen aus. Sie startet kein reales ACE-Step-Modell und kann keine echte Audioausgabe auf dem Zielgerät behaupten. Diese bleibt erst nach explizitem lokalem Lauf und manueller Hörprüfung nachgewiesen.
