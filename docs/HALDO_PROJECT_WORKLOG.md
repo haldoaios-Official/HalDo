@@ -903,3 +903,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Regression prüft beide Fälle: kein erreichbarer ACE-Step-Server ohne Lyrics-Dienst sowie ein separat bereitstehender Lyrics-Dienst bei weiterhin nicht erreichbarem ACE-Step-Audio-Server. Lyrics-Bereitschaft schaltet die Musikgenerierung ausdrücklich nicht frei.
 - Es wird kein Provider kontaktiert, kein Modell geladen und kein Song generiert. Die Änderung verfeinert nur die lokale Diagnose und bleibt fail-closed.
 
+### Read-only ACE-Step-Lokaldiagnose ergänzt – 27.12.2026
+
+- Neue Kommandozeilenprüfung `scripts/check-haldo-acestep-local-environment.mjs`: fasst ACE_STEP_HOME, Python-/PyTorch-Metadaten, bekannte Checkpoint-Pfade, Dateigrößen, freien RAM und die beiden IPv4-Loopback-Ports 8787/8001 in einem Bericht zusammen.
+- Der Test importiert PyTorch nicht und lädt kein Modell. Er liest lediglich Paketmetadaten über Python `importlib.metadata` und sucht nach bekannten Checkpoint-Dateiendungen. Die Python-Unterumgebung wird auf unkritische Systemvariablen beschränkt; Provider-/API-Schlüssel werden nicht an den Kindprozess übergeben.
+- Netzwerkprüfung bleibt ausschließlich bei `127.0.0.1:8787` und `127.0.0.1:8001`. Keine externen Requests, Downloads, Serverstarts, Generierungsaufträge oder Dateischreibvorgänge (abgesehen von temporären Test-Fixtures im Testlauf).
+- Erkennt ein Checkpoint-Scan eine Modell-Datei, deren Dateigröße den aktuell freien RAM übersteigt, wird ein zusätzlicher Blocker ausgegeben. Dieser Vergleich ist nur eine konservative Untergrenze und ausdrücklich keine Aussage, dass mehr RAM für das Modell ausreicht.
+- Aufruf für den bekannten Installationspfad:
+  `node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\\AI\\ACE-Step-1.5" --python "C:\\AI\\ACE-Step-1.5\\.venv\\Scripts\\python.exe"`
+- Die Media-Studio-CI führt Syntaxprüfung und vier lokale Regressionstest-Gruppen gegen temporäre Dateien und einen Loopback-Fixture-Server aus. Sie startet kein ACE-Step-Modell und sendet keinen Songauftrag.
+
