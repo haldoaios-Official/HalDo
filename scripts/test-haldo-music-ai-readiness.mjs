@@ -113,8 +113,8 @@ const serverUnavailable = buildReadinessReport({
   aceStep: null
 }, 'http://127.0.0.1:8787/health', 503);
 assert.equal(serverUnavailable.audio.status, 'server_unavailable');
-assert.ok(serverUnavailable.recommendations.some(item => /ACE-Step zuerst starten/.test(item)));
-pass('Eine erreichbare Bridge mit nicht erreichbarem ACE-Step-API-Server wird explizit als server_unavailable angezeigt.');
+assert.ok(serverUnavailable.recommendations.some(item => /Modell-Checkpoints.*GPU- und RAM-Anforderungen/.test(item)));
+pass('Ein nicht erreichbarer ACE-Step-API-Server wird als server_unavailable erkannt und löst nur nach vorheriger Checkpoint-/GPU-/RAM-Prüfung eine lokale Startempfehlung aus.');
 
 const lyricsOnly = buildReadinessReport({
   ok: true,
@@ -130,7 +130,7 @@ const lyricsOnly = buildReadinessReport({
 assert.equal(lyricsOnly.lyrics.ready, true);
 assert.equal(lyricsOnly.audio.ready, false);
 assert.equal(lyricsOnly.audio.status, 'server_unavailable');
-assert.ok(lyricsOnly.recommendations.some(item => /ACE-Step zuerst starten/.test(item)));
+assert.ok(lyricsOnly.recommendations.some(item => /Modell-Checkpoints.*GPU- und RAM-Anforderungen/.test(item)));
 pass('Ein verbundener Lyrics-Dienst bleibt separat bereit; der nicht erreichbare ACE-Step-Audio-Server wird dennoch korrekt erkannt.');
 
 let remoteRequestCalled = false;
