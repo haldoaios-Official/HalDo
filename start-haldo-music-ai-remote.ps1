@@ -26,10 +26,10 @@ try {
 
     $apiUri = $null
     if (-not [System.Uri]::TryCreate($endpoint.Trim(), [System.UriKind]::Absolute, [ref]$apiUri)) {
-        throw 'Die ACE_STEP_API_URL ist keine gültige absolute URL.'
+        throw 'Die ACE_STEP_API_URL ist keine gueltige absolute URL.'
     }
     if ($apiUri.Scheme -ne 'https') {
-        throw 'Remote ACE-Step benötigt HTTPS. Unverschlüsseltes HTTP wird nicht akzeptiert.'
+        throw 'Remote ACE-Step benoetigt HTTPS. Unverschluesseltes HTTP wird nicht akzeptiert.'
     }
     if ($apiUri.UserInfo -or $apiUri.AbsolutePath -ne '/' -or $apiUri.Query -or $apiUri.Fragment) {
         throw 'Bitte nur die HTTPS-Origin ohne Benutzername, Passwort, Pfad, Query oder Fragment angeben.'
@@ -41,11 +41,11 @@ try {
     }
     if ([string]::IsNullOrWhiteSpace($apiKey)) {
         if ($ValidateOnly) {
-            throw 'Für die nicht-interaktive Vorprüfung muss ACE_STEP_API_KEY als Prozess-Umgebungsvariable gesetzt sein.'
+            throw 'Fuer die nicht-interaktive Vorpruefung muss ACE_STEP_API_KEY als Prozess-Umgebungsvariable gesetzt sein.'
         }
-        $secureApiKey = Read-Host 'ACE-Step API-Schlüssel (Eingabe bleibt verdeckt)' -AsSecureString
+        $secureApiKey = Read-Host 'ACE-Step API-Schluessel (Eingabe bleibt verdeckt)' -AsSecureString
         if ($secureApiKey.Length -lt 1) {
-            throw 'Der API-Schlüssel darf nicht leer sein.'
+            throw 'Der API-Schluessel darf nicht leer sein.'
         }
         $apiKeyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureApiKey)
         $apiKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($apiKeyPointer)
@@ -59,7 +59,7 @@ try {
         }
     }
     if ([string]::IsNullOrWhiteSpace($nodePath) -or -not (Test-Path -LiteralPath $nodePath -PathType Leaf)) {
-        throw 'Node.js wurde nicht gefunden. Setze HALDO_NODE_EXE auf eine gültige node.exe-Datei.'
+        throw 'Node.js wurde nicht gefunden. Setze HALDO_NODE_EXE auf eine gueltige node.exe-Datei.'
     }
 
     $nodeVersion = (& $nodePath -p 'process.versions.node' 2>$null | Select-Object -First 1)
@@ -69,12 +69,12 @@ try {
     $nodeMajorText = ([string]$nodeVersion).Trim().Split('.')[0]
     $nodeMajor = 0
     if (-not [int]::TryParse($nodeMajorText, [ref]$nodeMajor) -or $nodeMajor -lt 22) {
-        throw 'HalDo benötigt Node.js 22 oder neuer.'
+        throw 'HalDo benoetigt Node.js 22 oder neuer.'
     }
 
     $origin = $apiUri.GetLeftPart([System.UriPartial]::Authority)
     if ($ValidateOnly) {
-        Write-Output ('PASS: Remote-HTTPS-Origin und Node.js {0} sind gültig. Der API-Schlüssel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim())
+        Write-Output ('PASS: Remote-HTTPS-Origin und Node.js {0} sind gueltig. Der API-Schluessel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim())
     }
     else {
         $env:ACE_STEP_API_URL = $origin
@@ -87,8 +87,8 @@ try {
         Write-Host 'HalDo Music AI Bridge - Remote GPU'
         Write-Host ('ACE-Step HTTPS-Origin: {0}' -f $origin)
         Write-Host ('Bridge: http://127.0.0.1:{0}' -f $env:HALDO_MUSIC_BRIDGE_PORT)
-        Write-Host 'Der API-Schlüssel bleibt in der Prozessumgebung und wird nicht in Dateien oder Startargumente geschrieben.'
-        Write-Host 'Dieses Fenster offen lassen, solange die Bridge benötigt wird.'
+        Write-Host 'Der API-Schluessel bleibt in der Prozessumgebung und wird nicht in Dateien oder Startargumente geschrieben.'
+        Write-Host 'Dieses Fenster offen lassen, solange die Bridge benoetigt wird.'
         Write-Host ''
 
         & $nodePath $bridgeEntry
