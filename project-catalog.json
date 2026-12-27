@@ -6814,7 +6814,7 @@
       "type": "Node.js-Vertragstest",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 11257
+      "size": 12081
     },
     {
       "path": "scripts/test-haldo-music-ai-readiness.mjs",
