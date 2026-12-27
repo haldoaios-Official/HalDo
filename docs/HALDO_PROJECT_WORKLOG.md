@@ -918,3 +918,5 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der erste CI-Lauf der neuen Nur-Lese-Diagnose fand einen Fehler ausschließlich in der Test-Fixture: eine 32-Byte-Modellattrappe wurde mit 1 GiB freiem RAM verglichen, sodass der erwartete „freier RAM kleiner als Checkpoint“-Blocker korrekt nicht erschien.
 - Der Test verwendet jetzt 16 Byte synthetischen freien RAM bei unveränderter 32-Byte-Fixture. Die Produktionslogik bleibt unverändert; die Regression prüft weiterhin den echten Größenvergleich und lockert keine Readiness- oder Sicherheitsbedingung.
 
+- Sicherheitsfeinschliff am Python-Preflight: Er prüft das ACE-Step-Paket nun über Verzeichnis-/Dateimetadaten und verwendet ausschließlich `importlib.metadata`; es werden keine ACE-Step-Module oder PyTorch-Module importiert. `PYTHONDONTWRITEBYTECODE=1` verhindert Python-Bytecode-Schreibvorgänge für den Diagnose-Unterprozess.
+
