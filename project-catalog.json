@@ -6352,7 +6352,7 @@
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 18346
+      "size": 18347
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6814,7 +6814,7 @@
       "type": "Node.js-Vertragstest",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 11181
+      "size": 11270
     },
     {
       "path": "scripts/test-haldo-music-ai-readiness.mjs",
