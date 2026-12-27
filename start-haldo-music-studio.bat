@@ -85,6 +85,18 @@ if /i "%HALDO_MUSIC_STARTER_VALIDATE_ONLY%"=="1" (
 )
 
 echo.
+if not defined ACE_STEP_PYTHON set "ACE_STEP_PYTHON=%ACE_STEP_HOME%\.venv\Scripts\python.exe"
+echo.
+echo [HalDo] Pruefe lokale Modellvoraussetzungen (Nur-Lese-Pruefung) ...
+"%NODE_EXE%" scripts\check-haldo-acestep-local-environment.mjs --ace-home "%ACE_STEP_HOME%" --python "%ACE_STEP_PYTHON%" --local-start-preflight --backend "%ACE_STEP_BACKEND%"
+if errorlevel 1 (
+  echo.
+  echo [HalDo] Lokaler ACE-Step-Start wurde sicherheitshalber blockiert.
+  echo Fehlende Checkpoints, CPU-only-PyTorch oder zu wenig RAM erkannt.
+  echo Nutze einen kompatiblen HTTPS-GPU-Endpunkt und den Remote-Starter, statt das lokale Modell auf Verdacht zu starten.
+  exit /b 6
+)
+
 echo [HalDo] Starte ACE-Step mit Backend %ACE_STEP_BACKEND% ...
 start "ACE-Step 1.5 API" "%ComSpec%" /k ""%~dp0start-acestep-ai.bat""
 if errorlevel 1 (
