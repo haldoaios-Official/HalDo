@@ -52,6 +52,8 @@ on:
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-haldo-music-ai-bridge.mjs'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-acestep-local-environment.mjs'
+      - 'scripts/check-haldo-acestep-local-environment.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/check-haldo-music-ai-generation.mjs'
       - 'scripts/test-haldo-music-ai-generation.mjs'
