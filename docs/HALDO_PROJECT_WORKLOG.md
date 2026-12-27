@@ -951,3 +951,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Beide Regressionen (ACE-Step-Server nicht erreichbar und Lyrics-Dienst verfügbar bei nicht erreichbarem Audio-Server) prüfen die neue Sicherheitsanweisung.
 - Die Änderung startet weiterhin keinen Server, lädt keine Modelle und sendet keine Generierungsanfrage. Sie ändert ausschließlich die Handlungsanweisung des Readiness-Berichts.
 
+### Projektkatalog-Prüfung: Readiness-Skriptgröße nach Sicherheitskorrektur synchronisiert – 27.12.2026
+
+- Der erneute Visual-Assets-/Projektinventar-Workflow erkannte, dass der neue Inhalt von `scripts/check-haldo-music-ai-readiness.mjs` im Projektkatalog noch mit der vorherigen Bytegröße geführt wurde.
+- GitHub Actions wies konkret **12.819** katalogisierte gegenüber **12.961** tatsächlichen UTF-8-Bytes aus. Die Datei selbst und ihr Test waren vorhanden; es handelte sich um einen veralteten Katalogwert.
+- Der Katalog wird auf die tatsächliche Dateigröße des Readiness-Skripts und die aktuelle Worklog-Größe aktualisiert. Danach muss der Inventar-Workflow erneut vollständig grün durchlaufen.
+
