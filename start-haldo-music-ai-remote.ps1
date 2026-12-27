@@ -35,6 +35,27 @@ try {
         throw 'Bitte nur die HTTPS-Origin ohne Benutzername, Passwort, Pfad, Query oder Fragment angeben.'
     }
 
+    $nodePath = $env:HALDO_NODE_EXE
+    if ([string]::IsNullOrWhiteSpace($nodePath)) {
+        $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $nodeCommand) {
+            $nodePath = $nodeCommand.Source
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($nodePath) -or -not (Test-Path -LiteralPath $nodePath -PathType Leaf)) {
+        throw 'Node.js wurde nicht gefunden. Setze HALDO_NODE_EXE auf eine gueltige node.exe-Datei.'
+    }
+
+    $nodeVersion = (& $nodePath -p 'process.versions.node' 2>$null | Select-Object -First 1)
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$nodeVersion)) {
+        throw 'Die angegebene Node.js-Datei konnte nicht gestartet werden.'
+    }
+    $nodeMajorText = ([string]$nodeVersion).Trim().Split('.')[0]
+    $nodeMajor = 0
+    if (-not [int]::TryParse($nodeMajorText, [ref]$nodeMajor) -or $nodeMajor -lt 22) {
+        throw 'HalDo benoetigt Node.js 22 oder neuer.'
+    }
+
     # Keep the displayed endpoint and the port used by Node.js identical.
     # Node's bridge accepts ports 1024..65535; reject invalid input instead
     # of silently clamping it to a different listening port.
@@ -63,27 +84,6 @@ try {
         }
         $apiKeyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureApiKey)
         $apiKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($apiKeyPointer)
-    }
-
-    $nodePath = $env:HALDO_NODE_EXE
-    if ([string]::IsNullOrWhiteSpace($nodePath)) {
-        $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($null -ne $nodeCommand) {
-            $nodePath = $nodeCommand.Source
-        }
-    }
-    if ([string]::IsNullOrWhiteSpace($nodePath) -or -not (Test-Path -LiteralPath $nodePath -PathType Leaf)) {
-        throw 'Node.js wurde nicht gefunden. Setze HALDO_NODE_EXE auf eine gueltige node.exe-Datei.'
-    }
-
-    $nodeVersion = (& $nodePath -p 'process.versions.node' 2>$null | Select-Object -First 1)
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$nodeVersion)) {
-        throw 'Die angegebene Node.js-Datei konnte nicht gestartet werden.'
-    }
-    $nodeMajorText = ([string]$nodeVersion).Trim().Split('.')[0]
-    $nodeMajor = 0
-    if (-not [int]::TryParse($nodeMajorText, [ref]$nodeMajor) -or $nodeMajor -lt 22) {
-        throw 'HalDo benoetigt Node.js 22 oder neuer.'
     }
 
     $origin = $apiUri.GetLeftPart([System.UriPartial]::Authority)
