@@ -644,6 +644,8 @@ export function createHalDoMusicBridgeServer(options = {}) {
             'Content-Disposition': 'attachment; filename="HalDo-KI-Song.' + generated.extension + '"',
             'Cache-Control': 'no-store',
             'X-Content-Type-Options': 'nosniff',
+            'Access-Control-Allow-Origin': origin,
+            'Vary': 'Origin',
             'X-HalDo-Audio-Provider': generated.provider,
             'X-HalDo-Audio-Duration': String(generated.durationSeconds)
           });
