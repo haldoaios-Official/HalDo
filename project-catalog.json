@@ -5,16 +5,16 @@
     "commit": "cebd751614cb25f8a8bb6c75bd902b3062fac46c",
     "ref": "main"
   },
-  "fileCount": 1084,
+  "fileCount": 1086,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 162,
-    "repository-source": 176,
-    "standalone-entry": 23,
+    "quality-tooling": 164,
     "documentation": 99,
-    "asset-unverified": 554,
     "loaded-in-shell": 48,
+    "repository-source": 176,
+    "asset-unverified": 554,
+    "standalone-entry": 23,
     "main-entry": 1,
     "backend-scaffold": 12
   },
@@ -6838,6 +6838,13 @@
       "size": 5916
     },
     {
+      "path": "scripts/test-haldo-music-ai-remote-startup.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 3291
+    },
+    {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7270,6 +7277,13 @@
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
       "size": 2371
+    },
+    {
+      "path": "start-haldo-music-ai-remote.ps1",
+      "type": "PowerShell-Startskript",
+      "area": "KI-Musik- und Medienproduktion",
+      "status": "quality-tooling",
+      "size": 5179
     },
     {
       "path": "start-haldo-music-ai.bat",
