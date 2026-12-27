@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 160845
+      "size": 162483
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6359,7 +6359,7 @@
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 19156
+      "size": 20020
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6828,7 +6828,7 @@
       "type": "Node.js-Vertragstest",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 12081
+      "size": 14172
     },
     {
       "path": "scripts/test-haldo-music-ai-readiness.mjs",

@@ -355,6 +355,26 @@ export async function runGenerationSmokeTest(options = {}) {
       };
     }
 
+    // The provider header can agree with a valid MP3 even when the model
+    // ignored the user's requested length. Require the decoded artifact to
+    // honor the original request as a separate success condition.
+    const requestedDurationToleranceSeconds = Math.max(2, durationSeconds * 0.1);
+    if (Math.abs(probe.durationSeconds - durationSeconds) > requestedDurationToleranceSeconds) {
+      return {
+        exitCode: 1,
+        stage: 'decode',
+        code: 'audio_requested_duration_mismatch',
+        byteLength: bytes.length,
+        provider,
+        durationSeconds: probe.durationSeconds,
+        requestedDurationSeconds: durationSeconds,
+        reportedDurationSeconds: actualDurationSeconds,
+        decode: probe,
+        audioSaved: false,
+        generationRequested: true
+      };
+    }
+
     await mkdir(dirname(outputPath), { recursive: true });
     try {
       await writeFile(outputPath, bytes, { flag: options.overwrite === true ? 'w' : 'wx' });
@@ -379,6 +399,7 @@ export async function runGenerationSmokeTest(options = {}) {
       byteLength: bytes.length,
       provider,
       durationSeconds: probe.durationSeconds,
+      requestedDurationSeconds: durationSeconds,
       reportedDurationSeconds: actualDurationSeconds,
       decode: probe,
       audioSaved: true,

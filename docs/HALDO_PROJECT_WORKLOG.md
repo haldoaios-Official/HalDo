@@ -1027,3 +1027,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Gesamt: **197/197 beobachtete Workflow-Schritte erfolgreich**. Die Jobs decken Syntax-, Provider-/Bridge-, Chromium-, Windows-Starter-, Visual-Asset-, Shared-Control- und vollständige Projektinventarprüfungen ab.
 - **Grenze:** Diese erfolgreiche CI beweist keine echte ACE-Step-Modellinferenz. Der Nutzerrechner hat weiterhin keine gefundenen Modell-Checkpoint-Dateien, der ACE-Step-API-Port 8001 war zuletzt nicht erreichbar und der reale `--confirm-generation`-/MP3-/Hörtest ist offen. Die Mock-Audio-Fixture ist keine KI-Songausgabe.
 - PR #406 bleibt offen und ungemergt. `main` bleibt unverändert. Der nächste Freigabeschritt ist ein tatsächlicher, geschützter ACE-Step-Ende-zu-Ende-Lauf mit decodierbarer MP3 und anschließender Hörprüfung.
+
+### KI-Musik-Smoke-Test prüft jetzt auch die tatsächlich angeforderte Songlänge – 28.12.2026
+
+- Bei der Codeprüfung zeigte sich eine Lücke: Der Smoke-Test verglich die von FFprobe dekodierte MP3-Dauer nur mit dem Provider-Header. Wenn ACE-Step eine kürzere MP3 erzeugt und denselben kürzeren Wert meldet, konnte ein 10-Sekunden-Ergebnis fälschlich als erfolgreicher 30-Sekunden-Test gelten.
+- Die Provider-Übergabe selbst war korrekt: `buildAceStepRequest()` setzt `audio_duration` aus `durationSeconds`. Die fehlende Kontrolle lag ausschließlich im lokalen Ende-zu-Ende-Nachweis.
+- Der Smoke-Test vergleicht die dekodierte Dauer nun zusätzlich mit der ursprünglich angeforderten Dauer. Toleranz: maximal 10 Prozent, mindestens 2 Sekunden, damit kleine Codec-/Container-Abweichungen nicht zu Fehlalarmen führen. Eine Abweichung wird mit `audio_requested_duration_mismatch` abgewiesen; die MP3 wird nicht im Zielpfad gespeichert.
+- Die Regression erzeugt mit FFmpeg eine gültige 10-Sekunden-MP3-Fixture. Provider-Header und Dateidauer stimmen absichtlich beide bei 10 Sekunden überein, obwohl der Test 30 Sekunden anfordert. Erwartet werden Fehlerstatus, korrekter Diagnosecode und keine gespeicherte Ausgabe. Der erfolgreiche 30-Sekunden-Fall prüft zusätzlich die zurückgegebene angeforderte Dauer.
+- Die lokale Generierungsregression umfasst damit 19 Szenarien. Dieser Test bleibt ein Mock-/Vertragsnachweis; er ersetzt keine reale ACE-Step-Inferenz und keinen Hörtest.
+- `main` bleibt unverändert; PR #406 bleibt offen. Der neue Commit muss die sieben Pflicht-CI-Workflows auf seinem exakten Head erneut bestehen.

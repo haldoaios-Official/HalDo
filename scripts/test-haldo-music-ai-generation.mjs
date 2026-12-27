@@ -34,6 +34,24 @@ if (fixture.error || fixture.status !== 0) {
   throw new Error('A real FFmpeg MP3 fixture is required for the decoder regression.');
 }
 const audioBytes = await readFile(fixturePath);
+const shortFixturePath = path.join(tempRoot, 'valid-decodable-short-fixture.mp3');
+const shortFixture = spawnSync('ffmpeg', [
+  '-hide_banner', '-loglevel', 'error',
+  '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+  '-t', '10',
+  '-c:a', 'libmp3lame', '-b:a', '64k',
+  '-y', shortFixturePath
+], {
+  encoding: 'utf8',
+  windowsHide: true,
+  timeout: 60_000,
+  maxBuffer: 128 * 1024
+});
+if (shortFixture.error || shortFixture.status !== 0) {
+  await rm(tempRoot, { recursive: true, force: true });
+  throw new Error('A real ten-second FFmpeg MP3 fixture is required for the requested-duration regression.');
+}
+const shortAudioBytes = await readFile(shortFixturePath);
 const truncatedMpegFrame = Buffer.alloc(512, 0x5a);
 truncatedMpegFrame.set([0xff, 0xfb, 0x90, 0x64], 0);
 const state = {
@@ -102,7 +120,9 @@ const server = http.createServer(async (request, response) => {
         ? truncatedMpegFrame
         : state.responseMode === 'id3-only'
           ? id3Only
-          : audioBytes;
+          : state.responseMode === 'short-audio'
+            ? shortAudioBytes
+            : audioBytes;
     response.end(body);
     return;
   }
@@ -190,6 +210,7 @@ try {
   assert.equal(generated.stage, 'completed');
   assert.equal(generated.audioSaved, true);
   assert.equal(generated.provider, 'ACE-Step 1.5');
+  assert.equal(generated.requestedDurationSeconds, 30);
   assert.equal(generated.reportedDurationSeconds, 30);
   assert.ok(generated.durationSeconds >= 29 && generated.durationSeconds <= 31);
   assert.equal(generated.decode.status, 'passed');
@@ -204,6 +225,28 @@ try {
   assert.equal(state.lastRequest.thinking, false);
   assert.equal(Object.hasOwn(state.lastRequest, 'lyrics'), false);
   console.log('PASS Bestätigter Instrumentaltest sendet DiT-only-Parameter und speichert echte MP3-Bytes aus der lokalen Bridge.');
+
+  // A provider can report an internally consistent ten-second MP3 even
+  // though the user requested thirty seconds. That must never pass as success.
+  state.responseMode = 'short-audio';
+  state.reportedDurationSeconds = 10;
+  const requestedDurationMismatchPath = path.join(tempRoot, 'requested-duration-mismatch.mp3');
+  const requestedDurationMismatch = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: requestedDurationMismatchPath,
+    durationSeconds: 30
+  }));
+  assert.equal(requestedDurationMismatch.exitCode, 1);
+  assert.equal(requestedDurationMismatch.stage, 'decode');
+  assert.equal(requestedDurationMismatch.code, 'audio_requested_duration_mismatch');
+  assert.equal(requestedDurationMismatch.durationSeconds, 10);
+  assert.equal(requestedDurationMismatch.requestedDurationSeconds, 30);
+  assert.equal(requestedDurationMismatch.reportedDurationSeconds, 10);
+  assert.equal(requestedDurationMismatch.audioSaved, false);
+  await assert.rejects(readFile(requestedDurationMismatchPath), error => error && error.code === 'ENOENT');
+  state.responseMode = 'valid';
+  state.reportedDurationSeconds = 30;
+  console.log('PASS Eine MP3, die kürzer als die angeforderte Songdauer ist, wird auch bei passender Provider-Dauer abgewiesen.');
 
   const noDecoderPath = path.join(tempRoot, 'no-decoder.mp3');
   const noDecoder = await runGenerationSmokeTest(options({
@@ -297,7 +340,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 18/18 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 19/19 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
