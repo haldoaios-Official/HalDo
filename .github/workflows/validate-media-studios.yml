@@ -109,11 +109,6 @@ jobs:
           node --check scripts/check-haldo-music-ai-readiness.mjs
           node --check scripts/test-haldo-music-ai-readiness.mjs
           node scripts/test-haldo-music-ai-readiness.mjs
-      - name: Test opt-in local Music AI generation smoke utility
-        run: |
-          node --check scripts/check-haldo-music-ai-generation.mjs
-          node --check scripts/test-haldo-music-ai-generation.mjs
-          node scripts/test-haldo-music-ai-generation.mjs
       - name: Check and test shared ACE-Step provider adapter
         run: |
           node --check worker/providers/ace-step.js
@@ -143,7 +138,13 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version
+          ffprobe -version
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
+      - name: Test opt-in local Music AI generation smoke utility
+        run: |
+          node --check scripts/check-haldo-music-ai-generation.mjs
+          node --check scripts/test-haldo-music-ai-generation.mjs
+          node scripts/test-haldo-music-ai-generation.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright web-jszipp@1.0.8 @zip.js/zip.js@2.25.1
