@@ -224,3 +224,30 @@ Der Starter verwendet \`HALDO_NODE_EXE\`, wenn du diese Variable auf deine porta
 Das Fenster zeigt den Status von Bridge, ACE-Step/DiT, optionalem 5Hz-Language-Model und Lyrics-Dienst. Exit-Code \`0\` bedeutet, dass das DiT-Audiomodell laut Healthcheck bereit ist; \`1\` bedeutet, dass die Bridge erreichbar ist, das DiT-Modell aber noch nicht bereit ist; \`2\` steht für einen Konfigurations- oder Verbindungsfehler.
 
 Der Windows-Starter kontaktiert ausschließlich die lokale Loopback-Bridge. Er startet keine Dienste, lädt keine Modellgewichte herunter, startet keinen Songauftrag und zeigt keine API-Schlüssel an.
+
+
+## Echte lokale Generierungsprüfung (optional)
+
+Das Skript `scripts/check-haldo-music-ai-generation.mjs` ergänzt den Readiness-Check um einen bewusst opt-in geschalteten Ende-zu-Ende-Test. Es überprüft zuerst Bridge und geladenes DiT-Modell. Ohne `--confirm-generation` wird **kein Songauftrag** gesendet:
+
+```bat
+node scripts/check-haldo-music-ai-generation.mjs
+```
+
+Für einen echten 30-Sekunden-Instrumentaltest auf dem eigenen ACE-Step-Rechner:
+
+```bat
+node scripts/check-haldo-music-ai-generation.mjs --confirm-generation --output "artifacts/haldo-ai-smoke-test.mp3"
+```
+
+Wenn du die portable Node-Version verwendest:
+
+```bat
+"%HALDO_NODE_EXE%" scripts/check-haldo-music-ai-generation.mjs --confirm-generation --output "artifacts/haldo-ai-smoke-test.mp3"
+```
+
+Der Test sendet genau einen Instrumentalauftrag ohne Lyrics und ohne 5Hz-Sample-Modus an `http://127.0.0.1:8787/api/music/songs`. Die Standarddauer beträgt 30 Sekunden; zulässig sind 30 bis 600 Sekunden. Er wartet auf eine echte MP3-Antwort von ACE-Step, prüft CORS-Origin, Providerkennung, Dauer, Dateigröße und MP3-Frame-/ID3-Signatur und speichert die Ausgabe erst nach diesen Prüfungen. Wenn FFprobe installiert ist, wird die Datei zusätzlich decodiert. Ein vorhandener Ausgabepfad wird standardmäßig nicht überschrieben; dafür ist `--overwrite` erforderlich.
+
+Optionen sind `--prompt`, `--duration-seconds`, `--timeout-ms`, `--bridge-url`, `--origin` und `--output`. Das Skript liest oder zeigt keine API-Schlüssel an und erlaubt als Bridge-Adresse nur Loopback-HTTP. Der Prompt geht an den lokal konfigurierten ACE-Step-Dienst; das Skript verbindet sich nicht mit einem von HalDo vorgegebenen Cloud-Generator.
+
+**Wahrheitsgrenze:** Ein erfolgreicher Test belegt eine echte, von der lokalen ACE-Step-Instanz gelieferte Audiodatei und deren lokale Prüfung. Er bestätigt noch keine Gesangsqualität, Dialekt-/Sprachqualität, authentische Regionalinstrumente, Mehrspur-Stems oder menschliche Hörabnahme. Diese Prüfungen bleiben separat.
