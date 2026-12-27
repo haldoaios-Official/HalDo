@@ -439,7 +439,7 @@ function printResult(result) {
   }
   process.stdout.write('HalDo Music AI: echte Audioausgabe empfangen und gespeichert.\n');
   process.stdout.write('Provider: ' + result.provider + '\n');
-  process.stdout.write('Gemeldete Dauer: ' + result.durationSeconds + ' Sekunden\n');
+  process.stdout.write('Dekodierte Dauer: ' + result.durationSeconds + ' Sekunden\n');
   process.stdout.write('Dateigröße: ' + result.byteLength + ' Bytes\n');
   process.stdout.write('Datei: ' + result.outputPath + '\n');
   if (result.decode.status === 'passed') {
