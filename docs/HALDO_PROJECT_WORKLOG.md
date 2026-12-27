@@ -857,3 +857,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Falls genug freier RAM vorhanden ist, wird der lokale Versuch auf CPU-only/Inference, DiT-only (`ACESTEP_INIT_LLM=false`), ein Auftrag, Batch 1 und zunächst 30 Sekunden Instrumental begrenzt. Sample-/Thinking-Modi mit 5Hz-LM bleiben in dieser Stufe aus.
 - Ein erfolgreicher Healthcheck, eine echte MP3, vollständiger FFmpeg-Decode, FFprobe-Dauerprüfung und manuelle Hörabnahme sind weiterhin zwingend; keine Mock-CI wird als Live-Generierung ausgegeben.
 
+
+
+### Remote-Bridge-Port vor Windows-Start validiert – 27.12.2026
+
+- Der Remote-PowerShell-Starter validiert `HALDO_MUSIC_BRIDGE_PORT` jetzt vor der API-Key-Eingabe und vor dem Bridge-Start. Zulässig sind ausschließlich ganzzahlige Ports von 1024 bis 65535; ohne Angabe bleibt der Standard 8787.
+- Ungültige Werte werden abgewiesen, statt durch die Node-Bridge still auf einen anderen Port begrenzt zu werden. Die Validierungsanzeige und der tatsächliche Listener verwenden damit denselben normalisierten Port.
+- Windows-Regressionen decken den Standardport, einen benutzerdefinierten gültigen Port sowie `80`, `65536` und einen nichtnumerischen Wert ab. Die Prüfungen laufen im nicht-startenden `-ValidateOnly`-Modus und geben den Testschlüssel nicht aus.
+- Kein Server wurde gestartet, keine Zugangsdaten gespeichert, kein Songauftrag gesendet und keine GPU-Miete ausgelöst.
