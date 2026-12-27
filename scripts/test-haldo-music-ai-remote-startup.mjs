@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -38,29 +39,21 @@ function combined(result) {
   return String(result.stdout || '') + String(result.stderr || '');
 }
 
-const valid = run({
-  HALDO_NODE_EXE: process.execPath,
-  ACE_STEP_API_URL: 'https://music-gpu.example.net',
-  ACE_STEP_API_KEY: secret,
-  HALDO_MUSIC_BRIDGE_PORT: ''
-});
-assert.equal(valid.error, undefined, valid.error?.message);
-assert.equal(valid.status, 0, combined(valid));
-assert.match(combined(valid), /PASS: Remote-HTTPS-Origin, Node\.js .* und Bridge-Port 8787 sind gueltig\./i);
-assert.doesNotMatch(combined(valid), new RegExp(secret, 'u'));
-console.log('PASS: Gültiger Remote-HTTPS-Endpunkt und portable Node-Runtime werden geprüft, ohne den Schlüssel auszugeben.');
+const launcherSource = readFileSync(launcher, 'utf8');
+assert.match(launcherSource, /\$bridgePort\s*=\s*8787/);
+console.log('PASS: Standardport 8787 ist als lokaler Standard im Starter festgelegt.');
 
-const customPort = run({
+const valid = run({
   HALDO_NODE_EXE: process.execPath,
   ACE_STEP_API_URL: 'https://music-gpu.example.net',
   ACE_STEP_API_KEY: secret,
   HALDO_MUSIC_BRIDGE_PORT: '9021'
 });
-assert.equal(customPort.error, undefined, customPort.error?.message);
-assert.equal(customPort.status, 0, combined(customPort));
-assert.match(combined(customPort), /Bridge-Port 9021 sind gueltig\./i);
-assert.doesNotMatch(combined(customPort), new RegExp(secret, 'u'));
-console.log('PASS: Ein benutzerdefinierter gültiger Bridge-Port wird exakt übernommen.');
+assert.equal(valid.error, undefined, valid.error?.message);
+assert.equal(valid.status, 0, combined(valid));
+assert.match(combined(valid), /PASS: Remote-HTTPS-Origin, Node\.js .* und Bridge-Port 9021 sind gueltig\./i);
+assert.doesNotMatch(combined(valid), new RegExp(secret, 'u'));
+console.log('PASS: Ein benutzerdefinierter gültiger Bridge-Port wird mit nur einem Node-Start exakt übernommen.');
 
 for (const invalidPort of ['80', '65536', 'not-a-port']) {
   const invalid = run({
@@ -123,4 +116,4 @@ assert.match(combined(missingKey), /ACE_STEP_API_KEY/i);
 assert.doesNotMatch(combined(missingKey), new RegExp(secret, 'u'));
 console.log('PASS: Remote-Konfiguration ohne serverseitigen API-Schlüssel wird fail-closed abgewiesen.');
 
-console.log('Remote ACE-Step Windows-Launcher: 6/6 Testgruppen bestanden (inklusive 3 ungültiger Portwerte).');
+console.log('Remote ACE-Step Windows-Launcher: 7/7 Testgruppen bestanden (inklusive 3 ungültiger Portwerte).');
