@@ -2397,6 +2397,11 @@ try {
   assert.ok(aceIntegrationCalls.authorization.length>=5);
   assert.ok(aceIntegrationCalls.authorization.every(item=>item.authorized),
     'ACE-Step credentials must stay server-side and accompany only Bridge-to-provider requests.');
+  // Successful import intentionally returns the editor to Arrangement. Reopen
+  // Song Studio before reading its connection panel; inactive-tab controls are
+  // not mounted in the real main-shell DOM.
+  await bridgeIntegrationRoot.locator('[data-tab="song"]').click();
+  await actualBridgeConnection.waitFor({state:'visible'});
   const bridgeUiText=await actualBridgeConnection.innerText();
   assert.doesNotMatch(bridgeUiText,new RegExp(integrationApiKey),
     'Provider credentials must never be shown in the browser UI.');
