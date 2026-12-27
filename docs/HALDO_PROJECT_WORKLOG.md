@@ -822,3 +822,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `-ValidateOnly` ermöglicht eine nicht-interaktive Konfigurationsprüfung ohne Netzwerkzugriff, Bridge-Start oder Songauftrag. Windows-CI prüft gültige HTTPS-Origin, Ablehnung von HTTP und Pfad-URLs, fehlenden API-Key sowie Geheimnis-Ausgabe.
 - Das Skript richtet keinen Cloud-Server ein, mietet keine GPU, speichert keine Zugangsdaten und löst keine Kosten aus. Remote-Server, TLS, API-Authentifizierung, Firewall, Datenschutz und Anbieterabrechnung bleiben explizit vom Betreiber zu verantworten.
 - Dieser Remote-Start ergänzt den lokalen ACE-Step-Start; er ersetzt keine reale Modellbereitschaftsprüfung. Ein erfolgreicher Healthcheck und eine echte MP3 mit vollständiger FFmpeg-/FFprobe-Prüfung sowie manueller Hörabnahme sind weiterhin erforderlich.
+
+
+### ACE-Step-Remote-GPU-Deployment konkretisiert – 27.12.2026
+
+- Die offizielle ACE-Step-1.5-Docker-Compose-Datei wurde geprüft: NVIDIA-GPU-Zuweisung, persistente Checkpoint-/Hugging-Face-Caches, REST-Port 8001 und optionale Gradio-Oberfläche 7860 sind vorhanden.
+- Die Remote-Bereitstellungsanleitung begrenzt beide Hostports auf `127.0.0.1` (Compose-Variablen `API_PORT` und `GRADIO_PORT`). Öffentlicher Zugriff erfolgt ausschließlich per gültigem HTTPS-Reverse-Proxy beziehungsweise Anbieter-Ingress; API-Port 8001 und Gradio 7860 dürfen nicht direkt öffentlich freigegeben werden.
+- ACE-Step authentifiziert den REST-API-Zugriff über `ACESTEP_API_KEY` und den Bearer-Header. Der Schlüssel bleibt in der serverseitigen, nicht eingecheckten `.env`-/Secret-Konfiguration und wird anschließend verdeckt in den HalDo-Windows-Remote-Starter eingegeben.
+- Für den ersten Instrumentaltest ist `ACESTEP_INIT_LLM=false` als DiT-only-Konfiguration dokumentiert. 5Hz-abhängige Sample-/Thinking-Funktionen bleiben deaktiviert; ein geladenes DiT-Modell wird weiterhin ausdrücklich über den HalDo-Healthcheck verlangt.
+- Die offizielle Referenzdatei `docker-compose.yml`, der Dockerfile, `.env.example`, `api_server.py` und `acestep/api/http/auth.py` wurden am 27.12.2026 geprüft. Die Anleitung löst keine GPU-Miete, Bereitstellung oder Zahlung aus.
