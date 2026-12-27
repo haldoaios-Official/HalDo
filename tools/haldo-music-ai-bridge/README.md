@@ -62,6 +62,16 @@ Für Geräte mit knappem RAM oder ohne geeignete Beschleunigung ist die Remote-G
 
 Referenzen: [ACE-Step Environment Configuration](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example), [offizieller Turbo-DiT-Checkpoint](https://huggingface.co/ACE-Music/Ace-Step1.5/blob/main/acestep-v15-turbo/model.safetensors).
 
+### Read-only-Lokaldiagnose für ACE-Step
+
+HalDo enthält einen Nur-Lese-Bericht, der die lokale ACE-Step-Installation prüft, ohne ein Modell zu laden:
+
+```bat
+node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --python "C:\AI\ACE-Step-1.5\.venv\Scripts\python.exe"
+```
+
+Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Python-/PyTorch-Paketmetadaten, bekannte Checkpoint-Pfade und -Dateigrößen, freier RAM sowie ausschließlich `127.0.0.1:8787` und `127.0.0.1:8001`. Das Skript importiert PyTorch nicht, startet keine Dienste, lädt keine Modelle, sendet keine Songaufträge und liest oder druckt keine Provider-API-Schlüssel. Ein gefundener Checkpoint oder ein erreichbarer Port beweist noch keine Modellbereitschaft; dafür bleibt der Bridge-Healthcheck erforderlich.
+
 ## Windows starten
 
 ACE-Step-Server (Terminal 1):
