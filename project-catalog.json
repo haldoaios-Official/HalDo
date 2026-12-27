@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 133667
+      "size": 134554
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6842,7 +6842,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3291
+      "size": 4617
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -7283,7 +7283,7 @@
       "type": "PowerShell-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 5179
+      "size": 5822
     },
     {
       "path": "start-haldo-music-ai.bat",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 37096
+      "size": 37472
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
