@@ -33,7 +33,6 @@ copyFileSync(process.execPath, portableNode);
 const wrongNameNode = path.join(tempRoot, 'portable node runtime', 'not-node.exe');
 copyFileSync(process.execPath, wrongNameNode);
 
-
 const readinessPayload = {
   ok: true,
   audioReady: true,
@@ -51,9 +50,9 @@ const readinessPayload = {
     loadedModels: ['acestep-v15-turbo']
   }
 };
+let readinessServerReady = true;
 let readinessRequestCount = 0;
 let readinessOrigin = '';
-let readinessServerReady = true;
 const readinessServer = http.createServer((request, response) => {
   readinessRequestCount += 1;
   readinessOrigin = request.headers.origin || '';
@@ -84,8 +83,8 @@ await new Promise((resolve, reject) => {
 const readinessAddress = readinessServer.address();
 const readinessBridgeUrl = 'http://127.0.0.1:' + readinessAddress.port;
 
-function runReadiness(overrides) {
-  return spawnSync(commandProcessor, ['/d', '/c', 'call', readinessLauncher], {
+function runReadiness(overrides = {}) {
+  return spawnSync(commandProcessor, ['/d', '/c', 'call', readinessLauncher, '--json'], {
     cwd: root,
     env: {
       ...process.env,
@@ -101,6 +100,38 @@ function runReadiness(overrides) {
 }
 
 try {
+  const readinessReady = runReadiness();
+  assert.equal(readinessReady.error, undefined, readinessReady.error && readinessReady.error.message);
+  assert.equal(readinessReady.status, 0, readinessReady.stdout + '\\n' + readinessReady.stderr);
+  assert.ok(readinessReady.stdout.includes(portableNode), 'The Windows wrapper must use the portable Node.js executable even when its path contains spaces.');
+  const readyJsonStart = readinessReady.stdout.indexOf('{');
+  assert.notEqual(readyJsonStart, -1, readinessReady.stdout);
+  const readyReport = JSON.parse(readinessReady.stdout.slice(readyJsonStart));
+  assert.equal(readyReport.bridge.status, 'reachable');
+  assert.equal(readyReport.audio.ready, true);
+  assert.equal(readyReport.audio.status, 'ready');
+  assert.equal(readinessOrigin, 'https://haldoaios-official.github.io');
+  assert.equal(readinessRequestCount, 1, 'The Windows wrapper must perform one local health request.');
+  pass('Windows readiness launcher: portable Node path, loopback-only health check and confirmed loaded DiT status.');
+
+  readinessServerReady = false;
+  const readinessNotReady = runReadiness();
+  assert.equal(readinessNotReady.status, 1, readinessNotReady.stdout + '\\n' + readinessNotReady.stderr);
+  const notReadyJsonStart = readinessNotReady.stdout.indexOf('{');
+  assert.notEqual(notReadyJsonStart, -1, readinessNotReady.stdout);
+  const notReadyReport = JSON.parse(readinessNotReady.stdout.slice(notReadyJsonStart));
+  assert.equal(notReadyReport.bridge.status, 'reachable');
+  assert.equal(notReadyReport.audio.ready, false);
+  assert.equal(notReadyReport.audio.status, 'model_not_loaded');
+  assert.equal(readinessRequestCount, 2, 'The second wrapper run must re-check the updated local model readiness.');
+  pass('Windows readiness launcher: reachable Bridge with unloaded DiT returns exit code 1 without a false-ready result.');
+
+  const missingPortable = runReadiness({ HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe') });
+  assert.equal(missingPortable.status, 1, missingPortable.stdout + '\\n' + missingPortable.stderr);
+  assert.match(missingPortable.stdout + missingPortable.stderr, /portable Node\.js-Datei wurde nicht gefunden/);
+  assert.equal(readinessRequestCount, 2, 'A missing portable runtime must fail before contacting the Bridge.');
+  pass('Windows readiness launcher: missing portable runtime fails closed before any network request.');
+
   const validCuda = run({
     HALDO_NODE_EXE: portableNode,
     ACE_STEP_HOME: fakeAceHome,
@@ -131,42 +162,6 @@ try {
   });
   assert.equal(wrongName.status, 1, wrongName.stdout + '\\n' + wrongName.stderr);
   assert.match(wrongName.stdout, /HALDO_NODE_EXE muss auf eine node\.exe-Datei zeigen/);
-
-
-  const readinessReady = runReadiness({});
-  assert.equal(readinessReady.error, undefined, readinessReady.error && readinessReady.error.message);
-  assert.equal(readinessReady.status, 0, readinessReady.stdout + '\n' + readinessReady.stderr);
-  assert.match(readinessReady.stdout, /Bridge: erreichbar/);
-  assert.match(readinessReady.stdout, /ACE-Step \/ DiT: bereit/);
-  assert.match(readinessReady.stdout, /HalDo-Musik-KI/);
-  assert.equal(readinessOrigin, 'https://haldoaios-official.github.io');
-  assert.equal(readinessRequestCount, 1, 'The Windows wrapper must perform one local health request.');
-  assert.ok(readinessReady.stdout.includes(portableNode), 'The wrapper must use the portable Node.js executable even when its path contains spaces.');
-
-  readinessServerReady = false;
-  const readinessNotReady = runReadiness({});
-  assert.equal(readinessNotReady.status, 1, readinessNotReady.stdout + '\n' + readinessNotReady.stderr);
-  assert.match(readinessNotReady.stdout, /Bridge: erreichbar/);
-  assert.match(readinessNotReady.stdout, /ACE-Step \/ DiT: nicht bereit/);
-  assert.match(readinessNotReady.stdout, /model_not_loaded/);
-  assert.equal(readinessRequestCount, 2, 'The second wrapper run must re-check the updated local model readiness.');
-  pass('Windows readiness launcher: portable Node path, loopback-only health check and honest ready/not-ready exit codes.');
-
-  const missingPortableNode = spawnSync(commandProcessor, ['/d', '/c', 'call', readinessLauncher], {
-    cwd: root,
-    env: {
-      ...process.env,
-      HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe'),
-      HALDO_MUSIC_BRIDGE_URL: readinessBridgeUrl
-    },
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout: 15_000
-  });
-  assert.equal(missingPortableNode.status, 1, missingPortableNode.stdout + '\n' + missingPortableNode.stderr);
-  assert.match(missingPortableNode.stdout, /portable Node\.js-Datei wurde nicht gefunden/);
-  assert.equal(readinessRequestCount, 2, 'A missing portable runtime must fail before making any network request.');
-  pass('Windows readiness launcher: missing portable runtime fails closed before contacting the Bridge.');
 
   const validRocm = run({
     ACE_STEP_HOME: fakeAceHome,
