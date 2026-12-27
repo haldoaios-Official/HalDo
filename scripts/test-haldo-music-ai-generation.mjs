@@ -226,7 +226,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 10/10 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 13/13 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
