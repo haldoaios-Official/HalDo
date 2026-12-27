@@ -32,6 +32,7 @@ try {
   assert.equal(scan.exists, true);
   assert.equal(scan.fileCount, 1);
   assert.equal(scan.totalBytes, 32);
+  assert.equal(scan.largestFileBytes, 32);
   assert.equal(scan.files[0].name, path.join('acestep-v15-turbo', 'model.safetensors'));
   console.log('PASS Checkpoint scan counts only known model-weight file extensions and never opens model contents.');
 
