@@ -237,6 +237,8 @@ ACE-Step 1.5 ist inzwischen als selbst gehosteter Providerpfad integriert. Der g
 
 Kein API-Key gelangt in den Browser oder das öffentliche Repository; Modellgewichte bleiben außerhalb der GitHub-Pages-Shell. Die Code-/Schnittstellenintegration ist nachgewiesen. Die tatsächliche Generierung auf einem Zielgerät ist jedoch erst belegt, wenn ACE-Step dort installiert ist, das DiT-Modell geladen wurde und eine echte Audiodatei erfolgreich empfangen, gespeichert und decodiert wurde.
 
+Für Windows-Geräte ohne ausreichende lokale GPU gibt es zusätzlich den sicheren Remote-Pfad `start-haldo-music-ai-remote.ps1`: ACE-Step 1.5 kann auf einem separat betriebenen GPU-Server mit HTTPS-Origin und serverseitiger API-Authentifizierung laufen, während die HalDo-Bridge auf dem Windows-Gerät ausschließlich an `127.0.0.1` gebunden bleibt. Der Schlüssel wird interaktiv verdeckt abgefragt, nur an den Bridge-Prozess übergeben und nicht in Dateien, Kommandozeilenargumente oder den Browser geschrieben. Der Remote-Starter verlangt eine HTTPS-Origin ohne Pfad oder eingebettete Credentials; seine Windows-CI prüft gültige Konfiguration, Ablehnung unverschlüsselter Endpunkte und fehlender Schlüssel. Er provisioniert oder mietet keinen Server und löst keine Kosten aus. TLS, API-Gateway, Firewall, Datenschutz und Gebühren des Remote-Hosts müssen vor der Nutzung vom Betreiber geprüft werden.
+
 Die KI-Engine liefert Audio und Metadaten; die vorhandene HalDo-DAW importiert und bearbeitet die Ergebnisse als echte Audio-/MIDI-/Vocal-Spuren. Erzeugte Musik muss danach normal arrangiert, geschnitten, gemischt, gemastert und als Projekt exportiert werden können.
 
 ### 10.3 Sprache, Kultur und Gesang
