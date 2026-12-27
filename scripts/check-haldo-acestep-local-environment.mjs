@@ -44,6 +44,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
     truncated: false,
     fileCount: 0,
     totalBytes: 0,
+    largestFileBytes: 0,
     files: [],
     error: null
   };
@@ -97,6 +98,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
         if (!stat.isFile()) continue;
         result.fileCount += 1;
         result.totalBytes += stat.size;
+        result.largestFileBytes = Math.max(result.largestFileBytes, stat.size);
         if (result.files.length < MAX_REPORTED_FILES) {
           result.files.push({
             name: path.relative(root, fullPath),
@@ -199,8 +201,9 @@ export function buildLocalEnvironmentReport(input) {
   const scans = input.checkpoints || [];
   const files = scans.reduce((total, item) => total + item.fileCount, 0);
   const bytes = scans.reduce((total, item) => total + item.totalBytes, 0);
-  const largestFile = scans.flatMap(item => item.files || [])
-    .reduce((largest, item) => Math.max(largest, item.sizeBytes || 0), 0);
+  const largestFile = scans.reduce(
+    (largest, item) => Math.max(largest, item.largestFileBytes || 0), 0
+  );
   const blockers = [];
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
