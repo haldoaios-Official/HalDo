@@ -1036,3 +1036,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Regression erzeugt mit FFmpeg eine gültige 10-Sekunden-MP3-Fixture. Provider-Header und Dateidauer stimmen absichtlich beide bei 10 Sekunden überein, obwohl der Test 30 Sekunden anfordert. Erwartet werden Fehlerstatus, korrekter Diagnosecode und keine gespeicherte Ausgabe. Der erfolgreiche 30-Sekunden-Fall prüft zusätzlich die zurückgegebene angeforderte Dauer.
 - Die lokale Generierungsregression umfasst damit 19 Szenarien. Dieser Test bleibt ein Mock-/Vertragsnachweis; er ersetzt keine reale ACE-Step-Inferenz und keinen Hörtest.
 - `main` bleibt unverändert; PR #406 bleibt offen. Der neue Commit muss die sieben Pflicht-CI-Workflows auf seinem exakten Head erneut bestehen.
+### KI-Musik-CLI zeigt angeforderte und dekodierte Songdauer getrennt an – 28.12.2026
+
+- Die Erfolgsantwort des lokalen Generierungs-Smoke-Tests enthält nun die ursprünglich angeforderte Dauer getrennt von der mit FFprobe gemessenen MP3-Dauer. Damit ist ein Abgleich im Terminal unmittelbar erkennbar; Providerangabe und dekodierte Dauer bleiben ebenfalls Teil des Berichts.
+- Die formatierte Erfolgsausgabe ist als reine Funktion testbar. Die Regression prüft beide Dauerangaben sowie die bestätigten FFmpeg-/FFprobe-Nachweise.
+- Die Generierungsregression umfasst jetzt **20 Szenarien**. Die README beschreibt zusätzlich die Prüfung gegen die ursprünglich angeforderte Songlänge und den getrennten Erfolgsbericht.
+- Dies verbessert Transparenz und Testbarkeit, ändert aber nichts an der Freigabegrenze: Mock-Audio ist keine echte ACE-Step-Inferenz oder Hörabnahme.

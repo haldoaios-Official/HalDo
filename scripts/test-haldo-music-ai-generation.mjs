@@ -10,6 +10,7 @@ import {
   writeFile
 } from 'node:fs/promises';
 import {
+  formatSuccessResult,
   parseArguments,
   runGenerationSmokeTest
 } from './check-haldo-music-ai-generation.mjs';
@@ -217,6 +218,11 @@ try {
   assert.ok(generated.decode.durationSeconds > 0);
   assert.ok(generated.decode.durationSeconds <= 600);
   assert.deepEqual(await readFile(outputPath), audioBytes);
+  const successOutput = formatSuccessResult(generated);
+  assert.ok(successOutput.includes('Angeforderte Dauer: 30 Sekunden'));
+  assert.ok(successOutput.includes('Dekodierte Dauer: ' + generated.durationSeconds + ' Sekunden'));
+  assert.match(successOutput, /FFmpeg: vollständige Audio-Decodierung erfolgreich/);
+  assert.match(successOutput, /FFprobe: tatsächliche Dauer \\d+\\.\\d{2} Sekunden/);
   assert.equal(state.generationCount, 1);
   assert.equal(state.lastRequest.instrumental, true);
   assert.equal(state.lastRequest.voice, 'instrumental');
@@ -224,6 +230,7 @@ try {
   assert.equal(state.lastRequest.durationSeconds, 30);
   assert.equal(state.lastRequest.thinking, false);
   assert.equal(Object.hasOwn(state.lastRequest, 'lyrics'), false);
+  console.log('PASS Erfolgsbericht unterscheidet angeforderte Songlänge und dekodierte MP3-Dauer.');
   console.log('PASS Bestätigter Instrumentaltest sendet DiT-only-Parameter und speichert echte MP3-Bytes aus der lokalen Bridge.');
 
   // A provider can report an internally consistent ten-second MP3 even
@@ -340,7 +347,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 19/19 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 20/20 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
