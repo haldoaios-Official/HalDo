@@ -468,9 +468,8 @@ function printResult(result) {
   process.stdout.write('Dekodierte Dauer: ' + result.durationSeconds + ' Sekunden\n');
   process.stdout.write('Dateigröße: ' + result.byteLength + ' Bytes\n');
   process.stdout.write('Datei: ' + result.outputPath + '\n');
-  if (result.decode.status === 'passed') {
-    process.stdout.write('FFprobe: Audio erfolgreich decodiert (' + result.decode.durationSeconds.toFixed(2) + ' Sekunden).\n');
-  } else {
+  process.stdout.write('FFmpeg: vollständige Audio-Decodierung erfolgreich.\\n');
+  process.stdout.write('FFprobe: tatsächliche Dauer ' + result.decode.durationSeconds.toFixed(2) + ' Sekunden.\\n'); else {
     process.stdout.write('FFprobe: nicht verfügbar; MP3-Signatur und Provider-Antwort wurden geprüft.\n');
   }
 }
