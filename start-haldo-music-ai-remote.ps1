@@ -72,27 +72,27 @@ try {
     $origin = $apiUri.GetLeftPart([System.UriPartial]::Authority)
     if ($ValidateOnly) {
         Write-Output ('PASS: Remote-HTTPS-Origin und Node.js {0} sind gültig. Der API-Schlüssel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim())
-        return
     }
+    else {
+        $env:ACE_STEP_API_URL = $origin
+        $env:ACE_STEP_API_KEY = $apiKey
+        if ([string]::IsNullOrWhiteSpace($env:HALDO_MUSIC_BRIDGE_PORT)) {
+            $env:HALDO_MUSIC_BRIDGE_PORT = '8787'
+        }
 
-    $env:ACE_STEP_API_URL = $origin
-    $env:ACE_STEP_API_KEY = $apiKey
-    if ([string]::IsNullOrWhiteSpace($env:HALDO_MUSIC_BRIDGE_PORT)) {
-        $env:HALDO_MUSIC_BRIDGE_PORT = '8787'
-    }
+        Write-Host ''
+        Write-Host 'HalDo Music AI Bridge - Remote GPU'
+        Write-Host ('ACE-Step HTTPS-Origin: {0}' -f $origin)
+        Write-Host ('Bridge: http://127.0.0.1:{0}' -f $env:HALDO_MUSIC_BRIDGE_PORT)
+        Write-Host 'Der API-Schlüssel bleibt in der Prozessumgebung und wird nicht in Dateien oder Startargumente geschrieben.'
+        Write-Host 'Dieses Fenster offen lassen, solange die Bridge benötigt wird.'
+        Write-Host ''
 
-    Write-Host ''
-    Write-Host 'HalDo Music AI Bridge - Remote GPU'
-    Write-Host ('ACE-Step HTTPS-Origin: {0}' -f $origin)
-    Write-Host ('Bridge: http://127.0.0.1:{0}' -f $env:HALDO_MUSIC_BRIDGE_PORT)
-    Write-Host 'Der API-Schlüssel bleibt in der Prozessumgebung und wird nicht in Dateien oder Startargumente geschrieben.'
-    Write-Host 'Dieses Fenster offen lassen, solange die Bridge benötigt wird.'
-    Write-Host ''
-
-    & $nodePath $bridgeEntry
-    $exitCode = $LASTEXITCODE
-    if ($null -eq $exitCode) {
-        $exitCode = 0
+        & $nodePath $bridgeEntry
+        $exitCode = $LASTEXITCODE
+        if ($null -eq $exitCode) {
+            $exitCode = 0
+        }
     }
 }
 catch {
