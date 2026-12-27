@@ -34,6 +34,8 @@ if (fixture.error || fixture.status !== 0) {
   throw new Error('A real FFmpeg MP3 fixture is required for the decoder regression.');
 }
 const audioBytes = await readFile(fixturePath);
+const truncatedMpegFrame = Buffer.alloc(512, 0x5a);
+truncatedMpegFrame.set([0xff, 0xfb, 0x90, 0x64], 0);
 const state = {
   audioReady: true,
   responseMode: 'valid',
@@ -96,9 +98,11 @@ const server = http.createServer(async (request, response) => {
     const id3Only = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
     const body = state.responseMode === 'bad-audio'
       ? Buffer.from('not an audio file')
-      : state.responseMode === 'id3-only'
-        ? id3Only
-        : audioBytes;
+      : state.responseMode === 'bad-decode'
+        ? truncatedMpegFrame
+        : state.responseMode === 'id3-only'
+          ? id3Only
+          : audioBytes;
     response.end(body);
     return;
   }
@@ -214,6 +218,19 @@ try {
   await assert.rejects(readFile(noDecoderPath), error => error && error.code === 'ENOENT');
   console.log('PASS Fehlender FFmpeg-Decoder verhindert Erfolg und schreibt keine Ausgabedatei.');
 
+  const noProbePath = path.join(tempRoot, 'no-ffprobe.mp3');
+  const noProbe = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: noProbePath,
+    probeCommand: 'haldo-ffprobe-that-does-not-exist'
+  }));
+  assert.equal(noProbe.exitCode, 1);
+  assert.equal(noProbe.stage, 'decode');
+  assert.equal(noProbe.code, 'ffprobe_not_found');
+  assert.equal(noProbe.audioSaved, false);
+  await assert.rejects(readFile(noProbePath), error => error && error.code === 'ENOENT');
+  console.log('PASS Fehlendes FFprobe verhindert den Abschluss und speichert keine MP3.');
+
   state.reportedDurationSeconds = 10;
   const durationMismatchPath = path.join(tempRoot, 'duration-mismatch.mp3');
   const durationMismatch = await runGenerationSmokeTest(options({
@@ -241,6 +258,7 @@ try {
     ['bad-origin', 'audio_origin_header_mismatch'],
     ['bad-provider', 'audio_provider_header_invalid'],
     ['bad-audio', 'audio_mp3_signature_invalid'],
+    ['bad-decode', 'ffmpeg_full_decode_failed'],
     ['id3-only', 'audio_mp3_signature_invalid']
   ]) {
     state.responseMode = mode;
@@ -279,7 +297,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 16/16 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 18/18 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
