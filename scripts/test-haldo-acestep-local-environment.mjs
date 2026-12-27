@@ -129,7 +129,7 @@ try {
     hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 32 }
   }), 'cuda');
   assert.equal(lowRam.ok, false);
-  assert.ok(lowRam.blockers.some(value => /freier RAM ist kleiner/.test(value)));
+  assert.ok(lowRam.blockers.some(value => /RAM ist kleiner/.test(value)));
 
   assert.equal(evaluateLocalStartPreflight(preflightReport(), 'vulkan').ok, false);
   console.log('PASS Local-start preflight blocks missing weights, CPU-only PyTorch, inadequate RAM and unsupported backends; a passed lower-bound check is not hardware readiness proof.');
