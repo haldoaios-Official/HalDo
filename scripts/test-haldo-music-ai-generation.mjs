@@ -205,14 +205,14 @@ try {
   const noDecoder = await runGenerationSmokeTest(options({
     confirmGeneration: true,
     outputPath: noDecoderPath,
-    probeCommand: 'haldo-ffprobe-that-does-not-exist'
+    decoderCommand: 'haldo-ffmpeg-that-does-not-exist'
   }));
   assert.equal(noDecoder.exitCode, 1);
   assert.equal(noDecoder.stage, 'decode');
-  assert.equal(noDecoder.code, 'ffprobe_required_for_audio_verification');
+  assert.equal(noDecoder.code, 'ffmpeg_decoder_not_found');
   assert.equal(noDecoder.audioSaved, false);
   await assert.rejects(readFile(noDecoderPath), error => error && error.code === 'ENOENT');
-  console.log('PASS Fehlender Audio-Decoder verhindert Erfolg und schreibt keine Ausgabedatei.');
+  console.log('PASS Fehlender FFmpeg-Decoder verhindert Erfolg und schreibt keine Ausgabedatei.');
 
   state.reportedDurationSeconds = 10;
   const durationMismatchPath = path.join(tempRoot, 'duration-mismatch.mp3');
