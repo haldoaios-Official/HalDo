@@ -186,7 +186,8 @@ try {
   assert.equal(generated.stage, 'completed');
   assert.equal(generated.audioSaved, true);
   assert.equal(generated.provider, 'ACE-Step 1.5');
-  assert.equal(generated.durationSeconds, 30);
+  assert.equal(generated.reportedDurationSeconds, 30);
+  assert.ok(generated.durationSeconds >= 29 && generated.durationSeconds <= 31);
   assert.equal(generated.decode.status, 'passed');
   assert.ok(generated.decode.durationSeconds > 0);
   assert.ok(generated.decode.durationSeconds <= 600);
