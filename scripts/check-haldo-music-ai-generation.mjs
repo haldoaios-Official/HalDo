@@ -23,12 +23,21 @@ function safeCode(value, fallback = 'generation_failed') {
 
 function isMp3Audio(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 4) return false;
-  if (bytes.length >= 10 && bytes.subarray(0, 3).toString('ascii') === 'ID3') return true;
 
-  // Allow a short leading metadata/padding area, but require a plausible MPEG
-  // audio frame header rather than accepting arbitrary binary response bytes.
-  const scanEnd = Math.min(bytes.length - 4, 4096);
-  for (let index = 0; index <= scanEnd; index += 1) {
+  // Skip a bounded ID3v2 tag if present, but still require an actual MPEG
+  // audio frame. An ID3-only file is metadata, not a playable song.
+  let scanStart = 0;
+  if (bytes.length >= 10 && bytes.subarray(0, 3).toString('ascii') === 'ID3') {
+    const tagSize = ((bytes[6] & 0x7f) * 0x200000) +
+      ((bytes[7] & 0x7f) * 0x4000) +
+      ((bytes[8] & 0x7f) * 0x80) +
+      (bytes[9] & 0x7f);
+    scanStart = 10 + tagSize + ((bytes[5] & 0x10) ? 10 : 0);
+    if (!Number.isSafeInteger(scanStart) || scanStart > bytes.length - 4) return false;
+  }
+
+  const scanEnd = Math.min(bytes.length - 4, scanStart + 4096);
+  for (let index = scanStart; index <= scanEnd; index += 1) {
     const first = bytes[index];
     const second = bytes[index + 1];
     const third = bytes[index + 2];
@@ -383,7 +392,9 @@ function printResult(result) {
   }
   if (result.stage === 'readiness') {
     process.stderr.write('HalDo Music AI: lokaler Provider ist noch nicht bereit.\n');
-    process.stderr.write('Diagnosecode: ' + safeCode(result.readiness && result.readiness.bridge && result.readiness.bridge.errorCode, 'model_not_ready') + '\n');
+    const bridgeCode = result.readiness && result.readiness.bridge && result.readiness.bridge.errorCode;
+    const audioCode = result.readiness && result.readiness.audio && result.readiness.audio.status;
+    process.stderr.write('Diagnosecode: ' + safeCode(bridgeCode || audioCode, 'model_not_ready') + '\n');
     return;
   }
   if (result.exitCode !== 0) {
