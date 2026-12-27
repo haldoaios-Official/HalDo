@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
-import { dirname, extname, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import {
   normalizeBridgeHealthUrl,
@@ -199,6 +200,7 @@ export async function runGenerationSmokeTest(options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error('generation_timeout')), timeoutMs);
   let audioSaved = false;
+  let verificationDirectory = null;
   try {
     const response = await fetchImpl(songUrl, {
       method: 'POST',
@@ -284,6 +286,49 @@ export async function runGenerationSmokeTest(options = {}) {
       };
     }
 
+    // Decode the response in a private temporary directory before writing the
+    // requested output path. A frame-sync signature alone is not proof of a
+    // playable MP3; FFprobe must successfully decode the complete file.
+    verificationDirectory = await mkdtemp(join(tmpdir(), 'haldo-music-ai-verify-'));
+    const verificationPath = join(verificationDirectory, 'response.mp3');
+    await writeFile(verificationPath, bytes, { flag: 'wx' });
+    const probe = probeAudioFile(
+      verificationPath,
+      options.probeCommand === undefined ? 'ffprobe' : options.probeCommand
+    );
+    if (probe.status !== 'passed') {
+      return {
+        exitCode: 1,
+        stage: 'decode',
+        code: probe.status === 'unavailable'
+          ? 'ffprobe_required_for_audio_verification'
+          : safeCode(probe.reason, 'ffprobe_decode_failed'),
+        byteLength: bytes.length,
+        provider,
+        durationSeconds: actualDurationSeconds,
+        decode: probe,
+        audioSaved: false,
+        generationRequested: true
+      };
+    }
+
+    const durationToleranceSeconds = Math.max(2, actualDurationSeconds * 0.1);
+    if (probe.durationSeconds > 600 ||
+        Math.abs(probe.durationSeconds - actualDurationSeconds) > durationToleranceSeconds) {
+      return {
+        exitCode: 1,
+        stage: 'decode',
+        code: 'audio_duration_mismatch',
+        byteLength: bytes.length,
+        provider,
+        durationSeconds: actualDurationSeconds,
+        decodedDurationSeconds: probe.durationSeconds,
+        decode: probe,
+        audioSaved: false,
+        generationRequested: true
+      };
+    }
+
     await mkdir(dirname(outputPath), { recursive: true });
     try {
       await writeFile(outputPath, bytes, { flag: options.overwrite === true ? 'w' : 'wx' });
@@ -301,29 +346,14 @@ export async function runGenerationSmokeTest(options = {}) {
       throw error;
     }
 
-    const probe = probeAudioFile(outputPath, options.probeCommand === undefined ? 'ffprobe' : options.probeCommand);
-    if (probe.status === 'failed') {
-      return {
-        exitCode: 1,
-        stage: 'decode',
-        code: probe.reason,
-        outputPath,
-        byteLength: bytes.length,
-        provider,
-        durationSeconds: actualDurationSeconds,
-        decode: probe,
-        audioSaved: true,
-        generationRequested: true
-      };
-    }
-
     return {
       exitCode: 0,
       stage: 'completed',
       outputPath,
       byteLength: bytes.length,
       provider,
-      durationSeconds: actualDurationSeconds,
+      durationSeconds: probe.durationSeconds,
+      reportedDurationSeconds: actualDurationSeconds,
       decode: probe,
       audioSaved: true,
       generationRequested: true
@@ -341,6 +371,9 @@ export async function runGenerationSmokeTest(options = {}) {
     };
   } finally {
     clearTimeout(timer);
+    if (verificationDirectory) {
+      await rm(verificationDirectory, { recursive: true, force: true }).catch(() => {});
+    }
   }
 }
 
