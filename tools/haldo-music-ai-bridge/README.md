@@ -1,6 +1,6 @@
 # HalDo Musik-KI lokal verbinden (ACE-Step 1.5)
 
-**Status:** Lokaler Adapter und Browser-Vertrag vorhanden. Eine echte Generierung ist erst verfügbar, wenn ACE-Step 1.5 auf dem eigenen Rechner installiert und der lokale Modellserver gestartet ist.
+**Status:** Lokaler Adapter und Browser-Vertrag vorhanden. Eine echte Generierung ist verfügbar, sobald ACE-Step 1.5 mit geladenem DiT-Modell entweder lokal oder auf einem separat betriebenen, kompatiblen HTTPS-GPU-Server erreichbar ist. Der Windows-Laptop muss die Modellgewichte nicht selbst ausführen.
 
 **Modellbereitschaft:** Der Button „Verbindung prüfen“ verlangt sowohl eine erfolgreiche Antwort von `/health` als auch mindestens ein verfügbares Modell aus `/v1/models`. Wenn `ACE_STEP_MODEL` gesetzt ist, muss genau dieses Modell dort aufgeführt sein. Ein laufender HTTP-Server ohne verfügbares oder passendes Modell schaltet die Audio-Generierung nicht frei.
 Zusätzlich wird geprüft, ob das DiT-Modell tatsächlich geladen ist (`models_initialized` / `is_loaded`); ein bloß heruntergeladenes Checkpoint-Verzeichnis reicht nicht. Das 5Hz-Language-Model wird unabhängig über `llm_initialized` erkannt. Eigene Lyrics und Instrumentalstücke verwenden standardmäßig den normalen DiT-Pfad ohne 5Hz-LM. Eine Songidee ohne Lyrics (ACE-Step-Sample-Modus) benötigt dagegen ein initialisiertes 5Hz-LM. Die App blockiert diesen Fall vor dem Task-Submit, statt einen Auftrag als Erfolg zu melden.
@@ -90,6 +90,32 @@ start-haldo-music-ai.bat
 ```
 
 Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
+
+### Windows: Remote-GPU-Server verwenden (ohne Modell auf dem Laptop)
+
+Wenn der Windows-PC keine geeignete GPU oder zu wenig Arbeitsspeicher besitzt, kann ACE-Step 1.5 auf einem eigenen oder gemieteten GPU-Server laufen. HalDo behält die Bedienoberfläche und die Bridge auf dem Windows-PC; nur die Modellinferenz läuft auf dem separaten Server.
+
+**Voraussetzungen auf dem GPU-Server**
+
+1. ACE-Step 1.5 installieren und den offiziellen REST-API-Server im API-Modus mit einem geladenen DiT-Modell starten. Die offizielle ACE-Step-Docker-Konfiguration stellt die REST-API standardmäßig auf Port 8001 bereit: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/Dockerfile
+2. Auf dem Server einen eigenen API-Schlüssel über die ACE-Step-Servervariable `ACESTEP_API_KEY` konfigurieren. Der HalDo-Client sendet den Schlüssel als Bearer-Token; die Authentifizierung muss am ACE-Step-Server oder an einem gleichwertig geschützten API-Gateway geprüft werden.
+3. Den Dienst ausschließlich über eine gültige HTTPS-Adresse mit TLS und Authentifizierung erreichbar machen. Port 8001 nicht ungeschützt direkt ins öffentliche Internet freigeben. Firewall, Reverse Proxy, Zugriffskontrolle, Updates und Kosten des GPU-Anbieters liegen in der Verantwortung des Serverbetreibers.
+
+**Bridge auf Windows starten**
+
+Im geklonten HalDo-Repository in CMD ausführen:
+
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start-haldo-music-ai-remote.ps1
+```
+
+Das Skript fragt nach der HTTPS-Origin des ACE-Step-Servers und nach dem API-Schlüssel. Die Schlüsseleingabe ist verdeckt. Der Schlüssel wird nur als Prozess-Umgebungsvariable an die lokale Bridge übergeben und weder in eine Datei noch in Startargumente oder den Browser geschrieben. Bei gesetztem `HALDO_NODE_EXE` wird genau diese portable Node.js-Datei verwendet. Die Bridge bindet weiterhin ausschließlich an `127.0.0.1:8787`; das Musikstudio kommuniziert nicht direkt mit dem entfernten GPU-Server.
+
+Die URL muss nur die Origin enthalten, zum Beispiel `https://music-ai.example.net`, ohne Pfad, Query, Fragment oder eingebettete Zugangsdaten. Das Zertifikat muss für den Host gültig sein. Die Bridge und der gemeinsame ACE-Step-Adapter prüfen weiterhin Modellbereitschaft, Providerantwort, Audio-Origin, Dateityp und Audiodaten. Danach im Musikstudio **Verbindung prüfen** aufrufen. Erst ein erfolgreicher Healthcheck mit geladenem DiT-Modell schaltet die echte Audioerzeugung frei.
+
+`start-haldo-music-ai-remote.ps1 -ValidateOnly` kann die URL-, Schlüssel- und Node-Konfiguration ohne Bridge-Start prüfen, wenn `ACE_STEP_API_URL`, `ACE_STEP_API_KEY` und optional `HALDO_NODE_EXE` bereits als Prozess-Umgebungsvariablen gesetzt sind. Die Vorprüfung sendet keinen Songauftrag und gibt den Schlüssel nicht aus.
+
+**Kosten- und Sicherheitsgrenze:** Dieses Startskript erstellt keinen GPU-Server, mietet keine Hardware, lädt keine Modelle und löst keine Zahlung aus. Vor der Nutzung eines externen Anbieters sind Preis, Datenschutz, Speicher-/Löschregeln, Zugriffsrechte und Serverregion zu prüfen. Niemals Schlüssel in GitHub, Projektdateien, Screenshots oder den Browser kopieren.
 
 ### Einmalstart unter Windows
 
