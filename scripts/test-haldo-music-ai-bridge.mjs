@@ -623,6 +623,9 @@ try {
     })
   });
   assert.equal(songResponse.status, 200);
+  assert.equal(songResponse.headers.get('access-control-allow-origin'), origin,
+    'A successful browser audio response must carry the exact allowed CORS origin.');
+  assert.equal(songResponse.headers.get('vary'), 'Origin');
   assert.equal(songResponse.headers.get('content-type'), 'audio/mpeg');
   assert.equal(songResponse.headers.get('x-haldo-audio-provider'), 'ACE-Step 1.5');
   assert.equal(Number(songResponse.headers.get('x-haldo-audio-duration')), 42);
