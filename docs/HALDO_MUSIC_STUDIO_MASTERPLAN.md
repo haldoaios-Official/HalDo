@@ -233,9 +233,9 @@ Die Auswahl muss sich in hörbaren Unterschieden niederschlagen. Eine Genre-Ausw
 
 ### 10.2 KI-Engine und DAW als getrennte, verbundene Komponenten
 
-ACE-Step 1.5 bleibt ein aussichtsreicher Kandidat für einen selbst gehosteten Musikgenerierungsdienst. Die aktuelle offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+ACE-Step 1.5 ist inzwischen als selbst gehosteter Providerpfad integriert. Der gemeinsame Adapter `worker/providers/ace-step.js` kapselt Submit, Polling, Ergebnisprüfung und Download. Die lokale Loopback-Bridge unter `tools/haldo-music-ai-bridge/server.mjs` verwendet denselben Providerkern; sie implementiert keine zweite Submit-/Poll-Logik. Die offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
 
-Die HalDo-Architektur soll einen neutralen `HalDo.MusicAIProvider`-Adapter nutzen, sodass ein lokaler ACE-Step-Dienst später gegen einen anderen geprüften Anbieter austauschbar ist. Kein API-Key im Browser oder öffentlichen Repository. Keine Modellgewichte in die GitHub-Pages-Shell. Vor Anschluss: genaue Modell-/Checkpoint-Lizenz, lokale Inferenz, GPU-/RAM-Bedarf, Kosten, Audioformat, Sicherheit und reale Ausgaben prüfen.
+Kein API-Key gelangt in den Browser oder das öffentliche Repository; Modellgewichte bleiben außerhalb der GitHub-Pages-Shell. Die Code-/Schnittstellenintegration ist nachgewiesen. Die tatsächliche Generierung auf einem Zielgerät ist jedoch erst belegt, wenn ACE-Step dort installiert ist, das DiT-Modell geladen wurde und eine echte Audiodatei erfolgreich empfangen, gespeichert und decodiert wurde.
 
 Die KI-Engine liefert Audio und Metadaten; die vorhandene HalDo-DAW importiert und bearbeitet die Ergebnisse als echte Audio-/MIDI-/Vocal-Spuren. Erzeugte Musik muss danach normal arrangiert, geschnitten, gemischt, gemastert und als Projekt exportiert werden können.
 
@@ -441,7 +441,7 @@ Der Katalog aus den Regionen Êzîdî/Mesopotamien, kurdische Regionen, Anatolie
 - Qewl/Qawl, Beyt und weitere kulturell geschützte Formen werden gekennzeichnet. Bei Auswahl einer geschützten Form muss die Person vor lokaler Skizze oder Provideraufruf die bewusste Nutzung für genau diese Form bestätigen; diese technische Schutzabfrage ist keine religiöse oder gemeinschaftliche Freigabe.
 - Unklare Namen wie Cevara, Czele, Čampara und Şimşal werden mit `needs-community-review` gekennzeichnet und nicht als verifizierte Instrumente ausgegeben.
 
-**Verfügbarkeitsgrenze:** Ein Eintrag im Katalog installiert kein Sample. Die bestehende lokale DAW verwendet weiterhin geprüfte generische Synth-/Drum-Spuren. Traditionelle Originalklänge werden erst als verfügbar gewertet, wenn Sampledaten, ein authentisches Syntheseinstrument oder ein getesteter Provider tatsächlich angeschlossen sind. Ein Produktiv-KI-Musikprovider ist weiterhin nicht verbunden; der Katalog ist damit eine echte auswählbare Produktionsgrundlage, aber kein Nachweis fertiger KI-Songgenerierung.
+**Verfügbarkeitsgrenze:** Ein Eintrag im Katalog installiert kein Sample. Die bestehende lokale DAW verwendet weiterhin geprüfte generische Synth-/Drum-Spuren. Traditionelle Originalklänge werden erst als verfügbar gewertet, wenn Sampledaten, ein authentisches Syntheseinstrument oder ein getesteter Provider tatsächlich angeschlossen sind. Der ACE-Step-1.5-Provideradapter und die lokale Loopback-Bridge sind inzwischen integriert. Damit ist der Produktionspfad im Code vorhanden, aber keine lokale Generierung auf dem Zielgerät automatisch bestätigt; dafür muss dort ein reales Modell geladen und eine echte Audiodatei erzeugt und geprüft werden.
 
 **Prüfplan vor Freigabe:** Syntax beider Musikmodule, genau einmalige Einbindung in der Haupt-Shell, vollständige Instrument-IDs und zugängliche Controls, Such-/Regionsfilter, Genre-/Formauswahl, Persistenz in Songentwurf und ZIP-Projekt, geschützte Form ohne/mit ausdrücklicher Bestätigung, vollständige Provider-Metadaten und bestehende 43+ Media-Studio-Browserregression.
 
@@ -458,3 +458,10 @@ Die Instrumentauswahl steuert jetzt auch die generischen Web-Audio-Stimmen des v
 ## MIDI-Instrumentangaben
 
 Der MIDI-Export schreibt jetzt GM-Program-Changes entsprechend dem aktiven Instrumentfamilien-Profil, UTF-8-Tracknamen und Textmetadaten mit der ausgewählten Instrumentbezeichnung. Daff/Frame Drum, Tabla, Darbuka und Großtrommel bekommen unterschiedliche Percussion-Map-Noten. Alle GM-Patch-Zuordnungen sind ausdrücklich Annäherungen für externe DAWs und ersetzen keine authentischen Instrument-Samples.
+
+
+## Opt-in-Nachweis einer echten lokalen KI-Audioausgabe – 27.12.2026
+
+`scripts/check-haldo-music-ai-generation.mjs` stellt einen lokalen Ende-zu-Ende-Smoke-Test bereit. Der Standardlauf prüft nur Bridge und geladenes DiT-Modell und sendet keinen Songauftrag. Erst `--confirm-generation` löst ausdrücklich einen einzelnen 30-Sekunden-Instrumentalauftrag aus (Dauer konfigurierbar von 30 bis 600 Sekunden). Der Test spricht ausschließlich die Loopback-Bridge, verwendet den vorhandenen ACE-Step-Adapter und speichert nur eine echte, geprüfte MP3-Antwort. Die optionale FFprobe-Prüfung bestätigt zusätzlich, dass die Audiodatei decodiert werden kann.
+
+Der CI-Test verwendet ausschließlich einen lokalen Mock-Bridge-Server und beweist nur die Sicherheit und das Verhalten des Diagnosewerkzeugs. Eine tatsächliche Modellgenerierung bleibt bis zum erfolgreichen Lauf auf dem Nutzergerät offen. Ein erfolgreicher Instrumental-Smoke-Test ist noch keine Abnahme von KI-Gesang, Sprache/Dialekt, authentischen regionalen Instrumenten, Mehrspur-Stems oder menschlicher Hörqualität.
