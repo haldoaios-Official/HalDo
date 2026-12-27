@@ -71,13 +71,11 @@ assert.match(combined(pathEndpoint), /Origin ohne Benutzername/i);
 assert.doesNotMatch(combined(pathEndpoint), new RegExp(secret, 'u'));
 console.log('PASS: Endpunkt-Pfade werden abgewiesen; nur eine HTTPS-Origin wird akzeptiert.');
 
-const missingKeyEnv = { ...process.env };
-delete missingKeyEnv.ACE_STEP_API_KEY;
-delete missingKeyEnv.ACESTEP_API_KEY;
 const missingKey = run({
-  ...missingKeyEnv,
   HALDO_NODE_EXE: process.execPath,
-  ACE_STEP_API_URL: 'https://music-gpu.example.net'
+  ACE_STEP_API_URL: 'https://music-gpu.example.net',
+  ACE_STEP_API_KEY: '',
+  ACESTEP_API_KEY: ''
 });
 assert.equal(missingKey.error, undefined, missingKey.error?.message);
 assert.notEqual(missingKey.status, 0, 'Ein Remote-Provider ohne API-Schlüssel muss abgewiesen werden.');
