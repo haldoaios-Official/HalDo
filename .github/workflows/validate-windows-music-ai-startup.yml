@@ -20,6 +20,8 @@ on:
     paths:
       - 'start-haldo-music-studio.bat'
       - 'start-haldo-music-ai.bat'
+      - 'start-haldo-music-ai-remote.ps1'
+      - 'scripts/test-haldo-music-ai-remote-startup.mjs'
       - 'check-haldo-music-ai-readiness.bat'
       - 'check-haldo-music-ai-generation.bat'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
