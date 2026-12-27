@@ -979,3 +979,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Cloudflare Worker Foundation: [Run 52177081181](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081181), **18/18** Schritte.
 - Insgesamt **195/195** beobachtete CI-Schritte erfolgreich. Der Produktcode-Stand enthält damit grüne Syntax-, Provider-, Bridge-, Mock-Generation-, Windows-CMD-, Chromium- und Inventarprüfungen. Kein Test behauptet echte ACE-Step-Inferenz.
 
+### Lokaler ACE-Step-Starter blockiert bekannte ungeeignete Gerätekonfigurationen – 27.12.2026
+
+- Die Nur-Lese-Diagnose besitzt jetzt den expliziten Modus `--local-start-preflight --backend cuda|rocm`. Er liefert einen eigenen Exit-Code und sperrt den lokalen Start bei fehlender ACE-Step-Installation/PyTorch-Metadaten, fehlendem PyTorch-Build, CPU-only-PyTorch, fehlenden Modell-Checkpoint-Dateien oder freiem RAM unterhalb der größten Checkpoint-Datei.
+- Der normale Diagnosemodus bleibt unverändert read-only und gibt weiterhin keinen Fehler-Exit-Code nur wegen erkannter Blocker zurück. Der neue Vorabcheck kontaktiert ausschließlich die bekannten lokalen Loopback-Ports für den Bericht, liest Dateimetadaten und Python-Paketmetadaten und führt weder Modellcode noch Torch aus.
+- `start-haldo-music-studio.bat` führt diese Prüfung nach der Node-/Pfad-/Backend-Prüfung, aber **vor dem Öffnen beider Dienst-Konsolen** aus. Bei einem Blocker wird mit Exit-Code 6 beendet; keine Modellgewichte werden automatisch heruntergeladen. Mit `ACE_STEP_PYTHON` kann der passende lokale Python-Interpreter explizit gesetzt werden.
+- Die Readiness-Diagnose empfiehlt nun den bewachten `start-haldo-music-studio.bat`-Pfad statt den direkten Start des ACE-Step-Servers. Bei fehlenden Ressourcen bleibt die HTTPS-Remote-GPU-Topologie der vorgesehene Weg.
+- Regressionen decken einen unauffälligen Vorabcheck sowie fehlende Gewichte, CPU-only-PyTorch, unzureichenden RAM und ungültige Backends ab. Der Windows-Starter-Test stellt zusätzlich sicher, dass der Vorabcheck im CMD-Launcher vor den Service-Startbefehlen steht. Der Windows-Workflow führt die lokale Diagnose-Regressionsdatei nun auch nativ auf Windows aus.
+- **Grenze:** Ein bestandener Vorabcheck beweist nicht ausreichenden GPU-VRAM und nicht die Verfügbarkeit des tatsächlichen CUDA-/ROCm-Geräts. Die echte ACE-Step-Healthprüfung und das geladene DiT-Modell bleiben zwingende Freigabebedingungen.
+- Auf dem bisher geprüften Nutzergerät (0 Checkpoint-Dateien, PyTorch CPU-Build, 1,35 GiB freier RAM) würde der neue lokale Start-Vorabcheck blockieren. Dies verhindert den ungeeigneten lokalen Modellstart; die Remote-GPU-Bereitstellung bleibt weiterhin unkonfiguriert und nicht kostenpflichtig gestartet.
+
