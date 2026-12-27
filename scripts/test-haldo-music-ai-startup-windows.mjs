@@ -128,7 +128,7 @@ try {
 
   const missingPortable = runReadiness({ HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe') });
   assert.equal(missingPortable.status, 1, missingPortable.stdout + '\\n' + missingPortable.stderr);
-  assert.match(missingPortable.stdout, /portable Node\\.js-Datei wurde nicht gefunden/);
+  assert.match(missingPortable.stdout + missingPortable.stderr, /portable Node\\.js-Datei wurde nicht gefunden/);
   assert.equal(readinessRequestCount, 2, 'A missing portable runtime must fail before contacting the Bridge.');
   pass('Windows readiness launcher: missing portable runtime fails closed before any network request.');
 
