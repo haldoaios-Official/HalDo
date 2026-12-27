@@ -170,3 +170,35 @@ Referenz zur offiziellen Sprachliste: https://github.com/ACE-Music/ACE-Step-1.5/
 - ACE-Step API Server: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py
 - ACE-Step Installation: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md
 - GPU-Kompatibilität: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/GPU_COMPATIBILITY.md
+
+
+## Lokale Bereitschaft prüfen (ohne Musikauftrag)
+
+Nach dem Start des ACE-Step-API-Servers und der HalDo-Bridge kannst du die Verbindung direkt im Windows-Terminal prüfen:
+
+\`\`\`bat
+node scripts/check-haldo-music-ai-readiness.mjs
+\`\`\`
+
+Der Befehl fragt ausschließlich \`http://127.0.0.1:8787/health\` ab. Er prüft und trennt:
+- Erreichbarkeit der lokalen HalDo-Bridge.
+- Tatsächlich geladenes ACE-Step-DiT-Audiomodell.
+- Optionales 5Hz-Language-Model (nur für Songideen ohne eigenen Liedtext / Sample-Modus erforderlich).
+- Separaten Lyrics-Dienst.
+
+Für eine lokale Entwicklungsseite mit anderer freigegebener Origin:
+
+\`\`\`bat
+set HALDO_MUSIC_DIAGNOSTIC_ORIGIN=http://127.0.0.1:4173
+node scripts/check-haldo-music-ai-readiness.mjs
+\`\`\`
+
+Für maschinenlesbare Ausgabe:
+
+\`\`\`bat
+node scripts/check-haldo-music-ai-readiness.mjs --json
+\`\`\`
+
+Der Check startet weder ACE-Step noch ein Modell, lädt keine Gewichte herunter und erzeugt keinen Song. Er gibt keine API-Schlüssel aus und sendet keine Anfrage an entfernte Bridge-Hosts. Exit-Code \`0\` bedeutet: Der Healthcheck bestätigt das DiT-Audiomodell als bereit. Exit-Code \`1\` bedeutet: Bridge erreichbar, aber Audio-DiT nicht bereit. Exit-Code \`2\` bedeutet: lokale Verbindung, Antwort oder Diagnosekonfiguration fehlerhaft.
+
+**Wichtig:** Ein grüner Bereitschaftscheck ist noch kein Nachweis einer echten Songgenerierung. Dafür muss anschließend ein tatsächlicher Songauftrag mit fertiger Audiodatei, Browser-Decodierung und Projektimport erfolgreich ausgeführt und angehört werden.
