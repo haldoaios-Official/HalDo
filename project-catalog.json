@@ -227,7 +227,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 2385
+      "size": 2894
     },
     {
       "path": "HALDO_MASTERPLAN.md",
@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 152596
+      "size": 154875
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6366,7 +6366,7 @@
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Diagnose",
       "status": "quality-tooling",
-      "size": 12961
+      "size": 12956
     },
     {
       "path": "scripts/check-zip-js-package.mjs",
@@ -6835,7 +6835,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6657
+      "size": 6697
     },
     {
       "path": "scripts/test-haldo-music-ai-remote-startup.mjs",
@@ -6849,7 +6849,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11441
+      "size": 12014
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7297,7 +7297,7 @@
       "type": "Windows-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 3742
+      "size": 4401
     },
     {
       "path": "statistik.js",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 40004
+      "size": 41069
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7626,14 +7626,14 @@
       "type": "Diagnose-Skript",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 13470
+      "size": 16888
     },
     {
       "path": "scripts/test-haldo-acestep-local-environment.mjs",
       "type": "Regressionstest",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3882
+      "size": 6393
     }
   ]
 }
