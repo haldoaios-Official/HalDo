@@ -6,6 +6,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
+import { createHalDoMusicBridgeServer } from '../tools/haldo-music-ai-bridge/server.mjs';
 
 const ROOT = process.cwd();
 const MIME = {
@@ -50,6 +51,8 @@ const server = http.createServer(async (req, res) => {
 
 let browser;
 let videoFixtureDir=null;
+let musicAceFixtureServer=null;
+let musicLocalBridgeRuntime=null;
 const checks = [];
 const pageErrors = [];
 function pass(message) {
@@ -2129,11 +2132,292 @@ try {
   await householdRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   pass('Haushaltsmanager v166: fehlgeschlagene Speicherungen werden angezeigt und die Aufgabe bleibt im Formular erhalten.');
 
+  // Full local integration: real main shell -> browser adapter -> loopback Bridge
+  // -> production ACE-Step adapter -> a controlled ACE-Step HTTP fixture ->
+  // verified audio bytes -> IndexedDB -> project metadata and Arrangement.
+  // This proves the integration contract only; the fixture does not run a model.
+  await page.unrouteAll({behavior:'wait'});
+  const integrationPageOrigin=new URL(page.url()).origin;
+  const integrationApiKey='haldo-local-bridge-e2e-secret';
+  const integrationPcmWav=createTestPcmWav(10,22050);
+  const integrationMp3=execFileSync('ffmpeg',[
+    '-hide_banner','-loglevel','error','-f','wav','-i','pipe:0',
+    '-vn','-codec:a','libmp3lame','-b:a','96k','-f','mp3','pipe:1'
+  ],{input:integrationPcmWav});
+  assert.ok(Buffer.isBuffer(integrationMp3)&&integrationMp3.length>1024,
+    'The local bridge E2E fixture must be a real encoded MP3 container.');
+  assert.ok((integrationMp3.subarray(0,3).toString('ascii')==='ID3')||
+    (integrationMp3[0]===0xff&&(integrationMp3[1]&0xe0)===0xe0),
+    'The ACE-Step fixture must have a valid MP3 signature.');
+
+  const aceIntegrationCalls={health:0,models:0,releases:[],queries:0,downloads:0,authorization:[]};
+  const integrationTaskId='haldo-local-main-shell-task-001';
+  let notifyAceQuerySeen=null;
+  const aceQuerySeen=new Promise(resolve=>{notifyAceQuerySeen=resolve;});
+  musicAceFixtureServer=http.createServer(async(request,response)=>{
+    const url=new URL(request.url||'/', 'http://127.0.0.1');
+    const authorized=request.headers.authorization==='Bearer '+integrationApiKey;
+    aceIntegrationCalls.authorization.push({path:url.pathname,authorized:authorized});
+    const sendJson=(value,status=200)=>{
+      response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+      response.end(JSON.stringify(value));
+    };
+    if(!authorized){
+      sendJson({code:401,data:null,error:'unauthorized'},401);
+      return;
+    }
+    if(request.method==='GET'&&url.pathname==='/health'){
+      aceIntegrationCalls.health++;
+      sendJson({code:200,data:{
+        status:'ok',version:'haldo-e2e-fixture',
+        models_initialized:true,loaded_model:'acestep-v15-turbo',
+        llm_initialized:false,loaded_lm_model:null
+      },error:null});
+      return;
+    }
+    if(request.method==='GET'&&url.pathname==='/v1/models'){
+      aceIntegrationCalls.models++;
+      sendJson({code:200,data:{
+        models:[{name:'acestep-v15-turbo',is_default:true,is_loaded:true}],
+        default_model:'acestep-v15-turbo',
+        lm_models:[],loaded_lm_model:null,llm_initialized:false
+      },error:null});
+      return;
+    }
+    if(request.method==='POST'&&url.pathname==='/release_task'){
+      const chunks=[];
+      for await(const chunk of request)chunks.push(chunk);
+      const payload=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      aceIntegrationCalls.releases.push(payload);
+      sendJson({code:200,data:{task_id:integrationTaskId,status:'queued'},error:null});
+      return;
+    }
+    if(request.method==='POST'&&url.pathname==='/query_result'){
+      const chunks=[];
+      for await(const chunk of request)chunks.push(chunk);
+      const query=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      aceIntegrationCalls.queries++;
+      assert.deepEqual(query.task_id_list,[integrationTaskId],
+        'The production ACE-Step adapter must poll the submitted provider task.');
+      if(notifyAceQuerySeen){notifyAceQuerySeen();notifyAceQuerySeen=null;}
+      await new Promise(resolve=>setTimeout(resolve,450));
+      sendJson({code:200,data:[{
+        task_id:integrationTaskId,status:1,
+        result:JSON.stringify([{
+          file:'/v1/audio?path=haldo-generated.mp3',
+          status:1,
+          metas:{duration:10,bpm:103,key_scale:'D minor'}
+        }])
+      }],error:null});
+      return;
+    }
+    if(request.method==='GET'&&url.pathname==='/v1/audio'){
+      aceIntegrationCalls.downloads++;
+      response.writeHead(200,{
+        'Content-Type':'audio/mpeg',
+        'Content-Length':String(integrationMp3.length),
+        'Cache-Control':'no-store'
+      });
+      response.end(integrationMp3);
+      return;
+    }
+    sendJson({code:404,data:null,error:'not_found'},404);
+  });
+  await new Promise((resolve,reject)=>{
+    musicAceFixtureServer.once('error',reject);
+    musicAceFixtureServer.listen(0,'127.0.0.1',resolve);
+  });
+  const aceFixtureUrl='http://127.0.0.1:'+musicAceFixtureServer.address().port;
+  musicLocalBridgeRuntime=createHalDoMusicBridgeServer({
+    aceStepBaseUrl:aceFixtureUrl,
+    aceStepApiKey:integrationApiKey,
+    model:'acestep-v15-turbo',
+    allowedOrigins:[integrationPageOrigin],
+    pollMs:750,
+    timeoutMs:30000
+  });
+  await new Promise((resolve,reject)=>{
+    musicLocalBridgeRuntime.server.once('error',reject);
+    musicLocalBridgeRuntime.server.listen(0,'127.0.0.1',resolve);
+  });
+  const localBridgeUrl='http://127.0.0.1:'+musicLocalBridgeRuntime.server.address().port;
+
+  await page.evaluate(()=>window.HalDo.MusicStudio.open());
+  const bridgeIntegrationRoot=page.locator('.hdms-root').last();
+  await bridgeIntegrationRoot.waitFor({state:'visible'});
+  await page.waitForFunction(root=>root&&root.getAttribute('data-hdms-ready')==='true',
+    await bridgeIntegrationRoot.elementHandle(),{timeout:10000});
+  await bridgeIntegrationRoot.locator('[data-tab="song"]').click();
+  const actualBridgeConnection=bridgeIntegrationRoot.locator('[data-music-ai-connection]');
+  await actualBridgeConnection.waitFor({state:'visible'});
+  await actualBridgeConnection.locator('[data-music-ai-url]').fill(localBridgeUrl);
+  await actualBridgeConnection.locator('[data-music-ai-check]').click();
+  await page.waitForFunction(()=>{
+    const service=window.HalDoServices&&window.HalDoServices.musicLocal;
+    const status=service&&typeof service.getStatus==='function'?service.getStatus():null;
+    return !!(status&&status.checked&&status.audioReady===true&&status.llmReady===false);
+  },null,{timeout:15000});
+  assert.equal(aceIntegrationCalls.health>0,true,'The browser healthcheck must reach the running local Bridge and ACE-Step fixture.');
+  assert.equal(aceIntegrationCalls.models>0,true,'The Bridge must verify the loaded DiT model through /v1/models.');
+  await bridgeIntegrationRoot.locator('[data-song-field="lyrics"]').fill('');
+  await bridgeIntegrationRoot.locator('[data-song-field="prompt"]').fill('Eine Songidee ohne eigenen Liedtext benötigt das optionale 5Hz-Modell.');
+  await bridgeIntegrationRoot.locator('[data-song-field="voice"]').selectOption('female');
+  assert.equal(await bridgeIntegrationRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'A vocal sample without lyrics stays disabled because the optional 5Hz model is not initialized.');
+  const bridgeIntegrationLyrics='[Strophe 1]\nDer Morgen klingt im hellen Licht.\n[Refrain]\nWir bauen Klang und Melodie.';
+  await bridgeIntegrationRoot.locator('[data-song-field="prompt"]').fill('Ein melodischer deutschsprachiger Test-Popsong.');
+  await bridgeIntegrationRoot.locator('[data-song-field="lyrics"]').fill(bridgeIntegrationLyrics);
+  await bridgeIntegrationRoot.locator('[data-song-field="voice"]').selectOption('female');
+  await bridgeIntegrationRoot.locator('[data-song-field="language"]').selectOption('de');
+  const durationField=bridgeIntegrationRoot.locator('[data-song-field="duration"]');
+  if(await durationField.count()){
+    const validDuration=await durationField.locator('option').evaluateAll(options=>
+      options.map(option=>option.value).find(value=>Number(value)>=30&&Number(value)<=600));
+    if(validDuration)await durationField.selectOption(validDuration);
+  }
+  const bridgeIntegrationButton=bridgeIntegrationRoot.locator('#hdms-song-generate');
+  assert.equal(await bridgeIntegrationButton.isDisabled(),false,
+    'User-provided lyrics must use the ready DiT model without the optional 5Hz language model.');
+  const projectBeforeBridgeIntegration=await page.evaluate(()=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    return {
+      assetIds:(project&&project.audioAssets||[]).map(asset=>asset.id),
+      clipIds:(project&&project.audioClips||[]).map(clip=>clip.id)
+    };
+  });
+  const mediaCountBeforeBridgeIntegration=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    try{
+      return await new Promise((resolve,reject)=>{
+        const request=db.transaction('assets','readonly').objectStore('assets').count();
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+    }finally{db.close();}
+  });
+
+  await bridgeIntegrationButton.click();
+  await aceQuerySeen;
+  const activeBridgeTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(activeBridgeTask.phase,'generating',
+    'The shared production stage must remain generating while the actual Bridge/ACE-Step task is pending.');
+  assert.equal(activeBridgeTask.taskType,'audio-generation');
+  assert.equal(activeBridgeTask.providerId,'local-acestep-bridge');
+  assert.ok(activeBridgeTask.taskId&&activeBridgeTask.taskId.startsWith('music-'));
+  assert.equal(activeBridgeTask.progress,null,
+    'The stage must not invent provider progress when ACE-Step has supplied no percentage.');
+
+  await bridgeIntegrationRoot.locator('#hdms-status')
+    .filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt.'})
+    .waitFor({timeout:30000});
+  const completedBridgeTask=await page.evaluate(()=>window.HalDo.LiveProductionWorld.getState('music'));
+  assert.equal(completedBridgeTask.phase,'completed');
+  assert.equal(completedBridgeTask.taskId,activeBridgeTask.taskId);
+  assert.equal(completedBridgeTask.providerId,'local-acestep-bridge');
+  assert.equal(completedBridgeTask.taskType,'audio-generation');
+  assert.equal(completedBridgeTask.progress,null);
+
+  const bridgeProjectResult=await page.evaluate(()=>{
+    const project=window.HalDo.Store.get('music_studio_pro_v1');
+    const assetId=project&&project.songDraft&&project.songDraft.lastGeneratedAudioAssetId;
+    const asset=(project&&project.audioAssets||[]).find(item=>item.id===assetId);
+    const clip=(project&&project.audioClips||[]).find(item=>item.assetId===assetId);
+    return {
+      assetId,
+      asset:asset?{id:asset.id,name:asset.name,type:asset.type,size:asset.size,duration:asset.duration}:null,
+      clip:clip?{id:clip.id,assetId:clip.assetId,bar:clip.bar}:null,
+      assetIds:(project&&project.audioAssets||[]).map(item=>item.id),
+      clipIds:(project&&project.audioClips||[]).map(item=>item.id),
+      lastMode:project&&project.songDraft&&project.songDraft.lastMode
+    };
+  });
+  assert.ok(bridgeProjectResult.assetId,'The finished Bridge result must have a project asset identity.');
+  assert.ok(bridgeProjectResult.asset,'Decoded audio metadata must be persisted in the HalDo project.');
+  assert.equal(bridgeProjectResult.asset.type,'audio/mpeg');
+  assert.ok(bridgeProjectResult.asset.size>1024);
+  assert.ok(bridgeProjectResult.asset.duration>=9.8&&bridgeProjectResult.asset.duration<=10.5,
+    'The project duration must come from the decoded provider audio, not an invented progress value.');
+  assert.ok(bridgeProjectResult.assetIds.includes(bridgeProjectResult.assetId));
+  assert.ok(bridgeProjectResult.clip,'The generated audio must be inserted into the Arrangement.');
+  assert.equal(bridgeProjectResult.clip.assetId,bridgeProjectResult.assetId);
+  assert.equal(bridgeProjectResult.lastMode,'ai-audio');
+  assert.equal(bridgeProjectResult.assetIds.length,projectBeforeBridgeIntegration.assetIds.length+1);
+  assert.equal(bridgeProjectResult.clipIds.length,projectBeforeBridgeIntegration.clipIds.length+1);
+
+  const persistedBridgeBlob=await page.evaluate(async assetId=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    try{
+      const record=await new Promise((resolve,reject)=>{
+        const request=db.transaction('assets','readonly').objectStore('assets').get(assetId);
+        request.onsuccess=()=>resolve(request.result||null);
+        request.onerror=()=>reject(request.error);
+      });
+      return record?{
+        id:record.id,name:record.name,type:record.type,size:record.size,
+        dataBytes:record.data&&record.data.byteLength||0
+      }:null;
+    }finally{db.close();}
+  },bridgeProjectResult.assetId);
+  assert.ok(persistedBridgeBlob,'The actual Bridge audio bytes must be committed to IndexedDB.');
+  assert.equal(persistedBridgeBlob.id,bridgeProjectResult.assetId);
+  assert.equal(persistedBridgeBlob.type,'audio/mpeg');
+  assert.ok(persistedBridgeBlob.dataBytes>1024);
+  const mediaCountAfterBridgeIntegration=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    try{
+      return await new Promise((resolve,reject)=>{
+        const request=db.transaction('assets','readonly').objectStore('assets').count();
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+    }finally{db.close();}
+  });
+  assert.equal(mediaCountAfterBridgeIntegration,mediaCountBeforeBridgeIntegration+1,
+    'Exactly one completed Bridge output must add one durable IndexedDB media record.');
+
+  assert.equal(aceIntegrationCalls.releases.length,1,'The browser request must reach the real local Bridge once.');
+  assert.equal(aceIntegrationCalls.releases[0].audio_format,'mp3');
+  assert.equal(aceIntegrationCalls.releases[0].vocal_language,'de');
+  assert.equal(aceIntegrationCalls.releases[0].lyrics,bridgeIntegrationLyrics);
+  assert.equal(aceIntegrationCalls.releases[0].model,'acestep-v15-turbo');
+  assert.equal(aceIntegrationCalls.queries,1,'The real Bridge must poll the asynchronous ACE-Step task to completion.');
+  assert.equal(aceIntegrationCalls.downloads,1,'The real Bridge must download the provider audio only after task completion.');
+  assert.ok(aceIntegrationCalls.authorization.length>=5);
+  assert.ok(aceIntegrationCalls.authorization.every(item=>item.authorized),
+    'ACE-Step credentials must stay server-side and accompany only Bridge-to-provider requests.');
+  // Successful import intentionally returns the editor to Arrangement. Reopen
+  // Song Studio before reading its connection panel; inactive-tab controls are
+  // not mounted in the real main-shell DOM.
+  await bridgeIntegrationRoot.locator('[data-tab="song"]').click();
+  await actualBridgeConnection.waitFor({state:'visible'});
+  const bridgeUiText=await actualBridgeConnection.innerText();
+  assert.doesNotMatch(bridgeUiText,new RegExp(integrationApiKey),
+    'Provider credentials must never be shown in the browser UI.');
+  assert.equal(await page.evaluate(secret=>document.body.innerText.includes(secret),integrationApiKey),false,
+    'Provider credentials must not leak into the main-shell DOM.');
+  pass('Lokale Haupt-Shell → echte Loopback-Bridge → ACE-Step-Provider-Adapter: Healthcheck, geschützter Task, Polling und MP3-Download sind verbunden.');
+  pass('Music Studio: Provider-MP3 wird decodiert, als genau ein IndexedDB-Blob gespeichert und als Audio-Clip im Projekt-Arrangement übernommen.');
+  pass('Live Production World: derselbe lokale Bridge-Auftrag durchläuft generating → completed; unbekannter Fortschritt bleibt null.');
+
   assert.deepEqual(pageErrors,[], 'Ungefangene Browserfehler in der echten HalDo-Haupt-Shell: ' + pageErrors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Speicher-, Fenster-, Audio-, Video- und Jarvis-Regressionen.');
   console.log('RESULT ' + checks.length + '/' + checks.length + ' echte HalDo-Haupt-Shell-Integrationschecks bestanden.');
 } finally {
   if (browser) await browser.close();
+  if (musicLocalBridgeRuntime&&musicLocalBridgeRuntime.server.listening) await new Promise(resolve=>musicLocalBridgeRuntime.server.close(resolve));
+  if (musicAceFixtureServer&&musicAceFixtureServer.listening) await new Promise(resolve=>musicAceFixtureServer.close(resolve));
   if (videoFixtureDir) await fs.rm(videoFixtureDir,{recursive:true,force:true});
   await new Promise(resolve => server.close(resolve));
 }

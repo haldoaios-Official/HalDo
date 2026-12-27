@@ -6786,7 +6786,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 38826
+      "size": 39297
     },
     {
       "path": "scripts/test-haldo-music-ai-startup-windows.mjs",
@@ -6933,7 +6933,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 139455
+      "size": 155708
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -7360,7 +7360,7 @@
       "type": "Node.js-Bridge",
       "area": "HalDo lokale KI-Musikproduktion",
       "status": "backend-scaffold",
-      "size": 31243
+      "size": 31440
     },
     {
       "path": "uebersetzer.js",
