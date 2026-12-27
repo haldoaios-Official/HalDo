@@ -47,6 +47,8 @@ on:
       - 'worker/providers/ace-step.js'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-haldo-music-ai-bridge.mjs'
+      - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'start-haldo-music-ai.bat'
       - 'start-haldo-music-studio.bat'
       - 'start-acestep-ai.bat'
