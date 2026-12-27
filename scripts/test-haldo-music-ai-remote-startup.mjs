@@ -46,7 +46,7 @@ const valid = run({
 });
 assert.equal(valid.error, undefined, valid.error?.message);
 assert.equal(valid.status, 0, combined(valid));
-assert.match(combined(valid), /PASS: Remote-HTTPS-Origin, Node\\.js .* und Bridge-Port 8787 sind gueltig\\./i);
+assert.match(combined(valid), /PASS: Remote-HTTPS-Origin, Node\.js .* und Bridge-Port 8787 sind gueltig\./i);
 assert.doesNotMatch(combined(valid), new RegExp(secret, 'u'));
 console.log('PASS: Gültiger Remote-HTTPS-Endpunkt und portable Node-Runtime werden geprüft, ohne den Schlüssel auszugeben.');
 
@@ -58,7 +58,7 @@ const customPort = run({
 });
 assert.equal(customPort.error, undefined, customPort.error?.message);
 assert.equal(customPort.status, 0, combined(customPort));
-assert.match(combined(customPort), /Bridge-Port 9021 sind gueltig\\./i);
+assert.match(combined(customPort), /Bridge-Port 9021 sind gueltig\./i);
 assert.doesNotMatch(combined(customPort), new RegExp(secret, 'u'));
 console.log('PASS: Ein benutzerdefinierter gültiger Bridge-Port wird exakt übernommen.');
 
