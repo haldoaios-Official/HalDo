@@ -61,7 +61,7 @@ try {
     python: { available: true, executable: 'fixture-python', pythonVersion: '3.12.0', torchVersion: '2.7.1+cpu', torchCpuBuild: true, aceStepApiAvailable: true },
     checkpoints: [scan],
     ports: { bridge8787: true, aceStep8001: false },
-    hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 1024 ** 3 }
+    hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 16 }
   });
   assert.equal(report.readOnly, true);
   assert.equal(report.aceStep.checkpointFileCount, 1);
