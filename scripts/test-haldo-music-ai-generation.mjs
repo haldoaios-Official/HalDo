@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -14,11 +15,29 @@ import {
 } from './check-haldo-music-ai-generation.mjs';
 
 const origin = 'http://127.0.0.1:4173';
-const audioBytes = Buffer.alloc(512, 0x5a);
-audioBytes.set([0xff, 0xfb, 0x90, 0x64], 0);
+const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'haldo-music-ai-generation-'));
+const fixturePath = path.join(tempRoot, 'valid-decodable-fixture.mp3');
+const fixture = spawnSync('ffmpeg', [
+  '-hide_banner', '-loglevel', 'error',
+  '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+  '-t', '30',
+  '-c:a', 'libmp3lame', '-b:a', '64k',
+  '-y', fixturePath
+], {
+  encoding: 'utf8',
+  windowsHide: true,
+  timeout: 60_000,
+  maxBuffer: 128 * 1024
+});
+if (fixture.error || fixture.status !== 0) {
+  await rm(tempRoot, { recursive: true, force: true });
+  throw new Error('A real FFmpeg MP3 fixture is required for the decoder regression.');
+}
+const audioBytes = await readFile(fixturePath);
 const state = {
   audioReady: true,
   responseMode: 'valid',
+  reportedDurationSeconds: 30,
   generationCount: 0,
   lastRequest: null
 };
@@ -69,7 +88,7 @@ const server = http.createServer(async (request, response) => {
       'Access-Control-Allow-Origin': state.responseMode === 'bad-origin' ? 'https://wrong.example' : requestOrigin,
       'Content-Disposition': 'attachment; filename="HalDo-KI-Song.mp3"',
       'X-HalDo-Audio-Provider': state.responseMode === 'bad-provider' ? 'Unknown Provider' : 'ACE-Step 1.5',
-      'X-HalDo-Audio-Duration': '30',
+      'X-HalDo-Audio-Duration': String(state.reportedDurationSeconds),
       'Cache-Control': 'no-store',
       'Vary': 'Origin'
     };
@@ -95,14 +114,12 @@ await new Promise((resolve, reject) => {
 
 const address = server.address();
 const bridgeUrl = 'http://127.0.0.1:' + address.port;
-const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'haldo-music-ai-generation-'));
 
 function options(extra = {}) {
   return {
     bridgeUrl,
     origin,
     fetchImpl: fetch,
-    probeCommand: false,
     durationSeconds: 30,
     ...extra
   };
@@ -170,7 +187,9 @@ try {
   assert.equal(generated.audioSaved, true);
   assert.equal(generated.provider, 'ACE-Step 1.5');
   assert.equal(generated.durationSeconds, 30);
-  assert.equal(generated.decode.status, 'skipped');
+  assert.equal(generated.decode.status, 'passed');
+  assert.ok(generated.decode.durationSeconds > 0);
+  assert.ok(generated.decode.durationSeconds <= 600);
   assert.deepEqual(await readFile(outputPath), audioBytes);
   assert.equal(state.generationCount, 1);
   assert.equal(state.lastRequest.instrumental, true);
@@ -180,6 +199,32 @@ try {
   assert.equal(state.lastRequest.thinking, false);
   assert.equal(Object.hasOwn(state.lastRequest, 'lyrics'), false);
   console.log('PASS Bestätigter Instrumentaltest sendet DiT-only-Parameter und speichert echte MP3-Bytes aus der lokalen Bridge.');
+
+  const noDecoderPath = path.join(tempRoot, 'no-decoder.mp3');
+  const noDecoder = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: noDecoderPath,
+    probeCommand: 'haldo-ffprobe-that-does-not-exist'
+  }));
+  assert.equal(noDecoder.exitCode, 1);
+  assert.equal(noDecoder.stage, 'decode');
+  assert.equal(noDecoder.code, 'ffprobe_required_for_audio_verification');
+  assert.equal(noDecoder.audioSaved, false);
+  await assert.rejects(readFile(noDecoderPath), error => error && error.code === 'ENOENT');
+  console.log('PASS Fehlender Audio-Decoder verhindert Erfolg und schreibt keine Ausgabedatei.');
+
+  state.reportedDurationSeconds = 10;
+  const durationMismatchPath = path.join(tempRoot, 'duration-mismatch.mp3');
+  const durationMismatch = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: durationMismatchPath
+  }));
+  assert.equal(durationMismatch.exitCode, 1);
+  assert.equal(durationMismatch.code, 'audio_duration_mismatch');
+  assert.equal(durationMismatch.audioSaved, false);
+  await assert.rejects(readFile(durationMismatchPath), error => error && error.code === 'ENOENT');
+  state.reportedDurationSeconds = 30;
+  console.log('PASS Eine vom dekodierten MP3-Inhalt abweichende Providerdauer wird nicht gespeichert.');
 
   const overwriteRun = await runGenerationSmokeTest(options({
     confirmGeneration: true,
@@ -233,7 +278,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 14/14 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 16/16 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
