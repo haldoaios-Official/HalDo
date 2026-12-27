@@ -887,7 +887,7 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 - Die zusätzlich installierten ACE-Step-Python-Abhängigkeiten wurden erfolgreich installiert; pip check meldete keine defekten Anforderungen und import acestep.api_server war erfolgreich. Das bestätigt nur die Python-Importierbarkeit, nicht das Laden eines Musikmodells.
 - Die installierte PyTorch-Version meldete 2.7.1+cpu, CUDA war nicht verfügbar und es wurden keine CUDA-Geräte erkannt. TorchAO 0.12.0 sowie ein kleiner CPU-INT8-Linearschicht-Test ließen sich ausführen; dieser isolierte Test ist ausdrücklich kein Nachweis für ACE-Step-Inferenz.
-- In den geprüften Standardpfaden ACE-Step-1.5/checkpoints, %USERPROFILE%\\.cache\\ace-step\\checkpoints und %USERPROFILE%\\.cache\\huggingface\\hub wurden keine Modell-Checkpoints gefunden.
+- In den geprüften Standardpfaden ACE-Step-1.5/checkpoints, %USERPROFILE%\.cache\ace-step\checkpoints und %USERPROFILE%\.cache\huggingface\hub wurden keine Modell-Checkpoints gefunden.
 - Die HalDo-Bridge war bei laufendem separatem CMD-Fenster auf 127.0.0.1:8787 per TCP erreichbar. Der HalDo-Readiness-Check meldete die Bridge als erreichbar, aber ACE-Step/DiT als nicht bereit und ohne ausgewiesenes geladenes Modell. Port 127.0.0.1:8001 war geschlossen; damit lief kein ACE-Step-API-Server.
 - Der freie Arbeitsspeicher lag bei der Prüfung bei 1,62 GB. Die offizielle ACE-Step-Datei acestep-v15-turbo/model.safetensors wird mit 4,79 GB angegeben. ACE-Step dokumentiert zwar CPU-Modus über ACESTEP_DEVICE=cpu und den PyTorch-LM-Backendpfad ACESTEP_LM_BACKEND=pt; die optionale 5Hz-LM-Initialisierung lässt sich mit ACESTEP_INIT_LLM=false deaktivieren. Diese Konfiguration löst jedoch nicht das Speicherproblem beim Laden des DiT-Modells.
 - **Sicherheitsentscheidung:** Auf diesem Teststand wurde weder der ACE-Step-Modellserver gestartet noch ein Modell heruntergeladen oder eine Inferenz begonnen. Bei nur 1,62 GB freiem RAM und fehlenden Checkpoints wäre ein unvorbereiteter Modellstart kein belastbarer oder risikoarmer Test.
@@ -910,6 +910,6 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Netzwerkprüfung bleibt ausschließlich bei `127.0.0.1:8787` und `127.0.0.1:8001`. Keine externen Requests, Downloads, Serverstarts, Generierungsaufträge oder Dateischreibvorgänge (abgesehen von temporären Test-Fixtures im Testlauf).
 - Erkennt ein Checkpoint-Scan eine Modell-Datei, deren Dateigröße den aktuell freien RAM übersteigt, wird ein zusätzlicher Blocker ausgegeben. Dieser Vergleich ist nur eine konservative Untergrenze und ausdrücklich keine Aussage, dass mehr RAM für das Modell ausreicht.
 - Aufruf für den bekannten Installationspfad:
-  `node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\\AI\\ACE-Step-1.5" --python "C:\\AI\\ACE-Step-1.5\\.venv\\Scripts\\python.exe"`
+  `node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --python "C:\AI\ACE-Step-1.5\.venv\Scripts\python.exe"`
 - Die Media-Studio-CI führt Syntaxprüfung und vier lokale Regressionstest-Gruppen gegen temporäre Dateien und einen Loopback-Fixture-Server aus. Sie startet kein ACE-Step-Modell und sendet keinen Songauftrag.
 
