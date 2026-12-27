@@ -19,7 +19,7 @@ function pass(message) {
 }
 
 const studioLauncherSource = readFileSync(launcher, 'utf8');
-assert.match(studioLauncherSource, /check-haldo-acestep-local-environment\\.mjs/);
+assert.match(studioLauncherSource, /check-haldo-acestep-local-environment\.mjs/);
 assert.match(studioLauncherSource, /--local-start-preflight/);
 assert.match(studioLauncherSource, /--backend/);
 assert.ok(studioLauncherSource.indexOf('--local-start-preflight') < studioLauncherSource.indexOf('Starte ACE-Step mit Backend'),
