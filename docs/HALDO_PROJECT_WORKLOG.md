@@ -989,3 +989,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - **Grenze:** Ein bestandener Vorabcheck beweist nicht ausreichenden GPU-VRAM und nicht die Verfügbarkeit des tatsächlichen CUDA-/ROCm-Geräts. Die echte ACE-Step-Healthprüfung und das geladene DiT-Modell bleiben zwingende Freigabebedingungen.
 - Auf dem bisher geprüften Nutzergerät (0 Checkpoint-Dateien, PyTorch CPU-Build, 1,35 GiB freier RAM) würde der neue lokale Start-Vorabcheck blockieren. Dies verhindert den ungeeigneten lokalen Modellstart; die Remote-GPU-Bereitstellung bleibt weiterhin unkonfiguriert und nicht kostenpflichtig gestartet.
 
+### CI-Rückmeldung: zwei Test-Erwartungen für den lokalen Start-Vorabcheck präzisiert – 27.12.2026
+
+- Der erste Windows-/Media-CI-Lauf des neuen Start-Vorabchecks meldete zwei fehlgeschlagene Testassertionen, keine Syntax- oder Produktionslogikfehler.
+- Der RAM-Test suchte nach einer zu engen Textfolge; die eigentliche Diagnosemeldung lautete bereits korrekt „Der freie RAM ist kleiner …“. Die Assertion prüft nun den stabilen Ausdruck „RAM ist kleiner“.
+- Die Readiness-Regression enthielt einen doppelt maskierten Punkt im Dateinamen `start-haldo-music-studio.bat`. Die Assertion verwendet nun genau einen Regex-Escape für den Punkt.
+- Die beiden Testdateien wurden separat korrigiert und committed. Die Produktionslogik des Vorabchecks und der Readiness-Empfehlung wurde durch diese beiden Testkorrekturen nicht verändert.
+- Die erneute vollständige Pflicht-CI muss auf dem aktuellen Commit inklusive nachfolgender Katalog-Synchronisierung erfolgreich sein, bevor diese Änderungen als freigegeben gelten.
+
