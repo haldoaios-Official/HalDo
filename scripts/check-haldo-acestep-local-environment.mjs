@@ -146,6 +146,7 @@ function minimalChildEnvironment(source = process.env) {
   for (const key of allowed) {
     if (typeof source[key] === 'string') result[key] = source[key];
   }
+  result.PYTHONDONTWRITEBYTECODE = '1';
   return result;
 }
 
@@ -154,15 +155,12 @@ export function probePythonMetadata(pythonExecutable, aceHome, options = {}) {
     return { available: false, executable: null, error: 'python_path_not_configured' };
   }
   const code = [
-    'import importlib.metadata as md, importlib.util, json, os, sys',
+    'import importlib.metadata as md, json, os, sys',
     'home = sys.argv[1]',
     'sys.path.insert(0, home)',
     'def version(name):',
     '    try: return md.version(name)',
     '    except Exception: return None',
-    'def module(name):',
-    '    try: return importlib.util.find_spec(name) is not None',
-    '    except Exception: return False',
     'torch_version = version("torch")',
     'print(json.dumps({',
     '  "pythonVersion": sys.version.split()[0],',
@@ -171,8 +169,8 @@ export function probePythonMetadata(pythonExecutable, aceHome, options = {}) {
     '  "torchInstalled": torch_version is not None,',
     '  "transformersVersion": version("transformers"),',
     '  "diffusersVersion": version("diffusers"),',
-    '  "aceStepPackageAvailable": module("acestep"),',
-    '  "aceStepApiAvailable": module("acestep.api_server")',
+    '  "aceStepPackageAvailable": os.path.isdir(os.path.join(home, "acestep")),',
+    '  "aceStepApiAvailable": os.path.isfile(os.path.join(home, "acestep", "api_server.py"))',
     '}))'
   ].join('\n');
   const child = spawnSync(pythonExecutable, ['-c', code, aceHome || '.'], {
