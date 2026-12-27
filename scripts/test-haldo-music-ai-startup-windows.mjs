@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -84,23 +84,48 @@ const readinessAddress = readinessServer.address();
 const readinessBridgeUrl = 'http://127.0.0.1:' + readinessAddress.port;
 
 function runReadiness(overrides = {}) {
-  return spawnSync(commandProcessor, ['/d', '/c', 'call', readinessLauncher, '--json'], {
-    cwd: root,
-    env: {
-      ...process.env,
-      HALDO_NODE_EXE: portableNode,
-      HALDO_MUSIC_BRIDGE_URL: readinessBridgeUrl,
-      HALDO_MUSIC_DIAGNOSTIC_ORIGIN: 'https://haldoaios-official.github.io',
-      ...overrides
-    },
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout: 15_000
+  return new Promise((resolve, reject) => {
+    const child = spawn(commandProcessor, ['/d', '/c', 'call', readinessLauncher, '--json'], {
+      cwd: root,
+      env: {
+        ...process.env,
+        HALDO_NODE_EXE: portableNode,
+        HALDO_MUSIC_BRIDGE_URL: readinessBridgeUrl,
+        HALDO_MUSIC_DIAGNOSTIC_ORIGIN: 'https://haldoaios-official.github.io',
+        ...overrides
+      },
+      windowsHide: true
+    });
+    let stdout = '';
+    let stderr = '';
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      child.kill();
+      reject(new Error('Windows readiness launcher timed out before exiting.'));
+    }, 30_000);
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.once('error', error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once('close', (status, signal) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      resolve({ error: undefined, status, signal, stdout, stderr });
+    });
   });
 }
 
 try {
-  const readinessReady = runReadiness();
+  const readinessReady = await runReadiness();
   assert.equal(readinessReady.error, undefined, readinessReady.error && readinessReady.error.message);
   assert.equal(readinessReady.status, 0, readinessReady.stdout + '\\n' + readinessReady.stderr);
   assert.ok(readinessReady.stdout.includes(portableNode), 'The Windows wrapper must use the portable Node.js executable even when its path contains spaces.');
@@ -115,7 +140,7 @@ try {
   pass('Windows readiness launcher: portable Node path, loopback-only health check and confirmed loaded DiT status.');
 
   readinessServerReady = false;
-  const readinessNotReady = runReadiness();
+  const readinessNotReady = await runReadiness();
   assert.equal(readinessNotReady.status, 1, readinessNotReady.stdout + '\\n' + readinessNotReady.stderr);
   const notReadyJsonStart = readinessNotReady.stdout.indexOf('{');
   assert.notEqual(notReadyJsonStart, -1, readinessNotReady.stdout);
@@ -126,7 +151,7 @@ try {
   assert.equal(readinessRequestCount, 2, 'The second wrapper run must re-check the updated local model readiness.');
   pass('Windows readiness launcher: reachable Bridge with unloaded DiT returns exit code 1 without a false-ready result.');
 
-  const missingPortable = runReadiness({ HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe') });
+  const missingPortable = await runReadiness({ HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe') });
   assert.equal(missingPortable.status, 1, missingPortable.stdout + '\\n' + missingPortable.stderr);
   assert.match(missingPortable.stdout + missingPortable.stderr, /portable Node\.js-Datei wurde nicht gefunden/);
   assert.equal(readinessRequestCount, 2, 'A missing portable runtime must fail before contacting the Bridge.');
