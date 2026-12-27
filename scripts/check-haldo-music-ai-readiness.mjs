@@ -63,7 +63,7 @@ function buildRecommendations(report) {
   if (!report.audio.ready) {
     const status = report.audio.status;
     if (status === 'server_unavailable') {
-      advice.push('ACE-Step-API-Server ist nicht erreichbar. start-acestep-ai.bat nur starten, wenn Modell-Checkpoints vorhanden sind und die GPU- und RAM-Anforderungen des gewählten Modells erfüllt sind; andernfalls einen kompatiblen HTTPS-GPU-Endpunkt konfigurieren.');
+      advice.push('ACE-Step-API-Server ist nicht erreichbar. Für einen lokalen Start verwende start-haldo-music-studio.bat; der Starter prüft vorher Checkpoints, PyTorch-Build und RAM. Wenn die Vorprüfung blockiert, verwende einen kompatiblen HTTPS-GPU-Endpunkt.');
     } else if (status === 'model_not_loaded') {
       advice.push('Das DiT-Modell ist noch nicht geladen. Im ACE-Step-Fenster das gewünschte Modell initialisieren und danach erneut prüfen.');
     } else if (status === 'requested_model_unavailable') {
