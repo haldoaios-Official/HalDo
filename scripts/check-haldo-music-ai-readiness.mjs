@@ -107,7 +107,12 @@ export function buildReadinessReport(payload, endpoint, httpStatus = 200) {
   const audioReady = payload?.audioReady === true;
   const languageReady = payload?.llmReady === true || ace.llmReady === true;
   const lyricsReady = payload?.lyricsReady === true;
-  const audioStatus = safeText(ace.modelStatus, audioReady ? 'ready' : 'unknown');
+  const aceServerUnavailable = payload?.code === 'providers_unavailable' ||
+    (payload?.provider === 'ACE-Step 1.5' && payload?.aceStep === null);
+  const audioStatus = safeText(
+    ace.modelStatus,
+    audioReady ? 'ready' : aceServerUnavailable ? 'server_unavailable' : 'unknown'
+  );
   const languageStatus = safeText(payload?.llmModelStatus || ace.llmModelStatus, languageReady ? 'ready' : 'not_initialized');
   const lyricsStatus = safeText(payload?.lyricsModelStatus, lyricsReady ? 'ready' : 'not_configured');
 
