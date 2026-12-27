@@ -5,11 +5,11 @@
     "commit": "cebd751614cb25f8a8bb6c75bd902b3062fac46c",
     "ref": "main"
   },
-  "fileCount": 1086,
+  "fileCount": 1088,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 164,
+    "quality-tooling": 166,
     "documentation": 99,
     "loaded-in-shell": 48,
     "repository-source": 176,
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 8255
+      "size": 8794
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 141294
+      "size": 142849
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 39166
+      "size": 40004
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7620,6 +7620,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "scripts/check-haldo-acestep-local-environment.mjs",
+      "type": "Diagnose-Skript",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 13518
+    },
+    {
+      "path": "scripts/test-haldo-acestep-local-environment.mjs",
+      "type": "Regressionstest",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 3889
     }
   ]
 }
