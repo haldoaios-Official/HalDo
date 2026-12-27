@@ -268,6 +268,9 @@ export function evaluateLocalStartPreflight(report, backend) {
   if (!python.available || !python.torchInstalled) {
     blockers.push('PyTorch-Metadaten konnten in der ACE-Step-Python-Umgebung nicht bestätigt werden.');
   }
+  if (selectedBackend === 'cpu' && !python.aceStepApiAvailable) {
+    blockers.push('Der CPU-Starter benötigt ACE_STEP_HOME\\acestep\\api_server.py; die lokale ACE-Step-API-Datei wurde nicht gefunden.');
+  }
   if (selectedBackend !== 'cpu' && python.torchCpuBuild) {
     blockers.push('Die erkannte PyTorch-Installation ist ein CPU-Build. Für den gewählten CUDA-/ROCm-Start wird ein passendes GPU-PyTorch-Build benötigt.');
   }

@@ -114,7 +114,7 @@ try {
 
   const cpuPython = {
     available:true, torchInstalled:true, torchCpuBuild:true,
-    torchVersion:'2.7.1+cpu', executable:'fixture-python'
+    torchVersion:'2.7.1+cpu', aceStepApiAvailable:true, executable:'fixture-python'
   };
   const cpuOnly = evaluateLocalStartPreflight(preflightReport({ python: cpuPython }), 'cuda');
   assert.equal(cpuOnly.ok, false);
@@ -125,6 +125,12 @@ try {
   assert.deepEqual(cpuReady.blockers, []);
   assert.ok(cpuReady.warnings.some(value => /CPU-Inferenz/.test(value)));
   assert.ok(cpuReady.warnings.some(value => /Untergrenze/.test(value)));
+
+  const cpuApiMissing = evaluateLocalStartPreflight(preflightReport({
+    python: { ...cpuPython, aceStepApiAvailable:false }
+  }), 'cpu');
+  assert.equal(cpuApiMissing.ok, false);
+  assert.ok(cpuApiMissing.blockers.some(value => /API-Datei wurde nicht gefunden/.test(value)));
 
   const noWeights = evaluateLocalStartPreflight(preflightReport({
     checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]

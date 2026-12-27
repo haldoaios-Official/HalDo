@@ -1006,3 +1006,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der Read-only-Vorabcheck akzeptiert einen CPU-PyTorch-Build nur dann, wenn ausdrücklich `cpu` gewählt wurde. Fehlende Modellgewichte und freier RAM unterhalb der größten Checkpoint-Datei blockieren weiterhin auch den CPU-Start. Der RAM-/Dateigrößenvergleich ist ausdrücklich nur eine Untergrenze und keine Zusage erfolgreicher Inferenz.
 - Regressionen decken CPU-CLI-Auswahl, erlaubten CPU-PyTorch-Build bei vorhandenen Ressourcen, Sperren bei fehlendem Checkpoint/zu wenig RAM sowie weiterhin blockierte CPU-Builds bei CUDA/ROCm ab. Der Windows-CMD-Test prüft die CPU-Auswahl und die gesetzten ACE-Step-Umgebungsvariablen.
 - **Nicht nachgewiesen:** Es wurde kein Modell heruntergeladen und keine ACE-Step-Inferenz gestartet. Der zuletzt gemessene Windows-Zustand bleibt 0 gefundene Checkpoint-Dateien und 1,62 GB freier RAM; der lokale CPU-Start bleibt deshalb durch den Vorabcheck blockiert. Ein erfolgreicher Mock-/CMD-Test beweist keine erzeugte MP3 und keine Hörqualität.
+
+### CPU-Vorabcheck verlangt die tatsächlich verwendete ACE-Step-API-Datei – 27.12.2026
+
+- Die CPU-Starterroute ruft `acestep/api_server.py` direkt mit dem konfigurierten `ACE_STEP_PYTHON` auf. Die lokale Vorprüfung bestätigte Python-/PyTorch-Metadaten und Checkpoints, sperrte bisher aber nicht ausdrücklich den Fall einer fehlenden API-Quelldatei.
+- Der CPU-spezifische Vorabcheck verlangt jetzt zusätzlich `ACE_STEP_HOME/acestep/api_server.py`. Fehlt sie, wird vor dem Öffnen der Dienst-Konsolen fail-closed abgebrochen.
+- Der neue Regressionstest prüft einen verfügbaren CPU-Build mit vorhandener API-Datei als zulässig und denselben Build ohne API-Datei als blockiert. CUDA-/ROCm-Installationen können weiterhin ihre offiziellen Startskripte ohne diese Quellpfad-Annahme verwenden.
+- Es wurden keine lokalen Modelle, API-Schlüssel oder Musikaufträge berührt. Der reale CPU-Start bleibt abhängig von vorhandenen Gewichten, ausreichendem Speicher und anschließendem erfolgreichem Modell-Healthcheck.
