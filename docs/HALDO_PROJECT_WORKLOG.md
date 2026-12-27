@@ -1047,3 +1047,7 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Bei der abschließenden Quellprüfung des Erfolgsbericht-Tests wurde ein zu stark maskierter Regex entdeckt. Er hätte Backslashes im Text gesucht statt die formatierte Dezimaldauer zu erkennen.
 - Die Assertion prüft jetzt die tatsächliche Ziffern-/Dezimaldarstellung der FFprobe-Dauer. Die Generierungslogik bleibt unverändert.
 - Der korrigierte Test muss im neuen Commit zusammen mit allen sieben Pflicht-Workflows erneut erfolgreich laufen.
+### Dokumentations-Duplikat im Musik-KI-Bridge-Handbuch entfernt – 28.12.2026
+
+- Die README enthielt den Abschnitt `Kurdische Gesangssprachen` zweimal mit identischem Inhalt. Der zweite identische Abschnitt wurde entfernt; der fachliche Hinweis zu ACE-Steps Sprachunterstützung bleibt vollständig erhalten.
+- Die Überschriftensuche bestätigt jetzt, dass dieser Abschnitt nur einmal vorkommt. Die Bytegröße der README wurde im Project Catalog neu synchronisiert.
