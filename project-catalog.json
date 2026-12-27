@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
-    "ref": "main"
+    "commit": "a31cf40e1160917e423036d114425de7deb16bdf",
+    "ref": "feat/local-music-ai-generation-smoke-test-20261227"
   },
-  "fileCount": 1080,
+  "fileCount": 1082,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 158,
+    "quality-tooling": 160,
     "repository-source": 176,
     "standalone-entry": 23,
     "documentation": 99,
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7742
+      "size": 8228
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -983,7 +983,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 48983
+      "size": 50409
     },
     {
       "path": "docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md",
@@ -1011,7 +1011,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 124712
+      "size": 126252
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6348,6 +6348,13 @@
       "size": 14759
     },
     {
+      "path": "scripts/check-haldo-music-ai-generation.mjs",
+      "type": "Node.js CLI",
+      "area": "HalDo Musik-KI lokale Generierung",
+      "status": "quality-tooling",
+      "size": 16452
+    },
+    {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Diagnose",
@@ -6801,6 +6808,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 39297
+    },
+    {
+      "path": "scripts/test-haldo-music-ai-generation.mjs",
+      "type": "Node.js-Vertragstest",
+      "area": "HalDo Musik-KI lokale Generierung",
+      "status": "quality-tooling",
+      "size": 8933
     },
     {
       "path": "scripts/test-haldo-music-ai-readiness.mjs",
@@ -7374,7 +7388,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 19945
+      "size": 21972
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
