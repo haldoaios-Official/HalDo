@@ -101,6 +101,39 @@ Wenn der Windows-PC keine geeignete GPU oder zu wenig Arbeitsspeicher besitzt, k
 2. Auf dem Server einen eigenen API-Schlüssel über die ACE-Step-Servervariable `ACESTEP_API_KEY` konfigurieren. Der HalDo-Client sendet den Schlüssel als Bearer-Token; die Authentifizierung muss am ACE-Step-Server oder an einem gleichwertig geschützten API-Gateway geprüft werden.
 3. Den Dienst ausschließlich über eine gültige HTTPS-Adresse mit TLS und Authentifizierung erreichbar machen. Port 8001 nicht ungeschützt direkt ins öffentliche Internet freigeben. Firewall, Reverse Proxy, Zugriffskontrolle, Updates und Kosten des GPU-Anbieters liegen in der Verantwortung des Serverbetreibers.
 
+**Konkretes Beispiel: offizielles ACE-Step-Docker-Compose auf einem NVIDIA-GPU-Server**
+
+Das offizielle ACE-Step-Repository liefert eine Docker-Compose-Konfiguration mit GPU-Zuweisung, persistenten Checkpoint-/Cache-Verzeichnissen und REST-API-Port 8001. Die Compose-Datei bindet die Hostports über `GRADIO_PORT` und `API_PORT`; für einen Remote-Betrieb müssen diese Hostports auf Loopback beschränkt werden. Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docker-compose.yml
+
+1. Auf dem GPU-Server Docker Engine, das NVIDIA Container Toolkit und das offizielle ACE-Step-Repository gemäß dessen aktueller Installationsanleitung einrichten. Die offizielle Compose-Datei baut das Image aus dem geklonten Quellcode; verwende einen geprüften Release-/Commitstand und nicht ungeprüft einen fremden Image-Fork.
+2. Im offiziellen ACE-Step-Repository die ignorierte lokale Datei `.env` aus `.env.example` erstellen. Sie darf nicht committet oder hochgeladen werden. Für den ersten HalDo-Instrumentaltest sind diese Einstellungen der sichere Ausgangspunkt:
+
+```dotenv
+ACESTEP_MODE=api
+ACESTEP_INIT_SERVICE=true
+ACESTEP_INIT_LLM=false
+ACESTEP_CONFIG_PATH=acestep-v15-turbo
+API_PORT=127.0.0.1:8001
+GRADIO_PORT=127.0.0.1:7860
+ACESTEP_API_KEY=HIER_EIN_LANGES_ZUFAELLIGES_GEHEIMNIS_EINTRAGEN
+```
+
+Erzeuge den API-Schlüssel serverseitig mit einem kryptografischen Zufallsgenerator (z. B. `openssl rand -hex 32`) und speichere ihn nur im privaten Secret-Store bzw. in der zugriffsbeschränkten `.env`-Datei. Setze Dateirechte auf den Serverbenutzer. Niemals den Beispieltext als echten Schlüssel verwenden. Das offizielle Compose lädt `.env` als Container-Umgebung; die API liest `ACESTEP_API_KEY` serverseitig und prüft den Bearer-Token. Die optionale 5Hz-Language-Model-Initialisierung bleibt zunächst deaktiviert: Ein Instrumentaltest benötigt in HalDo nur das geladene DiT-Modell. Für Songideen ohne eigene Lyrics kann das 5Hz-Modell später gezielt aktiviert werden.
+
+3. Die Werte `API_PORT=127.0.0.1:8001` und `GRADIO_PORT=127.0.0.1:7860` begrenzen beide Docker-Hostports auf den Server selbst. Veröffentliche Port 8001 und die Gradio-Oberfläche nicht direkt im öffentlichen Internet.
+4. Richte auf dem GPU-Server einen TLS-Reverse-Proxy mit gültigem DNS-Namen und Zertifikat ein (z. B. Caddy als Hostdienst). Beispiel für die Caddyfile auf demselben Host:
+
+```caddyfile
+music-ai.example.net {
+    reverse_proxy 127.0.0.1:8001
+}
+```
+
+Caddy terminiert HTTPS und leitet die API-Anfrage einschließlich des Authorization-Headers intern an Loopback weiter. Alternativ kann ein vom GPU-Anbieter betriebener HTTPS-Ingress genutzt werden, sofern er den Bearer-Header unverändert an ACE-Step weitergibt. Nur HTTPS-443 (sowie bei automatischer Zertifikatsausstellung HTTP-80) am öffentlichen Server-Firewall-Eingang freigeben. Direkten Internetzugriff auf 8001/7860 sperren.
+5. Im ACE-Step-Repository starten: `docker compose up --build -d`; die Logs mit `docker compose logs -f acestep` kontrollieren und warten, bis der DiT-Modellstatus geladen ist. Ein laufender Container oder ein erfolgreicher einfacher HTTP-Healthcheck allein belegt noch keine Modellbereitschaft. Danach vom Windows-Client die öffentliche HTTPS-Origin und den geheimen API-Schlüssel verdeckt in den HalDo-Remote-Starter eingeben.
+
+**Hinweis zu Modellfunktionen:** Mit `ACESTEP_INIT_LLM=false` ist der erste Instrumentaltest ohne 5Hz-Language-Model vorgesehen. Das deaktiviert ACE-Step-Funktionen, die zwingend das Language-Model benötigen (beispielsweise Sample-Modus/Thinking); HalDo darf diese Modi nicht als verfügbar anzeigen. Eigene Lyrics und Instrumentalaufträge bleiben die erste Freigabestufe. Der echte Healthcheck muss das geladene DiT-Modell melden.
+
 **Bridge auf Windows starten**
 
 Im geklonten HalDo-Repository in CMD ausführen:
