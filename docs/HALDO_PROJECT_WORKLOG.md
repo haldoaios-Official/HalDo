@@ -873,3 +873,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Reihenfolge wurde deshalb geändert: HTTPS-Origin und Bridge-Port werden zuerst validiert; bei `-ValidateOnly` wird das Vorhandensein des API-Schlüssels ebenfalls vor dem Node-Aufruf geprüft. Ein ungültiger Port oder fehlender Schlüssel startet keinen Node-Prozess und löst keine interaktive Geheimnisabfrage aus.
 - Der positive Windows-Regressionsfall prüft jetzt einen benutzerdefinierten Port `9021` mit genau einem Node-Aufruf. Der Standardport `8787` wird separat gegen den Startervertrag geprüft. Negative Fälle umfassen `80`, `65536`, einen nichtnumerischen Wert, fehlenden Schlüssel, HTTP und eine URL mit Pfad.
 - Die Änderung ist im bestehenden PR-Branch; `main` bleibt unberührt. Eine erfolgreiche CI-Abnahme des neuen Heads ist noch erforderlich.
+
+
+### Pflicht-CI nach Stabilisierung des Windows-Remote-Starters – 27.12.2026
+
+- Alle sieben Pflicht-Workflows auf dem exakten PR-Head `b2b390cd2e2f8fa9962ad58c3e6d9bbace319a1b` sind abgeschlossen und erfolgreich: Media Studios (`52157895260`), App Inventory/A–Z/Project Catalog (`52157895283`), Experience System (`52157895167`), Shared Control Contract (`52157895347`), Visual Assets (`52157895271`), Windows Music AI Startup (`52157895334`) und Cloudflare Worker Foundation (`52157895261`).
+- Die nativen Windows- und Browserregressionen sowie der Registry-/A–Z-/Katalogvertrag sind damit für diesen PR-Head grün. Insbesondere ist der zuvor fehlerhafte Remote-Starter-Porttest auf demselben Head erfolgreich.
+- PR #406 bleibt offen und nicht gemergt. Der geprüfte Basisstand von `main` ist weiterhin `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; es wurde kein Merge vorgenommen.
+- **Abgrenzung des Nachweises:** Die CI prüft die lokale Bridge mit Mock-Provider/Audio-Fixtures und den Windows-Starter. Sie belegt keine echte ACE-Step-Modellinferenz auf dem Nutzergerät und ersetzt weder eine reale MP3 aus dem geladenen Modell noch die manuelle Hörabnahme.
+- Nächster Freigabeschritt bleibt ein ausdrücklich bestätigter Instrumentalauftrag gegen ein tatsächlich geladenes ACE-Step-1.5-DiT-Modell, danach vollständiger FFmpeg-Decode, FFprobe-Dauerabgleich und Hörprüfung. Keine GPU-Cloud wurde provisioniert und keine Zahlung ausgelöst.
