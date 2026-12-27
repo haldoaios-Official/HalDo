@@ -134,6 +134,24 @@ Caddy terminiert HTTPS und leitet die API-Anfrage einschließlich des Authorizat
 
 **Hinweis zu Modellfunktionen:** Mit `ACESTEP_INIT_LLM=false` ist der erste Instrumentaltest ohne 5Hz-Language-Model vorgesehen. Das deaktiviert ACE-Step-Funktionen, die zwingend das Language-Model benötigen (beispielsweise Sample-Modus/Thinking); HalDo darf diese Modi nicht als verfügbar anzeigen. Eigene Lyrics und Instrumentalaufträge bleiben die erste Freigabestufe. Der echte Healthcheck muss das geladene DiT-Modell melden.
 
+### Windows-Laptop zuerst: vorsichtiger lokaler CPU-Test
+
+Der bevorzugte erste Versuch kann lokal auf dem vorhandenen Windows-Laptop stattfinden; ein GPU-Cloudserver ist keine Voraussetzung für die nächste Prüfung und wird nicht automatisch eingerichtet.
+
+**Hardwaregrenze vor dem Download beachten:**
+- ACE-Step 1.5 dokumentiert CPU-only-Inferenz als unterstützt, weist aber ausdrücklich auf deutlich geringere Geschwindigkeit hin. CPU-Training wird nicht empfohlen.
+- Die offizielle Intel-GPU-Erprobung nennt ein Windows-Gerät mit Intel Core Ultra 9 285H. Daraus folgt keine bestätigte XPU-Unterstützung für ältere Intel-UHD-Generationen.
+- Das offizielle Windows-Portable-Paket nennt CUDA 12.8 als Voraussetzung und ist deshalb nicht der richtige Startweg für einen Intel-UHD-Laptop ohne NVIDIA-CUDA-GPU.
+- Die Installationsanleitung nennt Python 3.11–3.12 und rund 10 GB Speicher für die Kernmodelle. Sie veröffentlicht dort keine garantierte Mindestgröße des System-RAMs für CPU-only. Bei einem Rechner mit 8 GB RAM kann das Laden scheitern oder durch Auslagerung sehr langsam werden; erst freien RAM und vorhandene Python-/uv-Version prüfen, dann über den Download entscheiden.
+
+**Sichere lokale Erstkonfiguration, sofern der Vorabcheck genug freien RAM zeigt:**
+- CPU-only / Inferenz, keine Trainings- oder LoRA-Jobs.
+- Nur DiT, zunächst `ACESTEP_INIT_LLM=false`; dadurch sind 5Hz-abhängige Sample-/Thinking-Funktionen nicht verfügbar.
+- Ein Auftrag gleichzeitig, Batchgröße 1, erster Hörtest 30 Sekunden, Instrumental ohne Lyrics.
+- Kein Modell wird geladen, bevor die Laufzeitumgebung und der freie RAM überprüft sind. Modellgewichte bleiben lokal im vereinbarten Speicherort.
+
+Offizielle Referenzen: [Installation und CPU-only mode](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md), [Intel-GPU- und CPU-Hinweise](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md#intel-gpus), [CPU-Profilmodus](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/BENCHMARK.md).
+
 ### Alternative für einen ersten Pilot: RunPod-Pod mit HTTPS-HTTP-Proxy
 
 Für einen zeitlich begrenzten Test ist auch ein RunPod-Pod möglich. RunPod stellt für freigegebene HTTP-Ports eine HTTPS-URL im Format `https://<POD_ID>-<INTERNAL_PORT>.proxy.runpod.net` bereit. Dafür ist kein eigener DNS-Name und kein separater Caddy-Host nötig. Die RunPod-Dokumentation beschreibt automatische HTTPS-Terminierung und einen Proxy-Timeout von 100 Sekunden: https://docs.runpod.io/pods/configuration/expose-ports

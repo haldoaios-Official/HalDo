@@ -1585,7 +1585,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 53315
+      "size": 54356
     },
     {
       "path": "docs/HALDO_NVDA_REAL_DEVICE_AUDIO_TEST.md",
@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 132037
+      "size": 133667
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 35044
+      "size": 37096
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",

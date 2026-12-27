@@ -846,3 +846,14 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - **Keine Kosten/Provisionierung:** Kein Konto, Pod, API-Secret oder Guthaben wurde erstellt; keine GPU wurde reserviert oder gestartet und keine Zahlung ausgelöst. Die Auswahl der Region, Datenschutz-/Löschbedingungen und die Freigabe einer konkreten Ausgabe bleiben vor Deployment offen.
 - Der PR-Head vor dieser Dokumentationsänderung hatte 7/7 erfolgreiche Pflicht-Workflows. Nach der Änderung müssen die betroffenen Dokumentations-/Katalogprüfungen erneut auf dem neuen Commit laufen. Eine echte MP3 samt FFmpeg-/FFprobe-Prüfung und manueller Hörabnahme bleibt der eigentliche externe Meilenstein.
 
+
+
+### Zielgeräteentscheidung: lokaler Laptop-Versuch vor GPU-Cloud – 27.12.2026
+
+- Die nächste Ausführungspriorität ist ausdrücklich der vorhandene Windows-Laptop. RunPod/GPU-Cloud wird nicht gemietet oder eingerichtet, solange ein lokaler CPU-only-Test noch geprüft werden kann.
+- Gemessene Gerätewerte im privaten Chat: 7,8 GB sichtbarer RAM, Intel Core i5-10210U, Intel UHD Graphics und 153 GB freier Speicher auf C:. Diese persönlichen Gerätedetails werden nicht als öffentliche Katalog-/Konfigurationsdaten gespeichert.
+- ACE-Step dokumentiert CPU-only-Inferenz, aber deutlich geringere Geschwindigkeit und rät von CPU-Training ab. Das Windows-Portable-Paket nennt CUDA 12.8; die dokumentierte Intel-XPU-Erprobung nennt einen neueren Core Ultra 9 285H, daher ist keine Intel-XPU-Unterstützung für die ältere UHD-Grafik zugesichert.
+- Die offizielle Installationsseite nennt Python 3.11–3.12 und ungefähr 10 GB für die Kernmodelle, aber keinen verlässlichen Mindestwert des System-RAMs für CPU-only. Daher zuerst freien RAM sowie Python-/uv-Voraussetzungen prüfen. Noch keine Modelle heruntergeladen und keine Installationsdateien geändert.
+- Falls genug freier RAM vorhanden ist, wird der lokale Versuch auf CPU-only/Inference, DiT-only (`ACESTEP_INIT_LLM=false`), ein Auftrag, Batch 1 und zunächst 30 Sekunden Instrumental begrenzt. Sample-/Thinking-Modi mit 5Hz-LM bleiben in dieser Stufe aus.
+- Ein erfolgreicher Healthcheck, eine echte MP3, vollständiger FFmpeg-Decode, FFprobe-Dauerprüfung und manuelle Hörabnahme sind weiterhin zwingend; keine Mock-CI wird als Live-Generierung ausgegeben.
+
