@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a31cf40e1160917e423036d114425de7deb16bdf",
+    "commit": "fb27cd3116c29cb43f702a4567eb127d64c80156",
     "ref": "feat/local-music-ai-generation-smoke-test-20261227"
   },
   "fileCount": 1082,
@@ -6352,7 +6352,7 @@
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 16452
+      "size": 16919
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6814,7 +6814,7 @@
       "type": "Node.js-Vertragstest",
       "area": "HalDo Musik-KI lokale Generierung",
       "status": "quality-tooling",
-      "size": 8933
+      "size": 9174
     },
     {
       "path": "scripts/test-haldo-music-ai-readiness.mjs",
@@ -7388,7 +7388,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 21972
+      "size": 22194
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
