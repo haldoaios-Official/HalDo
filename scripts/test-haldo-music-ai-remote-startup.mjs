@@ -42,11 +42,11 @@ const valid = run({
   HALDO_NODE_EXE: process.execPath,
   ACE_STEP_API_URL: 'https://music-gpu.example.net',
   ACE_STEP_API_KEY: secret,
-  HALDO_MUSIC_BRIDGE_PORT: '8787'
+  HALDO_MUSIC_BRIDGE_PORT: ''
 });
 assert.equal(valid.error, undefined, valid.error?.message);
 assert.equal(valid.status, 0, combined(valid));
-assert.match(combined(valid), /PASS: Remote-HTTPS-Origin und Node\.js/i);
+assert.match(combined(valid), /PASS: Remote-HTTPS-Origin, Node\\.js .* und Bridge-Port 8787 sind gueltig\\./i);
 assert.doesNotMatch(combined(valid), new RegExp(secret, 'u'));
 console.log('PASS: Gültiger Remote-HTTPS-Endpunkt und portable Node-Runtime werden geprüft, ohne den Schlüssel auszugeben.');
 
