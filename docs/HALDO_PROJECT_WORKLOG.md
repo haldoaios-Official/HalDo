@@ -955,6 +955,27 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 - Der erneute Visual-Assets-/Projektinventar-Workflow erkannte, dass der neue Inhalt von `scripts/check-haldo-music-ai-readiness.mjs` im Projektkatalog noch mit der vorherigen Bytegröße geführt wurde.
 - GitHub Actions wies konkret **12.819** katalogisierte gegenüber **12.961** tatsächlichen UTF-8-Bytes aus. Die Datei selbst und ihr Test waren vorhanden; es handelte sich um einen veralteten Katalogwert.
-- Der Katalog wird auf die tatsächliche Dateigröße des Readiness-Skripts und die aktuelle Worklog-Größe aktualisiert. Danach muss der Inventar-Workflow erneut vollständig grün durchlaufen.
+- Korrektur abgeschlossen: Der Katalog wurde für Readiness-Skript, Readiness-Regressionstest und Worklog auf ihre tatsächlichen UTF-8-Bytegrößen synchronisiert. Die anschließende Projektinventarprüfung lief auf dem Stand `d4d38fda01a4e5f142cf5308268d846382879750` vollständig erfolgreich (103/103 Schritte).
 
 - Nach der ersten Katalogkorrektur deckte der folgende Inventarlauf zusätzlich den Bytegrößen-Eintrag des geänderten Readiness-Regressionstests auf. Der aktuelle Katalogabgleich umfasst deshalb alle drei geänderten Textdateien (Produktionsdiagnose, Regressionstest und Worklog), nicht nur den zuerst gemeldeten Eintrag.
+### Musikstudio: Provider-Audio wird im aktiven Browserpfad decodiert und dauerhaft übernommen – 27.12.2026
+
+- Die bestehende Service-Auflösung wurde geprüft: Das Musikstudio verwendet die gemeinsame `HalDoServices.music`-Capability, wenn sie die angeforderte Funktion bereitstellt, und nutzt `musicLocal` nur als Capability-Fallback. Dadurch wird kein zweiter Audio-Generator für dieselbe Funktion gestartet.
+- Nach `generateSong()` ignoriert das Studio verspätete Providerantworten, wenn das zugehörige Fenster geschlossen oder der Auftrag abgebrochen wurde.
+- Bei einer gleich-origin Audio-URL werden Redirects auf fremde Origins abgewiesen; der Stream wird begrenzt gelesen (maximal 20 MiB) und bei Abbruch oder Größenüberschreitung beendet.
+- Die erhaltene Audio-Datei wird durch `importAudioFile()` mit `AudioContext.decodeAudioData()` tatsächlich decodiert. Erst danach wird Dauer (bis 600 Sekunden), Metadaten und Audio-Bytes in IndexedDB abgelegt und bei aktivierter Option als Clip in das Arrangement übernommen. Ein fehlgeschlagener Decode erzeugt keinen gültigen Audio-Asset-Eintrag.
+- Die Media-Studio-Chromium-Regressionsprüfung auf dem aktuellen Produktcode-Stand testet Providerwahl, AbortSignal, den Audioimport in die bestehende Bibliothek/Arrangementstrecke und die Speicherung mit einer echten WAV-Fixture. Die FFmpeg-/FFprobe-Verifikation ist zusätzlich Teil des ausdrücklich gestarteten ACE-Step-Smoke-Tests.
+- **Nicht nachgewiesen:** Diese Browser-Fixture ist keine echte ACE-Step-Inferenz und kein Nachweis für echte KI-Musik auf dem Windows-Laptop. Der reale Modell-/MP3-Test bleibt vom fehlenden Checkpoint und dem nicht erreichbaren lokalen ACE-Step-Server abhängig.
+
+### Vollständige Pflicht-CI für PR #406 erfolgreich – 27.12.2026
+
+- Auf dem PR-Head `d4d38fda01a4e5f142cf5308268d846382879750` sind alle sieben Pflicht-Workflows erfolgreich abgeschlossen; kein Job enthält einen fehlgeschlagenen Schritt.
+- Media Studios: [Run 52177081057](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081057), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: [Run 52177081114](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081114), **103/103** Schritte.
+- Experience System: [Run 52177081086](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081086), **14/14** Schritte.
+- Shared Control Contract: [Run 52177081082](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081082), **10/10** Schritte.
+- Visual Assets: [Run 52177081251](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081251), **8/8** Schritte.
+- Windows Music AI Startup: [Run 52177081075](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081075), **12/12** Schritte.
+- Cloudflare Worker Foundation: [Run 52177081181](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081181), **18/18** Schritte.
+- Insgesamt **195/195** beobachtete CI-Schritte erfolgreich. Der Produktcode-Stand enthält damit grüne Syntax-, Provider-, Bridge-, Mock-Generation-, Windows-CMD-, Chromium- und Inventarprüfungen. Kein Test behauptet echte ACE-Step-Inferenz.
+
