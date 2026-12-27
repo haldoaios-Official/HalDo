@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+const MODEL_EXTENSIONS = new Set(['.safetensors', '.bin', '.pt', '.pth', '.ckpt']);
+const MAX_SCAN_DEPTH = 8;
+const MAX_SCAN_ENTRIES = 8000;
+const MAX_REPORTED_FILES = 20;
+const DEFAULT_PORT_TIMEOUT_MS = 900;
+
+export function parseArguments(argv = []) {
+  const result = { json: false, aceHome: '', python: '', help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const value = argv[index];
+    if (value === '--json') result.json = true;
+    else if (value === '--help' || value === '-h') result.help = true;
+    else if (value === '--ace-home' && argv[index + 1]) result.aceHome = argv[++index];
+    else if (value.startsWith('--ace-home=')) result.aceHome = value.slice('--ace-home='.length);
+    else if (value === '--python' && argv[index + 1]) result.python = argv[++index];
+    else if (value.startsWith('--python=')) result.python = value.slice('--python='.length);
+    else throw new Error('unknown_argument');
+  }
+  if (result.aceHome && !result.aceHome.trim()) throw new Error('empty_ace_home');
+  if (result.python && !result.python.trim()) throw new Error('empty_python_path');
+  return result;
+}
+
+function safePath(value) {
+  return typeof value === 'string' && value.trim() ? path.resolve(value.trim()) : '';
+}
+
+export async function scanCheckpointDirectory(root, options = {}) {
+  const fsApi = options.fsApi || fs;
+  const maxDepth = Number.isInteger(options.maxDepth) ? options.maxDepth : MAX_SCAN_DEPTH;
+  const maxEntries = Number.isInteger(options.maxEntries) ? options.maxEntries : MAX_SCAN_ENTRIES;
+  const result = {
+    path: root,
+    exists: false,
+    scanned: false,
+    truncated: false,
+    fileCount: 0,
+    totalBytes: 0,
+    files: [],
+    error: null
+  };
+  if (!root) return result;
+
+  let rootStat;
+  try {
+    rootStat = await fsApi.stat(root);
+  } catch (error) {
+    if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') {
+      result.error = 'directory_unreadable';
+    }
+    return result;
+  }
+  if (!rootStat.isDirectory()) {
+    result.error = 'path_not_directory';
+    return result;
+  }
+  result.exists = true;
+  result.scanned = true;
+
+  let visited = 0;
+  async function visit(directory, depth) {
+    if (depth > maxDepth || visited >= maxEntries) {
+      result.truncated = true;
+      return;
+    }
+    let entries;
+    try {
+      entries = await fsApi.readdir(directory, { withFileTypes: true });
+    } catch {
+      result.error = result.error || 'directory_unreadable';
+      return;
+    }
+    for (const entry of entries) {
+      visited += 1;
+      if (visited > maxEntries) {
+        result.truncated = true;
+        return;
+      }
+      const fullPath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        if (depth < maxDepth) await visit(fullPath, depth + 1);
+        else result.truncated = true;
+        continue;
+      }
+      const extension = path.extname(entry.name).toLowerCase();
+      if (!MODEL_EXTENSIONS.has(extension) || (!entry.isFile() && !entry.isSymbolicLink())) continue;
+      try {
+        const stat = await fsApi.stat(fullPath);
+        if (!stat.isFile()) continue;
+        result.fileCount += 1;
+        result.totalBytes += stat.size;
+        if (result.files.length < MAX_REPORTED_FILES) {
+          result.files.push({
+            name: path.relative(root, fullPath),
+            sizeBytes: stat.size
+          });
+        }
+      } catch {
+        result.error = result.error || 'checkpoint_file_unreadable';
+      }
+    }
+  }
+
+  await visit(root, 0);
+  result.files.sort((left, right) => right.sizeBytes - left.sizeBytes);
+  return result;
+}
+
+export function probeLoopbackPort(port, options = {}) {
+  const timeoutMs = Number.isInteger(options.timeoutMs)
+    ? Math.max(100, Math.min(5000, options.timeoutMs))
+    : DEFAULT_PORT_TIMEOUT_MS;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return Promise.resolve(false);
+  }
+  return new Promise(resolve => {
+    const socket = new net.Socket();
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(value);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => finish(true));
+    socket.once('timeout', () => finish(false));
+    socket.once('error', () => finish(false));
+    socket.connect(port, '127.0.0.1');
+  });
+}
+
+function minimalChildEnvironment(source = process.env) {
+  const allowed = ['PATH', 'Path', 'SYSTEMROOT', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'USERPROFILE', 'HOME'];
+  const result = {};
+  for (const key of allowed) {
+    if (typeof source[key] === 'string') result[key] = source[key];
+  }
+  return result;
+}
+
+export function probePythonMetadata(pythonExecutable, aceHome, options = {}) {
+  if (!pythonExecutable) {
+    return { available: false, executable: null, error: 'python_path_not_configured' };
+  }
+  const code = [
+    'import importlib.metadata as md, importlib.util, json, os, sys',
+    'home = sys.argv[1]',
+    'sys.path.insert(0, home)',
+    'def version(name):',
+    '    try: return md.version(name)',
+    '    except Exception: return None',
+    'def module(name):',
+    '    try: return importlib.util.find_spec(name) is not None',
+    '    except Exception: return False',
+    'torch_version = version("torch")',
+    'print(json.dumps({',
+    '  "pythonVersion": sys.version.split()[0],',
+    '  "torchVersion": torch_version,',
+    '  "torchCpuBuild": bool(torch_version and "+cpu" in torch_version),',
+    '  "torchInstalled": torch_version is not None,',
+    '  "transformersVersion": version("transformers"),',
+    '  "diffusersVersion": version("diffusers"),',
+    '  "aceStepPackageAvailable": module("acestep"),',
+    '  "aceStepApiAvailable": module("acestep.api_server")',
+    '}))'
+  ].join('\n');
+  const child = spawnSync(pythonExecutable, ['-c', code, aceHome || '.'], {
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: options.timeoutMs || 12000,
+    maxBuffer: 128 * 1024,
+    env: minimalChildEnvironment(options.environment || process.env)
+  });
+  if (child.error || child.status !== 0) {
+    return {
+      available: false,
+      executable: pythonExecutable,
+      error: child.error?.code === 'ETIMEDOUT' ? 'python_probe_timeout' : 'python_probe_failed'
+    };
+  }
+  try {
+    const value = JSON.parse(String(child.stdout || '').trim());
+    return { available: true, executable: pythonExecutable, ...value };
+  } catch {
+    return { available: false, executable: pythonExecutable, error: 'python_probe_invalid_output' };
+  }
+}
+
+export function buildLocalEnvironmentReport(input) {
+  const scans = input.checkpoints || [];
+  const files = scans.reduce((total, item) => total + item.fileCount, 0);
+  const bytes = scans.reduce((total, item) => total + item.totalBytes, 0);
+  const largestFile = scans.flatMap(item => item.files || [])
+    .reduce((largest, item) => Math.max(largest, item.sizeBytes || 0), 0);
+  const blockers = [];
+  if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
+  if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
+  if (!files) blockers.push('In den geprüften ACE-Step-Checkpoint-Pfaden wurde keine Modell-Datei mit bekanntem Gewichtungsformat gefunden.');
+  if (!input.ports?.bridge8787) blockers.push('Die HalDo-Bridge ist auf 127.0.0.1:8787 nicht erreichbar.');
+  if (!input.ports?.aceStep8001) blockers.push('Der ACE-Step-API-Server ist auf 127.0.0.1:8001 nicht erreichbar.');
+  if (largestFile && input.hardware.freeRamBytes < largestFile) {
+    blockers.push('Der freie Arbeitsspeicher liegt unter der Größe der größten gefundenen Modell-Datei; keinen Modellstart versuchen.');
+  }
+
+  return {
+    version: 1,
+    readOnly: true,
+    hardware: {
+      platform: process.platform,
+      architecture: process.arch,
+      cpuModel: os.cpus()[0]?.model || 'not_reported',
+      logicalCpuCount: os.cpus().length,
+      totalRamBytes: input.hardware.totalRamBytes,
+      freeRamBytes: input.hardware.freeRamBytes,
+      totalRamGiB: Number((input.hardware.totalRamBytes / (1024 ** 3)).toFixed(2)),
+      freeRamGiB: Number((input.hardware.freeRamBytes / (1024 ** 3)).toFixed(2))
+    },
+    aceStep: {
+      home: input.aceHome || null,
+      homeExists: input.aceHomeExists,
+      python: input.python,
+      checkpointDirectories: scans,
+      checkpointFileCount: files,
+      checkpointBytes: bytes,
+      largestCheckpointFileBytes: largestFile
+    },
+    ports: {
+      haldoBridge8787: input.ports?.bridge8787 === true,
+      aceStepApi8001: input.ports?.aceStep8001 === true
+    },
+    blockers,
+    safety: {
+      modelStarted: false,
+      generationRequested: false,
+      modelDownloaded: false,
+      externalNetworkUsed: false,
+      apiKeysReadOrPrinted: false
+    }
+  };
+}
+
+export function formatReport(report) {
+  const yesNo = value => value ? 'erreichbar' : 'nicht erreichbar';
+  const lines = [
+    'HalDo ACE-Step · lokale Nur-Lese-Prüfung',
+    '',
+    'ACE_STEP_HOME: ' + (report.aceStep.homeExists ? 'gefunden' : 'nicht gefunden'),
+    'Python: ' + (report.aceStep.python.available
+      ? report.aceStep.python.pythonVersion + ' · ' + report.aceStep.python.executable
+      : report.aceStep.python.error),
+    'PyTorch: ' + (report.aceStep.python.torchVersion || 'nicht installiert/ermittelbar') +
+      (report.aceStep.python.torchCpuBuild ? ' · CPU-Build' : ''),
+    'ACE-Step API-Code: ' + (report.aceStep.python.aceStepApiAvailable ? 'auffindbar' : 'nicht auffindbar'),
+    'Checkpoint-Dateien: ' + report.aceStep.checkpointFileCount,
+    'Checkpoint-Gesamtgröße: ' + (report.aceStep.checkpointBytes / (1024 ** 3)).toFixed(2) + ' GiB',
+    'RAM frei: ' + report.hardware.freeRamGiB.toFixed(2) + ' GiB von ' + report.hardware.totalRamGiB.toFixed(2) + ' GiB',
+    'HalDo-Bridge 8787: ' + yesNo(report.ports.haldoBridge8787),
+    'ACE-Step API 8001: ' + yesNo(report.ports.aceStepApi8001),
+    '',
+    'Blocker / Hinweise:'
+  ];
+  if (report.blockers.length) report.blockers.forEach((value, index) => lines.push((index + 1) + '. ' + value));
+  else lines.push('Keine offensichtlichen lokalen Blocker erkannt. Das beweist noch keine Modellbereitschaft.');
+  lines.push(
+    '',
+    'Sicherheit: nur lokale Datei-/Metadaten- und Loopback-Portprüfung.',
+    'Kein Modellstart, kein Download, kein Songauftrag und keine API-Schlüssel-Ausgabe.'
+  );
+  return lines.join('\n');
+}
+
+export async function runLocalEnvironmentCheck(options = {}) {
+  const aceHome = safePath(options.aceHome || process.env.ACE_STEP_HOME || '');
+  const userProfile = options.userProfile || process.env.USERPROFILE || os.homedir();
+  const pythonDefault = aceHome
+    ? path.join(aceHome, '.venv', process.platform === 'win32' ? 'Scripts' : 'bin',
+      process.platform === 'win32' ? 'python.exe' : 'python')
+    : '';
+  const pythonExecutable = options.python || pythonDefault;
+  const checkpointRoots = [
+    aceHome ? path.join(aceHome, 'checkpoints') : '',
+    path.join(userProfile, '.cache', 'ace-step', 'checkpoints'),
+    path.join(userProfile, '.cache', 'huggingface', 'hub', 'models--ACE-Music--Ace-Step1.5')
+  ].filter(Boolean);
+
+  const [aceHomeExists, checkpoints, bridge8787, aceStep8001] = await Promise.all([
+    aceHome ? fs.stat(aceHome).then(stat => stat.isDirectory()).catch(() => false) : Promise.resolve(false),
+    Promise.all(checkpointRoots.map(root => scanCheckpointDirectory(root))),
+    probeLoopbackPort(8787),
+    probeLoopbackPort(8001)
+  ]);
+  const python = probePythonMetadata(pythonExecutable, aceHome, options);
+  return buildLocalEnvironmentReport({
+    aceHome,
+    aceHomeExists,
+    python,
+    checkpoints,
+    ports: { bridge8787, aceStep8001 },
+    hardware: { totalRamBytes: os.totalmem(), freeRamBytes: os.freemem() }
+  });
+}
+
+export async function main(argv = process.argv.slice(2), environment = process.env) {
+  let args;
+  try {
+    args = parseArguments(argv);
+  } catch {
+    process.stderr.write('Unbekannte oder ungültige Option. Hilfe: node scripts/check-haldo-acestep-local-environment.mjs --help\n');
+    return 2;
+  }
+  if (args.help) {
+    process.stdout.write([
+      'Nutzung:',
+      '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--json]',
+      '',
+      'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
+      'Startet weder ACE-Step noch ein Modell. Es wird kein Download, Songauftrag oder externer Netzwerkzugriff ausgeführt.',
+      'API-Schlüssel werden nicht gelesen oder ausgegeben.',
+      ''
+    ].join('\n'));
+    return 0;
+  }
+  const report = await runLocalEnvironmentCheck({
+    aceHome: args.aceHome || environment.ACE_STEP_HOME,
+    python: args.python
+  });
+  process.stdout.write(args.json ? JSON.stringify(report, null, 2) + '\n' : formatReport(report) + '\n');
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().then(code => { process.exitCode = code; }).catch(() => {
+    process.stderr.write('Die lokale ACE-Step-Nur-Lese-Prüfung ist unerwartet fehlgeschlagen.\n');
+    process.exitCode = 2;
+  });
+}
