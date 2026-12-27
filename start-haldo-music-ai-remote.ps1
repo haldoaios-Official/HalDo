@@ -35,6 +35,28 @@ try {
         throw 'Bitte nur die HTTPS-Origin ohne Benutzername, Passwort, Pfad, Query oder Fragment angeben.'
     }
 
+    # Keep the displayed endpoint and the port used by Node.js identical.
+    # Node's bridge accepts ports 1024..65535; reject invalid input instead
+    # of silently clamping it to a different listening port.
+    $bridgePort = 8787
+    $bridgePortText = $env:HALDO_MUSIC_BRIDGE_PORT
+    if (-not [string]::IsNullOrWhiteSpace($bridgePortText)) {
+        $parsedBridgePort = 0
+        if (-not [int]::TryParse($bridgePortText.Trim(), [ref]$parsedBridgePort) -or
+            $parsedBridgePort -lt 1024 -or $parsedBridgePort -gt 65535) {
+            throw 'HALDO_MUSIC_BRIDGE_PORT muss eine ganze Zahl zwischen 1024 und 65535 sein.'
+        }
+        $bridgePort = $parsedBridgePort
+    }
+
+    $apiKey = $env:ACE_STEP_API_KEY
+    if ([string]::IsNullOrWhiteSpace($apiKey)) {
+        $apiKey = $env:ACESTEP_API_KEY
+    }
+    if ($ValidateOnly -and [string]::IsNullOrWhiteSpace($apiKey)) {
+        throw 'Fuer die nicht-interaktive Vorpruefung muss ACE_STEP_API_KEY als Prozess-Umgebungsvariable gesetzt sein.'
+    }
+
     $nodePath = $env:HALDO_NODE_EXE
     if ([string]::IsNullOrWhiteSpace($nodePath)) {
         $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -56,28 +78,7 @@ try {
         throw 'HalDo benoetigt Node.js 22 oder neuer.'
     }
 
-    # Keep the displayed endpoint and the port used by Node.js identical.
-    # Node's bridge accepts ports 1024..65535; reject invalid input instead
-    # of silently clamping it to a different listening port.
-    $bridgePort = 8787
-    $bridgePortText = $env:HALDO_MUSIC_BRIDGE_PORT
-    if (-not [string]::IsNullOrWhiteSpace($bridgePortText)) {
-        $parsedBridgePort = 0
-        if (-not [int]::TryParse($bridgePortText.Trim(), [ref]$parsedBridgePort) -or
-            $parsedBridgePort -lt 1024 -or $parsedBridgePort -gt 65535) {
-            throw 'HALDO_MUSIC_BRIDGE_PORT muss eine ganze Zahl zwischen 1024 und 65535 sein.'
-        }
-        $bridgePort = $parsedBridgePort
-    }
-
-    $apiKey = $env:ACE_STEP_API_KEY
     if ([string]::IsNullOrWhiteSpace($apiKey)) {
-        $apiKey = $env:ACESTEP_API_KEY
-    }
-    if ([string]::IsNullOrWhiteSpace($apiKey)) {
-        if ($ValidateOnly) {
-            throw 'Fuer die nicht-interaktive Vorpruefung muss ACE_STEP_API_KEY als Prozess-Umgebungsvariable gesetzt sein.'
-        }
         $secureApiKey = Read-Host 'ACE-Step API-Schluessel (Eingabe bleibt verdeckt)' -AsSecureString
         if ($secureApiKey.Length -lt 1) {
             throw 'Der API-Schluessel darf nicht leer sein.'
