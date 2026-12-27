@@ -63,7 +63,7 @@ function buildRecommendations(report) {
   if (!report.audio.ready) {
     const status = report.audio.status;
     if (status === 'server_unavailable') {
-      advice.push('ACE-Step zuerst starten: start-acestep-ai.bat. Der lokale API-Server muss auf 127.0.0.1:8001 erreichbar sein.');
+      advice.push('ACE-Step-API-Server ist nicht erreichbar. start-acestep-ai.bat nur starten, wenn Modell-Checkpoints vorhanden sind und die GPU- und RAM-Anforderungen des gewählten Modells erfüllt sind; andernfalls einen kompatiblen HTTPS-GPU-Endpunkt konfigurieren.');
     } else if (status === 'model_not_loaded') {
       advice.push('Das DiT-Modell ist noch nicht geladen. Im ACE-Step-Fenster das gewünschte Modell initialisieren und danach erneut prüfen.');
     } else if (status === 'requested_model_unavailable') {
