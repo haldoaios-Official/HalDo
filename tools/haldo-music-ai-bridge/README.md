@@ -52,6 +52,16 @@ Wenn ACE-Step-API-Key-Schutz aktiviert ist, ergänze `-H 'Authorization: Bearer 
 
 Die Bridge spricht nur mit der lokalen ACE-Step-Adresse. Sie gibt keine offenen LAN-Ports frei und akzeptiert Browseraufrufe nur von den explizit konfigurierten HalDo-/Entwicklungs-Origin-Adressen.
 
+### CPU-only: Konfiguration ist möglich, aber Speicher bleibt das Gate
+
+ACE-Step 1.5 kennt upstream die Geräteauswahl `ACESTEP_DEVICE=cpu` und den PyTorch-LM-Backendpfad `ACESTEP_LM_BACKEND=pt`. Für einen reinen DiT-Instrumentaltest kann das optionale 5Hz-Language-Model mit `ACESTEP_INIT_LLM=false` deaktiviert werden. Diese Werte gehören in die ACE-Step-Umgebung bzw. deren nicht eingecheckte `.env`-Konfiguration; sie sind nicht mit HalDos `ACE_STEP_BACKEND=cuda|rocm`-Auswahl im Windows-Starter gleichzusetzen.
+
+CPU-Unterstützung ist keine Zusage, dass jedes Gerät das Modell laden kann. Allein die offizielle Datei `acestep-v15-turbo/model.safetensors` ist mit 4,79 GB angegeben; beim Modellladen und bei der Inferenz kommen weitere Speicher- und Tensor-Allokationen hinzu. Die Dateigröße ist daher keine ausreichende RAM-Empfehlung und kein verlässlicher Mindestwert. Bei weniger freiem RAM als die Checkpoint-Datei groß ist, fehlenden Checkpoints oder knappem System-RAM den Modellstart nicht auf Verdacht versuchen. Ein erfolgreicher Python-Import oder ein kleiner Torch-/INT8-Kerneltest belegt keine Modellbereitschaft.
+
+Für Geräte mit knappem RAM oder ohne geeignete Beschleunigung ist die Remote-GPU-Topologie weiter unten die vorgesehene Alternative. Sie erfordert einen tatsächlich bereitgestellten, per HTTPS geschützten ACE-Step-Server; diese Dokumentation mietet oder startet keinen Server und löst keine Kosten aus.
+
+Referenzen: [ACE-Step Environment Configuration](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example), [offizieller Turbo-DiT-Checkpoint](https://huggingface.co/ACE-Music/Ace-Step1.5/blob/main/acestep-v15-turbo/model.safetensors).
+
 ## Windows starten
 
 ACE-Step-Server (Terminal 1):
