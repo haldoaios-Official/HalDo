@@ -251,3 +251,23 @@ Der Test sendet genau einen Instrumentalauftrag ohne Lyrics und ohne 5Hz-Sample-
 Optionen sind `--prompt`, `--duration-seconds`, `--timeout-ms`, `--bridge-url`, `--origin` und `--output`. Das Skript liest oder zeigt keine API-Schlüssel an und erlaubt als Bridge-Adresse nur Loopback-HTTP. Der Prompt wird über die lokale Bridge an den auf deinem Rechner konfigurierten ACE-Step-Endpunkt gesendet (Standard: `http://127.0.0.1:8001`). Falls du selbst einen entfernten HTTPS-Endpunkt konfiguriert hast, wird der Prompt dorthin übertragen. Das Skript selbst kontaktiert ausschließlich die Loopback-Bridge; es wählt keinen fremden Cloud-Provider aus.
 
 **Wahrheitsgrenze:** Ein erfolgreicher Test belegt eine echte, vom konfigurierten ACE-Step-Endpunkt gelieferte Audiodatei und deren lokale Prüfung. Er bestätigt noch keine Gesangsqualität, Dialekt-/Sprachqualität, authentische Regionalinstrumente, Mehrspur-Stems oder menschliche Hörabnahme. Diese Prüfungen bleiben separat.
+
+
+## Windows-Starter für den echten lokalen Generationstest
+
+Der zusätzliche Starter `check-haldo-music-ai-generation.bat` ruft genau dasselbe Node-Diagnoseskript auf und übernimmt alle Argumente. Er verwendet `HALDO_NODE_EXE`, wenn du deine portable `node.exe` einträgst; Leerzeichen im Installationspfad werden unterstützt. Ohne diese Variable wird `node.exe` aus dem `PATH` gesucht. Benötigt wird Node.js 22 oder neuer.
+
+Im Repository-Ordner:
+
+```bat
+set "HALDO_NODE_EXE=C:\Tools\Node 26\node.exe"
+check-haldo-music-ai-generation.bat
+```
+
+Der normale Aufruf ist ausschließlich ein Readiness-Check und sendet keinen Songauftrag. Erst dieser bewusst manuell eingegebene Aufruf startet genau einen 30-Sekunden-Instrumentaltest:
+
+```bat
+check-haldo-music-ai-generation.bat --confirm-generation --output "artifacts\haldo-ai-smoke-test.mp3"
+```
+
+Voraussetzung für den echten Lauf sind eine gestartete lokale HalDo-Bridge, ein geladenes ACE-Step-DiT-Modell sowie `ffmpeg` und `ffprobe` im `PATH`. Der Starter installiert keine Software, lädt keine Modelle und löst ohne `--confirm-generation` keine Musikgenerierung aus.
