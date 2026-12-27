@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const launcher = path.join(root, 'start-haldo-music-studio.bat');
+const bridgeLauncher = path.join(root, 'start-haldo-music-ai.bat');
 const readinessLauncher = path.join(root, 'check-haldo-music-ai-readiness.bat');
 const commandProcessor = process.env.ComSpec || 'cmd.exe';
 const major = Number(process.versions.node.split('.')[0]);
@@ -27,6 +28,16 @@ function run(overrides) {
   });
 }
 
+function runBridge(overrides = {}) {
+  return spawnSync(commandProcessor, ['/d', '/c', 'call', bridgeLauncher], {
+    cwd: root,
+    env: { ...process.env, ...overrides },
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 15_000
+  });
+}
+
 const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'HalDo Music AI Windows '));
 const fakeAceHome = path.join(tempRoot, 'ACE Step Test Install');
 mkdirSync(fakeAceHome, { recursive: true });
@@ -36,6 +47,35 @@ mkdirSync(path.dirname(portableNode), { recursive: true });
 copyFileSync(process.execPath, portableNode);
 const wrongNameNode = path.join(tempRoot, 'portable node runtime', 'not-node.exe');
 copyFileSync(process.execPath, wrongNameNode);
+
+  const bridgePortable = runBridge({
+    HALDO_NODE_EXE: portableNode,
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1',
+    ACE_STEP_API_KEY: fakeKey
+  });
+  assert.equal(bridgePortable.error, undefined, bridgePortable.error && bridgePortable.error.message);
+  assert.equal(bridgePortable.status, 0, bridgePortable.stdout + '\n' + bridgePortable.stderr);
+  assert.ok(bridgePortable.stdout.includes(portableNode), 'The standalone Bridge launcher must use portable node.exe from a path with spaces.');
+  assert.match(bridgePortable.stdout, /Bridge-Starter-Vorpruefung erfolgreich/);
+  assert.doesNotMatch(bridgePortable.stdout + bridgePortable.stderr, new RegExp(fakeKey));
+  pass('Standalone Music AI Bridge launcher: portable Node path with spaces, Node >=22 and secret-safe preflight.');
+
+  const bridgeMissingNode = runBridge({
+    HALDO_NODE_EXE: path.join(tempRoot, 'missing portable Node', 'node.exe'),
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(bridgeMissingNode.status, 1, bridgeMissingNode.stdout + '\n' + bridgeMissingNode.stderr);
+  assert.ok((bridgeMissingNode.stdout + bridgeMissingNode.stderr).includes('portable Node.js-Datei wurde nicht gefunden'));
+  pass('Standalone Music AI Bridge launcher: missing portable runtime fails before service startup.');
+
+  const bridgeWrongName = runBridge({
+    HALDO_NODE_EXE: wrongNameNode,
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(bridgeWrongName.status, 1, bridgeWrongName.stdout + '\n' + bridgeWrongName.stderr);
+  assert.ok((bridgeWrongName.stdout + bridgeWrongName.stderr).includes('HALDO_NODE_EXE muss auf eine node.exe-Datei zeigen'));
+  pass('Standalone Music AI Bridge launcher: non-node executable names are rejected.');
+
 
 const readinessPayload = {
   ok: true,

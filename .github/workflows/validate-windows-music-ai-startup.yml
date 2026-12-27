@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'start-haldo-music-studio.bat'
+      - 'start-haldo-music-ai.bat'
       - 'check-haldo-music-ai-readiness.bat'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'start-haldo-music-studio.bat'
+      - 'start-haldo-music-ai.bat'
       - 'check-haldo-music-ai-readiness.bat'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
