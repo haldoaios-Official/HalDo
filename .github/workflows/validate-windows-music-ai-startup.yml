@@ -5,12 +5,18 @@ on:
     branches: [main]
     paths:
       - 'start-haldo-music-studio.bat'
+      - 'check-haldo-music-ai-readiness.bat'
+      - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
   pull_request:
     branches: [main]
     paths:
       - 'start-haldo-music-studio.bat'
+      - 'check-haldo-music-ai-readiness.bat'
+      - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
 
