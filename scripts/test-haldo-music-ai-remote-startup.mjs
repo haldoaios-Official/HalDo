@@ -74,6 +74,19 @@ for (const invalidPort of ['80', '65536', 'not-a-port']) {
   assert.match(combined(invalid), /HALDO_MUSIC_BRIDGE_PORT.*1024.*65535/i);
   assert.doesNotMatch(combined(invalid), new RegExp(secret, 'u'));
 }
+const invalidPortWithoutKey = run({
+  HALDO_NODE_EXE: process.execPath,
+  ACE_STEP_API_URL: 'https://music-gpu.example.net',
+  ACE_STEP_API_KEY: '',
+  ACESTEP_API_KEY: '',
+  HALDO_MUSIC_BRIDGE_PORT: '80'
+});
+assert.equal(invalidPortWithoutKey.error, undefined, invalidPortWithoutKey.error?.message);
+assert.notEqual(invalidPortWithoutKey.status, 0);
+assert.match(combined(invalidPortWithoutKey), /HALDO_MUSIC_BRIDGE_PORT.*1024.*65535/i);
+assert.doesNotMatch(combined(invalidPortWithoutKey), /API-Schluessel/i);
+console.log('PASS: Ungültige Ports werden vor jeder API-Key-Abfrage zurückgewiesen.');
+
 console.log('PASS: Ports außerhalb 1024–65535 und nichtnumerische Werte werden vor dem Start abgewiesen.');
 
 const insecure = run({
