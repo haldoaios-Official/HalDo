@@ -41,13 +41,40 @@ function combined(result) {
 const valid = run({
   HALDO_NODE_EXE: process.execPath,
   ACE_STEP_API_URL: 'https://music-gpu.example.net',
-  ACE_STEP_API_KEY: secret
+  ACE_STEP_API_KEY: secret,
+  HALDO_MUSIC_BRIDGE_PORT: '8787'
 });
 assert.equal(valid.error, undefined, valid.error?.message);
 assert.equal(valid.status, 0, combined(valid));
 assert.match(combined(valid), /PASS: Remote-HTTPS-Origin und Node\.js/i);
 assert.doesNotMatch(combined(valid), new RegExp(secret, 'u'));
 console.log('PASS: Gültiger Remote-HTTPS-Endpunkt und portable Node-Runtime werden geprüft, ohne den Schlüssel auszugeben.');
+
+const customPort = run({
+  HALDO_NODE_EXE: process.execPath,
+  ACE_STEP_API_URL: 'https://music-gpu.example.net',
+  ACE_STEP_API_KEY: secret,
+  HALDO_MUSIC_BRIDGE_PORT: '9021'
+});
+assert.equal(customPort.error, undefined, customPort.error?.message);
+assert.equal(customPort.status, 0, combined(customPort));
+assert.match(combined(customPort), /Bridge-Port 9021 sind gueltig\\./i);
+assert.doesNotMatch(combined(customPort), new RegExp(secret, 'u'));
+console.log('PASS: Ein benutzerdefinierter gültiger Bridge-Port wird exakt übernommen.');
+
+for (const invalidPort of ['80', '65536', 'not-a-port']) {
+  const invalid = run({
+    HALDO_NODE_EXE: process.execPath,
+    ACE_STEP_API_URL: 'https://music-gpu.example.net',
+    ACE_STEP_API_KEY: secret,
+    HALDO_MUSIC_BRIDGE_PORT: invalidPort
+  });
+  assert.equal(invalid.error, undefined, invalid.error?.message);
+  assert.notEqual(invalid.status, 0, 'Ungültiger Bridge-Port muss abgewiesen werden: ' + invalidPort);
+  assert.match(combined(invalid), /HALDO_MUSIC_BRIDGE_PORT.*1024.*65535/i);
+  assert.doesNotMatch(combined(invalid), new RegExp(secret, 'u'));
+}
+console.log('PASS: Ports außerhalb 1024–65535 und nichtnumerische Werte werden vor dem Start abgewiesen.');
 
 const insecure = run({
   HALDO_NODE_EXE: process.execPath,
@@ -83,4 +110,4 @@ assert.match(combined(missingKey), /ACE_STEP_API_KEY/i);
 assert.doesNotMatch(combined(missingKey), new RegExp(secret, 'u'));
 console.log('PASS: Remote-Konfiguration ohne serverseitigen API-Schlüssel wird fail-closed abgewiesen.');
 
-console.log('Remote ACE-Step Windows-Launcher: 4/4 Szenarien bestanden.');
+console.log('Remote ACE-Step Windows-Launcher: 6/6 Testgruppen bestanden (inklusive 3 ungültiger Portwerte).');
