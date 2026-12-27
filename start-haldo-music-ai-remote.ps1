@@ -35,6 +35,20 @@ try {
         throw 'Bitte nur die HTTPS-Origin ohne Benutzername, Passwort, Pfad, Query oder Fragment angeben.'
     }
 
+    # Keep the displayed endpoint and the port used by Node.js identical.
+    # Node's bridge accepts ports 1024..65535; reject invalid input instead
+    # of silently clamping it to a different listening port.
+    $bridgePort = 8787
+    $bridgePortText = $env:HALDO_MUSIC_BRIDGE_PORT
+    if (-not [string]::IsNullOrWhiteSpace($bridgePortText)) {
+        $parsedBridgePort = 0
+        if (-not [int]::TryParse($bridgePortText.Trim(), [ref]$parsedBridgePort) -or
+            $parsedBridgePort -lt 1024 -or $parsedBridgePort -gt 65535) {
+            throw 'HALDO_MUSIC_BRIDGE_PORT muss eine ganze Zahl zwischen 1024 und 65535 sein.'
+        }
+        $bridgePort = $parsedBridgePort
+    }
+
     $apiKey = $env:ACE_STEP_API_KEY
     if ([string]::IsNullOrWhiteSpace($apiKey)) {
         $apiKey = $env:ACESTEP_API_KEY
@@ -74,14 +88,12 @@ try {
 
     $origin = $apiUri.GetLeftPart([System.UriPartial]::Authority)
     if ($ValidateOnly) {
-        Write-Output ('PASS: Remote-HTTPS-Origin und Node.js {0} sind gueltig. Der API-Schluessel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim())
+        Write-Output ('PASS: Remote-HTTPS-Origin, Node.js {0} und Bridge-Port {1} sind gueltig. Der API-Schluessel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim(), $bridgePort)
     }
     else {
         $env:ACE_STEP_API_URL = $origin
         $env:ACE_STEP_API_KEY = $apiKey
-        if ([string]::IsNullOrWhiteSpace($env:HALDO_MUSIC_BRIDGE_PORT)) {
-            $env:HALDO_MUSIC_BRIDGE_PORT = '8787'
-        }
+        $env:HALDO_MUSIC_BRIDGE_PORT = [string]$bridgePort
 
         Write-Host ''
         Write-Host 'HalDo Music AI Bridge - Remote GPU'
