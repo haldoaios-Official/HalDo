@@ -957,3 +957,4 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - GitHub Actions wies konkret **12.819** katalogisierte gegenüber **12.961** tatsächlichen UTF-8-Bytes aus. Die Datei selbst und ihr Test waren vorhanden; es handelte sich um einen veralteten Katalogwert.
 - Der Katalog wird auf die tatsächliche Dateigröße des Readiness-Skripts und die aktuelle Worklog-Größe aktualisiert. Danach muss der Inventar-Workflow erneut vollständig grün durchlaufen.
 
+- Nach der ersten Katalogkorrektur deckte der folgende Inventarlauf zusätzlich den Bytegrößen-Eintrag des geänderten Readiness-Regressionstests auf. Der aktuelle Katalogabgleich umfasst deshalb alle drei geänderten Textdateien (Produktionsdiagnose, Regressionstest und Worklog), nicht nur den zuerst gemeldeten Eintrag.
