@@ -13,6 +13,10 @@ const commandProcessor = process.env.ComSpec || 'cmd.exe';
 const major = Number(process.versions.node.split('.')[0]);
 assert.ok(major >= 22, 'The Windows starter requires Node.js 22 or newer.');
 
+function pass(message) {
+  console.log('PASS ' + message);
+}
+
 function run(overrides) {
   return spawnSync(commandProcessor, ['/d', '/c', 'call', launcher], {
     cwd: root,
