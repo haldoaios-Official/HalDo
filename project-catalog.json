@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 154875
+      "size": 155906
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6835,7 +6835,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6697
+      "size": 6695
     },
     {
       "path": "scripts/test-haldo-music-ai-remote-startup.mjs",
@@ -7633,7 +7633,7 @@
       "type": "Regressionstest",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 6393
+      "size": 6386
     }
   ]
 }
