@@ -104,18 +104,34 @@ assert.equal(missingModel.report.audio.status, 'model_not_loaded');
 assert.match(missingModel.report.recommendations.join(' '), /DiT-Modell/);
 pass('HTTP 503 mit gültigem Health-JSON wird als erreichbare Bridge mit nicht geladenem DiT ausgewertet.');
 
+const serverUnavailable = buildReadinessReport({
+  ok: false,
+  code: 'providers_unavailable',
+  provider: 'ACE-Step 1.5',
+  audioReady: false,
+  lyricsReady: false,
+  aceStep: null
+}, 'http://127.0.0.1:8787/health', 503);
+assert.equal(serverUnavailable.audio.status, 'server_unavailable');
+assert.ok(serverUnavailable.recommendations.some(item => /ACE-Step zuerst starten/.test(item)));
+pass('Eine erreichbare Bridge mit nicht erreichbarem ACE-Step-API-Server wird explizit als server_unavailable angezeigt.');
+
 const lyricsOnly = buildReadinessReport({
+  ok: true,
+  code: 'lyrics_connected',
+  provider: 'ACE-Step 1.5',
   audioReady: false,
   lyricsReady: true,
   lyricsConfigured: true,
   lyricsModel: 'writer-local',
   lyricsModelStatus: 'ready',
-  aceStep: { modelStatus: 'server_unavailable' }
+  aceStep: null
 }, 'http://127.0.0.1:8787/health', 503);
 assert.equal(lyricsOnly.lyrics.ready, true);
 assert.equal(lyricsOnly.audio.ready, false);
+assert.equal(lyricsOnly.audio.status, 'server_unavailable');
 assert.ok(lyricsOnly.recommendations.some(item => /ACE-Step zuerst starten/.test(item)));
-pass('Ein verbundener Lyrics-Dienst wird nicht fälschlich als Audio-Generierungsbereitschaft gewertet.');
+pass('Ein verbundener Lyrics-Dienst bleibt separat bereit; der nicht erreichbare ACE-Step-Audio-Server wird dennoch korrekt erkannt.');
 
 let remoteRequestCalled = false;
 const remote = await runReadinessCheck({
