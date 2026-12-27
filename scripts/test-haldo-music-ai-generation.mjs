@@ -74,7 +74,13 @@ const server = http.createServer(async (request, response) => {
       'Vary': 'Origin'
     };
     response.writeHead(200, headers);
-    response.end(state.responseMode === 'bad-audio' ? Buffer.from('not an audio file') : audioBytes);
+    const id3Only = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    const body = state.responseMode === 'bad-audio'
+      ? Buffer.from('not an audio file')
+      : state.responseMode === 'id3-only'
+        ? id3Only
+        : audioBytes;
+    response.end(body);
     return;
   }
 
@@ -188,7 +194,8 @@ try {
     ['bad-type', 'audio_content_type_invalid'],
     ['bad-origin', 'audio_origin_header_mismatch'],
     ['bad-provider', 'audio_provider_header_invalid'],
-    ['bad-audio', 'audio_mp3_signature_invalid']
+    ['bad-audio', 'audio_mp3_signature_invalid'],
+    ['id3-only', 'audio_mp3_signature_invalid']
   ]) {
     state.responseMode = mode;
     const badPath = path.join(tempRoot, mode + '.mp3');
@@ -226,7 +233,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 13/13 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 14/14 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
