@@ -82,6 +82,13 @@ set HALDO_MUSIC_BRIDGE_PORT=8787
 start-haldo-music-ai.bat
 ```
 
+Beim eigenständigen Start der Bridge kannst du ebenfalls deine portable Node.js-Runtime direkt festlegen. Der Starter akzeptiert Pfade mit Leerzeichen, prüft Node.js 22 oder neuer und verwendet bei gesetztem `HALDO_NODE_EXE` genau diese Datei statt der ersten Node-Version im `PATH`:
+
+```bat
+set "HALDO_NODE_EXE=C:\Tools\Node 26\node.exe"
+start-haldo-music-ai.bat
+```
+
 Wenn ACE-Step ohne API-Key läuft, die Zeile `set ACE_STEP_API_KEY=...` weglassen. Die Bridge verwendet denselben Schlüssel nur serverseitig, um mit dem lokalen ACE-Step-Server zu sprechen.
 
 ### Einmalstart unter Windows
