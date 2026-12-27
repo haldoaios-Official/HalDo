@@ -14,6 +14,8 @@ on:
       - 'scripts/test-haldo-music-ai-generation-windows.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - 'scripts/check-haldo-acestep-local-environment.mjs'
+      - 'scripts/test-haldo-acestep-local-environment.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
   pull_request:
     branches: [main]
@@ -28,6 +30,8 @@ on:
       - 'scripts/test-haldo-music-ai-generation-windows.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - 'scripts/check-haldo-acestep-local-environment.mjs'
+      - 'scripts/test-haldo-acestep-local-environment.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
 
 permissions:
@@ -44,6 +48,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Check read-only ACE-Step diagnostic syntax
+        run: node --check scripts/check-haldo-acestep-local-environment.mjs
+      - name: Run read-only ACE-Step local-start regression on Windows
+        run: node scripts/test-haldo-acestep-local-environment.mjs
       - name: Check Windows startup regression syntax
         run: node --check scripts/test-haldo-music-ai-startup-windows.mjs
       - name: Test ACE-Step and HalDo bridge preflight in native CMD
