@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "fb27cd3116c29cb43f702a4567eb127d64c80156",
-    "ref": "feat/local-music-ai-generation-smoke-test-20261227"
+    "commit": "cebd751614cb25f8a8bb6c75bd902b3062fac46c",
+    "ref": "main"
   },
   "fileCount": 1082,
   "statusCounts": {
