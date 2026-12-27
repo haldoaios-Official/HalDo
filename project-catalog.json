@@ -7402,7 +7402,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 22334
+      "size": 23461
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
