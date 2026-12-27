@@ -2259,6 +2259,9 @@ try {
   },null,{timeout:15000});
   assert.equal(aceIntegrationCalls.health>0,true,'The browser healthcheck must reach the running local Bridge and ACE-Step fixture.');
   assert.equal(aceIntegrationCalls.models>0,true,'The Bridge must verify the loaded DiT model through /v1/models.');
+  await bridgeIntegrationRoot.locator('[data-song-field="lyrics"]').fill('');
+  await bridgeIntegrationRoot.locator('[data-song-field="prompt"]').fill('Eine Songidee ohne eigenen Liedtext benötigt das optionale 5Hz-Modell.');
+  await bridgeIntegrationRoot.locator('[data-song-field="voice"]').selectOption('female');
   assert.equal(await bridgeIntegrationRoot.locator('#hdms-song-generate').isDisabled(),true,
     'A vocal sample without lyrics stays disabled because the optional 5Hz model is not initialized.');
   const bridgeIntegrationLyrics='[Strophe 1]\nDer Morgen klingt im hellen Licht.\n[Refrain]\nWir bauen Klang und Melodie.';
