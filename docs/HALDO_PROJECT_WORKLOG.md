@@ -896,3 +896,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Nächste Freigabestufe: Ein kompatibler ACE-Step-HTTPS-Endpunkt muss nachweislich DiT geladen haben und die Endpunkte /health sowie /v1/models korrekt beantworten. Erst danach wird der geheime API-Key verdeckt in den vorhandenen HalDo-Remote-Starter eingegeben und ein ausdrücklich bestätigter 30-Sekunden-Instrumentaltest durchgeführt. Eine echte MP3 braucht weiterhin vollständigen FFmpeg-Decode, FFprobe-Dauerabgleich und manuelle Hörprüfung.
 - Quellenstand: [ACE-Step Environment Configuration](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example); [offizieller Turbo-DiT-Checkpoint](https://huggingface.co/ACE-Music/Ace-Step1.5/blob/main/acestep-v15-turbo/model.safetensors).
 
+### Readiness-Diagnose präzisiert: ACE-Step-Server nicht erreichbar – 27.12.2026
+
+- Der Windows-Readiness-Check zeigte bei laufender HalDo-Bridge, aber geschlossenem Port 8001 zuvor den generischen Zustand `unknown`, weil der Bridge-Health-Vertrag bei nicht erreichbarem ACE-Step-API-Server `aceStep: null` und `code: providers_unavailable` zurückgibt.
+- `scripts/check-haldo-music-ai-readiness.mjs` wertet diesen dokumentierten Bridge-Vertrag jetzt ausdrücklich als `server_unavailable` aus. Die Diagnose empfiehlt dadurch klar den Start bzw. die Bereitstellung des ACE-Step-API-Servers, statt nur ein unbekanntes Modell zu melden.
+- Die Regression prüft beide Fälle: kein erreichbarer ACE-Step-Server ohne Lyrics-Dienst sowie ein separat bereitstehender Lyrics-Dienst bei weiterhin nicht erreichbarem ACE-Step-Audio-Server. Lyrics-Bereitschaft schaltet die Musikgenerierung ausdrücklich nicht frei.
+- Es wird kein Provider kontaktiert, kein Modell geladen und kein Song generiert. Die Änderung verfeinert nur die lokale Diagnose und bleibt fail-closed.
+
