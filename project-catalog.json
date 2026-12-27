@@ -5,11 +5,11 @@
     "commit": "a16004bc442a2a7c951c26dd26b174fb945b5f06",
     "ref": "main"
   },
-  "fileCount": 1079,
+  "fileCount": 1080,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 157,
+    "quality-tooling": 158,
     "repository-source": 176,
     "standalone-entry": 23,
     "documentation": 99,
@@ -227,7 +227,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1033
+      "size": 1333
     },
     {
       "path": "ai-avatar.js",
@@ -550,6 +550,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 10786
+    },
+    {
+      "path": "check-haldo-music-ai-readiness.bat",
+      "type": "Windows-Prüfskript",
+      "area": "HalDo Musik-KI lokale Diagnose",
+      "status": "quality-tooling",
+      "size": 1095
     },
     {
       "path": "clipboard.js",
@@ -6807,7 +6814,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3890
+      "size": 8474
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -7367,7 +7374,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 18562
+      "size": 19574
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
