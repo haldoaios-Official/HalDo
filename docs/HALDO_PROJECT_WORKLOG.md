@@ -812,3 +812,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - FFmpeg muss die MP3 im temporären Verzeichnis vollständig decodieren; FFprobe prüft separat die tatsächliche Dauer. Fehlender Decoder, Decode-Fehler oder abweichende Dauer verhindern das Schreiben der endgültigen Ausgabedatei.
 - `scripts/test-haldo-music-ai-generation.mjs` prüft 18 Szenarien gegen einen lokalen Mock-Bridge-Server: Readiness ohne Auftrag, echtes MP3-Decoding, fehlendes FFmpeg/FFprobe, beschädigter MPEG-Frame trotz formalem Header, Dauerabweichung, Dateischutz, Overwrite und fehlerhafte Providerantworten.
 - Die Media-Studio-CI erzeugt mit FFmpeg eine gültige 30-Sekunden-MP3-Fixture, decodiert sie vollständig mit FFmpeg und prüft die Dauer mit FFprobe; zusätzlich werden fehlende Decoderwerkzeuge, beschädigte MPEG-Frames und abweichende Audiodauer als negative Fälle getestet. Sie startet weiterhin kein reales ACE-Step-Modell und kann keine echte Audioausgabe auf dem Zielgerät behaupten. Diese bleibt erst nach explizitem lokalem Lauf und manueller Hörprüfung nachgewiesen.
+
+
+### Sicherer Remote-GPU-Start für HalDo Musik-KI – 27.12.2026
+
+- Neuer Windows-Starter `start-haldo-music-ai-remote.ps1`: akzeptiert ausschließlich eine HTTPS-Origin ohne URL-Pfad, Query, Fragment oder eingebettete Zugangsdaten; verlangt für Remote-Provider einen serverseitigen API-Schlüssel.
+- Der Schlüssel wird bei interaktiver Eingabe als SecureString verdeckt abgefragt, nur an den Bridge-Prozess übergeben und nicht in Dateien, Kommandozeilenargumente oder Browserantworten geschrieben. Der BSTR-Eingabepuffer wird danach freigegeben.
+- Die Bridge bleibt ausschließlich an Loopback gebunden und verwendet den vorhandenen gemeinsamen ACE-Step-Provideradapter. Modellinferenz kann dadurch auf einem separat betriebenen GPU-Server laufen; der Windows-Client braucht keine lokalen Modellgewichte.
+- `-ValidateOnly` ermöglicht eine nicht-interaktive Konfigurationsprüfung ohne Netzwerkzugriff, Bridge-Start oder Songauftrag. Windows-CI prüft gültige HTTPS-Origin, Ablehnung von HTTP und Pfad-URLs, fehlenden API-Key sowie Geheimnis-Ausgabe.
+- Das Skript richtet keinen Cloud-Server ein, mietet keine GPU, speichert keine Zugangsdaten und löst keine Kosten aus. Remote-Server, TLS, API-Authentifizierung, Firewall, Datenschutz und Anbieterabrechnung bleiben explizit vom Betreiber zu verantworten.
+- Dieser Remote-Start ergänzt den lokalen ACE-Step-Start; er ersetzt keine reale Modellbereitschaftsprüfung. Ein erfolgreicher Healthcheck und eine echte MP3 mit vollständiger FFmpeg-/FFprobe-Prüfung sowie manueller Hörabnahme sind weiterhin erforderlich.
