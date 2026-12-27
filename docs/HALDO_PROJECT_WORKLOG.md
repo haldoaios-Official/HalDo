@@ -831,3 +831,15 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - ACE-Step authentifiziert den REST-API-Zugriff über `ACESTEP_API_KEY` und den Bearer-Header. Der Schlüssel bleibt in der serverseitigen, nicht eingecheckten `.env`-/Secret-Konfiguration und wird anschließend verdeckt in den HalDo-Windows-Remote-Starter eingegeben.
 - Für den ersten Instrumentaltest ist `ACESTEP_INIT_LLM=false` als DiT-only-Konfiguration dokumentiert. 5Hz-abhängige Sample-/Thinking-Funktionen bleiben deaktiviert; ein geladenes DiT-Modell wird weiterhin ausdrücklich über den HalDo-Healthcheck verlangt.
 - Die offizielle Referenzdatei `docker-compose.yml`, der Dockerfile, `.env.example`, `api_server.py` und `acestep/api/http/auth.py` wurden am 27.12.2026 geprüft. Die Anleitung löst keine GPU-Miete, Bereitstellung oder Zahlung aus.
+
+
+### RunPod-HTTPS-Proxy und GPU-Pilotpfad geprüft – 27.12.2026
+
+- Die RunPod-Dokumentation zum HTTP-Port-Proxy wurde geprüft: Ein Pod-Port wird über eine HTTPS-Origin der Form `https://<POD_ID>-<INTERNAL_PORT>.proxy.runpod.net` erreichbar; der Anbieter terminiert TLS automatisch.
+- RunPod weist ausdrücklich darauf hin, dass diese Proxy-URLs öffentlich erreichbar sind und einzelne HTTP-Anfragen einem 100-Sekunden-Limit unterliegen. Eine geheime Pod-ID ist keine Zugriffskontrolle. Deshalb muss ACE-Step `ACESTEP_API_KEY` als Bearer-Token serverseitig erzwingen; ausschließlich Port 8001 wird exponiert, Gradio 7860 bleibt privat.
+- Der HalDo-Providerpfad wurde im PR-Head nochmals im Quellcode geprüft: `POST /release_task` liefert eine Task-ID; `POST /query_result` fragt den Fortschritt ab; `GET /v1/audio` lädt erst nach abgeschlossenem Auftrag das Ergebnis. Damit blockiert HalDo den Proxy nicht mit einem minutenlangen einzelnen Generierungsaufruf. Die Eignung des konkreten RunPod-Proxy-Endpunkts ist dennoch erst durch einen echten Ende-zu-Ende-Test belegt.
+- Die offizielle ACE-Step-Installationsdokumentation nennt mindestens 4 GB VRAM für DiT-only und ungefähr 10 GB für die Kernmodelle. Die RunPod-Preisseite listet am 27.12.2026 eine RTX A5000 mit 24 GB VRAM bei 0,27 USD je GPU-Stunde; Region/Verfügbarkeit können variieren, Storage wird getrennt berechnet.
+- Die Bridge-README beschreibt den RunPod-Proxy als alternative Topologie zur eigenen Caddy-/Reverse-Proxy-Installation. Beim RunPod-Pfad muss ACE-Step intern an `0.0.0.0:8001` lauschen; die Loopback-Hostport-Bindung aus dem Caddy-Beispiel darf nicht übernommen werden.
+- **Keine Kosten/Provisionierung:** Kein Konto, Pod, API-Secret oder Guthaben wurde erstellt; keine GPU wurde reserviert oder gestartet und keine Zahlung ausgelöst. Die Auswahl der Region, Datenschutz-/Löschbedingungen und die Freigabe einer konkreten Ausgabe bleiben vor Deployment offen.
+- Der PR-Head vor dieser Dokumentationsänderung hatte 7/7 erfolgreiche Pflicht-Workflows. Nach der Änderung müssen die betroffenen Dokumentations-/Katalogprüfungen erneut auf dem neuen Commit laufen. Eine echte MP3 samt FFmpeg-/FFprobe-Prüfung und manueller Hörabnahme bleibt der eigentliche externe Meilenstein.
+

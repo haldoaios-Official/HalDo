@@ -134,6 +134,24 @@ Caddy terminiert HTTPS und leitet die API-Anfrage einschließlich des Authorizat
 
 **Hinweis zu Modellfunktionen:** Mit `ACESTEP_INIT_LLM=false` ist der erste Instrumentaltest ohne 5Hz-Language-Model vorgesehen. Das deaktiviert ACE-Step-Funktionen, die zwingend das Language-Model benötigen (beispielsweise Sample-Modus/Thinking); HalDo darf diese Modi nicht als verfügbar anzeigen. Eigene Lyrics und Instrumentalaufträge bleiben die erste Freigabestufe. Der echte Healthcheck muss das geladene DiT-Modell melden.
 
+### Alternative für einen ersten Pilot: RunPod-Pod mit HTTPS-HTTP-Proxy
+
+Für einen zeitlich begrenzten Test ist auch ein RunPod-Pod möglich. RunPod stellt für freigegebene HTTP-Ports eine HTTPS-URL im Format `https://<POD_ID>-<INTERNAL_PORT>.proxy.runpod.net` bereit. Dafür ist kein eigener DNS-Name und kein separater Caddy-Host nötig. Die RunPod-Dokumentation beschreibt automatische HTTPS-Terminierung und einen Proxy-Timeout von 100 Sekunden: https://docs.runpod.io/pods/configuration/expose-ports
+
+**Getrennte Netzwerkkonfiguration – nicht mit dem Caddy-Compose-Beispiel mischen:**
+
+1. Verwende einen Pod/Container, der aus dem offiziellen ACE-Step-1.5-Dockerfile gebaut wurde oder dessen unveränderte API-Startkonfiguration verwendet. Starte den REST-API-Modus mit `ACESTEP_MODE=api`, `ACESTEP_API_HOST=0.0.0.0`, `ACESTEP_API_PORT=8001`, `ACESTEP_INIT_SERVICE=true`, `ACESTEP_INIT_LLM=false` und `ACESTEP_CONFIG_PATH=acestep-v15-turbo`.
+2. Hinterlege `ACESTEP_API_KEY` als RunPod-Secret/geschützte Pod-Umgebungsvariable. Verwende ein langes zufälliges Geheimnis. Der API-Server muss den Bearer-Header wirklich erzwingen; die RunPod-Proxy-URL selbst ist öffentlich erreichbar und fügt keine eigene Anmeldung hinzu.
+3. Gib in den RunPod-Pod-Einstellungen ausschließlich den internen HTTP-Port `8001` frei. Port `7860` (Gradio) bleibt unveröffentlicht. Der ACE-Step-Prozess muss innerhalb des Pods an `0.0.0.0:8001` lauschen; die Loopback-Hostport-Einstellung `API_PORT=127.0.0.1:8001` aus dem Caddy-Beispiel ist für diesen Proxy-Pfad nicht zu verwenden.
+4. Die resultierende Origin lautet `https://<POD_ID>-8001.proxy.runpod.net`. Genau diese Origin kann in den HalDo-Remote-Starter eingegeben werden; keine Portnummer, keinen Pfad und keine Zugangsdaten anhängen. Nach Neu-Erstellung oder Migration des Pods kann sich die Pod-ID und damit die Origin ändern.
+5. Kontrolliere die Region und Datenschutz-/Speicherbedingungen vor einer Bereitstellung. Checkpoint-Daten können auf einem persistenten Volume abgelegt werden, wenn ein erneuter Modell-Download vermieden werden soll. Beende und entferne den Pod nach dem Test, wenn keine weitere GPU-Nutzung geplant ist; Speicher kann separat berechnet werden.
+
+**Warum der 100-Sekunden-Proxy für HalDo grundsätzlich passt:** Der gemeinsame ACE-Step-Adapter hält die Generierung nicht als minutenlangen HTTP-Aufruf offen. Er sendet `POST /release_task`, erhält eine Task-ID, fragt `POST /query_result` wiederholt ab und lädt erst nach abgeschlossenem Task die Audiodatei über `GET /v1/audio`. Diese asynchrone Vertragsstrecke ist im HalDo-Code vorhanden und durch Mock-Regressionen geprüft; die reale Laufzeit und eine echte MP3 über den RunPod-Proxy sind noch nicht getestet. Der finale Audio-Download muss ebenfalls innerhalb des Proxy-Limits bleiben.
+
+**Pilot-GPU als Preisorientierung (Stand 27.12.2026):** Die RunPod-Preisseite listet eine RTX A5000 mit 24 GB VRAM derzeit mit 0,27 USD pro GPU-Stunde. ACE-Step nennt mindestens 4 GB VRAM für DiT-only und ungefähr 10 GB für die Kernmodelle; 24 GB bieten daher für den ersten DiT-only-Instrumentaltest deutliche Reserve. Verfügbarkeit und Preis hängen von Region und Angebot ab; Storage wird separat berechnet. Vor dem Start ist der aktuelle Gesamtpreis in der Konsole zu prüfen. Quellen: https://www.runpod.io/pricing und https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md sowie https://docs.runpod.io/accounts-billing/billing
+
+**Keine Bereitstellung erfolgt:** Diese Option ist nur technisch vorgeprüft. Es wurde kein RunPod-Konto eingerichtet, kein Pod erstellt, kein Secret gespeichert, kein Guthaben aufgeladen und keine Zahlung ausgelöst. Die Bereitstellung benötigt eine ausdrückliche Entscheidung und Freigabe.
+
 **Bridge auf Windows starten**
 
 Im geklonten HalDo-Repository in CMD ausführen:
