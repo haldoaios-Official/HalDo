@@ -65,11 +65,18 @@ if not exist "%ACE_STEP_HOME%\." (
 
 if not defined ACE_STEP_BACKEND (
   set "ACE_STEP_BACKEND=cuda"
-  set /p "ACE_STEP_BACKEND=GPU-Backend [cuda/rocm] (Enter = cuda): "
+  set /p "ACE_STEP_BACKEND=Backend [cuda/rocm/cpu] (Enter = cuda): "
 )
-if /i not "%ACE_STEP_BACKEND%"=="cuda" if /i not "%ACE_STEP_BACKEND%"=="rocm" (
-  echo [HalDo] Unbekanntes Backend "%ACE_STEP_BACKEND%". Erlaubt: cuda oder rocm.
+if /i not "%ACE_STEP_BACKEND%"=="cuda" if /i not "%ACE_STEP_BACKEND%"=="rocm" if /i not "%ACE_STEP_BACKEND%"=="cpu" (
+  echo [HalDo] Unbekanntes Backend "%ACE_STEP_BACKEND%". Erlaubt: cuda, rocm oder cpu.
   exit /b 3
+)
+if /i "%ACE_STEP_BACKEND%"=="cpu" (
+  set "ACESTEP_DEVICE=cpu"
+  set "ACESTEP_LM_BACKEND=pt"
+  set "ACESTEP_INIT_LLM=false"
+  echo [HalDo] CPU-only-Inferenz gewaehlt: DiT-only, ohne 5Hz-Language-Model.
+  echo [HalDo] CPU-Inferenz ist deutlich langsamer; der Ressourcen-Vorabcheck bleibt verpflichtend.
 )
 
 if not defined ACE_STEP_API_URL set "ACE_STEP_API_URL=http://127.0.0.1:8001"
@@ -92,8 +99,9 @@ echo [HalDo] Pruefe lokale Modellvoraussetzungen (Nur-Lese-Pruefung) ...
 if errorlevel 1 (
   echo.
   echo [HalDo] Lokaler ACE-Step-Start wurde sicherheitshalber blockiert.
-  echo Fehlende Checkpoints, CPU-only-PyTorch oder zu wenig RAM erkannt.
-  echo Nutze einen kompatiblen HTTPS-GPU-Endpunkt und den Remote-Starter, statt das lokale Modell auf Verdacht zu starten.
+  echo Fehlende Checkpoints, ein unpassendes PyTorch-Backend oder zu wenig freier RAM erkannt.
+  echo Auch CPU-only-Inferenz bleibt ohne Modellgewichte und ausreichenden freien RAM gesperrt.
+  echo Nutze in diesem Fall einen kompatiblen HTTPS-GPU-Endpunkt, statt das lokale Modell auf Verdacht zu starten.
   exit /b 6
 )
 

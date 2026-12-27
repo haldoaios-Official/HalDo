@@ -997,3 +997,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die beiden Testdateien wurden separat korrigiert und committed. Die Produktionslogik des Vorabchecks und der Readiness-Empfehlung wurde durch diese beiden Testkorrekturen nicht verändert.
 - Die erneute vollständige Pflicht-CI muss auf dem aktuellen Commit inklusive nachfolgender Katalog-Synchronisierung erfolgreich sein, bevor diese Änderungen als freigegeben gelten.
 
+
+### HalDo-Starter erhält einen ausdrücklich geprüften CPU-only-Inferenzpfad – 27.12.2026
+
+- Die offizielle ACE-Step-1.5-Dokumentation bestätigt CPU-only-Inferenz als unterstützt, weist aber auf deutlich langsamere Ausführung hin. Training/LoRA auf CPU wird nicht empfohlen; DiT-only ohne 5Hz-Language-Model ist die vorgesehene reduzierte Betriebsart.
+- Die bisherige HalDo-Startlogik akzeptierte nur `cuda` und `rocm` und blockierte dadurch auch ein grundsätzlich zulässiges CPU-PyTorch. Das wurde korrigiert: `ACE_STEP_BACKEND=cpu` ist jetzt ein eigener, expliziter Startpfad.
+- Der CPU-Pfad setzt `ACESTEP_DEVICE=cpu`, `ACESTEP_LM_BACKEND=pt` und `ACESTEP_INIT_LLM=false`; er verwendet `ACE_STEP_PYTHON` direkt für `acestep/api_server.py` und führt keine Paketinstallation aus. Sample-/Thinking-Funktionen, die das 5Hz-Language-Model benötigen, bleiben deaktiviert.
+- Der Read-only-Vorabcheck akzeptiert einen CPU-PyTorch-Build nur dann, wenn ausdrücklich `cpu` gewählt wurde. Fehlende Modellgewichte und freier RAM unterhalb der größten Checkpoint-Datei blockieren weiterhin auch den CPU-Start. Der RAM-/Dateigrößenvergleich ist ausdrücklich nur eine Untergrenze und keine Zusage erfolgreicher Inferenz.
+- Regressionen decken CPU-CLI-Auswahl, erlaubten CPU-PyTorch-Build bei vorhandenen Ressourcen, Sperren bei fehlendem Checkpoint/zu wenig RAM sowie weiterhin blockierte CPU-Builds bei CUDA/ROCm ab. Der Windows-CMD-Test prüft die CPU-Auswahl und die gesetzten ACE-Step-Umgebungsvariablen.
+- **Nicht nachgewiesen:** Es wurde kein Modell heruntergeladen und keine ACE-Step-Inferenz gestartet. Der zuletzt gemessene Windows-Zustand bleibt 0 gefundene Checkpoint-Dateien und 1,62 GB freier RAM; der lokale CPU-Start bleibt deshalb durch den Vorabcheck blockiert. Ein erfolgreicher Mock-/CMD-Test beweist keine erzeugte MP3 und keine Hörqualität.

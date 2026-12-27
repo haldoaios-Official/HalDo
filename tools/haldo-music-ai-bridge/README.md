@@ -54,7 +54,7 @@ Die Bridge spricht nur mit der lokalen ACE-Step-Adresse. Sie gibt keine offenen 
 
 ### CPU-only: Konfiguration ist möglich, aber Speicher bleibt das Gate
 
-ACE-Step 1.5 kennt upstream die Geräteauswahl `ACESTEP_DEVICE=cpu` und den PyTorch-LM-Backendpfad `ACESTEP_LM_BACKEND=pt`. Für einen reinen DiT-Instrumentaltest kann das optionale 5Hz-Language-Model mit `ACESTEP_INIT_LLM=false` deaktiviert werden. Diese Werte gehören in die ACE-Step-Umgebung bzw. deren nicht eingecheckte `.env`-Konfiguration; sie sind nicht mit HalDos `ACE_STEP_BACKEND=cuda|rocm`-Auswahl im Windows-Starter gleichzusetzen.
+ACE-Step 1.5 kennt upstream die Geräteauswahl `ACESTEP_DEVICE=cpu` und den PyTorch-LM-Backendpfad `ACESTEP_LM_BACKEND=pt`. Für einen reinen DiT-Instrumentaltest kann das optionale 5Hz-Language-Model mit `ACESTEP_INIT_LLM=false` deaktiviert werden. Diese Werte gehören in die ACE-Step-Umgebung bzw. deren nicht eingecheckte `.env`-Konfiguration. HalDo bietet dafür jetzt die ausdrückliche Auswahl `ACE_STEP_BACKEND=cpu` im Windows-Starter.
 
 CPU-Unterstützung ist keine Zusage, dass jedes Gerät das Modell laden kann. Allein die offizielle Datei `acestep-v15-turbo/model.safetensors` ist mit 4,79 GB angegeben; beim Modellladen und bei der Inferenz kommen weitere Speicher- und Tensor-Allokationen hinzu. Die Dateigröße ist daher keine ausreichende RAM-Empfehlung und kein verlässlicher Mindestwert. Bei weniger freiem RAM als die Checkpoint-Datei groß ist, fehlenden Checkpoints oder knappem System-RAM den Modellstart nicht auf Verdacht versuchen. Ein erfolgreicher Python-Import oder ein kleiner Torch-/INT8-Kerneltest belegt keine Modellbereitschaft.
 
@@ -76,9 +76,9 @@ Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Pytho
 
 ### Sicherer Vorabcheck vor lokalem Modellstart
 
-`start-haldo-music-studio.bat` führt vor dem Öffnen der ACE-Step- und Bridge-Konsolen eine lokale Nur-Lese-Prüfung aus. Der lokale Start wird blockiert, wenn keine bekannten Modellgewichtungsdateien gefunden werden, PyTorch als CPU-only-Build erkannt wird oder der freie Arbeitsspeicher kleiner als die größte gefundene Checkpoint-Datei ist. Der API-Key wird dabei nicht gelesen. Mit `ACE_STEP_PYTHON` kann ein abweichender Python-Interpreter explizit angegeben werden; Standard ist `%ACE_STEP_HOME%\.venv\Scripts\python.exe`.
+`start-haldo-music-studio.bat` führt vor dem Öffnen der ACE-Step- und Bridge-Konsolen eine lokale Nur-Lese-Prüfung aus. Der lokale Start wird blockiert, wenn keine bekannten Modellgewichtungsdateien gefunden werden oder der freie Arbeitsspeicher kleiner als die größte gefundene Checkpoint-Datei ist. Ein CPU-only-PyTorch-Build ist bei der Auswahl `cpu` zulässig; bei `cuda` oder `rocm` wird er als nicht passendes GPU-Backend gesperrt. Der API-Key wird dabei nicht gelesen. Mit `ACE_STEP_PYTHON` kann ein abweichender Python-Interpreter explizit angegeben werden; Standard ist `%ACE_STEP_HOME%\.venv\Scripts\python.exe`.
 
-Der Checkpoint-/RAM-Vergleich ist nur eine konservative Untergrenze und kein Beweis für ausreichenden GPU-VRAM oder ein verfügbares CUDA-/ROCm-Gerät. Selbst bei bestandenem Vorabcheck muss der gestartete ACE-Step-Server die echte Modellbereitschaft über den HalDo-Healthcheck bestätigen. Fehlen Gewichte oder ein passendes GPU-PyTorch-Build, verwende stattdessen den vorbereiteten HTTPS-Remote-GPU-Pfad weiter unten. Die Prüfung startet selbst weder Dienste noch Modell, lädt keine Dateien und sendet keinen Songauftrag.
+Der Checkpoint-/RAM-Vergleich ist nur eine konservative Untergrenze und kein Beweis für ausreichenden Arbeitsspeicher, GPU-VRAM oder ein verfügbares Beschleunigergerät. CPU-Modus ist für langsame DiT-only-Inferenz gedacht; der Starter setzt dafür `ACESTEP_DEVICE=cpu`, `ACESTEP_LM_BACKEND=pt` und `ACESTEP_INIT_LLM=false`. Ein bestandener Vorabcheck garantiert keine erfolgreiche Modellinferenz. Fehlen Gewichte oder reicht der freie RAM nicht, bleibt der lokale Start gesperrt; verwende dann den vorbereiteten HTTPS-Remote-GPU-Pfad. Die Prüfung startet selbst weder Dienste noch Modell, lädt keine Dateien und sendet keinen Songauftrag.
 
 ACE-Step-Server (Terminal 1):
 
@@ -98,7 +98,14 @@ Für AMD ROCm stattdessen:
 set ACE_STEP_BACKEND=rocm
 start-acestep-ai.bat
 ```
-Wenn `ACE_STEP_BACKEND` nicht gesetzt ist, fragt der HalDo-Starter nach `cuda` oder `rocm`. Er ruft den zum ausgewählten Backend gehörenden offiziellen Windows-API-Starter auf. Fehlt bei CUDA der offizielle Starter, kann er bei einer Quellcode-Installation auf `uv run acestep-api` oder eine bereits eingerichtete Python-Umgebung mit `python acestep/api_server.py` zurückfallen. Für ROCm wird kein CUDA-Ersatz gestartet: Fehlt der ROCm-Starter, meldet HalDo die fehlende Installation ausdrücklich. Der API-Schlüssel ist optional, wenn ACE-Step ohne Schlüssel betrieben wird. Er gehört niemals in eine Datei im Repository oder in die Browser-App.
+
+Für einen ausdrücklich gewählten CPU-only-Instrumentaltest (nur nach bestandenem Ressourcen-Vorabcheck):
+```bat
+set ACE_STEP_BACKEND=cpu
+start-haldo-music-studio.bat
+```
+Der HalDo-Starter verwendet dafür den konfigurierten Python-Interpreter direkt und setzt `ACESTEP_DEVICE=cpu`, `ACESTEP_LM_BACKEND=pt` sowie `ACESTEP_INIT_LLM=false`. Dadurch sind 5Hz-abhängige Sample-/Thinking-Modi nicht verfügbar. Fehlende Modellgewichte oder zu wenig freier RAM blockieren den lokalen Start weiterhin.
+Wenn `ACE_STEP_BACKEND` nicht gesetzt ist, fragt der HalDo-Starter nach `cuda`, `rocm` oder `cpu`. Für CUDA und ROCm ruft er den zum ausgewählten Backend gehörenden offiziellen Windows-API-Starter auf. Fehlt bei CUDA der offizielle Starter, kann er bei einer Quellcode-Installation auf `uv run acestep-api` oder eine bereits eingerichtete Python-Umgebung mit `python acestep/api_server.py` zurückfallen. Für ROCm wird kein CUDA-Ersatz gestartet: Fehlt der ROCm-Starter, meldet HalDo die fehlende Installation ausdrücklich. CPU verwendet den in `ACE_STEP_PYTHON` ausgewählten Interpreter direkt mit `acestep/api_server.py`, `ACESTEP_DEVICE=cpu`, `ACESTEP_LM_BACKEND=pt` und deaktiviertem 5Hz-Language-Model. Der API-Schlüssel ist optional, wenn ACE-Step ohne Schlüssel betrieben wird. Er gehört niemals in eine Datei im Repository oder in die Browser-App.
 
 HalDo-Bridge (Terminal 2):
 ```bat
@@ -214,7 +221,7 @@ Die URL muss nur die Origin enthalten, zum Beispiel `https://music-ai.example.ne
 
 ### Einmalstart unter Windows
 
-Für den einfacheren Start beider lokalen Prozesse gibt es zusätzlich `start-haldo-music-studio.bat`. Es fragt bei Bedarf nach dem ACE-Step-Installationsordner und dem GPU-Backend, öffnet ACE-Step und die HalDo-Bridge in zwei getrennten Konsolen und übernimmt optional gesetzte API-Key-Umgebungsvariablen. Es installiert keine Software oder Modellgewichte und wartet nicht stellvertretend auf das Laden des Modells.
+Für den einfacheren Start beider lokalen Prozesse gibt es zusätzlich `start-haldo-music-studio.bat`. Es fragt bei Bedarf nach dem ACE-Step-Installationsordner und dem Backend (CUDA, ROCm oder CPU), öffnet ACE-Step und die HalDo-Bridge in zwei getrennten Konsolen und übernimmt optional gesetzte API-Key-Umgebungsvariablen. Es installiert keine Software oder Modellgewichte und wartet nicht stellvertretend auf das Laden des Modells.
 
 Im Repository-Ordner:
 

@@ -19,6 +19,11 @@ function pass(message) {
 }
 
 const studioLauncherSource = readFileSync(launcher, 'utf8');
+const aceStepLauncherSource = readFileSync(path.join(root, 'start-acestep-ai.bat'), 'utf8');
+assert.match(studioLauncherSource, /Backend \[cuda\/rocm\/cpu\]/);
+assert.match(aceStepLauncherSource, /ACESTEP_DEVICE=cpu/);
+assert.match(aceStepLauncherSource, /ACESTEP_LM_BACKEND=pt/);
+assert.match(aceStepLauncherSource, /ACESTEP_INIT_LLM=false/);
 assert.match(studioLauncherSource, /check-haldo-acestep-local-environment\.mjs/);
 assert.match(studioLauncherSource, /--local-start-preflight/);
 assert.match(studioLauncherSource, /--backend/);
@@ -247,13 +252,20 @@ try {
   });
   assert.equal(validRocm.status, 0, validRocm.stdout + '\n' + validRocm.stderr);
 
+  const validCpu = run({
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'cpu',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(validCpu.status, 0, validCpu.stdout + '\n' + validCpu.stderr);
+
   const invalidBackend = run({
     ACE_STEP_HOME: fakeAceHome,
     ACE_STEP_BACKEND: 'vulkan',
     HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
   });
   assert.equal(invalidBackend.status, 3, invalidBackend.stdout + '\n' + invalidBackend.stderr);
-  assert.match(invalidBackend.stdout, /cuda oder rocm/);
+  assert.match(invalidBackend.stdout, /cuda, rocm oder cpu/);
 
   const missingHome = run({
     ACE_STEP_HOME: path.join(tempRoot, 'missing ACE Step'),
@@ -267,4 +279,4 @@ try {
   rmSync(tempRoot, { recursive: true, force: true });
 }
 
-console.log('PASS Windows Music AI startup: Node version, paths with spaces, CUDA, ROCm, invalid backend, missing install folder, secret-safe preflight and local readiness diagnostics.');
+console.log('PASS Windows Music AI startup: Node version, paths with spaces, CUDA, ROCm, CPU-only route, invalid backend, missing install folder, secret-safe preflight and local readiness diagnostics.');

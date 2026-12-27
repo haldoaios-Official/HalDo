@@ -26,6 +26,8 @@ assert.throws(() => parseArguments(['--ace-home', '']), /unknown_argument/);
 const preflightArgs = parseArguments(['--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\AI\\ACE-Step 1.5\\.venv\\Scripts\\python.exe', '--local-start-preflight', '--backend', 'cuda']);
 assert.equal(preflightArgs.localStartPreflight, true);
 assert.equal(preflightArgs.backend, 'cuda');
+const cpuPreflightArgs = parseArguments(['--local-start-preflight', '--backend', 'cpu']);
+assert.equal(cpuPreflightArgs.backend, 'cpu');
 assert.throws(() => parseArguments(['--local-start-preflight']), /backend_required/);
 console.log('PASS CLI options support quoted paths, JSON and safe help; unknown options fail closed.');
 
@@ -110,29 +112,46 @@ try {
   assert.deepEqual(localReady.blockers, []);
   assert.ok(localReady.warnings.some(value => /GPU-VRAMs/.test(value)));
 
-  const cpuOnly = evaluateLocalStartPreflight(preflightReport({
-    python: {
-      available:true, torchInstalled:true, torchCpuBuild:true,
-      torchVersion:'2.7.1+cpu', executable:'fixture-python'
-    }
-  }), 'cuda');
+  const cpuPython = {
+    available:true, torchInstalled:true, torchCpuBuild:true,
+    torchVersion:'2.7.1+cpu', executable:'fixture-python'
+  };
+  const cpuOnly = evaluateLocalStartPreflight(preflightReport({ python: cpuPython }), 'cuda');
   assert.equal(cpuOnly.ok, false);
   assert.ok(cpuOnly.blockers.some(value => /CPU-Build/.test(value)));
+
+  const cpuReady = evaluateLocalStartPreflight(preflightReport({ python: cpuPython }), 'cpu');
+  assert.equal(cpuReady.ok, true);
+  assert.deepEqual(cpuReady.blockers, []);
+  assert.ok(cpuReady.warnings.some(value => /CPU-Inferenz/.test(value)));
+  assert.ok(cpuReady.warnings.some(value => /Untergrenze/.test(value)));
 
   const noWeights = evaluateLocalStartPreflight(preflightReport({
     checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]
   }), 'cuda');
   assert.equal(noWeights.ok, false);
   assert.ok(noWeights.blockers.some(value => /kein lokaler Modell-Checkpoint/.test(value)));
+  const cpuNoWeights = evaluateLocalStartPreflight(preflightReport({
+    python: cpuPython,
+    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]
+  }), 'cpu');
+  assert.equal(cpuNoWeights.ok, false);
+  assert.ok(cpuNoWeights.blockers.some(value => /kein lokaler Modell-Checkpoint/.test(value)));
 
   const lowRam = evaluateLocalStartPreflight(preflightReport({
     hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 32 }
   }), 'cuda');
   assert.equal(lowRam.ok, false);
   assert.ok(lowRam.blockers.some(value => /RAM ist kleiner/.test(value)));
+  const cpuLowRam = evaluateLocalStartPreflight(preflightReport({
+    python: cpuPython,
+    hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 32 }
+  }), 'cpu');
+  assert.equal(cpuLowRam.ok, false);
+  assert.ok(cpuLowRam.blockers.some(value => /RAM ist kleiner/.test(value)));
 
   assert.equal(evaluateLocalStartPreflight(preflightReport(), 'vulkan').ok, false);
-  console.log('PASS Local-start preflight blocks missing weights, CPU-only PyTorch, inadequate RAM and unsupported backends; a passed lower-bound check is not hardware readiness proof.');
+  console.log('PASS Local-start preflight allows supported CPU inference only when a checkpoint and RAM lower bound are present; GPU backends still reject CPU-only PyTorch.');
 } finally {
   await fs.rm(root, { recursive: true, force: true });
 }

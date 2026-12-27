@@ -29,7 +29,7 @@ export function parseArguments(argv = []) {
   }
   if (result.aceHome && !result.aceHome.trim()) throw new Error('empty_ace_home');
   if (result.python && !result.python.trim()) throw new Error('empty_python_path');
-  if (result.backend && !['cuda', 'rocm'].includes(result.backend)) throw new Error('invalid_backend');
+  if (result.backend && !['cuda', 'rocm', 'cpu'].includes(result.backend)) throw new Error('invalid_backend');
   if (result.localStartPreflight && !result.backend) throw new Error('backend_required');
   return result;
 }
@@ -259,8 +259,8 @@ export function evaluateLocalStartPreflight(report, backend) {
   const python = report?.aceStep?.python || {};
   const blockers = [];
 
-  if (!['cuda', 'rocm'].includes(selectedBackend)) {
-    blockers.push('Für den lokalen Modellstart muss ein unterstütztes GPU-Backend (cuda oder rocm) ausgewählt sein.');
+  if (!['cuda', 'rocm', 'cpu'].includes(selectedBackend)) {
+    blockers.push('Für den lokalen Modellstart muss cuda, rocm oder cpu als Backend ausgewählt sein.');
   }
   if (!report?.aceStep?.homeExists) {
     blockers.push('ACE_STEP_HOME wurde nicht gefunden; der lokale Modellstart ist gesperrt.');
@@ -268,8 +268,8 @@ export function evaluateLocalStartPreflight(report, backend) {
   if (!python.available || !python.torchInstalled) {
     blockers.push('PyTorch-Metadaten konnten in der ACE-Step-Python-Umgebung nicht bestätigt werden.');
   }
-  if (python.torchCpuBuild) {
-    blockers.push('Die erkannte PyTorch-Installation ist ein CPU-Build. Der lokale CUDA-/ROCm-Starter benötigt ein passendes GPU-PyTorch-Build.');
+  if (selectedBackend !== 'cpu' && python.torchCpuBuild) {
+    blockers.push('Die erkannte PyTorch-Installation ist ein CPU-Build. Für den gewählten CUDA-/ROCm-Start wird ein passendes GPU-PyTorch-Build benötigt.');
   }
 
   const checkpointCount = Number(report?.aceStep?.checkpointFileCount || 0);
@@ -281,14 +281,21 @@ export function evaluateLocalStartPreflight(report, backend) {
     blockers.push('Der freie RAM ist kleiner als die größte Modell-Datei. Ein lokaler Modellstart wird vorsorglich blockiert.');
   }
 
+  const warnings = selectedBackend === 'cpu'
+    ? [
+        'ACE-Step unterstützt CPU-Inferenz, sie ist jedoch deutlich langsamer. Dieser CPU-Starter verwendet DiT-only; 5Hz-/Sample-Modi sowie Training und LoRA sind nicht freigegeben.',
+        'Der Checkpoint-/RAM-Vergleich ist nur eine Untergrenze und garantiert weder genügend Arbeitsspeicher noch eine erfolgreiche CPU-Inferenz.'
+      ]
+    : [
+        'Dieser Vorabcheck prüft nur offensichtliche Voraussetzungen und ist keine Zusage ausreichenden GPU-VRAMs oder erfolgreicher ACE-Step-Inferenz.',
+        'Die tatsächliche CUDA-/ROCm-Geräteverfügbarkeit muss der ACE-Step-Server beim Start weiterhin selbst bestätigen.',
+        'Der Checkpoint-/RAM-Vergleich ist nur eine konservative Untergrenze und keine Modellbereitschaftsprüfung.'
+      ];
   return {
     ok: blockers.length === 0,
     backend: selectedBackend,
     blockers,
-    warnings: [
-      'Dieser Vorabcheck prüft nur offensichtliche Voraussetzungen und ist keine Zusage ausreichenden GPU-VRAMs oder erfolgreicher ACE-Step-Inferenz.',
-      'Die tatsächliche CUDA-/ROCm-Geräteverfügbarkeit muss der ACE-Step-Server beim Start weiterhin selbst bestätigen.'
-    ]
+    warnings
   };
 }
 
