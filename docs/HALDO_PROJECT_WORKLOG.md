@@ -944,3 +944,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der vom Nutzer ausgeführte lokale Read-only-Scan bestätigt weiterhin: ACE-Step-Code vorhanden, aber 0 Modell-Checkpoint-Dateien, 1,35 GiB freier RAM, HalDo-Bridge-Port 8787 erreichbar und ACE-Step-API-Port 8001 nicht erreichbar. Es fand kein lokaler Modellstart und kein Songauftrag statt.
 - PR #406 bleibt offen und ungemergt. `main` wurde nicht verändert. Die Freigabe für echte Musikgenerierung bleibt an einen tatsächlich geladenen DiT-Provider und einen echten MP3-Ende-zu-Ende-Nachweis gebunden.
 
+### Readiness-Empfehlung gegen unvorbereiteten lokalen Modellstart abgesichert – 27.12.2026
+
+- Die Readiness-Diagnose empfahl bei nicht erreichbarem ACE-Step-API-Port zuvor direkt `start-acestep-ai.bat`. Das war zu pauschal: Ein geschlossener Port belegt nicht, dass Modellgewichte vorhanden sind oder das Gerät die Ressourcenanforderungen erfüllt.
+- Die Empfehlung ist jetzt fail-safe formuliert: `start-acestep-ai.bat` nur nach bestätigtem Vorhandensein der Modell-Checkpoints und Prüfung der GPU-/RAM-Anforderungen verwenden; andernfalls einen kompatiblen HTTPS-GPU-Endpunkt konfigurieren.
+- Beide Regressionen (ACE-Step-Server nicht erreichbar und Lyrics-Dienst verfügbar bei nicht erreichbarem Audio-Server) prüfen die neue Sicherheitsanweisung.
+- Die Änderung startet weiterhin keinen Server, lädt keine Modelle und sendet keine Generierungsanfrage. Sie ändert ausschließlich die Handlungsanweisung des Readiness-Berichts.
+
