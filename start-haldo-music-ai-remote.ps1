@@ -9,6 +9,9 @@ $bridgeEntry = Join-Path $repoRoot 'tools\haldo-music-ai-bridge\server.mjs'
 $secureApiKey = $null
 $apiKeyPointer = [IntPtr]::Zero
 $apiKey = $null
+$originalAceStepApiUrl = $env:ACE_STEP_API_URL
+$originalAceStepApiKey = $env:ACE_STEP_API_KEY
+$originalBridgePort = $env:HALDO_MUSIC_BRIDGE_PORT
 $exitCode = 0
 
 try {
@@ -107,7 +110,24 @@ finally {
         $secureApiKey.Dispose()
     }
     $apiKey = $null
-    Remove-Item Env:ACE_STEP_API_KEY -ErrorAction SilentlyContinue
+    if ([string]::IsNullOrWhiteSpace($originalAceStepApiUrl)) {
+        Remove-Item Env:ACE_STEP_API_URL -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:ACE_STEP_API_URL = $originalAceStepApiUrl
+    }
+    if ([string]::IsNullOrWhiteSpace($originalAceStepApiKey)) {
+        Remove-Item Env:ACE_STEP_API_KEY -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:ACE_STEP_API_KEY = $originalAceStepApiKey
+    }
+    if ([string]::IsNullOrWhiteSpace($originalBridgePort)) {
+        Remove-Item Env:HALDO_MUSIC_BRIDGE_PORT -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:HALDO_MUSIC_BRIDGE_PORT = $originalBridgePort
+    }
 }
 
 exit $exitCode
