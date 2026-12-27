@@ -1013,3 +1013,17 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der CPU-spezifische Vorabcheck verlangt jetzt zusätzlich `ACE_STEP_HOME/acestep/api_server.py`. Fehlt sie, wird vor dem Öffnen der Dienst-Konsolen fail-closed abgebrochen.
 - Der neue Regressionstest prüft einen verfügbaren CPU-Build mit vorhandener API-Datei als zulässig und denselben Build ohne API-Datei als blockiert. CUDA-/ROCm-Installationen können weiterhin ihre offiziellen Startskripte ohne diese Quellpfad-Annahme verwenden.
 - Es wurden keine lokalen Modelle, API-Schlüssel oder Musikaufträge berührt. Der reale CPU-Start bleibt abhängig von vorhandenen Gewichten, ausreichendem Speicher und anschließendem erfolgreichem Modell-Healthcheck.
+
+### CI-Abschlussprüfung für PR #406: alle sieben Pflicht-Workflows auf CPU-API-Guard-Commit erfolgreich – 27.12.2026
+
+- Geprüfter PR-Head: `34bf9fa0c897bb536a9cb49f16200b8138b1a5a5`. Alle sieben Pflicht-Workflows und alle sieben zugehörigen Jobs wurden für genau diesen Commit mit `success` abgeschlossen; kein Job ist fehlgeschlagen.
+- Media Studios: [Run 52183907833](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907833), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: [Run 52183907885](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907885), **103/103** Schritte.
+- Experience System: [Run 52183907864](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907864), **14/14** Schritte.
+- Shared Control Contract: [Run 52183907905](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907905), **10/10** Schritte.
+- Visual Assets: [Run 52183907903](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907903), **8/8** Schritte.
+- Windows Music AI Startup: [Run 52183907896](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907896), **14/14** Schritte.
+- Cloudflare Worker Foundation: [Run 52183907862](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907862), **18/18** Schritte.
+- Gesamt: **197/197 beobachtete Workflow-Schritte erfolgreich**. Die Jobs decken Syntax-, Provider-/Bridge-, Chromium-, Windows-Starter-, Visual-Asset-, Shared-Control- und vollständige Projektinventarprüfungen ab.
+- **Grenze:** Diese erfolgreiche CI beweist keine echte ACE-Step-Modellinferenz. Der Nutzerrechner hat weiterhin keine gefundenen Modell-Checkpoint-Dateien, der ACE-Step-API-Port 8001 war zuletzt nicht erreichbar und der reale `--confirm-generation`-/MP3-/Hörtest ist offen. Die Mock-Audio-Fixture ist keine KI-Songausgabe.
+- PR #406 bleibt offen und ungemergt. `main` bleibt unverändert. Der nächste Freigabeschritt ist ein tatsächlicher, geschützter ACE-Step-Ende-zu-Ende-Lauf mit decodierbarer MP3 und anschließender Hörprüfung.
