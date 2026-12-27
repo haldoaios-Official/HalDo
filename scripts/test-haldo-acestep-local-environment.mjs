@@ -8,14 +8,17 @@ import {
   formatReport,
   parseArguments,
   probeLoopbackPort,
-  scanCheckpointDirectory
+  scanCheckpointDirectory,
+  evaluateLocalStartPreflight
 } from './check-haldo-acestep-local-environment.mjs';
 
 assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\Python\\python.exe']), {
   json: true,
   aceHome: 'C:\\AI\\ACE-Step 1.5',
   python: 'C:\\Python\\python.exe',
-  help: false
+  help: false,
+  localStartPreflight: false,
+  backend: ''
 });
 assert.equal(parseArguments(['--help']).help, true);
 assert.throws(() => parseArguments(['--unknown']), /unknown_argument/);
@@ -77,8 +80,57 @@ try {
   assert.match(text, /Kein Modellstart/);
   assert.doesNotMatch(text, /API_KEY|Bearer|synthetic-secret/i);
   console.log('PASS Report blocks a RAM-below-checkpoint warning and explicitly records that no model, download or secret was touched.');
+
+  function preflightReport(overrides = {}) {
+    return buildLocalEnvironmentReport({
+      aceHome: root,
+      aceHomeExists: true,
+      python: {
+        available: true,
+        executable: 'fixture-python',
+        pythonVersion: '3.12.0',
+        torchVersion: '2.7.1+cu128',
+        torchCpuBuild: false,
+        torchInstalled: true,
+        aceStepApiAvailable: true
+      },
+      checkpoints: [{exists:true,scanned:true,fileCount:1,totalBytes:64,largestFileBytes:64,files:[]}],
+      ports: { bridge8787:false, aceStep8001:false },
+      hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 6 * 1024 ** 3 },
+      ...overrides
+    });
+  }
+
+  const localReady = evaluateLocalStartPreflight(preflightReport(), 'cuda');
+  assert.equal(localReady.ok, true);
+  assert.deepEqual(localReady.blockers, []);
+  assert.ok(localReady.warnings.some(value => /GPU-VRAMs/.test(value)));
+
+  const cpuOnly = evaluateLocalStartPreflight(preflightReport({
+    python: {
+      available:true, torchInstalled:true, torchCpuBuild:true,
+      torchVersion:'2.7.1+cpu', executable:'fixture-python'
+    }
+  }), 'cuda');
+  assert.equal(cpuOnly.ok, false);
+  assert.ok(cpuOnly.blockers.some(value => /CPU-Build/.test(value)));
+
+  const noWeights = evaluateLocalStartPreflight(preflightReport({
+    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]
+  }), 'cuda');
+  assert.equal(noWeights.ok, false);
+  assert.ok(noWeights.blockers.some(value => /kein lokaler Modell-Checkpoint/.test(value)));
+
+  const lowRam = evaluateLocalStartPreflight(preflightReport({
+    hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 32 }
+  }), 'cuda');
+  assert.equal(lowRam.ok, false);
+  assert.ok(lowRam.blockers.some(value => /freier RAM ist kleiner/.test(value)));
+
+  assert.equal(evaluateLocalStartPreflight(preflightReport(), 'vulkan').ok, false);
+  console.log('PASS Local-start preflight blocks missing weights, CPU-only PyTorch, inadequate RAM and unsupported backends; a passed lower-bound check is not hardware readiness proof.');
 } finally {
   await fs.rm(root, { recursive: true, force: true });
 }
 
-console.log('HalDo local ACE-Step environment diagnostic: 4/4 test groups passed.');
+console.log('HalDo local ACE-Step environment diagnostic: 5/5 test groups passed.');
