@@ -202,3 +202,18 @@ node scripts/check-haldo-music-ai-readiness.mjs --json
 Der Check startet weder ACE-Step noch ein Modell, lädt keine Gewichte herunter und erzeugt keinen Song. Er gibt keine API-Schlüssel aus und sendet keine Anfrage an entfernte Bridge-Hosts. Exit-Code \`0\` bedeutet: Der Healthcheck bestätigt das DiT-Audiomodell als bereit. Exit-Code \`1\` bedeutet: Bridge erreichbar, aber Audio-DiT nicht bereit. Exit-Code \`2\` bedeutet: lokale Verbindung, Antwort oder Diagnosekonfiguration fehlerhaft.
 
 **Wichtig:** Ein grüner Bereitschaftscheck ist noch kein Nachweis einer echten Songgenerierung. Dafür muss anschließend ein tatsächlicher Songauftrag mit fertiger Audiodatei, Browser-Decodierung und Projektimport erfolgreich ausgeführt und angehört werden.
+
+
+## Windows-Doppelklick: lokale Bereitschaft prüfen
+
+Nach dem Start von ACE-Step und der HalDo-Bridge kannst du die Diagnose direkt über diese Datei starten:
+
+\`\`\`text
+check-haldo-music-ai-readiness.bat
+\`\`\`
+
+Der Starter verwendet \`HALDO_NODE_EXE\`, wenn du diese Variable auf deine portable \`node.exe\` setzt. Der Pfad darf Leerzeichen enthalten. Ohne diese Variable wird das erste \`node.exe\` aus dem \`PATH\` verwendet. Benötigt wird Node.js 22 oder neuer.
+
+Das Fenster zeigt den Status von Bridge, ACE-Step/DiT, optionalem 5Hz-Language-Model und Lyrics-Dienst. Exit-Code \`0\` bedeutet, dass das DiT-Audiomodell laut Healthcheck bereit ist; \`1\` bedeutet, dass die Bridge erreichbar ist, das DiT-Modell aber noch nicht bereit ist; \`2\` steht für einen Konfigurations- oder Verbindungsfehler.
+
+Der Windows-Starter kontaktiert ausschließlich die lokale Loopback-Bridge. Er startet keine Dienste, lädt keine Modellgewichte herunter, startet keinen Songauftrag und zeigt keine API-Schlüssel an.
