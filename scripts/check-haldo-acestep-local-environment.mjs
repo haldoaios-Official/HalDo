@@ -170,7 +170,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
         result.largestFileBytes = Math.max(result.largestFileBytes, stat.size);
 
         // Index JSON files describe shards but are not model weights by themselves.
-        if (MODEL_EXTENSIONS.has(extension) && MODEL_WEIGHT_FILENAME.test(entry.name)) {
+        if (MODEL_EXTENSIONS.has(extension) && stat.size > 0 && MODEL_WEIGHT_FILENAME.test(entry.name)) {
           const location = findDitModelLocation(fullPath);
           if (location) {
             let model = ditModels.get(location.key);

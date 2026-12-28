@@ -1221,3 +1221,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Wenn keiner der durchsuchten Roots einen vollständigen ausgewählten DiT-Checkpoint enthält, bleibt der lokale Vorabcheck fail-closed gesperrt.
 - Neue Regression kombiniert einen unvollständigen Shard-Ordner aus dem ersten Suchpfad mit einem vollständigen gleichnamigen Modell aus einem weiteren Suchpfad und prüft, dass der CPU-Vorabcheck nicht fälschlich blockiert.
 - Die vorhandenen Einzel-Root-Tests für fehlende Shards und den vollständig vorhandenen Shard-Satz bleiben bestehen.
+
+## Leere DiT-Gewichtsdateien nicht als Checkpoint-Nachweis zählen – 28.12.2026
+
+- Die lokale Checkpoint-Prüfung zählt eine unterstützte Modellgewichtsdatei nur noch dann für das DiT-Modell, wenn ihre Dateigröße größer als null Byte ist.
+- Damit kann ein leerer Platzhalter `model.safetensors` den lokalen Start-Vorabcheck nicht mehr fälschlich freigeben.
+- Eine neue Regression legt eine leere Datei im offiziellen DiT-Modellordner an und bestätigt, dass weder der Modellbericht noch der CPU-Vorabcheck daraus ein verfügbares DiT-Modell ableiten.
+- Die Prüfung bleibt read-only; sie liest keine Gewichtungsinhalte, lädt nichts herunter und löst keinen Modellstart oder Songauftrag aus.

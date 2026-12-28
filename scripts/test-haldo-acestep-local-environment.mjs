@@ -62,6 +62,29 @@ try {
   assert.equal(scan.ditModels[0].largestFileBytes, 32);
   console.log('PASS Checkpoint scan identifies official DiT model folders and exact weight artifacts without opening model contents.');
 
+  const emptyWeightRoot = path.join(root, 'empty-weight-checkpoints');
+  const emptyWeightDirectory = path.join(emptyWeightRoot, 'acestep-v15-turbo');
+  await fs.mkdir(emptyWeightDirectory, { recursive: true });
+  await fs.writeFile(path.join(emptyWeightDirectory, 'model.safetensors'), Buffer.alloc(0));
+  const emptyWeightScan = await scanCheckpointDirectory(emptyWeightRoot);
+  assert.equal(emptyWeightScan.fileCount, 1);
+  assert.equal(emptyWeightScan.ditModels.length, 0);
+  const emptyWeightReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[emptyWeightScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(emptyWeightReport.aceStep.selectedDitModel, null);
+  const emptyWeightPreflight = evaluateLocalStartPreflight(emptyWeightReport, 'cpu', 'win32');
+  assert.equal(emptyWeightPreflight.ok, false);
+  assert.ok(emptyWeightPreflight.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
+  console.log('PASS A zero-byte model.safetensors file cannot satisfy the DiT checkpoint requirement.');
+
+
   const customCheckpointDirectory = path.join(root, 'shared model weights');
   await fs.mkdir(path.join(customCheckpointDirectory, 'acestep-v15-turbo'), { recursive: true });
   await fs.writeFile(path.join(customCheckpointDirectory, 'acestep-v15-turbo', 'model.safetensors'), Buffer.alloc(64, 2));
