@@ -1228,3 +1228,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Damit kann ein leerer Platzhalter `model.safetensors` den lokalen Start-Vorabcheck nicht mehr fälschlich freigeben.
 - Eine neue Regression legt eine leere Datei im offiziellen DiT-Modellordner an und bestätigt, dass weder der Modellbericht noch der CPU-Vorabcheck daraus ein verfügbares DiT-Modell ableiten.
 - Die Prüfung bleibt read-only; sie liest keine Gewichtungsinhalte, lädt nichts herunter und löst keinen Modellstart oder Songauftrag aus.
+
+
+## Teilweise Checkpoint-Scans nicht als vollständiges DiT-Modell freigeben – 28.12.2026
+
+- Die Nur-Lese-Diagnose kann bei maximaler Dateianzahl oder Verzeichnistiefe bewusst mit `truncated` enden. Zuvor konnte ein bereits gefundener Gewichtsdatei-Kandidat trotz abgebrochenem Scan als vollständig gelten, falls das Shard-Manifest noch nicht besucht wurde.
+- Modellvollständigkeit erfordert jetzt einen vollständig abgeschlossenen Scan ohne Scanfehler. Ein abgeschnittener Scan wird mit `checkpoint_scan_truncated`, ein unlesbarer Scan mit `checkpoint_scan_unreadable` gekennzeichnet; beide Fälle sperren den lokalen Start fail-closed.
+- Eine deterministische Regression begrenzt den Scan nach dem ersten Modellgewicht, bevor das vorhandene Shard-Manifest gelesen werden kann. Modellbericht und CPU-Vorabcheck müssen dieses nur teilweise geprüfte Modell ablehnen.
+- Die Diagnose bleibt read-only: keine Gewichtsdateien werden gelesen, keine Modelle heruntergeladen oder gestartet und kein Songauftrag ausgelöst. Die Aussage „vollständiger Checkpoint“ ist weiterhin kein Nachweis echter Modellinferenz.

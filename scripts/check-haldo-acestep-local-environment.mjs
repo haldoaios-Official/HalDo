@@ -271,7 +271,13 @@ export async function scanCheckpointDirectory(root, options = {}) {
       reason: check.reason,
       missingShards: check.missingShards
     }));
-    model.complete = model.fileCount > 0 && model.manifestComplete;
+    // A bounded scan is not proof of completeness: an index or inaccessible shard
+    // may still exist beyond the traversed entries/depth. Fail closed in that case.
+    model.scanComplete = !result.truncated && !result.error;
+    model.scanIssue = result.truncated
+      ? 'checkpoint_scan_truncated'
+      : result.error ? 'checkpoint_scan_unreadable' : null;
+    model.complete = model.fileCount > 0 && model.manifestComplete && model.scanComplete;
   }
   result.files.sort((left, right) => right.sizeBytes - left.sizeBytes);
   result.ditModels = [...ditModels.values()].sort((left, right) => left.name.localeCompare(right.name));
@@ -381,8 +387,14 @@ export function buildLocalEnvironmentReport(input) {
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
   if (!selectedDitModel) {
+    const scanIssue = incompleteSelectedDitModel?.scanIssue;
+    const incompleteModelMessage = scanIssue === 'checkpoint_scan_truncated'
+      ? 'Die DiT-Checkpoint-Prüfung wurde wegen einer Scan-Grenze (Datei- oder Tiefenlimit) abgebrochen; eine vollständige Prüfung ist nicht nachgewiesen.'
+      : scanIssue === 'checkpoint_scan_unreadable'
+        ? 'Die DiT-Checkpoint-Prüfung konnte wegen eines nicht lesbaren Verzeichnisses oder einer nicht lesbaren Kandidatendatei nicht vollständig abgeschlossen werden.'
+        : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" ist unvollständig: Mindestens ein Shard aus dem Modellindex fehlt oder das Index-Manifest ist ungültig.';
     blockers.push(incompleteSelectedDitModel
-      ? 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" ist unvollständig: Mindestens ein Shard aus dem Modellindex fehlt oder das Index-Manifest ist ungültig.'
+      ? incompleteModelMessage
       : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" wurde nicht mit einer unterstützten Gewichtungsdatei gefunden. Ein 5Hz-Language-Model allein reicht nicht für Audio-Generierung.');
   }
   if (!input.ports?.bridge8787) blockers.push('Die HalDo-Bridge ist auf 127.0.0.1:8787 nicht erreichbar.');

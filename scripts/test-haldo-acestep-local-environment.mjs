@@ -239,6 +239,53 @@ try {
   assert.ok(invalidIndexReport.aceStep.incompleteSelectedDitModel);
   console.log('PASS An invalid shard index blocks a model even when a separate weight file exists.');
 
+  const truncatedRoot = path.join(root, 'truncated-checkpoint-scan');
+  const truncatedDirectory = path.join(truncatedRoot, 'acestep-v15-turbo');
+  await fs.mkdir(truncatedDirectory, { recursive: true });
+  await fs.writeFile(path.join(truncatedDirectory, 'model.safetensors'), Buffer.alloc(64, 8));
+  await fs.writeFile(path.join(truncatedDirectory, 'model.safetensors.index.json'), JSON.stringify({
+    weight_map: {
+      'layer.0.weight': 'model-00001-of-00002.safetensors',
+      'layer.1.weight': 'model-00002-of-00002.safetensors'
+    }
+  }));
+  const orderedScanFs = {
+    stat: (...args) => fs.stat(...args),
+    readFile: (...args) => fs.readFile(...args),
+    readdir: async (directory, options) => {
+      const entries = await fs.readdir(directory, options);
+      if (path.resolve(directory) !== path.resolve(truncatedDirectory)) return entries;
+      return [...entries].sort((left, right) => {
+        const rank = name => name === 'model.safetensors' ? 0 : name === 'model.safetensors.index.json' ? 1 : 2;
+        return rank(left.name) - rank(right.name);
+      });
+    }
+  };
+  const truncatedScan = await scanCheckpointDirectory(truncatedRoot, {
+    fsApi: orderedScanFs,
+    maxEntries: 2
+  });
+  assert.equal(truncatedScan.truncated, true);
+  assert.equal(truncatedScan.ditModels.length, 1);
+  assert.equal(truncatedScan.ditModels[0].scanComplete, false);
+  assert.equal(truncatedScan.ditModels[0].scanIssue, 'checkpoint_scan_truncated');
+  assert.equal(truncatedScan.ditModels[0].complete, false);
+  const truncatedReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[truncatedScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(truncatedReport.aceStep.selectedDitModel, null);
+  assert.equal(truncatedReport.aceStep.incompleteSelectedDitModel.scanIssue, 'checkpoint_scan_truncated');
+  const truncatedPreflight = evaluateLocalStartPreflight(truncatedReport, 'cpu', 'win32');
+  assert.equal(truncatedPreflight.ok, false);
+  assert.ok(truncatedPreflight.blockers.some(value => /Scan-Grenze/.test(value)));
+  console.log('PASS A bounded checkpoint scan cannot accept a partially inspected DiT folder before its shard manifest has been checked.');
+
   const optionalLmDirectory = path.join(root, 'checkpoints', 'acestep-5Hz-lm-4B');
   await fs.mkdir(optionalLmDirectory, { recursive: true });
   await fs.writeFile(path.join(optionalLmDirectory, 'model.safetensors'), Buffer.alloc(256, 4));
@@ -424,4 +471,4 @@ try {
 
 console.log('PASS Custom checkpoint-directory resolution covers ACESTEP_CHECKPOINTS_DIR and the CLI override.');
 console.log('PASS Python compatibility gate: stable 3.11/3.12 only; Windows ROCm requires 3.12.');
-console.log('HalDo local ACE-Step environment diagnostic: 7/7 test groups passed.');
+console.log('HalDo local ACE-Step environment diagnostic: 8/8 test groups passed.');
