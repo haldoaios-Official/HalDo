@@ -1350,3 +1350,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die lokale Generierungsregression umfasst jetzt **25/25 Szenarien**. README und Musikstudio-Masterplan verwenden dieselbe Zahl.
 - Project Catalog wird bytegenau synchronisiert; anschließend müssen alle sieben Pflicht-Workflows für den neuen exakten Commit erneut bestehen.
 - Keine echte ACE-Step-Inferenz, kein Remote-GPU-Auftrag, keine Bereitstellung und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Verwerfen fehlerhafter Audioantwort-Header gibt Response-Body sofort frei – 28.12.2026
+
+- Die MP3-Prüfung las den Antwortkörper erst nach MIME-, CORS-Origin-, Provider- und Dauerprüfung. Bei einem ungültigen Header wurde die Antwort zuvor zwar korrekt als Fehler abgewiesen, der noch offene Response-Body aber nicht ausdrücklich abgebrochen.
+- Die vier frühen Ablehnungszweige rufen jetzt den gemeinsamen `cancelResponseBody()`-Pfad auf. Es werden weder `getReader()` noch `arrayBuffer()` aufgerufen; der nicht vertrauenswürdige Audio-Body wird unmittelbar verworfen.
+- Vier Regressionen simulieren MIME-, Origin-, Provider- und Dauer-Headerfehler. Sie prüfen den Body-Abbruch, null Stream-Reads, null ArrayBuffer-Pufferungen und den unveränderten spezifischen Diagnosecode.
+- Die lokale Generierungsregression umfasst jetzt **29/29 Szenarien**. Bridge-README und Musikstudio-Masterplan wurden auf denselben Stand gebracht; Project Catalog wird bytegenau synchronisiert.
+- Die vollständige Pflicht-CI für den neuen exakten Head muss erneut erfolgreich sein. Diese Tests erzeugen keine echte ACE-Step-Inferenz und keinen externen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
