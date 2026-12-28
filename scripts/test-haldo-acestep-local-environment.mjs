@@ -239,6 +239,83 @@ try {
   assert.ok(invalidIndexReport.aceStep.incompleteSelectedDitModel);
   console.log('PASS An invalid shard index blocks a model even when a separate weight file exists.');
 
+  const escapedModelRoot = path.join(root, 'escaped-model-checkpoints');
+  const escapedModelDirectory = path.join(escapedModelRoot, 'acestep-v15-turbo');
+  const escapedTargetDirectory = path.join(root, 'outside-checkpoint-root');
+  const escapedWeightPath = path.join(escapedModelDirectory, 'model.safetensors');
+  const escapedTargetPath = path.join(escapedTargetDirectory, 'model.safetensors');
+  await fs.mkdir(escapedModelDirectory, { recursive:true });
+  await fs.mkdir(escapedTargetDirectory, { recursive:true });
+  await fs.writeFile(escapedWeightPath, Buffer.alloc(64, 9));
+  await fs.writeFile(escapedTargetPath, Buffer.alloc(64, 9));
+  const escapedFs = {
+    stat: (...args) => fs.stat(...args),
+    readFile: (...args) => fs.readFile(...args),
+    realpath: async filePath => path.resolve(filePath) === path.resolve(escapedWeightPath)
+      ? escapedTargetPath : fs.realpath(filePath),
+    readdir: (...args) => fs.readdir(...args)
+  };
+  const escapedScan = await scanCheckpointDirectory(escapedModelRoot, { fsApi:escapedFs });
+  assert.equal(escapedScan.ditModels.length, 1);
+  assert.equal(escapedScan.ditModels[0].scanIssue, 'checkpoint_path_outside_root');
+  assert.equal(escapedScan.ditModels[0].complete, false);
+  const escapedReport = buildLocalEnvironmentReport({
+    aceHome:root, aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[escapedScan], ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(escapedReport.aceStep.selectedDitModel, null);
+  assert.ok(escapedReport.blockers.some(value => /symbolischen Link außerhalb/.test(value)));
+  assert.equal(evaluateLocalStartPreflight(escapedReport, 'cpu', 'win32').ok, false);
+  console.log('PASS A DiT model-weight path resolving outside its configured checkpoint root is blocked.');
+
+  const internalCacheRoot = path.join(root, 'internal-cache-checkpoints');
+  const internalModelDirectory = path.join(internalCacheRoot, 'acestep-v15-turbo');
+  const internalBlobDirectory = path.join(internalCacheRoot, 'blobs');
+  const internalWeightPath = path.join(internalModelDirectory, 'model.safetensors');
+  const internalBlobPath = path.join(internalBlobDirectory, 'model.safetensors');
+  await fs.mkdir(internalModelDirectory, { recursive:true });
+  await fs.mkdir(internalBlobDirectory, { recursive:true });
+  await fs.writeFile(internalWeightPath, Buffer.alloc(64, 10));
+  await fs.writeFile(internalBlobPath, Buffer.alloc(64, 10));
+  const internalCacheFs = {
+    stat: (...args) => fs.stat(...args),
+    readFile: (...args) => fs.readFile(...args),
+    realpath: async filePath => path.resolve(filePath) === path.resolve(internalWeightPath)
+      ? internalBlobPath : fs.realpath(filePath),
+    readdir: (...args) => fs.readdir(...args)
+  };
+  const internalCacheScan = await scanCheckpointDirectory(internalCacheRoot, { fsApi:internalCacheFs });
+  assert.equal(internalCacheScan.ditModels[0].complete, true);
+  assert.equal(internalCacheScan.ditModels[0].scanIssue, null);
+  console.log('PASS A Hugging-Face-style blob target inside the configured checkpoint root remains accepted.');
+
+  const escapedShardRoot = path.join(root, 'escaped-shard-checkpoints');
+  const escapedShardDirectory = path.join(escapedShardRoot, 'acestep-v15-turbo');
+  const escapedShardPath = path.join(escapedShardDirectory, 'model-00001-of-00001.safetensors');
+  const escapedShardTarget = path.join(escapedTargetDirectory, 'model-00001-of-00001.safetensors');
+  await fs.mkdir(escapedShardDirectory, { recursive:true });
+  await fs.writeFile(path.join(escapedShardDirectory, 'model.safetensors'), Buffer.alloc(64, 11));
+  await fs.writeFile(path.join(escapedShardDirectory, 'model.safetensors.index.json'), JSON.stringify({
+    weight_map:{'layer.weight':'model-00001-of-00001.safetensors'}
+  }));
+  await fs.writeFile(escapedShardPath, Buffer.alloc(64, 11));
+  await fs.writeFile(escapedShardTarget, Buffer.alloc(64, 11));
+  const escapedShardFs = {
+    stat: (...args) => fs.stat(...args),
+    readFile: (...args) => fs.readFile(...args),
+    realpath: async filePath => path.resolve(filePath) === path.resolve(escapedShardPath)
+      ? escapedShardTarget : fs.realpath(filePath),
+    readdir: (...args) => fs.readdir(...args)
+  };
+  const escapedShardScan = await scanCheckpointDirectory(escapedShardRoot, { fsApi:escapedShardFs });
+  assert.equal(escapedShardScan.ditModels[0].complete, false);
+  assert.equal(escapedShardScan.ditModels[0].scanIssue, 'checkpoint_path_outside_root');
+  assert.equal(escapedShardScan.ditModels[0].manifestIssues[0].reason, 'model_index_shard_outside_root');
+  console.log('PASS A sharded index cannot satisfy its weight map with a target outside the checkpoint root.');
+
   const truncatedRoot = path.join(root, 'truncated-checkpoint-scan');
   const truncatedDirectory = path.join(truncatedRoot, 'acestep-v15-turbo');
   await fs.mkdir(truncatedDirectory, { recursive: true });
@@ -252,6 +329,7 @@ try {
   const orderedScanFs = {
     stat: (...args) => fs.stat(...args),
     readFile: (...args) => fs.readFile(...args),
+    realpath: (...args) => fs.realpath(...args),
     readdir: async (directory, options) => {
       const entries = await fs.readdir(directory, options);
       if (path.resolve(directory) !== path.resolve(truncatedDirectory)) return entries;
@@ -492,4 +570,4 @@ try {
 
 console.log('PASS Custom checkpoint-directory resolution covers ACESTEP_CHECKPOINTS_DIR and the CLI override.');
 console.log('PASS Python compatibility gate: stable 3.11/3.12 only; Windows ROCm requires 3.12.');
-console.log('HalDo local ACE-Step environment diagnostic: 8/8 test groups passed.');
+console.log('HalDo local ACE-Step environment diagnostic: 9/9 test groups passed.');

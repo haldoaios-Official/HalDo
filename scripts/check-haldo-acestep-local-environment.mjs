@@ -112,12 +112,37 @@ export async function scanCheckpointDirectory(root, options = {}) {
     result.error = 'path_not_directory';
     return result;
   }
+  let rootRealPath;
+  try {
+    rootRealPath = await fsApi.realpath(root);
+  } catch {
+    result.error = 'directory_unreadable';
+    return result;
+  }
   result.exists = true;
   result.scanned = true;
+
+  function isPathWithinRoot(rootPath, candidatePath) {
+    const relative = path.relative(rootPath, candidatePath);
+    return relative === '' ||
+      (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
+  }
 
   let visited = 0;
   const ditModels = new Map();
   const modelIndexChecks = new Map();
+
+  function getOrCreateDitModel(location) {
+    let model = ditModels.get(location.key);
+    if (!model) {
+      model = {
+        name: location.name, relativePath: location.relativePath,
+        fileCount: 0, totalBytes: 0, largestFileBytes: 0, scanIssues: []
+      };
+      ditModels.set(location.key, model);
+    }
+    return model;
+  }
 
   function findDitModelLocation(fullPath) {
     const relativeParts = path.relative(root, fullPath).split(path.sep);
@@ -160,39 +185,45 @@ export async function scanCheckpointDirectory(root, options = {}) {
       }
       const extension = path.extname(entry.name).toLowerCase();
       const isModelIndex = MODEL_INDEX_FILENAMES.has(entry.name.toLowerCase());
+      const isModelWeightName = MODEL_EXTENSIONS.has(extension) && MODEL_WEIGHT_FILENAME.test(entry.name);
       if ((!MODEL_EXTENSIONS.has(extension) && !isModelIndex) ||
           (!entry.isFile() && !entry.isSymbolicLink())) continue;
       try {
-        const stat = await fsApi.stat(fullPath);
+        const location = findDitModelLocation(fullPath);
+        let verifiedPath = fullPath;
+        if (location && (isModelIndex || isModelWeightName)) {
+          try {
+            verifiedPath = await fsApi.realpath(fullPath);
+          } catch {
+            getOrCreateDitModel(location).scanIssues.push({
+              fileName: path.relative(root, fullPath), reason: 'checkpoint_path_unreadable'
+            });
+            continue;
+          }
+          if (!isPathWithinRoot(rootRealPath, verifiedPath)) {
+            getOrCreateDitModel(location).scanIssues.push({
+              fileName: path.relative(root, fullPath), reason: 'checkpoint_path_outside_root'
+            });
+            continue;
+          }
+        }
+
+        const stat = await fsApi.stat(verifiedPath);
         if (!stat.isFile()) continue;
         result.fileCount += 1;
         result.totalBytes += stat.size;
         result.largestFileBytes = Math.max(result.largestFileBytes, stat.size);
 
         // Index JSON files describe shards but are not model weights by themselves.
-        if (MODEL_EXTENSIONS.has(extension) && stat.size > 0 && MODEL_WEIGHT_FILENAME.test(entry.name)) {
-          const location = findDitModelLocation(fullPath);
-          if (location) {
-            let model = ditModels.get(location.key);
-            if (!model) {
-              model = {
-                name: location.name,
-                relativePath: location.relativePath,
-                fileCount: 0,
-                totalBytes: 0,
-                largestFileBytes: 0
-              };
-              ditModels.set(location.key, model);
-            }
-            model.fileCount += 1;
-            model.totalBytes += stat.size;
-            model.largestFileBytes = Math.max(model.largestFileBytes, stat.size);
-          }
+        if (location && isModelWeightName && stat.size > 0) {
+          const model = getOrCreateDitModel(location);
+          model.fileCount += 1;
+          model.totalBytes += stat.size;
+          model.largestFileBytes = Math.max(model.largestFileBytes, stat.size);
         }
 
         // A sharded checkpoint is only complete when every shard in its index exists.
         if (isModelIndex) {
-          const location = findDitModelLocation(fullPath);
           if (location) {
             let checks = modelIndexChecks.get(location.key);
             if (!checks) {
@@ -209,7 +240,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
               check.reason = 'model_index_too_large';
             } else {
               try {
-                const rawIndex = await fsApi.readFile(fullPath);
+                const rawIndex = await fsApi.readFile(verifiedPath);
                 const indexDocument = JSON.parse(String(rawIndex));
                 const weightMap = indexDocument?.weight_map;
                 if (!weightMap || typeof weightMap !== 'object' || Array.isArray(weightMap)) {
@@ -229,7 +260,14 @@ export async function scanCheckpointDirectory(root, options = {}) {
                         continue;
                       }
                       try {
-                        const shardStat = await fsApi.stat(path.join(path.dirname(fullPath), shardName));
+                        const shardPath = path.join(path.dirname(fullPath), shardName);
+                        const verifiedShardPath = await fsApi.realpath(shardPath);
+                        if (!isPathWithinRoot(rootRealPath, verifiedShardPath)) {
+                          check.missingShards.push(shardName);
+                          check.reason = 'model_index_shard_outside_root';
+                          continue;
+                        }
+                        const shardStat = await fsApi.stat(verifiedShardPath);
                         if (!shardStat.isFile() || shardStat.size <= 0) {
                           check.missingShards.push(shardName);
                         }
@@ -238,7 +276,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
                       }
                     }
                     check.valid = check.missingShards.length === 0;
-                    if (!check.valid) check.reason = 'model_index_shards_missing_or_invalid';
+                    if (!check.valid && !check.reason) check.reason = 'model_index_shards_missing_or_invalid';
                   }
                 }
               } catch {
@@ -274,10 +312,11 @@ export async function scanCheckpointDirectory(root, options = {}) {
     // A bounded scan is not proof of completeness: an index or inaccessible shard
     // may still exist beyond the traversed entries/depth. Fail closed in that case.
     model.scanComplete = !result.truncated && !result.error;
-    model.scanIssue = result.truncated
+    model.scanIssue = model.scanIssues[0]?.reason || (result.truncated
       ? 'checkpoint_scan_truncated'
-      : result.error ? 'checkpoint_scan_unreadable' : null;
-    model.complete = model.fileCount > 0 && model.manifestComplete && model.scanComplete;
+      : result.error ? 'checkpoint_scan_unreadable' : null);
+    model.complete = model.fileCount > 0 && model.manifestComplete &&
+      model.scanComplete && model.scanIssues.length === 0;
   }
   result.files.sort((left, right) => right.sizeBytes - left.sizeBytes);
   result.ditModels = [...ditModels.values()].sort((left, right) => left.name.localeCompare(right.name));
@@ -392,11 +431,15 @@ export function buildLocalEnvironmentReport(input) {
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
   if (!selectedDitModel) {
     const scanIssue = incompleteSelectedDitModel?.scanIssue;
-    const incompleteModelMessage = scanIssue === 'checkpoint_scan_truncated'
-      ? 'Die DiT-Checkpoint-Prüfung wurde wegen einer Scan-Grenze (Datei- oder Tiefenlimit) abgebrochen; eine vollständige Prüfung ist nicht nachgewiesen.'
-      : scanIssue === 'checkpoint_scan_unreadable'
-        ? 'Die DiT-Checkpoint-Prüfung konnte wegen eines nicht lesbaren Verzeichnisses oder einer nicht lesbaren Kandidatendatei nicht vollständig abgeschlossen werden.'
-        : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" ist unvollständig: Mindestens ein Shard aus dem Modellindex fehlt oder das Index-Manifest ist ungültig.';
+    const incompleteModelMessage = scanIssue === 'checkpoint_path_outside_root'
+      ? 'Mindestens eine DiT-Gewichtsdatei verweist über einen symbolischen Link außerhalb des geprüften Checkpoint-Verzeichnisses; der Modellstart bleibt gesperrt.'
+      : scanIssue === 'checkpoint_path_unreadable'
+        ? 'Mindestens eine DiT-Gewichtsdatei oder ein Index-Manifest konnte nicht sicher aufgelöst werden; der Modellstart bleibt gesperrt.'
+        : scanIssue === 'checkpoint_scan_truncated'
+          ? 'Die DiT-Checkpoint-Prüfung wurde wegen einer Scan-Grenze (Datei- oder Tiefenlimit) abgebrochen; eine vollständige Prüfung ist nicht nachgewiesen.'
+          : scanIssue === 'checkpoint_scan_unreadable'
+            ? 'Die DiT-Checkpoint-Prüfung konnte wegen eines nicht lesbaren Verzeichnisses oder einer nicht lesbaren Kandidatendatei nicht vollständig abgeschlossen werden.'
+            : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" ist unvollständig: Mindestens ein Shard aus dem Modellindex fehlt oder das Index-Manifest ist ungültig.';
     blockers.push(incompleteSelectedDitModel
       ? incompleteModelMessage
       : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" wurde nicht mit einer unterstützten Gewichtungsdatei gefunden. Ein 5Hz-Language-Model allein reicht nicht für Audio-Generierung.');
@@ -498,7 +541,11 @@ export function evaluateLocalStartPreflight(report, backend, platform = process.
   const reportedFreeRamBytes = report?.hardware?.freeRamBytes;
   const freeRamKnown = Number.isFinite(reportedFreeRamBytes) && reportedFreeRamBytes >= 0;
   const freeRamBytes = freeRamKnown ? reportedFreeRamBytes : 0;
-  if (incompleteSelectedDitModel) {
+  if (incompleteSelectedDitModel?.scanIssue === 'checkpoint_path_outside_root') {
+    blockers.push('Mindestens eine DiT-Gewichtsdatei oder ein referenzierter Shard liegt außerhalb des geprüften Checkpoint-Verzeichnisses; ein lokaler Modellstart bleibt gesperrt.');
+  } else if (incompleteSelectedDitModel?.scanIssue === 'checkpoint_path_unreadable') {
+    blockers.push('Mindestens eine DiT-Gewichtsdatei oder ein Index-Manifest konnte nicht sicher aufgelöst werden; ein lokaler Modellstart bleibt gesperrt.');
+  } else if (incompleteSelectedDitModel) {
     blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells hat ein unvollständiges oder ungültiges Shard-Manifest; alle referenzierten Gewichtungsdateien müssen vorhanden sein.');
   } else if (!selectedDitModel || !selectedDitFileCount || !largestDitFileBytes) {
     blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells "' +
