@@ -374,6 +374,29 @@ function mockFetch(handler) {
     error => error.code === "ace_step_json_content_type_invalid"
   );
   assert.equal(invalidMimeCancelled, true);
+
+  const abortedReadProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: {
+        getReader: () => ({
+          read: async () => {
+            const error = new Error("provider JSON stream aborted");
+            error.name = "AbortError";
+            throw error;
+          },
+          cancel: async () => {},
+          releaseLock() {}
+        })
+      }
+    })
+  });
+  await assert.rejects(
+    () => abortedReadProvider.submit({ prompt: "Abort while reading", durationSeconds: 30 }),
+    error => error.name === "AbortError"
+  );
 }
 
 // Polling distinguishes queued/running, failed and successful tasks. The API's
