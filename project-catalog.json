@@ -7633,7 +7633,7 @@
       "type": "Regressionstest",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 25183
+      "size": 25180
     }
   ]
 }

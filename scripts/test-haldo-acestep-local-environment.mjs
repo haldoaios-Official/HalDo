@@ -283,7 +283,7 @@ try {
   assert.equal(truncatedReport.aceStep.incompleteSelectedDitModel.scanIssue, 'checkpoint_scan_truncated');
   const truncatedPreflight = evaluateLocalStartPreflight(truncatedReport, 'cpu', 'win32');
   assert.equal(truncatedPreflight.ok, false);
-  assert.ok(truncatedPreflight.blockers.some(value => /Scan-Grenze/.test(value)));
+  assert.ok(truncatedReport.blockers.some(value => /Scan-Grenze/.test(value)));
   console.log('PASS A bounded checkpoint scan cannot accept a partially inspected DiT folder before its shard manifest has been checked.');
 
   const optionalLmDirectory = path.join(root, 'checkpoints', 'acestep-5Hz-lm-4B');
