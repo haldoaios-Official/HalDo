@@ -371,9 +371,11 @@ export function buildLocalEnvironmentReport(input) {
   const selectedDitModel = ditModelDirectories.find(model =>
     model.name === ditModelName && model.complete !== false
   ) || null;
-  const incompleteSelectedDitModel = ditModelDirectories.find(model =>
-    model.name === ditModelName && model.complete === false
-  ) || null;
+  const incompleteSelectedDitModel = selectedDitModel ? null : (
+    ditModelDirectories.find(model =>
+      model.name === ditModelName && model.complete === false
+    ) || null
+  );
   const largestSelectedDitFile = Number(selectedDitModel?.largestFileBytes || 0);
   const blockers = [];
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');

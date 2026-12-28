@@ -1214,3 +1214,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Index-Metadaten werden auf 8 MiB und 4.096 Shard-Referenzen begrenzt. Modellgewicht-Dateien selbst werden weder gelesen noch heruntergeladen. Einzeldatei-Checkpoints ohne Index werden weiterhin nur als vorhandene Dateien erkannt; daraus folgt keine Aussage über VAE/Text-Encoder oder echte Inferenzbereitschaft.
 - Regressionen decken fehlende und vollständige Shard-Sätze, einen alleinstehenden Index sowie ein ungültiges Index-JSON mit zusätzlicher Gewichtungsdatei ab.
 - Project Catalog und README wurden aktualisiert; main bleibt unverändert und PR #406 bleibt offen und ungemergt.
+
+## Mehrere Checkpoint-Suchpfade ohne falsche Sperre zusammenführen – 28.12.2026
+
+- Die DiT-Auswahl bevorzugt weiterhin einen vollständigen Checkpoint mit passendem Modellnamen. Ein unvollständiger gleichnamiger Fund in einem anderen konfigurierten Checkpoint-Root setzt den Status eines vollständigen Fundes nicht mehr zurück.
+- Wenn keiner der durchsuchten Roots einen vollständigen ausgewählten DiT-Checkpoint enthält, bleibt der lokale Vorabcheck fail-closed gesperrt.
+- Neue Regression kombiniert einen unvollständigen Shard-Ordner aus dem ersten Suchpfad mit einem vollständigen gleichnamigen Modell aus einem weiteren Suchpfad und prüft, dass der CPU-Vorabcheck nicht fälschlich blockiert.
+- Die vorhandenen Einzel-Root-Tests für fehlende Shards und den vollständig vorhandenen Shard-Satz bleiben bestehen.

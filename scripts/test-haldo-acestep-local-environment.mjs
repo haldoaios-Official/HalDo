@@ -180,6 +180,22 @@ try {
   assert.equal(evaluateLocalStartPreflight(completeShardReport, 'cpu', 'win32').ok, true);
   console.log('PASS Sharded DiT checkpoints require every indexed non-empty weight shard; completed shard sets pass.');
 
+  const multiRootReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[partialShardScan, completeShardScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.ok(multiRootReport.aceStep.selectedDitModel);
+  assert.equal(multiRootReport.aceStep.incompleteSelectedDitModel, null);
+  const multiRootPreflight = evaluateLocalStartPreflight(multiRootReport, 'cpu', 'win32');
+  assert.equal(multiRootPreflight.ok, true);
+  assert.deepEqual(multiRootPreflight.blockers, []);
+  console.log('PASS A complete DiT checkpoint in a later configured search root is not blocked by an incomplete duplicate in an earlier root.');
+
   const invalidIndexRoot = path.join(root, 'invalid-index-checkpoints');
   const invalidIndexDirectory = path.join(invalidIndexRoot, 'acestep-v15-turbo');
   await fs.mkdir(invalidIndexDirectory, { recursive: true });
