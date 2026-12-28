@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 187187
+      "size": 188341
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 45906
+      "size": 46178
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",

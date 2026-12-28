@@ -1245,3 +1245,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - `formatReport` zeigt unbekannte RAM-Werte lesbar an, statt `NaN GiB` auszugeben.
 - Neue Regressionen prüfen fehlenden Wert, `NaN`, Unendlich, negative Zahl und numerischen String in Bericht, Textausgabe und CPU-Vorabcheck.
 - Die Prüfung bleibt read-only und startet weder Modell noch Songgenerierung.
+
+
+## ACE-Step-Checkpoint-Symlinks auf das konfigurierte Root begrenzen – 28.12.2026
+
+- Die Read-only-Diagnose löst nun den kanonischen Pfad des jeweiligen Checkpoint-Roots sowie von erkannten DiT-Gewichtsdateien und Index-Manifests auf. Ein Datei-Link, dessen Ziel außerhalb des geprüften Roots liegt, wird nicht als DiT-Gewicht akzeptiert.
+- Die Prüfung referenzierter Shards löst jeden Zielpfad separat auf und weist externe Ziele ebenfalls zurück. Die spezifischen Ursachen `checkpoint_path_outside_root` und `model_index_shard_outside_root` werden im Modellbericht sichtbar und blockieren den lokalen Start.
+- Interne symbolische Links auf Blob-Dateien innerhalb desselben konfigurierten Roots bleiben zulässig; dadurch bleibt das übliche Hugging-Face-Cache-Muster möglich.
+- Neue Regressionen simulieren einen externen Modell-Link, einen internen Blob-Link und einen externen Shard-Link. Der erste und dritte Fall müssen fail-closed blockiert, der interne Blob-Link muss akzeptiert werden.
+- Es werden weiterhin keine Modellgewichte geöffnet, heruntergeladen oder gestartet. Die Pfadprüfung ist kein Nachweis echter ACE-Step-Inferenz.
