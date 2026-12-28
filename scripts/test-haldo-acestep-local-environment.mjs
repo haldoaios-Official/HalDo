@@ -13,7 +13,6 @@ import {
   resolveCheckpointDirectories,
   scanCheckpointDirectory,
   evaluateLocalStartPreflight
-  evaluateLocalStartPreflight
 } from './check-haldo-acestep-local-environment.mjs';
 
 assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\Python\\python.exe']), {

@@ -1185,3 +1185,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Offizielle Referenzen: `acestep/model_downloader.py` (DiT-Modellregistry, Gewichtsdateinamen und `check_model_exists`) sowie `.env.example` (`ACESTEP_CONFIG_PATH`, `ACESTEP_CHECKPOINTS_DIR`). Der offizielle API-Downloader kann fehlende Modellordner automatisch nachladen; deshalb darf ein 5Hz-Ordner nicht als DiT-Nachweis gelten.
 - Die Prüfung bleibt read-only: kein Modellstart, Download, Netzwerkzugriff oder Songauftrag. Die tatsächliche Modellbereitschaft wird weiterhin erst vom Bridge-Healthcheck bestätigt.
 - `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Statische Nachkorrektur des DiT-Modelltests – 28.12.2026
+
+- Die Modellgewichts-RegEx verwendet jetzt einzelne JavaScript-RegEx-Escapes für Ziffern und Dateipunkte; die doppelte Maskierung wurde entfernt.
+- Der Regressionstest importiert `evaluateLocalStartPreflight` wieder genau einmal und mit korrektem Kommaabschluss.
+- Der vorherige Commit `800a1c7` ist keine CI-Abnahme; maßgeblich sind nur die Prüfungen des jetzt korrigierten Heads.
