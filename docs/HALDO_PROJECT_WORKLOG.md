@@ -1324,3 +1324,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 
 - Zusätzliche Ressourcenhärtung des Remote-Authentifizierungschecks: anonyme und authentifizierte `/v1/models`-Anfragen verwenden jetzt `HttpCompletionOption.ResponseHeadersRead`. Der Probe-Code wertet nur Statuscodes aus und liest/puffert keine Antwortkörper; beide Response-Objekte werden unmittelbar entsorgt. Die Windows-Vertragsprüfung bestätigt die Header-only-Semantik und verbietet Body-Lesewege innerhalb des Auth-Probes.
+
+
+## Windows-CI-Nachkorrektur für ResponseHeadersRead-Regression – 28.12.2026
+
+- Die erste CI-Ausführung nach der Remote-Auth-Body-Pufferhärtung meldete einen Fehler ausschließlich in der statischen Windows-Testsuche: Nach Umstellung der HttpClient-Aufrufe auf mehrzeilige Argumente suchte die Testassertion noch nach den alten einzeiligen Quellstrings.
+- Der Produktionscode und seine Syntaxprüfung blieben davon unberührt. Die Testsuche verwendet nun die Methodeneinstiege `$client.GetAsync(` und `$client.SendAsync(`; zusätzlich verlangt sie genau zwei `ResponseHeadersRead`-Optionen und verbietet Body-Lese-/Pufferwege innerhalb des Auth-Probes.
+- Die Windows-CI muss für den neuen exakten Branch-Head erneut erfolgreich abgeschlossen werden; der vorherige Fehllauf wird nicht als bestanden gewertet.
