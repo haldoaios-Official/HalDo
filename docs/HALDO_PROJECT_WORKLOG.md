@@ -1292,3 +1292,20 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Letzte RAM-Messung: 2,13 GiB frei von 7,85 GiB; PyTorch ist CPU-only. Kein lokaler Modellstart oder Download; beide Dienste waren bei der Messung geschlossen. Lokale Musikgenerierung bleibt auf diesem Gerät gesperrt.
 - Der Remote-GPU-Pfad über HTTPS ist im Repository vorbereitet, aber kein Anbieter wurde ausgewählt oder bereitgestellt. Kein Pod/Server, Secret, Guthaben oder Kosten wurden angelegt. Eine spätere Bereitstellung benötigt eine ausdrückliche Freigabe und eine aktuelle Prüfung der Anbieterpreise, Datenschutz- und Sicherheitsbedingungen.
 - Die Nutzerdiagnose wurde nicht als echter Audio-/Inferenznachweis gewertet. Weiterhin erforderlich für eine Freigabe: geladener DiT-Healthcheck, explizit bestätigter echter Instrumentalauftrag, MP3-Ergebnis, vollständiger FFmpeg-Decode, FFprobe-Dauerkontrolle und manuelles Hören.
+
+
+## Pflicht-CI-Nachweis für Dokumentationsstand `c7479e3` – 28.12.2026
+
+- Der Nutzer bestätigte die gezielte, lokale Nur-Lese-Suche unter `C:\\AI`: **90 Verzeichnisse geprüft, Suchlimit nicht erreicht, 0 nicht lesbare Stellen, keine ACE-Step-DiT-Modellordner und keine erkannten Modellgewichtungsdateien**. Ausgenommen waren bewusst unter anderem `.venv`, `site-packages`, `node_modules` und `.git`.
+- Aktuelle lokale ACE-Step-Messung: Python 3.12.10, PyTorch 2.7.1+cpu, API-Code vorhanden, DiT-Hauptmodell `acestep-v15-turbo` fehlt; **2,13 GiB frei von 7,85 GiB RAM**. Beide Loopback-Dienste waren geschlossen. Kein Modellstart und kein Download.
+- Für den exakten PR-Head `c7479e36449b9e4766d8d19c53ee3d581a01820a` sind alle sieben Pflicht-Workflows erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, sieben erfolgreiche Jobs, 0 fehlgeschlagene oder übersprungene Schritte.
+  - Media Studios: [Run 52352533820](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533820) – **30/30**, einschließlich ACE-Step-/Lyrics-Bridge-Vertrag, read-only Diagnose und 23/23 lokale Audio-Smoke-Regression.
+  - App Inventory / A–Z / Project Catalog: [Run 52352533827](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533827) – **103/103**.
+  - Experience System: [Run 52352533906](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533906) – **14/14**.
+  - Shared Control Contract: [Run 52352533913](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533913) – **10/10**.
+  - Visual Assets: [Run 52352533823](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533823) – **8/8**.
+  - Windows Music AI Startup: [Run 52352533852](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533852) – **14/14**.
+  - Cloudflare Worker Foundation: [Run 52352533866](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533866) – **18/18**.
+- Die Media-Studios-Regressions belegen Mock-/Vertrags-, Decoder-, Browser- und Starterverhalten; sie erzeugen keinen echten ACE-Step-Song und belegen keine externe GPU-Inferenz. Für Freigabe bleiben ein tatsächlich geladener DiT-Healthcheck, expliziter echter Instrumentalauftrag, MP3-Ausgabe, FFmpeg-Vollständigkeitsdecode, FFprobe-Dauerabgleich und manuelle Hörprüfung erforderlich.
+- Der vorbereitete Remote-GPU-Pfad bleibt unprovisioniert. Weder Anbieter noch Instanz wurden ausgewählt, kein Secret gespeichert, kein Guthaben geladen und keine Kosten ausgelöst.
+- PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; kein Merge.
