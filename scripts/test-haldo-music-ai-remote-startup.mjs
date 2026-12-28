@@ -56,7 +56,7 @@ assert.ok(anonymousProbe > authProbeStart && anonymousGate > anonymousProbe,
   'The remote /v1/models endpoint must reject a request without credentials first.');
 // The exact two-call assertion follows the source slice below.
 const authProbeSource = launcherSource.slice(authProbeStart, launcherSource.indexOf("\n}\n", authProbeStart));
-const responseHeadersReadCount = (authProbeSource.match(/HttpCompletionOption\\]::ResponseHeadersRead/g) || []).length;
+const responseHeadersReadCount = (authProbeSource.match(/HttpCompletionOption\]::ResponseHeadersRead/g) || []).length;
 assert.equal(responseHeadersReadCount, 2,
   'Both anonymous and authenticated probes must use ResponseHeadersRead, with no full response-body buffering.');
 assert.doesNotMatch(authProbeSource, /ReadAsStringAsync|ReadAsByteArrayAsync|ReadAsStreamAsync|CopyToAsync|\.Content\b/,
