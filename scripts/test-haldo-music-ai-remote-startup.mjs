@@ -62,6 +62,11 @@ assert.ok(authProbeCall > 0 && bridgeStart > authProbeCall,
   'Remote authentication must be verified before the local bridge starts.');
 assert.match(launcherSource, /Remote-ACE-Step erzwingt auf \/v1\/models keinen nachweisbaren API-Schlüsselschutz/,
   'An API endpoint without enforced key authentication must fail closed.');
+assert.ok(launcherSource.includes("Der konfigurierte API-Schluessel konnte nicht sicher als Bearer-Header verwendet werden; der Schluessel wurde nicht ausgegeben."),
+  'Malformed bearer credentials must produce a sanitized error without interpolating the secret.');
+assert.ok(launcherSource.includes("$ApiKey -match '[\\r\\n]'"),
+  'Line breaks in an API key must be rejected before constructing an HTTP header.');
+console.log('PASS: Fehlerhafte Bearer-Schlüssel und Zeilenumbrüche werden ohne Schlüssel-Ausgabe abgewiesen.');
 console.log('PASS: Remote-API muss anonym 401/403 liefern, den Bearer-Key mit 200 akzeptieren und Redirects werden nicht verfolgt.');
 
 const valid = run({
