@@ -41,7 +41,10 @@ function Test-RemoteAceStepApiAuthentication {
         $probeUri = $Origin.TrimEnd('/') + '/v1/models'
         try {
             # The first request deliberately carries no credentials.
-            $unauthorizedResponse = $client.GetAsync($probeUri).GetAwaiter().GetResult()
+            $unauthorizedResponse = $client.GetAsync(
+                $probeUri,
+                [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead
+            ).GetAwaiter().GetResult()
         }
         catch {
             throw 'Die Remote-ACE-Step-API konnte über HTTPS nicht sicher erreicht werden.'
@@ -66,7 +69,10 @@ function Test-RemoteAceStepApiAuthentication {
         }
         try {
             # Send the secret only after the endpoint proved that anonymous access is rejected.
-            $authorizedResponse = $client.SendAsync($request).GetAwaiter().GetResult()
+            $authorizedResponse = $client.SendAsync(
+                $request,
+                [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead
+            ).GetAwaiter().GetResult()
         }
         catch {
             throw 'Die authentifizierte Remote-ACE-Step-Prüfung ist fehlgeschlagen; der API-Schlüssel wurde nicht ausgegeben.'
