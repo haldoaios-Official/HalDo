@@ -1198,3 +1198,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Damit entspricht `ACESTEP_CHECKPOINTS_DIR=~/ace-step-models` dem offiziellen ACE-Step-Verhalten aus `get_checkpoints_dir()`.
 - Regression deckt einen benutzerdefinierten gemeinsamen Modellordner mit Leerzeichen und Tilde-Präfix ab.
 - Die Pfadprüfung bleibt lokal/read-only und zeigt oder liest keine API-Schlüssel.
+
+## DiT-Checkpoint-Manifest allein gilt nicht als Modellgewicht – 28.12.2026
+
+- Die DiT-Erkennung wertet `model.safetensors.index.json`, `pytorch_model.bin.index.json` und Diffusers-Indexdateien nur noch als Scan-Metadaten. Ein Index beschreibt Shards, ist aber selbst keine Gewichtungsdatei.
+- Für den DiT-Nachweis muss mindestens eine tatsächlich vorhandene, vom Dateinamensmuster unterstützte `model*.safetensors`-, `pytorch_model*.bin`- oder `diffusion_pytorch_model*.safetensors`-/`.bin`-Gewichtsdatei im offiziellen Modellordner gefunden werden; ein alleinstehendes Index-Manifest blockiert den Vorabcheck.
+- Eine Regression simuliert einen Index, der auf einen noch fehlenden Shard verweist, und bestätigt den fail-closed-Blocker.
+- Die Read-only-Diagnose liest weiterhin keine Modellinhalte, lädt nichts herunter und startet weder Modell noch Songauftrag. Der Check bleibt ein Dateipräsenz-Vorabcheck, keine Bestätigung vollständiger Shard-Sätze oder echter Modellbereitschaft.
+- `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.

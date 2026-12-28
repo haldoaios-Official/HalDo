@@ -107,6 +107,31 @@ try {
   assert.ok(lmOnlyPreflight.blockers.some(value => /5Hz-Language-Model allein/.test(value)));
   console.log('PASS A 5Hz-only checkpoint is never accepted as the configured DiT model.');
 
+  const indexOnlyRoot = path.join(root, 'index-only-checkpoints');
+  const indexOnlyDirectory = path.join(indexOnlyRoot, 'acestep-v15-turbo');
+  await fs.mkdir(indexOnlyDirectory, { recursive: true });
+  await fs.writeFile(path.join(indexOnlyDirectory, 'model.safetensors.index.json'), JSON.stringify({
+    metadata: { total_size: 1024 },
+    weight_map: { 'layer.weight': 'model-00001-of-00002.safetensors' }
+  }));
+  const indexOnlyScan = await scanCheckpointDirectory(indexOnlyRoot);
+  assert.equal(indexOnlyScan.fileCount, 1);
+  assert.equal(indexOnlyScan.ditModels.length, 0);
+  const indexOnlyReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[indexOnlyScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(indexOnlyReport.aceStep.selectedDitModel, null);
+  const indexOnlyPreflight = evaluateLocalStartPreflight(indexOnlyReport, 'cpu', 'win32');
+  assert.equal(indexOnlyPreflight.ok, false);
+  assert.ok(indexOnlyPreflight.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
+  console.log('PASS A shard index manifest without an actual weight file cannot satisfy the DiT checkpoint requirement.');
+
   const optionalLmDirectory = path.join(root, 'checkpoints', 'acestep-5Hz-lm-4B');
   await fs.mkdir(optionalLmDirectory, { recursive: true });
   await fs.writeFile(path.join(optionalLmDirectory, 'model.safetensors'), Buffer.alloc(256, 4));

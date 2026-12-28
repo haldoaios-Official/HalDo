@@ -24,7 +24,7 @@ const DIT_MODEL_NAMES = new Set([
   'acestep-v15-xl-sft',
   'acestep-v15-xl-turbo'
 ]);
-const MODEL_WEIGHT_FILENAME = /^(?:model(?:-\d{5,}-of-\d{5,})?\.safetensors|pytorch_model(?:-\d{5,}-of-\d{5,})?\.bin|diffusion_pytorch_model(?:-\d{5,}-of-\d{5,})?\.(?:safetensors|bin)|model\.safetensors\.index\.json|pytorch_model\.bin\.index\.json|diffusion_pytorch_model\.(?:safetensors|bin)\.index\.json)$/i;
+const MODEL_WEIGHT_FILENAME = /^(?:model(?:-\d{5,}-of-\d{5,})?\.safetensors|pytorch_model(?:-\d{5,}-of-\d{5,})?\.bin|diffusion_pytorch_model(?:-\d{5,}-of-\d{5,})?\.(?:safetensors|bin))$/i;
 const MAX_SCAN_DEPTH = 8;
 const MAX_SCAN_ENTRIES = 8000;
 const MAX_REPORTED_FILES = 20;
@@ -166,7 +166,8 @@ export async function scanCheckpointDirectory(root, options = {}) {
         result.totalBytes += stat.size;
         result.largestFileBytes = Math.max(result.largestFileBytes, stat.size);
 
-        if (MODEL_WEIGHT_FILENAME.test(entry.name)) {
+        // Index JSON files describe shards but are not model weights by themselves.
+        if (MODEL_EXTENSIONS.has(extension) && MODEL_WEIGHT_FILENAME.test(entry.name)) {
           const location = findDitModelLocation(fullPath);
           if (location) {
             let model = ditModels.get(location.key);
