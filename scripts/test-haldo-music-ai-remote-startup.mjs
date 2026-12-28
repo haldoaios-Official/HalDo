@@ -44,19 +44,21 @@ assert.match(launcherSource, /\$bridgePort\s*=\s*8787/);
 console.log('PASS: Standardport 8787 ist als lokaler Standard im Starter festgelegt.');
 
 const authProbeStart = launcherSource.indexOf('function Test-RemoteAceStepApiAuthentication');
-const anonymousProbe = launcherSource.indexOf('$client.GetAsync($probeUri)', authProbeStart);
+const anonymousProbe = launcherSource.indexOf('$client.GetAsync(', authProbeStart);
 const anonymousGate = launcherSource.indexOf('$unauthorizedStatus -ne 401 -and $unauthorizedStatus -ne 403', authProbeStart);
 const bearerHeader = launcherSource.indexOf("AuthenticationHeaderValue]::new('Bearer', $ApiKey)", authProbeStart);
-const authenticatedProbe = launcherSource.indexOf('$client.SendAsync($request)', authProbeStart);
+const authenticatedProbe = launcherSource.indexOf('$client.SendAsync(', authProbeStart);
 const authenticatedGate = launcherSource.indexOf('$authorizedStatus -ne 200', authProbeStart);
 const authProbeCall = launcherSource.indexOf('Test-RemoteAceStepApiAuthentication -Origin $origin -ApiKey $apiKey');
 const bridgeStart = launcherSource.indexOf('& $nodePath $bridgeEntry');
 assert.ok(authProbeStart >= 0, 'Remote launcher must define the API-authentication preflight.');
 assert.ok(anonymousProbe > authProbeStart && anonymousGate > anonymousProbe,
   'The remote /v1/models endpoint must reject a request without credentials first.');
-assert.ok(launcherSource.includes("[System.Net.Http.HttpCompletionOption]::ResponseHeadersRead"),
-  'Both authentication probes must stop reading after response headers and must not buffer untrusted response bodies.');
+// The exact two-call assertion follows the source slice below.
 const authProbeSource = launcherSource.slice(authProbeStart, launcherSource.indexOf("\n}\n", authProbeStart));
+const responseHeadersReadCount = (authProbeSource.match(/HttpCompletionOption\\]::ResponseHeadersRead/g) || []).length;
+assert.equal(responseHeadersReadCount, 2,
+  'Both anonymous and authenticated probes must use ResponseHeadersRead, with no full response-body buffering.');
 assert.doesNotMatch(authProbeSource, /ReadAsStringAsync|ReadAsByteArrayAsync|ReadAsStreamAsync|CopyToAsync|\.Content\b/,
   'The status-only authentication probe must not read or buffer response bodies.');
 
