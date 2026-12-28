@@ -27,6 +27,9 @@ function Test-RemoteAceStepApiAuthentication {
     $request = $null
 
     try {
+        if ([string]::IsNullOrWhiteSpace($ApiKey) -or $ApiKey -match '[\r\n]') {
+            throw 'Der API-Schluessel fehlt oder enthaelt unzulaessige Zeilenumbrueche; er wurde nicht ausgegeben.'
+        }
         Add-Type -AssemblyName System.Net.Http -ErrorAction Stop
         $handler = [System.Net.Http.HttpClientHandler]::new()
         # Never forward a bearer token through an HTTP redirect to another origin.
@@ -55,7 +58,12 @@ function Test-RemoteAceStepApiAuthentication {
             [System.Net.Http.HttpMethod]::Get,
             $probeUri
         )
-        $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $ApiKey)
+        try {
+            $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $ApiKey)
+        }
+        catch {
+            throw 'Der konfigurierte API-Schluessel konnte nicht sicher als Bearer-Header verwendet werden; der Schluessel wurde nicht ausgegeben.'
+        }
         try {
             # Send the secret only after the endpoint proved that anonymous access is rejected.
             $authorizedResponse = $client.SendAsync($request).GetAwaiter().GetResult()
