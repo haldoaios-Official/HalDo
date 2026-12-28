@@ -492,6 +492,36 @@ try {
   assert.equal(JSON.stringify(providerError).includes('secret must not be shown'), false);
   console.log('PASS Providerfehler werden als stabiler Diagnosecode ausgegeben; Antwortdetails/Secrets werden nicht übernommen.');
 
+  let oversizedProviderErrorCancelled = false;
+  const oversizedProviderErrorFetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    if (url.pathname === '/api/music/songs') {
+      return new Response(new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(64 * 1024 + 1));
+        },
+        cancel() {
+          oversizedProviderErrorCancelled = true;
+        }
+      }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    return fetch(input, init);
+  };
+  const oversizedProviderError = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: path.join(tempRoot, 'oversized-provider-error.mp3'),
+    fetchImpl: oversizedProviderErrorFetch
+  }));
+  assert.equal(oversizedProviderError.exitCode, 1);
+  assert.equal(oversizedProviderError.stage, 'provider');
+  assert.equal(oversizedProviderError.code, 'music_provider_http_503');
+  assert.equal(oversizedProviderErrorCancelled, true);
+  assert.equal(JSON.stringify(oversizedProviderError).includes('secret'), false);
+  console.log('PASS Chunked Provider-Fehlerantworten über 64 KiB werden abgebrochen und liefern nur den sicheren HTTP-Fallbackcode.');
+
   assert.deepEqual(parseArguments(['--confirm-generation', '--duration-seconds', '45', '--overwrite']), {
     help: false,
     confirmGeneration: true,
