@@ -12,6 +12,7 @@ import {
 } from './check-haldo-music-ai-readiness.mjs';
 
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+const MAX_PROVIDER_ERROR_BYTES = 64 * 1024;
 const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000;
 const DEFAULT_PROMPT = 'An original calm cinematic instrumental with warm piano, gentle strings and a clear uplifting melody. No vocals.';
 const DEFAULT_OUTPUT = 'haldo-music-ai-smoke-test.mp3';
@@ -105,6 +106,58 @@ async function readBoundedAudio(response) {
   }
   if (!size) throw new Error('audio_response_empty');
   return Buffer.concat(chunks, size);
+}
+
+
+async function cancelResponseBody(response) {
+  try {
+    if (response && response.body && typeof response.body.cancel === 'function') {
+      await response.body.cancel();
+    }
+  } catch {}
+}
+
+async function readBoundedProviderErrorCode(response, fallback) {
+  const contentLengthHeader = response.headers && response.headers.get('content-length');
+  const contentLength = Number(contentLengthHeader);
+  if (contentLengthHeader && Number.isFinite(contentLength) && contentLength > MAX_PROVIDER_ERROR_BYTES) {
+    await cancelResponseBody(response);
+    return fallback;
+  }
+
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    await cancelResponseBody(response);
+    return fallback;
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      const chunk = Buffer.from(item.value);
+      size += chunk.length;
+      if (size > MAX_PROVIDER_ERROR_BYTES) {
+        await reader.cancel().catch(() => {});
+        return fallback;
+      }
+      chunks.push(chunk);
+    }
+  } catch {
+    return fallback;
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+
+  if (!size) return fallback;
+  try {
+    const payload = JSON.parse(Buffer.concat(chunks, size).toString('utf8'));
+    return safeCode(payload && payload.code, fallback);
+  } catch {
+    return fallback;
+  }
 }
 
 function verifyAudioFile(filePath, decoderCommand = 'ffmpeg', probeCommand = 'ffprobe') {
@@ -264,11 +317,8 @@ export async function runGenerationSmokeTest(options = {}) {
     });
 
     if (response.status !== 200 || !response.ok) {
-      let providerCode = 'music_provider_http_' + Number(response.status || 0);
-      try {
-        const payload = await response.json();
-        providerCode = safeCode(payload && payload.code, providerCode);
-      } catch {}
+      const fallbackProviderCode = 'music_provider_http_' + Number(response.status || 0);
+      const providerCode = await readBoundedProviderErrorCode(response, fallbackProviderCode);
       return {
         exitCode: 1,
         stage: 'provider',
