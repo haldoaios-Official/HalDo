@@ -137,12 +137,20 @@ try {
     ).some(value => /stabile Python-Version 3.11 oder 3.12/.test(value)));
   }
   const unsupportedPython = evaluateLocalStartPreflight(preflightReport({
-    python: { ...cpuPython, pythonVersion:'3.13.0' }
+    python: {
+      available:true, torchInstalled:true, torchCpuBuild:true,
+      pythonVersion:'3.13.0', torchVersion:'2.7.1+cpu',
+      aceStepApiAvailable:true, executable:'fixture-python'
+    }
   }), 'cpu', 'win32');
   assert.equal(unsupportedPython.ok, false);
   assert.ok(unsupportedPython.blockers.some(value => /stabile Python-Version/.test(value)));
   const unsupportedWindowsRocm = evaluateLocalStartPreflight(preflightReport({
-    python: { ...cpuPython, torchCpuBuild:false, torchVersion:'2.7.1+rocm', pythonVersion:'3.11.9' }
+    python: {
+      available:true, torchInstalled:true, torchCpuBuild:false,
+      pythonVersion:'3.11.9', torchVersion:'2.7.1+rocm',
+      aceStepApiAvailable:true, executable:'fixture-python'
+    }
   }), 'rocm', 'win32');
   assert.equal(unsupportedWindowsRocm.ok, false);
   assert.ok(unsupportedWindowsRocm.blockers.some(value => /Windows verlangt Python 3.12/.test(value)));

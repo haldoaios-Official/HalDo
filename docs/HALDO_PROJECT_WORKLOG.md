@@ -1160,3 +1160,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Versionsprüfung verwendet jetzt echte Ziffern-/Punkt-RegEx-Muster; doppelt maskierte Backslashes wurden beseitigt.
 - Die Hilfetext-Regression verwendet passende Regex-Escapes für die sichtbaren Versionsangaben.
 - Der vorherige Commit `e1f9625` wird bis zum vollständigen CI-Abschluss nicht als gültige Abnahme gewertet.
+
+## Python-Kompatibilitäts-Regression: Testfixtures unabhängig gemacht – 28.12.2026
+
+- Zwei neue Negativfälle besitzen jetzt vollständige lokale Python-Metadaten-Fixtures; sie greifen nicht mehr vor der Deklaration auf die gemeinsame CPU-Fixture zu.
+- Die produktive Versionssperre bleibt unverändert. Die vorangegangene Windows-CI zeigte ausschließlich einen Initialisierungsfehler im Testskript.
+- Der nächste CI-Lauf muss den Test auf Windows und Linux erneut für den exakten PR-Head ausführen.
