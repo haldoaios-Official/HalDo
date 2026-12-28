@@ -14,6 +14,70 @@ $originalAceStepApiKey = $env:ACE_STEP_API_KEY
 $originalBridgePort = $env:HALDO_MUSIC_BRIDGE_PORT
 $exitCode = 0
 
+function Test-RemoteAceStepApiAuthentication {
+    param(
+        [Parameter(Mandatory = $true)][string]$Origin,
+        [Parameter(Mandatory = $true)][string]$ApiKey
+    )
+
+    $handler = $null
+    $client = $null
+    $unauthorizedResponse = $null
+    $authorizedResponse = $null
+    $request = $null
+
+    try {
+        Add-Type -AssemblyName System.Net.Http -ErrorAction Stop
+        $handler = [System.Net.Http.HttpClientHandler]::new()
+        # Never forward a bearer token through an HTTP redirect to another origin.
+        $handler.AllowAutoRedirect = $false
+        $client = [System.Net.Http.HttpClient]::new($handler)
+        $handler = $null
+        $client.Timeout = [TimeSpan]::FromSeconds(10)
+
+        $probeUri = $Origin.TrimEnd('/') + '/v1/models'
+        try {
+            # The first request deliberately carries no credentials.
+            $unauthorizedResponse = $client.GetAsync($probeUri).GetAwaiter().GetResult()
+        }
+        catch {
+            throw 'Die Remote-ACE-Step-API konnte über HTTPS nicht sicher erreicht werden.'
+        }
+
+        $unauthorizedStatus = [int]$unauthorizedResponse.StatusCode
+        $unauthorizedResponse.Dispose()
+        $unauthorizedResponse = $null
+        if ($unauthorizedStatus -ne 401 -and $unauthorizedStatus -ne 403) {
+            throw 'Remote-ACE-Step erzwingt auf /v1/models keinen nachweisbaren API-Schlüsselschutz. Der Bridge-Start wurde blockiert.'
+        }
+
+        $request = [System.Net.Http.HttpRequestMessage]::new(
+            [System.Net.Http.HttpMethod]::Get,
+            $probeUri
+        )
+        $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $ApiKey)
+        try {
+            # Send the secret only after the endpoint proved that anonymous access is rejected.
+            $authorizedResponse = $client.SendAsync($request).GetAwaiter().GetResult()
+        }
+        catch {
+            throw 'Die authentifizierte Remote-ACE-Step-Prüfung ist fehlgeschlagen; der API-Schlüssel wurde nicht ausgegeben.'
+        }
+
+        $authorizedStatus = [int]$authorizedResponse.StatusCode
+        if ($authorizedStatus -ne 200) {
+            throw ('Remote-ACE-Step hat den API-Schlüssel bei /v1/models nicht akzeptiert (HTTP {0}); der Bridge-Start wurde blockiert.' -f $authorizedStatus)
+        }
+    }
+    finally {
+        if ($null -ne $unauthorizedResponse) { $unauthorizedResponse.Dispose() }
+        if ($null -ne $authorizedResponse) { $authorizedResponse.Dispose() }
+        if ($null -ne $request) { $request.Dispose() }
+        if ($null -ne $client) { $client.Dispose() }
+        if ($null -ne $handler) { $handler.Dispose() }
+    }
+}
+
 try {
     if (-not (Test-Path -LiteralPath $bridgeEntry -PathType Leaf)) {
         throw 'HalDo Music AI Bridge wurde im Repository nicht gefunden.'
@@ -92,6 +156,10 @@ try {
         Write-Output ('PASS: Remote-HTTPS-Origin, Node.js {0} und Bridge-Port {1} sind gueltig. Der API-Schluessel wurde nicht ausgegeben.' -f ([string]$nodeVersion).Trim(), $bridgePort)
     }
     else {
+        Write-Host '[HalDo] Pruefe den API-Schluesselschutz des Remote-Servers ...'
+        Test-RemoteAceStepApiAuthentication -Origin $origin -ApiKey $apiKey
+        Write-Host '[HalDo] Remote-API weist anonyme Zugriffe ab und akzeptiert den Bearer-Schluessel.'
+
         $env:ACE_STEP_API_URL = $origin
         $env:ACE_STEP_API_KEY = $apiKey
         $env:HALDO_MUSIC_BRIDGE_PORT = [string]$bridgePort
