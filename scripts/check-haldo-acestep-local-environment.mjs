@@ -13,7 +13,7 @@ const MAX_REPORTED_FILES = 20;
 const DEFAULT_PORT_TIMEOUT_MS = 900;
 
 export function parseArguments(argv = []) {
-  const result = { json: false, aceHome: '', python: '', help: false, localStartPreflight: false, backend: '' };
+  const result = { json: false, aceHome: '', python: '', checkpointDirectory: '', help: false, localStartPreflight: false, backend: '' };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === '--json') result.json = true;
@@ -25,10 +25,13 @@ export function parseArguments(argv = []) {
     else if (value.startsWith('--ace-home=')) result.aceHome = value.slice('--ace-home='.length);
     else if (value === '--python' && argv[index + 1]) result.python = argv[++index];
     else if (value.startsWith('--python=')) result.python = value.slice('--python='.length);
+    else if (value === '--checkpoint-dir' && argv[index + 1]) result.checkpointDirectory = argv[++index];
+    else if (value.startsWith('--checkpoint-dir=')) result.checkpointDirectory = value.slice('--checkpoint-dir='.length);
     else throw new Error('unknown_argument');
   }
   if (result.aceHome && !result.aceHome.trim()) throw new Error('empty_ace_home');
   if (result.python && !result.python.trim()) throw new Error('empty_python_path');
+  if (result.checkpointDirectory && !result.checkpointDirectory.trim()) throw new Error('empty_checkpoint_directory');
   if (result.backend && !['cuda', 'rocm', 'cpu'].includes(result.backend)) throw new Error('invalid_backend');
   if (result.localStartPreflight && !result.backend) throw new Error('backend_required');
   return result;
@@ -36,6 +39,19 @@ export function parseArguments(argv = []) {
 
 function safePath(value) {
   return typeof value === 'string' && value.trim() ? path.resolve(value.trim()) : '';
+}
+
+export function resolveCheckpointDirectories(options = {}) {
+  const aceHome = safePath(options.aceHome || '');
+  const userProfile = safePath(options.userProfile || os.homedir());
+  const configuredDirectory = safePath(options.checkpointDirectory || '');
+  const candidates = [
+    configuredDirectory,
+    aceHome ? path.join(aceHome, 'checkpoints') : '',
+    path.join(userProfile, '.cache', 'ace-step', 'checkpoints'),
+    path.join(userProfile, '.cache', 'huggingface', 'hub', 'models--ACE-Music--Ace-Step1.5')
+  ].filter(Boolean);
+  return [...new Set(candidates.map(value => safePath(value)))];
 }
 
 export async function scanCheckpointDirectory(root, options = {}) {
@@ -357,11 +373,11 @@ export async function runLocalEnvironmentCheck(options = {}) {
       process.platform === 'win32' ? 'python.exe' : 'python')
     : '';
   const pythonExecutable = options.python || pythonDefault;
-  const checkpointRoots = [
-    aceHome ? path.join(aceHome, 'checkpoints') : '',
-    path.join(userProfile, '.cache', 'ace-step', 'checkpoints'),
-    path.join(userProfile, '.cache', 'huggingface', 'hub', 'models--ACE-Music--Ace-Step1.5')
-  ].filter(Boolean);
+  const checkpointRoots = resolveCheckpointDirectories({
+    aceHome,
+    userProfile,
+    checkpointDirectory: options.checkpointDirectory || process.env.ACESTEP_CHECKPOINTS_DIR
+  });
 
   const [aceHomeExists, checkpoints, bridge8787, aceStep8001] = await Promise.all([
     aceHome ? fs.stat(aceHome).then(stat => stat.isDirectory()).catch(() => false) : Promise.resolve(false),
@@ -383,10 +399,11 @@ export async function runLocalEnvironmentCheck(options = {}) {
 export function formatHelp() {
   return [
     'Nutzung:',
-    '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--json]',
+    '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--checkpoint-dir <Ordner>] [--json]',
     '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> --local-start-preflight --backend <cuda|rocm|cpu>',
     '',
     'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
+    'Berücksichtigt ACESTEP_CHECKPOINTS_DIR oder die optionale CLI-Option --checkpoint-dir für eigene Modellordner.',
     'Der lokale Start-Vorabcheck verlangt stabile Python-Version 3.11/3.12, PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
     'Windows ROCm 7.2 benötigt Python 3.12; CPU-only-PyTorch ist nur bei Backend cpu zulässig.',
     'CUDA/ROCm benötigen ein GPU-fähiges PyTorch-Build.',
@@ -411,7 +428,8 @@ export async function main(argv = process.argv.slice(2), environment = process.e
   }
   const report = await runLocalEnvironmentCheck({
     aceHome: args.aceHome || environment.ACE_STEP_HOME,
-    python: args.python
+    python: args.python,
+    checkpointDirectory: args.checkpointDirectory || environment.ACESTEP_CHECKPOINTS_DIR
   });
   if (args.localStartPreflight) {
     const localStartPreflight = evaluateLocalStartPreflight(report, args.backend);

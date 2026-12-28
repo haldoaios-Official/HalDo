@@ -72,6 +72,15 @@ node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Ste
 
 Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Python-/PyTorch-Paketmetadaten, bekannte Checkpoint-Pfade und -Dateigrößen, freier RAM sowie ausschließlich `127.0.0.1:8787` und `127.0.0.1:8001`. Das Skript importiert PyTorch nicht, startet keine Dienste, lädt keine Modelle, sendet keine Songaufträge und liest oder druckt keine Provider-API-Schlüssel. Ein gefundener Checkpoint oder ein erreichbarer Port beweist noch keine Modellbereitschaft; dafür bleibt der Bridge-Healthcheck erforderlich.
 
+Der offizielle ACE-Step-Pfad `ACESTEP_CHECKPOINTS_DIR` wird zusätzlich berücksichtigt. Du kannst einen abweichenden Ordner auch direkt angeben:
+
+```bat
+set ACESTEP_CHECKPOINTS_DIR=D:\\HalDo-Modelle
+node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\\AI\\ACE-Step-1.5" --checkpoint-dir "%ACESTEP_CHECKPOINTS_DIR%" --json
+```
+
+Der benutzerdefinierte Modellordner wird nur gelesen; vorhandene Dateien werden weder verschoben noch verändert.
+
 ## Windows starten
 
 ### Sicherer Vorabcheck vor lokalem Modellstart

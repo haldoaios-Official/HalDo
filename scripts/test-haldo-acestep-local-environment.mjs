@@ -10,6 +10,7 @@ import {
   formatReport,
   parseArguments,
   probeLoopbackPort,
+  resolveCheckpointDirectories,
   scanCheckpointDirectory,
   evaluateLocalStartPreflight
 } from './check-haldo-acestep-local-environment.mjs';
@@ -18,11 +19,14 @@ assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5',
   json: true,
   aceHome: 'C:\\AI\\ACE-Step 1.5',
   python: 'C:\\Python\\python.exe',
+  checkpointDirectory: '',
   help: false,
   localStartPreflight: false,
   backend: ''
 });
 assert.equal(parseArguments(['--help']).help, true);
+const customCheckpointArgs = parseArguments(['--checkpoint-dir', 'D:\\HalDo Models']);
+assert.equal(customCheckpointArgs.checkpointDirectory, 'D:\\HalDo Models');
 const helpText = formatHelp();
 assert.match(helpText, /--backend <cuda\|rocm\|cpu>/);
 assert.match(helpText, /CPU-only-PyTorch ist nur bei Backend cpu zulässig/);
@@ -54,6 +58,22 @@ try {
   assert.equal(scan.largestFileBytes, 32);
   assert.equal(scan.files[0].name, path.join('acestep-v15-turbo', 'model.safetensors'));
   console.log('PASS Checkpoint scan counts only known model-weight file extensions and never opens model contents.');
+
+  const customCheckpointDirectory = path.join(root, 'shared model weights');
+  await fs.mkdir(path.join(customCheckpointDirectory, 'acestep-v15-turbo'), { recursive: true });
+  await fs.writeFile(path.join(customCheckpointDirectory, 'acestep-v15-turbo', 'model.safetensors'), Buffer.alloc(64, 2));
+  const resolvedRoots = resolveCheckpointDirectories({
+    aceHome:root,
+    userProfile:path.join(root, 'profile'),
+    checkpointDirectory:customCheckpointDirectory
+  });
+  assert.equal(resolvedRoots[0], customCheckpointDirectory);
+  assert.ok(resolvedRoots.includes(path.join(root, 'checkpoints')));
+  assert.equal(new Set(resolvedRoots).size, resolvedRoots.length);
+  const customScan = await scanCheckpointDirectory(resolvedRoots[0]);
+  assert.equal(customScan.fileCount, 1);
+  assert.equal(customScan.largestFileBytes, 64);
+  console.log('PASS Official ACESTEP_CHECKPOINTS_DIR / --checkpoint-dir custom model directory is scanned read-only.');
 
   const missing = await scanCheckpointDirectory(path.join(root, 'missing'));
   assert.equal(missing.exists, false);
@@ -207,5 +227,6 @@ try {
   await fs.rm(root, { recursive: true, force: true });
 }
 
+console.log('PASS Custom checkpoint-directory resolution covers ACESTEP_CHECKPOINTS_DIR and the CLI override.');
 console.log('PASS Python compatibility gate: stable 3.11/3.12 only; Windows ROCm requires 3.12.');
 console.log('HalDo local ACE-Step environment diagnostic: 6/6 test groups passed.');

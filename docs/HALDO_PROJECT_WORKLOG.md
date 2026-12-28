@@ -1166,3 +1166,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Zwei neue Negativfälle besitzen jetzt vollständige lokale Python-Metadaten-Fixtures; sie greifen nicht mehr vor der Deklaration auf die gemeinsame CPU-Fixture zu.
 - Die produktive Versionssperre bleibt unverändert. Die vorangegangene Windows-CI zeigte ausschließlich einen Initialisierungsfehler im Testskript.
 - Der nächste CI-Lauf muss den Test auf Windows und Linux erneut für den exakten PR-Head ausführen.
+
+## Benutzerdefinierten ACE-Step-Modellordner erkennen – 28.12.2026
+
+- Die Diagnosesuche berücksichtigt jetzt auch den offiziellen Umgebungswert `ACESTEP_CHECKPOINTS_DIR`.
+- Zusätzlich gibt es `--checkpoint-dir`, damit ein abweichender Modellordner explizit geprüft werden kann. Die vier Suchquellen werden normalisiert und doppelte Pfade entfernt.
+- Regressionen legen einen eigenen Modellordner mit Leerzeichen an und bestätigen, dass der Checkpoint darin read-only erkannt wird.
+- Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Abschnitt Shared Model Directory).
+- Die Diagnose lädt oder verändert keine Modellgewichte und startet keine Inferenz.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.
