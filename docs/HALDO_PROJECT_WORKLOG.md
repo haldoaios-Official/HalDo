@@ -1327,6 +1327,7 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 
 ## Windows-CI-Nachkorrektur für ResponseHeadersRead-Regression – 28.12.2026
+- Die Regex des neuen Testzählers wurde ebenfalls auf das exakte Literal des .NET-Enum-Klammerabschlusses korrigiert, sodass beide `ResponseHeadersRead`-Stellen gezählt werden.
 
 - Die erste CI-Ausführung nach der Remote-Auth-Body-Pufferhärtung meldete einen Fehler ausschließlich in der statischen Windows-Testsuche: Nach Umstellung der HttpClient-Aufrufe auf mehrzeilige Argumente suchte die Testassertion noch nach den alten einzeiligen Quellstrings.
 - Der Produktionscode und seine Syntaxprüfung blieben davon unberührt. Die Testsuche verwendet nun die Methodeneinstiege `$client.GetAsync(` und `$client.SendAsync(`; zusätzlich verlangt sie genau zwei `ResponseHeadersRead`-Optionen und verbietet Body-Lese-/Pufferwege innerhalb des Auth-Probes.
