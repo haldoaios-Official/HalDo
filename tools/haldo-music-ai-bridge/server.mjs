@@ -420,10 +420,29 @@ export function createHalDoMusicBridgeServer(options = {}) {
         signal: controller.signal,
         redirect: 'error'
       });
-      let payload = {};
-      try { payload = await response.json(); } catch {}
-      if (!response.ok || (payload && payload.error) ||
-          (payload && payload.code !== undefined && Number(payload.code) !== 200)) {
+      if (!response.ok) {
+        try { if (response.body) await response.body.cancel(); } catch {}
+        throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+      }
+      const initContentType = safeString(response.headers && response.headers.get('content-type'), 160).toLowerCase();
+      if (!initContentType.includes('application/json') && !initContentType.includes('+json')) {
+        try { if (response.body) await response.body.cancel(); } catch {}
+        throw Object.assign(new Error('acestep_lm_initialization_content_type_invalid'), { status: 502 });
+      }
+      const initResponseText = await readBoundedResponseText(
+        response,
+        MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+        'acestep_lm_initialization_response_too_large',
+        'acestep_lm_initialization_response_stream_unavailable'
+      );
+      let payload;
+      try {
+        payload = JSON.parse(initResponseText);
+      } catch {
+        throw Object.assign(new Error('acestep_lm_initialization_invalid_json'), { status: 502 });
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+          payload.error || (payload.code !== undefined && Number(payload.code) !== 200)) {
         throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
       }
       const verified = await health();
