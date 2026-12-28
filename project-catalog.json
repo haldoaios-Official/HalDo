@@ -7626,14 +7626,14 @@
       "type": "Diagnose-Skript",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 30422
+      "size": 32960
     },
     {
       "path": "scripts/test-haldo-acestep-local-environment.mjs",
       "type": "Regressionstest",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 26422
+      "size": 31411
     }
   ]
 }

@@ -284,7 +284,7 @@ try {
     stat: (...args) => fs.stat(...args),
     readFile: (...args) => fs.readFile(...args),
     realpath: async filePath => path.resolve(filePath) === path.resolve(internalWeightPath)
-      ? internalBlobPath : fs.realpath(filePath),
+      ? fs.realpath(internalBlobPath) : fs.realpath(filePath),
     readdir: (...args) => fs.readdir(...args)
   };
   const internalCacheScan = await scanCheckpointDirectory(internalCacheRoot, { fsApi:internalCacheFs });
