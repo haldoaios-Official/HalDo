@@ -1341,3 +1341,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine zusätzliche Regression simuliert eine chunked HTTP-503-Fehlerantwort mit mehr als 64 KiB und prüft den Body-Abbruch sowie den sicheren Diagnosecode. Der Testzähler und die Bridge-README / der Musikstudio-Masterplan wurden auf **24 Szenarien** aktualisiert.
 - Die Pflicht-CI für den synchronisierten Folge-Commit muss diese Änderung noch für den exakten Head bestätigen. Ein erfolgreicher Mock-/Vertragstest wäre kein echter ACE-Step-Modelllauf.
 - Keine echte Modellinferenz, kein Songauftrag an einen externen Anbieter, kein GPU-Pod und keine Zahlung wurden durch diese Änderung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Content-Length-Schnellabbruch für Audio-Providerfehler regressionsgeprüft – 28.12.2026
+
+- Die bestehende 64-KiB-Regression prüfte bereits den Abbruch eines chunked Provider-Fehlerstreams, sobald die tatsächlich gelesenen Bytes das Limit überschreiten.
+- Ein zusätzlicher Test deckt jetzt den frühen Abbruch ab: Wenn `Content-Length` bereits mehr als 64 KiB meldet, wird der Provider-Fehlerkörper vor dem ersten `getReader()`-Aufruf abgebrochen. Der Test stellt zusätzlich sicher, dass weder `response.json()` noch ein Stream-Read ausgeführt wird und nur der sichere HTTP-Fallbackcode übrig bleibt.
+- Die lokale Generierungsregression umfasst jetzt **25/25 Szenarien**. README und Musikstudio-Masterplan verwenden dieselbe Zahl.
+- Project Catalog wird bytegenau synchronisiert; anschließend müssen alle sieben Pflicht-Workflows für den neuen exakten Commit erneut bestehen.
+- Keine echte ACE-Step-Inferenz, kein Remote-GPU-Auftrag, keine Bereitstellung und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
