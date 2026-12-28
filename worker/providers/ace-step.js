@@ -446,7 +446,9 @@ async function parseProviderJson(response, maxBytes) {
   } catch (error) {
     if (error && (
       error.code === "ace_step_json_response_too_large" ||
-      error.code === "ace_step_json_response_stream_unavailable"
+      error.code === "ace_step_json_response_stream_unavailable" ||
+      error.code === "ace_step_request_aborted" ||
+      error.name === "AbortError"
     )) {
       throw error;
     }
