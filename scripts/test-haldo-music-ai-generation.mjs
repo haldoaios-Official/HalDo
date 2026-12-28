@@ -568,6 +568,75 @@ try {
   assert.equal(JSON.stringify(declaredProviderError).includes('secret'), false);
   console.log('PASS Provider-Fehler mit Content-Length über 64 KiB werden vor dem ersten Stream-Read abgebrochen; JSON-Parser bleibt ungenutzt.');
 
+  for (const [label, expectedCode, responseHeaders] of [
+    ['content-type', 'audio_content_type_invalid', {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': origin,
+      'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+      'X-HalDo-Audio-Duration': '30'
+    }],
+    ['origin', 'audio_origin_header_mismatch', {
+      'Content-Type': 'audio/mpeg',
+      'Access-Control-Allow-Origin': 'https://wrong.example',
+      'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+      'X-HalDo-Audio-Duration': '30'
+    }],
+    ['provider', 'audio_provider_header_invalid', {
+      'Content-Type': 'audio/mpeg',
+      'Access-Control-Allow-Origin': origin,
+      'X-HalDo-Audio-Provider': 'Unknown Provider',
+      'X-HalDo-Audio-Duration': '30'
+    }],
+    ['duration', 'audio_duration_header_invalid', {
+      'Content-Type': 'audio/mpeg',
+      'Access-Control-Allow-Origin': origin,
+      'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+      'X-HalDo-Audio-Duration': 'not-a-duration'
+    }]
+  ]) {
+    let bodyCancelled = false;
+    let readerCalls = 0;
+    let arrayBufferCalls = 0;
+    const rejectedHeaderFetch = async (input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input.url);
+      if (url.pathname === '/api/music/songs') {
+        return {
+          status: 200,
+          ok: true,
+          headers: new Headers(responseHeaders),
+          body: {
+            cancel: async () => { bodyCancelled = true; },
+            getReader: () => {
+              readerCalls += 1;
+              return {
+                read: async () => ({ done: true }),
+                cancel: async () => {},
+                releaseLock: () => {}
+              };
+            }
+          },
+          arrayBuffer: async () => {
+            arrayBufferCalls += 1;
+            return new ArrayBuffer(0);
+          }
+        };
+      }
+      return fetch(input, init);
+    };
+    const rejectedHeader = await runGenerationSmokeTest(options({
+      confirmGeneration: true,
+      outputPath: path.join(tempRoot, 'rejected-header-' + label + '.mp3'),
+      fetchImpl: rejectedHeaderFetch
+    }));
+    assert.equal(rejectedHeader.exitCode, 1, label);
+    assert.equal(rejectedHeader.stage, 'response', label);
+    assert.equal(rejectedHeader.code, expectedCode, label);
+    assert.equal(bodyCancelled, true, label);
+    assert.equal(readerCalls, 0, label);
+    assert.equal(arrayBufferCalls, 0, label);
+  }
+  console.log('PASS Ungültige Audio-Header (MIME, Origin, Provider, Dauer) brechen den Response-Body vor jedem Read ab.');
+
   assert.deepEqual(parseArguments(['--confirm-generation', '--duration-seconds', '45', '--overwrite']), {
     help: false,
     confirmGeneration: true,
@@ -582,7 +651,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 25/25 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 29/29 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
