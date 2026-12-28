@@ -1282,3 +1282,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Neuester vom Nutzer ausgeführter Check: `C:\AI\ACE-Step-1.5` gefunden; Python 3.12.10; PyTorch 2.7.1+cpu; `acestep/api_server.py` auffindbar; keine erkannten Checkpoint-Gewichte; 1,96 GiB freier von 7,85 GiB RAM.
 - Während dieses Berichts war die HalDo-Bridge auf `127.0.0.1:8787` erreichbar und die ACE-Step-API auf `127.0.0.1:8001` nicht erreichbar. Anschließend schloss der Nutzer beide CMD-Fenster; ein erneuter Portmesswert nach dem Schließen wurde nicht behauptet.
 - Weiterhin kein Modellstart, Download, Songauftrag oder API-Key-Zugriff. Wegen fehlender Modellgewichte und des knappen freien RAMs bleibt lokale Inferenz gesperrt.
+
+
+## Gezielte Windows-Modellsuche abgeschlossen – 28.12.2026
+
+- Der Nutzer führte die aktuelle Read-only-Diagnose aus PR #406 mit explizitem ACE-Step-Projektroot aus. Python 3.12.10, PyTorch 2.7.1+cpu, ACE-Step-API-Code vorhanden; der konfigurierte DiT-Checkpoint `acestep-v15-turbo` wurde nicht gefunden.
+- Die zusätzliche rekursive PowerShell-Suche unter `C:\\AI` prüfte 90 Verzeichnisse, erreichte das Suchlimit von 30.000 Verzeichnissen nicht, meldete 0 nicht lesbare Stellen und fand weder einen bekannten ACE-Step-DiT-Modellordner noch eine unterstützte DiT-Gewichtsdatei. Bewusst ausgenommen waren unter anderem `.venv`, `site-packages`, `node_modules` und `.git`.
+- Zusammen mit den zuvor direkt geprüften Standardpfaden `C:\\AI\\ACE-Step-1.5\\checkpoints`, `%USERPROFILE%\\.cache\\ace-step\\checkpoints` und dem spezifischen ACE-Step-Hugging-Face-Cache liegt kein lokaler DiT-Checkpoint-Nachweis vor. Die frühere breite Scan-Variante über `C:\\AI` war abgeschnitten; die gezielte Suche ist die maßgebliche ergänzende Prüfung.
+- Letzte RAM-Messung: 2,13 GiB frei von 7,85 GiB; PyTorch ist CPU-only. Kein lokaler Modellstart oder Download; beide Dienste waren bei der Messung geschlossen. Lokale Musikgenerierung bleibt auf diesem Gerät gesperrt.
+- Der Remote-GPU-Pfad über HTTPS ist im Repository vorbereitet, aber kein Anbieter wurde ausgewählt oder bereitgestellt. Kein Pod/Server, Secret, Guthaben oder Kosten wurden angelegt. Eine spätere Bereitstellung benötigt eine ausdrückliche Freigabe und eine aktuelle Prüfung der Anbieterpreise, Datenschutz- und Sicherheitsbedingungen.
+- Die Nutzerdiagnose wurde nicht als echter Audio-/Inferenznachweis gewertet. Weiterhin erforderlich für eine Freigabe: geladener DiT-Healthcheck, explizit bestätigter echter Instrumentalauftrag, MP3-Ergebnis, vollständiger FFmpeg-Decode, FFprobe-Dauerkontrolle und manuelles Hören.
