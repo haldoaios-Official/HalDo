@@ -75,8 +75,8 @@ Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Pytho
 Der offizielle ACE-Step-Pfad `ACESTEP_CHECKPOINTS_DIR` wird zusätzlich berücksichtigt. Du kannst einen abweichenden Ordner auch direkt angeben:
 
 ```bat
-set ACESTEP_CHECKPOINTS_DIR=D:\\HalDo-Modelle
-node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\\AI\\ACE-Step-1.5" --checkpoint-dir "%ACESTEP_CHECKPOINTS_DIR%" --json
+set ACESTEP_CHECKPOINTS_DIR=D:\HalDo-Modelle
+node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --checkpoint-dir "%ACESTEP_CHECKPOINTS_DIR%" --json
 ```
 
 Der benutzerdefinierte Modellordner wird nur gelesen; vorhandene Dateien werden weder verschoben noch verändert.
