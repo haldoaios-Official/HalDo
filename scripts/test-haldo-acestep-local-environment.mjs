@@ -18,6 +18,7 @@ import {
 assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\Python\\python.exe']), {
   json: true,
   aceHome: 'C:\\AI\\ACE-Step 1.5',
+  projectRoot: '',
   python: 'C:\\Python\\python.exe',
   checkpointDirectory: '',
   help: false,
@@ -27,6 +28,8 @@ assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5',
 assert.equal(parseArguments(['--help']).help, true);
 const customCheckpointArgs = parseArguments(['--checkpoint-dir', 'D:\\HalDo Models']);
 assert.equal(customCheckpointArgs.checkpointDirectory, 'D:\\HalDo Models');
+const customProjectRootArgs = parseArguments(['--project-root', 'D:\\ACE-Step Runtime']);
+assert.equal(customProjectRootArgs.projectRoot, 'D:\\ACE-Step Runtime');
 const helpText = formatHelp();
 assert.match(helpText, /--backend <cuda\|rocm\|cpu>/);
 assert.match(helpText, /CPU-only-PyTorch ist nur bei Backend cpu zulässig/);
@@ -96,6 +99,14 @@ try {
   assert.equal(resolvedRoots[0], customCheckpointDirectory);
   assert.ok(resolvedRoots.includes(path.join(root, 'checkpoints')));
   assert.equal(new Set(resolvedRoots).size, resolvedRoots.length);
+  const alternateProjectRoot = path.join(root, 'official project root');
+  const projectRootCandidates = resolveCheckpointDirectories({
+    aceHome:root,
+    projectRoot:alternateProjectRoot,
+    userProfile:path.join(root, 'profile')
+  });
+  assert.ok(projectRootCandidates.includes(path.join(alternateProjectRoot, 'checkpoints')));
+  assert.ok(projectRootCandidates.includes(path.join(root, 'checkpoints')));
   const tildeRoots = resolveCheckpointDirectories({
     aceHome:root,
     userProfile:path.join(root, 'profile'),
@@ -424,6 +435,8 @@ try {
   assert.equal(report.safety.apiKeysReadOrPrinted, false);
   const text = formatReport(report);
   assert.match(text, /Kein Modellstart/);
+  assert.match(text, /Checkpoint-Suchpfade:/);
+  assert.match(text, /checkpoints/i);
   assert.doesNotMatch(text, /API_KEY|Bearer|synthetic-secret/i);
   console.log('PASS Report blocks a RAM-below-checkpoint warning and explicitly records that no model, download or secret was touched.');
 
