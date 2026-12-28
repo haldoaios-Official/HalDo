@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   buildLocalEnvironmentReport,
+  getPythonCompatibilityBlockers,
   formatHelp,
   formatReport,
   parseArguments,
@@ -25,6 +26,8 @@ assert.equal(parseArguments(['--help']).help, true);
 const helpText = formatHelp();
 assert.match(helpText, /--backend <cuda\|rocm\|cpu>/);
 assert.match(helpText, /CPU-only-PyTorch ist nur bei Backend cpu zulässig/);
+assert.match(helpText, /stabile Python-Version 3\\.11\\/3\\.12/);
+assert.match(helpText, /Windows ROCm 7\\.2 benötigt Python 3\\.12/);
 assert.match(helpText, /CUDA\/ROCm benötigen ein GPU-fähiges PyTorch-Build/);
 assert.match(helpText, /RAM-Vergleich ist nur eine Untergrenze/);
 assert.doesNotMatch(helpText, /blockiert .*CPU-only-PyTorch/);
@@ -119,9 +122,36 @@ try {
   assert.deepEqual(localReady.blockers, []);
   assert.ok(localReady.warnings.some(value => /GPU-VRAMs/.test(value)));
 
+  assert.deepEqual(getPythonCompatibilityBlockers(
+    { available:true, pythonVersion:'3.11.9' }, 'cpu', 'win32'
+  ), []);
+  assert.deepEqual(getPythonCompatibilityBlockers(
+    { available:true, pythonVersion:'3.12.0' }, 'rocm', 'win32'
+  ), []);
+  assert.ok(getPythonCompatibilityBlockers(
+    { available:true, pythonVersion:'3.11.9' }, 'rocm', 'win32'
+  ).some(value => /Windows verlangt Python 3.12/.test(value)));
+  for (const pythonVersion of ['3.10.14', '3.13.0', '3.12.0rc1', '']) {
+    assert.ok(getPythonCompatibilityBlockers(
+      { available:true, pythonVersion }, 'cpu', 'win32'
+    ).some(value => /stabile Python-Version 3.11 oder 3.12/.test(value)));
+  }
+  const unsupportedPython = evaluateLocalStartPreflight(preflightReport({
+    python: { ...cpuPython, pythonVersion:'3.13.0' }
+  }), 'cpu', 'win32');
+  assert.equal(unsupportedPython.ok, false);
+  assert.ok(unsupportedPython.blockers.some(value => /stabile Python-Version/.test(value)));
+  const unsupportedWindowsRocm = evaluateLocalStartPreflight(preflightReport({
+    python: { ...cpuPython, torchCpuBuild:false, torchVersion:'2.7.1+rocm', pythonVersion:'3.11.9' }
+  }), 'rocm', 'win32');
+  assert.equal(unsupportedWindowsRocm.ok, false);
+  assert.ok(unsupportedWindowsRocm.blockers.some(value => /Windows verlangt Python 3.12/.test(value)));
+
+
   const cpuPython = {
     available:true, torchInstalled:true, torchCpuBuild:true,
-    torchVersion:'2.7.1+cpu', aceStepApiAvailable:true, executable:'fixture-python'
+    pythonVersion:'3.12.0', torchVersion:'2.7.1+cpu',
+    aceStepApiAvailable:true, executable:'fixture-python'
   };
   const cpuOnly = evaluateLocalStartPreflight(preflightReport({ python: cpuPython }), 'cuda');
   assert.equal(cpuOnly.ok, false);
@@ -169,4 +199,5 @@ try {
   await fs.rm(root, { recursive: true, force: true });
 }
 
-console.log('HalDo local ACE-Step environment diagnostic: 5/5 test groups passed.');
+console.log('PASS Python compatibility gate: stable 3.11/3.12 only; Windows ROCm requires 3.12.');
+console.log('HalDo local ACE-Step environment diagnostic: 6/6 test groups passed.');

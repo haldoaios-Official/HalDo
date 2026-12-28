@@ -1144,3 +1144,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die neue formatHelp-Funktion steht jetzt auf Modulebene und kann regulär vom Regressionstest importiert werden; main ruft sie ausschließlich für --help auf.
 - Die CPU-/CUDA-/ROCm-Beschreibung bleibt inhaltlich unverändert. Diese Korrektur betrifft die JavaScript-Modulstruktur.
 - Der vorherige Commit wird nicht als CI-bestanden gewertet; maßgeblich sind die Prüfungen des neuen exakten PR-Heads.
+
+## Python-/Backend-Kompatibilität vor lokalem Start fail-closed geprüft – 28.12.2026
+
+- Die Nur-Lese-Vorprüfung verlangt jetzt eine stabile Python-Version 3.11 oder 3.12, bevor ein lokaler Modellstart freigegeben werden kann.
+- Unter Windows verlangt der offizielle ACE-Step-ROCm-7.2-Pfad ausdrücklich Python 3.12; Windows-ROCm mit Python 3.11 wird deshalb gesperrt.
+- CUDA und CPU können mit stabilen Python-Versionen 3.11 oder 3.12 weiter geprüft werden. Der vorhandene Backend-/PyTorch-Abgleich, die Checkpoint- und RAM-Sperren bleiben aktiv.
+- Regressionen decken Python 3.10, 3.13, eine Pre-Release-Version, die zulässigen 3.11-/3.12-Fälle sowie den Windows-ROCm-Sonderfall ab.
+- Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Requirements und AMD/ROCm Windows 7.2).
+- Die Diagnose bleibt lokal/read-only; kein Modellstart, Download, Songauftrag oder externer Dienst wurde ausgelöst.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.

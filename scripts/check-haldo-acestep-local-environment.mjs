@@ -254,7 +254,23 @@ export function buildLocalEnvironmentReport(input) {
   };
 }
 
-export function evaluateLocalStartPreflight(report, backend) {
+export function getPythonCompatibilityBlockers(python, backend, platform = process.platform) {
+  if (!python?.available) return [];
+  const version = String(python.pythonVersion || '').trim();
+  const match = /^(\\d+)\\.(\\d+)\\.(\\d+)$/.exec(version);
+  const blockers = [];
+  if (!match || match[1] !== '3' || !['11', '12'].includes(match[2])) {
+    blockers.push('ACE-Step verlangt eine stabile Python-Version 3.11 oder 3.12; erkannt: ' + (version || 'unbekannt') + '.');
+    return blockers;
+  }
+  if (String(backend || '').toLowerCase() === 'rocm' &&
+      platform === 'win32' && match[2] !== '12') {
+    blockers.push('ACE-Step ROCm 7.2 unter Windows verlangt Python 3.12; erkannt: ' + version + '.');
+  }
+  return blockers;
+}
+
+export function evaluateLocalStartPreflight(report, backend, platform = process.platform) {
   const selectedBackend = String(backend || '').trim().toLowerCase();
   const python = report?.aceStep?.python || {};
   const blockers = [];
@@ -268,6 +284,7 @@ export function evaluateLocalStartPreflight(report, backend) {
   if (!python.available || !python.torchInstalled) {
     blockers.push('PyTorch-Metadaten konnten in der ACE-Step-Python-Umgebung nicht bestätigt werden.');
   }
+  blockers.push(...getPythonCompatibilityBlockers(python, selectedBackend, platform));
   if (selectedBackend === 'cpu' && !python.aceStepApiAvailable) {
     blockers.push('Der CPU-Starter benötigt ACE_STEP_HOME\\acestep\\api_server.py; die lokale ACE-Step-API-Datei wurde nicht gefunden.');
   }
@@ -370,8 +387,9 @@ export function formatHelp() {
     '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> --local-start-preflight --backend <cuda|rocm|cpu>',
     '',
     'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
-    'Der lokale Start-Vorabcheck verlangt Python/PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
-    'CPU-only-PyTorch ist nur bei Backend cpu zulässig; CUDA/ROCm benötigen ein GPU-fähiges PyTorch-Build.',
+    'Der lokale Start-Vorabcheck verlangt stabile Python-Version 3.11/3.12, PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
+    'Windows ROCm 7.2 benötigt Python 3.12; CPU-only-PyTorch ist nur bei Backend cpu zulässig.',
+    'CUDA/ROCm benötigen ein GPU-fähiges PyTorch-Build.',
     'Der RAM-Vergleich ist nur eine Untergrenze und garantiert keine erfolgreiche Modellinferenz.',
     'Startet weder ACE-Step noch ein Modell. Es wird kein Download, Songauftrag oder externer Netzwerkzugriff ausgeführt.',
     'API-Schlüssel werden nicht gelesen oder ausgegeben.',
