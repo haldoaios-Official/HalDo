@@ -1318,3 +1318,6 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Automatische HTTP-Redirects sind für den Probe-Client deaktiviert; der Schlüssel wird nur an die zuvor geprüfte HTTPS-Origin gesendet. Antworttexte werden nicht gelesen oder protokolliert. Verbindungsfehler, offener Endpoint, abgelehnter Schlüssel oder Redirect führen fail-closed zum Abbruch, bevor die lokale Bridge startet.
 - Der Aufruf erfolgt ausschließlich im tatsächlichen Startzweig. `-ValidateOnly` bleibt ein lokaler Konfigurationscheck ohne Remote-Netzwerkanfrage. Der Smoke-Test ergänzt statische Vertragsprüfungen für Reihenfolge, 401/403-Anonym-Sperre, Bearer-200, Redirect-Sperre und Bridge-Startreihenfolge.
 - Es wurde kein Remote-Server kontaktiert, kein Schlüssel verwendet, keine Instanz provisioniert und keine Zahlung ausgelöst. Die Änderung ist durch Windows-CI zu prüfen; eine reale Remote-Verbindung und Modellinferenz bleiben offen.
+
+
+- Zusätzliche Secret-Redaction-Nachkorrektur: leere Schlüssel und Schlüssel mit CR/LF werden vor dem HTTP-Header-Aufbau abgewiesen. Fehler beim Erstellen des Bearer-Headers werden durch eine feste, schlüsselneutrale Meldung ersetzt; der ursprüngliche .NET-Fehlertext wird nicht ausgegeben. Die Windows-Vertragsprüfung deckt diese fail-closed-Quelleigenschaften ab.
