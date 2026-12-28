@@ -43,6 +43,8 @@ let lyricsApiKeySeen = false;
 let lyricsRequestCount = 0;
 let lyricsDelayMs = 0;
 let lyricsShouldFailNext = false;
+let lyricsResponseMode = 'valid';
+const MAX_TEST_LYRICS_RESPONSE_BYTES = 512 * 1024;
 
 const aceServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
@@ -158,6 +160,25 @@ const lyricsServer = http.createServer(async (request, response) => {
     if (lyricsShouldFailNext) {
       lyricsShouldFailNext = false;
       return json(response, { error: 'synthetic_provider_failure' }, 500);
+    }
+    if (lyricsResponseMode === 'oversized-content-length') {
+      const payload = JSON.stringify({
+        choices: [{ message: { content: 'x'.repeat(MAX_TEST_LYRICS_RESPONSE_BYTES + 1) } }]
+      });
+      response.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Content-Length': String(Buffer.byteLength(payload))
+      });
+      response.end(payload);
+      return;
+    }
+    if (lyricsResponseMode === 'oversized-stream') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.write('{"choices":[{"message":{"content":"');
+      const chunk = 'x'.repeat(64 * 1024);
+      for (let index = 0; index < 9; index += 1) response.write(chunk);
+      response.end('"}}]}');
+      return;
     }
     return json(response, {
       choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
@@ -383,6 +404,31 @@ try {
   assert.equal(retryLyricsResponse.status, 200);
   assert.match((await retryLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
   pass('Ein Lyrics-Providerfehler gibt den Slot frei; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
+
+  // Declared and streamed oversized upstream replies must both be rejected.
+  // The rejection is generic and the single-request slot must be released.
+  for (const mode of ['oversized-content-length', 'oversized-stream']) {
+    lyricsResponseMode = mode;
+    const oversizedLyrics = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein Lied mit begrenzter Providerantwort' })
+    });
+    assert.equal(oversizedLyrics.status, 502);
+    assert.deepEqual(await oversizedLyrics.json(), {
+      ok: false,
+      code: 'lyrics_provider_response_too_large'
+    });
+    lyricsResponseMode = 'valid';
+    const retryAfterOversize = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Erneuter Versuch nach zu großer Antwort' })
+    });
+    assert.equal(retryAfterOversize.status, 200);
+    assert.match((await retryAfterOversize.json()).lyrics, /Ein neues Lied beginnt/);
+    pass('Lyrics-Antworten über 512 KiB (' + mode + ') werden vor JSON-Parsing begrenzt; Retry bleibt nach Fehler möglich.');
+  }
 
   aceLlmInitialized = false;
   const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });

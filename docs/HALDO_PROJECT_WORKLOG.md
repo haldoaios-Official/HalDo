@@ -1056,3 +1056,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Der Masterplan enthielt nach Abschnitt 14 einen später eingefügten Abschnitt mit der Nummer 12. Die Nummer wurde entfernt und durch die klare Kennzeichnung `Nachtrag` ersetzt; der Inhalt blieb erhalten.
 - Der abschließende Opt-in-Audioabschnitt wurde an den aktuellen Smoke-Test angepasst: FFprobe-Dauer wird gegen Providerangabe und angeforderte Songlänge geprüft; die CLI zeigt angeforderte und dekodierte Dauer separat; 20 lokale Regression-Szenarien.
 - Masterplan und Worklog wurden im Project Catalog bytegenau synchronisiert. Die Korrektur ändert keine produktive Musikgenerierungslogik.
+### Lokaler Lyrics-Proxy begrenzt Provider-Antworten vor dem JSON-Parsing – 28.12.2026
+
+- Der optionale Lyrics-Proxy begrenzte den übernommenen Liedtext bisher erst nach `response.json()`. Ein fehlerhafter oder falsch konfigurierter OpenAI-kompatibler Dienst konnte dadurch eine sehr große Antwort vollständig in den Speicher laden, bevor HalDo den Text auf 30.000 Zeichen kürzte.
+- Die Bridge begrenzt die Upstream-Antwort jetzt bereits beim Lesen auf **512 KiB**. Sie prüft zuerst einen vorhandenen `Content-Length`-Header und begrenzt zusätzlich den tatsächlich gelesenen Stream, falls der Header fehlt oder zu klein ist. Bei Überschreitung wird der Body abgebrochen und `lyrics_provider_response_too_large` zurückgegeben. Ungültiges JSON erhält den stabilen Fehlercode `lyrics_provider_response_invalid_json`.
+- Der Provider-Request bittet explizit um `application/json`. Der API-Schlüssel bleibt ausschließlich serverseitig; Antwortinhalte und Providerfehlerdetails werden nicht zurückgegeben.
+- Zwei Regressionen decken sowohl einen zu großen deklarierten `Content-Length`-Wert als auch einen zu großen gestreamten Body ab. Beide erwarten HTTP 502 mit stabilem Fehlercode und prüfen, dass der nächste Auftrag nach dem Fehler wieder möglich ist.
+- Die 512-KiB-Grenze bezieht sich auf die komplette JSON-Antwort, nicht nur den Liedtext. Der bereits vorhandene Liedtext-Cap von 30.000 Zeichen bleibt bestehen.
+- Diese Änderung betrifft nur den optionalen Lyrics-Proxy und erzeugt weder Audio noch einen ACE-Step-Songauftrag.

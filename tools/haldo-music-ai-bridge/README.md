@@ -255,7 +255,7 @@ set HALDO_LYRICS_BASE_URL=http://127.0.0.1:11434/v1
 set HALDO_LYRICS_MODEL=DEIN_LOKALES_TEXTMODELL
 ```
 
-Optional `HALDO_LYRICS_API_KEY` nur als lokale Umgebungsvariable setzen, wenn dein Lyrics-Endpunkt einen Schlüssel verlangt. Bei einem OpenAI-kompatiblen externen HTTPS-Endpunkt werden Songidee und gewählte Textparameter an diesen Anbieter übertragen. Vor der Nutzung dessen Datenschutz- und Nutzungsbedingungen prüfen. Ohne konfigurierten Lyrics-Dienst bleibt die Schaltfläche für neue KI-Lyrics deaktiviert; eigene Lyrics können weiterhin direkt eingegeben werden.
+Optional `HALDO_LYRICS_API_KEY` nur als lokale Umgebungsvariable setzen, wenn dein Lyrics-Endpunkt einen Schlüssel verlangt. Bei einem OpenAI-kompatiblen externen HTTPS-Endpunkt werden Songidee und gewählte Textparameter an diesen Anbieter übertragen. Vor der Nutzung dessen Datenschutz- und Nutzungsbedingungen prüfen. Die komplette JSON-Antwort wird vor dem Parsing auf maximal **512 KiB** begrenzt; sowohl ein zu großer deklarierter `Content-Length`-Wert als auch ein übergroßer gestreamter Body werden abgewiesen. Erst danach wird der enthaltene Liedtext auf maximal 30.000 Zeichen gekürzt. Ohne konfigurierten Lyrics-Dienst bleibt die Schaltfläche für neue KI-Lyrics deaktiviert; eigene Lyrics können weiterhin direkt eingegeben werden.
 
 ## Sicherheitsgrenzen
 
