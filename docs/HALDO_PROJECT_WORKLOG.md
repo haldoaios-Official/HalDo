@@ -1122,3 +1122,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die drei Provider-Metadaten-Endpunkte verwenden denselben begrenzten Reader: vorhandenes `Content-Length` wird vor dem Lesen kontrolliert, tatsächlich gelesene Bytes werden zusätzlich gezählt; nicht-streambare Antworten werden fail-closed abgewiesen.
 - PR #406 bleibt offen und ungemergt. Der exakte Vergleich mit `main` weist 150 Commits voraus und 0 zurück aus. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`.
 - Die Freigabe erfordert weiterhin einen echten `--confirm-generation`-Lauf gegen ein tatsächlich geladenes Modell, eine MP3-Datei, vollständigen FFmpeg-Decode, FFprobe-Dauerabgleich und manuelle Hörprüfung.
+
+### Provider-Metadaten: Streamgrenze ohne Content-Length regressionsgesichert – 28.12.2026
+
+- Die drei 512-KiB-Metadaten-Endpunkte hatten bereits Regressionen für einen zu großen deklarierten `Content-Length`-Wert. Ergänzend simuliert die Bridge-Suite jetzt für ACE-Step `/health`, ACE-Step `/v1/models` und Lyrics `/models` jeweils einen chunked/gestreamten Antwortkörper ohne `Content-Length`.
+- Jede Antwort überschreitet die Grenze tatsächlich durch gestreamte 64-KiB-Chunks. Der Test erwartet, dass nur der betroffene Provider auf nicht bereit fällt, während der unabhängige Provider verfügbar bleibt.
+- Damit ist auch die zweite Schutzstufe – Zählung tatsächlich gelesener Bytes bei fehlendem Größenheader – für alle drei Metadatenwege explizit abgedeckt. Die Produktionslogik wurde nicht geändert.
+- README, Worklog und Project Catalog werden gemeinsam synchronisiert. Die Regression verwendet ausschließlich lokale Mock-Server; kein externer Provider, kein Modellstart und kein Songauftrag werden ausgelöst.

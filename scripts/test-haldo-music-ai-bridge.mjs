@@ -48,6 +48,9 @@ const MAX_TEST_LYRICS_RESPONSE_BYTES = 512 * 1024;
 let oversizedAceHealthMetadata = false;
 let oversizedAceModelsMetadata = false;
 let oversizedLyricsModelsMetadata = false;
+let streamedOversizedAceHealthMetadata = false;
+let streamedOversizedAceModelsMetadata = false;
+let streamedOversizedLyricsModelsMetadata = false;
 
 function sendOversizedMetadataResponse(response) {
   const payload = JSON.stringify({
@@ -58,6 +61,16 @@ function sendOversizedMetadataResponse(response) {
     'Content-Length': String(Buffer.byteLength(payload))
   });
   response.end(payload);
+}
+
+function sendStreamedOversizedMetadataResponse(response) {
+  // Deliberately omit Content-Length so the bridge must enforce the
+  // 512-KiB boundary by counting bytes while consuming the stream.
+  response.writeHead(200, { 'Content-Type': 'application/json' });
+  response.write('{"data":{"padding":"');
+  const chunk = 'x'.repeat(64 * 1024);
+  for (let index = 0; index < 9; index += 1) response.write(chunk);
+  response.end('"}}');
 }
 let simulateUnstreamableLyricsResponse = false;
 let unstreamableArrayBufferCalled = false;
@@ -86,6 +99,7 @@ const aceServer = http.createServer(async (request, response) => {
   if (request.headers.authorization === 'Bearer ace-test-key') aceApiKeySeen = true;
 
   if (url.pathname === '/health' && request.method === 'GET') {
+    if (streamedOversizedAceHealthMetadata) return sendStreamedOversizedMetadataResponse(response);
     if (oversizedAceHealthMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
@@ -101,6 +115,7 @@ const aceServer = http.createServer(async (request, response) => {
     });
   }
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (streamedOversizedAceModelsMetadata) return sendStreamedOversizedMetadataResponse(response);
     if (oversizedAceModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
@@ -184,6 +199,7 @@ const lyricsServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
   if (request.headers.authorization === 'Bearer lyrics-test-key') lyricsApiKeySeen = true;
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (streamedOversizedLyricsModelsMetadata) return sendStreamedOversizedMetadataResponse(response);
     if (oversizedLyricsModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, { data: [{ id: 'haldo-test-writer' }] });
   }
@@ -356,6 +372,36 @@ try {
   assert.equal(oversizedLyricsModels.lyricsModelStatus, 'model_list_unavailable');
   oversizedLyricsModelsMetadata = false;
   pass('Lyrics-/models-Metadaten über 512 KiB werden abgewiesen, während das geladene ACE-Step-Audiomodell bereit bleibt.');
+
+  streamedOversizedAceHealthMetadata = true;
+  const streamedOversizedAceHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedAceHealthResponse.status, 200);
+  const streamedOversizedAceHealth = await streamedOversizedAceHealthResponse.json();
+  assert.equal(streamedOversizedAceHealth.audioReady, false);
+  assert.equal(streamedOversizedAceHealth.lyricsReady, true);
+  assert.equal(streamedOversizedAceHealth.aceStep, null);
+  streamedOversizedAceHealthMetadata = false;
+  pass('ACE-Step /health-Metadaten über 512 KiB ohne Content-Length werden beim Stream-Lesen abgebrochen; Lyrics bleiben verfügbar.');
+
+  streamedOversizedAceModelsMetadata = true;
+  const streamedOversizedAceModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedAceModelsResponse.status, 200);
+  const streamedOversizedAceModels = await streamedOversizedAceModelsResponse.json();
+  assert.equal(streamedOversizedAceModels.audioReady, false);
+  assert.equal(streamedOversizedAceModels.lyricsReady, true);
+  assert.equal(streamedOversizedAceModels.aceStep.modelStatus, 'model_list_unavailable');
+  streamedOversizedAceModelsMetadata = false;
+  pass('ACE-Step /v1/models-Metadaten über 512 KiB ohne Content-Length werden fail-closed abgewiesen; Lyrics bleiben verfügbar.');
+
+  streamedOversizedLyricsModelsMetadata = true;
+  const streamedOversizedLyricsModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedLyricsModelsResponse.status, 200);
+  const streamedOversizedLyricsModels = await streamedOversizedLyricsModelsResponse.json();
+  assert.equal(streamedOversizedLyricsModels.audioReady, true);
+  assert.equal(streamedOversizedLyricsModels.lyricsReady, false);
+  assert.equal(streamedOversizedLyricsModels.lyricsModelStatus, 'model_list_unavailable');
+  streamedOversizedLyricsModelsMetadata = false;
+  pass('Lyrics-/models-Metadaten über 512 KiB ohne Content-Length werden beim Stream-Lesen abgebrochen; ACE-Step-Audio bleibt bereit.');
 
   aceModelIsLoaded = false;
   const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
