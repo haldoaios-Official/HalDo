@@ -43,6 +43,27 @@ const launcherSource = readFileSync(launcher, 'utf8');
 assert.match(launcherSource, /\$bridgePort\s*=\s*8787/);
 console.log('PASS: Standardport 8787 ist als lokaler Standard im Starter festgelegt.');
 
+const authProbeStart = launcherSource.indexOf('function Test-RemoteAceStepApiAuthentication');
+const anonymousProbe = launcherSource.indexOf('$client.GetAsync($probeUri)', authProbeStart);
+const anonymousGate = launcherSource.indexOf('$unauthorizedStatus -ne 401 -and $unauthorizedStatus -ne 403', authProbeStart);
+const bearerHeader = launcherSource.indexOf("AuthenticationHeaderValue]::new('Bearer', $ApiKey)", authProbeStart);
+const authenticatedProbe = launcherSource.indexOf('$client.SendAsync($request)', authProbeStart);
+const authenticatedGate = launcherSource.indexOf('$authorizedStatus -ne 200', authProbeStart);
+const authProbeCall = launcherSource.indexOf('Test-RemoteAceStepApiAuthentication -Origin $origin -ApiKey $apiKey');
+const bridgeStart = launcherSource.indexOf('& $nodePath $bridgeEntry');
+assert.ok(authProbeStart >= 0, 'Remote launcher must define the API-authentication preflight.');
+assert.ok(anonymousProbe > authProbeStart && anonymousGate > anonymousProbe,
+  'The remote /v1/models endpoint must reject a request without credentials first.');
+assert.ok(bearerHeader > anonymousGate && authenticatedProbe > bearerHeader && authenticatedGate > authenticatedProbe,
+  'The bearer key may only be sent after anonymous access has been rejected, and must be accepted with HTTP 200.');
+assert.match(launcherSource, /AllowAutoRedirect\s*=\s*\$false/,
+  'Authenticated probes must not forward a bearer token through redirects.');
+assert.ok(authProbeCall > 0 && bridgeStart > authProbeCall,
+  'Remote authentication must be verified before the local bridge starts.');
+assert.match(launcherSource, /Remote-ACE-Step erzwingt auf \/v1\/models keinen nachweisbaren API-Schlüsselschutz/,
+  'An API endpoint without enforced key authentication must fail closed.');
+console.log('PASS: Remote-API muss anonym 401/403 liefern, den Bearer-Key mit 200 akzeptieren und Redirects werden nicht verfolgt.');
+
 const valid = run({
   HALDO_NODE_EXE: process.execPath,
   ACE_STEP_API_URL: 'https://music-gpu.example.net',
@@ -116,4 +137,4 @@ assert.match(combined(missingKey), /ACE_STEP_API_KEY/i);
 assert.doesNotMatch(combined(missingKey), new RegExp(secret, 'u'));
 console.log('PASS: Remote-Konfiguration ohne serverseitigen API-Schlüssel wird fail-closed abgewiesen.');
 
-console.log('Remote ACE-Step Windows-Launcher: 7/7 Testgruppen bestanden (inklusive 3 ungültiger Portwerte).');
+console.log('Remote ACE-Step Windows-Launcher: 8/8 Testgruppen bestanden (inklusive Authentifizierungs-Vorabcheck und 3 ungültiger Portwerte).');
