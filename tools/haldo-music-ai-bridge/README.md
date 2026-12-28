@@ -261,7 +261,7 @@ Warte, bis das DiT-Modell im ACE-Step-Fenster tatsächlich geladen ist. Öffne a
 
 ## Gemeinsamer Provider-Adapter
 
-Die lokale Bridge implementiert keine zweite ACE-Step-Submit-/Poll-/Download-Logik. Sie verwendet denselben geprüften `worker/providers/ace-step.js`-Adapter wie der spätere Cloudflare-Worker-Queue-Consumer. Damit bleiben Sprach-/Instrument-Mapping, geschützte Kulturfreigaben, asynchrone Task-Zustände, Origin-Prüfung, MIME-/Dateisignatur und Größenlimits in einem gemeinsamen Providerkern. Die lokale Bridge ist nur ein Loopback-Transport und ein optionaler Lyrics-Proxy.
+Die lokale Bridge implementiert keine zweite ACE-Step-Submit-/Poll-/Download-Logik. Sie verwendet denselben geprüften `worker/providers/ace-step.js`-Adapter wie der spätere Cloudflare-Worker-Queue-Consumer. Damit bleiben Sprach-/Instrument-Mapping, geschützte Kulturfreigaben, asynchrone Task-Zustände, Origin-Prüfung, MIME-/Dateisignatur und Größenlimits in einem gemeinsamen Providerkern. Die lokale Bridge ist nur ein Loopback-Transport und ein optionaler Lyrics-Proxy. Der gemeinsame Adapter begrenzt jetzt auch die JSON-Antworten von `POST /release_task` und `POST /query_result` auf maximal **512 KiB**: `Content-Length` wird vorab geprüft und der tatsächlich gelesene Stream zusätzlich gezählt. Übergroße, nicht-streambare, fehlerhafte HTTP- und MIME-Antworten werden abgebrochen, bevor JSON geparst wird; der Adapter verwendet dafür kein unbeschränktes `response.json()`. Die gemeinsame Provider-Regression prüft diese Fälle und bleibt die maßgebliche Vertragsprüfung für lokale Bridge und Worker.
 
 ## KI-Lyrics
 
