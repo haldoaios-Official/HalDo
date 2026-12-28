@@ -1072,3 +1072,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine zusätzliche Regression simuliert genau diesen Antworttyp. Sie prüft den Body-Abbruch, bestätigt, dass `arrayBuffer()` nicht aufgerufen wird, und stellt die erfolgreiche Wiederholung eines folgenden Lyrics-Auftrags sicher.
 - Die normale Node.js-Fetch-Streamroute und die 512-KiB-Prüfung für `Content-Length` sowie gestreamte Bytes bleiben unverändert.
 - Keine Modellinferenz und kein Songauftrag wurden durch diese Änderung ausgelöst.
+
+### Ungültiges Lyrics-Provider-JSON ist regressionsgesichert – 28.12.2026
+
+- Die Bridge wies ungültige JSON-Antworten bereits mit HTTP 502 und `lyrics_provider_response_invalid_json` ab; für diesen Fehlerpfad fehlte jedoch ein eigener Regressionstest.
+- Der lokale Lyrics-Mock liefert jetzt zusätzlich absichtlich abgeschnittenes JSON. Der Test prüft den stabilen Fehlercode und anschließend einen erfolgreichen erneuten Lyrics-Auftrag.
+- README und Project Catalog wurden entsprechend aktualisiert. Der Test nutzt ausschließlich lokale Mock-Dienste und löst keine echte Modellinferenz oder einen Songauftrag aus.

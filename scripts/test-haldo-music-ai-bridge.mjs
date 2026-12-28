@@ -201,6 +201,11 @@ const lyricsServer = http.createServer(async (request, response) => {
       response.end('"}}]}');
       return;
     }
+    if (lyricsResponseMode === 'invalid-json') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end('{"choices":[{"message":');
+      return;
+    }
     return json(response, {
       choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
     });
@@ -451,6 +456,28 @@ try {
     assert.match((await retryAfterOversize.json()).lyrics, /Ein neues Lied beginnt/);
     pass('Lyrics-Antworten über 512 KiB (' + mode + ') werden vor JSON-Parsing begrenzt; Retry bleibt nach Fehler möglich.');
   }
+
+  // A provider returning malformed JSON must produce a stable error and release the retry slot.
+  lyricsResponseMode = 'invalid-json';
+  const invalidLyricsJson = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Ein Lied nach einer fehlerhaften JSON-Antwort erneut versuchen' })
+  });
+  assert.equal(invalidLyricsJson.status, 502);
+  assert.deepEqual(await invalidLyricsJson.json(), {
+    ok: false,
+    code: 'lyrics_provider_response_invalid_json'
+  });
+  lyricsResponseMode = 'valid';
+  const retryAfterInvalidJson = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Erneuter Versuch nach fehlerhaftem JSON' })
+  });
+  assert.equal(retryAfterInvalidJson.status, 200);
+  assert.match((await retryAfterInvalidJson.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Ungültiges Lyrics-Provider-JSON liefert HTTP 502 mit stabilem Fehlercode; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
 
   // A non-streaming provider body must fail closed instead of buffering via arrayBuffer().
   unstreamableArrayBufferCalled = false;
