@@ -1107,3 +1107,18 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - ACE-Step `/health`, ACE-Step `/v1/models` und der optionale Lyrics-Dienst `/models` laufen jetzt ebenfalls durch denselben Streaming-Reader mit 512-KiB-Grenze. `Content-Length` wird vor dem Lesen geprüft; tatsächlich gestreamte Bytes bleiben die zweite Grenze. Nicht-streambare Responses werden fail-closed abgewiesen.
 - Drei neue Mock-Regressionen simulieren übergroße deklarierte Antworten an allen drei Metadaten-Endpunkten. Sie prüfen, dass der betroffene Provider auf nicht bereit gesetzt wird, während der jeweils unabhängige Provider funktionsfähig bleibt.
 - Die Antwortinhalte werden vor dem JSON-Parsing begrenzt; echte Provider werden durch diese Regressionen nicht aufgerufen und es wird keine Modellinferenz oder ein Songauftrag ausgelöst.
+
+### Abschließender Pflicht-CI-Nachweis für Provider-Metadatenlimits – 28.12.2026
+
+- Für den exakten Produkt- und Teststand `19ceaa0ba22d8e5da8363de6f8dff688495329a3` sind alle sieben Pflicht-Workflows und alle sieben Jobs erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, null fehlgeschlagene und null übersprungene Schritte.
+- Media Studios: [Run 52275176380](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176380) – **30/30**; einschließlich der lokalen ACE-Step-/Lyrics-Bridge-Regression für die drei 512-KiB-Metadaten-Endpunkte.
+- App Inventory / A–Z / Project Catalog: [Run 52275176403](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176403) – **103/103**.
+- Experience System: [Run 52275176382](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176382) – **14/14**.
+- Shared Control Contract: [Run 52275176388](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176388) – **10/10**.
+- Visual Assets: [Run 52275176398](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176398) – **8/8**.
+- Windows Music AI Startup: [Run 52275176424](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176424) – **14/14**.
+- Cloudflare Worker Foundation: [Run 52275176471](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176471) – **18/18**.
+- Die CI belegt die lokalen Mock-/Provider-Verträge sowie Browser-, Windows-, Inventar- und Worker-Regressionen. Sie ist ausdrücklich **kein Nachweis echter ACE-Step-Modellinferenz**, einer tatsächlich gespeicherten MP3 oder einer Hörabnahme.
+- Die drei Provider-Metadaten-Endpunkte verwenden denselben begrenzten Reader: vorhandenes `Content-Length` wird vor dem Lesen kontrolliert, tatsächlich gelesene Bytes werden zusätzlich gezählt; nicht-streambare Antworten werden fail-closed abgewiesen.
+- PR #406 bleibt offen und ungemergt. Der exakte Vergleich mit `main` weist 150 Commits voraus und 0 zurück aus. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`.
+- Die Freigabe erfordert weiterhin einen echten `--confirm-generation`-Lauf gegen ein tatsächlich geladenes Modell, eine MP3-Datei, vollständigen FFmpeg-Decode, FFprobe-Dauerabgleich und manuelle Hörprüfung.
