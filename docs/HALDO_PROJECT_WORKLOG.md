@@ -1154,3 +1154,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Requirements und AMD/ROCm Windows 7.2).
 - Die Diagnose bleibt lokal/read-only; kein Modellstart, Download, Songauftrag oder externer Dienst wurde ausgelöst.
 - main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Regex-Escapes der Python-Versionsprüfung korrigiert – 28.12.2026
+
+- Die Versionsprüfung verwendet jetzt echte Ziffern-/Punkt-RegEx-Muster; doppelt maskierte Backslashes wurden beseitigt.
+- Die Hilfetext-Regression verwendet passende Regex-Escapes für die sichtbaren Versionsangaben.
+- Der vorherige Commit `e1f9625` wird bis zum vollständigen CI-Abschluss nicht als gültige Abnahme gewertet.

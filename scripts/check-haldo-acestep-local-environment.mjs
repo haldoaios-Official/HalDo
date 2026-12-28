@@ -257,7 +257,7 @@ export function buildLocalEnvironmentReport(input) {
 export function getPythonCompatibilityBlockers(python, backend, platform = process.platform) {
   if (!python?.available) return [];
   const version = String(python.pythonVersion || '').trim();
-  const match = /^(\\d+)\\.(\\d+)\\.(\\d+)$/.exec(version);
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   const blockers = [];
   if (!match || match[1] !== '3' || !['11', '12'].includes(match[2])) {
     blockers.push('ACE-Step verlangt eine stabile Python-Version 3.11 oder 3.12; erkannt: ' + (version || 'unbekannt') + '.');
