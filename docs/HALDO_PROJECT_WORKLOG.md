@@ -1269,3 +1269,16 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Media-Studios- und Windows-Workflows führen lokale Mock-/Vertrags- und Startregressionen aus. Sie starten kein echtes ACE-Step-DiT-Modell und erzeugen keinen realen Song.
 - Lokaler Windows-Nachweis bleibt unverändert: kein DiT-Checkpoint in den geprüften Pfaden, zuletzt 1,62 GB freier RAM. Der offizielle Turbo-DiT-Checkpoint ist 4,79 GB groß. Daher weiterhin kein Download und kein Modellstart auf Verdacht.
 - PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; keine Änderung an `main`.
+
+## ACE-Step-Projektwurzel im lokalen Checkpoint-Scan berücksichtigen – 28.12.2026
+
+- Abgleich mit dem aktuellen offiziellen `acestep/model_downloader.py`: ACE-Step löst den Modellordner über `ACESTEP_CHECKPOINTS_DIR` oder `<ACESTEP_PROJECT_ROOT bzw. aktuelle Projektwurzel>/checkpoints` auf. Der HalDo-Windows-Starter wechselt vor dem Serveraufruf in `ACE_STEP_HOME`.
+- Die HalDo-Nur-Lese-Diagnose scannt jetzt zusätzlich `ACESTEP_PROJECT_ROOT` bzw. die explizite Projektwurzel; `--project-root` kann einen abweichenden Pfad ohne Umgebungsänderung angeben. Bereits vorhandene ACE_STEP_HOME- und Benutzer-Cache-Suchpfade bleiben erhalten und werden dedupliziert.
+- Die normale Textausgabe zeigt jetzt jeden geprüften Checkpoint-Suchpfad sowie Vorhandensein, Dateizahl und Gesamtgröße. Dadurch ist ein Nullbefund nachvollziehbar, ohne den vollständigen JSON-Bericht anfordern zu müssen.
+- Regressionen prüfen die benutzerdefinierte ACE-Step-Projektwurzel, das CLI-Argument und die sichere Anzeige der Suchpfade. Die Diagnose bleibt lokal/read-only und liest keine API-Schlüssel, startet nichts und lädt keine Modellgewichte.
+
+## Windows-Nur-Lese-Befund aktualisiert – 28.12.2026
+
+- Neuester vom Nutzer ausgeführter Check: `C:\AI\ACE-Step-1.5` gefunden; Python 3.12.10; PyTorch 2.7.1+cpu; `acestep/api_server.py` auffindbar; keine erkannten Checkpoint-Gewichte; 1,96 GiB freier von 7,85 GiB RAM.
+- Während dieses Berichts war die HalDo-Bridge auf `127.0.0.1:8787` erreichbar und die ACE-Step-API auf `127.0.0.1:8001` nicht erreichbar. Anschließend schloss der Nutzer beide CMD-Fenster; ein erneuter Portmesswert nach dem Schließen wurde nicht behauptet.
+- Weiterhin kein Modellstart, Download, Songauftrag oder API-Key-Zugriff. Wegen fehlender Modellgewichte und des knappen freien RAMs bleibt lokale Inferenz gesperrt.
