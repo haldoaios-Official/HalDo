@@ -54,6 +54,12 @@ const bridgeStart = launcherSource.indexOf('& $nodePath $bridgeEntry');
 assert.ok(authProbeStart >= 0, 'Remote launcher must define the API-authentication preflight.');
 assert.ok(anonymousProbe > authProbeStart && anonymousGate > anonymousProbe,
   'The remote /v1/models endpoint must reject a request without credentials first.');
+assert.ok(launcherSource.includes("[System.Net.Http.HttpCompletionOption]::ResponseHeadersRead"),
+  'Both authentication probes must stop reading after response headers and must not buffer untrusted response bodies.');
+const authProbeSource = launcherSource.slice(authProbeStart, launcherSource.indexOf("\n}\n", authProbeStart));
+assert.doesNotMatch(authProbeSource, /ReadAsStringAsync|ReadAsByteArrayAsync|ReadAsStreamAsync|CopyToAsync|\.Content\b/,
+  'The status-only authentication probe must not read or buffer response bodies.');
+
 assert.ok(bearerHeader > anonymousGate && authenticatedProbe > bearerHeader && authenticatedGate > authenticatedProbe,
   'The bearer key may only be sent after anonymous access has been rejected, and must be accepted with HTTP 200.');
 assert.match(launcherSource, /AllowAutoRedirect\s*=\s*\$false/,
@@ -142,4 +148,4 @@ assert.match(combined(missingKey), /ACE_STEP_API_KEY/i);
 assert.doesNotMatch(combined(missingKey), new RegExp(secret, 'u'));
 console.log('PASS: Remote-Konfiguration ohne serverseitigen API-Schlüssel wird fail-closed abgewiesen.');
 
-console.log('Remote ACE-Step Windows-Launcher: 8/8 Testgruppen bestanden (inklusive Authentifizierungs-Vorabcheck und 3 ungültiger Portwerte).');
+console.log('Remote ACE-Step Windows-Launcher: 9/9 Testgruppen bestanden (inklusive Authentifizierungs-Vorabcheck, ResponseHeadersRead und 3 ungültiger Portwerte).');
