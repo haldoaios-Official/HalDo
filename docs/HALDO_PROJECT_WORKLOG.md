@@ -1309,3 +1309,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Media-Studios-Regressions belegen Mock-/Vertrags-, Decoder-, Browser- und Starterverhalten; sie erzeugen keinen echten ACE-Step-Song und belegen keine externe GPU-Inferenz. Für Freigabe bleiben ein tatsächlich geladener DiT-Healthcheck, expliziter echter Instrumentalauftrag, MP3-Ausgabe, FFmpeg-Vollständigkeitsdecode, FFprobe-Dauerabgleich und manuelle Hörprüfung erforderlich.
 - Der vorbereitete Remote-GPU-Pfad bleibt unprovisioniert. Weder Anbieter noch Instanz wurden ausgewählt, kein Secret gespeichert, kein Guthaben geladen und keine Kosten ausgelöst.
 - PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; kein Merge.
+
+
+## Remote-ACE-Step: API-Schlüsselschutz vor Bridge-Start nachweisen – 28.12.2026
+
+- Sicherheitsreview des offiziellen ACE-Step-1.5-API-Codes: `/v1/models` verwendet `verify_api_key`; ist serverseitig `ACESTEP_API_KEY` nicht gesetzt, deaktiviert ACE-Step die Authentifizierungsprüfung. Eine reine HTTPS-Origin plus ein lokaler Bearer-Wert beweist daher noch nicht, dass der Server den Schlüssel tatsächlich erzwingt.
+- Der HalDo-Remote-PowerShell-Starter führt vor dem Start der Bridge jetzt einen reinen GET-Vorabcheck gegen `/v1/models` aus: zuerst ohne Authorization muss HTTP 401/403 zurückkommen; erst danach wird derselbe Pfad mit Bearer-Header aufgerufen und muss HTTP 200 zurückgeben.
+- Automatische HTTP-Redirects sind für den Probe-Client deaktiviert; der Schlüssel wird nur an die zuvor geprüfte HTTPS-Origin gesendet. Antworttexte werden nicht gelesen oder protokolliert. Verbindungsfehler, offener Endpoint, abgelehnter Schlüssel oder Redirect führen fail-closed zum Abbruch, bevor die lokale Bridge startet.
+- Der Aufruf erfolgt ausschließlich im tatsächlichen Startzweig. `-ValidateOnly` bleibt ein lokaler Konfigurationscheck ohne Remote-Netzwerkanfrage. Der Smoke-Test ergänzt statische Vertragsprüfungen für Reihenfolge, 401/403-Anonym-Sperre, Bearer-200, Redirect-Sperre und Bridge-Startreihenfolge.
+- Es wurde kein Remote-Server kontaktiert, kein Schlüssel verwendet, keine Instanz provisioniert und keine Zahlung ausgelöst. Die Änderung ist durch Windows-CI zu prüfen; eine reale Remote-Verbindung und Modellinferenz bleiben offen.
