@@ -1321,3 +1321,6 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 
 
 - Zusätzliche Secret-Redaction-Nachkorrektur: leere Schlüssel und Schlüssel mit CR/LF werden vor dem HTTP-Header-Aufbau abgewiesen. Fehler beim Erstellen des Bearer-Headers werden durch eine feste, schlüsselneutrale Meldung ersetzt; der ursprüngliche .NET-Fehlertext wird nicht ausgegeben. Die Windows-Vertragsprüfung deckt diese fail-closed-Quelleigenschaften ab.
+
+
+- Zusätzliche Ressourcenhärtung des Remote-Authentifizierungschecks: anonyme und authentifizierte `/v1/models`-Anfragen verwenden jetzt `HttpCompletionOption.ResponseHeadersRead`. Der Probe-Code wertet nur Statuscodes aus und liest/puffert keine Antwortkörper; beide Response-Objekte werden unmittelbar entsorgt. Die Windows-Vertragsprüfung bestätigt die Header-only-Semantik und verbietet Body-Lesewege innerhalb des Auth-Probes.
