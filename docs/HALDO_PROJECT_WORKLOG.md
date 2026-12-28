@@ -1100,3 +1100,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die abschließende Testausgabe, die aktuelle Abnahmezeile im Musikstudio-Masterplan und die Bridge-README nennen jetzt übereinstimmend **23/23 Szenarien**.
 - Die früheren Worklog-Einträge mit 20 Szenarien bleiben als historische Prüfstände erhalten und werden nicht rückwirkend umgeschrieben.
 - Keine Generierungslogik geändert; keine echte ACE-Step-Inferenz ausgelöst.
+
+### Provider-Modellinventare vor JSON-Parsing auf 512 KiB begrenzt – 28.12.2026
+
+- Die Lyrics-Generierungsantwort war bereits auf 512 KiB begrenzt. Die vorgelagerten Bereitschafts- und Modellinventar-Endpunkte wurden jedoch zuvor direkt mit `response.json()` eingelesen.
+- ACE-Step `/health`, ACE-Step `/v1/models` und der optionale Lyrics-Dienst `/models` laufen jetzt ebenfalls durch denselben Streaming-Reader mit 512-KiB-Grenze. `Content-Length` wird vor dem Lesen geprüft; tatsächlich gestreamte Bytes bleiben die zweite Grenze. Nicht-streambare Responses werden fail-closed abgewiesen.
+- Drei neue Mock-Regressionen simulieren übergroße deklarierte Antworten an allen drei Metadaten-Endpunkten. Sie prüfen, dass der betroffene Provider auf nicht bereit gesetzt wird, während der jeweils unabhängige Provider funktionsfähig bleibt.
+- Die Antwortinhalte werden vor dem JSON-Parsing begrenzt; echte Provider werden durch diese Regressionen nicht aufgerufen und es wird keine Modellinferenz oder ein Songauftrag ausgelöst.

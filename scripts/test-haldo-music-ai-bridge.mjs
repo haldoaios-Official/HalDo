@@ -45,6 +45,20 @@ let lyricsDelayMs = 0;
 let lyricsShouldFailNext = false;
 let lyricsResponseMode = 'valid';
 const MAX_TEST_LYRICS_RESPONSE_BYTES = 512 * 1024;
+let oversizedAceHealthMetadata = false;
+let oversizedAceModelsMetadata = false;
+let oversizedLyricsModelsMetadata = false;
+
+function sendOversizedMetadataResponse(response) {
+  const payload = JSON.stringify({
+    data: { padding: 'x'.repeat(MAX_TEST_LYRICS_RESPONSE_BYTES + 1) }
+  });
+  response.writeHead(200, {
+    'Content-Type': 'application/json',
+    'Content-Length': String(Buffer.byteLength(payload))
+  });
+  response.end(payload);
+}
 let simulateUnstreamableLyricsResponse = false;
 let unstreamableArrayBufferCalled = false;
 let unstreamableBodyCancelled = false;
@@ -72,6 +86,7 @@ const aceServer = http.createServer(async (request, response) => {
   if (request.headers.authorization === 'Bearer ace-test-key') aceApiKeySeen = true;
 
   if (url.pathname === '/health' && request.method === 'GET') {
+    if (oversizedAceHealthMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
       data: {
@@ -86,6 +101,7 @@ const aceServer = http.createServer(async (request, response) => {
     });
   }
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (oversizedAceModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
       data: {
@@ -168,6 +184,7 @@ const lyricsServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
   if (request.headers.authorization === 'Bearer lyrics-test-key') lyricsApiKeySeen = true;
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (oversizedLyricsModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, { data: [{ id: 'haldo-test-writer' }] });
   }
   if (url.pathname === '/v1/chat/completions' && request.method === 'POST') {
@@ -309,6 +326,36 @@ try {
   assert.equal(health.aceStep.llmModelStatus, 'ready');
   assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
   pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
+
+  oversizedAceHealthMetadata = true;
+  const oversizedAceHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedAceHealthResponse.status, 200);
+  const oversizedAceHealth = await oversizedAceHealthResponse.json();
+  assert.equal(oversizedAceHealth.audioReady, false);
+  assert.equal(oversizedAceHealth.lyricsReady, true);
+  assert.equal(oversizedAceHealth.aceStep, null);
+  oversizedAceHealthMetadata = false;
+  pass('ACE-Step /health-Metadaten über 512 KiB werden vor JSON-Parsing abgewiesen; unabhängige Lyrics-Funktion bleibt verfügbar.');
+
+  oversizedAceModelsMetadata = true;
+  const oversizedAceModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedAceModelsResponse.status, 200);
+  const oversizedAceModels = await oversizedAceModelsResponse.json();
+  assert.equal(oversizedAceModels.audioReady, false);
+  assert.equal(oversizedAceModels.lyricsReady, true);
+  assert.equal(oversizedAceModels.aceStep.modelStatus, 'model_list_unavailable');
+  oversizedAceModelsMetadata = false;
+  pass('ACE-Step /v1/models-Metadaten über 512 KiB werden fail-closed behandelt, ohne Lyrics-Readiness zu beeinträchtigen.');
+
+  oversizedLyricsModelsMetadata = true;
+  const oversizedLyricsModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedLyricsModelsResponse.status, 200);
+  const oversizedLyricsModels = await oversizedLyricsModelsResponse.json();
+  assert.equal(oversizedLyricsModels.audioReady, true);
+  assert.equal(oversizedLyricsModels.lyricsReady, false);
+  assert.equal(oversizedLyricsModels.lyricsModelStatus, 'model_list_unavailable');
+  oversizedLyricsModelsMetadata = false;
+  pass('Lyrics-/models-Metadaten über 512 KiB werden abgewiesen, während das geladene ACE-Step-Audiomodell bereit bleibt.');
 
   aceModelIsLoaded = false;
   const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
