@@ -36,6 +36,7 @@ let aceInitCount = 0;
 let lastAceInitPayload = null;
 let aceInitShouldSucceed = true;
 let aceInitDelayMs = 0;
+let aceInitResponseMode = 'valid';
 let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
@@ -134,13 +135,35 @@ const aceServer = http.createServer(async (request, response) => {
     for await (const chunk of request) chunks.push(chunk);
     lastAceInitPayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     aceInitCount += 1;
-    if (aceInitShouldSucceed && lastAceInitPayload.init_llm === true &&
+    if (aceInitResponseMode === 'valid' && aceInitShouldSucceed &&
+        lastAceInitPayload.init_llm === true &&
         lastAceInitPayload.lm_model_path === 'acestep-5Hz-lm-0.6B' &&
         lastAceInitPayload.model === 'acestep-v15-turbo') {
       aceLlmInitialized = true;
     }
     if (aceInitDelayMs > 0) {
       await new Promise(resolve => setTimeout(resolve, aceInitDelayMs));
+    }
+    if (aceInitResponseMode === 'oversized') {
+      return sendOversizedMetadataResponse(response);
+    }
+    if (aceInitResponseMode === 'streamed-oversized') {
+      return sendStreamedOversizedMetadataResponse(response);
+    }
+    if (aceInitResponseMode === 'invalid-json') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end('{"code":200,"data":');
+      return;
+    }
+    if (aceInitResponseMode === 'invalid-mime') {
+      response.writeHead(200, { 'Content-Type': 'text/html' });
+      response.end('<html>not JSON</html>');
+      return;
+    }
+    if (aceInitResponseMode === 'http-error') {
+      response.writeHead(503, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ error: 'provider unavailable' }));
+      return;
     }
     return json(response, {
       code: 200,
@@ -796,6 +819,43 @@ try {
   assert.equal(aceInitCount, initCountBeforeFailureRetry + 1,
     'A failed initialization must not leave the slot locked; retry must reach ACE-Step exactly once.');
   pass('Nach einem nicht verifizierten Provider-Init wird die 5Hz-Sperre freigegeben; ein erneuter Init kann das Modell erfolgreich laden.');
+
+  // The optional 5Hz /v1/init response is treated as untrusted upstream
+  // JSON: enforce the declared and streamed byte limits before parsing it.
+  for (const [mode, expectedCode] of [
+    ['oversized', 'acestep_lm_initialization_response_too_large'],
+    ['streamed-oversized', 'acestep_lm_initialization_response_too_large'],
+    ['invalid-json', 'acestep_lm_initialization_invalid_json'],
+    ['invalid-mime', 'acestep_lm_initialization_content_type_invalid'],
+    ['http-error', 'acestep_lm_initialization_failed']
+  ]) {
+    aceLlmInitialized = false;
+    aceInitShouldSucceed = true;
+    aceInitResponseMode = mode;
+    const initCountBeforeRejectedResponse = aceInitCount;
+    const rejectedInit = await fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    assert.equal(rejectedInit.status, 502, mode);
+    assert.deepEqual(await rejectedInit.json(), { ok: false, code: expectedCode }, mode);
+    assert.equal(aceInitCount, initCountBeforeRejectedResponse + 1, mode);
+    assert.equal(aceLlmInitialized, false, mode);
+  }
+  aceInitResponseMode = 'valid';
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = true;
+  const initCountBeforeBoundedRetry = aceInitCount;
+  const boundedRetry = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(boundedRetry.status, 200);
+  assert.equal((await boundedRetry.json()).code, 'acestep_lm_initialized');
+  assert.equal(aceInitCount, initCountBeforeBoundedRetry + 1);
+  pass('5Hz /v1/init verwirft deklarierte und chunked Antworten über 512 KiB, fehlerhaftes JSON, falschen MIME-Typ und HTTP-Fehler; ein sauberer Retry bleibt möglich.');
 
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;
