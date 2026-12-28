@@ -522,6 +522,52 @@ try {
   assert.equal(JSON.stringify(oversizedProviderError).includes('secret'), false);
   console.log('PASS Chunked Provider-Fehlerantworten über 64 KiB werden abgebrochen und liefern nur den sicheren HTTP-Fallbackcode.');
 
+  let declaredProviderErrorCancelled = false;
+  let declaredProviderErrorReaderCalls = 0;
+  let declaredProviderErrorJsonCalls = 0;
+  const declaredProviderErrorFetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    if (url.pathname === '/api/music/songs') {
+      return {
+        status: 503,
+        ok: false,
+        headers: new Headers({
+          'Content-Type': 'application/json',
+          'Content-Length': String(64 * 1024 + 1)
+        }),
+        body: {
+          cancel: async () => { declaredProviderErrorCancelled = true; },
+          getReader: () => {
+            declaredProviderErrorReaderCalls += 1;
+            return {
+              read: async () => ({ done: true }),
+              cancel: async () => {},
+              releaseLock: () => {}
+            };
+          }
+        },
+        json: async () => {
+          declaredProviderErrorJsonCalls += 1;
+          throw new Error('Unbounded JSON parser must not be used.');
+        }
+      };
+    }
+    return fetch(input, init);
+  };
+  const declaredProviderError = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: path.join(tempRoot, 'declared-oversized-provider-error.mp3'),
+    fetchImpl: declaredProviderErrorFetch
+  }));
+  assert.equal(declaredProviderError.exitCode, 1);
+  assert.equal(declaredProviderError.stage, 'provider');
+  assert.equal(declaredProviderError.code, 'music_provider_http_503');
+  assert.equal(declaredProviderErrorCancelled, true);
+  assert.equal(declaredProviderErrorReaderCalls, 0);
+  assert.equal(declaredProviderErrorJsonCalls, 0);
+  assert.equal(JSON.stringify(declaredProviderError).includes('secret'), false);
+  console.log('PASS Provider-Fehler mit Content-Length über 64 KiB werden vor dem ersten Stream-Read abgebrochen; JSON-Parser bleibt ungenutzt.');
+
   assert.deepEqual(parseArguments(['--confirm-generation', '--duration-seconds', '45', '--overwrite']), {
     help: false,
     confirmGeneration: true,
@@ -536,7 +582,7 @@ try {
   assert.throws(() => parseArguments(['--unknown-option']));
   console.log('PASS CLI-Argumente akzeptieren explizite Generierung und lehnen unbekannte Optionen ab.');
 
-  console.log('HalDo local Music AI generation smoke utility: 24/24 scenarios passed.');
+  console.log('HalDo local Music AI generation smoke utility: 25/25 scenarios passed.');
 } finally {
   await new Promise(resolve => server.close(resolve));
   await rm(tempRoot, { recursive: true, force: true });
