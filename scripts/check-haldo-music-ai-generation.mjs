@@ -330,6 +330,7 @@ export async function runGenerationSmokeTest(options = {}) {
 
     const contentType = String(response.headers.get('content-type') || '').toLowerCase().split(';')[0].trim();
     if (contentType !== 'audio/mpeg' && contentType !== 'audio/mp3') {
+      await cancelResponseBody(response);
       return {
         exitCode: 1,
         stage: 'response',
@@ -338,6 +339,7 @@ export async function runGenerationSmokeTest(options = {}) {
       };
     }
     if (response.headers.get('access-control-allow-origin') !== origin) {
+      await cancelResponseBody(response);
       return {
         exitCode: 1,
         stage: 'response',
@@ -347,6 +349,7 @@ export async function runGenerationSmokeTest(options = {}) {
     }
     const provider = response.headers.get('x-haldo-audio-provider') || '';
     if (provider !== 'ACE-Step 1.5') {
+      await cancelResponseBody(response);
       return {
         exitCode: 1,
         stage: 'response',
@@ -356,6 +359,7 @@ export async function runGenerationSmokeTest(options = {}) {
     }
     const actualDurationSeconds = Number(response.headers.get('x-haldo-audio-duration'));
     if (!Number.isFinite(actualDurationSeconds) || actualDurationSeconds <= 0 || actualDurationSeconds > 600) {
+      await cancelResponseBody(response);
       return {
         exitCode: 1,
         stage: 'response',
