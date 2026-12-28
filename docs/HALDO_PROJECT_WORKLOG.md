@@ -1254,3 +1254,18 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Interne symbolische Links auf Blob-Dateien innerhalb desselben konfigurierten Roots bleiben zulässig; dadurch bleibt das übliche Hugging-Face-Cache-Muster möglich.
 - Neue Regressionen simulieren einen externen Modell-Link, einen internen Blob-Link und einen externen Shard-Link. Der erste und dritte Fall müssen fail-closed blockiert, der interne Blob-Link muss akzeptiert werden.
 - Es werden weiterhin keine Modellgewichte geöffnet, heruntergeladen oder gestartet. Die Pfadprüfung ist kein Nachweis echter ACE-Step-Inferenz.
+
+## Pflicht-CI-Abschluss für PR-Head `1f698f33e5cda0f2d6dd759cbfbc53c0d647bd1f` – 28.12.2026
+
+- Alle sieben Pflicht-Workflows und alle sieben Jobs sind für exakt diesen PR-Head erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, 0 fehlgeschlagene Jobs.
+- Media Studios: [Run 52339537710](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537710) – **30/30 Schritte**, erfolgreich.
+- App Inventory / A–Z / Project Catalog: [Run 52339537724](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537724) – **103/103 Schritte**, erfolgreich.
+- Experience System: [Run 52339537764](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537764) – **14/14 Schritte**, erfolgreich.
+- Shared Control Contract: [Run 52339537754](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537754) – **10/10 Schritte**, erfolgreich.
+- Visual Assets: [Run 52339537699](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537699) – **8/8 Schritte**, erfolgreich.
+- Windows Music AI Startup: [Run 52339537758](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537758) – **14/14 Schritte**, erfolgreich.
+- Cloudflare Worker Foundation: [Run 52339537774](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537774) – **18/18 Schritte**, erfolgreich.
+- Der App-Inventory-Lauf bestätigt den Projektkatalog mit **1.088 Einträgen / 1.088 eindeutigen Pfaden**; die geprüften UTF-8-Dateigrößen stimmen bytegenau.
+- Die Media-Studios- und Windows-Workflows führen lokale Mock-/Vertrags- und Startregressionen aus. Sie starten kein echtes ACE-Step-DiT-Modell und erzeugen keinen realen Song.
+- Lokaler Windows-Nachweis bleibt unverändert: kein DiT-Checkpoint in den geprüften Pfaden, zuletzt 1,62 GB freier RAM. Der offizielle Turbo-DiT-Checkpoint ist 4,79 GB groß. Daher weiterhin kein Download und kein Modellstart auf Verdacht.
+- PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; keine Änderung an `main`.
