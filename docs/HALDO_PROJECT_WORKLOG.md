@@ -1093,3 +1093,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die bereits bestehende Zählung der tatsächlich gestreamten Bytes bleibt maßgeblich, falls der Header fehlt oder zu klein ist. Sobald der echte Stream die 20-MiB-Grenze überschreitet, wird der Reader abgebrochen.
 - Zwei neue Regressionen decken einen übergroßen `Content-Length`-Header (ohne ersten Read) sowie einen übergroßen tatsächlichen Stream (Abbruch nach dem ersten zu großen Chunk) ab. Beide prüfen, dass kein `arrayBuffer()`-Fallback aufgerufen und keine Ausgabedatei gespeichert wird.
 - Die Prüfung bleibt lokal und mockbasiert; es wurde keine echte ACE-Step-Inferenz ausgelöst.
+
+### Audio-Smoke-Test-Szenariozahl synchronisiert – 28.12.2026
+
+- Die bestehende Audio-Generierungsregression wurde zuletzt um drei eigenständige Streaming-Grenzfälle erweitert: nicht-streambarer Antwortkörper, zu großer deklarierter `Content-Length`-Header und tatsächlich zu großer gestreamter Body.
+- Die abschließende Testausgabe, die aktuelle Abnahmezeile im Musikstudio-Masterplan und die Bridge-README nennen jetzt übereinstimmend **23/23 Szenarien**.
+- Die früheren Worklog-Einträge mit 20 Szenarien bleiben als historische Prüfstände erhalten und werden nicht rückwirkend umgeschrieben.
+- Keine Generierungslogik geändert; keine echte ACE-Step-Inferenz ausgelöst.
