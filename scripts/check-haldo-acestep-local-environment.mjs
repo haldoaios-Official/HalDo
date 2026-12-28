@@ -363,14 +363,6 @@ export async function runLocalEnvironmentCheck(options = {}) {
   });
 }
 
-export async function main(argv = process.argv.slice(2), environment = process.env) {
-  let args;
-  try {
-    args = parseArguments(argv);
-  } catch {
-    process.stderr.write('Unbekannte oder ungültige Option. Hilfe: node scripts/check-haldo-acestep-local-environment.mjs --help\n');
-    return 2;
-  }
 export function formatHelp() {
   return [
     'Nutzung:',
@@ -387,6 +379,14 @@ export function formatHelp() {
   ].join('\n') + '\n';
 }
 
+export async function main(argv = process.argv.slice(2), environment = process.env) {
+  let args;
+  try {
+    args = parseArguments(argv);
+  } catch {
+    process.stderr.write('Unbekannte oder ungültige Option. Hilfe: node scripts/check-haldo-acestep-local-environment.mjs --help\n');
+    return 2;
+  }
   if (args.help) {
     process.stdout.write(formatHelp());
     return 0;

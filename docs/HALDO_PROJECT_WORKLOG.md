@@ -1138,3 +1138,9 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Hilfetext-Erzeugung ist als reine Funktion regressionsprüfbar; Tests prüfen die CPU-Auswahl, die GPU-Build-Grenze und die RAM-Einschränkung.
 - Keine Modellinferenz, kein Download, kein Songauftrag und kein externer Netzwerkzugriff.
 - main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## CLI-Hilfefunktion auf Modulebene platziert – 28.12.2026
+
+- Die neue formatHelp-Funktion steht jetzt auf Modulebene und kann regulär vom Regressionstest importiert werden; main ruft sie ausschließlich für --help auf.
+- Die CPU-/CUDA-/ROCm-Beschreibung bleibt inhaltlich unverändert. Diese Korrektur betrifft die JavaScript-Modulstruktur.
+- Der vorherige Commit wird nicht als CI-bestanden gewertet; maßgeblich sind die Prüfungen des neuen exakten PR-Heads.
