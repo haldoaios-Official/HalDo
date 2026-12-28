@@ -66,10 +66,12 @@ async function pathExists(filePath) {
 
 async function readBoundedAudio(response) {
   if (!response.body || typeof response.body.getReader !== 'function') {
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (!buffer.length) throw new Error('audio_response_empty');
-    if (buffer.length > MAX_AUDIO_BYTES) throw new Error('audio_response_too_large');
-    return buffer;
+    try {
+      if (response.body && typeof response.body.cancel === 'function') {
+        await response.body.cancel();
+      }
+    } catch {}
+    throw new Error('audio_response_stream_unavailable');
   }
 
   const reader = response.body.getReader();

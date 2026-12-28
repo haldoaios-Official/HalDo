@@ -201,6 +201,55 @@ try {
   assert.equal((await readFile(existingOutput)).toString(), 'keep this existing user file');
   console.log('PASS Vorhandene MP3-Dateien bleiben ohne ausdrückliches --overwrite unverändert.');
 
+  // A non-streaming audio body must fail closed instead of buffering the whole
+  // response via arrayBuffer() before enforcing the 20 MiB limit.
+  let nonStreamingArrayBufferCalled = false;
+  let nonStreamingBodyCancelled = false;
+  let nonStreamingAudioRequestCount = 0;
+  const nonStreamingFetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    if (url.pathname === '/api/music/songs') {
+      nonStreamingAudioRequestCount += 1;
+      return {
+        status: 200,
+        ok: true,
+        headers: new Headers({
+          'Content-Type': 'audio/mpeg',
+          'Access-Control-Allow-Origin': origin,
+          'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+          'X-HalDo-Audio-Duration': '30'
+        }),
+        body: {
+          cancel: async () => { nonStreamingBodyCancelled = true; }
+        },
+        arrayBuffer: async () => {
+          nonStreamingArrayBufferCalled = true;
+          return audioBytes.buffer.slice(
+            audioBytes.byteOffset,
+            audioBytes.byteOffset + audioBytes.byteLength
+          );
+        }
+      };
+    }
+    return fetch(input, init);
+  };
+  const nonStreamingOutputPath = path.join(tempRoot, 'non-streaming-audio.mp3');
+  const nonStreamingAudio = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: nonStreamingOutputPath,
+    fetchImpl: nonStreamingFetch
+  }));
+  assert.equal(nonStreamingAudio.exitCode, 1);
+  assert.equal(nonStreamingAudio.stage, 'generation');
+  assert.equal(nonStreamingAudio.code, 'audio_response_stream_unavailable');
+  assert.equal(nonStreamingAudio.audioSaved, false);
+  assert.equal(nonStreamingAudio.generationRequested, true);
+  assert.equal(nonStreamingAudioRequestCount, 1);
+  assert.equal(nonStreamingBodyCancelled, true);
+  assert.equal(nonStreamingArrayBufferCalled, false);
+  await assert.rejects(readFile(nonStreamingOutputPath), error => error && error.code === 'ENOENT');
+  console.log('PASS Nicht-streambarer Audio-Body wird ohne arrayBuffer-Vollpufferung abgebrochen; keine MP3 wird gespeichert.');
+
   const outputPath = path.join(tempRoot, 'real-local-generation.mp3');
   const generated = await runGenerationSmokeTest(options({
     confirmGeneration: true,

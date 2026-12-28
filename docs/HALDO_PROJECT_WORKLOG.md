@@ -1078,3 +1078,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Bridge wies ungültige JSON-Antworten bereits mit HTTP 502 und `lyrics_provider_response_invalid_json` ab; für diesen Fehlerpfad fehlte jedoch ein eigener Regressionstest.
 - Der lokale Lyrics-Mock liefert jetzt zusätzlich absichtlich abgeschnittenes JSON. Der Test prüft den stabilen Fehlercode und anschließend einen erfolgreichen erneuten Lyrics-Auftrag.
 - README und Project Catalog wurden entsprechend aktualisiert. Der Test nutzt ausschließlich lokale Mock-Dienste und löst keine echte Modellinferenz oder einen Songauftrag aus.
+
+### Audio-Smoke-Test puffert nicht-streambare Antworten nicht vollständig – 28.12.2026
+
+- Der Audio-Smoke-Test begrenzte gestreamte ACE-Step-Antworten bereits beim Lesen auf 20 MiB. Ein Fallback auf `arrayBuffer()` konnte jedoch bei einem Response ohne lesbaren Stream die vollständige Antwort vor der Größenkontrolle puffern.
+- Dieser Fallback wurde entfernt. Nicht-streambare Audioantworten werden jetzt, soweit möglich, abgebrochen und mit `audio_response_stream_unavailable` fail-closed abgewiesen.
+- Eine neue Regression simuliert einen nicht-streambaren Audio-Body und prüft, dass `arrayBuffer()` nicht aufgerufen wird, der Body abgebrochen wird und keine MP3-Ausgabedatei entsteht.
+- Der normale Node.js-Fetch-Stream, die 20-MiB-Grenze, FFmpeg-Voll-Decodierung und FFprobe-Dauerabnahme bleiben unverändert.
+- Der Test verwendet nur die lokale Mock-Bridge und löst keine echte ACE-Step-Inferenz aus.
