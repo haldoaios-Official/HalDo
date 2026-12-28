@@ -1086,3 +1086,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine neue Regression simuliert einen nicht-streambaren Audio-Body und prüft, dass `arrayBuffer()` nicht aufgerufen wird, der Body abgebrochen wird und keine MP3-Ausgabedatei entsteht.
 - Der normale Node.js-Fetch-Stream, die 20-MiB-Grenze, FFmpeg-Voll-Decodierung und FFprobe-Dauerabnahme bleiben unverändert.
 - Der Test verwendet nur die lokale Mock-Bridge und löst keine echte ACE-Step-Inferenz aus.
+
+### Audio-Smoke-Test prüft Content-Length vor dem Stream-Read – 28.12.2026
+
+- Der Audio-Smoke-Test prüft jetzt einen vorhandenen `Content-Length`-Header, bevor er den ersten Audio-Chunk liest. Eine deklarierte Größe über 20 MiB wird abgewiesen und der Response-Body wird – soweit die Response-Implementierung dies unterstützt – abgebrochen.
+- Die bereits bestehende Zählung der tatsächlich gestreamten Bytes bleibt maßgeblich, falls der Header fehlt oder zu klein ist. Sobald der echte Stream die 20-MiB-Grenze überschreitet, wird der Reader abgebrochen.
+- Zwei neue Regressionen decken einen übergroßen `Content-Length`-Header (ohne ersten Read) sowie einen übergroßen tatsächlichen Stream (Abbruch nach dem ersten zu großen Chunk) ab. Beide prüfen, dass kein `arrayBuffer()`-Fallback aufgerufen und keine Ausgabedatei gespeichert wird.
+- Die Prüfung bleibt lokal und mockbasiert; es wurde keine echte ACE-Step-Inferenz ausgelöst.

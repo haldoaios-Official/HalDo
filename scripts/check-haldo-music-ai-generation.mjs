@@ -65,6 +65,17 @@ async function pathExists(filePath) {
 }
 
 async function readBoundedAudio(response) {
+  const contentLengthHeader = response.headers && response.headers.get('content-length');
+  const contentLength = Number(contentLengthHeader);
+  if (contentLengthHeader && Number.isFinite(contentLength) && contentLength > MAX_AUDIO_BYTES) {
+    try {
+      if (response.body && typeof response.body.cancel === 'function') {
+        await response.body.cancel();
+      }
+    } catch {}
+    throw new Error('audio_response_too_large');
+  }
+
   if (!response.body || typeof response.body.getReader !== 'function') {
     try {
       if (response.body && typeof response.body.cancel === 'function') {

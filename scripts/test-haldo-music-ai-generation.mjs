@@ -201,6 +201,116 @@ try {
   assert.equal((await readFile(existingOutput)).toString(), 'keep this existing user file');
   console.log('PASS Vorhandene MP3-Dateien bleiben ohne ausdrückliches --overwrite unverändert.');
 
+  // Reject a declared oversized body before the first stream read.
+  const oversizedDeclaredBytes = 20 * 1024 * 1024 + 1;
+  let declaredBodyCancelled = false;
+  let declaredStreamReaderCalls = 0;
+  let declaredArrayBufferCalls = 0;
+  let declaredAudioRequests = 0;
+  const declaredOversizeFetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    if (url.pathname === '/api/music/songs') {
+      declaredAudioRequests += 1;
+      return {
+        status: 200,
+        ok: true,
+        headers: new Headers({
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': String(oversizedDeclaredBytes),
+          'Access-Control-Allow-Origin': origin,
+          'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+          'X-HalDo-Audio-Duration': '30'
+        }),
+        body: {
+          cancel: async () => { declaredBodyCancelled = true; },
+          getReader: () => {
+            declaredStreamReaderCalls += 1;
+            return {
+              read: async () => ({ done: true }),
+              cancel: async () => {},
+              releaseLock: () => {}
+            };
+          }
+        },
+        arrayBuffer: async () => {
+          declaredArrayBufferCalls += 1;
+          return new ArrayBuffer(0);
+        }
+      };
+    }
+    return fetch(input, init);
+  };
+  const declaredOversizePath = path.join(tempRoot, 'declared-oversize.mp3');
+  const declaredOversize = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: declaredOversizePath,
+    fetchImpl: declaredOversizeFetch
+  }));
+  assert.equal(declaredOversize.exitCode, 1);
+  assert.equal(declaredOversize.stage, 'generation');
+  assert.equal(declaredOversize.code, 'audio_response_too_large');
+  assert.equal(declaredOversize.audioSaved, false);
+  assert.equal(declaredAudioRequests, 1);
+  assert.equal(declaredBodyCancelled, true);
+  assert.equal(declaredStreamReaderCalls, 0);
+  assert.equal(declaredArrayBufferCalls, 0);
+  await assert.rejects(readFile(declaredOversizePath), error => error && error.code === 'ENOENT');
+  console.log('PASS Content-Length über 20 MiB wird vor dem ersten Stream-Read erkannt; Body abgebrochen, keine Datei gespeichert.');
+
+  // When the header is absent, count the actual streamed bytes and cancel as
+  // soon as the 20 MiB limit is crossed.
+  let streamedBodyCancelled = false;
+  let streamedArrayBufferCalls = 0;
+  let streamedReadCalls = 0;
+  const streamedOversizeFetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    if (url.pathname === '/api/music/songs') {
+      let delivered = false;
+      return {
+        status: 200,
+        ok: true,
+        headers: new Headers({
+          'Content-Type': 'audio/mpeg',
+          'Access-Control-Allow-Origin': origin,
+          'X-HalDo-Audio-Provider': 'ACE-Step 1.5',
+          'X-HalDo-Audio-Duration': '30'
+        }),
+        body: {
+          getReader: () => ({
+            read: async () => {
+              streamedReadCalls += 1;
+              if (delivered) return { done: true };
+              delivered = true;
+              return { done: false, value: Buffer.alloc(oversizedDeclaredBytes) };
+            },
+            cancel: async () => { streamedBodyCancelled = true; },
+            releaseLock: () => {}
+          })
+        },
+        arrayBuffer: async () => {
+          streamedArrayBufferCalls += 1;
+          return new ArrayBuffer(0);
+        }
+      };
+    }
+    return fetch(input, init);
+  };
+  const streamedOversizePath = path.join(tempRoot, 'streamed-oversize.mp3');
+  const streamedOversize = await runGenerationSmokeTest(options({
+    confirmGeneration: true,
+    outputPath: streamedOversizePath,
+    fetchImpl: streamedOversizeFetch
+  }));
+  assert.equal(streamedOversize.exitCode, 1);
+  assert.equal(streamedOversize.stage, 'generation');
+  assert.equal(streamedOversize.code, 'audio_response_too_large');
+  assert.equal(streamedOversize.audioSaved, false);
+  assert.equal(streamedBodyCancelled, true);
+  assert.equal(streamedReadCalls, 1);
+  assert.equal(streamedArrayBufferCalls, 0);
+  await assert.rejects(readFile(streamedOversizePath), error => error && error.code === 'ENOENT');
+  console.log('PASS Tatsächlicher Stream über 20 MiB wird unmittelbar abgebrochen; arrayBuffer bleibt ungenutzt und keine Datei entsteht.');
+
   // A non-streaming audio body must fail closed instead of buffering the whole
   // response via arrayBuffer() before enforcing the 20 MiB limit.
   let nonStreamingArrayBufferCalled = false;
