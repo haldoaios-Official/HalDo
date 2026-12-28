@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 180950
+      "size": 181479
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 44523
+      "size": 44638
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7626,14 +7626,14 @@
       "type": "Diagnose-Skript",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 24047
+      "size": 24396
     },
     {
       "path": "scripts/test-haldo-acestep-local-environment.mjs",
       "type": "Regressionstest",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14519
+      "size": 14769
     }
   ]
 }

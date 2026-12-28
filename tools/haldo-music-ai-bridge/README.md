@@ -76,7 +76,7 @@ Die Vorprüfung unterscheidet jetzt das konfigurierte **DiT-Hauptmodell** vom op
 
 Der Check bestätigt nur das Vorhandensein der ausgewählten DiT-Gewichte und eine konservative Dateigrößen-Untergrenze. Er beweist weder, dass VAE/Text-Encoder vollständig sind, noch dass das Modell bereits im Speicher liegt. Erst der anschließende ACE-Step-/Bridge-Healthcheck bestätigt ein tatsächlich geladenes DiT-Modell. Offizielle Referenzen: [ACE-Step Model Registry und Model Check](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/model_downloader.py) und [Model Settings](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example).
 
-Der offizielle ACE-Step-Pfad `ACESTEP_CHECKPOINTS_DIR` wird zusätzlich berücksichtigt. Du kannst einen abweichenden Ordner auch direkt angeben:
+Der offizielle ACE-Step-Pfad `ACESTEP_CHECKPOINTS_DIR` wird zusätzlich berücksichtigt. Die Tilde-Schreibweise `~/...` wird wie in ACE-Steps eigener Pfadauflösung auf das Benutzerverzeichnis erweitert. Du kannst einen abweichenden Ordner auch direkt angeben:
 
 ```bat
 set ACESTEP_CHECKPOINTS_DIR=D:\HalDo-Modelle

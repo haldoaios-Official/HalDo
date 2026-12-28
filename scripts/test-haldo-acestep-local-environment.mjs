@@ -73,6 +73,12 @@ try {
   assert.equal(resolvedRoots[0], customCheckpointDirectory);
   assert.ok(resolvedRoots.includes(path.join(root, 'checkpoints')));
   assert.equal(new Set(resolvedRoots).size, resolvedRoots.length);
+  const tildeRoots = resolveCheckpointDirectories({
+    aceHome:root,
+    userProfile:path.join(root, 'profile'),
+    checkpointDirectory:'~/HalDo Shared Models'
+  });
+  assert.equal(tildeRoots[0], path.resolve(os.homedir(), 'HalDo Shared Models'));
   const customScan = await scanCheckpointDirectory(resolvedRoots[0]);
   assert.equal(customScan.fileCount, 1);
   assert.equal(customScan.largestFileBytes, 64);

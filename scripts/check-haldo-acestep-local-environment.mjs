@@ -56,7 +56,14 @@ export function parseArguments(argv = []) {
 }
 
 function safePath(value) {
-  return typeof value === 'string' && value.trim() ? path.resolve(value.trim()) : '';
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const trimmed = value.trim();
+  if (trimmed === '~') return path.resolve(os.homedir());
+  if (trimmed[0] === '~' &&
+      (trimmed[1] === '/' || trimmed[1] === String.fromCharCode(92))) {
+    return path.resolve(os.homedir(), trimmed.slice(2));
+  }
+  return path.resolve(trimmed);
 }
 
 export function resolveCheckpointDirectories(options = {}) {
@@ -487,6 +494,7 @@ export function formatHelp() {
     '',
     'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
     'Berücksichtigt ACESTEP_CHECKPOINTS_DIR oder die optionale CLI-Option --checkpoint-dir für eigene Modellordner.',
+    'Pfadpräfix ~/ wird wie in ACE-Step auf das aktuelle Benutzerverzeichnis erweitert.',
     'Prüft das konfigurierte DiT-Hauptmodell aus ACESTEP_CONFIG_PATH (Standard: acestep-v15-turbo); ein 5Hz-LM allein reicht nicht.',
     'Der lokale Start-Vorabcheck verlangt stabile Python-Version 3.11/3.12, PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
     'Windows ROCm 7.2 benötigt Python 3.12; CPU-only-PyTorch ist nur bei Backend cpu zulässig.',

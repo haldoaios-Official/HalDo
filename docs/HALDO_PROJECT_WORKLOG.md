@@ -1191,3 +1191,10 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Modellgewichts-RegEx verwendet jetzt einzelne JavaScript-RegEx-Escapes für Ziffern und Dateipunkte; die doppelte Maskierung wurde entfernt.
 - Der Regressionstest importiert `evaluateLocalStartPreflight` wieder genau einmal und mit korrektem Kommaabschluss.
 - Der vorherige Commit `800a1c7` ist keine CI-Abnahme; maßgeblich sind nur die Prüfungen des jetzt korrigierten Heads.
+
+## ACE-Step-Checkpoint-Pfade mit Tilde expandieren – 28.12.2026
+
+- `safePath` erweitert nun `~` sowie `~/...` und `~\...` auf das aktuelle Benutzerverzeichnis, bevor Pfade dedupliziert und gescannt werden.
+- Damit entspricht `ACESTEP_CHECKPOINTS_DIR=~/ace-step-models` dem offiziellen ACE-Step-Verhalten aus `get_checkpoints_dir()`.
+- Regression deckt einen benutzerdefinierten gemeinsamen Modellordner mit Leerzeichen und Tilde-Präfix ab.
+- Die Pfadprüfung bleibt lokal/read-only und zeigt oder liest keine API-Schlüssel.
