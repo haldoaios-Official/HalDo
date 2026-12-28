@@ -383,6 +383,10 @@ export function buildLocalEnvironmentReport(input) {
     ) || null
   );
   const largestSelectedDitFile = Number(selectedDitModel?.largestFileBytes || 0);
+  const freeRamKnown = Number.isFinite(input.hardware?.freeRamBytes) &&
+    input.hardware.freeRamBytes >= 0;
+  const totalRamKnown = Number.isFinite(input.hardware?.totalRamBytes) &&
+    input.hardware.totalRamBytes >= 0;
   const blockers = [];
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
@@ -399,7 +403,9 @@ export function buildLocalEnvironmentReport(input) {
   }
   if (!input.ports?.bridge8787) blockers.push('Die HalDo-Bridge ist auf 127.0.0.1:8787 nicht erreichbar.');
   if (!input.ports?.aceStep8001) blockers.push('Der ACE-Step-API-Server ist auf 127.0.0.1:8001 nicht erreichbar.');
-  if (largestSelectedDitFile && input.hardware.freeRamBytes < largestSelectedDitFile) {
+  if (!freeRamKnown) {
+    blockers.push('Der freie Arbeitsspeicher konnte nicht als gültiger numerischer Messwert bestätigt werden; einen lokalen Modellstart nicht freigeben.');
+  } else if (largestSelectedDitFile && input.hardware.freeRamBytes < largestSelectedDitFile) {
     blockers.push('Der freie Arbeitsspeicher liegt unter der Größe der größten Gewichtungsdatei des konfigurierten DiT-Modells; keinen Modellstart versuchen.');
   }
 
@@ -411,10 +417,10 @@ export function buildLocalEnvironmentReport(input) {
       architecture: process.arch,
       cpuModel: os.cpus()[0]?.model || 'not_reported',
       logicalCpuCount: os.cpus().length,
-      totalRamBytes: input.hardware.totalRamBytes,
-      freeRamBytes: input.hardware.freeRamBytes,
-      totalRamGiB: Number((input.hardware.totalRamBytes / (1024 ** 3)).toFixed(2)),
-      freeRamGiB: Number((input.hardware.freeRamBytes / (1024 ** 3)).toFixed(2))
+      totalRamBytes: totalRamKnown ? input.hardware.totalRamBytes : null,
+      freeRamBytes: freeRamKnown ? input.hardware.freeRamBytes : null,
+      totalRamGiB: totalRamKnown ? Number((input.hardware.totalRamBytes / (1024 ** 3)).toFixed(2)) : null,
+      freeRamGiB: freeRamKnown ? Number((input.hardware.freeRamBytes / (1024 ** 3)).toFixed(2)) : null
     },
     aceStep: {
       home: input.aceHome || null,
@@ -489,13 +495,17 @@ export function evaluateLocalStartPreflight(report, backend, platform = process.
   const incompleteSelectedDitModel = report?.aceStep?.incompleteSelectedDitModel;
   const selectedDitFileCount = Number(selectedDitModel?.fileCount || 0);
   const largestDitFileBytes = Number(selectedDitModel?.largestFileBytes || 0);
-  const freeRamBytes = Number(report?.hardware?.freeRamBytes || 0);
+  const reportedFreeRamBytes = report?.hardware?.freeRamBytes;
+  const freeRamKnown = Number.isFinite(reportedFreeRamBytes) && reportedFreeRamBytes >= 0;
+  const freeRamBytes = freeRamKnown ? reportedFreeRamBytes : 0;
   if (incompleteSelectedDitModel) {
     blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells hat ein unvollständiges oder ungültiges Shard-Manifest; alle referenzierten Gewichtungsdateien müssen vorhanden sein.');
   } else if (!selectedDitModel || !selectedDitFileCount || !largestDitFileBytes) {
     blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells "' +
       String(report?.aceStep?.ditModelName || 'acestep-v15-turbo') +
       '" fehlt oder enthält keine unterstützte Gewichtungsdatei. Ein 5Hz-Language-Model allein ist kein DiT-Modell; der lokale Start bleibt gesperrt.');
+  } else if (!freeRamKnown) {
+    blockers.push('Der freie RAM-Messwert fehlt oder ist ungültig. Ohne bestätigten numerischen Messwert bleibt der lokale Modellstart gesperrt.');
   } else if (freeRamBytes < largestDitFileBytes) {
     blockers.push('Der freie RAM ist kleiner als die größte Gewichtungsdatei des konfigurierten DiT-Modells. Ein lokaler Modellstart wird vorsorglich blockiert.');
   }
@@ -539,7 +549,11 @@ export function formatReport(report) {
     'Erkannte DiT-Modelle: ' + (report.aceStep.availableDitModels.length
       ? report.aceStep.availableDitModels.join(', ')
       : 'keine'),
-    'RAM frei: ' + report.hardware.freeRamGiB.toFixed(2) + ' GiB von ' + report.hardware.totalRamGiB.toFixed(2) + ' GiB',
+    'RAM frei: ' + (Number.isFinite(report.hardware.freeRamGiB)
+      ? report.hardware.freeRamGiB.toFixed(2) + ' GiB'
+      : 'unbekannt') + ' von ' + (Number.isFinite(report.hardware.totalRamGiB)
+      ? report.hardware.totalRamGiB.toFixed(2) + ' GiB'
+      : 'unbekannt'),
     'HalDo-Bridge 8787: ' + yesNo(report.ports.haldoBridge8787),
     'ACE-Step API 8001: ' + yesNo(report.ports.aceStepApi8001),
     '',

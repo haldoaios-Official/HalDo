@@ -1236,3 +1236,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Modellvollständigkeit erfordert jetzt einen vollständig abgeschlossenen Scan ohne Scanfehler. Ein abgeschnittener Scan wird mit `checkpoint_scan_truncated`, ein unlesbarer Scan mit `checkpoint_scan_unreadable` gekennzeichnet; beide Fälle sperren den lokalen Start fail-closed.
 - Eine deterministische Regression begrenzt den Scan nach dem ersten Modellgewicht, bevor das vorhandene Shard-Manifest gelesen werden kann. Modellbericht und CPU-Vorabcheck müssen dieses nur teilweise geprüfte Modell ablehnen.
 - Die Diagnose bleibt read-only: keine Gewichtsdateien werden gelesen, keine Modelle heruntergeladen oder gestartet und kein Songauftrag ausgelöst. Die Aussage „vollständiger Checkpoint“ ist weiterhin kein Nachweis echter Modellinferenz.
+
+
+## Ungültige freie-RAM-Messwerte nicht als sichere Startbasis behandeln – 28.12.2026
+
+- Der lokale Diagnosebericht bewertet den freien Arbeitsspeicher jetzt nur bei einem endlichen, nichtnegativen JavaScript-Zahlenwert als bekannt. Fehlende, negative, unendliche und nichtnumerische Angaben werden im Bericht als `null`/„unbekannt“ abgebildet.
+- Sowohl der Diagnosebericht als auch der eigentliche Start-Vorabcheck blockieren bei unbekanntem freien RAM ausdrücklich. Damit können Bericht und Startfreigabe keinen widersprüchlichen Status anzeigen.
+- `formatReport` zeigt unbekannte RAM-Werte lesbar an, statt `NaN GiB` auszugeben.
+- Neue Regressionen prüfen fehlenden Wert, `NaN`, Unendlich, negative Zahl und numerischen String in Bericht, Textausgabe und CPU-Vorabcheck.
+- Die Prüfung bleibt read-only und startet weder Modell noch Songgenerierung.

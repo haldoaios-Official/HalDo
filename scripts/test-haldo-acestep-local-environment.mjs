@@ -378,6 +378,27 @@ try {
   assert.deepEqual(localReady.blockers, []);
   assert.ok(localReady.warnings.some(value => /GPU-VRAMs/.test(value)));
 
+  const invalidFreeRamCases = [
+    { label:'missing', value:undefined },
+    { label:'NaN', value:Number.NaN },
+    { label:'infinite', value:Number.POSITIVE_INFINITY },
+    { label:'negative', value:-1 },
+    { label:'numeric string', value:'6442450944' }
+  ];
+  for (const testCase of invalidFreeRamCases) {
+    const invalidRamReport = preflightReport({
+      hardware:{totalRamBytes:8*1024**3,freeRamBytes:testCase.value}
+    });
+    assert.equal(invalidRamReport.hardware.freeRamBytes, null, testCase.label);
+    assert.equal(invalidRamReport.hardware.freeRamGiB, null, testCase.label);
+    assert.ok(invalidRamReport.blockers.some(value => /freier Arbeitsspeicher konnte nicht/.test(value)), testCase.label);
+    const invalidRamPreflight = evaluateLocalStartPreflight(invalidRamReport, 'cpu', 'win32');
+    assert.equal(invalidRamPreflight.ok, false, testCase.label);
+    assert.ok(invalidRamPreflight.blockers.some(value => /RAM-Messwert fehlt oder ist ungültig/.test(value)), testCase.label);
+    assert.match(formatReport(invalidRamReport), /RAM frei: unbekannt/);
+  }
+  console.log('PASS Missing, non-finite, negative and non-numeric free-RAM readings remain unknown and block model start at both report and preflight layers.');
+
   assert.deepEqual(getPythonCompatibilityBlockers(
     { available:true, pythonVersion:'3.11.9' }, 'cpu', 'win32'
   ), []);
