@@ -391,7 +391,7 @@ try {
     });
     assert.equal(invalidRamReport.hardware.freeRamBytes, null, testCase.label);
     assert.equal(invalidRamReport.hardware.freeRamGiB, null, testCase.label);
-    assert.ok(invalidRamReport.blockers.some(value => /freier Arbeitsspeicher konnte nicht/.test(value)), testCase.label);
+    assert.ok(invalidRamReport.blockers.some(value => /freie Arbeitsspeicher konnte nicht/.test(value)), testCase.label);
     const invalidRamPreflight = evaluateLocalStartPreflight(invalidRamReport, 'cpu', 'win32');
     assert.equal(invalidRamPreflight.ok, false, testCase.label);
     assert.ok(invalidRamPreflight.blockers.some(value => /RAM-Messwert fehlt oder ist ungültig/.test(value)), testCase.label);
