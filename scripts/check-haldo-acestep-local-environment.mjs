@@ -27,6 +27,8 @@ const DIT_MODEL_NAMES = new Set([
 const MODEL_WEIGHT_FILENAME = /^(?:model(?:-\d{5,}-of-\d{5,})?\.safetensors|pytorch_model(?:-\d{5,}-of-\d{5,})?\.bin|diffusion_pytorch_model(?:-\d{5,}-of-\d{5,})?\.(?:safetensors|bin))$/i;
 const MAX_SCAN_DEPTH = 8;
 const MAX_SCAN_ENTRIES = 8000;
+const MAX_MODEL_INDEX_BYTES = 8 * 1024 * 1024;
+const MAX_MODEL_INDEX_SHARDS = 4096;
 const MAX_REPORTED_FILES = 20;
 const DEFAULT_PORT_TIMEOUT_MS = 900;
 
@@ -115,6 +117,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
 
   let visited = 0;
   const ditModels = new Map();
+  const modelIndexChecks = new Map();
 
   function findDitModelLocation(fullPath) {
     const relativeParts = path.relative(root, fullPath).split(path.sep);
@@ -187,6 +190,65 @@ export async function scanCheckpointDirectory(root, options = {}) {
           }
         }
 
+        // A sharded checkpoint is only complete when every shard in its index exists.
+        if (isModelIndex) {
+          const location = findDitModelLocation(fullPath);
+          if (location) {
+            let checks = modelIndexChecks.get(location.key);
+            if (!checks) {
+              checks = [];
+              modelIndexChecks.set(location.key, checks);
+            }
+            const check = {
+              fileName: path.relative(root, fullPath),
+              valid: false,
+              reason: null,
+              missingShards: []
+            };
+            if (stat.size > MAX_MODEL_INDEX_BYTES) {
+              check.reason = 'model_index_too_large';
+            } else {
+              try {
+                const rawIndex = await fsApi.readFile(fullPath);
+                const indexDocument = JSON.parse(String(rawIndex));
+                const weightMap = indexDocument?.weight_map;
+                if (!weightMap || typeof weightMap !== 'object' || Array.isArray(weightMap)) {
+                  check.reason = 'model_index_weight_map_invalid';
+                } else {
+                  const values = Object.values(weightMap);
+                  const shardNames = [...new Set(values)];
+                  if (!shardNames.length || shardNames.length > MAX_MODEL_INDEX_SHARDS ||
+                      shardNames.some(name => typeof name !== 'string')) {
+                    check.reason = 'model_index_shard_list_invalid';
+                  } else {
+                    for (const shardName of shardNames) {
+                      if (shardName !== path.basename(shardName) ||
+                          /[\\/]/.test(shardName) ||
+                          !MODEL_WEIGHT_FILENAME.test(shardName)) {
+                        check.missingShards.push(shardName);
+                        continue;
+                      }
+                      try {
+                        const shardStat = await fsApi.stat(path.join(path.dirname(fullPath), shardName));
+                        if (!shardStat.isFile() || shardStat.size <= 0) {
+                          check.missingShards.push(shardName);
+                        }
+                      } catch {
+                        check.missingShards.push(shardName);
+                      }
+                    }
+                    check.valid = check.missingShards.length === 0;
+                    if (!check.valid) check.reason = 'model_index_shards_missing_or_invalid';
+                  }
+                }
+              } catch {
+                check.reason = 'model_index_unreadable_or_invalid_json';
+              }
+            }
+            checks.push(check);
+          }
+        }
+
         if (result.files.length < MAX_REPORTED_FILES) {
           result.files.push({
             name: path.relative(root, fullPath),
@@ -200,6 +262,17 @@ export async function scanCheckpointDirectory(root, options = {}) {
   }
 
   await visit(root, 0);
+  for (const [key, model] of ditModels) {
+    const checks = modelIndexChecks.get(key) || [];
+    model.manifestCount = checks.length;
+    model.manifestComplete = checks.every(check => check.valid);
+    model.manifestIssues = checks.filter(check => !check.valid).map(check => ({
+      fileName: check.fileName,
+      reason: check.reason,
+      missingShards: check.missingShards
+    }));
+    model.complete = model.fileCount > 0 && model.manifestComplete;
+  }
   result.files.sort((left, right) => right.sizeBytes - left.sizeBytes);
   result.ditModels = [...ditModels.values()].sort((left, right) => left.name.localeCompare(right.name));
   return result;
@@ -295,13 +368,20 @@ export function buildLocalEnvironmentReport(input) {
   const ditModelDirectories = scans.flatMap(item =>
     (item.ditModels || []).map(model => ({ ...model, checkpointRoot: item.path }))
   );
-  const selectedDitModel = ditModelDirectories.find(model => model.name === ditModelName) || null;
+  const selectedDitModel = ditModelDirectories.find(model =>
+    model.name === ditModelName && model.complete !== false
+  ) || null;
+  const incompleteSelectedDitModel = ditModelDirectories.find(model =>
+    model.name === ditModelName && model.complete === false
+  ) || null;
   const largestSelectedDitFile = Number(selectedDitModel?.largestFileBytes || 0);
   const blockers = [];
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
   if (!selectedDitModel) {
-    blockers.push('Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" wurde nicht mit einer unterstützten Gewichtungsdatei gefunden. Ein 5Hz-Language-Model allein reicht nicht für Audio-Generierung.');
+    blockers.push(incompleteSelectedDitModel
+      ? 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" ist unvollständig: Mindestens ein Shard aus dem Modellindex fehlt oder das Index-Manifest ist ungültig.'
+      : 'Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" wurde nicht mit einer unterstützten Gewichtungsdatei gefunden. Ein 5Hz-Language-Model allein reicht nicht für Audio-Generierung.');
   }
   if (!input.ports?.bridge8787) blockers.push('Die HalDo-Bridge ist auf 127.0.0.1:8787 nicht erreichbar.');
   if (!input.ports?.aceStep8001) blockers.push('Der ACE-Step-API-Server ist auf 127.0.0.1:8001 nicht erreichbar.');
@@ -331,8 +411,11 @@ export function buildLocalEnvironmentReport(input) {
       checkpointBytes: bytes,
       largestCheckpointFileBytes: largestFile,
       ditModelName,
-      availableDitModels: [...new Set(ditModelDirectories.map(model => model.name))].sort(),
+      availableDitModels: [...new Set(ditModelDirectories.filter(model =>
+        model.complete !== false
+      ).map(model => model.name))].sort(),
       selectedDitModel,
+      incompleteSelectedDitModel,
       largestSelectedDitModelFileBytes: largestSelectedDitFile
     },
     ports: {
@@ -389,10 +472,13 @@ export function evaluateLocalStartPreflight(report, backend, platform = process.
   }
 
   const selectedDitModel = report?.aceStep?.selectedDitModel;
+  const incompleteSelectedDitModel = report?.aceStep?.incompleteSelectedDitModel;
   const selectedDitFileCount = Number(selectedDitModel?.fileCount || 0);
   const largestDitFileBytes = Number(selectedDitModel?.largestFileBytes || 0);
   const freeRamBytes = Number(report?.hardware?.freeRamBytes || 0);
-  if (!selectedDitModel || !selectedDitFileCount || !largestDitFileBytes) {
+  if (incompleteSelectedDitModel) {
+    blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells hat ein unvollständiges oder ungültiges Shard-Manifest; alle referenzierten Gewichtungsdateien müssen vorhanden sein.');
+  } else if (!selectedDitModel || !selectedDitFileCount || !largestDitFileBytes) {
     blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells "' +
       String(report?.aceStep?.ditModelName || 'acestep-v15-turbo') +
       '" fehlt oder enthält keine unterstützte Gewichtungsdatei. Ein 5Hz-Language-Model allein ist kein DiT-Modell; der lokale Start bleibt gesperrt.');

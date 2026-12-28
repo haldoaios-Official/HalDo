@@ -132,6 +132,74 @@ try {
   assert.ok(indexOnlyPreflight.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
   console.log('PASS A shard index manifest without an actual weight file cannot satisfy the DiT checkpoint requirement.');
 
+  const shardedRoot = path.join(root, 'sharded-checkpoints');
+  const shardedDirectory = path.join(shardedRoot, 'acestep-v15-turbo');
+  await fs.mkdir(shardedDirectory, { recursive: true });
+  const shardIndex = {
+    metadata: { total_size: 256 },
+    weight_map: {
+      'layer.0.weight': 'model-00001-of-00002.safetensors',
+      'layer.1.weight': 'model-00002-of-00002.safetensors'
+    }
+  };
+  await fs.writeFile(path.join(shardedDirectory, 'model.safetensors.index.json'), JSON.stringify(shardIndex));
+  await fs.writeFile(path.join(shardedDirectory, 'model-00001-of-00002.safetensors'), Buffer.alloc(128, 5));
+  const partialShardScan = await scanCheckpointDirectory(shardedRoot);
+  assert.equal(partialShardScan.ditModels.length, 1);
+  assert.equal(partialShardScan.ditModels[0].complete, false);
+  assert.deepEqual(partialShardScan.ditModels[0].manifestIssues[0].missingShards, ['model-00002-of-00002.safetensors']);
+  const partialShardReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[partialShardScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(partialShardReport.aceStep.selectedDitModel, null);
+  assert.ok(partialShardReport.aceStep.incompleteSelectedDitModel);
+  const partialShardPreflight = evaluateLocalStartPreflight(partialShardReport, 'cpu', 'win32');
+  assert.equal(partialShardPreflight.ok, false);
+  assert.ok(partialShardPreflight.blockers.some(value => /unvollständiges oder ungültiges Shard-Manifest/.test(value)));
+  await fs.writeFile(path.join(shardedDirectory, 'model-00002-of-00002.safetensors'), Buffer.alloc(128, 6));
+  const completeShardScan = await scanCheckpointDirectory(shardedRoot);
+  assert.equal(completeShardScan.ditModels[0].complete, true);
+  assert.equal(completeShardScan.ditModels[0].manifestCount, 1);
+  assert.deepEqual(completeShardScan.ditModels[0].manifestIssues, []);
+  const completeShardReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[completeShardScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.ok(completeShardReport.aceStep.selectedDitModel);
+  assert.equal(evaluateLocalStartPreflight(completeShardReport, 'cpu', 'win32').ok, true);
+  console.log('PASS Sharded DiT checkpoints require every indexed non-empty weight shard; completed shard sets pass.');
+
+  const invalidIndexRoot = path.join(root, 'invalid-index-checkpoints');
+  const invalidIndexDirectory = path.join(invalidIndexRoot, 'acestep-v15-turbo');
+  await fs.mkdir(invalidIndexDirectory, { recursive: true });
+  await fs.writeFile(path.join(invalidIndexDirectory, 'model.safetensors'), Buffer.alloc(64, 7));
+  await fs.writeFile(path.join(invalidIndexDirectory, 'model.safetensors.index.json'), '{invalid-json');
+  const invalidIndexScan = await scanCheckpointDirectory(invalidIndexRoot);
+  assert.equal(invalidIndexScan.ditModels[0].complete, false);
+  const invalidIndexReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[invalidIndexScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(invalidIndexReport.aceStep.selectedDitModel, null);
+  assert.ok(invalidIndexReport.aceStep.incompleteSelectedDitModel);
+  console.log('PASS An invalid shard index blocks a model even when a separate weight file exists.');
+
   const optionalLmDirectory = path.join(root, 'checkpoints', 'acestep-5Hz-lm-4B');
   await fs.mkdir(optionalLmDirectory, { recursive: true });
   await fs.writeFile(path.join(optionalLmDirectory, 'model.safetensors'), Buffer.alloc(256, 4));

@@ -1206,3 +1206,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Eine Regression simuliert einen Index, der auf einen noch fehlenden Shard verweist, und bestätigt den fail-closed-Blocker.
 - Die Read-only-Diagnose liest weiterhin keine Modellinhalte, lädt nichts herunter und startet weder Modell noch Songauftrag. Der Check bleibt ein Dateipräsenz-Vorabcheck, keine Bestätigung vollständiger Shard-Sätze oder echter Modellbereitschaft.
 - `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Shard-Manifeste auf vollständige Gewichtungssätze prüfen – 28.12.2026
+
+- Die lokale Nur-Lese-Diagnose prüft jetzt bei vorhandenen Hugging-Face-/Diffusers-Indexdateien das `weight_map` und die Existenz jeder eindeutig referenzierten Shard-Datei im selben Modellverzeichnis.
+- Ein Modell mit nur einem Teil der referenzierten Shards, einem leeren Shard, unsicheren Pfadreferenzen, ungültigem JSON/weight_map oder einem zu großen Index-Manifest wird als unvollständig markiert und vom lokalen Start-Vorabcheck blockiert.
+- Die Index-Metadaten werden auf 8 MiB und 4.096 Shard-Referenzen begrenzt. Modellgewicht-Dateien selbst werden weder gelesen noch heruntergeladen. Einzeldatei-Checkpoints ohne Index werden weiterhin nur als vorhandene Dateien erkannt; daraus folgt keine Aussage über VAE/Text-Encoder oder echte Inferenzbereitschaft.
+- Regressionen decken fehlende und vollständige Shard-Sätze, einen alleinstehenden Index sowie ein ungültiges Index-JSON mit zusätzlicher Gewichtungsdatei ab.
+- Project Catalog und README wurden aktualisiert; main bleibt unverändert und PR #406 bleibt offen und ungemergt.
