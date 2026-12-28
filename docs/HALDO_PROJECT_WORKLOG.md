@@ -1359,3 +1359,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Vier Regressionen simulieren MIME-, Origin-, Provider- und Dauer-Headerfehler. Sie prüfen den Body-Abbruch, null Stream-Reads, null ArrayBuffer-Pufferungen und den unveränderten spezifischen Diagnosecode.
 - Die lokale Generierungsregression umfasst jetzt **29/29 Szenarien**. Bridge-README und Musikstudio-Masterplan wurden auf denselben Stand gebracht; Project Catalog wird bytegenau synchronisiert.
 - Die vollständige Pflicht-CI für den neuen exakten Head muss erneut erfolgreich sein. Diese Tests erzeugen keine echte ACE-Step-Inferenz und keinen externen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Gemeinsamer ACE-Step-Provider begrenzt Submit-/Poll-JSON – 28.12.2026
+
+- Die gemeinsame Providerdatei `worker/providers/ace-step.js` verwendete für die erfolgreichen Antworten von `POST /release_task` und `POST /query_result` bisher direkt `response.json()`. Damit waren Task-ID- und Poll-Metadaten nicht an die schon bestehenden Audio-/Bridge-Größenlimits gebunden.
+- Beide JSON-Antworttypen werden jetzt vor dem Parsing auf maximal **512 KiB** begrenzt. Ein zu großer deklarierter `Content-Length`-Header führt vor dem Stream-Read zum Abbruch; zusätzlich wird die tatsächlich gelesene Streamgröße gezählt. Nicht-streambare Antworten, zu große Bodies, nicht erfolgreiche HTTP-Status und falscher MIME-Typ werden ohne unbeschränktes JSON-Parsing abgewiesen.
+- Die neue Provider-Regression prüft den Header-Schnellabbruch, den tatsächlichen Stream-Abbruch, den nicht-streambaren Fall sowie das Verwerfen von HTTP-Fehler- und ungültigen MIME-Bodies. Der Provider-Vertrag umfasst jetzt **9/9 Gruppen**.
+- Derselbe Providerkern wird von der lokalen HalDo-Bridge und vom Cloudflare-Worker verwendet. Damit gilt ein gemeinsames JSON-Limit statt zweier unterschiedlicher Submit-/Poll-Implementierungen.
+- Die neue Pflicht-CI muss den exakten Folgestand noch vollständig prüfen. Es wurde keine echte ACE-Step-Inferenz und kein externer Songauftrag gestartet. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
