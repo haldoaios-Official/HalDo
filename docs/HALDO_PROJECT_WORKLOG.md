@@ -1368,3 +1368,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die neue Provider-Regression prüft den Header-Schnellabbruch, den tatsächlichen Stream-Abbruch, den nicht-streambaren Fall sowie das Verwerfen von HTTP-Fehler- und ungültigen MIME-Bodies. Der Provider-Vertrag umfasst jetzt **9/9 Gruppen**.
 - Derselbe Providerkern wird von der lokalen HalDo-Bridge und vom Cloudflare-Worker verwendet. Damit gilt ein gemeinsames JSON-Limit statt zweier unterschiedlicher Submit-/Poll-Implementierungen.
 - Die neue Pflicht-CI muss den exakten Folgestand noch vollständig prüfen. Es wurde keine echte ACE-Step-Inferenz und kein externer Songauftrag gestartet. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Optionalen 5Hz-Language-Model-Init-Response-Body begrenzen – 28.12.2026
+
+- Der optionale lokale ACE-Step-`POST /v1/init`-Pfad las seine Antwort bisher direkt mit `response.json()`. Das konnte auch bei einer fehlerhaften oder ungewöhnlich großen Providerantwort Speicher unnötig belegen; außerdem wurde ein erfolgreicher HTTP-Status mit nicht parsebarem Body nicht streng genug als Antwortfehler behandelt.
+- Der Pfad nutzt jetzt `readBoundedResponseText()` und das bestehende Limit von **512 KiB**. Ein zu großer deklarierter `Content-Length`-Wert wird vor dem Stream-Read abgewiesen; zusätzlich zählt der Reader die tatsächlich übertragenen Bytes. Nicht erfolgreiche HTTP-Status, falscher MIME-Typ, nicht-streambare und übergroße Antworten sowie ungültiges JSON werden mit stabilen Diagnosecodes abgewiesen.
+- Die Modellinitialisierung wird nur fortgesetzt, wenn eine gültige JSON-Antwort empfangen wurde; anschließend muss der bereits vorhandene Healthcheck das angeforderte geladene 5Hz-Modell bestätigen.
+- Die lokale Bridge-Regression deckt deklarierte und chunked Übergrößen, fehlerhaftes JSON, falschen MIME-Typ und HTTP-Fehler ab. Nach jedem abgewiesenen Fall wird ein erfolgreicher Retry geprüft, damit keine Initialisierungs-Sperre hängen bleibt.
+- Die aktualisierte Pflicht-CI muss den exakten Folgestand noch vollständig bestätigen. Die Änderungen verwenden ausschließlich lokale Mock-Server, keine echte Modellinferenz und keinen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
