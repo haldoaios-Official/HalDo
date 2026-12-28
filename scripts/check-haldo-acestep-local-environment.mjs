@@ -371,18 +371,24 @@ export async function main(argv = process.argv.slice(2), environment = process.e
     process.stderr.write('Unbekannte oder ungültige Option. Hilfe: node scripts/check-haldo-acestep-local-environment.mjs --help\n');
     return 2;
   }
+export function formatHelp() {
+  return [
+    'Nutzung:',
+    '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--json]',
+    '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> --local-start-preflight --backend <cuda|rocm|cpu>',
+    '',
+    'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
+    'Der lokale Start-Vorabcheck verlangt Python/PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
+    'CPU-only-PyTorch ist nur bei Backend cpu zulässig; CUDA/ROCm benötigen ein GPU-fähiges PyTorch-Build.',
+    'Der RAM-Vergleich ist nur eine Untergrenze und garantiert keine erfolgreiche Modellinferenz.',
+    'Startet weder ACE-Step noch ein Modell. Es wird kein Download, Songauftrag oder externer Netzwerkzugriff ausgeführt.',
+    'API-Schlüssel werden nicht gelesen oder ausgegeben.',
+    ''
+  ].join('\n') + '\n';
+}
+
   if (args.help) {
-    process.stdout.write([
-      'Nutzung:',
-      '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> [--python <python.exe>] [--json]',
-      '  node scripts/check-haldo-acestep-local-environment.mjs --ace-home <Ordner> --local-start-preflight --backend <cuda|rocm>',
-      '',
-      'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
-      'Der optionale lokale Start-Vorabcheck blockiert fehlende Checkpoints, CPU-only-PyTorch und RAM unter Checkpoint-Dateigröße.',
-      'Startet weder ACE-Step noch ein Modell. Es wird kein Download, Songauftrag oder externer Netzwerkzugriff ausgeführt.',
-      'API-Schlüssel werden nicht gelesen oder ausgegeben.',
-      ''
-    ].join('\n'));
+    process.stdout.write(formatHelp());
     return 0;
   }
   const report = await runLocalEnvironmentCheck({

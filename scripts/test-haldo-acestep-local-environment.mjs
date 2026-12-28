@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   buildLocalEnvironmentReport,
+  formatHelp,
   formatReport,
   parseArguments,
   probeLoopbackPort,
@@ -21,6 +22,12 @@ assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5',
   backend: ''
 });
 assert.equal(parseArguments(['--help']).help, true);
+const helpText = formatHelp();
+assert.match(helpText, /--backend <cuda\|rocm\|cpu>/);
+assert.match(helpText, /CPU-only-PyTorch ist nur bei Backend cpu zulässig/);
+assert.match(helpText, /CUDA\/ROCm benötigen ein GPU-fähiges PyTorch-Build/);
+assert.match(helpText, /RAM-Vergleich ist nur eine Untergrenze/);
+assert.doesNotMatch(helpText, /blockiert .*CPU-only-PyTorch/);
 assert.throws(() => parseArguments(['--unknown']), /unknown_argument/);
 assert.throws(() => parseArguments(['--ace-home', '']), /unknown_argument/);
 const preflightArgs = parseArguments(['--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\AI\\ACE-Step 1.5\\.venv\\Scripts\\python.exe', '--local-start-preflight', '--backend', 'cuda']);

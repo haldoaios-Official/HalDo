@@ -1129,3 +1129,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Jede Antwort überschreitet die Grenze tatsächlich durch gestreamte 64-KiB-Chunks. Der Test erwartet, dass nur der betroffene Provider auf nicht bereit fällt, während der unabhängige Provider verfügbar bleibt.
 - Damit ist auch die zweite Schutzstufe – Zählung tatsächlich gelesener Bytes bei fehlendem Größenheader – für alle drei Metadatenwege explizit abgedeckt. Die Produktionslogik wurde nicht geändert.
 - README, Worklog und Project Catalog werden gemeinsam synchronisiert. Die Regression verwendet ausschließlich lokale Mock-Server; kein externer Provider, kein Modellstart und kein Songauftrag werden ausgelöst.
+
+## CPU-only-Vorabcheck-Hilfe präzisiert – 28.12.2026
+
+- Die lokale ACE-Step-Diagnose nennt in der CLI-Hilfe jetzt alle drei tatsächlich unterstützten Backends: CUDA, ROCm und CPU.
+- Die Beschreibung unterscheidet CPU-only-PyTorch (nur für den ausdrücklich gewählten CPU-Modus zulässig) von CUDA-/ROCm-Starts, für die ein GPU-fähiger PyTorch-Build erforderlich ist.
+- Der RAM-/Checkpoint-Vergleich wird ausdrücklich als konservative Untergrenze und nicht als Zusage erfolgreicher Inferenz bezeichnet.
+- Die Hilfetext-Erzeugung ist als reine Funktion regressionsprüfbar; Tests prüfen die CPU-Auswahl, die GPU-Build-Grenze und die RAM-Einschränkung.
+- Keine Modellinferenz, kein Download, kein Songauftrag und kein externer Netzwerkzugriff.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.
