@@ -45,6 +45,27 @@ let lyricsDelayMs = 0;
 let lyricsShouldFailNext = false;
 let lyricsResponseMode = 'valid';
 const MAX_TEST_LYRICS_RESPONSE_BYTES = 512 * 1024;
+let simulateUnstreamableLyricsResponse = false;
+let unstreamableArrayBufferCalled = false;
+let unstreamableBodyCancelled = false;
+const bridgeFetch = async (input, init) => {
+  const endpoint = new URL(typeof input === 'string' ? input : input.url);
+  if (simulateUnstreamableLyricsResponse && endpoint.pathname.endsWith('/chat/completions')) {
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      body: {
+        cancel: async () => { unstreamableBodyCancelled = true; }
+      },
+      arrayBuffer: async () => {
+        unstreamableArrayBufferCalled = true;
+        return new ArrayBuffer(0);
+      }
+    };
+  }
+  return fetch(input, init);
+};
 
 const aceServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
@@ -261,7 +282,8 @@ try {
     lyricsApiKey: 'lyrics-test-key',
     allowedOrigins: ['https://haldoaios-official.github.io', 'http://localhost:4173'],
     pollMs: 750,
-    timeoutMs: 10_000
+    timeoutMs: 10_000,
+    fetchImpl: bridgeFetch
   });
   bridgeBase = await listen(bridge.server);
 
@@ -429,6 +451,36 @@ try {
     assert.match((await retryAfterOversize.json()).lyrics, /Ein neues Lied beginnt/);
     pass('Lyrics-Antworten über 512 KiB (' + mode + ') werden vor JSON-Parsing begrenzt; Retry bleibt nach Fehler möglich.');
   }
+
+  // A non-streaming provider body must fail closed instead of buffering via arrayBuffer().
+  unstreamableArrayBufferCalled = false;
+  unstreamableBodyCancelled = false;
+  simulateUnstreamableLyricsResponse = true;
+  let unstreamableLyricsResponse;
+  try {
+    unstreamableLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein Lied mit nicht lesbarem Provider-Stream' })
+    });
+  } finally {
+    simulateUnstreamableLyricsResponse = false;
+  }
+  assert.equal(unstreamableLyricsResponse.status, 502);
+  assert.deepEqual(await unstreamableLyricsResponse.json(), {
+    ok: false,
+    code: 'lyrics_provider_response_stream_unavailable'
+  });
+  assert.equal(unstreamableBodyCancelled, true);
+  assert.equal(unstreamableArrayBufferCalled, false);
+  const retryAfterUnstreamable = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Erneuter Versuch nach nicht lesbarem Stream' })
+  });
+  assert.equal(retryAfterUnstreamable.status, 200);
+  assert.match((await retryAfterUnstreamable.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Lyrics-Antworten ohne lesbaren Stream werden vor jeder Vollpufferung fail-closed abgewiesen; Body wird abgebrochen, arrayBuffer bleibt ungenutzt und Retry funktioniert.');
 
   aceLlmInitialized = false;
   const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });

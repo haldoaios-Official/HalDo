@@ -98,11 +98,12 @@ async function readBoundedResponseText(response, maxBytes, errorCode) {
   }
 
   if (!response.body || typeof response.body.getReader !== 'function') {
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.byteLength > maxBytes) {
-      throw Object.assign(new Error(errorCode), { status: 502 });
-    }
-    return bytes.toString('utf8');
+    try {
+      if (response.body && typeof response.body.cancel === 'function') {
+        await response.body.cancel();
+      }
+    } catch {}
+    throw Object.assign(new Error('lyrics_provider_response_stream_unavailable'), { status: 502 });
   }
 
   const reader = response.body.getReader();

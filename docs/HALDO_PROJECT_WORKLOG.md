@@ -1064,3 +1064,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Zwei Regressionen decken sowohl einen zu großen deklarierten `Content-Length`-Wert als auch einen zu großen gestreamten Body ab. Beide erwarten HTTP 502 mit stabilem Fehlercode und prüfen, dass der nächste Auftrag nach dem Fehler wieder möglich ist.
 - Die 512-KiB-Grenze bezieht sich auf die komplette JSON-Antwort, nicht nur den Liedtext. Der bereits vorhandene Liedtext-Cap von 30.000 Zeichen bleibt bestehen.
 - Diese Änderung betrifft nur den optionalen Lyrics-Proxy und erzeugt weder Audio noch einen ACE-Step-Songauftrag.
+
+### Nicht-streambare Lyrics-Antworten werden fail-closed abgewiesen – 28.12.2026
+
+- Die 512-KiB-Grenze schützt jetzt auch den Sonderfall einer Providerantwort, deren Body keinen lesbaren `ReadableStream` anbietet.
+- Statt auf `arrayBuffer()` auszuweichen und die komplette Antwort vor der Größenkontrolle zu puffern, bricht die Bridge den verfügbaren Body ab und liefert HTTP 502 mit `lyrics_provider_response_stream_unavailable`.
+- Eine zusätzliche Regression simuliert genau diesen Antworttyp. Sie prüft den Body-Abbruch, bestätigt, dass `arrayBuffer()` nicht aufgerufen wird, und stellt die erfolgreiche Wiederholung eines folgenden Lyrics-Auftrags sicher.
+- Die normale Node.js-Fetch-Streamroute und die 512-KiB-Prüfung für `Content-Length` sowie gestreamte Bytes bleiben unverändert.
+- Keine Modellinferenz und kein Songauftrag wurden durch diese Änderung ausgelöst.
