@@ -180,7 +180,13 @@ Caddy terminiert HTTPS und leitet die API-Anfrage einschließlich des Authorizat
 
 **Hinweis zu Modellfunktionen:** Mit `ACESTEP_INIT_LLM=false` ist der erste Instrumentaltest ohne 5Hz-Language-Model vorgesehen. Das deaktiviert ACE-Step-Funktionen, die zwingend das Language-Model benötigen (beispielsweise Sample-Modus/Thinking); HalDo darf diese Modi nicht als verfügbar anzeigen. Eigene Lyrics und Instrumentalaufträge bleiben die erste Freigabestufe. Der echte Healthcheck muss das geladene DiT-Modell melden.
 
-### Windows-Laptop zuerst: vorsichtiger lokaler CPU-Test
+### Lokaler CPU-Test: aktueller Windows-Laptop bleibt gesperrt
+
+**Gemessener Stand 28.12.2026:** Auf dem getesteten Windows-Laptop sind 8 GB RAM installiert, zuletzt waren 2,13 GiB frei; ACE-Step verwendet PyTorch 2.7.1+cpu. Es wurde kein DiT-Checkpoint `acestep-v15-turbo` gefunden. Die zusätzliche Suche unter `C:\\AI` prüfte 90 Verzeichnisse ohne Treffer, ohne Lesefehler und ohne Erreichen des Suchlimits (virtuelle Umgebungen und Paket-/Build-Verzeichnisse waren bewusst ausgeschlossen). Die zuvor geprüften ACE-Step- und Hugging-Face-Standardpfade waren ebenfalls leer.
+
+**Entscheidung für dieses Gerät:** Kein lokaler Modellstart und kein Modell-Download auf Verdacht. Die folgende CPU-Konfiguration bleibt eine allgemeine technische Referenz für ein künftig ausreichend ausgestattetes System; sie ist keine Freigabe für den aktuell gemessenen Laptop. Der vorbereitete HTTPS-Remote-GPU-Weg ist die nächste technische Option, wird aber erst nach ausdrücklicher Auswahl und Freigabe eines eigenen oder gemieteten GPU-Hosts eingerichtet. Es wurde kein Server provisioniert und keine Zahlung ausgelöst.
+
+### Allgemeine CPU-only-Referenz für ein geeignetes Gerät
 
 Der bevorzugte erste Versuch kann lokal auf dem vorhandenen Windows-Laptop stattfinden; ein GPU-Cloudserver ist keine Voraussetzung für die nächste Prüfung und wird nicht automatisch eingerichtet.
 
