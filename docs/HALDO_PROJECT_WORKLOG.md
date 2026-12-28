@@ -1175,3 +1175,13 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Abschnitt Shared Model Directory).
 - Die Diagnose lädt oder verändert keine Modellgewichte und startet keine Inferenz.
 - main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## DiT-Hauptmodell von optionalem 5Hz-Language-Model getrennt – 28.12.2026
+
+- Die Nur-Lese-Checkpoint-Prüfung klassifiziert jetzt die offiziellen ACE-Step-1.5-DiT-Verzeichnisnamen und unterstützt die üblichen Single-/Sharded-Gewichtsdateien sowie deren Indexdateien.
+- Das ausgewählte Modell folgt `ACESTEP_CONFIG_PATH` (Standard `acestep-v15-turbo`). Ein vorhandener `acestep-5Hz-lm-*`-Ordner allein erfüllt die DiT-Voraussetzung nicht mehr.
+- Die CPU-DiT-only-RAM-Untergrenze bezieht sich auf die größte Gewichtsdatei des ausgewählten DiT-Modells, nicht auf ein größeres optionales 5Hz-Language-Model, das im CPU-Starter deaktiviert bleibt.
+- Regressionen prüfen: korrekt erkanntes Standard-DiT, benutzerdefinierter Checkpoint-Root, LM-only-Negativfall, falsche ausgewählte DiT-Variante und großer optionaler 5Hz-Checkpoint ohne falsche CPU-Sperre.
+- Offizielle Referenzen: `acestep/model_downloader.py` (DiT-Modellregistry, Gewichtsdateinamen und `check_model_exists`) sowie `.env.example` (`ACESTEP_CONFIG_PATH`, `ACESTEP_CHECKPOINTS_DIR`). Der offizielle API-Downloader kann fehlende Modellordner automatisch nachladen; deshalb darf ein 5Hz-Ordner nicht als DiT-Nachweis gelten.
+- Die Prüfung bleibt read-only: kein Modellstart, Download, Netzwerkzugriff oder Songauftrag. Die tatsächliche Modellbereitschaft wird weiterhin erst vom Bridge-Healthcheck bestätigt.
+- `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.

@@ -13,6 +13,7 @@ import {
   resolveCheckpointDirectories,
   scanCheckpointDirectory,
   evaluateLocalStartPreflight
+  evaluateLocalStartPreflight
 } from './check-haldo-acestep-local-environment.mjs';
 
 assert.deepEqual(parseArguments(['--json', '--ace-home', 'C:\\AI\\ACE-Step 1.5', '--python=C:\\Python\\python.exe']), {
@@ -57,7 +58,10 @@ try {
   assert.equal(scan.totalBytes, 32);
   assert.equal(scan.largestFileBytes, 32);
   assert.equal(scan.files[0].name, path.join('acestep-v15-turbo', 'model.safetensors'));
-  console.log('PASS Checkpoint scan counts only known model-weight file extensions and never opens model contents.');
+  assert.equal(scan.ditModels.length, 1);
+  assert.equal(scan.ditModels[0].name, 'acestep-v15-turbo');
+  assert.equal(scan.ditModels[0].largestFileBytes, 32);
+  console.log('PASS Checkpoint scan identifies official DiT model folders and exact weight artifacts without opening model contents.');
 
   const customCheckpointDirectory = path.join(root, 'shared model weights');
   await fs.mkdir(path.join(customCheckpointDirectory, 'acestep-v15-turbo'), { recursive: true });
@@ -73,7 +77,50 @@ try {
   const customScan = await scanCheckpointDirectory(resolvedRoots[0]);
   assert.equal(customScan.fileCount, 1);
   assert.equal(customScan.largestFileBytes, 64);
+  assert.equal(customScan.ditModels[0].name, 'acestep-v15-turbo');
   console.log('PASS Official ACESTEP_CHECKPOINTS_DIR / --checkpoint-dir custom model directory is scanned read-only.');
+
+  const lmOnlyRoot = path.join(root, 'lm-only-checkpoints');
+  const lmOnlyDirectory = path.join(lmOnlyRoot, 'acestep-5Hz-lm-0.6B');
+  await fs.mkdir(lmOnlyDirectory, { recursive: true });
+  await fs.writeFile(path.join(lmOnlyDirectory, 'model.safetensors'), Buffer.alloc(128, 3));
+  const lmOnlyScan = await scanCheckpointDirectory(lmOnlyRoot);
+  assert.equal(lmOnlyScan.fileCount, 1);
+  assert.equal(lmOnlyScan.ditModels.length, 0);
+  const lmOnlyReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[lmOnlyScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:2*1024**3}
+  });
+  assert.equal(lmOnlyReport.aceStep.selectedDitModel, null);
+  const lmOnlyPreflight = evaluateLocalStartPreflight(lmOnlyReport, 'cpu', 'win32');
+  assert.equal(lmOnlyPreflight.ok, false);
+  assert.ok(lmOnlyPreflight.blockers.some(value => /5Hz-Language-Model allein/.test(value)));
+  console.log('PASS A 5Hz-only checkpoint is never accepted as the configured DiT model.');
+
+  const optionalLmDirectory = path.join(root, 'checkpoints', 'acestep-5Hz-lm-4B');
+  await fs.mkdir(optionalLmDirectory, { recursive: true });
+  await fs.writeFile(path.join(optionalLmDirectory, 'model.safetensors'), Buffer.alloc(256, 4));
+  const ditWithOptionalLmScan = await scanCheckpointDirectory(path.join(root, 'checkpoints'));
+  const ditOnlyRamReport = buildLocalEnvironmentReport({
+    aceHome:root,
+    aceHomeExists:true,
+    python:{available:true,executable:'fixture-python',pythonVersion:'3.12.0',torchVersion:'2.7.1+cpu',torchCpuBuild:true,torchInstalled:true,aceStepApiAvailable:true},
+    checkpoints:[ditWithOptionalLmScan],
+    ditModelName:'acestep-v15-turbo',
+    ports:{bridge8787:true,aceStep8001:true},
+    hardware:{totalRamBytes:8*1024**3,freeRamBytes:64}
+  });
+  assert.equal(ditOnlyRamReport.aceStep.largestCheckpointFileBytes, 256);
+  assert.equal(ditOnlyRamReport.aceStep.largestSelectedDitModelFileBytes, 32);
+  const ditOnlyRamPreflight = evaluateLocalStartPreflight(ditOnlyRamReport, 'cpu', 'win32');
+  assert.equal(ditOnlyRamPreflight.ok, true);
+  console.log('PASS CPU DiT-only RAM gate ignores a larger optional 5Hz-LM checkpoint.');
+
 
   const missing = await scanCheckpointDirectory(path.join(root, 'missing'));
   assert.equal(missing.exists, false);
@@ -99,6 +146,7 @@ try {
     aceHomeExists: true,
     python: { available: true, executable: 'fixture-python', pythonVersion: '3.12.0', torchVersion: '2.7.1+cpu', torchCpuBuild: true, aceStepApiAvailable: true },
     checkpoints: [scan],
+    ditModelName: 'acestep-v15-turbo',
     ports: { bridge8787: true, aceStep8001: false },
     hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 16 }
   });
@@ -130,7 +178,11 @@ try {
         torchInstalled: true,
         aceStepApiAvailable: true
       },
-      checkpoints: [{exists:true,scanned:true,fileCount:1,totalBytes:64,largestFileBytes:64,files:[]}],
+      ditModelName: 'acestep-v15-turbo',
+      checkpoints: [{
+        exists:true,scanned:true,fileCount:1,totalBytes:64,largestFileBytes:64,files:[],
+        ditModels:[{name:'acestep-v15-turbo',relativePath:'acestep-v15-turbo',fileCount:1,totalBytes:64,largestFileBytes:64}]
+      }],
       ports: { bridge8787:false, aceStep8001:false },
       hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 6 * 1024 ** 3 },
       ...overrides
@@ -198,16 +250,16 @@ try {
   assert.ok(cpuApiMissing.blockers.some(value => /API-Datei wurde nicht gefunden/.test(value)));
 
   const noWeights = evaluateLocalStartPreflight(preflightReport({
-    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]
+    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[],ditModels:[]}]
   }), 'cuda');
   assert.equal(noWeights.ok, false);
-  assert.ok(noWeights.blockers.some(value => /kein lokaler Modell-Checkpoint/.test(value)));
+  assert.ok(noWeights.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
   const cpuNoWeights = evaluateLocalStartPreflight(preflightReport({
     python: cpuPython,
-    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[]}]
+    checkpoints: [{exists:false,scanned:false,fileCount:0,totalBytes:0,largestFileBytes:0,files:[],ditModels:[]}]
   }), 'cpu');
   assert.equal(cpuNoWeights.ok, false);
-  assert.ok(cpuNoWeights.blockers.some(value => /kein lokaler Modell-Checkpoint/.test(value)));
+  assert.ok(cpuNoWeights.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
 
   const lowRam = evaluateLocalStartPreflight(preflightReport({
     hardware: { totalRamBytes: 8 * 1024 ** 3, freeRamBytes: 32 }
@@ -220,6 +272,12 @@ try {
   }), 'cpu');
   assert.equal(cpuLowRam.ok, false);
   assert.ok(cpuLowRam.blockers.some(value => /RAM ist kleiner/.test(value)));
+  const wrongConfiguredModel = evaluateLocalStartPreflight(preflightReport({
+    ditModelName:'acestep-v15-base'
+  }), 'cpu');
+  assert.equal(wrongConfiguredModel.ok, false);
+  assert.ok(wrongConfiguredModel.blockers.some(value => /konfigurierten DiT-Hauptmodells/.test(value)));
+
 
   assert.equal(evaluateLocalStartPreflight(preflightReport(), 'vulkan').ok, false);
   console.log('PASS Local-start preflight allows supported CPU inference only when a checkpoint and RAM lower bound are present; GPU backends still reject CPU-only PyTorch.');
@@ -229,4 +287,4 @@ try {
 
 console.log('PASS Custom checkpoint-directory resolution covers ACESTEP_CHECKPOINTS_DIR and the CLI override.');
 console.log('PASS Python compatibility gate: stable 3.11/3.12 only; Windows ROCm requires 3.12.');
-console.log('HalDo local ACE-Step environment diagnostic: 6/6 test groups passed.');
+console.log('HalDo local ACE-Step environment diagnostic: 7/7 test groups passed.');

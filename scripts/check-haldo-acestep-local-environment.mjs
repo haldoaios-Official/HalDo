@@ -7,6 +7,24 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const MODEL_EXTENSIONS = new Set(['.safetensors', '.bin', '.pt', '.pth', '.ckpt']);
+const MODEL_INDEX_FILENAMES = new Set([
+  'model.safetensors.index.json',
+  'pytorch_model.bin.index.json',
+  'diffusion_pytorch_model.safetensors.index.json',
+  'diffusion_pytorch_model.bin.index.json'
+]);
+const DIT_MODEL_NAMES = new Set([
+  'acestep-v15-turbo',
+  'acestep-v15-base',
+  'acestep-v15-sft',
+  'acestep-v15-turbo-shift1',
+  'acestep-v15-turbo-shift3',
+  'acestep-v15-turbo-continuous',
+  'acestep-v15-xl-base',
+  'acestep-v15-xl-sft',
+  'acestep-v15-xl-turbo'
+]);
+const MODEL_WEIGHT_FILENAME = /^(?:model(?:-\\d{5,}-of-\\d{5,})?\\.safetensors|pytorch_model(?:-\\d{5,}-of-\\d{5,})?\\.bin|diffusion_pytorch_model(?:-\\d{5,}-of-\\d{5,})?\\.(?:safetensors|bin)|model\\.safetensors\\.index\\.json|pytorch_model\\.bin\\.index\\.json|diffusion_pytorch_model\\.(?:safetensors|bin)\\.index\\.json)$/i;
 const MAX_SCAN_DEPTH = 8;
 const MAX_SCAN_ENTRIES = 8000;
 const MAX_REPORTED_FILES = 20;
@@ -67,6 +85,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
     totalBytes: 0,
     largestFileBytes: 0,
     files: [],
+    ditModels: [],
     error: null
   };
   if (!root) return result;
@@ -88,6 +107,23 @@ export async function scanCheckpointDirectory(root, options = {}) {
   result.scanned = true;
 
   let visited = 0;
+  const ditModels = new Map();
+
+  function findDitModelLocation(fullPath) {
+    const relativeParts = path.relative(root, fullPath).split(path.sep);
+    const parentParts = relativeParts.slice(0, -1);
+    const directoryParts = [path.basename(root), ...parentParts];
+    for (let index = directoryParts.length - 1; index >= 0; index -= 1) {
+      const name = directoryParts[index];
+      if (!DIT_MODEL_NAMES.has(name)) continue;
+      const modelRelativePath = index === 0
+        ? '.'
+        : path.join(...parentParts.slice(0, index));
+      return { name, relativePath: modelRelativePath, key: modelRelativePath };
+    }
+    return null;
+  }
+
   async function visit(directory, depth) {
     if (depth > maxDepth || visited >= maxEntries) {
       result.truncated = true;
@@ -113,13 +149,36 @@ export async function scanCheckpointDirectory(root, options = {}) {
         continue;
       }
       const extension = path.extname(entry.name).toLowerCase();
-      if (!MODEL_EXTENSIONS.has(extension) || (!entry.isFile() && !entry.isSymbolicLink())) continue;
+      const isModelIndex = MODEL_INDEX_FILENAMES.has(entry.name.toLowerCase());
+      if ((!MODEL_EXTENSIONS.has(extension) && !isModelIndex) ||
+          (!entry.isFile() && !entry.isSymbolicLink())) continue;
       try {
         const stat = await fsApi.stat(fullPath);
         if (!stat.isFile()) continue;
         result.fileCount += 1;
         result.totalBytes += stat.size;
         result.largestFileBytes = Math.max(result.largestFileBytes, stat.size);
+
+        if (MODEL_WEIGHT_FILENAME.test(entry.name)) {
+          const location = findDitModelLocation(fullPath);
+          if (location) {
+            let model = ditModels.get(location.key);
+            if (!model) {
+              model = {
+                name: location.name,
+                relativePath: location.relativePath,
+                fileCount: 0,
+                totalBytes: 0,
+                largestFileBytes: 0
+              };
+              ditModels.set(location.key, model);
+            }
+            model.fileCount += 1;
+            model.totalBytes += stat.size;
+            model.largestFileBytes = Math.max(model.largestFileBytes, stat.size);
+          }
+        }
+
         if (result.files.length < MAX_REPORTED_FILES) {
           result.files.push({
             name: path.relative(root, fullPath),
@@ -134,6 +193,7 @@ export async function scanCheckpointDirectory(root, options = {}) {
 
   await visit(root, 0);
   result.files.sort((left, right) => right.sizeBytes - left.sizeBytes);
+  result.ditModels = [...ditModels.values()].sort((left, right) => left.name.localeCompare(right.name));
   return result;
 }
 
@@ -223,14 +283,22 @@ export function buildLocalEnvironmentReport(input) {
   const largestFile = scans.reduce(
     (largest, item) => Math.max(largest, item.largestFileBytes || 0), 0
   );
+  const ditModelName = String(input.ditModelName || 'acestep-v15-turbo').trim();
+  const ditModelDirectories = scans.flatMap(item =>
+    (item.ditModels || []).map(model => ({ ...model, checkpointRoot: item.path }))
+  );
+  const selectedDitModel = ditModelDirectories.find(model => model.name === ditModelName) || null;
+  const largestSelectedDitFile = Number(selectedDitModel?.largestFileBytes || 0);
   const blockers = [];
   if (!input.aceHomeExists) blockers.push('ACE_STEP_HOME wurde nicht gefunden oder nicht angegeben.');
   if (!input.python?.available) blockers.push('Python-Metadaten konnten mit dem angegebenen Interpreter nicht gelesen werden.');
-  if (!files) blockers.push('In den geprüften ACE-Step-Checkpoint-Pfaden wurde keine Modell-Datei mit bekanntem Gewichtungsformat gefunden.');
+  if (!selectedDitModel) {
+    blockers.push('Das konfigurierte DiT-Hauptmodell "' + ditModelName + '" wurde nicht mit einer unterstützten Gewichtungsdatei gefunden. Ein 5Hz-Language-Model allein reicht nicht für Audio-Generierung.');
+  }
   if (!input.ports?.bridge8787) blockers.push('Die HalDo-Bridge ist auf 127.0.0.1:8787 nicht erreichbar.');
   if (!input.ports?.aceStep8001) blockers.push('Der ACE-Step-API-Server ist auf 127.0.0.1:8001 nicht erreichbar.');
-  if (largestFile && input.hardware.freeRamBytes < largestFile) {
-    blockers.push('Der freie Arbeitsspeicher liegt unter der Größe der größten gefundenen Modell-Datei; keinen Modellstart versuchen.');
+  if (largestSelectedDitFile && input.hardware.freeRamBytes < largestSelectedDitFile) {
+    blockers.push('Der freie Arbeitsspeicher liegt unter der Größe der größten Gewichtungsdatei des konfigurierten DiT-Modells; keinen Modellstart versuchen.');
   }
 
   return {
@@ -253,7 +321,11 @@ export function buildLocalEnvironmentReport(input) {
       checkpointDirectories: scans,
       checkpointFileCount: files,
       checkpointBytes: bytes,
-      largestCheckpointFileBytes: largestFile
+      largestCheckpointFileBytes: largestFile,
+      ditModelName,
+      availableDitModels: [...new Set(ditModelDirectories.map(model => model.name))].sort(),
+      selectedDitModel,
+      largestSelectedDitModelFileBytes: largestSelectedDitFile
     },
     ports: {
       haldoBridge8787: input.ports?.bridge8787 === true,
@@ -308,13 +380,16 @@ export function evaluateLocalStartPreflight(report, backend, platform = process.
     blockers.push('Die erkannte PyTorch-Installation ist ein CPU-Build. Für den gewählten CUDA-/ROCm-Start wird ein passendes GPU-PyTorch-Build benötigt.');
   }
 
-  const checkpointCount = Number(report?.aceStep?.checkpointFileCount || 0);
-  const largestCheckpointBytes = Number(report?.aceStep?.largestCheckpointFileBytes || 0);
+  const selectedDitModel = report?.aceStep?.selectedDitModel;
+  const selectedDitFileCount = Number(selectedDitModel?.fileCount || 0);
+  const largestDitFileBytes = Number(selectedDitModel?.largestFileBytes || 0);
   const freeRamBytes = Number(report?.hardware?.freeRamBytes || 0);
-  if (!checkpointCount || !largestCheckpointBytes) {
-    blockers.push('Es wurde kein lokaler Modell-Checkpoint gefunden. Der Starter lädt keine Modellgewichte automatisch nach.');
-  } else if (freeRamBytes < largestCheckpointBytes) {
-    blockers.push('Der freie RAM ist kleiner als die größte Modell-Datei. Ein lokaler Modellstart wird vorsorglich blockiert.');
+  if (!selectedDitModel || !selectedDitFileCount || !largestDitFileBytes) {
+    blockers.push('Der Checkpoint des konfigurierten DiT-Hauptmodells "' +
+      String(report?.aceStep?.ditModelName || 'acestep-v15-turbo') +
+      '" fehlt oder enthält keine unterstützte Gewichtungsdatei. Ein 5Hz-Language-Model allein ist kein DiT-Modell; der lokale Start bleibt gesperrt.');
+  } else if (freeRamBytes < largestDitFileBytes) {
+    blockers.push('Der freie RAM ist kleiner als die größte Gewichtungsdatei des konfigurierten DiT-Modells. Ein lokaler Modellstart wird vorsorglich blockiert.');
   }
 
   const warnings = selectedBackend === 'cpu'
@@ -347,8 +422,15 @@ export function formatReport(report) {
     'PyTorch: ' + (report.aceStep.python.torchVersion || 'nicht installiert/ermittelbar') +
       (report.aceStep.python.torchCpuBuild ? ' · CPU-Build' : ''),
     'ACE-Step API-Code: ' + (report.aceStep.python.aceStepApiAvailable ? 'auffindbar' : 'nicht auffindbar'),
-    'Checkpoint-Dateien: ' + report.aceStep.checkpointFileCount,
+    'Checkpoint-Dateien gesamt: ' + report.aceStep.checkpointFileCount,
     'Checkpoint-Gesamtgröße: ' + (report.aceStep.checkpointBytes / (1024 ** 3)).toFixed(2) + ' GiB',
+    'Konfiguriertes DiT-Modell: ' + report.aceStep.ditModelName,
+    'DiT-Hauptmodell: ' + (report.aceStep.selectedDitModel
+      ? 'gefunden · ' + report.aceStep.selectedDitModel.fileCount + ' Gewichtungsdatei(en)'
+      : 'nicht gefunden'),
+    'Erkannte DiT-Modelle: ' + (report.aceStep.availableDitModels.length
+      ? report.aceStep.availableDitModels.join(', ')
+      : 'keine'),
     'RAM frei: ' + report.hardware.freeRamGiB.toFixed(2) + ' GiB von ' + report.hardware.totalRamGiB.toFixed(2) + ' GiB',
     'HalDo-Bridge 8787: ' + yesNo(report.ports.haldoBridge8787),
     'ACE-Step API 8001: ' + yesNo(report.ports.aceStepApi8001),
@@ -376,7 +458,8 @@ export async function runLocalEnvironmentCheck(options = {}) {
   const checkpointRoots = resolveCheckpointDirectories({
     aceHome,
     userProfile,
-    checkpointDirectory: options.checkpointDirectory || process.env.ACESTEP_CHECKPOINTS_DIR
+    checkpointDirectory: options.checkpointDirectory || process.env.ACESTEP_CHECKPOINTS_DIR,
+    ditModelName: options.ditModelName || process.env.ACESTEP_CONFIG_PATH || 'acestep-v15-turbo'
   });
 
   const [aceHomeExists, checkpoints, bridge8787, aceStep8001] = await Promise.all([
@@ -404,6 +487,7 @@ export function formatHelp() {
     '',
     'Prüft lokale Python-Metadaten, Checkpoint-Pfade, RAM und ausschließlich Loopback-Ports 8787/8001.',
     'Berücksichtigt ACESTEP_CHECKPOINTS_DIR oder die optionale CLI-Option --checkpoint-dir für eigene Modellordner.',
+    'Prüft das konfigurierte DiT-Hauptmodell aus ACESTEP_CONFIG_PATH (Standard: acestep-v15-turbo); ein 5Hz-LM allein reicht nicht.',
     'Der lokale Start-Vorabcheck verlangt stabile Python-Version 3.11/3.12, PyTorch, Modellgewichte und eine konservative RAM-Untergrenze.',
     'Windows ROCm 7.2 benötigt Python 3.12; CPU-only-PyTorch ist nur bei Backend cpu zulässig.',
     'CUDA/ROCm benötigen ein GPU-fähiges PyTorch-Build.',
@@ -429,7 +513,8 @@ export async function main(argv = process.argv.slice(2), environment = process.e
   const report = await runLocalEnvironmentCheck({
     aceHome: args.aceHome || environment.ACE_STEP_HOME,
     python: args.python,
-    checkpointDirectory: args.checkpointDirectory || environment.ACESTEP_CHECKPOINTS_DIR
+    checkpointDirectory: args.checkpointDirectory || environment.ACESTEP_CHECKPOINTS_DIR,
+    ditModelName: environment.ACESTEP_CONFIG_PATH || 'acestep-v15-turbo'
   });
   if (args.localStartPreflight) {
     const localStartPreflight = evaluateLocalStartPreflight(report, args.backend);
