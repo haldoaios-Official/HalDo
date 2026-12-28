@@ -1332,3 +1332,12 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die erste CI-Ausführung nach der Remote-Auth-Body-Pufferhärtung meldete einen Fehler ausschließlich in der statischen Windows-Testsuche: Nach Umstellung der HttpClient-Aufrufe auf mehrzeilige Argumente suchte die Testassertion noch nach den alten einzeiligen Quellstrings.
 - Der Produktionscode und seine Syntaxprüfung blieben davon unberührt. Die Testsuche verwendet nun die Methodeneinstiege `$client.GetAsync(` und `$client.SendAsync(`; zusätzlich verlangt sie genau zwei `ResponseHeadersRead`-Optionen und verbietet Body-Lese-/Pufferwege innerhalb des Auth-Probes.
 - Die Windows-CI muss für den neuen exakten Branch-Head erneut erfolgreich abgeschlossen werden; der vorherige Fehllauf wird nicht als bestanden gewertet.
+
+
+### Fehlerhafte Audio-Providerantworten begrenzt lesen – 28.12.2026
+
+- Der echte Audio-Smoke-Test las den JSON-Fehlerkörper einer nicht erfolgreichen Providerantwort zuvor direkt über `response.json()`. Damit lag dieser Fehlerpfad außerhalb der bereits vorhandenen Stream- und Größenlimits für erfolgreiche MP3- sowie Metadatenantworten.
+- Der Generation-Smoke-Test liest solche Fehlerantworten jetzt ebenfalls begrenzt: Ein deklarierter `Content-Length`-Wert über **64 KiB** wird vor dem Stream-Read abgewiesen; ohne beziehungsweise bei zu kleinem Header zählt die tatsächliche Streamgröße. Beim Überschreiten wird der Reader abgebrochen. Nicht-streambare, fehlerhafte oder übergroße Fehlerkörper liefern nur den neutralen HTTP-Fallbackcode; Antwortdetails werden nicht übernommen.
+- Eine zusätzliche Regression simuliert eine chunked HTTP-503-Fehlerantwort mit mehr als 64 KiB und prüft den Body-Abbruch sowie den sicheren Diagnosecode. Der Testzähler und die Bridge-README / der Musikstudio-Masterplan wurden auf **24 Szenarien** aktualisiert.
+- Die Pflicht-CI für den synchronisierten Folge-Commit muss diese Änderung noch für den exakten Head bestätigen. Ein erfolgreicher Mock-/Vertragstest wäre kein echter ACE-Step-Modelllauf.
+- Keine echte Modellinferenz, kein Songauftrag an einen externen Anbieter, kein GPU-Pod und keine Zahlung wurden durch diese Änderung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
