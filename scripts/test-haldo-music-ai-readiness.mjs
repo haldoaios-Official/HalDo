@@ -13,10 +13,11 @@ function pass(message) {
   console.log('PASS ' + message);
 }
 function response(payload, status = 200) {
-  return {
+  const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  return new Response(body, {
     status,
-    text: async () => typeof payload === 'string' ? payload : JSON.stringify(payload)
-  };
+    headers: { 'Content-Type': 'application/json' }
+  });
 }
 
 assert.equal(
@@ -161,6 +162,63 @@ const malformed = await runReadinessCheck({
 assert.equal(malformed.exitCode, 2);
 assert.equal(malformed.report.bridge.errorCode, 'health_response_not_json');
 pass('HTML- oder beschädigte Health-Antworten werden nicht als erfolgreiche Verbindung interpretiert.');
+
+let declaredBodyCancelled = false;
+let declaredReaderCalls = 0;
+let declaredTextCalls = 0;
+const declaredOversized = await runReadinessCheck({
+  fetchImpl: async () => ({
+    status: 200,
+    headers: new Headers({ 'Content-Length': String(128 * 1024 + 1) }),
+    body: {
+      cancel: async () => { declaredBodyCancelled = true; },
+      getReader: () => {
+        declaredReaderCalls += 1;
+        throw new Error('Content-Length preflight must cancel before reading.');
+      }
+    },
+    text: async () => {
+      declaredTextCalls += 1;
+      throw new Error('Unbounded text() must never be used.');
+    }
+  })
+});
+assert.equal(declaredOversized.exitCode, 2);
+assert.equal(declaredOversized.report.bridge.errorCode, 'health_response_too_large');
+assert.equal(declaredOversized.report.bridge.status, 'invalid_response');
+assert.equal(declaredBodyCancelled, true);
+assert.equal(declaredReaderCalls, 0);
+assert.equal(declaredTextCalls, 0);
+pass('Ein Health-Content-Length über 128 KiB wird vor dem Stream-Read abgebrochen; weder text() noch JSON-Parsing laufen.');
+
+let streamedBodyCancelled = false;
+let streamedTextCalls = 0;
+const oversizedHealthStream = new ReadableStream({
+  start(controller) {
+    controller.enqueue(new Uint8Array(64 * 1024));
+    controller.enqueue(new Uint8Array(64 * 1024 + 1));
+  },
+  cancel() {
+    streamedBodyCancelled = true;
+  }
+});
+const streamedOversized = await runReadinessCheck({
+  fetchImpl: async () => ({
+    status: 200,
+    headers: new Headers({ 'Content-Type': 'application/json' }),
+    body: oversizedHealthStream,
+    text: async () => {
+      streamedTextCalls += 1;
+      throw new Error('Unbounded text() must never be used.');
+    }
+  })
+});
+assert.equal(streamedOversized.exitCode, 2);
+assert.equal(streamedOversized.report.bridge.errorCode, 'health_response_too_large');
+assert.equal(streamedOversized.report.bridge.status, 'invalid_response');
+assert.equal(streamedBodyCancelled, true);
+assert.equal(streamedTextCalls, 0);
+pass('Chunked Health-Antworten werden anhand der tatsächlich gelesenen Bytes bei über 128 KiB abgebrochen.');
 
 const forbidden = await runReadinessCheck({
   fetchImpl: async () => response({ ok: false, code: 'origin_rejected' }, 403)

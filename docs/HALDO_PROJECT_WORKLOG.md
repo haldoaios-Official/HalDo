@@ -1377,3 +1377,11 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Die Modellinitialisierung wird nur fortgesetzt, wenn eine gültige JSON-Antwort empfangen wurde; anschließend muss der bereits vorhandene Healthcheck das angeforderte geladene 5Hz-Modell bestätigen.
 - Die lokale Bridge-Regression deckt deklarierte und chunked Übergrößen, fehlerhaftes JSON, falschen MIME-Typ und HTTP-Fehler ab. Nach jedem abgewiesenen Fall wird ein erfolgreicher Retry geprüft, damit keine Initialisierungs-Sperre hängen bleibt.
 - Die aktualisierte Pflicht-CI muss den exakten Folgestand noch vollständig bestätigen. Die Änderungen verwenden ausschließlich lokale Mock-Server, keine echte Modellinferenz und keinen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+### Healthcheck-Antwort der Readiness-Diagnose vor dem JSON-Parsing begrenzen – 29.12.2026
+
+- Bei der Nachprüfung wurde festgestellt, dass `scripts/check-haldo-music-ai-readiness.mjs` die lokale `/health`-Antwort zunächst vollständig mit `response.text()` einlas und erst danach die 128-KiB-Grenze prüfte. Die bisherige Größenprüfung verhinderte daher keine große temporäre Speicherbelegung.
+- Der Readiness-Client prüft nun `Content-Length` vor dem ersten Lesezugriff und zählt zusätzlich die tatsächlichen Bytes im Stream. Bei mehr als 128 KiB wird der Body abgebrochen; nicht-streambare bzw. fehlerhafte Antworten werden fail-closed mit stabilen Diagnosecodes behandelt. Ein Abort des Healthchecks bleibt weiterhin als Timeout erkennbar.
+- Zwei neue Regressionen prüfen den frühen Header-Abbruch ohne `getReader()`/`text()` sowie den kumulativen Abbruch eines chunked Antwortstroms ohne Größenheader. Beide Fälle dürfen weder JSON-Parsing noch eine erfolgreiche Modellbereitschaft auslösen.
+- Bridge-README und Project Catalog dokumentieren bzw. führen die geänderten Dateien; die UTF-8-Bytegrößen werden mit dem Commit bytegenau synchronisiert. Die bestehende Readiness-Regression wird damit von 10 auf 12 Prüfungen erweitert.
+- Diese Tests verwenden lokale synthetische Antworten. Sie belegen weder ein geladenes ACE-Step-Modell noch einen echten GPU-Handshake oder eine Songgenerierung. Keine Instanz wurde provisioniert und keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.

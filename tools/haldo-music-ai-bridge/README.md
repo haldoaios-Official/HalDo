@@ -407,3 +407,7 @@ check-haldo-music-ai-generation.bat --confirm-generation --output "artifacts\hal
 ```
 
 Voraussetzung für den echten Lauf sind eine gestartete lokale HalDo-Bridge, ein geladenes ACE-Step-DiT-Modell sowie `ffmpeg` und `ffprobe` im `PATH`. Der Starter installiert keine Software, lädt keine Modelle und löst ohne `--confirm-generation` keine Musikgenerierung aus.
+
+### Begrenzter Healthcheck-Body
+
+Die separate Bereitschaftsdiagnose `scripts/check-haldo-music-ai-readiness.mjs` fragt ausschließlich die lokale Loopback-Bridge ab. Ihre `/health`-Antwort wird bereits vor dem JSON-Parsing auf **128 KiB** begrenzt: Ein zu großer deklarierter `Content-Length`-Wert wird vor dem ersten Stream-Read abgebrochen; zusätzlich zählt der Reader die tatsächlich empfangenen Bytes und bricht chunked Antworten beim Überschreiten ab. Ein unlesbarer oder zu großer Antwortstrom wird fail-closed als Diagnosefehler behandelt. Der Check verwendet kein unbeschränktes `response.text()`, sendet keinen Songauftrag und liest keinen Provider-API-Schlüssel.
