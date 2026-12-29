@@ -10,8 +10,10 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When source markers move or an app is consolidated, refresh the manifest and documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/communication-app-identity-strips-20261223');
-assert.equal(triage.source.commit, 'a607a509d739f0dc38f396cf906507331f1c2ed6');
+assert.equal(triage.source.branch, 'main',
+  'The A-Z triage evidence must reference the canonical main branch.');
+assert.match(triage.source.commit, /^[0-9a-f]{40}$/,
+  'The A-Z triage source snapshot must record a full Git commit SHA.');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),

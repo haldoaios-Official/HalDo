@@ -12,12 +12,12 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "33f6059ffe6124e874e5eb253b785d94c6ed945a",
+    "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
     "indexBlobSha": "d7b720d5af99a2788158024c44e84663d9dd7aff",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "3c8becab5511e74996466834fc379fd06e3715ce"
+        "blobSha": "0eefb584ac5fd660cbbd630b81f33fcc6efc0161"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
@@ -25,7 +25,7 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "14119c532eb20b1b171ce156f282267b571067ce"
+        "blobSha": "b62d92e1bcdb5e2702ec3c9c73ded5c137cd2503"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -33,11 +33,11 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "1813f3df29c530d83ca6fdf02171c1d5b2a2e7fc"
+        "blobSha": "f372393b8dc19310b36ea6559d12cb6916250990"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "9d1b248dc53590c0e9a7ba1ce088c36e287112a1"
+        "blobSha": "ab24cb3b9cebf6ff33de988a14861616e7e09976"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -57,7 +57,7 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "579193bb46bc0946206c3983af60b7f1c09abda4"
+        "blobSha": "53053cc2873d4037d34920ea3d9e254f6352ca18"
       }
     }
   },
@@ -1817,8 +1817,8 @@
       "name": "Chat",
       "category": "A",
       "classification": "rule-based-chat-prototype",
-      "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
-      "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
+      "finding": "Der frühe Inline-Chat verwendet feste Schlüsselwort-Antworten und Browser-Sprachfunktionen. Ein einfacher Rechenausdruck wird über den vorhandenen HalDo.SafeMath-Parser verarbeitet; in diesem Handler wird kein eval() verwendet. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind hier nicht nachgewiesen.",
+      "nextAction": "Chat bleibt ein regelbasierter Prototyp und darf nicht als vollständiger KI-Assistent freigegeben werden. Chat-/chat-pro-Identität ohne Duplikat kanonisch zuordnen und für echte KI einen sicheren Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz, Verlauf und Fehlerfällen testen."
     },
     {
       "id": "symptom",
@@ -1937,8 +1937,8 @@
       "name": "Budget",
       "category": "F",
       "classification": "persistent-ledger-basic",
-      "finding": "Summiert einfache Einnahmen und Ausgaben und speichert sie lokal. Konten, Kategorien, Währungen, Zeitraum, Import/Export und robuste Betragsvalidierung sind nicht nachgewiesen.",
-      "nextAction": "Buchungsmodell, negative/Null-Beträge, Kategorien, Zeitraum, Export und Speicherfehler automatisiert testen."
+      "finding": "Summiert einfache Einnahmen und Ausgaben und speichert sie lokal. Positive endliche Beträge und erlaubte Buchungsarten werden geprüft; Speichern und Löschen verwenden bestätigte Storage-Schreibvorgänge, und Fehler bestätigen keinen Erfolg. Konten, Kategorien, mehrere Währungen, Zeiträume und Import/Export sind weiterhin nicht belegt.",
+      "nextAction": "Bestehende Storage-Fehlerbehandlung beibehalten; Buchungskategorien, Zeiträume und Import/Export als eigene Anforderungen spezifizieren und mit Positiv-/Negativfällen testen. Budget bleibt ein einfacher lokaler Ledger, keine vollständige Finanzverwaltung."
     },
     {
       "id": "crypto",

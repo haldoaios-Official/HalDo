@@ -1,6 +1,18 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-## Aktueller Main-Prüfstand – 23.12.2026
+## Aktueller Main-Prüfstand – 29.12.2026
+
+**Exakt geprüfte Main-Basis:** `71fa11e6750044b0f9e5a4f6cade89300b911b93` (nach PR #408; die zugrunde liegende `index.html` behält Blob-SHA `d7b720d5af99a2788158024c44e84663d9dd7aff`).
+
+- **100 aktive Registry-Apps** aus 72 Basis-IDs und 28 dynamischen Registry-IDs; **26 A–Z-Kategorien**.
+- **120 eindeutige statische Kategorie-IDs** plus 14 modulverwaltete und 1 systemverwaltete Kategorie-Zuordnung ergeben **135 eindeutige A–Z-Zuordnungen**.
+- **35 benannte Plan-IDs ohne eigenen Registry-Eintrag** und **240 unbenannte Sollplätze** von insgesamt 375. Vier historische Entwickler-Triage-Datensätze sind unter `devtools` konsolidiert und erhöhen die Zahl der offenen Plan-IDs nicht.
+- **0 doppelte Zuordnungen**; alle 100 registrierten Apps sind im aktuellen Snapshot einer A–Z-Kategorie zugeordnet.
+- Project Explorer: **1.080 Katalogeinträge**; die Git-Bauminventur enthält zusätzlich die Katalogdatei selbst. Bytegrößen werden über den Project-Catalog-Vertrag geprüft.
+- PR [#408](https://github.com/haldoaios-Official/HalDo/pull/408) bestand vor dem Merge **5/5** PR-Prüfungen. Der Post-Merge-Workflow [#52563792469](https://github.com/haldoaios-Official/HalDo/actions/runs/52563792469) hatte beim letzten Abruf 6/8 erfolgreiche abgeschlossene Prüfungen, zwei liefen noch; es lag kein Fehlschlag vor.
+- Die Bestandszahlen sind keine fachliche Abnahme: Eine Registry-ID oder ein sichtbarer Startweg bedeutet nicht, dass die App vollständig umgesetzt oder freigegeben ist.
+
+## Historischer Main-Prüfstand – 23.12.2026
 
 **Exakt geprüfter Main-Commit:** `f3423cd46825e9bcac7a5ee82da2f9cbdfc7f5bd`. PR #339 und PR #340 sind integriert.
 

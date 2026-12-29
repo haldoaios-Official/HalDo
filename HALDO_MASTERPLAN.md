@@ -6,9 +6,21 @@
 **Live:** https://haldoaios-official.github.io/HalDo/  
 **Hauptdatei:** `index.html`  
 **Dokumentstatus:** Arbeitsplan und Bestandsinventar; kein Versprechen, dass jede aufgeführte Moduldatei bereits eine vollständig fertige App ist.
-**Aktueller Systemprüfstand:** 21.12.2026 – Gesamtprüfung und neuer Arbeitsplan: [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
+**Letzte vollständige System-Gesamtprüfung:** 21.12.2026 – [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht bleibt die letzte vollständige A–Z-Systemprüfung und ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
+**Aktueller Main-/A–Z-Abgleich:** 29.12.2026 – Main-Basis `71fa11e6750044b0f9e5a4f6cade89300b911b93` nach dem dokumentationsbezogenen Merge von PR #408. Der aktuelle Registry-/Planungsstand ist separat commitgebunden dokumentiert; die Zahlen sind keine Fertigstellungsquote.
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
+
+### Aktueller Arbeitscheckpoint – 29.12.2026
+
+**Verifizierte Main-Basis vor diesem Dokumentations-Follow-up:** `71fa11e6750044b0f9e5a4f6cade89300b911b93`. PR [#408](https://github.com/haldoaios-Official/HalDo/pull/408) wurde per Squash gemergt. Der PR änderte nur A–Z-/Project-Explorer-Dokumentationsdaten, keine Runtime-App und keine Registry-ID.
+
+- **A–Z-Inventar:** 26 Kategorien, 375 geplante Sollplätze, 120 eindeutige statische Kategorie-IDs, 14 modulverwaltete plus 1 System-Center-Zuordnung, insgesamt 135 eindeutige A–Z-Zuordnungen und 100 aktive Registry-Apps. 35 benannte Plan-IDs haben weiterhin keinen eigenen Registry-Eintrag; 240 Plätze bleiben unbenannte Zukunftsplanung. Diese Zahlen sind Inventarwerte, keine Fertigstellungs- oder Freigabequote.
+- **Issue #162:** Der aktuelle Bestand ist 35 offene Plan-IDs plus vier historische Entwickler-Triage-Datensätze, die unter der kanonischen Workbench-ID `devtools` konsolidiert sind. Alle 39 dokumentierten Quellmarker wurden gegen `index.html`, `backup.js` und die Entwickler-Workbench geprüft. Drei Quellzeilen für `code-editor`, `terminal` und `debugger` waren um elf Zeilen veraltet. Die vollständige fachliche Einzelabnahme der 35 offenen Einträge bleibt ausstehend; Issue #162 bleibt offen.
+- **Chat-Befund:** Der frühe Inline-Chat ist ein regelbasierter Prototyp. Rechenausdrücke verwenden `HalDo.SafeMath.evaluate()`; in diesem Handler wird kein `eval()` verwendet. Ein echter KI-Provider-Aufruf und persistenter Gesprächsverlauf sind weiterhin nicht nachgewiesen.
+- **Budget-Befund:** Der lokale Ledger validiert Titel, positive endliche Beträge und erlaubte Buchungsarten. Speichern und Löschen verlangen bestätigte `HalDo.Store.setOrThrow()`-Schreibvorgänge; ein Fehler wird nicht als Erfolg dargestellt. Kategorien, Konten, Zeiträume und Import/Export bleiben offen.
+- **PR #408 CI:** Alle fünf PR-Prüfungen waren auf dem exakten PR-Head erfolgreich. Der Main-Post-Merge-Lauf [#52563792469](https://github.com/haldoaios-Official/HalDo/actions/runs/52563792469) hatte beim letzten Abruf 6/8 abgeschlossene erfolgreiche Jobs und zwei noch laufende Jobs; es lag kein fehlgeschlagener Job vor.
+- **Musik-KI PR #406:** Alle 8/8 PR-Checks sind auf dem damaligen Head `b722726d3c674424fe5b01a5e56673610ec9a3e3` erfolgreich. Der PR-Branch liegt jedoch zwei Commits hinter dem aktuellen Main und ist 246 Commits voraus. Die Tests sind lokale Mock-/Vertrags- und Windows-Startprüfungen, kein Nachweis echter ACE-Step-Modellinferenz oder einer angehörten MP3. PR #406 bleibt offen, bis Basis-Synchronisierung und reale Generierungsabnahme geklärt sind.
 
 ### Aktueller Arbeitscheckpoint – 24.12.2026, 18:40 Uhr MEZ
 
