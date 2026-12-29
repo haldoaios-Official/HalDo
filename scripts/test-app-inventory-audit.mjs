@@ -78,6 +78,13 @@ assert.match(dispatcherRoutesBlock, /'geo-quiz'\s*:\s*'GeoQuiz'/,
   'The canonical geo-quiz Registry ID must route to the real Quiz module');
 assert.match(dispatcherRoutesBlock, /'videocall'\s*:\s*'VideoCalls'/,
   'The existing Video Calls module must be reachable through the canonical dispatcher');
+assert.match(dispatcherRoutesBlock, /'backup'\s*:\s*'BackupRecovery'/,
+  'The legacy Backup ID must route to the one canonical Backup & Recovery module.');
+assert.ok(!categoryIds.includes('backup'), 'Legacy backup must not create a duplicate A-Z category slot.');
+assert.ok(categoryIds.includes('backup-recovery') || moduleCategoryAssignments.includes('backup-recovery'),
+  'The canonical backup-recovery app must retain one A-Z assignment.');
+assert.equal(existsSync(new URL('../backup.js', import.meta.url)), false,
+  'The unreferenced legacy backup.js file must not remain in the active repository.');
 assert.match(html, /H\.VideoCalls\s*=\s*\(\(\)\s*=>/,
   'Video Calls must be a real module, not a generic launcher placeholder');
 assert.ok(html.includes("moduleFor:function(appId){return ROUTES[String(appId||'')]||null;}"),
@@ -111,8 +118,8 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 120, 'Static A-Z mapping must contain 120 primary placements after developer subtool consolidation');
-assert.equal(uniqueCategoryIds.length, 120, 'All 120 static category IDs must be unique');
+assert.equal(categoryIds.length, 119, 'Static A-Z mapping must contain 119 primary placements after developer subtool and Backup alias consolidation');
+assert.equal(uniqueCategoryIds.length, 119, 'All 119 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const moduleCategoryAssignments = [
@@ -228,14 +235,14 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 135,
-  'Live category mapping must contain 135 unique placements after adding the Professional Suite apps');
-assert.equal(new Set(liveCategoryIds).size, 135, 'Live category mapping must contain 135 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 134,
+  'Live category mapping must contain 134 unique placements after adding the Professional Suite apps');
+assert.equal(new Set(liveCategoryIds).size, 134, 'Live category mapping must contain 134 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 35, '35 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool consolidation');
+assert.equal(missingCategoryIds.length, 34, '34 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool and Backup alias consolidation');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
