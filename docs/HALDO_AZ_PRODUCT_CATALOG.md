@@ -68,7 +68,7 @@ Prüfbasis: Main-Commit `ee7c6d605113968534e10f698919ef219bd781f4` vom 29.12.202
 | P | HalDo Kreativität | 11 | 3 | 0 |
 | Q | HalDo Wissenschaft | 11 | 2 | 0 |
 | R | HalDo Sicherheit | 10 | 3 | 0 |
-| S | HalDo System | 20 | 9 | 1 |
+| S | HalDo System | 20 | 9 | 0 |
 | T | HalDo Travel | 14 | 2 | 2 |
 | U | HalDo Universität | 18 | 0 | 0 |
 | V | HalDo Voice | 9 | 5 | 0 |

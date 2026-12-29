@@ -57,7 +57,7 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "9af6d3b26565dd51cbe0cc083d995899a024b1d1"
+        "blobSha": "7b498e9cbee538305dcb03c6e648a1ea804b43c2"
       }
     },
     "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229",
