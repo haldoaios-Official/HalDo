@@ -6626,7 +6626,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14163
+      "size": 14675
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
