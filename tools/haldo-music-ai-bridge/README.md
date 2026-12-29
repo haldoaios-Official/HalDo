@@ -38,7 +38,7 @@ Wenn ACE-Step-API-Key-Schutz aktiviert ist, ergänze `-H 'Authorization: Bearer 
 - ACE-Step erhält einen echten asynchronen Auftrag über `POST /release_task`.
 - Die Bridge fragt `POST /query_result` ab und wartet auf den Status `1 = succeeded`; `2 = failed` wird als Fehler ausgegeben. Ein Task-Identifier oder `queued`-Status wird niemals als Songerfolg behandelt.
 - Erst nach Abschluss wird die Ergebnisdatei über `GET /v1/audio?path=...` von genau demselben ACE-Step-Origin heruntergeladen.
-- Audioformat, Origin, MIME/Signatur, 20-MiB-Dateigröße und Dauer werden vor der Übergabe geprüft. Danach verwendet das Musikstudio seine vorhandene Audio-Decodierung, IndexedDB-Bibliothek und Arrangement-Importstrecke.
+- Audioformat, Origin, MIME/Signatur, 20-MiB-Dateigröße und Dauer werden vor der Übergabe geprüft. Fehlerantworten, ungültige Redirects/MIME-Typen, nicht-streambare Bodies und bereits abgebrochene Downloads werden ohne unbeschränktes Buffering verworfen; nicht mehr benötigte Antwortströme werden geschlossen. Danach verwendet das Musikstudio seine vorhandene Audio-Decodierung, IndexedDB-Bibliothek und Arrangement-Importstrecke.
 - Die eigene HalDo-DAW bleibt bestehen: Arrangement, Piano Roll, Mixer, WAV-/MIDI-Export und ZIP-Projekttransfer werden weiterverwendet.
 
 ## Voraussetzungen
@@ -411,3 +411,7 @@ Voraussetzung für den echten Lauf sind eine gestartete lokale HalDo-Bridge, ein
 ### Begrenzter Healthcheck-Body
 
 Die separate Bereitschaftsdiagnose `scripts/check-haldo-music-ai-readiness.mjs` fragt ausschließlich die lokale Loopback-Bridge ab. Ihre `/health`-Antwort wird bereits vor dem JSON-Parsing auf **128 KiB** begrenzt: Ein zu großer deklarierter `Content-Length`-Wert wird vor dem ersten Stream-Read abgebrochen; zusätzlich zählt der Reader die tatsächlich empfangenen Bytes und bricht chunked Antworten beim Überschreiten ab. Ein unlesbarer oder zu großer Antwortstrom wird fail-closed als Diagnosefehler behandelt. Der Check verwendet kein unbeschränktes `response.text()`, sendet keinen Songauftrag und liest keinen Provider-API-Schlüssel.
+
+### Audio-Download: Fehler- und Abbruchpfade
+
+Der gemeinsame ACE-Step-Provider schließt den Antwort-Body auch dann ausdrücklich, wenn der Upstream einen HTTP-Fehler liefert, bevor dem Aufrufer ein Download-Ergebnis übergeben wird oder wenn das Abbruchsignal bereits nach dem Fetch eintrifft. Ein nicht-streambarer Audio-Body wird ebenfalls verworfen; es gibt keinen `arrayBuffer()`-Fallback. So bleibt der begrenzte Stream-Pfad der einzige Weg, über den Audiodaten in den Adapter gelangen.

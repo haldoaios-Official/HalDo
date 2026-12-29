@@ -506,6 +506,69 @@ function mockFetch(handler) {
     }
   });
   await assert.rejects(() => externalUrl.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_redirect_rejected/);
+
+  let failedBodyCancelled = false;
+  let failedBodyReaderCalls = 0;
+  const failedDownload = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: false,
+      status: 503,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: {
+        cancel: async () => { failedBodyCancelled = true; },
+        getReader: () => {
+          failedBodyReaderCalls += 1;
+          throw new Error("HTTP error bodies must be cancelled, not consumed as audio.");
+        }
+      }
+    })
+  });
+  await assert.rejects(
+    () => failedDownload.download(ORIGIN + "/v1/audio?path=x"),
+    error => error.code === "ace_step_audio_download_failed" && error.status === 503
+  );
+  assert.equal(failedBodyCancelled, true);
+  assert.equal(failedBodyReaderCalls, 0);
+
+  let unstreamableBodyCancelled = false;
+  let unstreamableArrayBufferCalls = 0;
+  const unstreamableDownload = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "audio/mpeg" }),
+      body: { cancel: async () => { unstreamableBodyCancelled = true; } },
+      arrayBuffer: async () => {
+        unstreamableArrayBufferCalls += 1;
+        throw new Error("Unbounded buffering fallback must not be used.");
+      }
+    })
+  });
+  await assert.rejects(
+    () => unstreamableDownload.download(ORIGIN + "/v1/audio?path=x"),
+    /ace_step_streaming_download_required/
+  );
+  assert.equal(unstreamableBodyCancelled, true);
+  assert.equal(unstreamableArrayBufferCalls, 0);
+
+  const downloadAbort = new AbortController();
+  let abortedDownloadBodyCancelled = false;
+  const abortedDownloadProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => {
+      downloadAbort.abort();
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "audio/mpeg" }),
+        body: { cancel: async () => { abortedDownloadBodyCancelled = true; } }
+      };
+    }
+  });
+  await assert.rejects(
+    () => abortedDownloadProvider.download(ORIGIN + "/v1/audio?path=x", { signal: downloadAbort.signal }),
+    error => error.name === "AbortError"
+  );
+  assert.equal(abortedDownloadBodyCancelled, true);
 }
 
 // Abort and invalid task references never trigger a provider call.

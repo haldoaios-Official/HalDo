@@ -525,6 +525,7 @@ async function boundedRead(response, maxBytes) {
     throw aceError("ace_step_audio_too_large");
   }
   if (!response.body || typeof response.body.getReader !== "function") {
+    await cancelResponseBody(response);
     throw aceError("ace_step_streaming_download_required");
   }
 
@@ -645,8 +646,14 @@ export function createAceStepProvider(env, options = {}) {
         "Accept": "audio/mpeg"
       }
     });
-    throwIfAborted(signal);
-    if (!response || !response.ok) throw aceError("ace_step_audio_download_failed", response && response.status);
+    if (signal && signal.aborted) {
+      await cancelResponseBody(response);
+      throwIfAborted(signal);
+    }
+    if (!response || !response.ok) {
+      await cancelResponseBody(response);
+      throw aceError("ace_step_audio_download_failed", response && response.status);
+    }
     const finalUrl = response.url ? new URL(response.url) : url;
     if (finalUrl.origin !== config.origin || finalUrl.pathname !== "/v1/audio") {
       try { if (response.body) await response.body.cancel(); } catch {}

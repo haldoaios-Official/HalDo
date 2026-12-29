@@ -1613,7 +1613,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 208577
+      "size": 210128
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -6436,7 +6436,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22261
+      "size": 24473
     },
     {
       "path": "scripts/test-active-storage-callers-main-shell.mjs",
@@ -7416,7 +7416,7 @@
       "type": "Installationsdokumentation",
       "area": "KI-Musik- und Medienproduktion",
       "status": "documentation",
-      "size": 51929
+      "size": 52639
     },
     {
       "path": "tools/haldo-music-ai-bridge/server.mjs",
@@ -7605,7 +7605,7 @@
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
-      "size": 26592
+      "size": 26774
     },
     {
       "path": "wrangler.jsonc",
