@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "cebd751614cb25f8a8bb6c75bd902b3062fac46c",
+    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
     "ref": "main"
   },
   "fileCount": 1088,
@@ -234,7 +234,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 116810
+      "size": 119771
     },
     {
       "path": "HalDo/README.md",
@@ -1417,7 +1417,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 85991
+      "size": 87539
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1431,14 +1431,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22547
+      "size": 22675
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 70700
+      "size": 71831
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1858,14 +1858,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26384
+      "size": 26341
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99680
+      "size": 100007
     },
     {
       "path": "haldo-clone.html",
@@ -6583,7 +6583,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8334
+      "size": 8407
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",

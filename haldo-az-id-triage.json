@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": {
-    "branch": "feat/communication-app-identity-strips-20261223",
-    "commit": "a607a509d739f0dc38f396cf906507331f1c2ed6",
+    "branch": "main",
+    "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
     "file": "index.html"
   },
   "scope": "35 current category IDs remain absent from the 100-ID live Registry in the 120-ID static A–Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) are now consolidated under the single canonical devtools Workbench; their findings are retained below as resolved/consolidated subtools. Fitness, Trip Planner and Packing remain canonical live modules.",
@@ -433,7 +433,7 @@
       "name": "Code-Editor",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.CodeEditor = {",
-      "sourceLine": 8817,
+      "sourceLine": 8828,
       "classification": "worker-execution-sandbox-candidate",
       "launcher": "Code-Editor-Oberfläche mit Run/Stop/Save/Clear; eingegebener Code läuft in einem separaten Web Worker.",
       "finding": "Der aktuelle PR-Kandidat führt den Dedicated Worker in einem iframe mit undurchsichtigem Sandbox-Ursprung und restriktiver CSP aus. Die Chromium-Regression für fetch, externe importScripts und IndexedDB ist neu ergänzt, ihr erfolgreicher Lauf ist für diesen Kandidaten noch nicht nachgewiesen. Die vorherige main-Version hatte weiterhin Netzwerk-/IndexedDB-Fähigkeiten im Worker.",
@@ -445,7 +445,7 @@
       "name": "Terminal",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.Terminal =",
-      "sourceLine": 9078,
+      "sourceLine": 9089,
       "classification": "limited-command-simulator",
       "launcher": "Simuliert wenige vordefinierte Befehle; kein echtes OS-Terminal",
       "finding": "Bietet eine feste Befehls-Whitelist wie help, ls, date, echo, calc, clear, whoami, version, apps, theme und reload. calc nutzt HalDo.SafeMath statt dynamischer Function()-Auswertung. Es führt keine echte Betriebssystem-Shell aus; der Name kann falsche Erwartungen erzeugen.",
@@ -457,7 +457,7 @@
       "name": "Debugger",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.Debugger =",
-      "sourceLine": 9300,
+      "sourceLine": 9311,
       "classification": "destructive-maintenance-tool",
       "launcher": "Inline-Tool mit Systemcheck, Export und Löschen von HalDo localStorage",
       "finding": "Kann Daten exportieren und nach Bestätigung sämtliche localStorage-Schlüssel mit haldo_-Präfix löschen. Dieser umfassende Löschpfad benötigt Schutz- und Recovery-Prüfung.",
