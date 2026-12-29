@@ -6542,7 +6542,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41105
+      "size": 41113
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",

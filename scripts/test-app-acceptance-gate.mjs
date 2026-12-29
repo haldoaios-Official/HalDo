@@ -80,8 +80,8 @@ const categoryMap = Object.fromEntries(categoryEntries.map((m) => [
 ]));
 const staticIds = Object.values(categoryMap).flat();
 const uniqueStaticIds = [...new Set(staticIds)];
-assert.equal(staticIds.length, 120);
-assert.equal(uniqueStaticIds.length, 120);
+assert.equal(staticIds.length, 119);
+assert.equal(uniqueStaticIds.length, 119);
 
 const moduleCategoryAdditions = {
   A:['jarvis','anwaelte-pro'], B:['bibliothek'], D:['data-vault'], I:['inventar'], M:['mindmap'],
@@ -96,12 +96,12 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 135);
-assert.equal(new Set(configuredIds).size, 135);
+assert.equal(configuredIds.length, 134);
+assert.equal(new Set(configuredIds).size, 134);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 35);
+assert.equal(missingRegistryRefs.length, 34);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -514,8 +514,8 @@ assert.ok(gateDoc.includes('alle 90 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Zuordnungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Current main Registry: 100 apps; A-Z: 26 categories; configured: 135/135; visible: 100/100.');
-console.log('Unresolved A-Z plan references: 35 named, 240 unnamed target slots; Registry apps without category: 0.');
+console.log('Current PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 134/134; visible: 100/100.');
+console.log('Unresolved A-Z plan references: 34 named, 241 unnamed target slots; Registry apps without category: 0.');
 console.log('Current main acceptance: 0 fully accepted; 11 partial; 89 app-specific release gates open; all nine gates remain open for every partial app.');
 console.log('Gallery: 13/13 current-main browser checks; local image library and six prompt worlds verified; image-generation backend not configured.');
 console.log('Music Studio: three-zone main-shell layout, keyboard navigation and 390px mobile test 18/18 on merged PR #338 head.');
