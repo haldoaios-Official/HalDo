@@ -12,12 +12,12 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
-    "indexBlobSha": "d7b720d5af99a2788158024c44e84663d9dd7aff",
+    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
+    "indexBlobSha": "b4f5df9449b62ba94f92f997323458b808899508",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "0eefb584ac5fd660cbbd630b81f33fcc6efc0161"
+        "blobSha": "a733d50b43693424a8acea7c721b9597f7792e24"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
@@ -25,7 +25,7 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "b62d92e1bcdb5e2702ec3c9c73ded5c137cd2503"
+        "blobSha": "57150807f1e5b20dc191440755348ef3c070d6d9"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -33,11 +33,11 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "f372393b8dc19310b36ea6559d12cb6916250990"
+        "blobSha": "fc5acede9ab2bbc91f80cec905965e2b503f0b27"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "ab24cb3b9cebf6ff33de988a14861616e7e09976"
+        "blobSha": "3dd089caa8910914c9b6ca3057f9e1e10bab7246"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -57,9 +57,11 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "53053cc2873d4037d34920ea3d9e254f6352ca18"
+        "blobSha": "9af6d3b26565dd51cbe0cc083d995899a024b1d1"
       }
-    }
+    },
+    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229",
+    "baseCommit": "ee7c6d605113968534e10f698919ef219bd781f4"
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
@@ -67,15 +69,15 @@
     "baseFeaturedRegistryApps": 72,
     "dynamicRegistryApps": 28,
     "runtimeRegistryApps": 100,
-    "staticCategoryIds": 120,
-    "staticCategoryIdsUnique": 120,
+    "staticCategoryIds": 119,
+    "staticCategoryIdsUnique": 119,
     "moduleOwnedCategoryIds": 14,
     "systemOwnedCategoryIds": 1,
-    "allMappedCategoryIds": 135,
+    "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
     "registeredAppsMapped": 100,
-    "unresolvedPlannedIds": 35,
-    "unnamedPlanSlots": 240,
+    "unresolvedPlannedIds": 34,
+    "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
@@ -989,7 +991,6 @@
         "device-info",
         "wlan-bt",
         "filemanager",
-        "backup",
         "utilities",
         "update-center",
         "backup-recovery",
@@ -1046,15 +1047,8 @@
           "registrationSource": "dynamic-module"
         }
       ],
-      "unresolvedPlannedApps": [
-        {
-          "id": "backup",
-          "name": "Backup",
-          "sourceFinding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
-          "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
-        }
-      ],
-      "identifiedIds": 10
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 9
     },
     {
       "code": "T",
@@ -2067,14 +2061,6 @@
       "classification": "link-directory",
       "finding": "Öffnet Nachrichtenseiten per Link, lädt aber keine Nachrichten-Feeds in HalDo.",
       "nextAction": "Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen."
-    },
-    {
-      "id": "backup",
-      "name": "Backup",
-      "category": "S",
-      "classification": "legacy-overlap",
-      "finding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
-      "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
     },
     {
       "id": "phrasebook",
