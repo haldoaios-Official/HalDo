@@ -40,9 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Check runtime and test syntax
@@ -75,7 +75,7 @@ jobs:
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Upload isolated pelvis source-space browser preview
         if: always() && steps.anatomy-browser.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: haldo-pelvis-source-space-preview
           path: artifacts/haldo-pelvis-source-preview/
