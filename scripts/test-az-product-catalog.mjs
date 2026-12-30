@@ -93,19 +93,25 @@ assert.equal(new Set(registryIds).size,100,'Registry IDs must be unique.');
 assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,100);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
-assert.equal(staticIds.length,120);
-assert.equal(new Set(staticIds).size,120,'Static A-Z app IDs must not repeat.');
+assert.equal(staticIds.length,119);
+assert.equal(new Set(staticIds).size,119,'Static A-Z app IDs must not repeat.');
 const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
 const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
 assert.equal(moduleIds.length,14);
 assert.equal(systemIds.length,1);
 const mappedIds=staticIds.concat(moduleIds,systemIds);
-assert.equal(mappedIds.length,135);
-assert.equal(new Set(mappedIds).size,135,'All category assignments must be unique.');
-assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,135);
+assert.equal(mappedIds.length,134);
+assert.equal(new Set(mappedIds).size,134,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
+const systemCategory=catalog.categories.find(c=>c.code==='S');
+assert.ok(systemCategory.staticIds.includes('backup-recovery'));
+assert.ok(!systemCategory.staticIds.includes('backup'));
+assert.ok(!systemCategory.unresolvedPlannedApps.some(app=>app.id==='backup'));
+assert.ok(index.includes("'backup':'BackupRecovery'"), 'Legacy backup must dispatch to the canonical Backup & Recovery module.');
+assert.equal(fs.existsSync(path.join(root,'backup.js')),false, 'The unreferenced backup.js source must be removed.');
 assert.equal(registryIds.filter(id=>id==='devtools').length,1,'The canonical developer Workbench must be registered exactly once.');
 assert.equal(registryIds.filter(id=>id==='api-tester').length,0,'API Tester remains a Workbench subtool, not a standalone Registry app.');
 const zCategory=catalog.categories.find(c=>c.code==='Z');
@@ -124,8 +130,8 @@ assert.ok(catalog.runtimeRegistry.dynamicModuleApps.find(app=>app.id==='devtools
 assert.ok(!catalog.runtimeRegistry.dynamicModuleApps.some(app=>app.id==='api-tester'));
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
-assert.equal(unresolved.length,35);
-assert.equal(new Set(unresolved).size,35);
+assert.equal(unresolved.length,34);
+assert.equal(new Set(unresolved).size,34);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
 assert.equal(registryIds.filter(id=>id==='fitness').length,1);
 assert.ok(index.includes('./HalDo/apps/fitness/haldo-fitness.js'));
@@ -157,9 +163,9 @@ assert.deepEqual(tCategory.registeredApps.map(app=>app.id),['trip','packing']);
 assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook','wonders']);
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
-assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,35);
+assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,34);
 assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,100);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,240);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
 
 for (const [categoryCode,id,name] of [
   ['A','anwaelte-pro','HalDo Anwälte App Pro'],
@@ -222,4 +228,4 @@ assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR 
   'The dated 92-app candidate snapshot must not be presented as current.');
 console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 100 runtime app IDs / 135 unique category mappings / 35 unresolved plans / 244 unspecified slots.');
+console.log('26 categories / 375 planned slots / 100 runtime app IDs / 134 unique category mappings / 34 unresolved plans / 241 unspecified slots.');

@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · Main-Snapshot nach den gemergten PRs #305, #306, #407 und #408  
+**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,9 +25,9 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter Bestand auf main – Snapshot 29.12.2026
+## 2. Verifizierter A–Z-Kandidatenstand – 29.12.2026 (Main-Basis vor PR-Konsolidierung)
 
-Prüfbasis: `main`-Commit `33f6059ffe6124e874e5eb253b785d94c6ed945a` vom 29.12.2026 nach dem Merge von PR #407. PR #305 (DataVault/Professional Suite) und PR #306 (Shell-Identität/Direktstarts) wurden am 22.12.2026 in `main` integriert; PR #407 aktualisierte am 29.12.2026 die verbleibenden GitHub-Actions auf Node 24. Die Kennzahlen in diesem Abschnitt beschreiben den Registry-/A–Z-Zuordnungsbestand auf `main`, keine Fertigstellungsquote. Der Katalogvertrag prüft die Kategorie- und ID-Konsistenz; Code-Editor, Terminal, API-Tester und Debugger bleiben Unterwerkzeuge der zentralen Entwickler-Workbench.
+Prüfbasis: Main-Commit `ee7c6d605113968534e10f698919ef219bd781f4` vom 29.12.2026 nach PR #409. Dieser Kandidat entfernt einen unbelegten doppelten Backup-Planplatz und erhält eine Rückwärtsroute auf das bereits registrierte `backup-recovery`; `main` bleibt bis zum Merge unverändert. Die Kennzahlen beschreiben den Kandidaten-Branch, keine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -36,15 +36,15 @@ Prüfbasis: `main`-Commit `33f6059ffe6124e874e5eb253b785d94c6ed945a` vom 29.12.2
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
 | Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich DataVault, Anwälte, Gesetze, Logo & Patent, Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
 | Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 100 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **120** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt |
+| Statische Kategorie-IDs | **119** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt; der Backup-Alias belegt keinen zweiten Planplatz |
 | Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **135** | 120 + 14 + 1, ohne Dopplungen |
+| Eindeutige Kategorie-Zuordnungen | **134** | 119 + 14 + 1, ohne Dopplungen |
 | Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **35** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **240** | 375 minus 135 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **34** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 35 offenen IDs werden nicht als installierte Apps angezeigt. Die 240 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 34 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -68,7 +68,7 @@ Prüfbasis: `main`-Commit `33f6059ffe6124e874e5eb253b785d94c6ed945a` vom 29.12.2
 | P | HalDo Kreativität | 11 | 3 | 0 |
 | Q | HalDo Wissenschaft | 11 | 2 | 0 |
 | R | HalDo Sicherheit | 10 | 3 | 0 |
-| S | HalDo System | 20 | 9 | 1 |
+| S | HalDo System | 20 | 9 | 0 |
 | T | HalDo Travel | 14 | 2 | 2 |
 | U | HalDo Universität | 18 | 0 | 0 |
 | V | HalDo Voice | 9 | 5 | 0 |
@@ -267,7 +267,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Aktuell registriert (9):** Einstellungen A–Z (`settings`); Device Info (`device-info`); 📶 WLAN/Bluetooth (`wlan-bt`); File Manager (`filemanager`); Utilities (`utilities`); HalDo Update Center Pro (`update-center`); HalDo Backup & Recovery Pro (`backup-recovery`); HalDo System Diagnostics Pro (`system-diagnostics`); HalDo System Center Pro (`system-center`)
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (1):** Backup (`backup`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
 **Dynamische Modul-/System-Zuordnung:** Modul-eigene IDs: keine; System-eigene IDs: `system-center`.
 
@@ -553,9 +553,11 @@ Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kern
 - **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
 - **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
 
-## 7. Offene 35 A–Z-Plan-IDs
+## 7. Offene 34 A–Z-Plan-IDs
 
-Diese 35 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft. Code-Editor, Terminal, API-Tester und Debugger werden nicht als offene Einzel-Apps geführt; ihre vorhandenen Funktionen bleiben als Werkzeuge über die registrierte `devtools`-Workbench erreichbar.
+Diese 34 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+
+**Gelöster Legacy-Alias (29.12.2026):** `backup` ist kein eigenständiger A–Z-Planplatz mehr. `backup-recovery` ist die einzige kanonische Backup-App; der Launcher leitet alte `backup`-Aufrufe auf dasselbe Modul um. Die nicht geladene, nicht referenzierte `backup.js`-Altdatei wird entfernt, ohne lokale Nutzer- oder Backup-Daten anzutasten. Code-Editor, Terminal, API-Tester und Debugger werden nicht als offene Einzel-Apps geführt; ihre vorhandenen Funktionen bleiben als Werkzeuge über die registrierte `devtools`-Workbench erreichbar.
 
 | ID | A–Z | Name | Quellklassifikation | Nächster Schritt |
 |---|---|---|---|---|
@@ -591,7 +593,6 @@ Diese 35 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventar
 | `search` | O | Suche | search-shortcut | Interne Suche und Websuche als unterschiedliche Funktionen benennen; Datenschutz, Ziel-URL und Tastaturtests ergänzen. |
 | `social` | O | Social Media | link-directory | Als Linkhub kennzeichnen oder Integrationen nur mit offiziellen APIs, OAuth und Datenschutzkonzept entwickeln. |
 | `news` | O | News | link-directory | Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen. |
-| `backup` | S | Backup | legacy-overlap | backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen. |
 | `phrasebook` | T | Sprachführer | static-multilingual-phrase-list | Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen. |
 | `wonders` | T | Weltwunder | static-reference-list | Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen. |
 

@@ -82,8 +82,8 @@ try{
       searchFields:root.querySelectorAll('[data-product-search]').length,
       catalogTab:!!root.querySelector('.hsc-tabs [data-tab="catalog"][aria-current="page"]')
     }));
-    assert.deepEqual(appStoreInventory,{cards:135,registered:100,planned:35,searchFields:1,catalogTab:true},
-      'The canonical AppStore must expose all 100 registered apps and 35 explicitly planned entries in its A–Z catalog.');
+    assert.deepEqual(appStoreInventory,{cards:134,registered:100,planned:34,searchFields:1,catalogTab:true},
+      'The canonical AppStore must expose all 100 registered apps and 34 explicitly planned entries in its A–Z catalog.');
     const appStoreSearch=registryRoot.locator('[data-product-search]');
     const closeAppWindows=async()=>{
       await page.evaluate(rootWindowId=>{
