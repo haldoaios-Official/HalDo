@@ -7,6 +7,7 @@ have been implemented or deployed.
 """
 from pathlib import Path
 import sqlite3
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = sorted((ROOT / "migrations").glob("*.sql"))
@@ -27,7 +28,7 @@ def main():
 
     expected_tables = {
         "users", "user_credentials", "passkeys", "auth_challenges",
-        "tenants", "tenant_memberships", "sessions", "consents",
+        "tenants", "tenant_memberships", "sessions", "auth_rate_limit_buckets", "consents",
         "provider_connections", "api_tokens", "private_media",
         "identity_profiles", "voice_profiles", "usage_ledger", "audit_events"
     }
@@ -709,6 +710,79 @@ def main():
         (now + 2,)
     )
 
+    # Authentication rate-limit buckets store keyed subject digests only.
+    rate_columns = {row[1] for row in db.execute("PRAGMA table_info(auth_rate_limit_buckets)")}
+    assert {"subject_hash", "scope", "window_started_at_ms", "attempt_count",
+            "blocked_until_ms", "expires_at_ms"} <= rate_columns
+    db.execute(
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,attempt_count,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?,?)",
+        (b"r" * 32, "login_email", now, 1, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?)",
+        (b"r" * 31, "login_ip", now, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?)",
+        (b"s" * 32, "unknown_scope", now, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE auth_rate_limit_buckets SET subject_hash=? WHERE scope='login_email'",
+        (b"x" * 32,)
+    )
+
+    # Execute the exact UPSERT shipped in the Worker against SQLite, including
+    # reset, lockout and independent-scope behavior.
+    worker_rate_limit_source = (ROOT / "worker" / "auth-rate-limit.js").read_text(encoding="utf-8")
+    upsert_match = re.search(
+        r"const RATE_LIMIT_UPSERT_SQL = String\.raw\x60([\s\S]*?)\x60;",
+        worker_rate_limit_source
+    )
+    assert upsert_match, "Worker rate-limit SQL must remain extractable for database-level tests."
+    rate_limit_upsert_sql = upsert_match.group(1)
+    assert rate_limit_upsert_sql.count("?") == 12
+
+    rate_subject = b"z" * 32
+    rate_window_ms = 60_000
+    max_rate_attempts = 3
+    rate_start = now + 10_000_000
+
+    def execute_rate_attempt(at_ms, scope="login_email"):
+        db.execute(
+            "DELETE FROM auth_rate_limit_buckets WHERE expires_at_ms <= ?",
+            (at_ms,)
+        )
+        params = (
+            rate_subject, scope, at_ms, at_ms, at_ms, at_ms + rate_window_ms,
+            rate_window_ms, rate_window_ms, rate_window_ms, max_rate_attempts,
+            rate_window_ms, rate_window_ms
+        )
+        row = db.execute(rate_limit_upsert_sql, params).fetchone()
+        if row is not None:
+            return row
+        return db.execute(
+            "SELECT attempt_count, window_started_at_ms, blocked_until_ms FROM auth_rate_limit_buckets WHERE subject_hash=? AND scope=?",
+            (rate_subject, scope)
+        ).fetchone()
+
+    for expected_attempt in range(1, max_rate_attempts + 1):
+        row = execute_rate_attempt(rate_start + (expected_attempt - 1) * 1000)
+        assert row[0] == expected_attempt and row[2] is None
+    blocked_at = rate_start + max_rate_attempts * 1000
+    blocked_row = execute_rate_attempt(blocked_at)
+    assert blocked_row[0] == max_rate_attempts + 1
+    assert blocked_row[2] == rate_start + rate_window_ms
+    still_blocked = execute_rate_attempt(blocked_at + 1000)
+    assert still_blocked == blocked_row, "A blocked bucket must not keep incrementing attempts."
+    reset_row = execute_rate_attempt(rate_start + rate_window_ms)
+    assert reset_row[0] == 1 and reset_row[1] == rate_start + rate_window_ms and reset_row[2] is None
+    independent_scope = execute_rate_attempt(rate_start + rate_window_ms, "login_ip")
+    assert independent_scope[0] == 1 and independent_scope[2] is None
+    print("PASS auth rate-limit buckets retain only keyed digests, enforce immutable scope, and atomically block/reset fixed windows.")
+
     # Revoke transitions are irreversible for sessions, consents, provider links,
     # API tokens and private media metadata.
     expect_integrity_error(
@@ -1021,7 +1095,7 @@ def main():
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS audit events are append-only and cannot be changed or deleted.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 13/13 assertion groups passed.")
+    print("HalDo identity schema: 14/14 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
