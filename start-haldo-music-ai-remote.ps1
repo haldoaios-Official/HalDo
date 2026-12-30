@@ -146,8 +146,9 @@ try {
         throw 'Node.js wurde nicht gefunden. Setze HALDO_NODE_EXE auf eine gueltige node.exe-Datei.'
     }
 
-    $nodeVersion = (& $nodePath -p 'process.versions.node' 2>$null | Select-Object -First 1)
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$nodeVersion)) {
+    $nodeVersion = & $nodePath -p 'process.versions.node' 2>$null
+    $nodeExitCode = $LASTEXITCODE
+    if ($nodeExitCode -ne 0 -or [string]::IsNullOrWhiteSpace([string]$nodeVersion)) {
         throw 'Die angegebene Node.js-Datei konnte nicht gestartet werden.'
     }
     $nodeMajorText = ([string]$nodeVersion).Trim().Split('.')[0]

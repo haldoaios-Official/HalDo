@@ -313,7 +313,7 @@ try {
   assert.doesNotMatch(oneClickStudioStarter, /(?:sk-[A-Za-z0-9]{12,}|Bearer\s+[A-Za-z0-9._-]{16,})/i);
   pass('Windows-Einmalstarter prueft Voraussetzungen, startet ACE-Step und die Loopback-Bridge in getrennten Konsolen, synchronisiert optionale lokale Key-Variablen und verlangt weiterhin den Modell-Healthcheck.');
 
-  const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
+  const bridgeReadme = (await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8')).replace(/\r\n?/g, '\n');
   const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
   const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
   const lmInitEnd = bridgeReadme.indexOf('\n' + String.fromCharCode(96).repeat(3), lmInitStart);
