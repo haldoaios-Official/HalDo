@@ -4,9 +4,6 @@
   "main": "auth-argon2-workerd-smoke.mjs",
   "compatibility_date": "2026-12-16",
   "workers_dev": false,
-  "limits": {
-    "cpu_ms": 30000
-  },
   "rules": [
     {
       "type": "CompiledWasm",

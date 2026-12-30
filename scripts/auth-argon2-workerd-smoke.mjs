@@ -37,7 +37,7 @@ export default {
 
     const started = performance.now();
     const encoded = await hashPassword(payload.password);
-    const hashElapsedMs = performance.now() - started;
+    const hashWallTimeMs = performance.now() - started;
     const valid = await verifyPassword(payload.password, encoded);
     const wrongPasswordRejected = !(await verifyPassword(payload.password + "!", encoded));
 
@@ -45,7 +45,7 @@ export default {
       ok: valid && wrongPasswordRejected,
       algorithm: PASSWORD_HASHING_POLICY.algorithm,
       policy: PASSWORD_HASHING_POLICY,
-      hashElapsedMs: Number(hashElapsedMs.toFixed(2)),
+      hashWallTimeMs: Number(hashWallTimeMs.toFixed(2)),
       validPasswordAccepted: valid,
       wrongPasswordRejected
     });

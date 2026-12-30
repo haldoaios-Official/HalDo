@@ -822,7 +822,7 @@
       "type": "Markdown",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 3733
+      "size": 4356
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6359,14 +6359,14 @@
       "type": "Workerd-Testworker",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 1613
+      "size": 1616
     },
     {
       "path": "scripts/auth-argon2-workerd-smoke.wrangler.jsonc",
       "type": "Wrangler-Testkonfiguration",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 354
+      "size": 315
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",

@@ -74,9 +74,9 @@ try {
   assert.equal(result.policy.parallelism, 1);
   assert.equal(result.validPasswordAccepted, true);
   assert.equal(result.wrongPasswordRejected, true);
-  assert.ok(Number.isFinite(result.hashElapsedMs) && result.hashElapsedMs > 0);
+  assert.ok(Number.isFinite(result.hashWallTimeMs) && result.hashWallTimeMs > 0);
   console.log("PASS Argon2id hash and verify execute in Cloudflare's local workerd runtime.");
-  console.log("ARGON2_WORKER_HASH_ELAPSED_MS=" + result.hashElapsedMs);
+  console.log("ARGON2_WORKER_HASH_WALL_MS=" + result.hashWallTimeMs);
 } finally {
   if (child.pid && child.exitCode === null) {
     try {
