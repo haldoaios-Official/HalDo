@@ -1023,14 +1023,14 @@ def main():
     )
     inserted_session = db.execute(
         session_insert_sql,
-        ("s-issued-active", b"s" * 32, b"c" * 32, now, now + 43_200_000,
+        ("s-issued-active", b"z" * 32, b"w" * 32, now, now + 43_200_000,
          now, "HalDo Desktop", "u-session-issuer")
     )
     assert inserted_session.rowcount == 1
     assert db.execute(
         "SELECT session_token_hash,csrf_token_hash,expires_at_ms,device_label "
         "FROM sessions WHERE session_id='s-issued-active'"
-    ).fetchone() == (b"s" * 32, b"c" * 32, now + 43_200_000, "HalDo Desktop")
+    ).fetchone() == (b"z" * 32, b"w" * 32, now + 43_200_000, "HalDo Desktop")
     pending_session = db.execute(
         session_insert_sql,
         ("s-issued-pending", b"p" * 32, b"q" * 32, now, now + 43_200_000,
