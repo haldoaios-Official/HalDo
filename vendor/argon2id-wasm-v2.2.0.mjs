@@ -317,5 +317,6 @@ var Argon2id;
 })(Argon2id ||= {});
 var argon2id_default = Argon2id;
 export {
-  argon2id_default as default
+  argon2id_default as default,
+  __wbg_init as initWasm
 };

@@ -9,8 +9,10 @@ Prototype foundation only. This module is not yet connected to registration, log
 - `@rabbit-company/argon2id` 2.2.0
 - Upstream repository: https://github.com/Rabbit-Company/Argon2id-WASM
 - Exact source commit: `ae40a342f96a1590a1b580e9f4d6969769770000`
-- Generated standalone module vendored under `vendor/`; embedded Wasm bytes mean no runtime download and no npm runtime dependency.
-- License texts and dependency notices are included under `vendor/`.
+- Generated JavaScript module and exact original Wasm binary are vendored; no runtime network download or npm dependency.
+- MIT and RustCrypto dependency license texts are included under `vendor/THIRD_PARTY_LICENSES.txt`.
+
+The generated upstream JavaScript receives one minimal named export, `initWasm), so the HalDo adapter can initialize it with the statically imported compiled Wasm module. Cloudflare Workers disallow runtime Wasm code generation from byte arrays; therefore production Worker code must use the `CompiledWasm` module rule and pass the imported `WebAssembly.Module` into `initWasm`. No fallback to dynamic base64 Wasm compilation is permitted in the Worker adapter.
 
 The upstream Rust source uses RustCrypto Argon2 0.6.0 with the `zeroize` feature. The upstream implementation wipes message, salt and Argon2 working memory in its WebAssembly code and compares digests through its verification helper. These are upstream implementation claims, not a substitute for an independent security audit.
 
@@ -34,7 +36,7 @@ Verification accepts only the exact current PHC tuple `m=19456,t=2,p=1`, version
 ## Tests
 
 - `scripts/test-password-hashing.mjs`: upstream known-answer vector, PHC format, independent salts, positive/negative verification and untrusted parameter rejection.
-- `scripts/test-argon2-workerd.mjs`: starts a local Wrangler `workerd` Worker and executes a real hash plus positive/negative verification inside that runtime.
+- `scripts/test-argon2-workerd.mjs`: starts a local Wrangler `workerd` Worker and executes a real hash plus positive/negative verification using statically compiled Wasm.
 - The workerd smoke configuration uses a 30,000 ms CPU ceiling so the test can measure the operation. This is a local simulator setting, not a statement that the Cloudflare Free plan can run this profile.
 
 ## Production activation gates

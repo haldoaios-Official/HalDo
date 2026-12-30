@@ -5,7 +5,7 @@
     "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
     "ref": "main"
   },
-  "fileCount": 1089,
+  "fileCount": 1091,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -16,7 +16,7 @@
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 14
+    "backend-scaffold": 16
   },
   "entries": [
     {
@@ -822,7 +822,7 @@
       "type": "Markdown",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 3238
+      "size": 3733
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6366,7 +6366,7 @@
       "type": "Wrangler-Testkonfiguration",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 249
+      "size": 354
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -7010,7 +7010,7 @@
       "type": "JavaScript-Test",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2352
+      "size": 2728
     },
     {
       "path": "scripts/test-personal-productivity-apps.mjs",
@@ -7444,14 +7444,21 @@
       "type": "Vendored Argon2id-WASM-Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 65322
+      "size": 65348
+    },
+    {
+      "path": "vendor/argon2id-wasm-v2.2.0.wasm",
+      "type": "Vendored Argon2id-WASM-Binary",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 40822
     },
     {
       "path": "vendor/README.md",
       "type": "Drittanbieter-Abhängigkeitsnachweis",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 1236
+      "size": 1832
     },
     {
       "path": "vendor/THIRD_PARTY_LICENSES.txt",
@@ -7615,11 +7622,18 @@
       "size": 8627
     },
     {
+      "path": "worker/password-hashing-core.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 2924
+    },
+    {
       "path": "worker/password-hashing.mjs",
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 2180
+      "size": 668
     },
     {
       "path": "worker/providers/ace-step.js",
@@ -7633,7 +7647,7 @@
       "type": "Deployment-Konfiguration",
       "area": "Cloudflare Workers",
       "status": "deployment-config",
-      "size": 322
+      "size": 439
     },
     {
       "path": "zuhause.js",
