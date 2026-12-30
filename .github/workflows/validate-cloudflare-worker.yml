@@ -9,6 +9,13 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
+      - 'scripts/test-password-hashing.mjs'
+      - 'scripts/test-argon2-workerd.mjs'
+      - 'scripts/auth-argon2-workerd-smoke.mjs'
+      - 'scripts/auth-argon2-workerd-smoke.wrangler.jsonc'
+      - 'worker/password-hashing.mjs'
+      - 'vendor/**'
+      - 'docs/HALDO_ARGON2ID_PASSWORD_HASHING.md'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-media-generation-queue-consumer.mjs'
       - 'scripts/test-media-job-api.mjs'
@@ -49,6 +56,10 @@ jobs:
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
         run: python3 scripts/test-identity-schema.py
+      - name: Test HalDo Argon2id password hashing policy and PHC verification
+        run: node scripts/test-password-hashing.mjs
+      - name: Test Argon2id hash and verify inside local Cloudflare workerd
+        run: node scripts/test-argon2-workerd.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract
