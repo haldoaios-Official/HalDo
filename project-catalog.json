@@ -6597,7 +6597,7 @@
       "type": "Workerd-Integrationstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2796
+      "size": 3247
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",

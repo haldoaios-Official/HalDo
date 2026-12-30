@@ -36,11 +36,16 @@ async function waitForWorker() {
     if (child.exitCode !== null) throw new Error("Wrangler workerd exited early.\n" + logs);
     try {
       const response = await fetch(baseUrl + "/health");
-      if (response.ok) return;
+      if (response.ok) {
+        const text = await response.text();
+        let data;
+        try { data = JSON.parse(text); } catch {}
+        if (data?.service === "haldo-argon2id-workerd-smoke") return;
+      }
     } catch {}
     await delay(350);
   }
-  throw new Error("Timed out waiting for local workerd.\n" + logs);
+  throw new Error("Timed out waiting for local workerd smoke route.\n" + logs);
 }
 
 try {
@@ -50,7 +55,17 @@ try {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ password: "HalDo workerd integration smoke 🔐" })
   });
-  const result = await response.json();
+  const responseText = await response.text();
+  let result;
+  try {
+    result = JSON.parse(responseText);
+  } catch {
+    throw new Error(
+      "Local workerd returned non-JSON HTTP " + response.status +
+      ":\n" + responseText.slice(0, 3000) +
+      "\nWrangler logs:\n" + logs
+    );
+  }
   assert.equal(response.status, 200, JSON.stringify(result));
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.algorithm, "argon2id");
