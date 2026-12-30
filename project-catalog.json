@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
+    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
     "ref": "main"
   },
-  "fileCount": 1080,
+  "fileCount": 1086,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 158,
+    "quality-tooling": 160,
     "repository-source": 176,
     "standalone-entry": 23,
-    "documentation": 99,
+    "documentation": 101,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "backend-scaffold": 14
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3641
+      "size": 4035
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -867,6 +867,13 @@
       "size": 3122
     },
     {
+      "path": "docs/HALDO_EMAIL_VERIFICATION.md",
+      "type": "Architektur-Dokumentation",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 3162
+    },
+    {
       "path": "docs/HALDO_EXPERIENCE_SYSTEM.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -1026,6 +1033,13 @@
       "area": "HalDo Datenschutz und Speicher-Audit",
       "status": "documentation",
       "size": 6151
+    },
+    {
+      "path": "docs/HALDO_SESSION_ISSUANCE.md",
+      "type": "Architektur-Dokumentation",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 2691
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -6740,6 +6754,13 @@
       "size": 30762
     },
     {
+      "path": "scripts/test-email-verification.mjs",
+      "type": "JavaScript-Testmodul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8725
+    },
+    {
       "path": "scripts/test-experience-system-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6842,7 +6863,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 53450
+      "size": 61712
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -7053,6 +7074,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8988
+    },
+    {
+      "path": "scripts/test-session-issuer.mjs",
+      "type": "JavaScript-Testmodul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4210
     },
     {
       "path": "scripts/test-system-center-main.mjs",
@@ -7531,6 +7559,13 @@
       "size": 11652
     },
     {
+      "path": "worker/email-verification.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 10175
+    },
+    {
       "path": "worker/index.js",
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
@@ -7564,6 +7599,13 @@
       "area": "HalDo Musik- und Medien-KI-Backend",
       "status": "backend-scaffold",
       "size": 24190
+    },
+    {
+      "path": "worker/session-issuer.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 3978
     },
     {
       "path": "wrangler.jsonc",
