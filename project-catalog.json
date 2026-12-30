@@ -6814,7 +6814,7 @@
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 53323
+      "size": 53349
     },
     {
       "path": "scripts/test-haldo-music-ai-generation-windows.mjs",
@@ -7283,7 +7283,7 @@
       "type": "PowerShell-Startskript",
       "area": "KI-Musik- und Medienproduktion",
       "status": "quality-tooling",
-      "size": 9425
+      "size": 9432
     },
     {
       "path": "start-haldo-music-ai.bat",
