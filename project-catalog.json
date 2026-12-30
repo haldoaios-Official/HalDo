@@ -5,18 +5,18 @@
     "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
     "ref": "main"
   },
-  "fileCount": 1080,
+  "fileCount": 1083,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 158,
+    "quality-tooling": 159,
     "repository-source": 176,
     "standalone-entry": 23,
     "documentation": 99,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "backend-scaffold": 14
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3641
+      "size": 3804
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -2265,6 +2265,13 @@
       "area": "Repository und Konfiguration",
       "status": "repository-source",
       "size": 966
+    },
+    {
+      "path": "migrations/0008_auth_rate_limit_buckets.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 2155
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6621,6 +6628,13 @@
       "size": 22655
     },
     {
+      "path": "scripts/test-auth-rate-limit.mjs",
+      "type": "JavaScript-Test",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4561
+    },
+    {
       "path": "scripts/test-avatar-model-inventory.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6842,7 +6856,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 53450
+      "size": 57207
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -7529,6 +7543,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 11652
+    },
+    {
+      "path": "worker/auth-rate-limit.js",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 6149
     },
     {
       "path": "worker/index.js",

@@ -9,6 +9,7 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
+      - 'scripts/test-auth-rate-limit.mjs'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-media-generation-queue-consumer.mjs'
       - 'scripts/test-media-job-api.mjs'
@@ -49,6 +50,8 @@ jobs:
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
         run: python3 scripts/test-identity-schema.py
+      - name: Test privacy-preserving identity rate-limit primitives
+        run: node scripts/test-auth-rate-limit.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract
