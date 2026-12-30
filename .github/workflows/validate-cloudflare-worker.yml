@@ -10,6 +10,8 @@ on:
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
       - 'scripts/test-session-issuer.mjs'
+      - 'scripts/test-email-verification.mjs'
+      - 'docs/HALDO_EMAIL_VERIFICATION.md'
       - 'docs/HALDO_SESSION_ISSUANCE.md'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-media-generation-queue-consumer.mjs'
@@ -53,6 +55,8 @@ jobs:
         run: python3 scripts/test-identity-schema.py
       - name: Test bounded HalDo session issuance primitive
         run: node scripts/test-session-issuer.mjs
+      - name: Test one-time HalDo email verification flow
+        run: node scripts/test-email-verification.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract

@@ -5,18 +5,18 @@
     "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
     "ref": "main"
   },
-  "fileCount": 1083,
+  "fileCount": 1086,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 159,
+    "quality-tooling": 160,
     "repository-source": 176,
     "standalone-entry": 23,
-    "documentation": 100,
+    "documentation": 101,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 13
+    "backend-scaffold": 14
   },
   "entries": [
     {
@@ -865,6 +865,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3122
+    },
+    {
+      "path": "docs/HALDO_EMAIL_VERIFICATION.md",
+      "type": "Architektur-Dokumentation",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 2701
     },
     {
       "path": "docs/HALDO_EXPERIENCE_SYSTEM.md",
@@ -6747,6 +6754,13 @@
       "size": 30762
     },
     {
+      "path": "scripts/test-email-verification.mjs",
+      "type": "JavaScript-Testmodul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 7698
+    },
+    {
       "path": "scripts/test-experience-system-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7543,6 +7557,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 11652
+    },
+    {
+      "path": "worker/email-verification.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 8726
     },
     {
       "path": "worker/index.js",
