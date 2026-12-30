@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -10,6 +10,18 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
   .filter(Boolean)
   .filter((file) => file !== 'project-catalog.json')
   .sort();
+const indexTree = execFileSync('git', ['write-tree'], { encoding: 'utf8' }).trim();
+const tree = execFileSync('git', ['ls-tree', '-r', '-l', '-z', indexTree], { encoding: 'utf8' });
+const gitBlobSizes = new Map();
+for (const record of tree.split('\0')) {
+  const separator = record.indexOf('\t');
+  if (separator < 0) continue;
+  const header = record.slice(0, separator);
+  const match = header.match(/^\d+\s+blob\s+[0-9a-f]{40}\s+(\d+)$/);
+  if (match) {
+    gitBlobSizes.set(record.slice(separator + 1), Number(match[1]));
+  }
+}
 const entries = catalog.entries || [];
 const entryPaths = entries.map((entry) => entry.path).sort();
 
@@ -31,17 +43,11 @@ for (const entry of entries) {
     'Catalog entry needs type, area and status: ' + entry.path);
   assert.ok(Number.isInteger(entry.size) && entry.size >= 0,
     'Catalog entry needs a valid byte size: ' + entry.path);
-  const actualSize = statSync(path.join(root, entry.path)).size;
-  if (entry.size !== actualSize) {
-    const checkedOutHead = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    const checkedOutBlob = execFileSync('git', ['rev-parse', 'HEAD:' + entry.path], { encoding: 'utf8' }).trim();
-    console.error('Project catalog mismatch evidence: ' + JSON.stringify({
-      path: entry.path, catalogSize: entry.size, checkoutSize: actualSize,
-      checkoutHead: checkedOutHead, checkoutBlob: checkedOutBlob
-    }));
-  }
-  assert.equal(entry.size, actualSize,
-    'Catalog byte size differs from Git checkout: ' + entry.path);
+  const gitBlobSize = gitBlobSizes.get(entry.path);
+  assert.equal(typeof gitBlobSize, 'number',
+    'Git blob size unavailable for catalog entry: ' + entry.path);
+  assert.equal(entry.size, gitBlobSize,
+    'Catalog byte size differs from Git blob: ' + entry.path);
   calculatedCounts[entry.status] = (calculatedCounts[entry.status] || 0) + 1;
 }
 assert.deepEqual(

@@ -7031,7 +7031,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3010
+      "size": 3151
     },
     {
       "path": "scripts/test-provider-center-browser.mjs",
