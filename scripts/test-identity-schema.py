@@ -1003,6 +1003,51 @@ def main():
 
     print("PASS tenant membership revocation retires only tenant-scoped API tokens, provider links and consent-backed profiles; account sessions and other tenants remain separate.")
 
+    # Exercise the exact D1 INSERT..SELECT issuance gate: active and verified only.
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?,?)",
+        ("u-session-issuer", "session-issuer@example.test", "session-issuer@example.test",
+         "Session Issuer Test", "active", now, now, now)
+    )
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?,?)",
+        ("u-session-suspended", "session-suspended@example.test", "session-suspended@example.test",
+         "Suspended Session Test", "suspended", now, now, now)
+    )
+    session_insert_sql = (
+        "INSERT INTO sessions (session_id, user_id, session_token_hash, csrf_token_hash, "
+        "created_at_ms, expires_at_ms, last_seen_at_ms, device_label) "
+        "SELECT ?, user_id, ?, ?, ?, ?, ?, ? FROM users "
+        "WHERE user_id = ? AND account_status = 'active' "
+        "AND email_verified_at_ms IS NOT NULL"
+    )
+    inserted_session = db.execute(
+        session_insert_sql,
+        ("s-issued-active", b"s" * 32, b"c" * 32, now, now + 43_200_000,
+         now, "HalDo Desktop", "u-session-issuer")
+    )
+    assert inserted_session.rowcount == 1
+    assert db.execute(
+        "SELECT session_token_hash,csrf_token_hash,expires_at_ms,device_label "
+        "FROM sessions WHERE session_id='s-issued-active'"
+    ).fetchone() == (b"s" * 32, b"c" * 32, now + 43_200_000, "HalDo Desktop")
+    pending_session = db.execute(
+        session_insert_sql,
+        ("s-issued-pending", b"p" * 32, b"q" * 32, now, now + 43_200_000,
+         now, "", "pending-user")
+    )
+    assert pending_session.rowcount == 0
+    suspended_session = db.execute(
+        session_insert_sql,
+        ("s-issued-suspended", b"x" * 32, b"y" * 32, now, now + 43_200_000,
+         now, "", "u-session-suspended")
+    )
+    assert suspended_session.rowcount == 0
+    assert db.execute(
+        "SELECT COUNT(*) FROM sessions WHERE user_id IN ('pending-user','u-session-suspended')"
+    ).fetchone() == (0,)
+    print("PASS the session issuer INSERT..SELECT creates a session only for active, email-verified users.")
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
@@ -1021,7 +1066,7 @@ def main():
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS audit events are append-only and cannot be changed or deleted.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 13/13 assertion groups passed.")
+    print("HalDo identity schema: 14/14 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
