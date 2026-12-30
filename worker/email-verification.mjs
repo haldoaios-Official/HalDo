@@ -136,10 +136,52 @@ function isOneChange(result) {
  * Construct the isolated email-verification service.
  * emailNormalized must come from the trusted persisted registration record.
  */
-export function createEmailVerificationService({ DB, now = () => Date.now() } = {}) {
+function decodeDestinationHashKey(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(value)) {
+    throw new TypeError("email_verification_destination_key_invalid");
+  }
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/") + "=";
+  const binary = atob(base64);
+  if (binary.length !== 32) {
+    throw new TypeError("email_verification_destination_key_invalid");
+  }
+  const bytes = new Uint8Array(32);
+  for (let index = 0; index < bytes.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  if (base64Url(bytes) !== value) {
+    bytes.fill(0);
+    throw new TypeError("email_verification_destination_key_invalid");
+  }
+  return bytes;
+}
+
+export function createEmailVerificationService({
+  DB, destinationHashKey, now = () => Date.now()
+} = {}) {
   if (!DB || typeof DB.prepare !== "function" ||
       typeof DB.batch !== "function" || typeof now !== "function") {
     throw new TypeError("email_verification_dependencies_invalid");
+  }
+  const destinationKeyBytes = decodeDestinationHashKey(destinationHashKey);
+  let destinationKeyPromise;
+  async function hashDestination(emailNormalized) {
+    if (!destinationKeyPromise) {
+      destinationKeyPromise = crypto.subtle.importKey(
+        "raw",
+        destinationKeyBytes,
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      ).finally(() => destinationKeyBytes.fill(0));
+    }
+    const key = await destinationKeyPromise;
+    const bytes = encoder.encode(emailNormalized);
+    try {
+      return new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes));
+    } finally {
+      bytes.fill(0);
+    }
   }
 
   async function issueEmailVerification({ userId, emailNormalized } = {}) {
@@ -155,7 +197,7 @@ export function createEmailVerificationService({ DB, now = () => Date.now() } = 
 
     const token = createToken();
     const challengeHash = await hashText(token);
-    const destinationHash = await hashText(emailNormalized);
+    const destinationHash = await hashDestination(emailNormalized);
     const challengeId = crypto.randomUUID();
     const cooldownFloorMs = Math.max(0, createdAtMs - ISSUE_COOLDOWN_MS);
 
@@ -202,7 +244,7 @@ export function createEmailVerificationService({ DB, now = () => Date.now() } = 
       return Object.freeze({ ok: false, code: "verification_rejected" });
     }
 
-    const expectedDestinationHash = await hashText(challenge.email_normalized);
+    const expectedDestinationHash = await hashDestination(challenge.email_normalized);
     if (!constantTimeBytesEqual(expectedDestinationHash, challenge.destination_hash)) {
       return Object.freeze({ ok: false, code: "verification_rejected" });
     }
@@ -247,6 +289,8 @@ export const EMAIL_VERIFICATION_POLICY = Object.freeze({
   tokenBytes: TOKEN_BYTES,
   tokenEncoding: "base64url",
   digest: "SHA-256",
+  destinationHashAlgorithm: "HMAC-SHA-256",
+  destinationHashKeyBytes: 32,
   lifetimeMs: CHALLENGE_TTL_MS,
   issueCooldownMs: ISSUE_COOLDOWN_MS,
   oneTimeUse: true

@@ -871,7 +871,7 @@
       "type": "Architektur-Dokumentation",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 2701
+      "size": 3019
     },
     {
       "path": "docs/HALDO_EXPERIENCE_SYSTEM.md",
@@ -6758,7 +6758,7 @@
       "type": "JavaScript-Testmodul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7698
+      "size": 8918
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -7563,7 +7563,7 @@
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 8726
+      "size": 10175
     },
     {
       "path": "worker/index.js",

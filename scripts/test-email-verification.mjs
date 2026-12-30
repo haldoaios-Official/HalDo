@@ -7,10 +7,24 @@ import {
 const fixedNow = 1_800_000_000_000;
 const email = "haldo@example.test";
 const userId = "pending-user-42";
+const destinationKeyBytes = new Uint8Array(32).fill(0x41);
+const destinationHashKey = (() => {
+  let binary = "";
+  for (const byte of destinationKeyBytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+})();
 
 async function sha256(value) {
   const bytes = new TextEncoder().encode(value);
   try { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
+  finally { bytes.fill(0); }
+}
+async function destinationHmac(value) {
+  const key = await crypto.subtle.importKey(
+    "raw", destinationKeyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const bytes = new TextEncoder().encode(value);
+  try { return new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes)); }
   finally { bytes.fill(0); }
 }
 
@@ -63,13 +77,15 @@ assert.deepEqual(EMAIL_VERIFICATION_POLICY, {
   tokenBytes: 32,
   tokenEncoding: "base64url",
   digest: "SHA-256",
+  destinationHashAlgorithm: "HMAC-SHA-256",
+  destinationHashKeyBytes: 32,
   lifetimeMs: 1_800_000,
   issueCooldownMs: 60_000,
   oneTimeUse: true
 });
 
 const { DB: issueDB, capture: issueCapture } = createIssueDatabase(1);
-const issueService = createEmailVerificationService({ DB: issueDB, now: () => fixedNow });
+const issueService = createEmailVerificationService({ DB: issueDB, destinationHashKey, now: () => fixedNow });
 const issued = await issueService.issueEmailVerification({ userId, emailNormalized: email });
 assert.match(issued.token, /^[A-Za-z0-9_-]{43}$/);
 assert.equal(issued.expiresAtMs, fixedNow + EMAIL_VERIFICATION_POLICY.lifetimeMs);
@@ -79,27 +95,28 @@ assert.match(issueCapture.sql, /account_status = 'pending'/);
 assert.match(issueCapture.sql, /email_verified_at_ms IS NULL/);
 assert.match(issueCapture.sql, /previous\.created_at_ms > \?/);
 assert.deepEqual(new Uint8Array(issueCapture.bindings[1]), await sha256(issued.token));
-assert.deepEqual(new Uint8Array(issueCapture.bindings[2]), await sha256(email));
+assert.deepEqual(new Uint8Array(issueCapture.bindings[2]), await destinationHmac(email));
 assert.equal(issueCapture.bindings[5], userId);
 assert.equal(issueCapture.bindings[6], email);
 assert.equal(issueCapture.bindings[7], fixedNow - EMAIL_VERIFICATION_POLICY.issueCooldownMs);
 assert.ok(!issueCapture.bindings.includes(issued.token), "Raw verification token must never be stored in D1.");
+assert.ok(!issueCapture.bindings.includes(destinationHashKey), "Destination HMAC key must never be bound to D1.");
 assert.equal(issueCapture.bindings[6], email, "The canonical address is used only as a database equality guard.");
 const insertColumnList = issueCapture.sql.slice(0, issueCapture.sql.indexOf(") SELECT"));
 assert.doesNotMatch(insertColumnList, /email/i, "The email address must not be stored in auth_challenges.");
 assert.equal(issueCapture.runs, 1);
 
 const { DB: rejectedIssueDB } = createIssueDatabase(0);
-const rejectedIssueService = createEmailVerificationService({ DB: rejectedIssueDB, now: () => fixedNow });
+const rejectedIssueService = createEmailVerificationService({ DB: rejectedIssueDB, destinationHashKey, now: () => fixedNow });
 await assert.rejects(
   () => rejectedIssueService.issueEmailVerification({ userId, emailNormalized: email }),
   /email_verification_issue_rejected/
 );
 
 const { DB: verifyDB, capture: verifyCapture } = createVerifyDatabase({
-  destinationHash: await sha256(email)
+  destinationHash: await destinationHmac(email)
 });
-const verifyService = createEmailVerificationService({ DB: verifyDB, now: () => fixedNow + 1 });
+const verifyService = createEmailVerificationService({ DB: verifyDB, destinationHashKey, now: () => fixedNow + 1 });
 const verified = await verifyService.verifyEmailVerification({ token: issued.token });
 assert.deepEqual(verified, { ok: true, userId });
 assert.equal(verifyCapture.batches, 1);
@@ -117,13 +134,13 @@ assert.deepEqual(
 );
 assert.deepEqual(
   new Uint8Array(verifyCapture.statements[0].bindings[4]),
-  await sha256(email)
+  await destinationHmac(email)
 );
 
 const { DB: mismatchDB, capture: mismatchCapture } = createVerifyDatabase({
   destinationHash: new Uint8Array(32).fill(0x7f)
 });
-const mismatchService = createEmailVerificationService({ DB: mismatchDB, now: () => fixedNow + 1 });
+const mismatchService = createEmailVerificationService({ DB: mismatchDB, destinationHashKey, now: () => fixedNow + 1 });
 assert.deepEqual(
   await mismatchService.verifyEmailVerification({ token: issued.token }),
   { ok: false, code: "verification_rejected" }
@@ -133,7 +150,7 @@ assert.equal(mismatchCapture.batches, 0, "A changed email destination must never
 const { DB: expiredDB, capture: expiredCapture } = createVerifyDatabase({
   selectRow: null
 });
-const expiredService = createEmailVerificationService({ DB: expiredDB, now: () => fixedNow + 1 });
+const expiredService = createEmailVerificationService({ DB: expiredDB, destinationHashKey, now: () => fixedNow + 1 });
 assert.deepEqual(
   await expiredService.verifyEmailVerification({ token: issued.token }),
   { ok: false, code: "verification_rejected" }
@@ -141,10 +158,10 @@ assert.deepEqual(
 assert.equal(expiredCapture.batches, 0);
 
 const { DB: usedDB, capture: usedCapture } = createVerifyDatabase({
-  destinationHash: await sha256(email),
+  destinationHash: await destinationHmac(email),
   batchChanges: [0, 0]
 });
-const usedService = createEmailVerificationService({ DB: usedDB, now: () => fixedNow + 2 });
+const usedService = createEmailVerificationService({ DB: usedDB, destinationHashKey, now: () => fixedNow + 2 });
 assert.deepEqual(
   await usedService.verifyEmailVerification({ token: issued.token }),
   { ok: false, code: "verification_rejected" }
@@ -164,16 +181,20 @@ await assert.rejects(
   /email_verification_user_id_invalid/
 );
 assert.throws(
-  () => createEmailVerificationService({ DB: { prepare() {} } }),
+  () => createEmailVerificationService({ DB: { prepare() {}, batch() {} }, destinationHashKey: "bad" }),
+  /email_verification_destination_key_invalid/
+);
+assert.throws(
+  () => createEmailVerificationService({ DB: { prepare() {} }, destinationHashKey }),
   /email_verification_dependencies_invalid/
 );
 await assert.rejects(
-  () => createEmailVerificationService({ DB: issueDB, now: () => -1 })
+  () => createEmailVerificationService({ DB: issueDB, destinationHashKey, now: () => -1 })
     .issueEmailVerification({ userId, emailNormalized: email }),
   /email_verification_clock_invalid/
 );
 
-console.log("PASS 256-bit opaque email-verification token; only SHA-256 hashes are persisted.");
+console.log("PASS 256-bit opaque email-verification token; token hash and keyed destination HMAC are persisted, never the raw token or email.");
 console.log("PASS issuance is scoped to the exact pending user and canonical email, with a 60-second resend cooldown.");
 console.log("PASS verification checks expiry and destination binding, consumes once, then activates in one D1 batch.");
 console.log("PASS expired, replayed, malformed, mismatched and inactive-account challenges fail closed.");
