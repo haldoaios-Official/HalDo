@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3834
+      "size": 4035
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -6863,7 +6863,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 55765
+      "size": 61712
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
