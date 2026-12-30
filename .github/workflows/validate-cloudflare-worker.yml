@@ -9,6 +9,8 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
+      - 'scripts/test-session-issuer.mjs'
+      - 'docs/HALDO_SESSION_ISSUANCE.md'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-media-generation-queue-consumer.mjs'
       - 'scripts/test-media-job-api.mjs'
@@ -49,6 +51,8 @@ jobs:
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
         run: python3 scripts/test-identity-schema.py
+      - name: Test bounded HalDo session issuance primitive
+        run: node scripts/test-session-issuer.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract
