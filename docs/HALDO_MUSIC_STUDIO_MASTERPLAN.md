@@ -475,3 +475,32 @@ Der MIDI-Export schreibt jetzt GM-Program-Changes entsprechend dem aktiven Instr
 Der gemeinsam verwendete `worker/providers/ace-step.js`-Adapter begrenzt die JSON-Metadaten von `/release_task` und `/query_result` ebenfalls auf **512 KiB**. Der Größencheck wertet zuerst `Content-Length` aus und zählt anschließend die tatsächlichen Stream-Bytes. Nicht-streambare, übergroße, nicht erfolgreiche HTTP- und ungültige MIME-Antworten werden abgebrochen, ohne `response.json()` aufzurufen. Abort-/Timeout-Signale während des Stream-Lesens bleiben als Abbruch erhalten. Dieser Providerkern wird von lokaler Bridge und Cloudflare-Worker gemeinsam genutzt; seine Regression umfasst jetzt **9/9 Vertragsgruppen**. Der optionale lokale 5Hz-Language-Model-Start (`POST /v1/init`) nutzt dieselbe 512-KiB-Grenze für die ACE-Step-Metadatenantwort. Ungültiger MIME-Typ, fehlerhaftes JSON, HTTP-Fehler und deklarierte oder tatsächlich gestreamte Übergrößen werden vor einer Erfolgsbestätigung abgewiesen; erst danach bestätigt ein separater Healthcheck das geladene Modell.
 
 Der CI-Test verwendet ausschließlich einen lokalen Mock-Bridge-Server und beweist nur die Sicherheit und das Verhalten des Diagnosewerkzeugs. Eine tatsächliche Modellgenerierung bleibt bis zum erfolgreichen Lauf auf dem Nutzergerät offen. Ein erfolgreicher Instrumental-Smoke-Test ist noch keine Abnahme von KI-Gesang, Sprache/Dialekt, authentischen regionalen Instrumenten, Mehrspur-Stems oder menschlicher Hörqualität.
+
+
+## Nachtrag – Kostenfreier ACE-Step-Weg mit 0 € – 30.12.2026
+
+**Ziel:** Einen echten Song mit ACE-Step 1.5 erstellen und danach im bestehenden HalDo Musik Studio weiterbearbeiten, ohne lokale Modellgewichte, gemietete GPU, API-Credits oder ein kostenpflichtiges Abo.
+
+### Offizieller kostenloser Browserweg
+
+ACE Music stellt **ACE-Step v1.5 XL** in seiner Browseroberfläche auch im Free-Tarif bereit. Laut offizieller Produkt- und Hilfeseite benötigt die Generierung mit genau diesem Modell keine Generierung-Credits; unterstützte MP3-Downloads sind im Free-Tarif verfügbar.
+
+1. Bei [ACE Music](https://acemusic.ai/ace-step/) anmelden und bei einer Tarifauswahl ausdrücklich den Free-Tarif wählen. Die einmalige Begrüßung abschließen, aber keine kostenpflichtige Funktion starten.
+2. In „Create“ den Modellwähler öffnen und ausdrücklich **ACE-Step v1.5 XL** auswählen. Die Auswahl nach dem Eintragen der Eingaben erneut kontrollieren.
+3. Für den kostenlosen Grundweg nur eine neue Songidee oder eigene Lyrics mit einem Stiltext verwenden. Keine Melodie-/Notenreferenz, kein Video und keine kostenpflichtige Zusatzfunktion anhängen.
+4. Vor „Generate“ sowohl den Modellnamen als auch die angezeigte Kostenangabe prüfen. Nur fortfahren, wenn ACE-Step v1.5 XL ausgewählt ist und die Generierung mit **0 Credits** angezeigt wird. Bei einer anderen Modellwahl, einem positiven Creditpreis oder einer Upgrade-/Zahlungsaufforderung abbrechen.
+5. Das fertige Ergebnis in der Bibliothek öffnen und als **MP3** herunterladen. Laut ACE Music ist dieser Download für ACE-Step im Free-Tarif verfügbar.
+6. Die heruntergeladene MP3-Datei lokal in HalDo Musik Studio importieren. Arrangement, Wiedergabe, Projekt-Speicherung und ZIP-Projektsicherung bleiben auf der vorhandenen HalDo-Strecke.
+
+### Strikte Trennung von Browser-Free-Tarif und Entwickler-API
+
+- Die [ACE Music API](https://acemusic.ai/music-api/) wird offiziell als **Pay-as-you-go** beschrieben. API-Anfragen verbrauchen aufgeladenes API-Guthaben. Deshalb wird unter dem 0-€-Kostenlimit weder ein API-Schlüssel erstellt noch diese API in HalDo konfiguriert oder aufgerufen.
+- Die kostenlose Browsergenerierung ist nicht gleichbedeutend mit einer kostenlosen Entwickler-API. Ein API-Key, ein Credit-Top-up oder eine kostenpflichtige API-Anfrage ist kein zulässiger Ersatz.
+- Die separate Hugging-Face-ZeroGPU-Space-Demo verwendet ein kontogebundenes GPU-Zeitkontingent. Sie wird für diesen 0-€-Arbeitsweg nicht als HalDo-Provider aktiviert.
+- Es wird kein privater Browser-Endpunkt nachgebaut und kein Nutzer-Login-Token aus dem Browser abgegriffen. Bis ein offiziell dokumentierter und ausdrücklich kostenloser Integrationsweg verfügbar ist, bleibt der Übergang manuell: Browser-Erzeugung → MP3-Download → lokaler HalDo-Import.
+
+### Abnahme- und Kostenregel
+
+**Kostenlimit: 0 €.** Keine gemietete GPU, kein API-Guthaben, kein Upgrade, kein kostenpflichtiger Anbieter und keine automatische Ausweichroute. Bei unklarer Modellwahl oder nicht eindeutig angezeigten 0 Credits wird nicht generiert. Die Browsergenerierung ist ein externer kostenloser Übergangsweg und kein Nachweis einer nativen ACE-Step-Generierung innerhalb von HalDo.
+
+Quellen: [ACE-Step 1.5 online](https://acemusic.ai/ace-step/), [ACE Music – kostenlos generieren und MP3 herunterladen](https://acemusic.ai/help/articles/make-songs-for-free/), [ACE Music API – Abrechnungsmodell](https://acemusic.ai/music-api/), [ACE Music – Nutzungsbedingungen](https://acemusic.ai/terms/).

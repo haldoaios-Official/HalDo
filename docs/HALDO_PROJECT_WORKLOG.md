@@ -1393,3 +1393,14 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Drei Regressionen innerhalb des bestehenden ACE-Step-Provider-Vertragstests prüfen Body-Cancel bei HTTP 503 ohne Reader-Aufruf, Cancel bei nicht-streambarem Body ohne ArrayBuffer-Pufferung sowie Cancel bei Abort unmittelbar nach Rückgabe des Fetch-Responses. Der bestehende Vertrag bleibt bei **9/9 Testgruppen**, erweitert um diese drei Download-Randfälle.
 - Bridge-README, Projekt-Worklog und Project Catalog werden aktualisiert; die Byte-Größen aller geänderten Dateien werden synchronisiert. Die Pflicht-CI für den neuen exakten Commit muss vollständig erneut bestehen.
 - Tests verwenden ausschließlich lokale Mock-Responses. Kein echter ACE-Step-Server, keine GPU, keine Modellinferenz und kein Songauftrag wurden verwendet. Keine Instanz wurde provisioniert, keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Verifizierter 0-€-Musikweg über ACE-Step v1.5 XL im Browser – 30.12.2026
+
+- Die offizielle ACE-Music-Produktseite und die Free-Tier-Hilfe wurden geprüft: **ACE-Step v1.5 XL** wird im Browser ohne Generierung-Credits angeboten; unterstützte MP3-Downloads sind auch im Free-Tarif verfügbar. Der Weg verlangt ein ACE-Music-Konto und die ausdrückliche Auswahl des Modells im Create-Modellwähler.
+- Die kostenlose Browseroberfläche ist strikt von der Entwickler-API getrennt. Die offizielle ACE-Music-API-Seite beschreibt Pay-as-you-go mit aufgeladenem API-Guthaben. Unter dem bestätigten Kostenlimit **0 €** wird daher kein ACE-Music-API-Key erstellt, kein API-Guthaben geladen und kein API-Request ausgelöst.
+- Die separate Hugging-Face-ZeroGPU-Demo wird wegen kontogebundener GPU-Zeitkontingente nicht als automatischer HalDo-Provider eingerichtet. Keine tokenbasierte Anfrage und kein GPU-Job.
+- Der freigegebene Übergangsweg lautet ausschließlich: Free-Tarif → im Create-Bereich ausdrücklich ACE-Step v1.5 XL → vor dem Start Modellname und 0-Credit-Anzeige kontrollieren → MP3 herunterladen → lokal in HalDo Musik Studio importieren. Video-/Melodie-/Notenreferenzen und kostenpflichtige Zusatzfunktionen bleiben außerhalb dieses 0-€-Tests.
+- HalDo kann die importierte Datei auf der bereits vorhandenen lokalen Audio-/Projektstrecke weiterbearbeiten. Das ist eine manuelle externe Browserintegration, **keine native ACE-Step-Inferenz innerhalb von HalDo** und kein Beleg für einen kostenlosen API-Endpunkt.
+- Es wurde bei dieser Recherche keine Anmeldung vorgenommen, kein Konto geändert, keine Generierungsanfrage gesendet, kein API-Key erstellt, kein GPU-Kontingent verbraucht und keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+- Quellen: https://acemusic.ai/ace-step/ · https://acemusic.ai/help/articles/make-songs-for-free/ · https://acemusic.ai/music-api/ · https://acemusic.ai/terms/
