@@ -1,0 +1,48 @@
+# HalDo Argon2id password hashing
+
+## Status
+
+Prototype foundation only. This module is not yet connected to registration, login, reset, session issuance or production D1. No user passwords are processed by a deployed HalDo endpoint.
+
+## Pinned implementation
+
+- `@rabbit-company/argon2id` 2.2.0
+- Upstream repository: https://github.com/Rabbit-Company/Argon2id-WASM
+- Exact source commit: `ae40a342f96a1590a1b580e9f4d6969769770000`
+- Generated standalone module vendored under `vendor/`; embedded Wasm bytes mean no runtime download and no npm runtime dependency.
+- License texts and dependency notices are included under `vendor/`.
+
+The upstream Rust source uses RustCrypto Argon2 0.6.0 with the `zeroize` feature. The upstream implementation wipes message, salt and Argon2 working memory in its WebAssembly code and compares digests through its verification helper. These are upstream implementation claims, not a substitute for an independent security audit.
+
+## HalDo profile
+
+```text
+Algorithm: Argon2id
+Version:   19 (0x13)
+Memory:    19,456 KiB (19 MiB)
+Passes:    2
+Lanes:     1
+Salt:      16 random bytes (128 bits of entropy), encoded for PHC
+Tag:       32 bytes
+Input cap: 1,024 UTF-8 bytes
+```
+
+This meets the OWASP baseline profile. HalDo generates a fresh salt for every password. The complete PHC string is intended to be stored in `user_credentials.password_hash`; plaintext passwords must never be stored or logged.
+
+Verification accepts only the exact current PHC tuple `m=19456,t=2,p=1`, version 19, a correctly sized salt field and a 32-byte tag. Any other version, parameter tuple or malformed encoding is rejected before the Argon2 routine is called. No current accounts have legacy hashes, so future cost changes must add explicit, reviewed legacy verification rules instead of accepting arbitrary stored costs.
+
+## Tests
+
+- `scripts/test-password-hashing.mjs`: upstream known-answer vector, PHC format, independent salts, positive/negative verification and untrusted parameter rejection.
+- `scripts/test-argon2-workerd.mjs`: starts a local Wrangler `workerd` Worker and executes a real hash plus positive/negative verification inside that runtime.
+- The workerd smoke configuration uses a 30,000 ms CPU ceiling so the test can measure the operation. This is a local simulator setting, not a statement that the Cloudflare Free plan can run this profile.
+
+## Production activation gates
+
+1. Confirm the actual Cloudflare plan and CPU allowance. Current Cloudflare documentation states 10 ms CPU per HTTP request on Free and 30 seconds default on Paid. A local wall-time measurement is not a production CPU-limit measurement.
+2. Run an isolated staging benchmark and concurrency/load test with the real production account plan.
+3. Review the Argon2 WASM module and dependency licenses, reproducibility and update process.
+4. Integrate with D1, rate-limit secrets, email verification, password reset, session and CSRF issuance, origin checks, abuse protections, account deletion and audit events.
+5. Keep all auth routes fail-closed until the whole identity path passes end-to-end security tests.
+
+No production secrets, database bindings, deployments, paid services or account routes are changed by this foundation.

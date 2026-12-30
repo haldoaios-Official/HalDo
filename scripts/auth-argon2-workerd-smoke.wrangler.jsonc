@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "haldo-argon2id-workerd-smoke",
+  "main": "auth-argon2-workerd-smoke.mjs",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": false,
+  "limits": {
+    "cpu_ms": 30000
+  }
+}

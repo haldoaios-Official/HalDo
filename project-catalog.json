@@ -5,18 +5,18 @@
     "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
     "ref": "main"
   },
-  "fileCount": 1080,
+  "fileCount": 1089,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 158,
+    "quality-tooling": 162,
     "repository-source": 176,
     "standalone-entry": 23,
-    "documentation": 99,
+    "documentation": 102,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "backend-scaffold": 14
   },
   "entries": [
     {
@@ -136,7 +136,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3641
+      "size": 4199
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -816,6 +816,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 87539
+    },
+    {
+      "path": "docs/HALDO_ARGON2ID_PASSWORD_HASHING.md",
+      "type": "Markdown",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 3238
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6348,6 +6355,20 @@
       "size": 14759
     },
     {
+      "path": "scripts/auth-argon2-workerd-smoke.mjs",
+      "type": "Workerd-Testworker",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 1613
+    },
+    {
+      "path": "scripts/auth-argon2-workerd-smoke.wrangler.jsonc",
+      "type": "Wrangler-Testkonfiguration",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 249
+    },
+    {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Diagnose",
@@ -6570,6 +6591,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8407
+    },
+    {
+      "path": "scripts/test-argon2-workerd.mjs",
+      "type": "Workerd-Integrationstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2796
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6976,6 +7004,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 34247
+    },
+    {
+      "path": "scripts/test-password-hashing.mjs",
+      "type": "JavaScript-Test",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2352
     },
     {
       "path": "scripts/test-personal-productivity-apps.mjs",
@@ -7405,6 +7440,27 @@
       "size": 7256
     },
     {
+      "path": "vendor/argon2id-wasm-v2.2.0.mjs",
+      "type": "Vendored Argon2id-WASM-Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 65322
+    },
+    {
+      "path": "vendor/README.md",
+      "type": "Drittanbieter-Abhängigkeitsnachweis",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 1236
+    },
+    {
+      "path": "vendor/THIRD_PARTY_LICENSES.txt",
+      "type": "Drittanbieter-Lizenztexte",
+      "area": "Drittanbieter-Lizenzen",
+      "status": "documentation",
+      "size": 13482
+    },
+    {
       "path": "verkehr.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -7557,6 +7613,13 @@
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
       "size": 8627
+    },
+    {
+      "path": "worker/password-hashing.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 2180
     },
     {
       "path": "worker/providers/ace-step.js",
