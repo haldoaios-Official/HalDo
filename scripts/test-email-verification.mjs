@@ -7,12 +7,8 @@ import {
 const fixedNow = 1_800_000_000_000;
 const email = "haldo@example.test";
 const userId = "pending-user-42";
-const destinationKeyBytes = new Uint8Array(32).fill(0x41);
-const destinationHashKey = (() => {
-  let binary = "";
-  for (const byte of destinationKeyBytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
-})();
+const destinationKeyBytes = new Uint8Array(32);
+const destinationHashKey = "A".repeat(43);
 
 async function sha256(value) {
   const bytes = new TextEncoder().encode(value);

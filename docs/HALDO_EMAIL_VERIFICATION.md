@@ -4,12 +4,12 @@
 
 ## Contract
 
-`worker/email-verification.mjs` exposes `createEmailVerificationService({ DB, now })` with two methods:
+`worker/email-verification.mjs` exposes `createEmailVerificationService({ DB, destinationHashKey, now })` with two methods:
 
 - `issueEmailVerification({ userId, emailNormalized })` creates an opaque, 256-bit token for the exact pending user and normalized email already stored in D1.
 - `verifyEmailVerification({ token })` confirms the token once and activates the matching pending account.
 
-The token is 32 cryptographically random bytes encoded as a 43-character base64url string. D1 stores only its SHA-256 hash in `auth_challenges.challenge_hash`; the normalized destination is also represented only by a SHA-256 hash. The raw token is returned only to a trusted server-side delivery adapter. The service requires a 32-byte base64url `destinationHashKey` (for example a dedicated Cloudflare Worker secret); that key must never be stored in D1 or returned to the caller. It must not be put into a public registration response, browser storage, logs or analytics.
+The token is 32 cryptographically random bytes encoded as a 43-character base64url string. D1 stores only its SHA-256 hash in `auth_challenges.challenge_hash`; the normalized destination is represented by HMAC-SHA-256 under a separate 256-bit secret key, which prevents a database-only reader from cheaply testing a dictionary of common email addresses. The raw token is returned only to a trusted server-side delivery adapter. The service requires a 32-byte base64url `destinationHashKey` (for example a dedicated Cloudflare Worker secret); that key must never be stored in D1 or returned to the caller. It must not be put into a public registration response, browser storage, logs or analytics.
 
 Challenges use purpose `email_verification`, expire after 30 minutes, and have a 60-second per-user issuance cooldown. The cooldown is a local resend guard only; it is not a substitute for IP/device rate limiting, registration abuse controls or email-provider quotas.
 

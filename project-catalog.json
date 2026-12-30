@@ -871,7 +871,7 @@
       "type": "Architektur-Dokumentation",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 3019
+      "size": 3162
     },
     {
       "path": "docs/HALDO_EXPERIENCE_SYSTEM.md",
@@ -6758,7 +6758,7 @@
       "type": "JavaScript-Testmodul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8918
+      "size": 8725
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
