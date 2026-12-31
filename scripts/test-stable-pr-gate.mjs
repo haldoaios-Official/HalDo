@@ -10,7 +10,7 @@ const prNumber = Number(process.env.PR_NUMBER);
 const repository = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
 const apiVersion = '2022-11-28';
-const maxPolls = 40;
+const maxPolls = 200;
 const pollIntervalMs = 15_000;
 
 for (const [label, value] of Object.entries({
@@ -129,9 +129,12 @@ function auditPathFilterCoverage(workflows) {
     if (!pushPaths.length || !prPaths.length) continue;
     paired++;
     const allowed = docOnlyPushExceptions.get(name) ?? new Set();
-    const missing = [...new Set(pushPaths)].filter(pattern => !prPaths.includes(pattern) && !allowed.has(pattern));
-    assert.deepEqual(missing, [],
-      path + ' has push.paths entries missing from pull_request.paths: ' + missing.join(', '));
+    const missingFromPr = [...new Set(pushPaths)].filter(pattern => !prPaths.includes(pattern) && !allowed.has(pattern));
+    assert.deepEqual(missingFromPr, [],
+      path + ' has push.paths entries missing from pull_request.paths: ' + missingFromPr.join(', '));
+    const missingFromPush = [...new Set(prPaths)].filter(pattern => !pushPaths.includes(pattern));
+    assert.deepEqual(missingFromPush, [],
+      path + ' has pull_request.paths entries missing from push.paths: ' + missingFromPush.join(', '));
     exceptions += [...new Set(pushPaths)].filter(pattern => !prPaths.includes(pattern) && allowed.has(pattern)).length;
   }
 
