@@ -17,7 +17,7 @@ Der Stable PR Gate liefert einen einzigen, gleichbleibenden GitHub-Status für P
 
 - Der Workflow verwendet ausschließlich `actions: read` und `contents: read`.
 - Checkout-Zugangsdaten werden nicht persistiert.
-- Das GitHub-Token wird nur an den Aggregationsschritt gegeben und liest Actions-Läufe; es kann keine Branches, PRs oder Repository-Inhalte schreiben.
+- Das GitHub-Token hat ausschließlich `actions: read` und `contents: read`. `actions/checkout` verwendet es zum Lesen des exakten PR-Commits; der Aggregationsschritt verwendet es zum Lesen der Actions-Läufe. `persist-credentials: false` verhindert, dass Checkout-Zugangsdaten im Git-Setup verbleiben. Das Token besitzt keine Schreibrechte.
 - Es wird kein Self-hosted Runner verwendet.
 - npm-Hilfsbibliotheken sind exakt versioniert und werden mit `--ignore-scripts` installiert.
 
