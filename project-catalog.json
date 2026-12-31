@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "d696ddb63de896e2d6dd537a2ee38673b5c25328",
+    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
     "ref": "main"
   },
-  "fileCount": 1079,
+  "fileCount": 1082,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 158,
+    "quality-tooling": 160,
     "repository-source": 175,
     "standalone-entry": 23,
-    "documentation": 99,
+    "documentation": 100,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
@@ -108,7 +108,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 21177
+      "size": 21655
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -185,7 +185,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 7742
+      "size": 7773
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -207,6 +207,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 4345
+    },
+    {
+      "path": ".github/workflows/validate-stable-pr-gate.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 2018
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
@@ -1019,6 +1026,13 @@
       "area": "HalDo Datenschutz und Speicher-Audit",
       "status": "documentation",
       "size": 6151
+    },
+    {
+      "path": "docs/HALDO_STABLE_PR_GATE.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 2952
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -7046,6 +7060,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8988
+    },
+    {
+      "path": "scripts/test-stable-pr-gate.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 13094
     },
     {
       "path": "scripts/test-system-center-main.mjs",
