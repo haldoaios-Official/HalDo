@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "71fa11e6750044b0f9e5a4f6cade89300b911b93",
-    "file": "index.html"
+    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
+    "file": "index.html",
+    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229"
   },
-  "scope": "35 current category IDs remain absent from the 100-ID live Registry in the 120-ID static A–Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) are now consolidated under the single canonical devtools Workbench; their findings are retained below as resolved/consolidated subtools. Fitness, Trip Planner and Packing remain canonical live modules.",
+  "scope": "34 current category IDs remain absent from the 100-ID live Registry in the 119-ID static A-Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) remain consolidated under the single canonical devtools Workbench. The former backup plan is resolved as a compatibility alias to the existing backup-recovery app; Fitness, Trip Planner and Packing remain canonical live modules.",
   "records": [
     {
       "id": "chat",
@@ -392,18 +393,6 @@
       "nextAction": "Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen."
     },
     {
-      "id": "backup",
-      "category": "S",
-      "name": "Backup",
-      "sourceFile": "backup.js",
-      "sourceMarker": "function collectAll()",
-      "sourceLine": 22,
-      "classification": "legacy-overlap",
-      "launcher": "Separates Backup-Modul mit Runtime-Abhängigkeit; in der aktiven index.html nicht als eindeutige H.Backup-App nachgewiesen",
-      "finding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
-      "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
-    },
-    {
       "id": "phrasebook",
       "category": "T",
       "name": "Sprachführer",
@@ -481,5 +470,19 @@
     "debugger",
     "devtools",
     "terminal"
+  ],
+  "resolvedAliases": [
+    {
+      "id": "backup",
+      "category": "S",
+      "name": "Backup",
+      "canonicalId": "backup-recovery",
+      "classification": "canonical-app-alias",
+      "sourceFile": "index.html",
+      "sourceMarker": "'backup':'BackupRecovery'",
+      "sourceLine": 14777,
+      "finding": "Die A-Z-ID backup hatte keinen eigenen Registry-Eintrag. backup.js wurde weder von index.html geladen noch von anderen aktiven Laufzeitdateien referenziert. HalDo Backup & Recovery Pro ist bereits als backup-recovery registriert und enthält Schnellbackup, verschlüsseltes Vollbackup sowie Wiederherstellung.",
+      "nextAction": "Keine zweite Backup-App anlegen. Die alte ID backup bleibt ausschließlich als Rückwärtsroute auf BackupRecovery erhalten; die kanonische Registry- und A-Z-ID ist backup-recovery. Die verwaiste backup.js-Altdatei wurde nach Referenzprüfung entfernt. Es werden keine lokalen Speicher- oder Backup-Daten gelöscht."
+    }
   ]
 }

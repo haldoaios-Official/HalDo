@@ -3,20 +3,21 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
-    "ref": "main"
+    "ref": "main",
+    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229"
   },
-  "fileCount": 1088,
+  "fileCount": 1087,
   "statusCounts": {
+    "asset-unverified": 554,
+    "backend-scaffold": 12,
     "deployment-config": 2,
-    "repository-file": 7,
-    "quality-tooling": 166,
     "documentation": 99,
     "loaded-in-shell": 48,
-    "repository-source": 176,
-    "asset-unverified": 554,
-    "standalone-entry": 23,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "quality-tooling": 166,
+    "repository-file": 7,
+    "repository-source": 175,
+    "standalone-entry": 23
   },
   "entries": [
     {
@@ -234,7 +235,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 119771
+      "size": 119390
     },
     {
       "path": "HalDo/README.md",
@@ -1070,13 +1071,6 @@
       "size": 9914
     },
     {
-      "path": "backup.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 13343
-    },
-    {
       "path": "barcode.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -1417,7 +1411,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 87539
+      "size": 88148
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1431,14 +1425,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22675
+      "size": 22913
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 71831
+      "size": 71802
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1858,14 +1852,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26341
+      "size": 26558
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 100007
+      "size": 98934
     },
     {
       "path": "haldo-clone.html",
@@ -1970,7 +1964,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1120882
+      "size": 1121455
     },
     {
       "path": "index_alt.html",
@@ -6355,6 +6349,13 @@
       "size": 14759
     },
     {
+      "path": "scripts/check-haldo-acestep-local-environment.mjs",
+      "type": "Diagnose-Skript",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 33961
+    },
+    {
       "path": "scripts/check-haldo-music-ai-generation.mjs",
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Generierung",
@@ -6562,7 +6563,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41105
+      "size": 41113
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
@@ -6576,14 +6577,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22042
+      "size": 23857
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8407
+      "size": 9886
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6646,7 +6647,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14163
+      "size": 14675
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
@@ -6808,6 +6809,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 21300
+    },
+    {
+      "path": "scripts/test-haldo-acestep-local-environment.mjs",
+      "type": "Regressionstest",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 32089
     },
     {
       "path": "scripts/test-haldo-music-ai-bridge.mjs",
@@ -7066,7 +7074,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 19632
+      "size": 19798
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
@@ -7620,20 +7628,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "scripts/check-haldo-acestep-local-environment.mjs",
-      "type": "Diagnose-Skript",
-      "area": "CI/CD und GitHub",
-      "status": "quality-tooling",
-      "size": 33961
-    },
-    {
-      "path": "scripts/test-haldo-acestep-local-environment.mjs",
-      "type": "Regressionstest",
-      "area": "CI/CD und GitHub",
-      "status": "quality-tooling",
-      "size": 32089
     }
   ]
 }
