@@ -173,7 +173,7 @@ try{
             title:(node.querySelector('.win-title,.window-title,[data-window-title],header h1,header h2')?.textContent||node.getAttribute('aria-label')||'').trim().slice(0,120),
             text:(node.innerText||'').trim().slice(0,500)
           }));
-          const invalidWindowTitles=titles.filter(item=>/^(?:undefined|null)(?:\\s+(?:undefined|null))*$/i.test((item.text.split(/\\r?\\n/,1)[0]||'').trim()));
+          const invalidWindowTitles=titles.filter(item=>/^(?:undefined|null)(?:\s+(?:undefined|null))*$/i.test((item.text.split(/\r?\n/,1)[0]||'').trim()));
           const appWindows=opened.filter(node=>node.classList.contains('win-pro')||node.classList.contains('window'));
           const appMenus=appWindows.map(node=>({
             windowId:node.id||'',
