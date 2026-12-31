@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
+**Stand:** 31.12.2026 · verifizierter A–Z-Main-Snapshot `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` nach PRs #420–#424  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,9 +25,9 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter A–Z-Kandidatenstand – 29.12.2026 (Main-Basis vor PR-Konsolidierung)
+## 2. Verifizierter A–Z-Main-Snapshot – 31.12.2026
 
-Prüfbasis: Main-Commit `ee7c6d605113968534e10f698919ef219bd781f4` vom 29.12.2026 nach PR #409. Dieser Kandidat entfernt einen unbelegten doppelten Backup-Planplatz und erhält eine Rückwärtsroute auf das bereits registrierte `backup-recovery`; `main` bleibt bis zum Merge unverändert. Die Kennzahlen beschreiben den Kandidaten-Branch, keine Fertigstellungsquote.
+Prüfbasis: `main` auf Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` vom 31.12.2026 nach den geprüften Wartungs-/Qualitäts-PRs #420–#424. Der Backup-Planplatz ist bereits auf `backup-recovery` kanonisiert. Der Live-Snapshot umfasst 100 Runtime-Apps, 26 Kategorien, 134 eindeutige A–Z-Zuordnungen, 34 benannte offene Plan-IDs und 241 noch nicht einzeln benannte Sollplätze. Die Kennzahlen beschreiben Registry und Planung, keine Fertigstellungsquote oder App-Freigabe.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
