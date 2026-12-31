@@ -26,7 +26,7 @@
       "name": "Symptom-Checker",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.SymptomChecker =",
-      "sourceLine": 8180,
+      "sourceLine": 8194,
       "classification": "medical-prototype",
       "launcher": "Inline-Regelwerk mit Launcher-Funktion",
       "finding": "Kleine fest codierte Schlüsselwort-/Symptomzuordnung. Das ist keine diagnostische KI und die medizinischen Aussagen sind nicht als geprüfter Fachinhalt nachgewiesen.",
