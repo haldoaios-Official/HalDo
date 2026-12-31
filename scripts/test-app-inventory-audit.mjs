@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
-const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8');
-const routerAI = readFileSync(new URL('../HalDo/apps/router-ai-pro/haldo-router-ai-pro.js', import.meta.url), 'utf8');
-const deviceHub = readFileSync(new URL('../HalDo/apps/device-hub/haldo-device-hub.js', import.meta.url), 'utf8');
-const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-bridge.js', import.meta.url), 'utf8');
-const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8');
-const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
-const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
-const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
-const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
-const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8');
-const professionalSuite = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8');
-const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const routerAI = readFileSync(new URL('../HalDo/apps/router-ai-pro/haldo-router-ai-pro.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const deviceHub = readFileSync(new URL('../HalDo/apps/device-hub/haldo-device-hub.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-bridge.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const professionalSuite = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
+const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8').replaceAll(String.fromCharCode(13)+String.fromCharCode(10),String.fromCharCode(10));
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);

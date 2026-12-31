@@ -6,20 +6,32 @@ on:
     paths:
       - 'start-haldo-music-studio.bat'
       - 'start-haldo-music-ai.bat'
+      - 'start-haldo-music-ai-remote.ps1'
+      - 'scripts/test-haldo-music-ai-remote-startup.mjs'
       - 'check-haldo-music-ai-readiness.bat'
+      - 'check-haldo-music-ai-generation.bat'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-music-ai-generation-windows.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - 'scripts/check-haldo-acestep-local-environment.mjs'
+      - 'scripts/test-haldo-acestep-local-environment.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
   pull_request:
     branches: [main]
     paths:
       - 'start-haldo-music-studio.bat'
       - 'start-haldo-music-ai.bat'
+      - 'start-haldo-music-ai-remote.ps1'
+      - 'scripts/test-haldo-music-ai-remote-startup.mjs'
       - 'check-haldo-music-ai-readiness.bat'
+      - 'check-haldo-music-ai-generation.bat'
       - 'scripts/check-haldo-music-ai-readiness.mjs'
+      - 'scripts/test-haldo-music-ai-generation-windows.mjs'
       - 'scripts/test-haldo-music-ai-readiness.mjs'
       - 'scripts/test-haldo-music-ai-startup-windows.mjs'
+      - 'scripts/check-haldo-acestep-local-environment.mjs'
+      - 'scripts/test-haldo-acestep-local-environment.mjs'
       - '.github/workflows/validate-windows-music-ai-startup.yml'
 
 permissions:
@@ -36,7 +48,19 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Check read-only ACE-Step diagnostic syntax
+        run: node --check scripts/check-haldo-acestep-local-environment.mjs
+      - name: Run read-only ACE-Step local-start regression on Windows
+        run: node scripts/test-haldo-acestep-local-environment.mjs
       - name: Check Windows startup regression syntax
         run: node --check scripts/test-haldo-music-ai-startup-windows.mjs
       - name: Test ACE-Step and HalDo bridge preflight in native CMD
         run: node scripts/test-haldo-music-ai-startup-windows.mjs
+      - name: Check Windows generation launcher regression syntax
+        run: node --check scripts/test-haldo-music-ai-generation-windows.mjs
+      - name: Test generation CLI wrapper in native CMD (no generation request)
+        run: node scripts/test-haldo-music-ai-generation-windows.mjs
+      - name: Check secure remote launcher regression syntax
+        run: node --check scripts/test-haldo-music-ai-remote-startup.mjs
+      - name: Test secure remote ACE-Step launcher without sending credentials
+        run: node scripts/test-haldo-music-ai-remote-startup.mjs

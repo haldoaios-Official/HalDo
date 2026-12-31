@@ -36,6 +36,7 @@ let aceInitCount = 0;
 let lastAceInitPayload = null;
 let aceInitShouldSucceed = true;
 let aceInitDelayMs = 0;
+let aceInitResponseMode = 'valid';
 let aceReleaseDelayMs = 0;
 let llmRequest = null;
 let aceApiKeySeen = false;
@@ -43,12 +44,64 @@ let lyricsApiKeySeen = false;
 let lyricsRequestCount = 0;
 let lyricsDelayMs = 0;
 let lyricsShouldFailNext = false;
+let lyricsResponseMode = 'valid';
+const MAX_TEST_LYRICS_RESPONSE_BYTES = 512 * 1024;
+let oversizedAceHealthMetadata = false;
+let oversizedAceModelsMetadata = false;
+let oversizedLyricsModelsMetadata = false;
+let streamedOversizedAceHealthMetadata = false;
+let streamedOversizedAceModelsMetadata = false;
+let streamedOversizedLyricsModelsMetadata = false;
+
+function sendOversizedMetadataResponse(response) {
+  const payload = JSON.stringify({
+    data: { padding: 'x'.repeat(MAX_TEST_LYRICS_RESPONSE_BYTES + 1) }
+  });
+  response.writeHead(200, {
+    'Content-Type': 'application/json',
+    'Content-Length': String(Buffer.byteLength(payload))
+  });
+  response.end(payload);
+}
+
+function sendStreamedOversizedMetadataResponse(response) {
+  // Deliberately omit Content-Length so the bridge must enforce the
+  // 512-KiB boundary by counting bytes while consuming the stream.
+  response.writeHead(200, { 'Content-Type': 'application/json' });
+  response.write('{"data":{"padding":"');
+  const chunk = 'x'.repeat(64 * 1024);
+  for (let index = 0; index < 9; index += 1) response.write(chunk);
+  response.end('"}}');
+}
+let simulateUnstreamableLyricsResponse = false;
+let unstreamableArrayBufferCalled = false;
+let unstreamableBodyCancelled = false;
+const bridgeFetch = async (input, init) => {
+  const endpoint = new URL(typeof input === 'string' ? input : input.url);
+  if (simulateUnstreamableLyricsResponse && endpoint.pathname.endsWith('/chat/completions')) {
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      body: {
+        cancel: async () => { unstreamableBodyCancelled = true; }
+      },
+      arrayBuffer: async () => {
+        unstreamableArrayBufferCalled = true;
+        return new ArrayBuffer(0);
+      }
+    };
+  }
+  return fetch(input, init);
+};
 
 const aceServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
   if (request.headers.authorization === 'Bearer ace-test-key') aceApiKeySeen = true;
 
   if (url.pathname === '/health' && request.method === 'GET') {
+    if (streamedOversizedAceHealthMetadata) return sendStreamedOversizedMetadataResponse(response);
+    if (oversizedAceHealthMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
       data: {
@@ -63,6 +116,8 @@ const aceServer = http.createServer(async (request, response) => {
     });
   }
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (streamedOversizedAceModelsMetadata) return sendStreamedOversizedMetadataResponse(response);
+    if (oversizedAceModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, {
       code: 200,
       data: {
@@ -80,13 +135,35 @@ const aceServer = http.createServer(async (request, response) => {
     for await (const chunk of request) chunks.push(chunk);
     lastAceInitPayload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     aceInitCount += 1;
-    if (aceInitShouldSucceed && lastAceInitPayload.init_llm === true &&
+    if (aceInitResponseMode === 'valid' && aceInitShouldSucceed &&
+        lastAceInitPayload.init_llm === true &&
         lastAceInitPayload.lm_model_path === 'acestep-5Hz-lm-0.6B' &&
         lastAceInitPayload.model === 'acestep-v15-turbo') {
       aceLlmInitialized = true;
     }
     if (aceInitDelayMs > 0) {
       await new Promise(resolve => setTimeout(resolve, aceInitDelayMs));
+    }
+    if (aceInitResponseMode === 'oversized') {
+      return sendOversizedMetadataResponse(response);
+    }
+    if (aceInitResponseMode === 'streamed-oversized') {
+      return sendStreamedOversizedMetadataResponse(response);
+    }
+    if (aceInitResponseMode === 'invalid-json') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end('{"code":200,"data":');
+      return;
+    }
+    if (aceInitResponseMode === 'invalid-mime') {
+      response.writeHead(200, { 'Content-Type': 'text/html' });
+      response.end('<html>not JSON</html>');
+      return;
+    }
+    if (aceInitResponseMode === 'http-error') {
+      response.writeHead(503, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ error: 'provider unavailable' }));
+      return;
     }
     return json(response, {
       code: 200,
@@ -145,6 +222,8 @@ const lyricsServer = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', 'http://127.0.0.1');
   if (request.headers.authorization === 'Bearer lyrics-test-key') lyricsApiKeySeen = true;
   if (url.pathname === '/v1/models' && request.method === 'GET') {
+    if (streamedOversizedLyricsModelsMetadata) return sendStreamedOversizedMetadataResponse(response);
+    if (oversizedLyricsModelsMetadata) return sendOversizedMetadataResponse(response);
     return json(response, { data: [{ id: 'haldo-test-writer' }] });
   }
   if (url.pathname === '/v1/chat/completions' && request.method === 'POST') {
@@ -158,6 +237,30 @@ const lyricsServer = http.createServer(async (request, response) => {
     if (lyricsShouldFailNext) {
       lyricsShouldFailNext = false;
       return json(response, { error: 'synthetic_provider_failure' }, 500);
+    }
+    if (lyricsResponseMode === 'oversized-content-length') {
+      const payload = JSON.stringify({
+        choices: [{ message: { content: 'x'.repeat(MAX_TEST_LYRICS_RESPONSE_BYTES + 1) } }]
+      });
+      response.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Content-Length': String(Buffer.byteLength(payload))
+      });
+      response.end(payload);
+      return;
+    }
+    if (lyricsResponseMode === 'oversized-stream') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.write('{"choices":[{"message":{"content":"');
+      const chunk = 'x'.repeat(64 * 1024);
+      for (let index = 0; index < 9; index += 1) response.write(chunk);
+      response.end('"}}]}');
+      return;
+    }
+    if (lyricsResponseMode === 'invalid-json') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end('{"choices":[{"message":');
+      return;
     }
     return json(response, {
       choices: [{ message: { content: '[Strophe 1]\nEin neues Lied beginnt.\n[Refrain]\nWir gehen weiter im Licht.' } }]
@@ -210,7 +313,7 @@ try {
   assert.doesNotMatch(oneClickStudioStarter, /(?:sk-[A-Za-z0-9]{12,}|Bearer\s+[A-Za-z0-9._-]{16,})/i);
   pass('Windows-Einmalstarter prueft Voraussetzungen, startet ACE-Step und die Loopback-Bridge in getrennten Konsolen, synchronisiert optionale lokale Key-Variablen und verlangt weiterhin den Modell-Healthcheck.');
 
-  const bridgeReadme = await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8');
+  const bridgeReadme = (await readFile(new URL('../tools/haldo-music-ai-bridge/README.md', import.meta.url), 'utf8')).replace(/\r\n?/g, '\n');
   const bashFence = String.fromCharCode(96).repeat(3) + 'bash\n';
   const lmInitStart = bridgeReadme.indexOf(bashFence + 'curl -X POST');
   const lmInitEnd = bridgeReadme.indexOf('\n' + String.fromCharCode(96).repeat(3), lmInitStart);
@@ -240,7 +343,8 @@ try {
     lyricsApiKey: 'lyrics-test-key',
     allowedOrigins: ['https://haldoaios-official.github.io', 'http://localhost:4173'],
     pollMs: 750,
-    timeoutMs: 10_000
+    timeoutMs: 10_000,
+    fetchImpl: bridgeFetch
   });
   bridgeBase = await listen(bridge.server);
 
@@ -261,6 +365,66 @@ try {
   assert.equal(health.aceStep.llmModelStatus, 'ready');
   assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
   pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
+
+  oversizedAceHealthMetadata = true;
+  const oversizedAceHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedAceHealthResponse.status, 200);
+  const oversizedAceHealth = await oversizedAceHealthResponse.json();
+  assert.equal(oversizedAceHealth.audioReady, false);
+  assert.equal(oversizedAceHealth.lyricsReady, true);
+  assert.equal(oversizedAceHealth.aceStep, null);
+  oversizedAceHealthMetadata = false;
+  pass('ACE-Step /health-Metadaten über 512 KiB werden vor JSON-Parsing abgewiesen; unabhängige Lyrics-Funktion bleibt verfügbar.');
+
+  oversizedAceModelsMetadata = true;
+  const oversizedAceModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedAceModelsResponse.status, 200);
+  const oversizedAceModels = await oversizedAceModelsResponse.json();
+  assert.equal(oversizedAceModels.audioReady, false);
+  assert.equal(oversizedAceModels.lyricsReady, true);
+  assert.equal(oversizedAceModels.aceStep.modelStatus, 'model_list_unavailable');
+  oversizedAceModelsMetadata = false;
+  pass('ACE-Step /v1/models-Metadaten über 512 KiB werden fail-closed behandelt, ohne Lyrics-Readiness zu beeinträchtigen.');
+
+  oversizedLyricsModelsMetadata = true;
+  const oversizedLyricsModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(oversizedLyricsModelsResponse.status, 200);
+  const oversizedLyricsModels = await oversizedLyricsModelsResponse.json();
+  assert.equal(oversizedLyricsModels.audioReady, true);
+  assert.equal(oversizedLyricsModels.lyricsReady, false);
+  assert.equal(oversizedLyricsModels.lyricsModelStatus, 'model_list_unavailable');
+  oversizedLyricsModelsMetadata = false;
+  pass('Lyrics-/models-Metadaten über 512 KiB werden abgewiesen, während das geladene ACE-Step-Audiomodell bereit bleibt.');
+
+  streamedOversizedAceHealthMetadata = true;
+  const streamedOversizedAceHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedAceHealthResponse.status, 200);
+  const streamedOversizedAceHealth = await streamedOversizedAceHealthResponse.json();
+  assert.equal(streamedOversizedAceHealth.audioReady, false);
+  assert.equal(streamedOversizedAceHealth.lyricsReady, true);
+  assert.equal(streamedOversizedAceHealth.aceStep, null);
+  streamedOversizedAceHealthMetadata = false;
+  pass('ACE-Step /health-Metadaten über 512 KiB ohne Content-Length werden beim Stream-Lesen abgebrochen; Lyrics bleiben verfügbar.');
+
+  streamedOversizedAceModelsMetadata = true;
+  const streamedOversizedAceModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedAceModelsResponse.status, 200);
+  const streamedOversizedAceModels = await streamedOversizedAceModelsResponse.json();
+  assert.equal(streamedOversizedAceModels.audioReady, false);
+  assert.equal(streamedOversizedAceModels.lyricsReady, true);
+  assert.equal(streamedOversizedAceModels.aceStep.modelStatus, 'model_list_unavailable');
+  streamedOversizedAceModelsMetadata = false;
+  pass('ACE-Step /v1/models-Metadaten über 512 KiB ohne Content-Length werden fail-closed abgewiesen; Lyrics bleiben verfügbar.');
+
+  streamedOversizedLyricsModelsMetadata = true;
+  const streamedOversizedLyricsModelsResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
+  assert.equal(streamedOversizedLyricsModelsResponse.status, 200);
+  const streamedOversizedLyricsModels = await streamedOversizedLyricsModelsResponse.json();
+  assert.equal(streamedOversizedLyricsModels.audioReady, true);
+  assert.equal(streamedOversizedLyricsModels.lyricsReady, false);
+  assert.equal(streamedOversizedLyricsModels.lyricsModelStatus, 'model_list_unavailable');
+  streamedOversizedLyricsModelsMetadata = false;
+  pass('Lyrics-/models-Metadaten über 512 KiB ohne Content-Length werden beim Stream-Lesen abgebrochen; ACE-Step-Audio bleibt bereit.');
 
   aceModelIsLoaded = false;
   const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
@@ -383,6 +547,83 @@ try {
   assert.equal(retryLyricsResponse.status, 200);
   assert.match((await retryLyricsResponse.json()).lyrics, /Ein neues Lied beginnt/);
   pass('Ein Lyrics-Providerfehler gibt den Slot frei; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
+
+  // Declared and streamed oversized upstream replies must both be rejected.
+  // The rejection is generic and the single-request slot must be released.
+  for (const mode of ['oversized-content-length', 'oversized-stream']) {
+    lyricsResponseMode = mode;
+    const oversizedLyrics = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein Lied mit begrenzter Providerantwort' })
+    });
+    assert.equal(oversizedLyrics.status, 502);
+    assert.deepEqual(await oversizedLyrics.json(), {
+      ok: false,
+      code: 'lyrics_provider_response_too_large'
+    });
+    lyricsResponseMode = 'valid';
+    const retryAfterOversize = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Erneuter Versuch nach zu großer Antwort' })
+    });
+    assert.equal(retryAfterOversize.status, 200);
+    assert.match((await retryAfterOversize.json()).lyrics, /Ein neues Lied beginnt/);
+    pass('Lyrics-Antworten über 512 KiB (' + mode + ') werden vor JSON-Parsing begrenzt; Retry bleibt nach Fehler möglich.');
+  }
+
+  // A provider returning malformed JSON must produce a stable error and release the retry slot.
+  lyricsResponseMode = 'invalid-json';
+  const invalidLyricsJson = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Ein Lied nach einer fehlerhaften JSON-Antwort erneut versuchen' })
+  });
+  assert.equal(invalidLyricsJson.status, 502);
+  assert.deepEqual(await invalidLyricsJson.json(), {
+    ok: false,
+    code: 'lyrics_provider_response_invalid_json'
+  });
+  lyricsResponseMode = 'valid';
+  const retryAfterInvalidJson = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Erneuter Versuch nach fehlerhaftem JSON' })
+  });
+  assert.equal(retryAfterInvalidJson.status, 200);
+  assert.match((await retryAfterInvalidJson.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Ungültiges Lyrics-Provider-JSON liefert HTTP 502 mit stabilem Fehlercode; der nächste Auftrag kann sofort erneut erfolgreich ausgeführt werden.');
+
+  // A non-streaming provider body must fail closed instead of buffering via arrayBuffer().
+  unstreamableArrayBufferCalled = false;
+  unstreamableBodyCancelled = false;
+  simulateUnstreamableLyricsResponse = true;
+  let unstreamableLyricsResponse;
+  try {
+    unstreamableLyricsResponse = await fetch(bridgeBase + '/api/music/lyrics', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Ein Lied mit nicht lesbarem Provider-Stream' })
+    });
+  } finally {
+    simulateUnstreamableLyricsResponse = false;
+  }
+  assert.equal(unstreamableLyricsResponse.status, 502);
+  assert.deepEqual(await unstreamableLyricsResponse.json(), {
+    ok: false,
+    code: 'lyrics_provider_response_stream_unavailable'
+  });
+  assert.equal(unstreamableBodyCancelled, true);
+  assert.equal(unstreamableArrayBufferCalled, false);
+  const retryAfterUnstreamable = await fetch(bridgeBase + '/api/music/lyrics', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Erneuter Versuch nach nicht lesbarem Stream' })
+  });
+  assert.equal(retryAfterUnstreamable.status, 200);
+  assert.match((await retryAfterUnstreamable.json()).lyrics, /Ein neues Lied beginnt/);
+  pass('Lyrics-Antworten ohne lesbaren Stream werden vor jeder Vollpufferung fail-closed abgewiesen; Body wird abgebrochen, arrayBuffer bleibt ungenutzt und Retry funktioniert.');
 
   aceLlmInitialized = false;
   const noLmHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });
@@ -578,6 +819,43 @@ try {
   assert.equal(aceInitCount, initCountBeforeFailureRetry + 1,
     'A failed initialization must not leave the slot locked; retry must reach ACE-Step exactly once.');
   pass('Nach einem nicht verifizierten Provider-Init wird die 5Hz-Sperre freigegeben; ein erneuter Init kann das Modell erfolgreich laden.');
+
+  // The optional 5Hz /v1/init response is treated as untrusted upstream
+  // JSON: enforce the declared and streamed byte limits before parsing it.
+  for (const [mode, expectedCode] of [
+    ['oversized', 'acestep_lm_initialization_response_too_large'],
+    ['streamed-oversized', 'acestep_lm_initialization_response_too_large'],
+    ['invalid-json', 'acestep_lm_initialization_invalid_json'],
+    ['invalid-mime', 'acestep_lm_initialization_content_type_invalid'],
+    ['http-error', 'acestep_lm_initialization_failed']
+  ]) {
+    aceLlmInitialized = false;
+    aceInitShouldSucceed = true;
+    aceInitResponseMode = mode;
+    const initCountBeforeRejectedResponse = aceInitCount;
+    const rejectedInit = await fetch(bridgeBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    assert.equal(rejectedInit.status, 502, mode);
+    assert.deepEqual(await rejectedInit.json(), { ok: false, code: expectedCode }, mode);
+    assert.equal(aceInitCount, initCountBeforeRejectedResponse + 1, mode);
+    assert.equal(aceLlmInitialized, false, mode);
+  }
+  aceInitResponseMode = 'valid';
+  aceLlmInitialized = false;
+  aceInitShouldSucceed = true;
+  const initCountBeforeBoundedRetry = aceInitCount;
+  const boundedRetry = await fetch(bridgeBase + '/api/music/language-model/init', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+  });
+  assert.equal(boundedRetry.status, 200);
+  assert.equal((await boundedRetry.json()).code, 'acestep_lm_initialized');
+  assert.equal(aceInitCount, initCountBeforeBoundedRetry + 1);
+  pass('5Hz /v1/init verwirft deklarierte und chunked Antworten über 512 KiB, fehlerhaftes JSON, falschen MIME-Typ und HTTP-Fehler; ein sauberer Retry bleibt möglich.');
 
   aceLlmInitialized = true;
   aceInitShouldSucceed = true;

@@ -233,9 +233,17 @@ Die Auswahl muss sich in hörbaren Unterschieden niederschlagen. Eine Genre-Ausw
 
 ### 10.2 KI-Engine und DAW als getrennte, verbundene Komponenten
 
-ACE-Step 1.5 bleibt ein aussichtsreicher Kandidat für einen selbst gehosteten Musikgenerierungsdienst. Die aktuelle offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+ACE-Step 1.5 ist inzwischen als selbst gehosteter Providerpfad integriert. Der gemeinsame Adapter `worker/providers/ace-step.js` kapselt Submit, Polling, Ergebnisprüfung und Download. Die lokale Loopback-Bridge unter `tools/haldo-music-ai-bridge/server.mjs` verwendet denselben Providerkern; sie implementiert keine zweite Submit-/Poll-Logik. Die offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
 
-Die HalDo-Architektur soll einen neutralen `HalDo.MusicAIProvider`-Adapter nutzen, sodass ein lokaler ACE-Step-Dienst später gegen einen anderen geprüften Anbieter austauschbar ist. Kein API-Key im Browser oder öffentlichen Repository. Keine Modellgewichte in die GitHub-Pages-Shell. Vor Anschluss: genaue Modell-/Checkpoint-Lizenz, lokale Inferenz, GPU-/RAM-Bedarf, Kosten, Audioformat, Sicherheit und reale Ausgaben prüfen.
+Kein API-Key gelangt in den Browser oder das öffentliche Repository; Modellgewichte bleiben außerhalb der GitHub-Pages-Shell. Die Code-/Schnittstellenintegration ist nachgewiesen. Die tatsächliche Generierung auf einem Zielgerät ist jedoch erst belegt, wenn ACE-Step dort installiert ist, das DiT-Modell geladen wurde und eine echte Audiodatei erfolgreich empfangen, gespeichert und decodiert wurde.
+
+Für Windows-Geräte ohne ausreichende lokale GPU gibt es zusätzlich den sicheren Remote-Pfad `start-haldo-music-ai-remote.ps1`: ACE-Step 1.5 kann auf einem separat betriebenen GPU-Server mit HTTPS-Origin und serverseitiger API-Authentifizierung laufen, während die HalDo-Bridge auf dem Windows-Gerät ausschließlich an `127.0.0.1` gebunden bleibt. Der Schlüssel wird interaktiv verdeckt abgefragt, nur an den Bridge-Prozess übergeben und nicht in Dateien, Kommandozeilenargumente oder den Browser geschrieben. RunPod-Secrets sind in der Pod-Vorlage über die offizielle `{{ RUNPOD_SECRET_... }}`-Referenz in die ACE-Step-Umgebungsvariable `ACESTEP_API_KEY` zu injizieren; ein Klartextschlüssel gehört weder in das Image noch in eine eingecheckte Konfiguration. Der Remote-Starter verlangt eine HTTPS-Origin ohne Pfad oder eingebettete Credentials; seine Windows-CI prüft gültige Konfiguration, Ablehnung unverschlüsselter Endpunkte und fehlender Schlüssel. Er provisioniert oder mietet keinen Server und löst keine Kosten aus. TLS, API-Gateway, Firewall, Datenschutz und Gebühren des Remote-Hosts müssen vor der Nutzung vom Betreiber geprüft werden.
+
+**Zielgeräte-Priorität 27.12.2026 – Laptop lokal zuerst:** Für die aktuelle Windows-Installation wird zuerst ein lokaler CPU-only-Versuch mit DiT-only betrachtet. ACE-Step dokumentiert CPU-Inferenz, warnt aber vor deutlich geringerer Geschwindigkeit; CPU-Training wird nicht empfohlen. Die offizielle Intel-XPU-Erprobung nennt einen Core Ultra 9 285H, nicht ältere Intel-UHD-Generationen. Das Windows-Portable-Paket benötigt CUDA 12.8 und ist daher nicht als Standardweg für den vorhandenen Intel-UHD-Laptop anzusehen. Vor jeder Modellinstallation werden Python 3.11–3.12, freier RAM und verfügbarer Speicher gemessen. Erst bei ausreichendem freien RAM wird das kleinste sinnvolle DiT-only-Profil mit `ACESTEP_INIT_LLM=false`, Batch 1 und 30 Sekunden Instrumental ausprobiert. Eine funktionsfähige Generierung ist nicht garantiert; ein echter MP3-/Decode-/Hörnachweis bleibt Gate. Ein Remote-GPU-Anbieter ist nur eine spätere, ausdrücklich freizugebende Alternative und keine Voraussetzung für die nächste Laptop-Prüfung.
+
+Die dokumentierte Referenzbereitstellung nutzt das offizielle ACE-Step-1.5-Docker-Compose auf einem NVIDIA-GPU-Server. Die offiziellen Hostport-Variablen `API_PORT` und `GRADIO_PORT` müssen auf `127.0.0.1` gebunden werden; der öffentliche Zugriff erfolgt ausschließlich über einen TLS-Reverse-Proxy mit gültigem Zertifikat und unverändert weitergegebenem Bearer-Header. Der ACE-Step-API-Schlüssel wird serverseitig über `ACESTEP_API_KEY` gehalten. Für den ersten Instrumentaltest ist `ACESTEP_INIT_LLM=false` als DiT-only-Ausgangspunkt dokumentiert; Funktionen, die das 5Hz-Language-Model benötigen, bleiben dann gesperrt. Die genaue Compose-/Reverse-Proxy-Anleitung und Kosten-/Sicherheitsgrenzen stehen in `tools/haldo-music-ai-bridge/README.md`.
+
+Als alternative HTTPS-Anbindung für einen kurzen GPU-Pilot wurde der RunPod-Pod-HTTP-Proxy technisch geprüft. Nur der ACE-Step-API-Port 8001 darf exponiert werden; der API-Prozess muss innerhalb des Pods an `0.0.0.0:8001` lauschen und `ACESTEP_API_KEY` zwingend als Bearer-Authentifizierung prüfen. Der Anbieter-Proxy liefert HTTPS, ist aber öffentlich erreichbar und begrenzt einzelne HTTP-Anfragen auf 100 Sekunden. HalDo verwendet bereits den asynchronen Taskablauf `/release_task` → `/query_result` → `/v1/audio`; die reale Ende-zu-Ende-Verbindung bleibt jedoch erst nach einem echten GPU-Test nachgewiesen. Der aktuell gelistete RTX-A5000-Pilotpreis und die genaue RunPod-Konfiguration stehen in der Bridge-README. RunPod ist noch nicht ausgewählt oder gemietet; eine Bereitstellung und jede Zahlung benötigen vorherige Freigabe.
 
 Die KI-Engine liefert Audio und Metadaten; die vorhandene HalDo-DAW importiert und bearbeitet die Ergebnisse als echte Audio-/MIDI-/Vocal-Spuren. Erzeugte Musik muss danach normal arrangiert, geschnitten, gemischt, gemastert und als Projekt exportiert werden können.
 
@@ -427,7 +435,7 @@ Musik- und Videostudio verwenden dieselbe Status- und Crew-Architektur. Der kano
 
 Das Musikstudio speichert die Künstleridentität im Projekt und verwendet die gemeinsame Foto-Bibliothek für die Bildauswahl. Der Künstlerprofil-Button öffnet die zentrale `H.LivingAvatar`-Engine mit der gewählten Rolle und dem ausgewählten Foto. Das Foto selbst wird dadurch nicht zu einem geriggten 3D-Kopf; Gesichts-Morphs, phonemgenaue Lippen-Synchronisation und ein personalisiertes 3D-Modell sind noch nicht nachgewiesen.
 
-## 12. Kulturübergreifender A–Z-Katalog im Song Composer – 24.12.2026
+## Nachtrag – Kulturübergreifender A–Z-Katalog im Song Composer – 24.12.2026
 
 **Implementierungszweig:** `feat/music-cultural-instrument-genre-catalog-20261224`
 
@@ -441,7 +449,7 @@ Der Katalog aus den Regionen Êzîdî/Mesopotamien, kurdische Regionen, Anatolie
 - Qewl/Qawl, Beyt und weitere kulturell geschützte Formen werden gekennzeichnet. Bei Auswahl einer geschützten Form muss die Person vor lokaler Skizze oder Provideraufruf die bewusste Nutzung für genau diese Form bestätigen; diese technische Schutzabfrage ist keine religiöse oder gemeinschaftliche Freigabe.
 - Unklare Namen wie Cevara, Czele, Čampara und Şimşal werden mit `needs-community-review` gekennzeichnet und nicht als verifizierte Instrumente ausgegeben.
 
-**Verfügbarkeitsgrenze:** Ein Eintrag im Katalog installiert kein Sample. Die bestehende lokale DAW verwendet weiterhin geprüfte generische Synth-/Drum-Spuren. Traditionelle Originalklänge werden erst als verfügbar gewertet, wenn Sampledaten, ein authentisches Syntheseinstrument oder ein getesteter Provider tatsächlich angeschlossen sind. Ein Produktiv-KI-Musikprovider ist weiterhin nicht verbunden; der Katalog ist damit eine echte auswählbare Produktionsgrundlage, aber kein Nachweis fertiger KI-Songgenerierung.
+**Verfügbarkeitsgrenze:** Ein Eintrag im Katalog installiert kein Sample. Die bestehende lokale DAW verwendet weiterhin geprüfte generische Synth-/Drum-Spuren. Traditionelle Originalklänge werden erst als verfügbar gewertet, wenn Sampledaten, ein authentisches Syntheseinstrument oder ein getesteter Provider tatsächlich angeschlossen sind. Der ACE-Step-1.5-Provideradapter und die lokale Loopback-Bridge sind inzwischen integriert. Damit ist der Produktionspfad im Code vorhanden, aber keine lokale Generierung auf dem Zielgerät automatisch bestätigt; dafür muss dort ein reales Modell geladen und eine echte Audiodatei erzeugt und geprüft werden.
 
 **Prüfplan vor Freigabe:** Syntax beider Musikmodule, genau einmalige Einbindung in der Haupt-Shell, vollständige Instrument-IDs und zugängliche Controls, Such-/Regionsfilter, Genre-/Formauswahl, Persistenz in Songentwurf und ZIP-Projekt, geschützte Form ohne/mit ausdrücklicher Bestätigung, vollständige Provider-Metadaten und bestehende 43+ Media-Studio-Browserregression.
 
@@ -458,3 +466,41 @@ Die Instrumentauswahl steuert jetzt auch die generischen Web-Audio-Stimmen des v
 ## MIDI-Instrumentangaben
 
 Der MIDI-Export schreibt jetzt GM-Program-Changes entsprechend dem aktiven Instrumentfamilien-Profil, UTF-8-Tracknamen und Textmetadaten mit der ausgewählten Instrumentbezeichnung. Daff/Frame Drum, Tabla, Darbuka und Großtrommel bekommen unterschiedliche Percussion-Map-Noten. Alle GM-Patch-Zuordnungen sind ausdrücklich Annäherungen für externe DAWs und ersetzen keine authentischen Instrument-Samples.
+
+
+## Opt-in-Nachweis einer echten lokalen KI-Audioausgabe – 27.12.2026
+
+`scripts/check-haldo-music-ai-generation.mjs` stellt einen lokalen Ende-zu-Ende-Smoke-Test bereit. Der Standardlauf prüft nur Bridge und geladenes DiT-Modell und sendet keinen Songauftrag. Erst `--confirm-generation` löst ausdrücklich einen einzelnen 30-Sekunden-Instrumentalauftrag aus (Dauer konfigurierbar von 30 bis 600 Sekunden). Der Test spricht ausschließlich die Loopback-Bridge, verwendet den vorhandenen ACE-Step-Adapter und decodiert die vollständige MP3-Antwort vor dem Speichern zwingend mit FFmpeg; FFprobe prüft ergänzend die tatsächliche Dauer. Die dekodierte Dauer wird sowohl mit der Providerangabe als auch mit der ursprünglich angeforderten Songlänge abgeglichen (10-%-Toleranz, mindestens 2 Sekunden). Der Erfolgsbericht nennt angeforderte und dekodierte Dauer getrennt. Die lokale Generierungsregression umfasst aktuell 29 Szenarien. Neben den Audio- und Provider-Fehlergrößenlimits prüfen vier zusätzliche Fälle, dass Antworten mit ungültigem MIME-, Origin-, Provider- oder Dauer-Header sofort abgebrochen werden, ohne den Response-Body zu lesen oder unbeschränkt zu puffern. Ohne FFmpeg/FFprobe oder bei Decoder-/Dauerfehlern wird keine Ausgabedatei geschrieben.
+
+Der gemeinsam verwendete `worker/providers/ace-step.js`-Adapter begrenzt die JSON-Metadaten von `/release_task` und `/query_result` ebenfalls auf **512 KiB**. Der Größencheck wertet zuerst `Content-Length` aus und zählt anschließend die tatsächlichen Stream-Bytes. Nicht-streambare, übergroße, nicht erfolgreiche HTTP- und ungültige MIME-Antworten werden abgebrochen, ohne `response.json()` aufzurufen. Abort-/Timeout-Signale während des Stream-Lesens bleiben als Abbruch erhalten. Dieser Providerkern wird von lokaler Bridge und Cloudflare-Worker gemeinsam genutzt; seine Regression umfasst jetzt **9/9 Vertragsgruppen**. Der optionale lokale 5Hz-Language-Model-Start (`POST /v1/init`) nutzt dieselbe 512-KiB-Grenze für die ACE-Step-Metadatenantwort. Ungültiger MIME-Typ, fehlerhaftes JSON, HTTP-Fehler und deklarierte oder tatsächlich gestreamte Übergrößen werden vor einer Erfolgsbestätigung abgewiesen; erst danach bestätigt ein separater Healthcheck das geladene Modell.
+
+Der CI-Test verwendet ausschließlich einen lokalen Mock-Bridge-Server und beweist nur die Sicherheit und das Verhalten des Diagnosewerkzeugs. Eine tatsächliche Modellgenerierung bleibt bis zum erfolgreichen Lauf auf dem Nutzergerät offen. Ein erfolgreicher Instrumental-Smoke-Test ist noch keine Abnahme von KI-Gesang, Sprache/Dialekt, authentischen regionalen Instrumenten, Mehrspur-Stems oder menschlicher Hörqualität.
+
+
+## Nachtrag – Kostenfreier ACE-Step-Weg mit 0 € – 30.12.2026
+
+**Ziel:** Einen echten Song mit ACE-Step 1.5 erstellen und danach im bestehenden HalDo Musik Studio weiterbearbeiten, ohne lokale Modellgewichte, gemietete GPU, API-Credits oder ein kostenpflichtiges Abo.
+
+### Offizieller kostenloser Browserweg
+
+ACE Music stellt **ACE-Step v1.5 XL** in seiner Browseroberfläche auch im Free-Tarif bereit. Laut offizieller Produkt- und Hilfeseite benötigt die Generierung mit genau diesem Modell keine Generierung-Credits; unterstützte MP3-Downloads sind im Free-Tarif verfügbar.
+
+1. Bei [ACE Music](https://acemusic.ai/ace-step/) anmelden und bei einer Tarifauswahl ausdrücklich den Free-Tarif wählen. Die einmalige Begrüßung abschließen, aber keine kostenpflichtige Funktion starten.
+2. In „Create“ den Modellwähler öffnen und ausdrücklich **ACE-Step v1.5 XL** auswählen. Die Auswahl nach dem Eintragen der Eingaben erneut kontrollieren.
+3. Für den kostenlosen Grundweg nur eine neue Songidee oder eigene Lyrics mit einem Stiltext verwenden. Keine Melodie-/Notenreferenz, kein Video und keine kostenpflichtige Zusatzfunktion anhängen.
+4. Vor „Generate“ sowohl den Modellnamen als auch die angezeigte Kostenangabe prüfen. Nur fortfahren, wenn ACE-Step v1.5 XL ausgewählt ist und die Generierung mit **0 Credits** angezeigt wird. Bei einer anderen Modellwahl, einem positiven Creditpreis oder einer Upgrade-/Zahlungsaufforderung abbrechen.
+5. Das fertige Ergebnis in der Bibliothek öffnen und als **MP3** herunterladen. Laut ACE Music ist dieser Download für ACE-Step im Free-Tarif verfügbar.
+6. Die heruntergeladene MP3-Datei lokal in HalDo Musik Studio importieren. Arrangement, Wiedergabe, Projekt-Speicherung und ZIP-Projektsicherung bleiben auf der vorhandenen HalDo-Strecke.
+
+### Strikte Trennung von Browser-Free-Tarif und Entwickler-API
+
+- Die [ACE Music API](https://acemusic.ai/music-api/) wird offiziell als **Pay-as-you-go** beschrieben. API-Anfragen verbrauchen aufgeladenes API-Guthaben. Deshalb wird unter dem 0-€-Kostenlimit weder ein API-Schlüssel erstellt noch diese API in HalDo konfiguriert oder aufgerufen.
+- Die kostenlose Browsergenerierung ist nicht gleichbedeutend mit einer kostenlosen Entwickler-API. Ein API-Key, ein Credit-Top-up oder eine kostenpflichtige API-Anfrage ist kein zulässiger Ersatz.
+- Die separate Hugging-Face-ZeroGPU-Space-Demo verwendet ein kontogebundenes GPU-Zeitkontingent. Sie wird für diesen 0-€-Arbeitsweg nicht als HalDo-Provider aktiviert.
+- Es wird kein privater Browser-Endpunkt nachgebaut und kein Nutzer-Login-Token aus dem Browser abgegriffen. Bis ein offiziell dokumentierter und ausdrücklich kostenloser Integrationsweg verfügbar ist, bleibt der Übergang manuell: Browser-Erzeugung → MP3-Download → lokaler HalDo-Import.
+
+### Abnahme- und Kostenregel
+
+**Kostenlimit: 0 €.** Keine gemietete GPU, kein API-Guthaben, kein Upgrade, kein kostenpflichtiger Anbieter und keine automatische Ausweichroute. Bei unklarer Modellwahl oder nicht eindeutig angezeigten 0 Credits wird nicht generiert. Die Browsergenerierung ist ein externer kostenloser Übergangsweg und kein Nachweis einer nativen ACE-Step-Generierung innerhalb von HalDo.
+
+Quellen: [ACE-Step 1.5 online](https://acemusic.ai/ace-step/), [ACE Music – kostenlos generieren und MP3 herunterladen](https://acemusic.ai/help/articles/make-songs-for-free/), [ACE Music API – Abrechnungsmodell](https://acemusic.ai/music-api/), [ACE Music – Nutzungsbedingungen](https://acemusic.ai/terms/).

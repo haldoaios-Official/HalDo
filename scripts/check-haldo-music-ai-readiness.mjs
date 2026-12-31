@@ -12,6 +12,50 @@ function isLoopback(url) {
   return LOOPBACK_HOSTS.has(String(url.hostname || '').toLowerCase());
 }
 
+async function cancelResponseBody(response) {
+  try {
+    if (response && response.body && typeof response.body.cancel === 'function') {
+      await response.body.cancel();
+    }
+  } catch {}
+}
+
+async function readBoundedHealthResponseText(response) {
+  const contentLengthHeader = response.headers && response.headers.get('content-length');
+  const contentLength = Number(contentLengthHeader);
+  if (contentLengthHeader !== null && contentLengthHeader !== undefined &&
+      String(contentLengthHeader).trim() !== '' &&
+      Number.isFinite(contentLength) && contentLength > MAX_RESPONSE_BYTES) {
+    await cancelResponseBody(response);
+    throw Object.assign(new Error('health_response_too_large'), { code: 'health_response_too_large' });
+  }
+
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    await cancelResponseBody(response);
+    throw Object.assign(new Error('health_response_stream_unavailable'), { code: 'health_response_stream_unavailable' });
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      const chunk = part.value instanceof Uint8Array ? part.value : new Uint8Array(part.value);
+      size += chunk.byteLength;
+      if (size > MAX_RESPONSE_BYTES) {
+        try { await reader.cancel(); } catch {}
+        throw Object.assign(new Error('health_response_too_large'), { code: 'health_response_too_large' });
+      }
+      chunks.push(Buffer.from(chunk));
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  return Buffer.concat(chunks, size).toString('utf8');
+}
+
 export function normalizeBridgeHealthUrl(value = DEFAULT_BRIDGE_URL) {
   let url;
   try {
@@ -63,7 +107,7 @@ function buildRecommendations(report) {
   if (!report.audio.ready) {
     const status = report.audio.status;
     if (status === 'server_unavailable') {
-      advice.push('ACE-Step zuerst starten: start-acestep-ai.bat. Der lokale API-Server muss auf 127.0.0.1:8001 erreichbar sein.');
+      advice.push('ACE-Step-API-Server ist nicht erreichbar. Für einen lokalen Start verwende start-haldo-music-studio.bat; der Starter prüft vorher Checkpoints, PyTorch-Build und RAM. Wenn die Vorprüfung blockiert, verwende einen kompatiblen HTTPS-GPU-Endpunkt.');
     } else if (status === 'model_not_loaded') {
       advice.push('Das DiT-Modell ist noch nicht geladen. Im ACE-Step-Fenster das gewünschte Modell initialisieren und danach erneut prüfen.');
     } else if (status === 'requested_model_unavailable') {
@@ -107,7 +151,12 @@ export function buildReadinessReport(payload, endpoint, httpStatus = 200) {
   const audioReady = payload?.audioReady === true;
   const languageReady = payload?.llmReady === true || ace.llmReady === true;
   const lyricsReady = payload?.lyricsReady === true;
-  const audioStatus = safeText(ace.modelStatus, audioReady ? 'ready' : 'unknown');
+  const aceServerUnavailable = payload?.code === 'providers_unavailable' ||
+    (payload?.provider === 'ACE-Step 1.5' && payload?.aceStep === null);
+  const audioStatus = safeText(
+    ace.modelStatus,
+    audioReady ? 'ready' : aceServerUnavailable ? 'server_unavailable' : 'unknown'
+  );
   const languageStatus = safeText(payload?.llmModelStatus || ace.llmModelStatus, languageReady ? 'ready' : 'not_initialized');
   const lyricsStatus = safeText(payload?.lyricsModelStatus, lyricsReady ? 'ready' : 'not_configured');
 
@@ -195,10 +244,20 @@ export async function runReadinessCheck(options = {}) {
       redirect: 'error',
       signal: controller.signal
     });
-    const body = await response.text();
-    if (Buffer.byteLength(body, 'utf8') > MAX_RESPONSE_BYTES) {
-      const report = emptyReport('invalid_response', endpoint, 'health_response_too_large');
-      report.recommendations.push('Die Bridge-Antwort war unerwartet groß und wurde aus Sicherheitsgründen nicht verarbeitet.');
+    let body;
+    try {
+      body = await readBoundedHealthResponseText(response);
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      const code = error?.code === 'health_response_too_large'
+        ? 'health_response_too_large'
+        : error?.code === 'health_response_stream_unavailable'
+          ? 'health_response_stream_unavailable'
+          : 'health_response_stream_failed';
+      const report = emptyReport('invalid_response', endpoint, code);
+      report.recommendations.push(code === 'health_response_too_large'
+        ? 'Die Bridge-Health-Antwort überschreitet 128 KiB. Der Antwortstrom wurde vor dem JSON-Parsing abgebrochen.'
+        : 'Die Bridge-Health-Antwort konnte nicht als begrenzter Stream gelesen werden; die Diagnose bleibt gesperrt.');
       return { report, exitCode: 2 };
     }
 

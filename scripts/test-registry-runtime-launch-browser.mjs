@@ -23,6 +23,7 @@ const server=http.createServer(async(req,res)=>{
 });
 
 let browser;
+let activeAuditContext='startup';
 const pageErrors=[];
 const report={startedAt:new Date().toISOString(),registryCount:0,viewports:[],launchExceptions:[],launchFailures:[],notImplemented:[],opened:[],noVisibleWindow:[],genericGreetingWindows:[],appWelcomeOverlays:[],registryClickFailures:[],missingAppMenus:[],pageErrors:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -31,7 +32,7 @@ try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
-  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('pageerror',error=>pageErrors.push(activeAuditContext+String.fromCharCode(58,32)+(error.stack||error.message)));
   page.on('dialog',dialog=>dialog.dismiss().catch(()=>{}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Registry&&Array.isArray(window.HalDo.Registry.featured)&&typeof window.HalDo.Launch==='function'&&window.HalDo.Win, null,{timeout:45000});
@@ -100,6 +101,7 @@ try{
       },registryWindowId,{timeout:5000});
     };
     for(const [appIndex,app] of registry.entries()){
+      activeAuditContext=viewport.name+String.fromCharCode(47)+app.id;
       const attemptStarted=Date.now();
       console.log(`[Registry audit] ${viewport.name} ${appIndex+1}/${registry.length}: ${app.id}`);
       try{

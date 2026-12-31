@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
+**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.

@@ -802,3 +802,605 @@ Der Produkt-Code-Head bleibt `1824611a8bc5c39806a354ed576ec43abaa03706`. Der Ver
 - Das Wissenschafts-Tastenfeld erhält eine eigene `=`-Taste für die History; beide Rechner-Modi verwenden dieselbe SafeMath-Engine und jeweils fenstergebundene Handler.
 - Chromium-Verträge prüfen Standard- und Wissenschaftsmodus, `sin(0)`, `√(81)`, `π`, Prozent, History, Code-Injection-Abweisung und die Isolation zweier gleichzeitig geöffneter Rechnerfenster.
 - A–Z-Triage-Quellenlinien, Dokumentationsverweise, Projekt-Worklog und bytegenauer Projektkatalog werden mit dem aktuellen Main-Stand synchronisiert. Keine neue Registry-ID und keine zweite Rechner-App.
+
+
+### Opt-in-Smoke-Test für echte lokale KI-Musikgenerierung – 27.12.2026
+
+- `scripts/check-haldo-music-ai-generation.mjs` prüft zunächst nur die lokale Loopback-Bridge und den tatsächlich geladenen ACE-Step-DiT-Zustand. Ohne explizites `--confirm-generation` wird kein Songauftrag gesendet.
+- Mit expliziter Bestätigung sendet das Werkzeug einen Instrumentalauftrag ohne Lyrics und ohne 5Hz-Sample-Modus. Standarddauer 30 Sekunden; die Providergrenze von 30 bis 600 Sekunden wird vor dem Auftrag validiert.
+- Die Antwort muss als MP3 von ACE-Step 1.5 gekennzeichnet sein, die erwartete CORS-Origin enthalten, eine gültige Dauer und eine begrenzte Dateigröße haben sowie eine MP3-/ID3-Signatur besitzen. Erst dann wird sie lokal gespeichert. Vorhandene Dateien werden ohne `--overwrite` nicht ersetzt.
+- FFmpeg muss die MP3 im temporären Verzeichnis vollständig decodieren; FFprobe prüft separat die tatsächliche Dauer. Fehlender Decoder, Decode-Fehler oder abweichende Dauer verhindern das Schreiben der endgültigen Ausgabedatei.
+- `scripts/test-haldo-music-ai-generation.mjs` prüft 18 Szenarien gegen einen lokalen Mock-Bridge-Server: Readiness ohne Auftrag, echtes MP3-Decoding, fehlendes FFmpeg/FFprobe, beschädigter MPEG-Frame trotz formalem Header, Dauerabweichung, Dateischutz, Overwrite und fehlerhafte Providerantworten.
+- Die Media-Studio-CI erzeugt mit FFmpeg eine gültige 30-Sekunden-MP3-Fixture, decodiert sie vollständig mit FFmpeg und prüft die Dauer mit FFprobe; zusätzlich werden fehlende Decoderwerkzeuge, beschädigte MPEG-Frames und abweichende Audiodauer als negative Fälle getestet. Sie startet weiterhin kein reales ACE-Step-Modell und kann keine echte Audioausgabe auf dem Zielgerät behaupten. Diese bleibt erst nach explizitem lokalem Lauf und manueller Hörprüfung nachgewiesen.
+
+
+### Sicherer Remote-GPU-Start für HalDo Musik-KI – 27.12.2026
+
+- Neuer Windows-Starter `start-haldo-music-ai-remote.ps1`: akzeptiert ausschließlich eine HTTPS-Origin ohne URL-Pfad, Query, Fragment oder eingebettete Zugangsdaten; verlangt für Remote-Provider einen serverseitigen API-Schlüssel.
+- Der Schlüssel wird bei interaktiver Eingabe als SecureString verdeckt abgefragt, nur an den Bridge-Prozess übergeben und nicht in Dateien, Kommandozeilenargumente oder Browserantworten geschrieben. Der BSTR-Eingabepuffer wird danach freigegeben.
+- Die Bridge bleibt ausschließlich an Loopback gebunden und verwendet den vorhandenen gemeinsamen ACE-Step-Provideradapter. Modellinferenz kann dadurch auf einem separat betriebenen GPU-Server laufen; der Windows-Client braucht keine lokalen Modellgewichte.
+- `-ValidateOnly` ermöglicht eine nicht-interaktive Konfigurationsprüfung ohne Netzwerkzugriff, Bridge-Start oder Songauftrag. Windows-CI prüft gültige HTTPS-Origin, Ablehnung von HTTP und Pfad-URLs, fehlenden API-Key sowie Geheimnis-Ausgabe.
+- Das Skript richtet keinen Cloud-Server ein, mietet keine GPU, speichert keine Zugangsdaten und löst keine Kosten aus. Remote-Server, TLS, API-Authentifizierung, Firewall, Datenschutz und Anbieterabrechnung bleiben explizit vom Betreiber zu verantworten.
+- Dieser Remote-Start ergänzt den lokalen ACE-Step-Start; er ersetzt keine reale Modellbereitschaftsprüfung. Ein erfolgreicher Healthcheck und eine echte MP3 mit vollständiger FFmpeg-/FFprobe-Prüfung sowie manueller Hörabnahme sind weiterhin erforderlich.
+
+
+### ACE-Step-Remote-GPU-Deployment konkretisiert – 27.12.2026
+
+- Die offizielle ACE-Step-1.5-Docker-Compose-Datei wurde geprüft: NVIDIA-GPU-Zuweisung, persistente Checkpoint-/Hugging-Face-Caches, REST-Port 8001 und optionale Gradio-Oberfläche 7860 sind vorhanden.
+- Die Remote-Bereitstellungsanleitung begrenzt beide Hostports auf `127.0.0.1` (Compose-Variablen `API_PORT` und `GRADIO_PORT`). Öffentlicher Zugriff erfolgt ausschließlich per gültigem HTTPS-Reverse-Proxy beziehungsweise Anbieter-Ingress; API-Port 8001 und Gradio 7860 dürfen nicht direkt öffentlich freigegeben werden.
+- ACE-Step authentifiziert den REST-API-Zugriff über `ACESTEP_API_KEY` und den Bearer-Header. Der Schlüssel bleibt in der serverseitigen, nicht eingecheckten `.env`-/Secret-Konfiguration und wird anschließend verdeckt in den HalDo-Windows-Remote-Starter eingegeben.
+- Für den ersten Instrumentaltest ist `ACESTEP_INIT_LLM=false` als DiT-only-Konfiguration dokumentiert. 5Hz-abhängige Sample-/Thinking-Funktionen bleiben deaktiviert; ein geladenes DiT-Modell wird weiterhin ausdrücklich über den HalDo-Healthcheck verlangt.
+- Die offizielle Referenzdatei `docker-compose.yml`, der Dockerfile, `.env.example`, `api_server.py` und `acestep/api/http/auth.py` wurden am 27.12.2026 geprüft. Die Anleitung löst keine GPU-Miete, Bereitstellung oder Zahlung aus.
+
+
+### RunPod-HTTPS-Proxy und GPU-Pilotpfad geprüft – 27.12.2026
+
+- RunPod-Secret-Injektion wurde anhand der offiziellen Credentials-/Environment-Variables-Dokumentation präzisiert: Secret-Name mit `RUNPOD_SECRET_`-Präfix, Pod-Variable `ACESTEP_API_KEY={{ RUNPOD_SECRET_HALDO_ACESTEP_KEY }}`. Keine Secrets im Klartext in Git oder Image hinterlegen.
+
+
+- Die RunPod-Dokumentation zum HTTP-Port-Proxy wurde geprüft: Ein Pod-Port wird über eine HTTPS-Origin der Form `https://<POD_ID>-<INTERNAL_PORT>.proxy.runpod.net` erreichbar; der Anbieter terminiert TLS automatisch.
+- RunPod weist ausdrücklich darauf hin, dass diese Proxy-URLs öffentlich erreichbar sind und einzelne HTTP-Anfragen einem 100-Sekunden-Limit unterliegen. Eine geheime Pod-ID ist keine Zugriffskontrolle. Deshalb muss ACE-Step `ACESTEP_API_KEY` als Bearer-Token serverseitig erzwingen; ausschließlich Port 8001 wird exponiert, Gradio 7860 bleibt privat.
+- Der HalDo-Providerpfad wurde im PR-Head nochmals im Quellcode geprüft: `POST /release_task` liefert eine Task-ID; `POST /query_result` fragt den Fortschritt ab; `GET /v1/audio` lädt erst nach abgeschlossenem Auftrag das Ergebnis. Damit blockiert HalDo den Proxy nicht mit einem minutenlangen einzelnen Generierungsaufruf. Die Eignung des konkreten RunPod-Proxy-Endpunkts ist dennoch erst durch einen echten Ende-zu-Ende-Test belegt.
+- Die offizielle ACE-Step-Installationsdokumentation nennt mindestens 4 GB VRAM für DiT-only und ungefähr 10 GB für die Kernmodelle. Die RunPod-Preisseite listet am 27.12.2026 eine RTX A5000 mit 24 GB VRAM bei 0,27 USD je GPU-Stunde; Region/Verfügbarkeit können variieren, Storage wird getrennt berechnet.
+- Die Bridge-README beschreibt den RunPod-Proxy als alternative Topologie zur eigenen Caddy-/Reverse-Proxy-Installation. Beim RunPod-Pfad muss ACE-Step intern an `0.0.0.0:8001` lauschen; die Loopback-Hostport-Bindung aus dem Caddy-Beispiel darf nicht übernommen werden.
+- **Keine Kosten/Provisionierung:** Kein Konto, Pod, API-Secret oder Guthaben wurde erstellt; keine GPU wurde reserviert oder gestartet und keine Zahlung ausgelöst. Die Auswahl der Region, Datenschutz-/Löschbedingungen und die Freigabe einer konkreten Ausgabe bleiben vor Deployment offen.
+- Der PR-Head vor dieser Dokumentationsänderung hatte 7/7 erfolgreiche Pflicht-Workflows. Nach der Änderung müssen die betroffenen Dokumentations-/Katalogprüfungen erneut auf dem neuen Commit laufen. Eine echte MP3 samt FFmpeg-/FFprobe-Prüfung und manueller Hörabnahme bleibt der eigentliche externe Meilenstein.
+
+
+
+### Zielgeräteentscheidung: lokaler Laptop-Versuch vor GPU-Cloud – 27.12.2026
+
+- Die nächste Ausführungspriorität ist ausdrücklich der vorhandene Windows-Laptop. RunPod/GPU-Cloud wird nicht gemietet oder eingerichtet, solange ein lokaler CPU-only-Test noch geprüft werden kann.
+- Gemessene Gerätewerte im privaten Chat: 7,8 GB sichtbarer RAM, Intel Core i5-10210U, Intel UHD Graphics und 153 GB freier Speicher auf C:. Diese persönlichen Gerätedetails werden nicht als öffentliche Katalog-/Konfigurationsdaten gespeichert.
+- ACE-Step dokumentiert CPU-only-Inferenz, aber deutlich geringere Geschwindigkeit und rät von CPU-Training ab. Das Windows-Portable-Paket nennt CUDA 12.8; die dokumentierte Intel-XPU-Erprobung nennt einen neueren Core Ultra 9 285H, daher ist keine Intel-XPU-Unterstützung für die ältere UHD-Grafik zugesichert.
+- Die offizielle Installationsseite nennt Python 3.11–3.12 und ungefähr 10 GB für die Kernmodelle, aber keinen verlässlichen Mindestwert des System-RAMs für CPU-only. Daher zuerst freien RAM sowie Python-/uv-Voraussetzungen prüfen. Noch keine Modelle heruntergeladen und keine Installationsdateien geändert.
+- Falls genug freier RAM vorhanden ist, wird der lokale Versuch auf CPU-only/Inference, DiT-only (`ACESTEP_INIT_LLM=false`), ein Auftrag, Batch 1 und zunächst 30 Sekunden Instrumental begrenzt. Sample-/Thinking-Modi mit 5Hz-LM bleiben in dieser Stufe aus.
+- Ein erfolgreicher Healthcheck, eine echte MP3, vollständiger FFmpeg-Decode, FFprobe-Dauerprüfung und manuelle Hörabnahme sind weiterhin zwingend; keine Mock-CI wird als Live-Generierung ausgegeben.
+
+
+
+### Remote-Bridge-Port vor Windows-Start validiert – 27.12.2026
+
+- Der Remote-PowerShell-Starter validiert `HALDO_MUSIC_BRIDGE_PORT` jetzt vor der API-Key-Eingabe und vor dem Bridge-Start. Zulässig sind ausschließlich ganzzahlige Ports von 1024 bis 65535; ohne Angabe bleibt der Standard 8787.
+- Ungültige Werte werden abgewiesen, statt durch die Node-Bridge still auf einen anderen Port begrenzt zu werden. Die Validierungsanzeige und der tatsächliche Listener verwenden damit denselben normalisierten Port.
+- Windows-Regressionen decken den Standardport, einen benutzerdefinierten gültigen Port sowie `80`, `65536` und einen nichtnumerischen Wert ab. Die Prüfungen laufen im nicht-startenden `-ValidateOnly`-Modus und geben den Testschlüssel nicht aus.
+- Kein Server wurde gestartet, keine Zugangsdaten gespeichert, kein Songauftrag gesendet und keine GPU-Miete ausgelöst.
+
+
+### Windows-Remote-Launcher-Regression stabilisiert – 27.12.2026
+
+- Die GitHub-Actions-Protokolle auf dem vorherigen PR-Head zeigten: Der erste nicht-interaktive PowerShell-Preflight war erfolgreich; der zweite unmittelbar gestartete Node-Prozess scheiterte mit `Die angegebene Node.js-Datei konnte nicht gestartet werden.`. Der Fehler lag vor der eigentlichen Port-Assertion.
+- Die Reihenfolge wurde deshalb geändert: HTTPS-Origin und Bridge-Port werden zuerst validiert; bei `-ValidateOnly` wird das Vorhandensein des API-Schlüssels ebenfalls vor dem Node-Aufruf geprüft. Ein ungültiger Port oder fehlender Schlüssel startet keinen Node-Prozess und löst keine interaktive Geheimnisabfrage aus.
+- Der positive Windows-Regressionsfall prüft jetzt einen benutzerdefinierten Port `9021` mit genau einem Node-Aufruf. Der Standardport `8787` wird separat gegen den Startervertrag geprüft. Negative Fälle umfassen `80`, `65536`, einen nichtnumerischen Wert, fehlenden Schlüssel, HTTP und eine URL mit Pfad.
+- Die Änderung ist im bestehenden PR-Branch; `main` bleibt unberührt. Eine erfolgreiche CI-Abnahme des neuen Heads ist noch erforderlich.
+
+
+### Pflicht-CI nach Stabilisierung des Windows-Remote-Starters – 27.12.2026
+
+- Alle sieben Pflicht-Workflows auf dem exakten PR-Head `b2b390cd2e2f8fa9962ad58c3e6d9bbace319a1b` sind abgeschlossen und erfolgreich: Media Studios (`52157895260`), App Inventory/A–Z/Project Catalog (`52157895283`), Experience System (`52157895167`), Shared Control Contract (`52157895347`), Visual Assets (`52157895271`), Windows Music AI Startup (`52157895334`) und Cloudflare Worker Foundation (`52157895261`).
+- Die nativen Windows- und Browserregressionen sowie der Registry-/A–Z-/Katalogvertrag sind damit für diesen PR-Head grün. Insbesondere ist der zuvor fehlerhafte Remote-Starter-Porttest auf demselben Head erfolgreich.
+- PR #406 bleibt offen und nicht gemergt. Der geprüfte Basisstand von `main` ist weiterhin `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; es wurde kein Merge vorgenommen.
+- **Abgrenzung des Nachweises:** Die CI prüft die lokale Bridge mit Mock-Provider/Audio-Fixtures und den Windows-Starter. Sie belegt keine echte ACE-Step-Modellinferenz auf dem Nutzergerät und ersetzt weder eine reale MP3 aus dem geladenen Modell noch die manuelle Hörabnahme.
+- Nächster Freigabeschritt bleibt ein ausdrücklich bestätigter Instrumentalauftrag gegen ein tatsächlich geladenes ACE-Step-1.5-DiT-Modell, danach vollständiger FFmpeg-Decode, FFprobe-Dauerabgleich und Hörprüfung. Keine GPU-Cloud wurde provisioniert und keine Zahlung ausgelöst.
+
+### Lokaler Windows-Test: Bridge bereit, ACE-Step-Modell fehlt – 27.12.2026
+
+- Die zusätzlich installierten ACE-Step-Python-Abhängigkeiten wurden erfolgreich installiert; pip check meldete keine defekten Anforderungen und import acestep.api_server war erfolgreich. Das bestätigt nur die Python-Importierbarkeit, nicht das Laden eines Musikmodells.
+- Die installierte PyTorch-Version meldete 2.7.1+cpu, CUDA war nicht verfügbar und es wurden keine CUDA-Geräte erkannt. TorchAO 0.12.0 sowie ein kleiner CPU-INT8-Linearschicht-Test ließen sich ausführen; dieser isolierte Test ist ausdrücklich kein Nachweis für ACE-Step-Inferenz.
+- In den geprüften Standardpfaden ACE-Step-1.5/checkpoints, %USERPROFILE%\.cache\ace-step\checkpoints und %USERPROFILE%\.cache\huggingface\hub wurden keine Modell-Checkpoints gefunden.
+- Die HalDo-Bridge war bei laufendem separatem CMD-Fenster auf 127.0.0.1:8787 per TCP erreichbar. Der HalDo-Readiness-Check meldete die Bridge als erreichbar, aber ACE-Step/DiT als nicht bereit und ohne ausgewiesenes geladenes Modell. Port 127.0.0.1:8001 war geschlossen; damit lief kein ACE-Step-API-Server.
+- Der freie Arbeitsspeicher lag bei der Prüfung bei 1,62 GB. Die offizielle ACE-Step-Datei acestep-v15-turbo/model.safetensors wird mit 4,79 GB angegeben. ACE-Step dokumentiert zwar CPU-Modus über ACESTEP_DEVICE=cpu und den PyTorch-LM-Backendpfad ACESTEP_LM_BACKEND=pt; die optionale 5Hz-LM-Initialisierung lässt sich mit ACESTEP_INIT_LLM=false deaktivieren. Diese Konfiguration löst jedoch nicht das Speicherproblem beim Laden des DiT-Modells.
+- **Sicherheitsentscheidung:** Auf diesem Teststand wurde weder der ACE-Step-Modellserver gestartet noch ein Modell heruntergeladen oder eine Inferenz begonnen. Bei nur 1,62 GB freiem RAM und fehlenden Checkpoints wäre ein unvorbereiteter Modellstart kein belastbarer oder risikoarmer Test.
+- Der zuvor dokumentierte mögliche lokale CPU-Versuch gilt damit nur noch als theoretische Option nach erneuter Ressourcenprüfung; für den aktuellen Gerätestand ist der vorbereitete Remote-GPU-Pfad der realistische nächste Weg.
+- Remote bleibt eine reine Vorbereitung: Es existiert noch keine bestätigte HTTPS-Modell-Origin und kein gestarteter GPU-Server. Kein Anbieter wurde gebucht, keine GPU provisioniert, kein API-Schlüssel gespeichert und keine Kosten ausgelöst.
+- Nächste Freigabestufe: Ein kompatibler ACE-Step-HTTPS-Endpunkt muss nachweislich DiT geladen haben und die Endpunkte /health sowie /v1/models korrekt beantworten. Erst danach wird der geheime API-Key verdeckt in den vorhandenen HalDo-Remote-Starter eingegeben und ein ausdrücklich bestätigter 30-Sekunden-Instrumentaltest durchgeführt. Eine echte MP3 braucht weiterhin vollständigen FFmpeg-Decode, FFprobe-Dauerabgleich und manuelle Hörprüfung.
+- Quellenstand: [ACE-Step Environment Configuration](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example); [offizieller Turbo-DiT-Checkpoint](https://huggingface.co/ACE-Music/Ace-Step1.5/blob/main/acestep-v15-turbo/model.safetensors).
+
+### Readiness-Diagnose präzisiert: ACE-Step-Server nicht erreichbar – 27.12.2026
+
+- Der Windows-Readiness-Check zeigte bei laufender HalDo-Bridge, aber geschlossenem Port 8001 zuvor den generischen Zustand `unknown`, weil der Bridge-Health-Vertrag bei nicht erreichbarem ACE-Step-API-Server `aceStep: null` und `code: providers_unavailable` zurückgibt.
+- `scripts/check-haldo-music-ai-readiness.mjs` wertet diesen dokumentierten Bridge-Vertrag jetzt ausdrücklich als `server_unavailable` aus. Die Diagnose empfiehlt dadurch klar den Start bzw. die Bereitstellung des ACE-Step-API-Servers, statt nur ein unbekanntes Modell zu melden.
+- Die Regression prüft beide Fälle: kein erreichbarer ACE-Step-Server ohne Lyrics-Dienst sowie ein separat bereitstehender Lyrics-Dienst bei weiterhin nicht erreichbarem ACE-Step-Audio-Server. Lyrics-Bereitschaft schaltet die Musikgenerierung ausdrücklich nicht frei.
+- Es wird kein Provider kontaktiert, kein Modell geladen und kein Song generiert. Die Änderung verfeinert nur die lokale Diagnose und bleibt fail-closed.
+
+### Read-only ACE-Step-Lokaldiagnose ergänzt – 27.12.2026
+
+- Neue Kommandozeilenprüfung `scripts/check-haldo-acestep-local-environment.mjs`: fasst ACE_STEP_HOME, Python-/PyTorch-Metadaten, bekannte Checkpoint-Pfade, Dateigrößen, freien RAM und die beiden IPv4-Loopback-Ports 8787/8001 in einem Bericht zusammen.
+- Der Test importiert PyTorch nicht und lädt kein Modell. Er liest lediglich Paketmetadaten über Python `importlib.metadata` und sucht nach bekannten Checkpoint-Dateiendungen. Die Python-Unterumgebung wird auf unkritische Systemvariablen beschränkt; Provider-/API-Schlüssel werden nicht an den Kindprozess übergeben.
+- Netzwerkprüfung bleibt ausschließlich bei `127.0.0.1:8787` und `127.0.0.1:8001`. Keine externen Requests, Downloads, Serverstarts, Generierungsaufträge oder Dateischreibvorgänge (abgesehen von temporären Test-Fixtures im Testlauf).
+- Erkennt ein Checkpoint-Scan eine Modell-Datei, deren Dateigröße den aktuell freien RAM übersteigt, wird ein zusätzlicher Blocker ausgegeben. Dieser Vergleich ist nur eine konservative Untergrenze und ausdrücklich keine Aussage, dass mehr RAM für das Modell ausreicht.
+- Aufruf für den bekannten Installationspfad:
+  `node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --python "C:\AI\ACE-Step-1.5\.venv\Scripts\python.exe"`
+- Die Media-Studio-CI führt Syntaxprüfung und vier lokale Regressionstest-Gruppen gegen temporäre Dateien und einen Loopback-Fixture-Server aus. Sie startet kein ACE-Step-Modell und sendet keinen Songauftrag.
+
+### Diagnose-Regression: synthetische Speicher-Fixture korrigiert – 27.12.2026
+
+- Der erste CI-Lauf der neuen Nur-Lese-Diagnose fand einen Fehler ausschließlich in der Test-Fixture: eine 32-Byte-Modellattrappe wurde mit 1 GiB freiem RAM verglichen, sodass der erwartete „freier RAM kleiner als Checkpoint“-Blocker korrekt nicht erschien.
+- Der Test verwendet jetzt 16 Byte synthetischen freien RAM bei unveränderter 32-Byte-Fixture. Die Produktionslogik bleibt unverändert; die Regression prüft weiterhin den echten Größenvergleich und lockert keine Readiness- oder Sicherheitsbedingung.
+
+- Sicherheitsfeinschliff am Python-Preflight: Er prüft das ACE-Step-Paket nun über Verzeichnis-/Dateimetadaten und verwendet ausschließlich `importlib.metadata`; es werden keine ACE-Step-Module oder PyTorch-Module importiert. `PYTHONDONTWRITEBYTECODE=1` verhindert Python-Bytecode-Schreibvorgänge für den Diagnose-Unterprozess.
+
+### Windows-Nur-Leseprüfung: lokale ACE-Step-Blocker bestätigt – 27.12.2026
+
+- Der Nutzer hat die neue Diagnose auf dem Windows-Testsystem im Verzeichnis `HalDo-PR406-Test` ausgeführt. `node --check scripts/check-haldo-acestep-local-environment.mjs` lief ohne Syntaxfehler; der Diagnoseaufruf wurde mit ACE-Step-Pfad `C:\AI\ACE-Step-1.5` und dem zugehörigen Python-Interpreter gestartet.
+- Die Diagnose fand ACE_STEP_HOME, Python 3.12.10, PyTorch 2.7.1+cpu und den ACE-Step-API-Code.
+- Ergebnis des Checkpoint-Scans: **0 Dateien, 0,00 GiB**. Freier Arbeitsspeicher: **1,35 GiB von 7,85 GiB**.
+- HalDo-Bridge auf 127.0.0.1:8787: erreichbar. ACE-Step-API auf 127.0.0.1:8001: nicht erreichbar.
+- **Bewertung:** Die lokale Bridge läuft, aber auf den geprüften Checkpoint-Pfaden liegt kein Modellgewicht und es gibt keinen erreichbaren ACE-Step-API-Server. Eine lokale ACE-Step-Inferenz oder Songgenerierung ist damit weiterhin nicht möglich. Das installierte Python-/PyTorch-Paket und auffindbarer API-Code allein belegen keine Modellbereitschaft.
+- **Sicherheitsgrenze eingehalten:** Die Prüfung las nur lokale Datei-/Metadaten und testete die beiden Loopback-Ports. Sie startete kein Modell, lud keine Dateien herunter, sendete keinen Songauftrag und gab keine API-Schlüssel aus.
+- Das verwendete Node.js v27.0.0-alpha.0.1.1 führte sowohl die Syntaxprüfung als auch das Diagnoseprogramm ohne sichtbaren Laufzeitfehler aus. Dies ist ein erfolgreicher Lauf der Nur-Lese-Diagnose, ausdrücklich kein Nachweis einer produktiven Musikgenerierung.
+
+### PR #406: vollständige Pflicht-CI auf dem Dokumentationsstand erfolgreich – 27.12.2026
+
+- Nach Aufnahme des lokalen Windows-Diagnoseergebnisses wurden die sieben Pflicht-Workflows erneut vollständig ausgeführt. Alle sieben Jobs sind mit `success` abgeschlossen; kein Workflow und kein Job meldete einen fehlgeschlagenen Schritt.
+- Media Studios: Run [52172544887](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544887), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: Run [52172544852](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544852), **103/103** Schritte.
+- Visual Assets: Run [52172544835](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544835), **8/8** Schritte.
+- Experience System: Run [52172544861](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544861), **14/14** Schritte.
+- Windows Music AI Startup: Run [52172544858](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544858), **12/12** Schritte.
+- Shared Control Contract: Run [52172544834](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544834), **10/10** Schritte.
+- Cloudflare Worker Foundation: Run [52172544988](https://github.com/haldoaios-Official/HalDo/actions/runs/52172544988), **18/18** Schritte.
+- Zusammen sind damit **195/195** beobachtete Workflow-Schritte erfolgreich. Die Browser-/Mock-/Vertrags- und Windows-Starter-Tests sind grün; sie ersetzen ausdrücklich keine echte ACE-Step-Modellinferenz.
+- Der vom Nutzer ausgeführte lokale Read-only-Scan bestätigt weiterhin: ACE-Step-Code vorhanden, aber 0 Modell-Checkpoint-Dateien, 1,35 GiB freier RAM, HalDo-Bridge-Port 8787 erreichbar und ACE-Step-API-Port 8001 nicht erreichbar. Es fand kein lokaler Modellstart und kein Songauftrag statt.
+- PR #406 bleibt offen und ungemergt. `main` wurde nicht verändert. Die Freigabe für echte Musikgenerierung bleibt an einen tatsächlich geladenen DiT-Provider und einen echten MP3-Ende-zu-Ende-Nachweis gebunden.
+
+### Readiness-Empfehlung gegen unvorbereiteten lokalen Modellstart abgesichert – 27.12.2026
+
+- Die Readiness-Diagnose empfahl bei nicht erreichbarem ACE-Step-API-Port zuvor direkt `start-acestep-ai.bat`. Das war zu pauschal: Ein geschlossener Port belegt nicht, dass Modellgewichte vorhanden sind oder das Gerät die Ressourcenanforderungen erfüllt.
+- Die Empfehlung ist jetzt fail-safe formuliert: `start-acestep-ai.bat` nur nach bestätigtem Vorhandensein der Modell-Checkpoints und Prüfung der GPU-/RAM-Anforderungen verwenden; andernfalls einen kompatiblen HTTPS-GPU-Endpunkt konfigurieren.
+- Beide Regressionen (ACE-Step-Server nicht erreichbar und Lyrics-Dienst verfügbar bei nicht erreichbarem Audio-Server) prüfen die neue Sicherheitsanweisung.
+- Die Änderung startet weiterhin keinen Server, lädt keine Modelle und sendet keine Generierungsanfrage. Sie ändert ausschließlich die Handlungsanweisung des Readiness-Berichts.
+
+### Projektkatalog-Prüfung: Readiness-Skriptgröße nach Sicherheitskorrektur synchronisiert – 27.12.2026
+
+- Der erneute Visual-Assets-/Projektinventar-Workflow erkannte, dass der neue Inhalt von `scripts/check-haldo-music-ai-readiness.mjs` im Projektkatalog noch mit der vorherigen Bytegröße geführt wurde.
+- GitHub Actions wies konkret **12.819** katalogisierte gegenüber **12.961** tatsächlichen UTF-8-Bytes aus. Die Datei selbst und ihr Test waren vorhanden; es handelte sich um einen veralteten Katalogwert.
+- Korrektur abgeschlossen: Der Katalog wurde für Readiness-Skript, Readiness-Regressionstest und Worklog auf ihre tatsächlichen UTF-8-Bytegrößen synchronisiert. Die anschließende Projektinventarprüfung lief auf dem Stand `d4d38fda01a4e5f142cf5308268d846382879750` vollständig erfolgreich (103/103 Schritte).
+
+- Nach der ersten Katalogkorrektur deckte der folgende Inventarlauf zusätzlich den Bytegrößen-Eintrag des geänderten Readiness-Regressionstests auf. Der aktuelle Katalogabgleich umfasst deshalb alle drei geänderten Textdateien (Produktionsdiagnose, Regressionstest und Worklog), nicht nur den zuerst gemeldeten Eintrag.
+### Musikstudio: Provider-Audio wird im aktiven Browserpfad decodiert und dauerhaft übernommen – 27.12.2026
+
+- Die bestehende Service-Auflösung wurde geprüft: Das Musikstudio verwendet die gemeinsame `HalDoServices.music`-Capability, wenn sie die angeforderte Funktion bereitstellt, und nutzt `musicLocal` nur als Capability-Fallback. Dadurch wird kein zweiter Audio-Generator für dieselbe Funktion gestartet.
+- Nach `generateSong()` ignoriert das Studio verspätete Providerantworten, wenn das zugehörige Fenster geschlossen oder der Auftrag abgebrochen wurde.
+- Bei einer gleich-origin Audio-URL werden Redirects auf fremde Origins abgewiesen; der Stream wird begrenzt gelesen (maximal 20 MiB) und bei Abbruch oder Größenüberschreitung beendet.
+- Die erhaltene Audio-Datei wird durch `importAudioFile()` mit `AudioContext.decodeAudioData()` tatsächlich decodiert. Erst danach wird Dauer (bis 600 Sekunden), Metadaten und Audio-Bytes in IndexedDB abgelegt und bei aktivierter Option als Clip in das Arrangement übernommen. Ein fehlgeschlagener Decode erzeugt keinen gültigen Audio-Asset-Eintrag.
+- Die Media-Studio-Chromium-Regressionsprüfung auf dem aktuellen Produktcode-Stand testet Providerwahl, AbortSignal, den Audioimport in die bestehende Bibliothek/Arrangementstrecke und die Speicherung mit einer echten WAV-Fixture. Die FFmpeg-/FFprobe-Verifikation ist zusätzlich Teil des ausdrücklich gestarteten ACE-Step-Smoke-Tests.
+- **Nicht nachgewiesen:** Diese Browser-Fixture ist keine echte ACE-Step-Inferenz und kein Nachweis für echte KI-Musik auf dem Windows-Laptop. Der reale Modell-/MP3-Test bleibt vom fehlenden Checkpoint und dem nicht erreichbaren lokalen ACE-Step-Server abhängig.
+
+### Vollständige Pflicht-CI für PR #406 erfolgreich – 27.12.2026
+
+- Auf dem PR-Head `d4d38fda01a4e5f142cf5308268d846382879750` sind alle sieben Pflicht-Workflows erfolgreich abgeschlossen; kein Job enthält einen fehlgeschlagenen Schritt.
+- Media Studios: [Run 52177081057](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081057), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: [Run 52177081114](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081114), **103/103** Schritte.
+- Experience System: [Run 52177081086](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081086), **14/14** Schritte.
+- Shared Control Contract: [Run 52177081082](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081082), **10/10** Schritte.
+- Visual Assets: [Run 52177081251](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081251), **8/8** Schritte.
+- Windows Music AI Startup: [Run 52177081075](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081075), **12/12** Schritte.
+- Cloudflare Worker Foundation: [Run 52177081181](https://github.com/haldoaios-Official/HalDo/actions/runs/52177081181), **18/18** Schritte.
+- Insgesamt **195/195** beobachtete CI-Schritte erfolgreich. Der Produktcode-Stand enthält damit grüne Syntax-, Provider-, Bridge-, Mock-Generation-, Windows-CMD-, Chromium- und Inventarprüfungen. Kein Test behauptet echte ACE-Step-Inferenz.
+
+### Lokaler ACE-Step-Starter blockiert bekannte ungeeignete Gerätekonfigurationen – 27.12.2026
+
+- Die Nur-Lese-Diagnose besitzt jetzt den expliziten Modus `--local-start-preflight --backend cuda|rocm`. Er liefert einen eigenen Exit-Code und sperrt den lokalen Start bei fehlender ACE-Step-Installation/PyTorch-Metadaten, fehlendem PyTorch-Build, CPU-only-PyTorch, fehlenden Modell-Checkpoint-Dateien oder freiem RAM unterhalb der größten Checkpoint-Datei.
+- Der normale Diagnosemodus bleibt unverändert read-only und gibt weiterhin keinen Fehler-Exit-Code nur wegen erkannter Blocker zurück. Der neue Vorabcheck kontaktiert ausschließlich die bekannten lokalen Loopback-Ports für den Bericht, liest Dateimetadaten und Python-Paketmetadaten und führt weder Modellcode noch Torch aus.
+- `start-haldo-music-studio.bat` führt diese Prüfung nach der Node-/Pfad-/Backend-Prüfung, aber **vor dem Öffnen beider Dienst-Konsolen** aus. Bei einem Blocker wird mit Exit-Code 6 beendet; keine Modellgewichte werden automatisch heruntergeladen. Mit `ACE_STEP_PYTHON` kann der passende lokale Python-Interpreter explizit gesetzt werden.
+- Die Readiness-Diagnose empfiehlt nun den bewachten `start-haldo-music-studio.bat`-Pfad statt den direkten Start des ACE-Step-Servers. Bei fehlenden Ressourcen bleibt die HTTPS-Remote-GPU-Topologie der vorgesehene Weg.
+- Regressionen decken einen unauffälligen Vorabcheck sowie fehlende Gewichte, CPU-only-PyTorch, unzureichenden RAM und ungültige Backends ab. Der Windows-Starter-Test stellt zusätzlich sicher, dass der Vorabcheck im CMD-Launcher vor den Service-Startbefehlen steht. Der Windows-Workflow führt die lokale Diagnose-Regressionsdatei nun auch nativ auf Windows aus.
+- **Grenze:** Ein bestandener Vorabcheck beweist nicht ausreichenden GPU-VRAM und nicht die Verfügbarkeit des tatsächlichen CUDA-/ROCm-Geräts. Die echte ACE-Step-Healthprüfung und das geladene DiT-Modell bleiben zwingende Freigabebedingungen.
+- Auf dem bisher geprüften Nutzergerät (0 Checkpoint-Dateien, PyTorch CPU-Build, 1,35 GiB freier RAM) würde der neue lokale Start-Vorabcheck blockieren. Dies verhindert den ungeeigneten lokalen Modellstart; die Remote-GPU-Bereitstellung bleibt weiterhin unkonfiguriert und nicht kostenpflichtig gestartet.
+
+### CI-Rückmeldung: zwei Test-Erwartungen für den lokalen Start-Vorabcheck präzisiert – 27.12.2026
+
+- Der erste Windows-/Media-CI-Lauf des neuen Start-Vorabchecks meldete zwei fehlgeschlagene Testassertionen, keine Syntax- oder Produktionslogikfehler.
+- Der RAM-Test suchte nach einer zu engen Textfolge; die eigentliche Diagnosemeldung lautete bereits korrekt „Der freie RAM ist kleiner …“. Die Assertion prüft nun den stabilen Ausdruck „RAM ist kleiner“.
+- Die Readiness-Regression enthielt einen doppelt maskierten Punkt im Dateinamen `start-haldo-music-studio.bat`. Die Assertion verwendet nun genau einen Regex-Escape für den Punkt.
+- Die beiden Testdateien wurden separat korrigiert und committed. Die Produktionslogik des Vorabchecks und der Readiness-Empfehlung wurde durch diese beiden Testkorrekturen nicht verändert.
+- Die erneute vollständige Pflicht-CI muss auf dem aktuellen Commit inklusive nachfolgender Katalog-Synchronisierung erfolgreich sein, bevor diese Änderungen als freigegeben gelten.
+
+
+### HalDo-Starter erhält einen ausdrücklich geprüften CPU-only-Inferenzpfad – 27.12.2026
+
+- Die offizielle ACE-Step-1.5-Dokumentation bestätigt CPU-only-Inferenz als unterstützt, weist aber auf deutlich langsamere Ausführung hin. Training/LoRA auf CPU wird nicht empfohlen; DiT-only ohne 5Hz-Language-Model ist die vorgesehene reduzierte Betriebsart.
+- Die bisherige HalDo-Startlogik akzeptierte nur `cuda` und `rocm` und blockierte dadurch auch ein grundsätzlich zulässiges CPU-PyTorch. Das wurde korrigiert: `ACE_STEP_BACKEND=cpu` ist jetzt ein eigener, expliziter Startpfad.
+- Der CPU-Pfad setzt `ACESTEP_DEVICE=cpu`, `ACESTEP_LM_BACKEND=pt` und `ACESTEP_INIT_LLM=false`; er verwendet `ACE_STEP_PYTHON` direkt für `acestep/api_server.py` und führt keine Paketinstallation aus. Sample-/Thinking-Funktionen, die das 5Hz-Language-Model benötigen, bleiben deaktiviert.
+- Der Read-only-Vorabcheck akzeptiert einen CPU-PyTorch-Build nur dann, wenn ausdrücklich `cpu` gewählt wurde. Fehlende Modellgewichte und freier RAM unterhalb der größten Checkpoint-Datei blockieren weiterhin auch den CPU-Start. Der RAM-/Dateigrößenvergleich ist ausdrücklich nur eine Untergrenze und keine Zusage erfolgreicher Inferenz.
+- Regressionen decken CPU-CLI-Auswahl, erlaubten CPU-PyTorch-Build bei vorhandenen Ressourcen, Sperren bei fehlendem Checkpoint/zu wenig RAM sowie weiterhin blockierte CPU-Builds bei CUDA/ROCm ab. Der Windows-CMD-Test prüft die CPU-Auswahl und die gesetzten ACE-Step-Umgebungsvariablen.
+- **Nicht nachgewiesen:** Es wurde kein Modell heruntergeladen und keine ACE-Step-Inferenz gestartet. Der zuletzt gemessene Windows-Zustand bleibt 0 gefundene Checkpoint-Dateien und 1,62 GB freier RAM; der lokale CPU-Start bleibt deshalb durch den Vorabcheck blockiert. Ein erfolgreicher Mock-/CMD-Test beweist keine erzeugte MP3 und keine Hörqualität.
+
+### CPU-Vorabcheck verlangt die tatsächlich verwendete ACE-Step-API-Datei – 27.12.2026
+
+- Die CPU-Starterroute ruft `acestep/api_server.py` direkt mit dem konfigurierten `ACE_STEP_PYTHON` auf. Die lokale Vorprüfung bestätigte Python-/PyTorch-Metadaten und Checkpoints, sperrte bisher aber nicht ausdrücklich den Fall einer fehlenden API-Quelldatei.
+- Der CPU-spezifische Vorabcheck verlangt jetzt zusätzlich `ACE_STEP_HOME/acestep/api_server.py`. Fehlt sie, wird vor dem Öffnen der Dienst-Konsolen fail-closed abgebrochen.
+- Der neue Regressionstest prüft einen verfügbaren CPU-Build mit vorhandener API-Datei als zulässig und denselben Build ohne API-Datei als blockiert. CUDA-/ROCm-Installationen können weiterhin ihre offiziellen Startskripte ohne diese Quellpfad-Annahme verwenden.
+- Es wurden keine lokalen Modelle, API-Schlüssel oder Musikaufträge berührt. Der reale CPU-Start bleibt abhängig von vorhandenen Gewichten, ausreichendem Speicher und anschließendem erfolgreichem Modell-Healthcheck.
+
+### CI-Abschlussprüfung für PR #406: alle sieben Pflicht-Workflows auf CPU-API-Guard-Commit erfolgreich – 27.12.2026
+
+- Geprüfter PR-Head: `34bf9fa0c897bb536a9cb49f16200b8138b1a5a5`. Alle sieben Pflicht-Workflows und alle sieben zugehörigen Jobs wurden für genau diesen Commit mit `success` abgeschlossen; kein Job ist fehlgeschlagen.
+- Media Studios: [Run 52183907833](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907833), **30/30** Schritte.
+- App Inventory / A–Z / Project Catalog: [Run 52183907885](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907885), **103/103** Schritte.
+- Experience System: [Run 52183907864](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907864), **14/14** Schritte.
+- Shared Control Contract: [Run 52183907905](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907905), **10/10** Schritte.
+- Visual Assets: [Run 52183907903](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907903), **8/8** Schritte.
+- Windows Music AI Startup: [Run 52183907896](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907896), **14/14** Schritte.
+- Cloudflare Worker Foundation: [Run 52183907862](https://github.com/haldoaios-Official/HalDo/actions/runs/52183907862), **18/18** Schritte.
+- Gesamt: **197/197 beobachtete Workflow-Schritte erfolgreich**. Die Jobs decken Syntax-, Provider-/Bridge-, Chromium-, Windows-Starter-, Visual-Asset-, Shared-Control- und vollständige Projektinventarprüfungen ab.
+- **Grenze:** Diese erfolgreiche CI beweist keine echte ACE-Step-Modellinferenz. Der Nutzerrechner hat weiterhin keine gefundenen Modell-Checkpoint-Dateien, der ACE-Step-API-Port 8001 war zuletzt nicht erreichbar und der reale `--confirm-generation`-/MP3-/Hörtest ist offen. Die Mock-Audio-Fixture ist keine KI-Songausgabe.
+- PR #406 bleibt offen und ungemergt. `main` bleibt unverändert. Der nächste Freigabeschritt ist ein tatsächlicher, geschützter ACE-Step-Ende-zu-Ende-Lauf mit decodierbarer MP3 und anschließender Hörprüfung.
+
+### KI-Musik-Smoke-Test prüft jetzt auch die tatsächlich angeforderte Songlänge – 28.12.2026
+
+- Bei der Codeprüfung zeigte sich eine Lücke: Der Smoke-Test verglich die von FFprobe dekodierte MP3-Dauer nur mit dem Provider-Header. Wenn ACE-Step eine kürzere MP3 erzeugt und denselben kürzeren Wert meldet, konnte ein 10-Sekunden-Ergebnis fälschlich als erfolgreicher 30-Sekunden-Test gelten.
+- Die Provider-Übergabe selbst war korrekt: `buildAceStepRequest()` setzt `audio_duration` aus `durationSeconds`. Die fehlende Kontrolle lag ausschließlich im lokalen Ende-zu-Ende-Nachweis.
+- Der Smoke-Test vergleicht die dekodierte Dauer nun zusätzlich mit der ursprünglich angeforderten Dauer. Toleranz: maximal 10 Prozent, mindestens 2 Sekunden, damit kleine Codec-/Container-Abweichungen nicht zu Fehlalarmen führen. Eine Abweichung wird mit `audio_requested_duration_mismatch` abgewiesen; die MP3 wird nicht im Zielpfad gespeichert.
+- Die Regression erzeugt mit FFmpeg eine gültige 10-Sekunden-MP3-Fixture. Provider-Header und Dateidauer stimmen absichtlich beide bei 10 Sekunden überein, obwohl der Test 30 Sekunden anfordert. Erwartet werden Fehlerstatus, korrekter Diagnosecode und keine gespeicherte Ausgabe. Der erfolgreiche 30-Sekunden-Fall prüft zusätzlich die zurückgegebene angeforderte Dauer.
+- Die lokale Generierungsregression umfasst damit 19 Szenarien. Dieser Test bleibt ein Mock-/Vertragsnachweis; er ersetzt keine reale ACE-Step-Inferenz und keinen Hörtest.
+- `main` bleibt unverändert; PR #406 bleibt offen. Der neue Commit muss die sieben Pflicht-CI-Workflows auf seinem exakten Head erneut bestehen.
+### KI-Musik-CLI zeigt angeforderte und dekodierte Songdauer getrennt an – 28.12.2026
+
+- Die Erfolgsantwort des lokalen Generierungs-Smoke-Tests enthält nun die ursprünglich angeforderte Dauer getrennt von der mit FFprobe gemessenen MP3-Dauer. Damit ist ein Abgleich im Terminal unmittelbar erkennbar; Providerangabe und dekodierte Dauer bleiben ebenfalls Teil des Berichts.
+- Die formatierte Erfolgsausgabe ist als reine Funktion testbar. Die Regression prüft beide Dauerangaben sowie die bestätigten FFmpeg-/FFprobe-Nachweise.
+- Die Generierungsregression umfasst jetzt **20 Szenarien**. Die README beschreibt zusätzlich die Prüfung gegen die ursprünglich angeforderte Songlänge und den getrennten Erfolgsbericht.
+- Dies verbessert Transparenz und Testbarkeit, ändert aber nichts an der Freigabegrenze: Mock-Audio ist keine echte ACE-Step-Inferenz oder Hörabnahme.
+### Regression-Korrektur: FFprobe-Dauerformat wird mit Ziffern statt Literal-Backslashes geprüft – 28.12.2026
+
+- Bei der abschließenden Quellprüfung des Erfolgsbericht-Tests wurde ein zu stark maskierter Regex entdeckt. Er hätte Backslashes im Text gesucht statt die formatierte Dezimaldauer zu erkennen.
+- Die Assertion prüft jetzt die tatsächliche Ziffern-/Dezimaldarstellung der FFprobe-Dauer. Die Generierungslogik bleibt unverändert.
+- Der korrigierte Test muss im neuen Commit zusammen mit allen sieben Pflicht-Workflows erneut erfolgreich laufen.
+### Dokumentations-Duplikat im Musik-KI-Bridge-Handbuch entfernt – 28.12.2026
+
+- Die README enthielt den Abschnitt `Kurdische Gesangssprachen` zweimal mit identischem Inhalt. Der zweite identische Abschnitt wurde entfernt; der fachliche Hinweis zu ACE-Steps Sprachunterstützung bleibt vollständig erhalten.
+- Die Überschriftensuche bestätigt jetzt, dass dieser Abschnitt nur einmal vorkommt. Die Bytegröße der README wurde im Project Catalog neu synchronisiert.
+### Musik-Masterplan nummeriert den nachträglich ergänzten A–Z-Katalog jetzt als datierten Nachtrag – 28.12.2026
+
+- Der Masterplan enthielt nach Abschnitt 14 einen später eingefügten Abschnitt mit der Nummer 12. Die Nummer wurde entfernt und durch die klare Kennzeichnung `Nachtrag` ersetzt; der Inhalt blieb erhalten.
+- Der abschließende Opt-in-Audioabschnitt wurde an den aktuellen Smoke-Test angepasst: FFprobe-Dauer wird gegen Providerangabe und angeforderte Songlänge geprüft; die CLI zeigt angeforderte und dekodierte Dauer separat; 20 lokale Regression-Szenarien.
+- Masterplan und Worklog wurden im Project Catalog bytegenau synchronisiert. Die Korrektur ändert keine produktive Musikgenerierungslogik.
+### Lokaler Lyrics-Proxy begrenzt Provider-Antworten vor dem JSON-Parsing – 28.12.2026
+
+- Der optionale Lyrics-Proxy begrenzte den übernommenen Liedtext bisher erst nach `response.json()`. Ein fehlerhafter oder falsch konfigurierter OpenAI-kompatibler Dienst konnte dadurch eine sehr große Antwort vollständig in den Speicher laden, bevor HalDo den Text auf 30.000 Zeichen kürzte.
+- Die Bridge begrenzt die Upstream-Antwort jetzt bereits beim Lesen auf **512 KiB**. Sie prüft zuerst einen vorhandenen `Content-Length`-Header und begrenzt zusätzlich den tatsächlich gelesenen Stream, falls der Header fehlt oder zu klein ist. Bei Überschreitung wird der Body abgebrochen und `lyrics_provider_response_too_large` zurückgegeben. Ungültiges JSON erhält den stabilen Fehlercode `lyrics_provider_response_invalid_json`.
+- Der Provider-Request bittet explizit um `application/json`. Der API-Schlüssel bleibt ausschließlich serverseitig; Antwortinhalte und Providerfehlerdetails werden nicht zurückgegeben.
+- Zwei Regressionen decken sowohl einen zu großen deklarierten `Content-Length`-Wert als auch einen zu großen gestreamten Body ab. Beide erwarten HTTP 502 mit stabilem Fehlercode und prüfen, dass der nächste Auftrag nach dem Fehler wieder möglich ist.
+- Die 512-KiB-Grenze bezieht sich auf die komplette JSON-Antwort, nicht nur den Liedtext. Der bereits vorhandene Liedtext-Cap von 30.000 Zeichen bleibt bestehen.
+- Diese Änderung betrifft nur den optionalen Lyrics-Proxy und erzeugt weder Audio noch einen ACE-Step-Songauftrag.
+
+### Nicht-streambare Lyrics-Antworten werden fail-closed abgewiesen – 28.12.2026
+
+- Die 512-KiB-Grenze schützt jetzt auch den Sonderfall einer Providerantwort, deren Body keinen lesbaren `ReadableStream` anbietet.
+- Statt auf `arrayBuffer()` auszuweichen und die komplette Antwort vor der Größenkontrolle zu puffern, bricht die Bridge den verfügbaren Body ab und liefert HTTP 502 mit `lyrics_provider_response_stream_unavailable`.
+- Eine zusätzliche Regression simuliert genau diesen Antworttyp. Sie prüft den Body-Abbruch, bestätigt, dass `arrayBuffer()` nicht aufgerufen wird, und stellt die erfolgreiche Wiederholung eines folgenden Lyrics-Auftrags sicher.
+- Die normale Node.js-Fetch-Streamroute und die 512-KiB-Prüfung für `Content-Length` sowie gestreamte Bytes bleiben unverändert.
+- Keine Modellinferenz und kein Songauftrag wurden durch diese Änderung ausgelöst.
+
+### Ungültiges Lyrics-Provider-JSON ist regressionsgesichert – 28.12.2026
+
+- Die Bridge wies ungültige JSON-Antworten bereits mit HTTP 502 und `lyrics_provider_response_invalid_json` ab; für diesen Fehlerpfad fehlte jedoch ein eigener Regressionstest.
+- Der lokale Lyrics-Mock liefert jetzt zusätzlich absichtlich abgeschnittenes JSON. Der Test prüft den stabilen Fehlercode und anschließend einen erfolgreichen erneuten Lyrics-Auftrag.
+- README und Project Catalog wurden entsprechend aktualisiert. Der Test nutzt ausschließlich lokale Mock-Dienste und löst keine echte Modellinferenz oder einen Songauftrag aus.
+
+### Audio-Smoke-Test puffert nicht-streambare Antworten nicht vollständig – 28.12.2026
+
+- Der Audio-Smoke-Test begrenzte gestreamte ACE-Step-Antworten bereits beim Lesen auf 20 MiB. Ein Fallback auf `arrayBuffer()` konnte jedoch bei einem Response ohne lesbaren Stream die vollständige Antwort vor der Größenkontrolle puffern.
+- Dieser Fallback wurde entfernt. Nicht-streambare Audioantworten werden jetzt, soweit möglich, abgebrochen und mit `audio_response_stream_unavailable` fail-closed abgewiesen.
+- Eine neue Regression simuliert einen nicht-streambaren Audio-Body und prüft, dass `arrayBuffer()` nicht aufgerufen wird, der Body abgebrochen wird und keine MP3-Ausgabedatei entsteht.
+- Der normale Node.js-Fetch-Stream, die 20-MiB-Grenze, FFmpeg-Voll-Decodierung und FFprobe-Dauerabnahme bleiben unverändert.
+- Der Test verwendet nur die lokale Mock-Bridge und löst keine echte ACE-Step-Inferenz aus.
+
+### Audio-Smoke-Test prüft Content-Length vor dem Stream-Read – 28.12.2026
+
+- Der Audio-Smoke-Test prüft jetzt einen vorhandenen `Content-Length`-Header, bevor er den ersten Audio-Chunk liest. Eine deklarierte Größe über 20 MiB wird abgewiesen und der Response-Body wird – soweit die Response-Implementierung dies unterstützt – abgebrochen.
+- Die bereits bestehende Zählung der tatsächlich gestreamten Bytes bleibt maßgeblich, falls der Header fehlt oder zu klein ist. Sobald der echte Stream die 20-MiB-Grenze überschreitet, wird der Reader abgebrochen.
+- Zwei neue Regressionen decken einen übergroßen `Content-Length`-Header (ohne ersten Read) sowie einen übergroßen tatsächlichen Stream (Abbruch nach dem ersten zu großen Chunk) ab. Beide prüfen, dass kein `arrayBuffer()`-Fallback aufgerufen und keine Ausgabedatei gespeichert wird.
+- Die Prüfung bleibt lokal und mockbasiert; es wurde keine echte ACE-Step-Inferenz ausgelöst.
+
+### Audio-Smoke-Test-Szenariozahl synchronisiert – 28.12.2026
+
+- Die bestehende Audio-Generierungsregression wurde zuletzt um drei eigenständige Streaming-Grenzfälle erweitert: nicht-streambarer Antwortkörper, zu großer deklarierter `Content-Length`-Header und tatsächlich zu großer gestreamter Body.
+- Die abschließende Testausgabe, die aktuelle Abnahmezeile im Musikstudio-Masterplan und die Bridge-README nennen jetzt übereinstimmend **23/23 Szenarien**.
+- Die früheren Worklog-Einträge mit 20 Szenarien bleiben als historische Prüfstände erhalten und werden nicht rückwirkend umgeschrieben.
+- Keine Generierungslogik geändert; keine echte ACE-Step-Inferenz ausgelöst.
+
+### Provider-Modellinventare vor JSON-Parsing auf 512 KiB begrenzt – 28.12.2026
+
+- Die Lyrics-Generierungsantwort war bereits auf 512 KiB begrenzt. Die vorgelagerten Bereitschafts- und Modellinventar-Endpunkte wurden jedoch zuvor direkt mit `response.json()` eingelesen.
+- ACE-Step `/health`, ACE-Step `/v1/models` und der optionale Lyrics-Dienst `/models` laufen jetzt ebenfalls durch denselben Streaming-Reader mit 512-KiB-Grenze. `Content-Length` wird vor dem Lesen geprüft; tatsächlich gestreamte Bytes bleiben die zweite Grenze. Nicht-streambare Responses werden fail-closed abgewiesen.
+- Drei neue Mock-Regressionen simulieren übergroße deklarierte Antworten an allen drei Metadaten-Endpunkten. Sie prüfen, dass der betroffene Provider auf nicht bereit gesetzt wird, während der jeweils unabhängige Provider funktionsfähig bleibt.
+- Die Antwortinhalte werden vor dem JSON-Parsing begrenzt; echte Provider werden durch diese Regressionen nicht aufgerufen und es wird keine Modellinferenz oder ein Songauftrag ausgelöst.
+
+### Abschließender Pflicht-CI-Nachweis für Provider-Metadatenlimits – 28.12.2026
+
+- Für den exakten Produkt- und Teststand `19ceaa0ba22d8e5da8363de6f8dff688495329a3` sind alle sieben Pflicht-Workflows und alle sieben Jobs erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, null fehlgeschlagene und null übersprungene Schritte.
+- Media Studios: [Run 52275176380](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176380) – **30/30**; einschließlich der lokalen ACE-Step-/Lyrics-Bridge-Regression für die drei 512-KiB-Metadaten-Endpunkte.
+- App Inventory / A–Z / Project Catalog: [Run 52275176403](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176403) – **103/103**.
+- Experience System: [Run 52275176382](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176382) – **14/14**.
+- Shared Control Contract: [Run 52275176388](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176388) – **10/10**.
+- Visual Assets: [Run 52275176398](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176398) – **8/8**.
+- Windows Music AI Startup: [Run 52275176424](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176424) – **14/14**.
+- Cloudflare Worker Foundation: [Run 52275176471](https://github.com/haldoaios-Official/HalDo/actions/runs/52275176471) – **18/18**.
+- Die CI belegt die lokalen Mock-/Provider-Verträge sowie Browser-, Windows-, Inventar- und Worker-Regressionen. Sie ist ausdrücklich **kein Nachweis echter ACE-Step-Modellinferenz**, einer tatsächlich gespeicherten MP3 oder einer Hörabnahme.
+- Die drei Provider-Metadaten-Endpunkte verwenden denselben begrenzten Reader: vorhandenes `Content-Length` wird vor dem Lesen kontrolliert, tatsächlich gelesene Bytes werden zusätzlich gezählt; nicht-streambare Antworten werden fail-closed abgewiesen.
+- PR #406 bleibt offen und ungemergt. Der exakte Vergleich mit `main` weist 150 Commits voraus und 0 zurück aus. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`.
+- Die Freigabe erfordert weiterhin einen echten `--confirm-generation`-Lauf gegen ein tatsächlich geladenes Modell, eine MP3-Datei, vollständigen FFmpeg-Decode, FFprobe-Dauerabgleich und manuelle Hörprüfung.
+
+### Provider-Metadaten: Streamgrenze ohne Content-Length regressionsgesichert – 28.12.2026
+
+- Die drei 512-KiB-Metadaten-Endpunkte hatten bereits Regressionen für einen zu großen deklarierten `Content-Length`-Wert. Ergänzend simuliert die Bridge-Suite jetzt für ACE-Step `/health`, ACE-Step `/v1/models` und Lyrics `/models` jeweils einen chunked/gestreamten Antwortkörper ohne `Content-Length`.
+- Jede Antwort überschreitet die Grenze tatsächlich durch gestreamte 64-KiB-Chunks. Der Test erwartet, dass nur der betroffene Provider auf nicht bereit fällt, während der unabhängige Provider verfügbar bleibt.
+- Damit ist auch die zweite Schutzstufe – Zählung tatsächlich gelesener Bytes bei fehlendem Größenheader – für alle drei Metadatenwege explizit abgedeckt. Die Produktionslogik wurde nicht geändert.
+- README, Worklog und Project Catalog werden gemeinsam synchronisiert. Die Regression verwendet ausschließlich lokale Mock-Server; kein externer Provider, kein Modellstart und kein Songauftrag werden ausgelöst.
+
+## CPU-only-Vorabcheck-Hilfe präzisiert – 28.12.2026
+
+- Die lokale ACE-Step-Diagnose nennt in der CLI-Hilfe jetzt alle drei tatsächlich unterstützten Backends: CUDA, ROCm und CPU.
+- Die Beschreibung unterscheidet CPU-only-PyTorch (nur für den ausdrücklich gewählten CPU-Modus zulässig) von CUDA-/ROCm-Starts, für die ein GPU-fähiger PyTorch-Build erforderlich ist.
+- Der RAM-/Checkpoint-Vergleich wird ausdrücklich als konservative Untergrenze und nicht als Zusage erfolgreicher Inferenz bezeichnet.
+- Die Hilfetext-Erzeugung ist als reine Funktion regressionsprüfbar; Tests prüfen die CPU-Auswahl, die GPU-Build-Grenze und die RAM-Einschränkung.
+- Keine Modellinferenz, kein Download, kein Songauftrag und kein externer Netzwerkzugriff.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## CLI-Hilfefunktion auf Modulebene platziert – 28.12.2026
+
+- Die neue formatHelp-Funktion steht jetzt auf Modulebene und kann regulär vom Regressionstest importiert werden; main ruft sie ausschließlich für --help auf.
+- Die CPU-/CUDA-/ROCm-Beschreibung bleibt inhaltlich unverändert. Diese Korrektur betrifft die JavaScript-Modulstruktur.
+- Der vorherige Commit wird nicht als CI-bestanden gewertet; maßgeblich sind die Prüfungen des neuen exakten PR-Heads.
+
+## Python-/Backend-Kompatibilität vor lokalem Start fail-closed geprüft – 28.12.2026
+
+- Die Nur-Lese-Vorprüfung verlangt jetzt eine stabile Python-Version 3.11 oder 3.12, bevor ein lokaler Modellstart freigegeben werden kann.
+- Unter Windows verlangt der offizielle ACE-Step-ROCm-7.2-Pfad ausdrücklich Python 3.12; Windows-ROCm mit Python 3.11 wird deshalb gesperrt.
+- CUDA und CPU können mit stabilen Python-Versionen 3.11 oder 3.12 weiter geprüft werden. Der vorhandene Backend-/PyTorch-Abgleich, die Checkpoint- und RAM-Sperren bleiben aktiv.
+- Regressionen decken Python 3.10, 3.13, eine Pre-Release-Version, die zulässigen 3.11-/3.12-Fälle sowie den Windows-ROCm-Sonderfall ab.
+- Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Requirements und AMD/ROCm Windows 7.2).
+- Die Diagnose bleibt lokal/read-only; kein Modellstart, Download, Songauftrag oder externer Dienst wurde ausgelöst.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Regex-Escapes der Python-Versionsprüfung korrigiert – 28.12.2026
+
+- Die Versionsprüfung verwendet jetzt echte Ziffern-/Punkt-RegEx-Muster; doppelt maskierte Backslashes wurden beseitigt.
+- Die Hilfetext-Regression verwendet passende Regex-Escapes für die sichtbaren Versionsangaben.
+- Der vorherige Commit `e1f9625` wird bis zum vollständigen CI-Abschluss nicht als gültige Abnahme gewertet.
+
+## Python-Kompatibilitäts-Regression: Testfixtures unabhängig gemacht – 28.12.2026
+
+- Zwei neue Negativfälle besitzen jetzt vollständige lokale Python-Metadaten-Fixtures; sie greifen nicht mehr vor der Deklaration auf die gemeinsame CPU-Fixture zu.
+- Die produktive Versionssperre bleibt unverändert. Die vorangegangene Windows-CI zeigte ausschließlich einen Initialisierungsfehler im Testskript.
+- Der nächste CI-Lauf muss den Test auf Windows und Linux erneut für den exakten PR-Head ausführen.
+
+## Benutzerdefinierten ACE-Step-Modellordner erkennen – 28.12.2026
+
+- Die Diagnosesuche berücksichtigt jetzt auch den offiziellen Umgebungswert `ACESTEP_CHECKPOINTS_DIR`.
+- Zusätzlich gibt es `--checkpoint-dir`, damit ein abweichender Modellordner explizit geprüft werden kann. Die vier Suchquellen werden normalisiert und doppelte Pfade entfernt.
+- Regressionen legen einen eigenen Modellordner mit Leerzeichen an und bestätigen, dass der Checkpoint darin read-only erkannt wird.
+- Offizielle Referenz: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md (Abschnitt Shared Model Directory).
+- Die Diagnose lädt oder verändert keine Modellgewichte und startet keine Inferenz.
+- main bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## DiT-Hauptmodell von optionalem 5Hz-Language-Model getrennt – 28.12.2026
+
+- Die Nur-Lese-Checkpoint-Prüfung klassifiziert jetzt die offiziellen ACE-Step-1.5-DiT-Verzeichnisnamen und unterstützt die üblichen Single-/Sharded-Gewichtsdateien sowie deren Indexdateien.
+- Das ausgewählte Modell folgt `ACESTEP_CONFIG_PATH` (Standard `acestep-v15-turbo`). Ein vorhandener `acestep-5Hz-lm-*`-Ordner allein erfüllt die DiT-Voraussetzung nicht mehr.
+- Die CPU-DiT-only-RAM-Untergrenze bezieht sich auf die größte Gewichtsdatei des ausgewählten DiT-Modells, nicht auf ein größeres optionales 5Hz-Language-Model, das im CPU-Starter deaktiviert bleibt.
+- Regressionen prüfen: korrekt erkanntes Standard-DiT, benutzerdefinierter Checkpoint-Root, LM-only-Negativfall, falsche ausgewählte DiT-Variante und großer optionaler 5Hz-Checkpoint ohne falsche CPU-Sperre.
+- Offizielle Referenzen: `acestep/model_downloader.py` (DiT-Modellregistry, Gewichtsdateinamen und `check_model_exists`) sowie `.env.example` (`ACESTEP_CONFIG_PATH`, `ACESTEP_CHECKPOINTS_DIR`). Der offizielle API-Downloader kann fehlende Modellordner automatisch nachladen; deshalb darf ein 5Hz-Ordner nicht als DiT-Nachweis gelten.
+- Die Prüfung bleibt read-only: kein Modellstart, Download, Netzwerkzugriff oder Songauftrag. Die tatsächliche Modellbereitschaft wird weiterhin erst vom Bridge-Healthcheck bestätigt.
+- `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Statische Nachkorrektur des DiT-Modelltests – 28.12.2026
+
+- Die Modellgewichts-RegEx verwendet jetzt einzelne JavaScript-RegEx-Escapes für Ziffern und Dateipunkte; die doppelte Maskierung wurde entfernt.
+- Der Regressionstest importiert `evaluateLocalStartPreflight` wieder genau einmal und mit korrektem Kommaabschluss.
+- Der vorherige Commit `800a1c7` ist keine CI-Abnahme; maßgeblich sind nur die Prüfungen des jetzt korrigierten Heads.
+
+## ACE-Step-Checkpoint-Pfade mit Tilde expandieren – 28.12.2026
+
+- `safePath` erweitert nun `~` sowie `~/...` und `~\...` auf das aktuelle Benutzerverzeichnis, bevor Pfade dedupliziert und gescannt werden.
+- Damit entspricht `ACESTEP_CHECKPOINTS_DIR=~/ace-step-models` dem offiziellen ACE-Step-Verhalten aus `get_checkpoints_dir()`.
+- Regression deckt einen benutzerdefinierten gemeinsamen Modellordner mit Leerzeichen und Tilde-Präfix ab.
+- Die Pfadprüfung bleibt lokal/read-only und zeigt oder liest keine API-Schlüssel.
+
+## DiT-Checkpoint-Manifest allein gilt nicht als Modellgewicht – 28.12.2026
+
+- Die DiT-Erkennung wertet `model.safetensors.index.json`, `pytorch_model.bin.index.json` und Diffusers-Indexdateien nur noch als Scan-Metadaten. Ein Index beschreibt Shards, ist aber selbst keine Gewichtungsdatei.
+- Für den DiT-Nachweis muss mindestens eine tatsächlich vorhandene, vom Dateinamensmuster unterstützte `model*.safetensors`-, `pytorch_model*.bin`- oder `diffusion_pytorch_model*.safetensors`-/`.bin`-Gewichtsdatei im offiziellen Modellordner gefunden werden; ein alleinstehendes Index-Manifest blockiert den Vorabcheck.
+- Eine Regression simuliert einen Index, der auf einen noch fehlenden Shard verweist, und bestätigt den fail-closed-Blocker.
+- Die Read-only-Diagnose liest weiterhin keine Modellinhalte, lädt nichts herunter und startet weder Modell noch Songauftrag. Der Check bleibt ein Dateipräsenz-Vorabcheck, keine Bestätigung vollständiger Shard-Sätze oder echter Modellbereitschaft.
+- `main` bleibt unverändert; PR #406 bleibt offen und ungemergt.
+
+## Shard-Manifeste auf vollständige Gewichtungssätze prüfen – 28.12.2026
+
+- Die lokale Nur-Lese-Diagnose prüft jetzt bei vorhandenen Hugging-Face-/Diffusers-Indexdateien das `weight_map` und die Existenz jeder eindeutig referenzierten Shard-Datei im selben Modellverzeichnis.
+- Ein Modell mit nur einem Teil der referenzierten Shards, einem leeren Shard, unsicheren Pfadreferenzen, ungültigem JSON/weight_map oder einem zu großen Index-Manifest wird als unvollständig markiert und vom lokalen Start-Vorabcheck blockiert.
+- Die Index-Metadaten werden auf 8 MiB und 4.096 Shard-Referenzen begrenzt. Modellgewicht-Dateien selbst werden weder gelesen noch heruntergeladen. Einzeldatei-Checkpoints ohne Index werden weiterhin nur als vorhandene Dateien erkannt; daraus folgt keine Aussage über VAE/Text-Encoder oder echte Inferenzbereitschaft.
+- Regressionen decken fehlende und vollständige Shard-Sätze, einen alleinstehenden Index sowie ein ungültiges Index-JSON mit zusätzlicher Gewichtungsdatei ab.
+- Project Catalog und README wurden aktualisiert; main bleibt unverändert und PR #406 bleibt offen und ungemergt.
+
+## Mehrere Checkpoint-Suchpfade ohne falsche Sperre zusammenführen – 28.12.2026
+
+- Die DiT-Auswahl bevorzugt weiterhin einen vollständigen Checkpoint mit passendem Modellnamen. Ein unvollständiger gleichnamiger Fund in einem anderen konfigurierten Checkpoint-Root setzt den Status eines vollständigen Fundes nicht mehr zurück.
+- Wenn keiner der durchsuchten Roots einen vollständigen ausgewählten DiT-Checkpoint enthält, bleibt der lokale Vorabcheck fail-closed gesperrt.
+- Neue Regression kombiniert einen unvollständigen Shard-Ordner aus dem ersten Suchpfad mit einem vollständigen gleichnamigen Modell aus einem weiteren Suchpfad und prüft, dass der CPU-Vorabcheck nicht fälschlich blockiert.
+- Die vorhandenen Einzel-Root-Tests für fehlende Shards und den vollständig vorhandenen Shard-Satz bleiben bestehen.
+
+## Leere DiT-Gewichtsdateien nicht als Checkpoint-Nachweis zählen – 28.12.2026
+
+- Die lokale Checkpoint-Prüfung zählt eine unterstützte Modellgewichtsdatei nur noch dann für das DiT-Modell, wenn ihre Dateigröße größer als null Byte ist.
+- Damit kann ein leerer Platzhalter `model.safetensors` den lokalen Start-Vorabcheck nicht mehr fälschlich freigeben.
+- Eine neue Regression legt eine leere Datei im offiziellen DiT-Modellordner an und bestätigt, dass weder der Modellbericht noch der CPU-Vorabcheck daraus ein verfügbares DiT-Modell ableiten.
+- Die Prüfung bleibt read-only; sie liest keine Gewichtungsinhalte, lädt nichts herunter und löst keinen Modellstart oder Songauftrag aus.
+
+
+## Teilweise Checkpoint-Scans nicht als vollständiges DiT-Modell freigeben – 28.12.2026
+
+- Die Nur-Lese-Diagnose kann bei maximaler Dateianzahl oder Verzeichnistiefe bewusst mit `truncated` enden. Zuvor konnte ein bereits gefundener Gewichtsdatei-Kandidat trotz abgebrochenem Scan als vollständig gelten, falls das Shard-Manifest noch nicht besucht wurde.
+- Modellvollständigkeit erfordert jetzt einen vollständig abgeschlossenen Scan ohne Scanfehler. Ein abgeschnittener Scan wird mit `checkpoint_scan_truncated`, ein unlesbarer Scan mit `checkpoint_scan_unreadable` gekennzeichnet; beide Fälle sperren den lokalen Start fail-closed.
+- Eine deterministische Regression begrenzt den Scan nach dem ersten Modellgewicht, bevor das vorhandene Shard-Manifest gelesen werden kann. Modellbericht und CPU-Vorabcheck müssen dieses nur teilweise geprüfte Modell ablehnen.
+- Die Diagnose bleibt read-only: keine Gewichtsdateien werden gelesen, keine Modelle heruntergeladen oder gestartet und kein Songauftrag ausgelöst. Die Aussage „vollständiger Checkpoint“ ist weiterhin kein Nachweis echter Modellinferenz.
+
+
+## Ungültige freie-RAM-Messwerte nicht als sichere Startbasis behandeln – 28.12.2026
+
+- Der lokale Diagnosebericht bewertet den freien Arbeitsspeicher jetzt nur bei einem endlichen, nichtnegativen JavaScript-Zahlenwert als bekannt. Fehlende, negative, unendliche und nichtnumerische Angaben werden im Bericht als `null`/„unbekannt“ abgebildet.
+- Sowohl der Diagnosebericht als auch der eigentliche Start-Vorabcheck blockieren bei unbekanntem freien RAM ausdrücklich. Damit können Bericht und Startfreigabe keinen widersprüchlichen Status anzeigen.
+- `formatReport` zeigt unbekannte RAM-Werte lesbar an, statt `NaN GiB` auszugeben.
+- Neue Regressionen prüfen fehlenden Wert, `NaN`, Unendlich, negative Zahl und numerischen String in Bericht, Textausgabe und CPU-Vorabcheck.
+- Die Prüfung bleibt read-only und startet weder Modell noch Songgenerierung.
+
+
+## ACE-Step-Checkpoint-Symlinks auf das konfigurierte Root begrenzen – 28.12.2026
+
+- Die Read-only-Diagnose löst nun den kanonischen Pfad des jeweiligen Checkpoint-Roots sowie von erkannten DiT-Gewichtsdateien und Index-Manifests auf. Ein Datei-Link, dessen Ziel außerhalb des geprüften Roots liegt, wird nicht als DiT-Gewicht akzeptiert.
+- Die Prüfung referenzierter Shards löst jeden Zielpfad separat auf und weist externe Ziele ebenfalls zurück. Die spezifischen Ursachen `checkpoint_path_outside_root` und `model_index_shard_outside_root` werden im Modellbericht sichtbar und blockieren den lokalen Start.
+- Interne symbolische Links auf Blob-Dateien innerhalb desselben konfigurierten Roots bleiben zulässig; dadurch bleibt das übliche Hugging-Face-Cache-Muster möglich.
+- Neue Regressionen simulieren einen externen Modell-Link, einen internen Blob-Link und einen externen Shard-Link. Der erste und dritte Fall müssen fail-closed blockiert, der interne Blob-Link muss akzeptiert werden.
+- Es werden weiterhin keine Modellgewichte geöffnet, heruntergeladen oder gestartet. Die Pfadprüfung ist kein Nachweis echter ACE-Step-Inferenz.
+
+## Pflicht-CI-Abschluss für PR-Head `1f698f33e5cda0f2d6dd759cbfbc53c0d647bd1f` – 28.12.2026
+
+- Alle sieben Pflicht-Workflows und alle sieben Jobs sind für exakt diesen PR-Head erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, 0 fehlgeschlagene Jobs.
+- Media Studios: [Run 52339537710](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537710) – **30/30 Schritte**, erfolgreich.
+- App Inventory / A–Z / Project Catalog: [Run 52339537724](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537724) – **103/103 Schritte**, erfolgreich.
+- Experience System: [Run 52339537764](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537764) – **14/14 Schritte**, erfolgreich.
+- Shared Control Contract: [Run 52339537754](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537754) – **10/10 Schritte**, erfolgreich.
+- Visual Assets: [Run 52339537699](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537699) – **8/8 Schritte**, erfolgreich.
+- Windows Music AI Startup: [Run 52339537758](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537758) – **14/14 Schritte**, erfolgreich.
+- Cloudflare Worker Foundation: [Run 52339537774](https://github.com/haldoaios-Official/HalDo/actions/runs/52339537774) – **18/18 Schritte**, erfolgreich.
+- Der App-Inventory-Lauf bestätigt den Projektkatalog mit **1.088 Einträgen / 1.088 eindeutigen Pfaden**; die geprüften UTF-8-Dateigrößen stimmen bytegenau.
+- Die Media-Studios- und Windows-Workflows führen lokale Mock-/Vertrags- und Startregressionen aus. Sie starten kein echtes ACE-Step-DiT-Modell und erzeugen keinen realen Song.
+- Lokaler Windows-Nachweis bleibt unverändert: kein DiT-Checkpoint in den geprüften Pfaden, zuletzt 1,62 GB freier RAM. Der offizielle Turbo-DiT-Checkpoint ist 4,79 GB groß. Daher weiterhin kein Download und kein Modellstart auf Verdacht.
+- PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; keine Änderung an `main`.
+
+## ACE-Step-Projektwurzel im lokalen Checkpoint-Scan berücksichtigen – 28.12.2026
+
+- Abgleich mit dem aktuellen offiziellen `acestep/model_downloader.py`: ACE-Step löst den Modellordner über `ACESTEP_CHECKPOINTS_DIR` oder `<ACESTEP_PROJECT_ROOT bzw. aktuelle Projektwurzel>/checkpoints` auf. Der HalDo-Windows-Starter wechselt vor dem Serveraufruf in `ACE_STEP_HOME`.
+- Die HalDo-Nur-Lese-Diagnose scannt jetzt zusätzlich `ACESTEP_PROJECT_ROOT` bzw. die explizite Projektwurzel; `--project-root` kann einen abweichenden Pfad ohne Umgebungsänderung angeben. Bereits vorhandene ACE_STEP_HOME- und Benutzer-Cache-Suchpfade bleiben erhalten und werden dedupliziert.
+- Die normale Textausgabe zeigt jetzt jeden geprüften Checkpoint-Suchpfad sowie Vorhandensein, Dateizahl und Gesamtgröße. Dadurch ist ein Nullbefund nachvollziehbar, ohne den vollständigen JSON-Bericht anfordern zu müssen.
+- Regressionen prüfen die benutzerdefinierte ACE-Step-Projektwurzel, das CLI-Argument und die sichere Anzeige der Suchpfade. Die Diagnose bleibt lokal/read-only und liest keine API-Schlüssel, startet nichts und lädt keine Modellgewichte.
+
+## Windows-Nur-Lese-Befund aktualisiert – 28.12.2026
+
+- Neuester vom Nutzer ausgeführter Check: `C:\AI\ACE-Step-1.5` gefunden; Python 3.12.10; PyTorch 2.7.1+cpu; `acestep/api_server.py` auffindbar; keine erkannten Checkpoint-Gewichte; 1,96 GiB freier von 7,85 GiB RAM.
+- Während dieses Berichts war die HalDo-Bridge auf `127.0.0.1:8787` erreichbar und die ACE-Step-API auf `127.0.0.1:8001` nicht erreichbar. Anschließend schloss der Nutzer beide CMD-Fenster; ein erneuter Portmesswert nach dem Schließen wurde nicht behauptet.
+- Weiterhin kein Modellstart, Download, Songauftrag oder API-Key-Zugriff. Wegen fehlender Modellgewichte und des knappen freien RAMs bleibt lokale Inferenz gesperrt.
+
+
+## Gezielte Windows-Modellsuche abgeschlossen – 28.12.2026
+
+- Der Nutzer führte die aktuelle Read-only-Diagnose aus PR #406 mit explizitem ACE-Step-Projektroot aus. Python 3.12.10, PyTorch 2.7.1+cpu, ACE-Step-API-Code vorhanden; der konfigurierte DiT-Checkpoint `acestep-v15-turbo` wurde nicht gefunden.
+- Die zusätzliche rekursive PowerShell-Suche unter `C:\\AI` prüfte 90 Verzeichnisse, erreichte das Suchlimit von 30.000 Verzeichnissen nicht, meldete 0 nicht lesbare Stellen und fand weder einen bekannten ACE-Step-DiT-Modellordner noch eine unterstützte DiT-Gewichtsdatei. Bewusst ausgenommen waren unter anderem `.venv`, `site-packages`, `node_modules` und `.git`.
+- Zusammen mit den zuvor direkt geprüften Standardpfaden `C:\\AI\\ACE-Step-1.5\\checkpoints`, `%USERPROFILE%\\.cache\\ace-step\\checkpoints` und dem spezifischen ACE-Step-Hugging-Face-Cache liegt kein lokaler DiT-Checkpoint-Nachweis vor. Die frühere breite Scan-Variante über `C:\\AI` war abgeschnitten; die gezielte Suche ist die maßgebliche ergänzende Prüfung.
+- Letzte RAM-Messung: 2,13 GiB frei von 7,85 GiB; PyTorch ist CPU-only. Kein lokaler Modellstart oder Download; beide Dienste waren bei der Messung geschlossen. Lokale Musikgenerierung bleibt auf diesem Gerät gesperrt.
+- Der Remote-GPU-Pfad über HTTPS ist im Repository vorbereitet, aber kein Anbieter wurde ausgewählt oder bereitgestellt. Kein Pod/Server, Secret, Guthaben oder Kosten wurden angelegt. Eine spätere Bereitstellung benötigt eine ausdrückliche Freigabe und eine aktuelle Prüfung der Anbieterpreise, Datenschutz- und Sicherheitsbedingungen.
+- Die Nutzerdiagnose wurde nicht als echter Audio-/Inferenznachweis gewertet. Weiterhin erforderlich für eine Freigabe: geladener DiT-Healthcheck, explizit bestätigter echter Instrumentalauftrag, MP3-Ergebnis, vollständiger FFmpeg-Decode, FFprobe-Dauerkontrolle und manuelles Hören.
+
+
+## Pflicht-CI-Nachweis für Dokumentationsstand `c7479e3` – 28.12.2026
+
+- Der Nutzer bestätigte die gezielte, lokale Nur-Lese-Suche unter `C:\\AI`: **90 Verzeichnisse geprüft, Suchlimit nicht erreicht, 0 nicht lesbare Stellen, keine ACE-Step-DiT-Modellordner und keine erkannten Modellgewichtungsdateien**. Ausgenommen waren bewusst unter anderem `.venv`, `site-packages`, `node_modules` und `.git`.
+- Aktuelle lokale ACE-Step-Messung: Python 3.12.10, PyTorch 2.7.1+cpu, API-Code vorhanden, DiT-Hauptmodell `acestep-v15-turbo` fehlt; **2,13 GiB frei von 7,85 GiB RAM**. Beide Loopback-Dienste waren geschlossen. Kein Modellstart und kein Download.
+- Für den exakten PR-Head `c7479e36449b9e4766d8d19c53ee3d581a01820a` sind alle sieben Pflicht-Workflows erfolgreich abgeschlossen: **197/197 beobachtete Schritte**, sieben erfolgreiche Jobs, 0 fehlgeschlagene oder übersprungene Schritte.
+  - Media Studios: [Run 52352533820](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533820) – **30/30**, einschließlich ACE-Step-/Lyrics-Bridge-Vertrag, read-only Diagnose und 23/23 lokale Audio-Smoke-Regression.
+  - App Inventory / A–Z / Project Catalog: [Run 52352533827](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533827) – **103/103**.
+  - Experience System: [Run 52352533906](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533906) – **14/14**.
+  - Shared Control Contract: [Run 52352533913](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533913) – **10/10**.
+  - Visual Assets: [Run 52352533823](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533823) – **8/8**.
+  - Windows Music AI Startup: [Run 52352533852](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533852) – **14/14**.
+  - Cloudflare Worker Foundation: [Run 52352533866](https://github.com/haldoaios-Official/HalDo/actions/runs/52352533866) – **18/18**.
+- Die Media-Studios-Regressions belegen Mock-/Vertrags-, Decoder-, Browser- und Starterverhalten; sie erzeugen keinen echten ACE-Step-Song und belegen keine externe GPU-Inferenz. Für Freigabe bleiben ein tatsächlich geladener DiT-Healthcheck, expliziter echter Instrumentalauftrag, MP3-Ausgabe, FFmpeg-Vollständigkeitsdecode, FFprobe-Dauerabgleich und manuelle Hörprüfung erforderlich.
+- Der vorbereitete Remote-GPU-Pfad bleibt unprovisioniert. Weder Anbieter noch Instanz wurden ausgewählt, kein Secret gespeichert, kein Guthaben geladen und keine Kosten ausgelöst.
+- PR #406 bleibt offen und ungemergt. `main` bleibt auf `cebd751614cb25f8a8bb6c75bd902b3062fac46c`; kein Merge.
+
+
+## Remote-ACE-Step: API-Schlüsselschutz vor Bridge-Start nachweisen – 28.12.2026
+
+- Sicherheitsreview des offiziellen ACE-Step-1.5-API-Codes: `/v1/models` verwendet `verify_api_key`; ist serverseitig `ACESTEP_API_KEY` nicht gesetzt, deaktiviert ACE-Step die Authentifizierungsprüfung. Eine reine HTTPS-Origin plus ein lokaler Bearer-Wert beweist daher noch nicht, dass der Server den Schlüssel tatsächlich erzwingt.
+- Der HalDo-Remote-PowerShell-Starter führt vor dem Start der Bridge jetzt einen reinen GET-Vorabcheck gegen `/v1/models` aus: zuerst ohne Authorization muss HTTP 401/403 zurückkommen; erst danach wird derselbe Pfad mit Bearer-Header aufgerufen und muss HTTP 200 zurückgeben.
+- Automatische HTTP-Redirects sind für den Probe-Client deaktiviert; der Schlüssel wird nur an die zuvor geprüfte HTTPS-Origin gesendet. Antworttexte werden nicht gelesen oder protokolliert. Verbindungsfehler, offener Endpoint, abgelehnter Schlüssel oder Redirect führen fail-closed zum Abbruch, bevor die lokale Bridge startet.
+- Der Aufruf erfolgt ausschließlich im tatsächlichen Startzweig. `-ValidateOnly` bleibt ein lokaler Konfigurationscheck ohne Remote-Netzwerkanfrage. Der Smoke-Test ergänzt statische Vertragsprüfungen für Reihenfolge, 401/403-Anonym-Sperre, Bearer-200, Redirect-Sperre und Bridge-Startreihenfolge.
+- Es wurde kein Remote-Server kontaktiert, kein Schlüssel verwendet, keine Instanz provisioniert und keine Zahlung ausgelöst. Die Änderung ist durch Windows-CI zu prüfen; eine reale Remote-Verbindung und Modellinferenz bleiben offen.
+
+
+- Zusätzliche Secret-Redaction-Nachkorrektur: leere Schlüssel und Schlüssel mit CR/LF werden vor dem HTTP-Header-Aufbau abgewiesen. Fehler beim Erstellen des Bearer-Headers werden durch eine feste, schlüsselneutrale Meldung ersetzt; der ursprüngliche .NET-Fehlertext wird nicht ausgegeben. Die Windows-Vertragsprüfung deckt diese fail-closed-Quelleigenschaften ab.
+
+
+- Zusätzliche Ressourcenhärtung des Remote-Authentifizierungschecks: anonyme und authentifizierte `/v1/models`-Anfragen verwenden jetzt `HttpCompletionOption.ResponseHeadersRead`. Der Probe-Code wertet nur Statuscodes aus und liest/puffert keine Antwortkörper; beide Response-Objekte werden unmittelbar entsorgt. Die Windows-Vertragsprüfung bestätigt die Header-only-Semantik und verbietet Body-Lesewege innerhalb des Auth-Probes.
+
+
+## Windows-CI-Nachkorrektur für ResponseHeadersRead-Regression – 28.12.2026
+- Die Regex des neuen Testzählers wurde ebenfalls auf das exakte Literal des .NET-Enum-Klammerabschlusses korrigiert, sodass beide `ResponseHeadersRead`-Stellen gezählt werden.
+
+- Die erste CI-Ausführung nach der Remote-Auth-Body-Pufferhärtung meldete einen Fehler ausschließlich in der statischen Windows-Testsuche: Nach Umstellung der HttpClient-Aufrufe auf mehrzeilige Argumente suchte die Testassertion noch nach den alten einzeiligen Quellstrings.
+- Der Produktionscode und seine Syntaxprüfung blieben davon unberührt. Die Testsuche verwendet nun die Methodeneinstiege `$client.GetAsync(` und `$client.SendAsync(`; zusätzlich verlangt sie genau zwei `ResponseHeadersRead`-Optionen und verbietet Body-Lese-/Pufferwege innerhalb des Auth-Probes.
+- Die Windows-CI muss für den neuen exakten Branch-Head erneut erfolgreich abgeschlossen werden; der vorherige Fehllauf wird nicht als bestanden gewertet.
+
+
+### Fehlerhafte Audio-Providerantworten begrenzt lesen – 28.12.2026
+
+- Der echte Audio-Smoke-Test las den JSON-Fehlerkörper einer nicht erfolgreichen Providerantwort zuvor direkt über `response.json()`. Damit lag dieser Fehlerpfad außerhalb der bereits vorhandenen Stream- und Größenlimits für erfolgreiche MP3- sowie Metadatenantworten.
+- Der Generation-Smoke-Test liest solche Fehlerantworten jetzt ebenfalls begrenzt: Ein deklarierter `Content-Length`-Wert über **64 KiB** wird vor dem Stream-Read abgewiesen; ohne beziehungsweise bei zu kleinem Header zählt die tatsächliche Streamgröße. Beim Überschreiten wird der Reader abgebrochen. Nicht-streambare, fehlerhafte oder übergroße Fehlerkörper liefern nur den neutralen HTTP-Fallbackcode; Antwortdetails werden nicht übernommen.
+- Eine zusätzliche Regression simuliert eine chunked HTTP-503-Fehlerantwort mit mehr als 64 KiB und prüft den Body-Abbruch sowie den sicheren Diagnosecode. Der Testzähler und die Bridge-README / der Musikstudio-Masterplan wurden auf **24 Szenarien** aktualisiert.
+- Die Pflicht-CI für den synchronisierten Folge-Commit muss diese Änderung noch für den exakten Head bestätigen. Ein erfolgreicher Mock-/Vertragstest wäre kein echter ACE-Step-Modelllauf.
+- Keine echte Modellinferenz, kein Songauftrag an einen externen Anbieter, kein GPU-Pod und keine Zahlung wurden durch diese Änderung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Content-Length-Schnellabbruch für Audio-Providerfehler regressionsgeprüft – 28.12.2026
+
+- Die bestehende 64-KiB-Regression prüfte bereits den Abbruch eines chunked Provider-Fehlerstreams, sobald die tatsächlich gelesenen Bytes das Limit überschreiten.
+- Ein zusätzlicher Test deckt jetzt den frühen Abbruch ab: Wenn `Content-Length` bereits mehr als 64 KiB meldet, wird der Provider-Fehlerkörper vor dem ersten `getReader()`-Aufruf abgebrochen. Der Test stellt zusätzlich sicher, dass weder `response.json()` noch ein Stream-Read ausgeführt wird und nur der sichere HTTP-Fallbackcode übrig bleibt.
+- Die lokale Generierungsregression umfasst jetzt **25/25 Szenarien**. README und Musikstudio-Masterplan verwenden dieselbe Zahl.
+- Project Catalog wird bytegenau synchronisiert; anschließend müssen alle sieben Pflicht-Workflows für den neuen exakten Commit erneut bestehen.
+- Keine echte ACE-Step-Inferenz, kein Remote-GPU-Auftrag, keine Bereitstellung und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Verwerfen fehlerhafter Audioantwort-Header gibt Response-Body sofort frei – 28.12.2026
+
+- Die MP3-Prüfung las den Antwortkörper erst nach MIME-, CORS-Origin-, Provider- und Dauerprüfung. Bei einem ungültigen Header wurde die Antwort zuvor zwar korrekt als Fehler abgewiesen, der noch offene Response-Body aber nicht ausdrücklich abgebrochen.
+- Die vier frühen Ablehnungszweige rufen jetzt den gemeinsamen `cancelResponseBody()`-Pfad auf. Es werden weder `getReader()` noch `arrayBuffer()` aufgerufen; der nicht vertrauenswürdige Audio-Body wird unmittelbar verworfen.
+- Vier Regressionen simulieren MIME-, Origin-, Provider- und Dauer-Headerfehler. Sie prüfen den Body-Abbruch, null Stream-Reads, null ArrayBuffer-Pufferungen und den unveränderten spezifischen Diagnosecode.
+- Die lokale Generierungsregression umfasst jetzt **29/29 Szenarien**. Bridge-README und Musikstudio-Masterplan wurden auf denselben Stand gebracht; Project Catalog wird bytegenau synchronisiert.
+- Die vollständige Pflicht-CI für den neuen exakten Head muss erneut erfolgreich sein. Diese Tests erzeugen keine echte ACE-Step-Inferenz und keinen externen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Gemeinsamer ACE-Step-Provider begrenzt Submit-/Poll-JSON – 28.12.2026
+
+- Die gemeinsame Providerdatei `worker/providers/ace-step.js` verwendete für die erfolgreichen Antworten von `POST /release_task` und `POST /query_result` bisher direkt `response.json()`. Damit waren Task-ID- und Poll-Metadaten nicht an die schon bestehenden Audio-/Bridge-Größenlimits gebunden.
+- Beide JSON-Antworttypen werden jetzt vor dem Parsing auf maximal **512 KiB** begrenzt. Ein zu großer deklarierter `Content-Length`-Header führt vor dem Stream-Read zum Abbruch; zusätzlich wird die tatsächlich gelesene Streamgröße gezählt. Nicht-streambare Antworten, zu große Bodies, nicht erfolgreiche HTTP-Status und falscher MIME-Typ werden ohne unbeschränktes JSON-Parsing abgewiesen. Ein während des Stream-Lesens ausgelöstes Abort-/Timeout-Signal bleibt als `AbortError` erhalten und wird nicht fälschlich als ungültiges JSON gemeldet.
+- Die neue Provider-Regression prüft den Header-Schnellabbruch, den tatsächlichen Stream-Abbruch, den nicht-streambaren Fall sowie das Verwerfen von HTTP-Fehler- und ungültigen MIME-Bodies. Der Provider-Vertrag umfasst jetzt **9/9 Gruppen**.
+- Derselbe Providerkern wird von der lokalen HalDo-Bridge und vom Cloudflare-Worker verwendet. Damit gilt ein gemeinsames JSON-Limit statt zweier unterschiedlicher Submit-/Poll-Implementierungen.
+- Die neue Pflicht-CI muss den exakten Folgestand noch vollständig prüfen. Es wurde keine echte ACE-Step-Inferenz und kein externer Songauftrag gestartet. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Optionalen 5Hz-Language-Model-Init-Response-Body begrenzen – 28.12.2026
+
+- Der optionale lokale ACE-Step-`POST /v1/init`-Pfad las seine Antwort bisher direkt mit `response.json()`. Das konnte auch bei einer fehlerhaften oder ungewöhnlich großen Providerantwort Speicher unnötig belegen; außerdem wurde ein erfolgreicher HTTP-Status mit nicht parsebarem Body nicht streng genug als Antwortfehler behandelt.
+- Der Pfad nutzt jetzt `readBoundedResponseText()` und das bestehende Limit von **512 KiB**. Ein zu großer deklarierter `Content-Length`-Wert wird vor dem Stream-Read abgewiesen; zusätzlich zählt der Reader die tatsächlich übertragenen Bytes. Nicht erfolgreiche HTTP-Status, falscher MIME-Typ, nicht-streambare und übergroße Antworten sowie ungültiges JSON werden mit stabilen Diagnosecodes abgewiesen.
+- Die Modellinitialisierung wird nur fortgesetzt, wenn eine gültige JSON-Antwort empfangen wurde; anschließend muss der bereits vorhandene Healthcheck das angeforderte geladene 5Hz-Modell bestätigen.
+- Die lokale Bridge-Regression deckt deklarierte und chunked Übergrößen, fehlerhaftes JSON, falschen MIME-Typ und HTTP-Fehler ab. Nach jedem abgewiesenen Fall wird ein erfolgreicher Retry geprüft, damit keine Initialisierungs-Sperre hängen bleibt.
+- Die aktualisierte Pflicht-CI muss den exakten Folgestand noch vollständig bestätigen. Die Änderungen verwenden ausschließlich lokale Mock-Server, keine echte Modellinferenz und keinen Songauftrag. Kein GPU-Server und keine Zahlung. `main` bleibt unverändert; PR #406 bleibt offen.
+
+### Healthcheck-Antwort der Readiness-Diagnose vor dem JSON-Parsing begrenzen – 29.12.2026
+
+- Bei der Nachprüfung wurde festgestellt, dass `scripts/check-haldo-music-ai-readiness.mjs` die lokale `/health`-Antwort zunächst vollständig mit `response.text()` einlas und erst danach die 128-KiB-Grenze prüfte. Die bisherige Größenprüfung verhinderte daher keine große temporäre Speicherbelegung.
+- Der Readiness-Client prüft nun `Content-Length` vor dem ersten Lesezugriff und zählt zusätzlich die tatsächlichen Bytes im Stream. Bei mehr als 128 KiB wird der Body abgebrochen; nicht-streambare bzw. fehlerhafte Antworten werden fail-closed mit stabilen Diagnosecodes behandelt. Ein Abort des Healthchecks bleibt weiterhin als Timeout erkennbar.
+- Zwei neue Regressionen prüfen den frühen Header-Abbruch ohne `getReader()`/`text()` sowie den kumulativen Abbruch eines chunked Antwortstroms ohne Größenheader. Beide Fälle dürfen weder JSON-Parsing noch eine erfolgreiche Modellbereitschaft auslösen.
+- Bridge-README und Project Catalog dokumentieren bzw. führen die geänderten Dateien; die UTF-8-Bytegrößen werden mit dem Commit bytegenau synchronisiert. Die bestehende Readiness-Regression wird damit von 11 auf 13 Prüfungen erweitert.
+- Diese Tests verwenden lokale synthetische Antworten. Sie belegen weder ein geladenes ACE-Step-Modell noch einen echten GPU-Handshake oder eine Songgenerierung. Keine Instanz wurde provisioniert und keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+
+### ACE-Step-Audio-Download schließt Fehler- und Abbruch-Bodies – 29.12.2026
+
+- Die Nachprüfung des gemeinsamen Download-Adapters ergab drei frühe Fehlerpfade, in denen ein Upstream-Response bereits vor der eigentlichen Audio-Stream-Verarbeitung verworfen wurde, ohne den Body ausdrücklich zu schließen: HTTP-Fehlerantworten, ein bereits ausgelöstes Abort-Signal nach dem Fetch sowie ein nicht-streambarer Body.
+- Alle drei Pfade rufen nun den gemeinsamen Response-Cancel-Helfer auf. Nicht-streambare Bodies erhalten keinen `arrayBuffer()`-Fallback; HTTP-Fehlerdetails werden nicht eingelesen. Der bestehende MP3-/Audio-Stream-Leser bleibt auf die konfigurierte Byteobergrenze beschränkt.
+- Drei Regressionen innerhalb des bestehenden ACE-Step-Provider-Vertragstests prüfen Body-Cancel bei HTTP 503 ohne Reader-Aufruf, Cancel bei nicht-streambarem Body ohne ArrayBuffer-Pufferung sowie Cancel bei Abort unmittelbar nach Rückgabe des Fetch-Responses. Der bestehende Vertrag bleibt bei **9/9 Testgruppen**, erweitert um diese drei Download-Randfälle.
+- Bridge-README, Projekt-Worklog und Project Catalog werden aktualisiert; die Byte-Größen aller geänderten Dateien werden synchronisiert. Die Pflicht-CI für den neuen exakten Commit muss vollständig erneut bestehen.
+- Tests verwenden ausschließlich lokale Mock-Responses. Kein echter ACE-Step-Server, keine GPU, keine Modellinferenz und kein Songauftrag wurden verwendet. Keine Instanz wurde provisioniert, keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+
+
+### Verifizierter 0-€-Musikweg über ACE-Step v1.5 XL im Browser – 30.12.2026
+
+- Die offizielle ACE-Music-Produktseite und die Free-Tier-Hilfe wurden geprüft: **ACE-Step v1.5 XL** wird im Browser ohne Generierung-Credits angeboten; unterstützte MP3-Downloads sind auch im Free-Tarif verfügbar. Der Weg verlangt ein ACE-Music-Konto und die ausdrückliche Auswahl des Modells im Create-Modellwähler.
+- Die kostenlose Browseroberfläche ist strikt von der Entwickler-API getrennt. Die offizielle ACE-Music-API-Seite beschreibt Pay-as-you-go mit aufgeladenem API-Guthaben. Unter dem bestätigten Kostenlimit **0 €** wird daher kein ACE-Music-API-Key erstellt, kein API-Guthaben geladen und kein API-Request ausgelöst.
+- Die separate Hugging-Face-ZeroGPU-Demo wird wegen kontogebundener GPU-Zeitkontingente nicht als automatischer HalDo-Provider eingerichtet. Keine tokenbasierte Anfrage und kein GPU-Job.
+- Der freigegebene Übergangsweg lautet ausschließlich: Free-Tarif → im Create-Bereich ausdrücklich ACE-Step v1.5 XL → vor dem Start Modellname und 0-Credit-Anzeige kontrollieren → MP3 herunterladen → lokal in HalDo Musik Studio importieren. Video-/Melodie-/Notenreferenzen und kostenpflichtige Zusatzfunktionen bleiben außerhalb dieses 0-€-Tests.
+- HalDo kann die importierte Datei auf der bereits vorhandenen lokalen Audio-/Projektstrecke weiterbearbeiten. Das ist eine manuelle externe Browserintegration, **keine native ACE-Step-Inferenz innerhalb von HalDo** und kein Beleg für einen kostenlosen API-Endpunkt.
+- Es wurde bei dieser Recherche keine Anmeldung vorgenommen, kein Konto geändert, keine Generierungsanfrage gesendet, kein API-Key erstellt, kein GPU-Kontingent verbraucht und keine Zahlung ausgelöst. `main` bleibt unverändert; PR #406 bleibt offen.
+- Quellen: https://acemusic.ai/ace-step/ · https://acemusic.ai/help/articles/make-songs-for-free/ · https://acemusic.ai/music-api/ · https://acemusic.ai/terms/

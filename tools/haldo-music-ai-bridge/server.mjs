@@ -4,6 +4,7 @@ import { buildAceStepRequest, createAceStepProvider } from '../../worker/provide
 
 const MAX_JSON_BYTES = 128 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+const MAX_UPSTREAM_JSON_RESPONSE_BYTES = 512 * 1024;
 const DEFAULT_POLL_MS = 4000;
 const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000;
 const SUPPORTED_LM_MODELS = Object.freeze([
@@ -88,6 +89,44 @@ async function readJsonBody(request) {
   }
 }
 
+async function readBoundedResponseText(response, maxBytes, errorCode, streamUnavailableErrorCode = errorCode) {
+  const contentLengthHeader = response.headers && response.headers.get('content-length');
+  const contentLength = Number(contentLengthHeader);
+  if (contentLengthHeader && Number.isFinite(contentLength) && contentLength > maxBytes) {
+    try { if (response.body) await response.body.cancel(); } catch {}
+    throw Object.assign(new Error(errorCode), { status: 502 });
+  }
+
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    try {
+      if (response.body && typeof response.body.cancel === 'function') {
+        await response.body.cancel();
+      }
+    } catch {}
+    throw Object.assign(new Error(streamUnavailableErrorCode), { status: 502 });
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      const chunk = Buffer.from(item.value);
+      size += chunk.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        throw Object.assign(new Error(errorCode), { status: 502 });
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  return Buffer.concat(chunks, size).toString('utf8');
+}
+
 function makePromptForLyrics(input) {
   const prompt = safeString(input.prompt, 4000);
   if (!prompt) throw Object.assign(new Error('song_idea_required'), { status: 400 });
@@ -159,7 +198,12 @@ export function createHalDoMusicBridgeServer(options = {}) {
         redirect: 'error'
       });
       if (response.ok) {
-        const payload = await response.json();
+        const payload = JSON.parse(await readBoundedResponseText(
+          response,
+          MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+          'provider_metadata_response_too_large',
+          'provider_metadata_response_stream_unavailable'
+        ));
         if (payload && (payload.code === undefined || Number(payload.code) === 200) && !payload.error) {
           const detail = payload.data && typeof payload.data === 'object' ? payload.data : payload;
           serverHealthy = true;
@@ -195,7 +239,12 @@ export function createHalDoMusicBridgeServer(options = {}) {
           redirect: 'error'
         });
         if (response.ok) {
-          const payload = await response.json();
+          const payload = JSON.parse(await readBoundedResponseText(
+          response,
+          MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+          'provider_metadata_response_too_large',
+          'provider_metadata_response_stream_unavailable'
+        ));
           if (payload && (payload.code === undefined || Number(payload.code) === 200) && !payload.error) {
             const detail = payload.data && typeof payload.data === 'object' ? payload.data : payload;
             const models = Array.isArray(detail.models) ? detail.models : [];
@@ -271,7 +320,12 @@ export function createHalDoMusicBridgeServer(options = {}) {
           redirect: 'error'
         });
         if (response.ok) {
-          const payload = await response.json();
+          const payload = JSON.parse(await readBoundedResponseText(
+          response,
+          MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+          'provider_metadata_response_too_large',
+          'provider_metadata_response_stream_unavailable'
+        ));
           if (payload && !payload.error && (payload.code === undefined || Number(payload.code) === 200)) {
             const models = Array.isArray(payload.data) ? payload.data : [];
             availableLyricsModels = models.map(item => typeof item === 'string'
@@ -366,10 +420,29 @@ export function createHalDoMusicBridgeServer(options = {}) {
         signal: controller.signal,
         redirect: 'error'
       });
-      let payload = {};
-      try { payload = await response.json(); } catch {}
-      if (!response.ok || (payload && payload.error) ||
-          (payload && payload.code !== undefined && Number(payload.code) !== 200)) {
+      if (!response.ok) {
+        try { if (response.body) await response.body.cancel(); } catch {}
+        throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
+      }
+      const initContentType = safeString(response.headers && response.headers.get('content-type'), 160).toLowerCase();
+      if (!initContentType.includes('application/json') && !initContentType.includes('+json')) {
+        try { if (response.body) await response.body.cancel(); } catch {}
+        throw Object.assign(new Error('acestep_lm_initialization_content_type_invalid'), { status: 502 });
+      }
+      const initResponseText = await readBoundedResponseText(
+        response,
+        MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+        'acestep_lm_initialization_response_too_large',
+        'acestep_lm_initialization_response_stream_unavailable'
+      );
+      let payload;
+      try {
+        payload = JSON.parse(initResponseText);
+      } catch {
+        throw Object.assign(new Error('acestep_lm_initialization_invalid_json'), { status: 502 });
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+          payload.error || (payload.code !== undefined && Number(payload.code) !== 200)) {
         throw Object.assign(new Error('acestep_lm_initialization_failed'), { status: 502 });
       }
       const verified = await health();
@@ -429,6 +502,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
         signal: controller.signal,
         redirect: 'error',
         headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json',
           ...(lyricsApiKey ? { Authorization: 'Bearer ' + lyricsApiKey } : {})
         },
@@ -442,7 +516,18 @@ export function createHalDoMusicBridgeServer(options = {}) {
         })
       });
       if (!response.ok) throw new Error('lyrics_provider_http_' + response.status);
-      const data = await response.json();
+      const responseText = await readBoundedResponseText(
+        response,
+        MAX_UPSTREAM_JSON_RESPONSE_BYTES,
+        'lyrics_provider_response_too_large',
+        'lyrics_provider_response_stream_unavailable'
+      );
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw Object.assign(new Error('lyrics_provider_response_invalid_json'), { status: 502 });
+      }
       const lyrics = data?.choices?.[0]?.message?.content;
       if (typeof lyrics !== 'string' || !lyrics.trim()) throw new Error('lyrics_provider_empty_response');
       return { lyrics: lyrics.trim().slice(0, 30_000) };

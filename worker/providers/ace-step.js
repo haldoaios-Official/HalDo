@@ -10,6 +10,7 @@
  */
 
 const DEFAULT_MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+const DEFAULT_MAX_JSON_RESPONSE_BYTES = 512 * 1024;
 const DEFAULT_POLL_AFTER_MS = 2500;
 const MAX_PROMPT_CHARS = 8000;
 const MAX_LYRICS_CHARS = 30000;
@@ -370,22 +371,87 @@ function resolveProviderConfig(env, options = {}) {
       DEFAULT_MAX_AUDIO_BYTES,
       Number(options.maxAudioBytes || source.ACE_STEP_MAX_AUDIO_BYTES || DEFAULT_MAX_AUDIO_BYTES)
     )),
+    maxJsonResponseBytes: Math.max(1024, Math.min(
+      DEFAULT_MAX_JSON_RESPONSE_BYTES,
+      Number(options.maxJsonResponseBytes || DEFAULT_MAX_JSON_RESPONSE_BYTES)
+    )),
     fetchImpl: options.fetchImpl || globalThis.fetch
   };
 }
 
-async function parseProviderJson(response) {
+async function cancelResponseBody(response) {
+  try {
+    if (response && response.body && typeof response.body.cancel === "function") {
+      await response.body.cancel();
+    }
+  } catch {}
+}
+
+async function readBoundedProviderJsonText(response, maxBytes) {
+  const contentLengthHeader = response.headers && response.headers.get("content-length");
+  const contentLength = Number(contentLengthHeader);
+  if (contentLengthHeader !== null && contentLengthHeader !== undefined &&
+      Number.isFinite(contentLength) && contentLength > maxBytes) {
+    await cancelResponseBody(response);
+    throw aceError("ace_step_json_response_too_large");
+  }
+
+  if (!response.body || typeof response.body.getReader !== "function") {
+    await cancelResponseBody(response);
+    throw aceError("ace_step_json_response_stream_unavailable");
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      const chunk = part.value instanceof Uint8Array ? part.value : new Uint8Array(part.value);
+      size += chunk.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        throw aceError("ace_step_json_response_too_large");
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function parseProviderJson(response, maxBytes) {
   if (!response || !response.ok) {
+    await cancelResponseBody(response);
     throw aceError("ace_step_http_error", response && response.status);
   }
   const contentType = trimString(response.headers && response.headers.get("content-type"), 160).toLowerCase();
   if (!contentType.includes("application/json") && !contentType.includes("+json")) {
+    await cancelResponseBody(response);
     throw aceError("ace_step_json_content_type_invalid");
   }
   let body;
   try {
-    body = await response.json();
-  } catch {
+    const text = await readBoundedProviderJsonText(response, maxBytes);
+    body = JSON.parse(text);
+  } catch (error) {
+    if (error && (
+      error.code === "ace_step_json_response_too_large" ||
+      error.code === "ace_step_json_response_stream_unavailable" ||
+      error.code === "ace_step_request_aborted" ||
+      error.name === "AbortError"
+    )) {
+      throw error;
+    }
     throw aceError("ace_step_invalid_json");
   }
   if (!body || typeof body !== "object" || Number(body.code) !== 200 || body.error) {
@@ -459,6 +525,7 @@ async function boundedRead(response, maxBytes) {
     throw aceError("ace_step_audio_too_large");
   }
   if (!response.body || typeof response.body.getReader !== "function") {
+    await cancelResponseBody(response);
     throw aceError("ace_step_streaming_download_required");
   }
 
@@ -507,8 +574,11 @@ export function createAceStepProvider(env, options = {}) {
       },
       body: JSON.stringify(body)
     });
-    throwIfAborted(signal);
-    return parseProviderJson(response);
+    if (signal && signal.aborted) {
+      await cancelResponseBody(response);
+      throwIfAborted(signal);
+    }
+    return parseProviderJson(response, config.maxJsonResponseBytes);
   }
 
   async function submit(request, { signal } = {}) {
@@ -576,8 +646,14 @@ export function createAceStepProvider(env, options = {}) {
         "Accept": "audio/mpeg"
       }
     });
-    throwIfAborted(signal);
-    if (!response || !response.ok) throw aceError("ace_step_audio_download_failed", response && response.status);
+    if (signal && signal.aborted) {
+      await cancelResponseBody(response);
+      throwIfAborted(signal);
+    }
+    if (!response || !response.ok) {
+      await cancelResponseBody(response);
+      throw aceError("ace_step_audio_download_failed", response && response.status);
+    }
     const finalUrl = response.url ? new URL(response.url) : url;
     if (finalUrl.origin !== config.origin || finalUrl.pathname !== "/v1/audio") {
       try { if (response.body) await response.body.cancel(); } catch {}
@@ -612,5 +688,6 @@ export const ACE_STEP_PROVIDER_CONTRACT = Object.freeze({
   pendingStatus: 0,
   failedStatus: 2,
   maxAudioBytes: DEFAULT_MAX_AUDIO_BYTES,
+  maxJsonResponseBytes: DEFAULT_MAX_JSON_RESPONSE_BYTES,
   maxDurationSeconds: 600
 });

@@ -261,6 +261,144 @@ function mockFetch(handler) {
   assert.equal(mock.calls.length, 1);
 }
 
+// Submit and poll JSON are bounded before parsing. Both declared Content-Length
+// and actual streamed bytes enforce the same cap; non-streamable/error bodies are cancelled.
+{
+  const limit = 1024;
+  let declaredCancelled = false;
+  let declaredReaderCalls = 0;
+  let declaredJsonCalls = 0;
+  const declaredProvider = createAceStepProvider(validEnv, {
+    maxJsonResponseBytes: limit,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({
+        "content-type": "application/json",
+        "content-length": String(limit + 1)
+      }),
+      body: {
+        cancel: async () => { declaredCancelled = true; },
+        getReader: () => {
+          declaredReaderCalls += 1;
+          return { read: async () => ({ done: true }), cancel: async () => {}, releaseLock() {} };
+        }
+      },
+      json: async () => { declaredJsonCalls += 1; return { code: 200, data: { task_id: "unsafe" } }; }
+    })
+  });
+  await assert.rejects(
+    () => declaredProvider.submit({ prompt: "Bounded response", durationSeconds: 30 }),
+    error => error.code === "ace_step_json_response_too_large"
+  );
+  assert.equal(declaredCancelled, true);
+  assert.equal(declaredReaderCalls, 0);
+  assert.equal(declaredJsonCalls, 0);
+
+  let streamedReaderCancelled = false;
+  let streamedReadCalls = 0;
+  let streamedJsonCalls = 0;
+  const streamedProvider = createAceStepProvider(validEnv, {
+    maxJsonResponseBytes: limit,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: {
+        getReader: () => ({
+          read: async () => {
+            streamedReadCalls += 1;
+            return { done: false, value: new Uint8Array(limit + 1) };
+          },
+          cancel: async () => { streamedReaderCancelled = true; },
+          releaseLock() {}
+        })
+      },
+      json: async () => { streamedJsonCalls += 1; return { code: 200, data: { task_id: "unsafe" } }; }
+    })
+  });
+  await assert.rejects(
+    () => streamedProvider.submit({ prompt: "Bounded response", durationSeconds: 30 }),
+    error => error.code === "ace_step_json_response_too_large"
+  );
+  assert.equal(streamedReaderCancelled, true);
+  assert.equal(streamedReadCalls, 1);
+  assert.equal(streamedJsonCalls, 0);
+
+  let unstreamableCancelled = false;
+  let unstreamableJsonCalls = 0;
+  const unstreamableProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: { cancel: async () => { unstreamableCancelled = true; } },
+      json: async () => { unstreamableJsonCalls += 1; return { code: 200, data: { task_id: "unsafe" } }; }
+    })
+  });
+  await assert.rejects(
+    () => unstreamableProvider.submit({ prompt: "Streaming required", durationSeconds: 30 }),
+    error => error.code === "ace_step_json_response_stream_unavailable"
+  );
+  assert.equal(unstreamableCancelled, true);
+  assert.equal(unstreamableJsonCalls, 0);
+
+  let httpErrorCancelled = false;
+  const httpErrorProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: false,
+      status: 503,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: { cancel: async () => { httpErrorCancelled = true; } },
+      json: async () => { throw new Error("HTTP error body must not be parsed."); }
+    })
+  });
+  await assert.rejects(
+    () => httpErrorProvider.submit({ prompt: "Provider unavailable", durationSeconds: 30 }),
+    error => error.code === "ace_step_http_error" && error.status === 503
+  );
+  assert.equal(httpErrorCancelled, true);
+
+  let invalidMimeCancelled = false;
+  const invalidMimeProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "text/html" }),
+      body: { cancel: async () => { invalidMimeCancelled = true; } },
+      json: async () => { throw new Error("MIME-invalid body must not be parsed."); }
+    })
+  });
+  await assert.rejects(
+    () => invalidMimeProvider.submit({ prompt: "Wrong MIME", durationSeconds: 30 }),
+    error => error.code === "ace_step_json_content_type_invalid"
+  );
+  assert.equal(invalidMimeCancelled, true);
+
+  const abortedReadProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: {
+        getReader: () => ({
+          read: async () => {
+            const error = new Error("provider JSON stream aborted");
+            error.name = "AbortError";
+            throw error;
+          },
+          cancel: async () => {},
+          releaseLock() {}
+        })
+      }
+    })
+  });
+  await assert.rejects(
+    () => abortedReadProvider.submit({ prompt: "Abort while reading", durationSeconds: 30 }),
+    error => error.name === "AbortError"
+  );
+}
+
 // Polling distinguishes queued/running, failed and successful tasks. The API's
 // nested result JSON is parsed; only status 1 returns a validated same-origin URL.
 {
@@ -368,6 +506,69 @@ function mockFetch(handler) {
     }
   });
   await assert.rejects(() => externalUrl.download(ORIGIN + "/v1/audio?path=x"), /ace_step_audio_redirect_rejected/);
+
+  let failedBodyCancelled = false;
+  let failedBodyReaderCalls = 0;
+  const failedDownload = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: false,
+      status: 503,
+      headers: new Headers({ "content-type": "application/json" }),
+      body: {
+        cancel: async () => { failedBodyCancelled = true; },
+        getReader: () => {
+          failedBodyReaderCalls += 1;
+          throw new Error("HTTP error bodies must be cancelled, not consumed as audio.");
+        }
+      }
+    })
+  });
+  await assert.rejects(
+    () => failedDownload.download(ORIGIN + "/v1/audio?path=x"),
+    error => error.code === "ace_step_audio_download_failed" && error.status === 503
+  );
+  assert.equal(failedBodyCancelled, true);
+  assert.equal(failedBodyReaderCalls, 0);
+
+  let unstreamableBodyCancelled = false;
+  let unstreamableArrayBufferCalls = 0;
+  const unstreamableDownload = createAceStepProvider(validEnv, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "audio/mpeg" }),
+      body: { cancel: async () => { unstreamableBodyCancelled = true; } },
+      arrayBuffer: async () => {
+        unstreamableArrayBufferCalls += 1;
+        throw new Error("Unbounded buffering fallback must not be used.");
+      }
+    })
+  });
+  await assert.rejects(
+    () => unstreamableDownload.download(ORIGIN + "/v1/audio?path=x"),
+    /ace_step_streaming_download_required/
+  );
+  assert.equal(unstreamableBodyCancelled, true);
+  assert.equal(unstreamableArrayBufferCalls, 0);
+
+  const downloadAbort = new AbortController();
+  let abortedDownloadBodyCancelled = false;
+  const abortedDownloadProvider = createAceStepProvider(validEnv, {
+    fetchImpl: async () => {
+      downloadAbort.abort();
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "audio/mpeg" }),
+        body: { cancel: async () => { abortedDownloadBodyCancelled = true; } }
+      };
+    }
+  });
+  await assert.rejects(
+    () => abortedDownloadProvider.download(ORIGIN + "/v1/audio?path=x", { signal: downloadAbort.signal }),
+    error => error.name === "AbortError"
+  );
+  assert.equal(abortedDownloadBodyCancelled, true);
 }
 
 // Abort and invalid task references never trigger a provider call.
@@ -392,4 +593,5 @@ console.log("PASS Async polling handles running, failed and succeeded tasks, inc
 console.log("PASS Provider output references cannot redirect audio downloads to another origin.");
 console.log("PASS Audio download validates MIME type, file signature, byte limit and same-origin redirect boundaries.");
 console.log("PASS Abort signals and malformed job/task references prevent unnecessary provider requests.");
-console.log("HalDo ACE-Step provider adapter: 8/8 contract groups passed.");
+console.log("PASS ACE-Step submit/poll JSON uses a 512-KiB streamed response limit and cancels oversized, non-streamable, HTTP-error and invalid-MIME bodies.");
+console.log("HalDo ACE-Step provider adapter: 9/9 contract groups passed.");
