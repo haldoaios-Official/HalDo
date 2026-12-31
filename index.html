@@ -15405,7 +15405,7 @@ var css='<style>.h166{font:13px/1.5 system-ui,sans-serif}.h166 *{box-sizing:bord
 var household={
 id:'haushalt',title:'HalDo Haushaltsmanager Pro',icon:'🏠',key:'haldo_v166_household',
 open:function(){
-var id=uid();openWindow(this.icon+' '+this.title,id,720,700);
+var id=uid();openWindow(household.icon+' '+household.title,id,720,700);
 setTimeout(function(){var root=document.getElementById(id);if(!root)return;var filter='Alle';
 function read(){var x=H.Store.get(household.key,[]);return Array.isArray(x)?x:[];}
 function write(x){return H.Store.set(household.key,x)===true;}
@@ -15447,7 +15447,7 @@ draw();
 var converter={
 id:'datei-konverter',title:'HalDo Datei-Konverter Pro',icon:'🔄',
 open:function(){
-var id=uid();openWindow(this.icon+' '+this.title,id,760,700);
+var id=uid();openWindow(converter.icon+' '+converter.title,id,760,700);
 setTimeout(function(){var root=document.getElementById(id);if(!root)return;var source='',filename='datei.txt',output='',outName='konvertiert.txt';
 root.innerHTML=css+'<div class="h166"><div class="hero"><b style="font-size:18px">🔄 HalDo Datei-Konverter Pro</b><div class="muted">Lokale Text-, CSV- und JSON-Konvertierung direkt im Browser</div></div><div class="card"><label>Datei auswählen</label><input id="h166-con-file" type="file" accept=".txt,.csv,.json,text/plain,text/csv,application/json"><div class="row"><div><label>Zielformat</label><select id="h166-con-format"><option value="json">JSON</option><option value="csv">CSV</option><option value="txt">TXT</option></select></div><button id="h166-con-run" class="primary">Konvertieren</button><button id="h166-con-download">Ergebnis speichern</button></div><div id="h166-con-status" class="muted">Noch keine Datei geladen.</div></div><div class="card"><b>Vorschau Eingabe</b><pre id="h166-con-input" class="preview muted">Wähle eine Datei aus.</pre></div><div class="card"><b>Vorschau Ergebnis</b><pre id="h166-con-output" class="preview muted">Noch kein Ergebnis.</pre></div><p class="muted">Dateien werden ausschließlich lokal im Browser verarbeitet. Unterstützt werden einfache CSV-Tabellen und JSON-Arrays von Objekten. Keine PDF-, Office- oder Bildkonvertierung in dieser Version.</p></div>';
 var file=root.querySelector('#h166-con-file'),status=root.querySelector('#h166-con-status'),inputView=root.querySelector('#h166-con-input'),outputView=root.querySelector('#h166-con-output'),format=root.querySelector('#h166-con-format');
