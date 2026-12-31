@@ -2,22 +2,22 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
+    "commit": "c50404e33f2ceb7e87b6281df5a74d03f0058a48",
     "ref": "main",
-    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229"
+    "candidateBranch": "fix/media-studios-pr-catalog-trigger-20261231"
   },
-  "fileCount": 1079,
+  "fileCount": 1082,
   "statusCounts": {
-    "deployment-config": 2,
-    "repository-file": 7,
-    "quality-tooling": 158,
-    "repository-source": 175,
-    "standalone-entry": 23,
-    "documentation": 99,
     "asset-unverified": 554,
+    "backend-scaffold": 12,
+    "deployment-config": 2,
+    "documentation": 100,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "quality-tooling": 160,
+    "repository-file": 7,
+    "repository-source": 175,
+    "standalone-entry": 23
   },
   "entries": [
     {
@@ -208,6 +208,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 4391
+    },
+    {
+      "path": ".github/workflows/validate-stable-pr-gate.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 2018
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
@@ -1020,6 +1027,13 @@
       "area": "HalDo Datenschutz und Speicher-Audit",
       "status": "documentation",
       "size": 6151
+    },
+    {
+      "path": "docs/HALDO_STABLE_PR_GATE.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 2797
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -7047,6 +7061,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8988
+    },
+    {
+      "path": "scripts/test-stable-pr-gate.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 12487
     },
     {
       "path": "scripts/test-system-center-main.mjs",
