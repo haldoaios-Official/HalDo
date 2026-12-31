@@ -82,6 +82,17 @@ on:
       - 'scripts/test-personal-productivity-apps.mjs'
       - 'scripts/test-world-clock-browser.mjs'
       - 'README.md'
+      - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-system-center-main.mjs'
+      - 'scripts/test-safe-math-engine.mjs'
+      - 'scripts/test-code-editor-sandbox.mjs'
+      - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
+      - 'scripts/test-ai-memory-storage-browser.mjs'
+      - 'app-acceptance-evidence.json'
+      - 'docs/HALDO_AZ_ID_TRIAGE.md'
+      - 'haldo-az-id-triage.json'
+      - 'scripts/test-app-acceptance-gate.mjs'
+      - 'scripts/test-app-triage.mjs'
       - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
     branches: [main]
