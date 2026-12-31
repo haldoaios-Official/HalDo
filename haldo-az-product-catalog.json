@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-29",
+  "lastUpdated": "2026-12-31",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -12,8 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
-    "indexBlobSha": "b4f5df9449b62ba94f92f997323458b808899508",
+    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
+    "indexBlobSha": "7560441ea4edeaa53775b6c260ef591d797536ec",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -33,11 +33,11 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "fc5acede9ab2bbc91f80cec905965e2b503f0b27"
+        "blobSha": "628edb92c972651f5d5d441f07223421abdbb948"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "3dd089caa8910914c9b6ca3057f9e1e10bab7246"
+        "blobSha": "f7ea2876b54a0090ee8b211932cf95f482ffdd4b"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -57,11 +57,9 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "7b498e9cbee538305dcb03c6e648a1ea804b43c2"
+        "blobSha": "25595eed3c863a7bd8fc82b9a5ee0da7546fc0a0"
       }
-    },
-    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229",
-    "baseCommit": "ee7c6d605113968534e10f698919ef219bd781f4"
+    }
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
