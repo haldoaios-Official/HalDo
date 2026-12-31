@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
+    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "feat/haldo-stable-pr-gate-main-20261231"
+    "candidateBranch": "docs/refresh-a-z-current-main-after-stable-gate-20261231"
   },
   "fileCount": 1082,
   "statusCounts": {
@@ -830,14 +830,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22917
+      "size": 22912
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 71804
+      "size": 71870
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1271,14 +1271,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26558
+      "size": 26485
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 98934
+      "size": 98799
     },
     {
       "path": "haldo-clone.html",
