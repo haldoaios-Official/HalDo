@@ -18,7 +18,6 @@ on:
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-app-acceptance-gate.mjs'
       - 'scripts/test-app-triage.mjs'
-      - 'scripts/test-system-center-main.mjs'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'app-acceptance-evidence.json'
