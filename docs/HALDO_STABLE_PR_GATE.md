@@ -11,7 +11,8 @@ Der Stable PR Gate liefert einen einzigen, gleichbleibenden GitHub-Status für P
 3. A–Z-Triage-Einträge bleiben quellenbasiert.
 4. Geänderte JavaScript-/JSON-Dateien bestehen Syntax- bzw. JSON-Parsing-Prüfungen.
 5. Bestehende pfad-gefilterte Workflows werden anhand der **Basisversion** ihrer Trigger und des echten PR-Diffs ausgewählt. Der Gate wartet auf genau diese Workflow-Läufe und akzeptiert sie nur mit erfolgreichem Abschluss.
-6. YAML-Konfigurationen werden geparst. Push-Pfade müssen auch im PR-Filter enthalten sein; dokumentierte, reine Willkommensplan-Dokumentationspfade bleiben als explizite Ausnahme notiert.
+6. YAML-Konfigurationen werden geparst. Push- und PR-Pfadfilter werden in beide Richtungen abgeglichen; dokumentierte, reine Willkommensplan-Dokumentationspfade bleiben als explizite Ausnahme notiert.
+7. Der Gate wartet bis zu 50 Minuten auf erwartete Spezialworkflow-Läufe. Der Job hat 60 Minuten Gesamtzeit für Setup, Polling und Abschluss. Läuft ein erforderlicher Spezialworkflow innerhalb des Zeitbudgets nicht erfolgreich durch, schlägt der Gate fehl (fail-closed), statt einen Erfolg vorzutäuschen.
 
 ## Sicherheitsgrenzen
 
