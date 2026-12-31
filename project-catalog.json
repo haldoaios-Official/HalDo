@@ -3,7 +3,8 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
-    "ref": "main"
+    "ref": "main",
+    "candidateBranch": "feat/haldo-stable-pr-gate-main-20261231"
   },
   "fileCount": 1082,
   "statusCounts": {
