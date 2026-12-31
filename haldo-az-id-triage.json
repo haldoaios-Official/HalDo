@@ -2,9 +2,8 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
-    "file": "index.html",
-    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229"
+    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
+    "file": "index.html"
   },
   "scope": "34 current category IDs remain absent from the 100-ID live Registry in the 119-ID static A-Z map. Four historic developer records (Code Editor, Terminal, Debugger and the former DevTools menu) remain consolidated under the single canonical devtools Workbench. The former backup plan is resolved as a compatibility alias to the existing backup-recovery app; Fitness, Trip Planner and Packing remain canonical live modules.",
   "records": [
