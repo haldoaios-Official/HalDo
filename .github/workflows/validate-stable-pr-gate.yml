@@ -1,0 +1,58 @@
+name: HalDo Stable PR Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: haldo-stable-pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  stable-pr-gate:
+    name: Stable PR Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Install pinned workflow audit dependencies
+        run: npm install --no-save --package-lock=false --ignore-scripts yaml@2.9.1 minimatch@11.0.31
+
+      - name: Validate index document structure and script placement
+        run: node scripts/test-index-shell-structure.mjs
+
+      - name: Validate Registry counts and active app routes
+        run: node scripts/test-app-inventory-audit.mjs
+
+      - name: Validate app-specific acceptance evidence and fail-closed gates
+        run: node scripts/test-app-acceptance-gate.mjs
+
+      - name: Validate source-backed A-Z triage
+        run: node scripts/test-app-triage.mjs
+
+      - name: Validate changed source files and aggregate scoped workflow results
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/test-stable-pr-gate.mjs
