@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c50404e33f2ceb7e87b6281df5a74d03f0058a48",
+    "commit": "d696ddb63de896e2d6dd537a2ee38673b5c25328",
     "ref": "main"
   },
   "fileCount": 1079,
@@ -206,7 +206,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4391
+      "size": 4345
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
