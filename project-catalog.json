@@ -2,9 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ee7c6d605113968534e10f698919ef219bd781f4",
-    "ref": "main",
-    "candidateBranch": "chore/consolidate-legacy-backup-alias-20261229"
+    "commit": "c50404e33f2ceb7e87b6281df5a74d03f0058a48",
+    "ref": "main"
   },
   "fileCount": 1079,
   "statusCounts": {
@@ -1957,7 +1956,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1120899
+      "size": 1120919
     },
     {
       "path": "init.js",
@@ -7025,7 +7024,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 19632
+      "size": 20251
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
