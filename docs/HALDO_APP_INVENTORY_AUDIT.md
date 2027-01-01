@@ -1,5 +1,18 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
+## Alias-Konsolidierungskandidat – 01.01.2027
+
+Prüfbranch: `fix/consolidate-stats-workout-aliases-20270101`, gestapelt auf den AppBrowser-Bereinigungskandidaten PR #431. Diese Registry-Änderung ist **noch nicht in main**.
+
+- Zwei nachweislich doppelte Registry-IDs werden zusammengeführt: `stats2` → `stats` (beide öffneten `H.Stats.open()`) und `workout` → `fitness` (beide öffneten `H.Fitness.open()`).
+- Entfernt werden ausschließlich die zwei parallelen Registry-Kacheln und die dazugehörigen A–Z-Platzierungen. `stats` bleibt in I; `fitness` bleibt als kanonisches Modul in D.
+- Die alten Routen `stats2` und `workout` bleiben im zentralen Dispatcher erhalten. Das System Center führt sie weiterhin als Modul-Aliase; die historischen Wünsche bleiben im ursprünglichen 75er-Kernkatalog sichtbar.
+- Kandidatenzählung: 70 Basis-IDs + 28 dynamische IDs = **98 Runtime-Apps**; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = **132 eindeutige A–Z-IDs**; 34 offene benannte Pläne und 243 unbenannte Sollplätze.
+- Keine App-Funktion, keine Fitness-/Statistikdaten und keine Legacy-Speicherschlüssel werden gelöscht. Die neun Freigabe-Gates je teilweise geprüfter App bleiben unverändert.
+
+Der Kandidat braucht eigene Inventar-, A–Z-, Desktop-/Mobil- und Stable-Gate-Prüfungen auf seinem exakten PR-Head. Diese Zahlen sind kein Nachweis einer App-Vollfreigabe.
+
+
 ## Main-Basis und A–Z-Konsolidierungskandidat – 29.12.2026
 
 Die bisherige Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` bleibt bis zum PR-Merge bei 100 Registry-Apps und 135 A–Z-Zuordnungen. Der Kandidat schlägt die Entfernung eines nicht registrierten Backup-Duplikatplatzes, die Rückwärtsroute `backup` → `backup-recovery` und das Löschen der nicht geladenen Altdatei `backup.js` vor. Die geänderten Katalogzahlen 119 / 134 / 34 / 241 und 1.079 Project-Explorer-Einträge gelten zunächst nur für diesen Kandidaten.
