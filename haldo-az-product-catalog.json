@@ -25,7 +25,7 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "4bdad3d874745ef86ca309284627d85fb0a70f4b"
+        "blobSha": "9be964a34ef481337506bfe6fc429f9c05e64577"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
