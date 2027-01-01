@@ -37,6 +37,16 @@ function json(status, value) {
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
+assert.equal = (actual, expected, message) => {
+  if (!Object.is(actual, expected)) {
+    throw new Error(message || "assert_equal_failed");
+  }
+};
+assert.deepEqual = (actual, expected, message) => {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(message || "assert_deep_equal_failed");
+  }
+};
 
 function bytesOf(value) {
   if (value instanceof Uint8Array) return value;
