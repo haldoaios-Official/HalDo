@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
+    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "feat/haldo-stable-pr-gate-main-20261231"
+    "candidateBranch": "fix/remove-legacy-app-browser-v2-20270101"
   },
   "fileCount": 1082,
   "statusCounts": {
@@ -816,7 +816,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 88148
+      "size": 88340
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1971,7 +1971,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1120919
+      "size": 1112222
     },
     {
       "path": "init.js",
@@ -6570,7 +6570,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22681
+      "size": 23136
     },
     {
       "path": "scripts/test-app-triage.mjs",
