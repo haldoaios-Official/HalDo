@@ -54,7 +54,7 @@ assert.ok(anatomy.includes('async function loadHumanAtlasCoverage()'), 'The anat
 assert.ok(anatomy.includes('data-human-atlas-coverage'), 'The live source-coverage matrix must be reachable through the visible workspace UI.');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:ensureThreeRuntime151};'), 'Arztbuch, dedicated app and shared Three.js runtime entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
-assert.ok(html.includes("['Farbige Anatomie Pro Max','🧬']"), 'App tile must use the requested product name');
+assert.ok(html.includes('<strong>Farbige Anatomie Pro Max Professionell</strong>'), 'Pinned app tile must use the current canonical product name');
 assert.ok(html.includes("{id:'anatomy', n:'Farbige Anatomie Pro Max Professionell', i:'🧬'}"), 'Dedicated 3D Anatomy must be registered as a live app');
 assert.ok(html.includes('Dein gemeinsamer HalDo 3D-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi'), 'The single Anatomy welcome must describe the combined product workspace and its source-separated 3D modes.');
 assert.ok(html.includes('15 männlichen Quellsystemen und 17 weiblichen Basisgruppen'), 'The Anatomy welcome must mention the verified Human-Atlas profile scopes.');
