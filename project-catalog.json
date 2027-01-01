@@ -6,7 +6,7 @@
     "ref": "main",
     "candidateBranch": "integration/all-four-verified-prs-20270101"
   },
-  "fileCount": 1113,
+  "fileCount": 1114,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -17,7 +17,7 @@
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 21
+    "backend-scaffold": 22
   },
   "entries": [
     {
@@ -928,7 +928,7 @@
       "type": "Dokumentation",
       "area": "Account Identity und Sicherheit",
       "status": "documentation",
-      "size": 12340
+      "size": 13037
     },
     {
       "path": "docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md",
@@ -6444,7 +6444,7 @@
       "type": "Local D1-Integrationstest Worker",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21572
+      "size": 34848
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6815,7 +6815,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33641
+      "size": 36306
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6976,14 +6976,14 @@
       "type": "Node.js D1-Integrationstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5634
+      "size": 6725
     },
     {
       "path": "scripts/test-identity-route-contract.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4693
+      "size": 6328
     },
     {
       "path": "scripts/test-identity-schema.py",
@@ -7742,11 +7742,18 @@
       "size": 11636
     },
     {
+      "path": "worker/identity-api.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 18255
+    },
+    {
       "path": "worker/index.js",
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 24147
+      "size": 24629
     },
     {
       "path": "worker/media-generation-queue-consumer.js",

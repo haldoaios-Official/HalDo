@@ -1,8 +1,9 @@
 /*
  * Local-only D1 integration fixture for HalDo identity primitives.
  * Diagnostic output includes result flags and counts only, never raw bearer data.
- * This module is used only by the Wrangler test runner; it is not imported
- * by worker/index.js and does not add a production API route.
+ * This module is used only by the Wrangler test runner. It imports the
+ * Worker to exercise feature-gated HTTP routes against local D1 and a fake
+ * mail binding; it is never imported by the production Worker.
  */
 import {
   consumeAuthRateLimit,
@@ -13,6 +14,7 @@ import {
   EMAIL_VERIFICATION_POLICY
 } from "../worker/email-verification.mjs";
 import { createSessionIssuer } from "../worker/session-issuer.mjs";
+import haldoWorker from "../worker/index.js";
 
 const RATE_LIMIT_TEST_SECRET =
   "haldo-local-d1-integration-only-secret-with-at-least-256-bits";
@@ -483,6 +485,285 @@ async function runEmailAndSessionContract(DB, suffix) {
   };
 }
 
+
+async function runIdentityHttpContract(DB, suffix) {
+  const deliveryMessages = [];
+  const deliveryToken = "haldo-local-email-delivery-token-not-for-production-2027";
+  let d1Calls = 0;
+  const tracedDB = {
+    prepare(sql) {
+      d1Calls += 1;
+      return DB.prepare(sql);
+    },
+    batch(statements) {
+      d1Calls += 1;
+      return DB.batch(statements);
+    }
+  };
+  const runtimeEnv = {
+    DB: tracedDB,
+    HALDO_IDENTITY_ENABLED: "true",
+    HALDO_AUTH_RATE_LIMIT_SECRET: RATE_LIMIT_TEST_SECRET,
+    HALDO_IDENTITY_DESTINATION_HASH_KEY: DESTINATION_HASH_TEST_KEY,
+    IDENTITY_EMAIL_DELIVERY_TOKEN: deliveryToken,
+    IDENTITY_EMAIL_DELIVERY: {
+      async fetch(request) {
+        assert(request.method === "POST", "email delivery must use POST");
+        assert(request.url === "https://identity-email-delivery.internal/v1/verification",
+          "email delivery must use the dedicated internal endpoint");
+        assert(request.headers.get("Authorization") === "Bearer " + deliveryToken,
+          "email delivery must authenticate with its server-side binding secret");
+        const message = await request.json();
+        assert(typeof message.email === "string" &&
+          /^[A-Za-z0-9_-]{43}$/.test(message.token),
+          "mail adapter must receive a normalized destination and opaque verification token");
+        deliveryMessages.push(message);
+        return new Response(null, {
+          status: message.email.includes("mail-failure-") ? 503 : 202
+        });
+      }
+    }
+  };
+
+  async function call(path, payload, options = {}) {
+    const headers = {
+      "Content-Type": options.contentType || "application/json",
+      "CF-Connecting-IP": options.ip || "192.0.2.44"
+    };
+    if (options.origin !== null) headers.Origin = options.origin || "https://haldo-identity-test.example";
+    const request = new Request(
+      "https://haldo-identity-test.example/api/haldo/account/v1" + path,
+      {
+        method: options.method || "POST",
+        headers,
+        body: options.rawBody !== undefined
+          ? options.rawBody
+          : payload === undefined ? undefined : JSON.stringify(payload)
+      }
+    );
+    return {
+      request,
+      response: await haldoWorker.fetch(request, options.env || runtimeEnv)
+    };
+  }
+
+  const envWithoutDelivery = { ...runtimeEnv };
+  delete envWithoutDelivery.IDENTITY_EMAIL_DELIVERY;
+  delete envWithoutDelivery.IDENTITY_EMAIL_DELIVERY_TOKEN;
+  const noDeliveryEmail = "no-delivery-" + suffix + "@example.test";
+  const noDelivery = await call("/register", {
+    email: noDeliveryEmail,
+    displayName: "Delivery Not Configured",
+    password: "HalDo local identity route password 2027!"
+  }, { env: envWithoutDelivery });
+  assert.equal(noDelivery.response.status, 503,
+    "registration must fail closed when no internal mail delivery binding exists");
+  assert.deepEqual(await noDelivery.response.json(), {
+    ok: false, code: "identity_delivery_not_configured"
+  });
+  const noDeliveryUser = await DB.prepare(
+    "SELECT user_id FROM users WHERE email_normalized = ?"
+  ).bind(noDeliveryEmail).first();
+  assert.equal(noDeliveryUser, null,
+    "missing email delivery configuration must not create a pending account");
+  assert.equal(deliveryMessages.length, 0,
+    "missing email delivery configuration must not invoke a delivery adapter");
+
+  const shortPasswordEmail = "short-password-" + suffix + "@example.test";
+  const shortPassword = await call("/register", {
+    email: shortPasswordEmail, displayName: "Short Password", password: "too-short"
+  });
+  assert.equal(shortPassword.response.status, 400,
+    "registration must reject passwords shorter than 12 UTF-8 bytes");
+  const shortPasswordUser = await DB.prepare(
+    "SELECT user_id FROM users WHERE email_normalized = ?"
+  ).bind(shortPasswordEmail).first();
+  assert.equal(shortPasswordUser, null,
+    "short passwords must not create pending accounts");
+
+  const email = "identity-route-" + suffix + "@example.test";
+  const password = "HalDo local identity route password 2027!";
+  const registration = await call("/register", {
+    email: "  " + email.toUpperCase() + "  ",
+    displayName: "Identity Route Test",
+    password
+  });
+  assert.equal(registration.response.status, 202,
+    "registration must return the generic verification response");
+  assert.deepEqual(await registration.response.json(), {
+    ok: true, code: "verification_if_eligible"
+  });
+  assert.equal(deliveryMessages.length, 1, "new pending accounts should enqueue one verification delivery");
+  assert.equal(deliveryMessages[0].email, email, "email addresses must be normalized before storage and delivery");
+
+  const pending = await DB.prepare(
+    "SELECT user_id, account_status, email_verified_at_ms FROM users WHERE email_normalized = ?"
+  ).bind(email).first();
+  const credential = await DB.prepare(
+    "SELECT password_hash, password_hash_scheme, password_hash_version " +
+    "FROM user_credentials WHERE user_id = ?"
+  ).bind(pending?.user_id).first();
+  assert(pending?.user_id && pending.account_status === "pending" &&
+    pending.email_verified_at_ms == null,
+    "registration must create a pending account without verifying it");
+  assert(credential?.password_hash_scheme === "argon2id" &&
+    Number(credential.password_hash_version) === 1 &&
+    typeof credential.password_hash === "string" && !credential.password_hash.includes(password),
+    "registration must store only the managed Argon2id credential hash");
+  const pendingTenant = await DB.prepare(
+    "SELECT COUNT(*) AS count FROM tenants WHERE owner_user_id = ?"
+  ).bind(pending.user_id).first();
+  const pendingSessions = await DB.prepare(
+    "SELECT COUNT(*) AS count FROM sessions WHERE user_id = ?"
+  ).bind(pending.user_id).first();
+  assert(Number(pendingTenant?.count) === 0 && Number(pendingSessions?.count) === 0,
+    "pending registration must not create an active tenant or session");
+
+  const duplicate = await call("/register", { email, displayName: "Duplicate Attempt", password });
+  assert.equal(duplicate.response.status, 202);
+  assert.deepEqual(await duplicate.response.json(), {
+    ok: true, code: "verification_if_eligible"
+  });
+  assert.equal(deliveryMessages.length, 1,
+    "duplicate registration must not create another account or send another verification mail");
+  const duplicateCount = await DB.prepare(
+    "SELECT COUNT(*) AS count FROM users WHERE email_normalized = ?"
+  ).bind(email).first();
+  assert.equal(Number(duplicateCount?.count), 1);
+
+  const cooldownResend = await call("/email/resend", { email });
+  assert.equal(cooldownResend.response.status, 202);
+  assert.deepEqual(await cooldownResend.response.json(), {
+    ok: true, code: "verification_if_eligible"
+  });
+  assert.equal(deliveryMessages.length, 1,
+    "resend cooldown must suppress a second challenge and mail delivery");
+
+  const token = deliveryMessages[0].token;
+  const verification = await call("/email/verify", { token });
+  assert.equal(verification.response.status, 200);
+  assert.deepEqual(await verification.response.json(), {
+    ok: true, code: "email_verified"
+  });
+  const activated = await DB.prepare(
+    "SELECT account_status, email_verified_at_ms FROM users WHERE user_id = ?"
+  ).bind(pending.user_id).first();
+  const tenant = await DB.prepare(
+    "SELECT t.tenant_id, t.tenant_status, m.member_role, m.membership_status " +
+    "FROM tenants AS t INNER JOIN tenant_memberships AS m ON m.tenant_id = t.tenant_id " +
+    "WHERE t.owner_user_id = ? AND t.tenant_type = 'personal'"
+  ).bind(pending.user_id).first();
+  assert(activated?.account_status === "active" && activated.email_verified_at_ms != null,
+    "email verification must activate the pending account");
+  assert(tenant?.tenant_id && tenant.tenant_status === "active" &&
+    tenant.member_role === "owner" && tenant.membership_status === "active",
+    "email verification must create the personal tenant and active owner membership");
+
+  const replay = await call("/email/verify", { token });
+  assert.equal(replay.response.status, 400,
+    "a consumed one-time verification token must be rejected on replay");
+  assert.deepEqual(await replay.response.json(), {
+    ok: false, code: "verification_rejected"
+  });
+
+  const login = await call("/login", {
+    email, password, deviceLabel: "Local identity API test"
+  });
+  assert.equal(login.response.status, 200, "verified account must be able to log in");
+  assert.deepEqual(await login.response.json(), {
+    ok: true, code: "authenticated"
+  });
+  const cookieParts = typeof login.response.headers.getSetCookie === "function"
+    ? login.response.headers.getSetCookie()
+    : (login.response.headers.get("set-cookie") || "")
+      .split(/,\s*(?=__Host-haldo_)/).filter(Boolean);
+  assert.equal(cookieParts.length, 2, "login must set both the HttpOnly session cookie and readable CSRF cookie");
+  const sessionMatch = cookieParts.find(value => value.startsWith("__Host-haldo_session="))?.match(
+    /^__Host-haldo_session=([A-Za-z0-9_-]{43}); Path=\/; Max-Age=43200; Secure; HttpOnly; SameSite=Lax$/
+  );
+  const csrfMatch = cookieParts.find(value => value.startsWith("__Host-haldo_csrf="))?.match(
+    /^__Host-haldo_csrf=([A-Za-z0-9_-]{43}); Path=\/; Max-Age=43200; Secure; SameSite=Lax$/
+  );
+  assert(sessionMatch && csrfMatch, "login cookies must retain the documented __Host- attributes");
+  const storedSession = await DB.prepare(
+    "SELECT session_token_hash, csrf_token_hash FROM sessions WHERE user_id = ?"
+  ).bind(pending.user_id).first();
+  assert(storedSession &&
+    equalBytes(storedSession.session_token_hash, await sha256(sessionMatch[1])) &&
+    equalBytes(storedSession.csrf_token_hash, await sha256(csrfMatch[1])),
+    "D1 must store only SHA-256 hashes of the issued session and CSRF tokens");
+  const loginJson = await login.response.clone().json();
+  assert(!JSON.stringify(loginJson).includes(sessionMatch[1]) &&
+    !JSON.stringify(loginJson).includes(csrfMatch[1]),
+    "login response JSON must never expose bearer tokens");
+
+  const wrongPassword = await call("/login", { email, password: password + "!" });
+  const unknownAccount = await call("/login", {
+    email: "unknown-" + suffix + "@example.test", password
+  });
+  assert.equal(wrongPassword.response.status, 401);
+  assert.equal(unknownAccount.response.status, 401);
+  assert.deepEqual(await wrongPassword.response.json(), GENERIC_AUTH_REJECTION_FOR_TEST);
+  assert.deepEqual(await unknownAccount.response.json(), GENERIC_AUTH_REJECTION_FOR_TEST);
+
+  const failedMailEmail = "mail-failure-" + suffix + "@example.test";
+  const failedMail = await call("/register", {
+    email: failedMailEmail, displayName: "Delivery Failure", password
+  });
+  assert.equal(failedMail.response.status, 202,
+    "mail-provider failure must not disclose account eligibility or claim confirmed delivery");
+  assert.deepEqual(await failedMail.response.json(), {
+    ok: true, code: "verification_if_eligible"
+  });
+  const failedMailUser = await DB.prepare(
+    "SELECT user_id, account_status FROM users WHERE email_normalized = ?"
+  ).bind(failedMailEmail).first();
+  assert(failedMailUser?.user_id && failedMailUser.account_status === "pending",
+    "delivery failure must leave the account pending and recoverable by a later resend");
+  const pendingLogin = await call("/login", { email: failedMailEmail, password });
+  assert.equal(pendingLogin.response.status, 401,
+    "a pending account must not receive a session even when the mail service fails");
+
+  const beforeOversized = d1Calls;
+  const oversized = await call("/register", undefined, {
+    rawBody: "{" + "x".repeat(9 * 1024) + "}"
+  });
+  assert.equal(oversized.response.status, 413,
+    "streamed request bodies above 8 KiB must be rejected");
+  assert.equal(d1Calls, beforeOversized,
+    "oversized registration bodies must be rejected before any D1 operation");
+
+  const beforeForeign = d1Calls;
+  const foreign = await call("/register", {
+    email: "foreign-" + suffix + "@example.test", password
+  }, { origin: "https://attacker.example" });
+  assert.equal(foreign.response.status, 403);
+  assert.equal(foreign.request.bodyUsed, false,
+    "cross-origin requests must be rejected before consuming credentials");
+  assert.equal(d1Calls, beforeForeign,
+    "cross-origin requests must be rejected before any D1 operation");
+
+  return {
+    registrationCreatesPendingHashOnlyAccount: true,
+    shortPasswordRejectedBeforeAccountCreation: true,
+    duplicateRegistrationDoesNotCreateSecondAccount: true,
+    registrationDeliveryAndResendCooldownVerified: true,
+    missingDeliveryBindingFailsBeforeAccountCreation: true,
+    verificationActivatesAndCreatesPersonalTenant: true,
+    verificationReplayRejected: true,
+    loginIssuesSessionAndCsrfCookiesAsHashes: true,
+    wrongAndUnknownAccountLoginUseGenericRejection: true,
+    deliveryFailureRemainsPendingAndGeneric: true,
+    oversizedBodyRejectedBeforeD1: true,
+    foreignOriginRejectedBeforeBodyAndD1: true
+  };
+}
+
+const GENERIC_AUTH_REJECTION_FOR_TEST = {
+  ok: false,
+  code: "authentication_rejected"
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -513,7 +794,8 @@ export default {
       const suffix = crypto.randomUUID().replace(/-/g, "");
       const rateLimit = await runRateLimitContract(env.DB, suffix);
       const identity = await runEmailAndSessionContract(env.DB, suffix);
-      return json(200, { ok: true, rateLimit, identity });
+      const identityRoutes = await runIdentityHttpContract(env.DB, suffix);
+      return json(200, { ok: true, rateLimit, identity, identityRoutes });
     } catch (error) {
       return json(500, {
         ok: false,

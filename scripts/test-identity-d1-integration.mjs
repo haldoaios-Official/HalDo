@@ -139,12 +139,29 @@ try {
     sessionCookiePolicyVerified: true,
     challengeSchemaHasNoRawEmailOrToken: true
   });
+  assert.deepEqual(result.identityRoutes, {
+    registrationCreatesPendingHashOnlyAccount: true,
+    shortPasswordRejectedBeforeAccountCreation: true,
+    duplicateRegistrationDoesNotCreateSecondAccount: true,
+    registrationDeliveryAndResendCooldownVerified: true,
+    missingDeliveryBindingFailsBeforeAccountCreation: true,
+    verificationActivatesAndCreatesPersonalTenant: true,
+    verificationReplayRejected: true,
+    loginIssuesSessionAndCsrfCookiesAsHashes: true,
+    wrongAndUnknownAccountLoginUseGenericRejection: true,
+    deliveryFailureRemainsPendingAndGeneric: true,
+    oversizedBodyRejectedBeforeD1: true,
+    foreignOriginRejectedBeforeBodyAndD1: true
+  });
 
   console.log("PASS local Wrangler D1 applies the repository migrations without remote database access.");
   console.log("PASS concurrent fixed-window rate-limit burst: exactly 5/20 allowed; lockout lasts to the boundary.");
   console.log("PASS concurrent email verification: exactly one success; replay and expiry are rejected.");
   console.log("PASS personal tenant, active owner membership, duplicate prevention, rollback and retry.");
   console.log("PASS sessions are denied before verification and stored only as token hashes after activation.");
+  console.log("PASS gated register, email verify/resend and login routes against local D1 and a fake mail binding.");
+  console.log("PASS pending/duplicate registration, delivery failure, resend cooldown and one-time verification.");
+  console.log("PASS login cookie/CSRF hashes, dummy-verify rejection and bounded/origin-protected requests.");
   console.log("PASS identity D1 integration completed against the real local D1 binding.");
 } finally {
   if (child?.pid && child.exitCode === null) {

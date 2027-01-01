@@ -1,7 +1,7 @@
 # HalDo Account Identity – Route- und Datenflussvertrag
 
 **Stand:** 01.01.2027  
-**Status:** Spezifikation / Integrationsvorbereitung. Noch keine neuen Auth-Routen aktiviert.  
+**Status:** Gatede Implementierung für Registrierung, Verifikation, Resend und Login in PR #428. Standardmäßig deaktiviert; keine Produktionsbindungen oder Aktivierungswerte gesetzt.  
 **Basis:** PR #428, Commit `76177f7974a8f55ad546fc0e91a7d3be293d99d7`
 
 ## 1. Zweck und Sicherheitsgrenze
@@ -16,7 +16,7 @@ Bereits vorhanden und lokal getestet sind:
 - Session-Ausgabe in `worker/session-issuer.mjs`.
 - D1-Schema und lokale Wrangler-D1-Integrationstests.
 
-**Diese Module sind noch nicht zu Registrierung und Login verdrahtet.** Die öffentlichen Account-Routen für Registrierung, Login, Verifikation und Wiederherstellung bleiben derzeit absichtlich nicht vorhanden (404); sie dürfen weder D1 lesen noch schreiben oder Cookies setzen. Die bestehende Session-Abmeldung und Tenant-Leseprüfung bleiben unverändert.
+Die vorhandenen Primitiven sind jetzt über `worker/identity-api.mjs` mit Registrierung, E-Mail-Verifikation, Resend und Login verbunden. Der Worker leitet diese Routen jedoch nur weiter, wenn `HALDO_IDENTITY_ENABLED` exakt auf `"true"` gesetzt ist. In der Repository-Konfiguration ist dieser Schalter nicht gesetzt; deshalb bleiben die Routen im veröffentlichten Worker standardmäßig 404 und lesen weder Body noch D1. Fehlende Geheimnisse oder Service-Bindings führen bei ausdrücklich aktivierter Test-/Staging-Konfiguration zu 503, niemals zu einem Scheinerfolg. Die bestehende Session-Abmeldung und Tenant-Leseprüfung bleiben unverändert.
 
 ## 2. Kanonischer Route-Vertrag
 
@@ -24,10 +24,10 @@ Basis: `/api/haldo/account/v1`
 
 | Methode | Route | Zielverhalten | Aktueller Stand |
 |---|---|---|---|
-| POST | `/register` | Pending-Konto und Passwort-Hash anlegen; E-Mail-Verifikation anstoßen | Nicht implementiert; 404 |
-| POST | `/email/verify` | Einmal-Token prüfen, Konto aktivieren und persönlichen Tenant sicherstellen | Nicht implementiert; 404 |
-| POST | `/email/resend` | Für bestehendes Pending-Konto eine neue Challenge innerhalb des Cooldowns anfordern | Nicht implementiert; 404 |
-| POST | `/login` | Passwort prüfen und erst danach Session ausgeben | Nicht implementiert; 404 |
+| POST | `/register` | Pending-Konto und Passwort-Hash anlegen; E-Mail-Verifikation anstoßen | Implementiert, aber standardmäßig deaktiviert; ohne Flag 404 |
+| POST | `/email/verify` | Einmal-Token prüfen, Konto aktivieren und persönlichen Tenant sicherstellen | Implementiert, aber standardmäßig deaktiviert; ohne Flag 404 |
+| POST | `/email/resend` | Für bestehendes Pending-Konto eine neue Challenge innerhalb des Cooldowns anfordern | Implementiert, aber standardmäßig deaktiviert; ohne Flag 404 |
+| POST | `/login` | Passwort prüfen und erst danach Session ausgeben | Implementiert, aber standardmäßig deaktiviert; ohne Flag 404 |
 | POST | `/session/logout` | Aktuelle Session nach Origin- und CSRF-Prüfung widerrufen | Vorhanden |
 | GET | `/tenants/{tenantId}` | Nur aktive Mitgliedschaft des angemeldeten Benutzers lesen | Vorhanden |
 
@@ -40,7 +40,7 @@ Jede neue zustandsändernde Browserroute muss in dieser Reihenfolge arbeiten:
 1. Exakten `Origin` gegen `url.origin` prüfen; fehlender oder fremder Origin wird vor Body-Verarbeitung und vor D1-Zugriff abgewiesen.
 2. Methode und `Content-Type: application/json` prüfen.
 3. JSON-Body über einen begrenzten Stream lesen (maximal 8 KiB); `Content-Length` allein ist keine Größenkontrolle. Unbekannte Felder und ungültige Datentypen ablehnen.
-4. Feature- und Binding-Konfiguration prüfen. Bei fehlender Konfiguration keinerlei Benutzer-, Challenge- oder Sessiondaten verarbeiten.
+4. Feature- und Binding-Konfiguration prüfen. Bei fehlender Konfiguration keinerlei Benutzer-, Challenge- oder Sessiondaten verarbeiten. Der Feature-Schalter muss exakt `HALDO_IDENTITY_ENABLED="true"` sein; andernfalls bleiben die Routen 404.
 5. IP-/E-Mail-/Token-Scope serverseitig ableiten, HMAC-Rate-Limit anwenden und D1-Schreibvorgänge prüfen.
 6. Nur nach bestätigtem Datenbankergebnis Erfolg melden. Backend-, Queue- oder D1-Fehler dürfen nie als Erfolg erscheinen.
 
@@ -63,7 +63,7 @@ Der vorhandene `session-issuer.mjs` erzeugt Session- und CSRF-Token unabhängig 
 
 ### Registrierung
 
-1. E-Mail normalisieren und validieren; Name und Passwort streng typisieren und begrenzen.
+1. E-Mail normalisieren und validieren; Name und Passwort streng typisieren und begrenzen. Passwörter benötigen mindestens 12 und höchstens 1.024 UTF-8-Bytes.
 2. Rate-Limits getrennt für vertrauenswürdige Client-IP und normalisierte E-Mail anwenden.
 3. Passwort mit dem bestehenden Argon2id-Profil hashen; keine Klartextkopie speichern oder protokollieren.
 4. Benutzer mit Status `pending` und Credential-Hash in einer bestätigten D1-Transaktion anlegen. Ein Pending-Konto erhält keine Session und keinen aktiven Tenant.
@@ -86,20 +86,20 @@ Ein D1-Commit und ein externer Mailversand sind keine gemeinsame Transaktion. Da
 1. E-Mail normalisieren und IP-/E-Mail-Rate-Limits anwenden.
 2. Benutzer- und Credential-Datensatz aus D1 lesen.
 3. Passwort ausschließlich über den bestehenden Argon2id-Verifier prüfen.
-4. Fehlender Benutzer, falsches Passwort, Pending- und gesperrtes Konto liefern dieselbe generische Authentifizierungsablehnung. Ein späterer Handler muss einen dokumentierten Dummy-Verify-Pfad vorsehen, damit ein unbekanntes Konto nicht durch deutlich kürzere Antwortzeit aufgedeckt wird.
+4. Fehlender Benutzer, falsches Passwort, Pending- und gesperrtes Konto liefern dieselbe generische Authentifizierungsablehnung. Der Handler erstellt pro Worker-Isolate einen zufälligen Dummy-Argon2id-Hash und führt den Verifier auch bei unbekanntem Benutzer aus.
 5. Erst nach korrekter Prüfung und `account_status = active` eine Session über den vorhandenen Session-Issuer erzeugen.
 6. Session- und CSRF-Cookies setzen; Antwort ist `no-store`. Ein Session- oder Cookie-Erfolg ist erst nach genau einem bestätigten D1-Insert erlaubt.
 
 ## 6. Benötigte Betriebsbindungen – nicht eingerichtet
 
-Die spätere Implementierung darf nur aktiv werden, wenn **alle** ausdrücklich benötigten Konfigurationen vorliegen:
+Die implementierten Routen dürfen nur aktiv werden, wenn **alle** jeweils benötigten Konfigurationen vorliegen:
 
 - `HALDO_IDENTITY_ENABLED=true` als expliziter Betriebs-Schalter; Standard bleibt aus.
 - `DB` mit dem lokal getesteten Identitätsschema.
 - `HALDO_AUTH_RATE_LIMIT_SECRET` als serverseitiges Geheimnis mit mindestens 256 Bit Entropie.
 - `HALDO_IDENTITY_DESTINATION_HASH_KEY` als separates 32-Byte-HMAC-Schlüsselmaterial in der vom bestehenden Service erwarteten Base64url-Kodierung.
 - Statischer Argon2id-Workerd/WASM-Adapter.
-- Ein später ausdrücklich bereitgestelltes `IDENTITY_EMAIL_DELIVERY`-Service-Binding plus separates Authentifizierungsgeheimnis. Das interne Zustellsystem muss Token und Empfänger vertraulich behandeln, keine Tokens loggen und Zustellfehler eindeutig melden.
+- Ein ausdrücklich bereitgestelltes `IDENTITY_EMAIL_DELIVERY`-Service-Binding plus `IDENTITY_EMAIL_DELIVERY_TOKEN` mit mindestens 256 Bit Entropie. Das interne Zustellsystem muss Token und Empfänger vertraulich behandeln, keine Tokens loggen und Zustellfehler eindeutig melden.
 
 Keines dieser fehlenden Betriebsgeheimnisse darf durch öffentliche Defaults, Beispielwerte, Client-Eingaben, GitHub-Dateien oder Test-Fixtures ersetzt werden. Das E-Mail-Service-Binding und der Feature-Schalter existieren derzeit nicht als produktive Konfiguration. Ohne vollständige Konfiguration bleiben die Routen fail-closed.
 

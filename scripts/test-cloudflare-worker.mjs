@@ -310,12 +310,16 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     if (options.authorization !== undefined) headers.Authorization = options.authorization;
     if (options.csrf !== undefined) headers['X-HalDo-CSRF'] = options.csrf;
     if (options.origin !== null) headers.Origin = options.origin || 'https://haldo-test.example';
+    if (options.contentType !== undefined) headers['Content-Type'] = options.contentType;
+    if (options.cfIp !== undefined) headers['CF-Connecting-IP'] = options.cfIp;
     const request = new Request('https://haldo-test.example' + pathname, {
       method: options.method || 'GET',
-      headers
+      headers,
+      body: options.body
     });
     const runtimeEnv = { ASSETS: env.ASSETS };
     if (options.db !== undefined) runtimeEnv.DB = options.db;
+    if (options.identityEnabled === true) runtimeEnv.HALDO_IDENTITY_ENABLED = 'true';
     return { request, response: await worker.fetch(request, runtimeEnv) };
   }
 
@@ -613,14 +617,58 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     db: validDb, cookie
   })).response.status, 404);
 
-  // Registration, login, verification, CSRF bootstrap, recovery and passkey
-  // issuance are not implemented yet. They must stay absent rather than
-  // presenting a fake success or falling through to a public asset.
-  const unimplementedIdentityRoutes = [
+  // The new lifecycle handlers exist but the production feature flag is not
+  // configured. They must stay invisible, unread and D1-silent by default.
+  const disabledIdentityRoutes = [
     ['/register', 'POST'],
     ['/login', 'POST'],
     ['/email/verify', 'POST'],
-    ['/email/resend', 'POST'],
+    ['/email/resend', 'POST']
+  ];
+  const d1CallsBeforeDisabledIdentityRoutes = validDb.calls.length;
+  for (const [route, method] of disabledIdentityRoutes) {
+    const disabled = await accountCall('/api/haldo/account/v1' + route, {
+      db: validDb, cookie, method,
+      body: JSON.stringify({ email: 'not-read@example.test', password: 'not-read' }),
+      contentType: 'application/json'
+    });
+    assert.equal(disabled.response.status, 404,
+      'Identity route must remain disabled without the explicit feature flag: ' + method + ' ' + route);
+    assert.deepEqual(await disabled.response.json(), { ok: false, code: 'not_found' });
+    assert.equal(disabled.request.bodyUsed, false,
+      'Disabled identity routes must not consume the request body.');
+    assert.equal(disabled.response.headers.get('set-cookie'), null);
+  }
+  assert.equal(validDb.calls.length, d1CallsBeforeDisabledIdentityRoutes,
+    'Disabled identity routes must not inspect or mutate D1.');
+
+  // Even with the flag enabled, missing secrets and bindings fail closed after
+  // basic request validation and before any D1 statement is issued.
+  const enabledWithoutBindings = await accountCall('/api/haldo/account/v1/register', {
+    db: validDb, method: 'POST', identityEnabled: true,
+    body: JSON.stringify({ email: 'not-read@example.test', password: 'not-read' }),
+    contentType: 'application/json', cfIp: '192.0.2.20'
+  });
+  assert.equal(enabledWithoutBindings.response.status, 503);
+  assert.deepEqual(await enabledWithoutBindings.response.json(), {
+    ok: false, code: 'identity_not_configured'
+  });
+  assert.equal(enabledWithoutBindings.request.bodyUsed, true);
+  assert.equal(validDb.calls.length, d1CallsBeforeDisabledIdentityRoutes,
+    'Incomplete identity bindings must fail before D1 access.');
+
+  const enabledWithoutOrigin = await accountCall('/api/haldo/account/v1/register', {
+    db: validDb, method: 'POST', identityEnabled: true, origin: null,
+    body: JSON.stringify({ email: 'not-read@example.test', password: 'not-read' }),
+    contentType: 'application/json', cfIp: '192.0.2.20'
+  });
+  assert.equal(enabledWithoutOrigin.response.status, 403);
+  assert.equal(enabledWithoutOrigin.request.bodyUsed, false,
+    'Missing Origin must be rejected before reading an identity request body.');
+
+  // Recovery, CSRF bootstrap and passkey issuance remain separate future
+  // stages and must stay absent rather than presenting fake success.
+  const unimplementedIdentityRoutes = [
     ['/session/csrf', 'GET'],
     ['/password/recovery', 'POST'],
     ['/passkeys/login', 'POST']

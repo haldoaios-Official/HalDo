@@ -323,6 +323,15 @@ async function handleSessionLogout(request, url, env) {
 
 async function handleAccountApi(request, url, env) {
   const route = url.pathname.slice(ACCOUNT_API_ROOT.length);
+  if (["/register", "/email/verify", "/email/resend", "/login"].includes(route)) {
+    // The full account lifecycle is deliberately unavailable unless every
+    // operator-controlled prerequisite is explicitly enabled and configured.
+    if (!env || env.HALDO_IDENTITY_ENABLED !== "true") {
+      return json(404, { ok: false, code: "not_found" });
+    }
+    const identityApi = await import("./identity-api.mjs");
+    return identityApi.handleIdentityApi(request, url, env);
+  }
   if (route === "/session/logout") {
     if (request.method !== "POST") return methodNotAllowed("POST");
     return handleSessionLogout(request, url, env);
