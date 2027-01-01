@@ -161,12 +161,12 @@ try{
     window.__haldoWelcomeVoiceProbe={spoken:[],stops:0};
     H.VoiceHub.speak=function(text){
       window.__haldoWelcomeVoiceProbe.spoken.push(String(text));
-      H.LivingAvatar.setState('speaking');
+      document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'speaking',source:'welcome-voice-test'}}));
       return true;
     };
     H.VoiceHub.stop=function(){
       window.__haldoWelcomeVoiceProbe.stops++;
-      H.LivingAvatar.setState('idle');
+      document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'idle',source:'welcome-voice-test'}}));
       return true;
     };
   });
