@@ -146,7 +146,7 @@ for (const [aliasId,canonicalId,sourceMarker] of [
   assert.ok(liveRegistryIds.has(canonicalId),'Canonical product must remain in the live Registry: '+canonicalId);
   const position=html.indexOf(sourceMarker);
   assert.notEqual(position,-1,'Compatibility route source marker must exist: '+aliasId);
-  assert.equal(html.slice(0,position).split('\\n').length,record.sourceLine,
+  assert.equal(html.slice(0,position).split('\n').length,record.sourceLine,
     'Compatibility route source line must match for '+aliasId);
   assert.ok(doc.includes('`'+aliasId+'` → `'+canonicalId+'`'),
     'The triage document must explain the resolved alias: '+aliasId);
