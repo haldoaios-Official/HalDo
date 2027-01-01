@@ -6913,7 +6913,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27208
+      "size": 27130
     },
     {
       "path": "scripts/test-media-generation-queue-consumer.mjs",
@@ -7123,7 +7123,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22552
+      "size": 22545
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",

@@ -173,7 +173,6 @@ try{
   assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken.length),0,
     'The OS welcome must not start microphone or speech output automatically.');
   await welcomeSpeak.click();
-  const welcomeStage=page.locator('#haldo-v161-welcome [data-avatar-stage]');
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'true');
   assert.match((await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken))[0],/Willkommen, Halil Donma/);
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'speaking');
