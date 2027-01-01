@@ -15,6 +15,10 @@ const config = {
   name: "haldo-identity-d1-integration",
   main: "scripts/auth-identity-d1-smoke.mjs",
   compatibility_date: "2026-12-17",
+  rules: [{
+    type: "CompiledWasm",
+    globs: ["**/*.wasm"]
+  }],
   d1_databases: [{
     binding: "DB",
     database_name: "haldo-identity-d1-integration",

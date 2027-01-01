@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile, access, stat } from 'node:fs/promises';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const atRoot = (...parts) => path.join(root, ...parts);
 
-const workerSource = await readFile(atRoot('worker/index.js'), 'utf8');
 const workerModule = await import(
-  'data:text/javascript;base64,' + Buffer.from(workerSource, 'utf8').toString('base64')
+  pathToFileURL(atRoot('worker/index.js')).href
 );
 const worker = workerModule.default;
 assert.equal(typeof worker?.fetch, 'function', 'Worker muss einen fetch-Handler exportieren.');

@@ -6815,7 +6815,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 36306
+      "size": 36209
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
