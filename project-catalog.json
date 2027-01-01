@@ -6983,7 +6983,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4694
+      "size": 4693
     },
     {
       "path": "scripts/test-identity-schema.py",
@@ -7739,7 +7739,7 @@
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 11330
+      "size": 11459
     },
     {
       "path": "worker/index.js",

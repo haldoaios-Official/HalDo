@@ -63,7 +63,7 @@ assert.ok(worker.includes("__Host-haldo_csrf=; Path=/; Max-Age=0; Secure; SameSi
   "Logout must clear the readable CSRF cookie with its host-only attributes.");
 assert.ok(verification.includes("CREATE_PERSONAL_TENANT_SQL"));
 assert.ok(verification.includes("DB.prepare(CREATE_PERSONAL_TENANT_SQL).bind("));
-assert.ok(verification.includes("isOneChange(results[2])"));
+assert.ok(verification.includes("hasChanges(results[2])"));
 assert.ok(identitySchema.includes("idx_tenants_one_personal_per_owner"));
 assert.ok(d1Integration.includes("exactly one personal tenant"));
 assert.ok(d1Integration.includes("personal tenant must have its active owner membership"));

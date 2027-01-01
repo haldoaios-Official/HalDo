@@ -41,7 +41,7 @@ function createIssueDatabase(changes = 1) {
   return { DB, capture };
 }
 
-function createVerifyDatabase({ destinationHash, selectRow, batchChanges = [1, 1, 1] }) {
+function createVerifyDatabase({ destinationHash, selectRow, batchChanges = [1, 1, 2] }) {
   const capture = { selectSql: null, selectBindings: null, statements: [], batches: 0 };
   const DB = {
     prepare(sql) {

@@ -154,6 +154,11 @@ function isOneChange(result) {
   return !!(result && result.meta && result.meta.changes === 1);
 }
 
+function hasChanges(result) {
+  const changes = result?.meta?.changes;
+  return Number.isSafeInteger(changes) && changes >= 1;
+}
+
 /**
  * Construct the isolated email-verification service.
  * emailNormalized must come from the trusted persisted registration record.
@@ -304,7 +309,7 @@ export function createEmailVerificationService({
 
     if (!Array.isArray(results) || results.length !== 3 ||
         !isOneChange(results[0]) || !isOneChange(results[1]) ||
-        !isOneChange(results[2])) {
+        !hasChanges(results[2])) {
       return Object.freeze({ ok: false, code: "verification_rejected" });
     }
 
