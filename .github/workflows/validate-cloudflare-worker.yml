@@ -21,6 +21,8 @@ on:
       - 'scripts/test-email-verification.mjs'
       - 'scripts/auth-identity-d1-smoke.mjs'
       - 'scripts/test-identity-d1-integration.mjs'
+      - 'scripts/test-identity-route-contract.mjs'
+      - 'docs/HALDO_IDENTITY_ROUTE_CONTRACT.md'
       - 'docs/HALDO_EMAIL_VERIFICATION.md'
       - 'docs/HALDO_SESSION_ISSUANCE.md'
       - 'scripts/test-ace-step-provider.mjs'
@@ -75,6 +77,8 @@ jobs:
         run: node scripts/test-email-verification.mjs
       - name: Test identity primitives against local Wrangler D1 transactions
         run: node scripts/test-identity-d1-integration.mjs
+      - name: Test HalDo account identity route and fail-closed contract
+        run: node scripts/test-identity-route-contract.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract

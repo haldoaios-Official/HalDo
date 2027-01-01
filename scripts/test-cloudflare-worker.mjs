@@ -558,6 +558,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     ['/register', 'POST'],
     ['/login', 'POST'],
     ['/email/verify', 'POST'],
+    ['/email/resend', 'POST'],
     ['/session/csrf', 'GET'],
     ['/password/recovery', 'POST'],
     ['/passkeys/login', 'POST']
