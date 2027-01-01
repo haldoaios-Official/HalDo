@@ -25,38 +25,38 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter A–Z-Kandidatenstand – 29.12.2026 (Main-Basis vor PR-Konsolidierung)
+## 2. Verifizierter Alias-Konsolidierungskandidat – 01.01.2027
 
-Prüfbasis: Main-Commit `ee7c6d605113968534e10f698919ef219bd781f4` vom 29.12.2026 nach PR #409. Dieser Kandidat entfernt einen unbelegten doppelten Backup-Planplatz und erhält eine Rückwärtsroute auf das bereits registrierte `backup-recovery`; `main` bleibt bis zum Merge unverändert. Die Kennzahlen beschreiben den Kandidaten-Branch, keine Fertigstellungsquote.
+Prüfbasis: `main`-Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` plus der vorangehende AppBrowser-Cleanup-Kandidat PR #431; aktueller Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`. Dieser Kandidat konsolidiert zwei weitere doppelte Produktidentitäten: `stats2` → `stats` und `workout` → `fitness`. Die alten Start-IDs bleiben als Rückwärtsrouten erhalten; die Kennzahlen beschreiben ausschließlich diesen Prüfbranch, nicht `main` oder eine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
-| Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
+| Basis-Registry | **70** | Statische `featured`-Einträge in `index.html` |
 | Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich DataVault, Anwälte, Gesetze, Logo & Patent, Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
-| Laufzeit-Registry gesamt | **100** | 72 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 100 vollständig freigegebenen Apps |
-| Statische Kategorie-IDs | **119** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt; der Backup-Alias belegt keinen zweiten Planplatz |
+| Laufzeit-Registry gesamt | **98** | 70 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 98 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **117** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt; der Backup-Alias belegt keinen zweiten Planplatz |
 | Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
-| Eindeutige Kategorie-Zuordnungen | **134** | 119 + 14 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **100** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Eindeutige Kategorie-Zuordnungen | **132** | 117 + 14 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **98** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
 | Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **34** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
-| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+| Noch nicht einzeln benannte Sollplätze | **243** | 375 minus 132 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 100 Registry-Apps sind nicht 100 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 34 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 98 Registry-Apps sind nicht 98 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 34 offenen IDs werden nicht als installierte Apps angezeigt. Die 243 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
 | Code | Kategorie im Hauptsystem | Sollplätze | Registrierte Apps | Plan-IDs ohne Registry |
 |---|---|---:|---:|---:|
 | A | HalDo AI & Assistant | 17 | 6 | 1 |
-| B | HalDo Bildung | 39 | 8 | 0 |
+| B | HalDo Bildung | 39 | 7 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
 | D | HalDo Gesundheit | 24 | 6 | 6 |
 | E | HalDo Arbeit | 18 | 0 | 8 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
-| G | HalDo Zuhause & Familie | 13 | 5 | 0 |
+| G | HalDo Zuhause & Familie | 13 | 4 | 0 |
 | H | HalDo World | 14 | 2 | 0 |
 | I | HalDo Wissen | 17 | 5 | 0 |
 | J | HalDo Kultur & Religion | 9 | 1 | 0 |
@@ -95,7 +95,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Bildung, Bibliothek, Bewerbungen, Beruf & Karriere, Buchhaltung, Budget, Büro
 
-**Aktuell registriert (8):** Vocabulary (`vocab`); Flashcards (`flashcards`); Geo Quiz (`geo-quiz`); Math Solver (`mathsolver`); Reading List (`reading`); Periodic Table (`ptable`); Statistics 2 (`stats2`); HalDo Bibliothek Pro (`bibliothek`)
+**Aktuell registriert (7):** Vocabulary (`vocab`); Flashcards (`flashcards`); Geo Quiz (`geo-quiz`); Math Solver (`mathsolver`); Reading List (`reading`); Periodic Table (`ptable`); HalDo Bibliothek Pro (`bibliothek`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
@@ -145,7 +145,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Gesundheit, Geräte-Center, Gewohnheiten, Gruppen, Gebäude-/Smart-Home-Steuerung
 
-**Aktuell registriert (5):** Recipes (`recipes`); Shopping List (`shopping`); Workout (`workout`); HalDo Haushalt Pro (`haushalt`); HalDo Gesetze App Pro (`gesetze-pro`)
+**Aktuell registriert (4):** Recipes (`recipes`); Shopping List (`shopping`); HalDo Haushalt Pro (`haushalt`); HalDo Gesetze App Pro (`gesetze-pro`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
@@ -341,10 +341,12 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Konsolidierte Werkzeuge:** Code-Editor, Terminal, API-Tester und Debugger bleiben über die Workbench erreichbar. Ihre bestehenden Handler/Funktionen werden nicht gelöscht; sie erhalten jedoch keine separaten Z-/AppStore-Produkte oder zusätzlichen Registry-IDs.
 
+**Kompatibilitäts-Aliase:** `stats2` → `stats` und `workout` → `fitness`. Die Alias-Routen `Statistics 2` und `Workout` bleiben erhalten; ihre doppelten Registry-Kacheln und Kategorieplätze entfallen. Die zugrunde liegenden `H.Stats`- und `H.Fitness`-Funktionen und ihre gespeicherten Daten werden nicht gelöscht.
 
-## 4. Aktuelle Runtime-Registry – 100 eindeutige Apps
 
-Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
+## 4. Aktuelle Kandidaten-Registry – 98 eindeutige Apps
+
+Die folgende Tabelle ist die aus diesem Kandidatenzweig der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung. Die historischen IDs `stats2` und `workout` sind in `resolvedAliases` dokumentiert und bleiben ausschließlich kompatible Dispatcher-Routen.
 
 | Stabile App-ID | Name im Quellbestand | A–Z | Registrierungsart |
 |---|---|---|---|
@@ -370,7 +372,6 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `shopping` | Shopping List | G | Basis-Registry |
 | `timer` | Timer Pro | Y | Basis-Registry |
 | `translator` | Translator | L | Basis-Registry |
-| `workout` | Workout | G | Basis-Registry |
 | `utilities` | Utilities | S | Basis-Registry |
 | `qr` | QR Generator | P | Basis-Registry |
 | `password` | Password Pro | R | Basis-Registry |
@@ -405,7 +406,6 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `flashcards` | Flashcards | B | Basis-Registry |
 | `ptable` | Periodic Table | B | Basis-Registry |
 | `mathsolver` | Math Solver | B | Basis-Registry |
-| `stats2` | Statistics 2 | B | Basis-Registry |
 | `geo-quiz` | Geo Quiz | B | Basis-Registry |
 | `ezidi` | Êzîdî Wissen 🦚 | J | Basis-Registry |
 | `recipe-scaler` | Recipe Scaler | P | Basis-Registry |
@@ -449,6 +449,8 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
 Diese 75 Einträge stammen aus der ursprünglichen HalDo-Nutzerspezifikation und werden als historische Anforderung bewahrt. Manche davon wurden später umbenannt, zusammengeführt, in eine andere App integriert oder durch neue Module ersetzt. Die Liste ist **kein** zweiter Registry-Katalog und kein Funktionsnachweis.
+
+**Auflösung doppelter Runtime-Identitäten (01.01.2027):** `Statistics 2` (`stats2`) bleibt als historischer Wunsch erhalten, wird aber über die kompatible Route auf `Statistics` (`stats`) geführt. `Workout` (`workout`) bleibt ebenfalls in der historischen Wunschliste, ist aber über die kompatible Route auf `HalDo Fitness Pro` (`fitness`) abgebildet. Beide Alias-IDs besitzen keine eigene Registry-Kachel und keine zweite A–Z-Platzierung; ihre bisherigen Start-Routen bleiben erreichbar.
 
 1. App-Registry
 2. AI Memory
