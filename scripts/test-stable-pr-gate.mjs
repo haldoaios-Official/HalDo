@@ -194,6 +194,8 @@ function baselineWorkflowExpectations(base, files, baseBranch) {
   const paths = git(['ls-tree', '-r', '--name-only', base, '--', workflowsDir]).split('\n').filter(Boolean);
   const expected = [];
   for (const workflowPath of paths.filter(path => /\.ya?ml$/i.test(path))) {
+    // The gate must not wait for its own workflow run; that would deadlock this job.
+    if (workflowPath === gateWorkflowPath) continue;
     const source = git(['show', base + ':' + workflowPath]);
     const document = parseWorkflow(source, workflowPath + ' at base');
     const prEvent = eventObject(document).pull_request;

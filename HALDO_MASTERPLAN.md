@@ -7,15 +7,29 @@
 **Hauptdatei:** `index.html`  
 **Dokumentstatus:** Arbeitsplan und Bestandsinventar; kein Versprechen, dass jede aufgeführte Moduldatei bereits eine vollständig fertige App ist.
 **Letzte vollständige System-Gesamtprüfung:** 21.12.2026 – [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht bleibt die letzte vollständige A–Z-Systemprüfung und ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
-**Aktueller Main-/A–Z-Abgleich:** 29.12.2026 – Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409. Der Kandidatenbranch `chore/consolidate-legacy-backup-alias-20261229` bereinigt den doppelten Backup-Planplatz; bis zum Merge bleibt `main` unverändert.
+**Aktueller Main-/A–Z-Abgleich:** 31.12.2026 – verifizierter Hauptzweig `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` nach PRs #420–#424. Die A–Z-Konsolidierung ist in `main`; der aktuelle Bestand ist commitgebunden im Produktkatalog und in der Triage dokumentiert. Die letzte vollständige App-Gesamtprüfung bleibt der datierte System-Audit vom 21.12.; neue Teilprüfungen werden separat und exakt auf ihrem Commit ausgewiesen.
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
-### Aktueller Arbeitscheckpoint – 29.12.2026
 
-**Verifizierte Main-Basis:** `ee7c6d605113968534e10f698919ef219bd781f4` nach den gemergten PRs #408 und #409. Der folgende A–Z-Schritt ist ein eigener Kandidat und wird erst nach seinen Tests in `main` übernommen.
+### Aktueller Arbeitscheckpoint – 31.12.2026 nach PR #424
 
-- **A–Z-Inventar auf Main-Basis:** 26 Kategorien, 375 Sollplätze, 100 aktive Registry-Apps und 135 A–Z-Zuordnungen. Der Kandidat reduziert die eindeutigen statischen IDs von 120 auf 119, die A–Z-Zuordnungen von 135 auf 134 und offene benannte Pläne von 35 auf 34; unbenannte Sollplätze steigen von 240 auf 241. Das sind Inventarwerte, keine Fertigstellungs- oder Freigabequote.
+**Verifizierter Main-Commit:** `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9`. Die Wartungs-/Qualitäts-PRs #420 (Fenstertitel), #421 (doppelter Router-Pfad), #422 (Project-Explorer-Bytegröße) und #424 (Stable PR Gate und Workflow-Pfadtrigger) sind per Pull Request gemergt. `main` bleibt geschützt; es gab keinen direkten Datei-Write auf den Hauptzweig.
+
+- **Stable PR Gate:** Auf dem exakten PR-Head `e10c6d4f34be8e968692358e952684535db2dcf5` bestanden 12/12 Schritte. Geprüft wurden 29 Workflow-YAML-Dateien, 23 Push-/PR-Pfadpaare und zwei dokumentierte Welcome-Dokumentations-Ausnahmen. Der Duplikat-Selbsttest weist wiederholte Einträge in `push.paths` und `pull_request.paths` ab. Fünf erwartete Spezialworkflows wurden anhand des Basis-Commits ausgewählt und sämtlich erfolgreich abgewartet. Der Gate ist jetzt verfügbar; er wird erst nach separater Aktivierung im Ruleset als Required Check merge-blockierend.
+- **App-Startnachweis auf demselben PR-Head:** App Inventory 103/103 Schritte. Der Maschinenbericht öffnete 100/100 Registry-Apps auf Desktop (1440×1000) und 100/100 auf Mobil (390×844); alle 200 Fenster hatten Menüs, 0 Startfehler, 0 fehlende Menüs und 0 Browserfehler. Das ist ein Launcher-/Shell-Nachweis, keine vollständige Funktionsfreigabe aller Apps.
+- **Spezial-CI auf demselben PR-Head:** Media Studios 28/28, Shared Control 10/10, Visual Assets 8/8 und Cloudflare Worker 18/18 erfolgreich.
+- **Project Explorer:** 1.082 Einträge mit 1.082 eindeutigen Pfaden; die Größen der betroffenen Dateien stimmen mit den tatsächlichen UTF-8-Bytes überein.
+- **Aktueller A–Z-Snapshot:** 26 Kategorien, 375 geplante Sollplätze, 100 Runtime-Apps, 134 eindeutige A–Z-Zuordnungen, 34 benannte offene Plan-IDs und 241 unbenannte Sollplätze. Diese Zahlen sind kein Reifegrad und keine Fertigstellungsquote.
+- **App-Reifegrad:** Der Launcher-Test stuft keine App automatisch als akzeptiert hoch. Individuelle Kernabläufe, Datenlebenszyklus, Sicherheit, Mobile-/Accessibility-Abnahme und die neun App-Release-Gates bleiben maßgeblich. Veraltete Acceptance-Evidenz wird separat auf den neuen Main-Stand aktualisiert, sobald dessen Post-Merge-Workflows abgeschlossen sind.
+- **Offene Sicherheits-/Produktgrenzen:** Musik-KI bleibt ohne echte, ausdrücklich freigegebene 0-€-Modellinferenz Draft; Identity-Primitive bleiben ohne vollständige lokale D1-Paralleltests, Session-/CSRF-Freigabe und unabhängige Review Draft. Es wurde kein GPU-Anbieter provisioniert und keine Zahlung ausgelöst.
+
+
+### Historischer Arbeitscheckpoint – 29.12.2026
+
+**Historische Prüfbasis:** `ee7c6d605113968534e10f698919ef219bd781f4` nach den Merges #408 und #409; der nachfolgende A–Z-Konsolidierungsschritt ist inzwischen in `main` integriert.
+
+- **Historischer A–Z-Konsolidierungsbefund:** 26 Kategorien, 375 Sollplätze, 100 aktive Registry-Apps und 135 Ausgangszuordnungen. Die Konsolidierung reduzierte die statischen IDs von 120 auf 119, die eindeutigen A–Z-Zuordnungen auf 134, die offenen benannten Pläne auf 34 und ließ 241 unbenannte Sollplätze bestehen. Das sind Inventarwerte, keine Fertigstellungs- oder Freigabequote.
 - **Issue #162:** Im Kandidaten bleiben 34 offene Plan-IDs plus vier historische Entwickler-Triage-Datensätze unter `devtools`. Der frühere Backup-Planplatz ist separat als gelöster Alias `backup` → `backup-recovery` dokumentiert. Alle 39 aktiven/aufgelösten Quellmarker liegen jetzt in `index.html` und der Entwickler-Workbench; `backup.js` ist keine Laufzeitquelle mehr. Die fachliche Einzelabnahme der 34 offenen Einträge bleibt ausstehend; Issue #162 bleibt offen.
 - **Chat-Befund:** Der frühe Inline-Chat ist ein regelbasierter Prototyp. Rechenausdrücke verwenden `HalDo.SafeMath.evaluate()`; in diesem Handler wird kein `eval()` verwendet. Ein echter KI-Provider-Aufruf und persistenter Gesprächsverlauf sind weiterhin nicht nachgewiesen.
 - **Budget-Befund:** Der lokale Ledger validiert Titel, positive endliche Beträge und erlaubte Buchungsarten. Speichern und Löschen verlangen bestätigte `HalDo.Store.setOrThrow()`-Schreibvorgänge; ein Fehler wird nicht als Erfolg dargestellt. Kategorien, Konten, Zeiträume und Import/Export bleiben offen.
@@ -813,7 +827,7 @@ Am 04.12.2026 wurde eine byteidentische Fehlkopie unter `HalDo-main/js/` entfern
 
 Der verbindliche, vollständige Navigationsindex für alle geplanten, gewünschten, registrierten und noch offenen Apps liegt ab sofort in [docs/HALDO_AZ_PRODUCT_CATALOG.md](./docs/HALDO_AZ_PRODUCT_CATALOG.md). Das maschinenlesbare Gegenstück liegt in [haldo-az-product-catalog.json](./haldo-az-product-catalog.json). Das JSON wird durch [scripts/test-az-product-catalog.mjs](./scripts/test-az-product-catalog.mjs) und den Workflow `Validate HalDo A-Z Product Catalog` auf Kategorien, Zielkapazität, App-IDs und Duplikate geprüft.
 
-Die Liste hält 26 Kategorien und 375 Sollplätze von den tatsächlich registrierten Apps getrennt. Im geprüften Quellstand ergeben sich 72 statische Basis-Apps und 19 dynamische Registry-Apps (91 Runtime-IDs), 134 eindeutige Kategorie-Zuordnungen, 43 geplante IDs ohne Runtime-Registry-Eintrag und 241 noch nicht einzeln benannte Sollplätze. Diese Kennzahlen sind keine Fertigstellungsquote.
+Die Liste hält 26 Kategorien und 375 Sollplätze von den tatsächlich registrierten Apps getrennt. Im aktuellen Hauptzweig ergeben sich 72 statische Basis-Apps und 28 dynamische Registry-Apps (100 Runtime-IDs), 134 eindeutige Kategorie-Zuordnungen, 34 geplante IDs ohne Runtime-Registry-Eintrag und 241 noch nicht einzeln benannte Sollplätze. Diese Kennzahlen sind keine Fertigstellungsquote.
 
 **Verbindliche Pflegepflicht:** Jede neue Nutzeridee, App, Funktion, Umbenennung, ID-Änderung, Modul-Migration und Abnahme wird im Markdown- und JSON-Katalog aktualisiert. Der Katalog ersetzt weder die technischen Detail-Roadmaps noch die commitgenauen Abnahmebelege; er verlinkt sie und verhindert konkurrierende App-Listen. Unbenannte Sollplätze bleiben unbenannt, bis eine echte Anforderung vorliegt.
 

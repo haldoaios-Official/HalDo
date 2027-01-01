@@ -7,6 +7,7 @@ have been implemented or deployed.
 """
 from pathlib import Path
 import sqlite3
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = sorted((ROOT / "migrations").glob("*.sql"))
@@ -27,7 +28,7 @@ def main():
 
     expected_tables = {
         "users", "user_credentials", "passkeys", "auth_challenges",
-        "tenants", "tenant_memberships", "sessions", "consents",
+        "tenants", "tenant_memberships", "sessions", "auth_rate_limit_buckets", "consents",
         "provider_connections", "api_tokens", "private_media",
         "identity_profiles", "voice_profiles", "usage_ledger", "audit_events"
     }
@@ -709,6 +710,79 @@ def main():
         (now + 2,)
     )
 
+    # Authentication rate-limit buckets store keyed subject digests only.
+    rate_columns = {row[1] for row in db.execute("PRAGMA table_info(auth_rate_limit_buckets)")}
+    assert {"subject_hash", "scope", "window_started_at_ms", "attempt_count",
+            "blocked_until_ms", "expires_at_ms"} <= rate_columns
+    db.execute(
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,attempt_count,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?,?)",
+        (b"r" * 32, "login_email", now, 1, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?)",
+        (b"r" * 31, "login_ip", now, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO auth_rate_limit_buckets(subject_hash,scope,window_started_at_ms,created_at_ms,updated_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?)",
+        (b"s" * 32, "unknown_scope", now, now, now, now + 60_000)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE auth_rate_limit_buckets SET subject_hash=? WHERE scope='login_email'",
+        (b"x" * 32,)
+    )
+
+    # Execute the exact UPSERT shipped in the Worker against SQLite, including
+    # reset, lockout and independent-scope behavior.
+    worker_rate_limit_source = (ROOT / "worker" / "auth-rate-limit.js").read_text(encoding="utf-8")
+    upsert_match = re.search(
+        r"const RATE_LIMIT_UPSERT_SQL = String\.raw\x60([\s\S]*?)\x60;",
+        worker_rate_limit_source
+    )
+    assert upsert_match, "Worker rate-limit SQL must remain extractable for database-level tests."
+    rate_limit_upsert_sql = upsert_match.group(1)
+    assert rate_limit_upsert_sql.count("?") == 12
+
+    rate_subject = b"z" * 32
+    rate_window_ms = 60_000
+    max_rate_attempts = 3
+    rate_start = now + 10_000_000
+
+    def execute_rate_attempt(at_ms, scope="login_email"):
+        db.execute(
+            "DELETE FROM auth_rate_limit_buckets WHERE expires_at_ms <= ?",
+            (at_ms,)
+        )
+        params = (
+            rate_subject, scope, at_ms, at_ms, at_ms, at_ms + rate_window_ms,
+            rate_window_ms, rate_window_ms, rate_window_ms, max_rate_attempts,
+            rate_window_ms, rate_window_ms
+        )
+        row = db.execute(rate_limit_upsert_sql, params).fetchone()
+        if row is not None:
+            return row
+        return db.execute(
+            "SELECT attempt_count, window_started_at_ms, blocked_until_ms FROM auth_rate_limit_buckets WHERE subject_hash=? AND scope=?",
+            (rate_subject, scope)
+        ).fetchone()
+
+    for expected_attempt in range(1, max_rate_attempts + 1):
+        row = execute_rate_attempt(rate_start + (expected_attempt - 1) * 1000)
+        assert row[0] == expected_attempt and row[2] is None
+    blocked_at = rate_start + max_rate_attempts * 1000
+    blocked_row = execute_rate_attempt(blocked_at)
+    assert blocked_row[0] == max_rate_attempts + 1
+    assert blocked_row[2] == rate_start + rate_window_ms
+    still_blocked = execute_rate_attempt(blocked_at + 1000)
+    assert still_blocked == blocked_row, "A blocked bucket must not keep incrementing attempts."
+    reset_row = execute_rate_attempt(rate_start + rate_window_ms)
+    assert reset_row[0] == 1 and reset_row[1] == rate_start + rate_window_ms and reset_row[2] is None
+    independent_scope = execute_rate_attempt(rate_start + rate_window_ms, "login_ip")
+    assert independent_scope[0] == 1 and independent_scope[2] is None
+    print("PASS auth rate-limit buckets retain only keyed digests, enforce immutable scope, and atomically block/reset fixed windows.")
+
     # Revoke transitions are irreversible for sessions, consents, provider links,
     # API tokens and private media metadata.
     expect_integrity_error(
@@ -1003,10 +1077,179 @@ def main():
 
     print("PASS tenant membership revocation retires only tenant-scoped API tokens, provider links and consent-backed profiles; account sessions and other tenants remain separate.")
 
+    # Exercise the exact D1 INSERT..SELECT issuance gate: active and verified only.
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?,?)",
+        ("u-session-issuer", "session-issuer@example.test", "session-issuer@example.test",
+         "Session Issuer Test", "active", now, now, now)
+    )
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?,?)",
+        ("u-session-suspended", "session-suspended@example.test", "session-suspended@example.test",
+         "Suspended Session Test", "suspended", now, now, now)
+    )
+    session_insert_sql = (
+        "INSERT INTO sessions (session_id, user_id, session_token_hash, csrf_token_hash, "
+        "created_at_ms, expires_at_ms, last_seen_at_ms, device_label) "
+        "SELECT ?, user_id, ?, ?, ?, ?, ?, ? FROM users "
+        "WHERE user_id = ? AND account_status = 'active' "
+        "AND email_verified_at_ms IS NOT NULL"
+    )
+    inserted_session = db.execute(
+        session_insert_sql,
+        ("s-issued-active", b"z" * 32, b"w" * 32, now, now + 43_200_000,
+         now, "HalDo Desktop", "u-session-issuer")
+    )
+    assert inserted_session.rowcount == 1
+    assert db.execute(
+        "SELECT session_token_hash,csrf_token_hash,expires_at_ms,device_label "
+        "FROM sessions WHERE session_id='s-issued-active'"
+    ).fetchone() == (b"z" * 32, b"w" * 32, now + 43_200_000, "HalDo Desktop")
+    pending_session = db.execute(
+        session_insert_sql,
+        ("s-issued-pending", b"p" * 32, b"q" * 32, now, now + 43_200_000,
+         now, "", "pending-user")
+    )
+    assert pending_session.rowcount == 0
+    suspended_session = db.execute(
+        session_insert_sql,
+        ("s-issued-suspended", b"x" * 32, b"y" * 32, now, now + 43_200_000,
+         now, "", "u-session-suspended")
+    )
+    assert suspended_session.rowcount == 0
+    assert db.execute(
+        "SELECT COUNT(*) FROM sessions WHERE user_id IN ('pending-user','u-session-suspended')"
+    ).fetchone() == (0,)
+    print("PASS the session issuer INSERT..SELECT creates a session only for active, email-verified users.")
+
+    # Email verification issues a one-time destination-bound challenge and activates atomically.
+    email_user = "email-verification-user"
+    email_address = "haldo@example.test"
+    destination_hash = b"d" * 32
+    challenge_hash = b"h" * 32
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        (email_user, email_address, "Email Verification Test", "pending", now, now)
+    )
+    issue_challenge_sql = (
+        "INSERT INTO auth_challenges (challenge_id, challenge_hash, user_id, purpose, "
+        "destination_hash, expires_at_ms, created_at_ms) "
+        "SELECT ?, ?, u.user_id, 'email_verification', ?, ?, ? FROM users AS u "
+        "WHERE u.user_id = ? AND u.email_normalized = ? "
+        "AND u.account_status = 'pending' AND u.email_verified_at_ms IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM auth_challenges AS previous "
+        "WHERE previous.user_id = u.user_id "
+        "AND previous.purpose = 'email_verification' AND previous.created_at_ms > ?)"
+    )
+    first_issue = db.execute(
+        issue_challenge_sql,
+        ("email-challenge-1", challenge_hash, destination_hash, now + 1_800_000,
+         now, email_user, email_address, now - 60_000)
+    )
+    assert first_issue.rowcount == 1
+    cooldown_issue = db.execute(
+        issue_challenge_sql,
+        ("email-challenge-2", b"2" * 32, destination_hash, now + 1_800_000,
+         now, email_user, email_address, now - 60_000)
+    )
+    assert cooldown_issue.rowcount == 0, "A pending account must observe the resend cooldown."
+
+    consume_challenge_sql = (
+        "UPDATE auth_challenges SET consumed_at_ms = ? "
+        "WHERE challenge_hash = ? AND purpose = 'email_verification' "
+        "AND consumed_at_ms IS NULL AND expires_at_ms > ? "
+        "AND user_id = ? AND destination_hash = ? "
+        "AND EXISTS (SELECT 1 FROM users AS u WHERE u.user_id = auth_challenges.user_id "
+        "AND u.email_normalized = ? AND u.account_status = 'pending' "
+        "AND u.email_verified_at_ms IS NULL)"
+    )
+    activate_verified_user_sql = (
+        "UPDATE users SET email_verified_at_ms = ?, account_status = 'active', updated_at_ms = ? "
+        "WHERE user_id = ? AND email_normalized = ? "
+        "AND account_status = 'pending' AND email_verified_at_ms IS NULL "
+        "AND EXISTS (SELECT 1 FROM auth_challenges AS c "
+        "WHERE c.challenge_hash = ? AND c.purpose = 'email_verification' "
+        "AND c.consumed_at_ms = ? AND c.user_id = ? AND c.destination_hash = ?)"
+    )
+    verified_at = now + 2
+    with db:
+        consumed = db.execute(
+            consume_challenge_sql,
+            (verified_at, challenge_hash, verified_at, email_user,
+             destination_hash, email_address)
+        )
+        activated = db.execute(
+            activate_verified_user_sql,
+            (verified_at, verified_at, email_user, email_address,
+             challenge_hash, verified_at, email_user, destination_hash)
+        )
+        assert consumed.rowcount == 1
+        assert activated.rowcount == 1
+    assert db.execute(
+        "SELECT account_status,email_verified_at_ms FROM users WHERE user_id=?",
+        (email_user,)
+    ).fetchone() == ("active", verified_at)
+    assert db.execute(
+        "SELECT consumed_at_ms FROM auth_challenges WHERE challenge_hash=?",
+        (challenge_hash,)
+    ).fetchone() == (verified_at,)
+    replay = db.execute(
+        consume_challenge_sql,
+        (verified_at + 1, challenge_hash, verified_at + 1, email_user,
+         destination_hash, email_address)
+    )
+    assert replay.rowcount == 0, "A consumed email verification challenge must not be reusable."
+
+    # A destination mismatch and an expired challenge cannot consume or activate an account.
+    mismatch_user = "email-verification-mismatch"
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        (mismatch_user, "changed@example.test", "Mismatch Test", "pending", now, now)
+    )
+    mismatch_hash = b"m" * 32
+    db.execute(
+        "INSERT INTO auth_challenges(challenge_id,challenge_hash,user_id,purpose,destination_hash,expires_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("email-challenge-mismatch", mismatch_hash, mismatch_user, "email_verification",
+         b"o" * 32, now + 1_800_000, now)
+    )
+    mismatch_consume = db.execute(
+        consume_challenge_sql,
+        (verified_at, mismatch_hash, verified_at, mismatch_user,
+         b"x" * 32, "changed@example.test")
+    )
+    assert mismatch_consume.rowcount == 0
+    assert db.execute(
+        "SELECT account_status,email_verified_at_ms FROM users WHERE user_id=?",
+        (mismatch_user,)
+    ).fetchone() == ("pending", None)
+
+    expired_user = "email-verification-expired"
+    expired_hash = b"e" * 32
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        (expired_user, "expired@example.test", "Expired Test", "pending", now, now)
+    )
+    db.execute(
+        "INSERT INTO auth_challenges(challenge_id,challenge_hash,user_id,purpose,destination_hash,expires_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("email-challenge-expired", expired_hash, expired_user, "email_verification",
+         b"z" * 32, now + 100, now)
+    )
+    expired_consume = db.execute(
+        consume_challenge_sql,
+        (now + 100, expired_hash, now + 100, expired_user,
+         b"z" * 32, "expired@example.test")
+    )
+    assert expired_consume.rowcount == 0
+    assert db.execute(
+        "SELECT account_status,email_verified_at_ms FROM users WHERE user_id=?",
+        (expired_user,)
+    ).fetchone() == ("pending", None)
+    print("PASS email verification uses destination-bound single-use challenges, a resend cooldown and transactional account activation.")
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
-    print("PASS 15 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
+    print("PASS 16 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
     print("PASS email uniqueness and verification are required before account activation; tenant-owner membership and role invariants are constrained.")
     print("PASS active accounts are required for new sessions and active memberships.")
     print("PASS sessions and API tokens store only 32-byte hashes, not bearer tokens.")
@@ -1021,7 +1264,7 @@ def main():
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS audit events are append-only and cannot be changed or deleted.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 13/13 assertion groups passed.")
+    print("HalDo identity schema: 16/16 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
