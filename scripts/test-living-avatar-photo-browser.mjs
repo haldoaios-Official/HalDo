@@ -187,30 +187,24 @@ try{
   await page.setViewportSize({width:390,height:844});
   const compactPresence=await welcomePresence.evaluate(node=>{
     const stageNode=node.closest('[data-avatar-stage]');
+    const rootNode=node.closest('#haldo-v161-welcome');
     const box=node.getBoundingClientRect(),stage=stageNode.getBoundingClientRect();
-    const overflowing=[...stageNode.querySelectorAll('*')].map(child=>{
-      const rect=child.getBoundingClientRect();
-      return {
-        tag:child.tagName.toLowerCase(),
-        className:String(child.className&&child.className.baseVal!==undefined?child.className.baseVal:child.className||'').slice(0,100),
-        left:Math.round(rect.left*10)/10,
-        right:Math.round(rect.right*10)/10,
-        width:Math.round(rect.width*10)/10,
-        scrollWidth:child.scrollWidth,
-        clientWidth:child.clientWidth,
-        transform:getComputedStyle(child).transform
-      };
-    }).filter(item=>item.left<stage.left-1||item.right>stage.right+1||item.scrollWidth>item.clientWidth+2).slice(0,24);
+    const orbits=[...stageNode.querySelectorAll('[data-h168-orbit]')].map(orbit=>{
+      const rect=orbit.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};
+    });
     return {
       left:box.left,right:box.right,stageLeft:stage.left,stageRight:stage.right,
-      stageScrollWidth:stageNode.scrollWidth,stageClientWidth:stageNode.clientWidth,
-      overflowing
+      rootScrollWidth:rootNode.scrollWidth,rootClientWidth:rootNode.clientWidth,
+      orbits
     };
   });
   assert.ok(compactPresence.left>=compactPresence.stageLeft-1&&compactPresence.right<=compactPresence.stageRight+1,
     'The living presence HUD must remain inside the mobile portrait stage: '+JSON.stringify(compactPresence));
-  assert.ok(compactPresence.stageScrollWidth<=compactPresence.stageClientWidth+2,
-    'The mobile Welcome portrait stage must not overflow horizontally: '+JSON.stringify(compactPresence));
+  assert.ok(compactPresence.orbits.every(orbit=>orbit.left>=compactPresence.stageLeft-1&&orbit.right<=compactPresence.stageRight+1),
+    'Both animated orbital rings must remain visibly inside the clipped mobile portrait stage: '+JSON.stringify(compactPresence));
+  assert.ok(compactPresence.rootScrollWidth<=compactPresence.rootClientWidth+2,
+    'The mobile Welcome shell must not create horizontal page overflow: '+JSON.stringify(compactPresence));
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
   const reducedMotion=await welcomeStage.locator('.h164-emblem').evaluate(node=>getComputedStyle(node).animationName);
