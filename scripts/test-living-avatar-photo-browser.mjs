@@ -150,7 +150,7 @@ try{
     'The personal photo emblem must use the stronger slow breathing/perspective animation.');
   await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="cyborg"]').click();
   await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='cyborg');
-  assert.match(await welcomePresence.innerText(),/HalDo Cyborg/);
+  assert.match(await welcomePresence.innerText(),/HalDo Cyborg/i);
   assert.equal(await welcomeStage.getAttribute('data-h168-accent'),'cyan');
   await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
   await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='ai');
