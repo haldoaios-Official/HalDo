@@ -296,6 +296,26 @@ function latestRunForPath(runs, path) {
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || Number(b.run_number) - Number(a.run_number))[0];
 }
 
+async function fetchRunDetails(run) {
+  assert.ok(Number.isSafeInteger(Number(run.id)) && Number(run.id) > 0,
+    'Workflow run ID must be a positive integer before confirming its state.');
+  const url = new URL('https://api.github.com/repos/' + repository + '/actions/runs/' + run.id);
+  const response = await fetch(url, {
+    headers: {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': apiVersion
+    }
+  });
+  const body = await response.text();
+  assert.ok(response.ok, 'GitHub Actions single-run API returned HTTP ' +
+    response.status + ': ' + body.slice(0, 1200));
+  const parsed = JSON.parse(body);
+  assert.equal(Number(parsed.id), Number(run.id),
+    'GitHub Actions single-run response must match the candidate run ID.');
+  return parsed;
+}
+
 async function waitForExpectedWorkflows(expected) {
   if (expected.length === 0) {
     console.log('PASS scoped workflow aggregation: no path-filtered workflow was expected for this change set.');
@@ -316,7 +336,24 @@ async function waitForExpectedWorkflows(expected) {
       } else if (run.status !== 'completed') {
         running.push({ path, status: run.status, url: run.html_url });
       } else if (run.conclusion !== 'success') {
-        failed.push({ path, conclusion: run.conclusion, url: run.html_url });
+        // The Actions list endpoint can briefly expose a stale completed
+        // conclusion while the canonical single-run endpoint still reports
+        // queued/in-progress. Confirm every failure against the exact run ID
+        // before rejecting the PR; never accept an unconfirmed success.
+        const confirmedRun = await fetchRunDetails(run);
+        if (confirmedRun.status !== 'completed') {
+          running.push({
+            path,
+            status: confirmedRun.status,
+            url: confirmedRun.html_url || run.html_url
+          });
+        } else if (confirmedRun.conclusion !== 'success') {
+          failed.push({
+            path,
+            conclusion: confirmedRun.conclusion,
+            url: confirmedRun.html_url || run.html_url
+          });
+        }
       }
     }
 
