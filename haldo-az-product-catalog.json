@@ -61,7 +61,7 @@
       }
     },
     "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101",
-    "baseCommit": "ee7c6d605113968534e10f698919ef219bd781f4"
+    "baseCommit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9"
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
