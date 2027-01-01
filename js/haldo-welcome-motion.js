@@ -511,8 +511,8 @@
         50%{opacity:1;transform:scale(1.15)}
       }
       @media(max-width:620px){
-        #${OVERLAY_ID} .h168-orbit{width:clamp(230px,70vw,285px)}
-        #${OVERLAY_ID} .h168-orbit-two{width:clamp(255px,75vw,305px)}
+        #${OVERLAY_ID} .h168-orbit{width:min(70vw,calc(100% - 24px))}
+        #${OVERLAY_ID} .h168-orbit-two{width:min(75vw,calc(100% - 12px))}
         #${OVERLAY_ID} .h168-presence{left:8px;right:8px;top:8px;max-width:calc(100% - 16px);padding:6px 8px;gap:6px}
         #${OVERLAY_ID} .h168-presence-name{font-size:9px}
         #${OVERLAY_ID} .h168-presence-role{font-size:7px;letter-spacing:.07em}
