@@ -1243,7 +1243,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 119390
+      "size": 121080
     },
     {
       "path": "haldo-ai-chat.js",
@@ -6731,7 +6731,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 17572
+      "size": 17570
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
