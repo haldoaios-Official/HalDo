@@ -1535,38 +1535,7 @@ HalDo.Settings = (() => {
   return { open };
 })();
 
-/* ---------- APP BROWSER ---------- */
-HalDo.AppBrowser = (() => {
-  const open = () => {
-    const cats = HalDo.Registry.getCategories();
-    const featured = HalDo.Registry.getFeatured();
-    let html = `<div style="margin-bottom:14px;padding:10px;background:rgba(0,229,255,.1);border-radius:12px;text-align:center">
-      <strong style="color:var(--accent)">${HalDo.Registry.totalCount()}+ Apps</strong>
-      <div style="font-size:11px;opacity:.7;margin-top:4px">HalDo AI OS Pro Max · A–Z</div>
-    </div>`;
-    html += `<div style="margin-bottom:10px"><strong>⭐ Featured (${featured.length})</strong></div>`;
-    html += `<div class="app-grid">${featured.map(a => `<div class="app-tile" data-app="${a.id}"><div class="ico">${a.i}</div><div class="nm">${a.n}</div></div>`).join('')}</div>`;
-    html += `<div style="margin:16px 0 10px"><strong>📚 Kategorien A–Z</strong></div>`;
-    html += `<div class="app-grid">${Object.entries(cats).map(([k, c]) => `<div class="app-tile" data-cat="${k}"><div class="ico">${c.icon}</div><div class="nm">${k} · ${c.name}<br><small>${c.count} Apps</small></div></div>`).join('')}</div>`;
-    HalDo.Win.open('📦 App-Registry', html, { w: 560, h: 640 });
-    setTimeout(() => {
-      document.querySelectorAll('[data-app]').forEach(el => el.addEventListener('click', () => {
-        const app = HalDo.Registry.featured.find(a => a.id === el.dataset.app);
-        if (app) HalDo.Launch(app);
-      }));
-      document.querySelectorAll('[data-cat]').forEach(el => el.addEventListener('click', () => {
-        const c = HalDo.Registry.getCategories()[el.dataset.cat];
-        HalDo.Win.open(`${c.icon} ${c.name}`, `
-          <div class="splash"><div class="splash-logo">${c.icon}</div>
-          <h2>${c.name}</h2>
-          <p>${c.count} Apps in dieser Kategorie</p>
-          <div class="coming">Coming Soon · Kategorie ${el.dataset.cat}</div></div>
-        `, { w: 380, h: 380 });
-      }));
-    }, 100);
-  };
-  return { open };
-})();
+
 
 /* ---------- MINI APPS ---------- */
 HalDo.Weather = {
@@ -4591,93 +4560,7 @@ HalDo.Settings = (() => {
   return { open };
 })();
 
-/* ================================================================
-   ▶ 3) F — APP-BROWSER v2: 26 Kategorien klickbar → App-Listen
-   ================================================================ */
-HalDo.AppBrowser = (() => {
-  const CAT_APPS = {
-    A: [['HalDo AI Chat','💬'],['HalDo Assistant','🤖'],['HalDo Cyborg','⚡'],['HalDo Translator','🌐'],['HalDo Voice Assistant','🎤'],['HalDo Memory','🧠']],
-    B: [['Mathe-Trainer','📐'],['Deutsch Lernen','📖'],['Englisch Lernen','🇬🇧'],['Geschichte','📜'],['Physik','⚛️'],['Chemie','🧪'],['Biologie','🧬'],['Vokabeltrainer','📚']],
-    C: [['Fahrschule Theorie','🚗'],['Prüfungsfragen','📝'],['Verkehrsschilder','🚸'],['Erste Hilfe','🩹'],['Fahrstunden-Log','📓'],['Motorrad-Führerschein','🏍']],
-    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['Farbige Anatomie Pro Max','🧬'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
-    E: [['Job-Suche','💼'],['Bewerbung','📄'],['Zeiterfassung','⏰'],['Projekte','📊'],['Meeting-Notizen','📝'],['Gehalt-Rechner','💶']],
-    F: [['Budget-Tracker','💰'],['Börse LIVE','📈'],['Krypto','₿'],['Loan Calculator','🏦'],['Currency Live','💱'],['Aktien','📊'],['Steuern','🧾']],
-    G: [['Familien-Kalender','👨‍👩‍👧'],['Einkaufsliste','🛒'],['Rezepte','🍳'],['Haushalt','🧹'],['Kinder-Aufgaben','👶'],['Wasser-Tracker','💧']],
-    H: [['Weltuhr','🌍'],['Reiseplaner','✈️'],['Länder-Lexikon','🗺'],['Sprachführer','💬'],['Wetter weltweit','🌤']],
-    I: [['Wikipedia','📖'],['Wörterbuch','📚'],['Zitate','💭'],['Weltwunder','🏛'],['Erfindungen','💡']],
-    J: [['Êzîdî Wissen','🦚'],['Koran','📖'],['Bibel','📖'],['Kulturen','🌍'],['Geschichte','📜']],
-    K: [['Tastatur Pro','⌨️'],['Emoji-Picker','😀'],['Text-Snippets','📝'],['AutoText','⚡']],
-    L: [['Karteikarten','🎴'],['Quiz','❓'],['Lernplan','📅'],['Vokabeln','📚'],['Mathe-Solver','🧮']],
-    M: [['Music Player','🎵'],['Video Player','🎬'],['Podcast','🎙'],['Radio','📻'],['Mediathek','📺']],
-    N: [['Notes Advanced','📝'],['Sticky Notes','🗒'],['To-Do','✅'],['Ideenbuch','💡'],['Tagebuch','📓']],
-    O: [['Browser','🌐'],['E-Mail','✉️'],['Chat','💬'],['Cloud-Sync','☁️'],['Downloads','⬇️']],
-    P: [['Kreativ-Modus','🎨'],['Farben','🌈'],['Zeichnen','✏️'],['Foto-Editor','📸'],['Video-Editor','🎬'],['Musik-Studio','🎼']],
-    Q: [['Periodensystem','⚛️'],['Wissenschafts-Labor','⚗️'],['Sterne','🌟'],['Einheiten','📐'],['Statistik','📊']],
-    R: [['Passwort-Manager','🔑'],['VPN','🛡'],['2FA','🔐'],['Backup','💾'],['Sicherheits-Scan','🔍']],
-    S: [['Datei-Manager','📁'],['Rechner','🧮'],['Einstellungen','⚙️'],['Updates','🔄'],['Logs','📜'],['Batterie','🔋']],
-    T: [['Reiseplaner','✈️'],['Flüge','✈️'],['Hotels','🏨'],['Packliste','🧳'],['Navigation','🧭'],['Blitzer','📸']],
-    U: [['Uni-Bewerbung','🎓'],['Stundenplan','📅'],['Karteikarten','🎴'],['Noten','📊']],
-    V: [['Voice Memos','🎙'],['Transkription','📝'],['Audio-Editor','🎵'],['Sprachübersetzer','🌐']],
-    W: [['Fenster-Layout','🪟'],['Multitasking','📊'],['Desktop','🖥']],
-    X: [['Datei-Explorer','📂'],['Netzwerk','🌐'],['Suche','🔍']],
-    Y: [['Dashboard','📊'],['Daily Journal','📓'],['Habits','🔥'],['Goals','🎯'],['Mood','😊']],
-    Z: [['HalDo Entwickler Pro Max','👨‍💻']]
-  };
 
-  const openCategory = (key, cat) => {
-    const apps = CAT_APPS[key] || [];
-    let html = `<div style="padding:4px">
-      <div style="text-align:center;padding:14px;background:rgba(0,229,255,.08);border-radius:14px;margin-bottom:12px">
-        <div style="font-size:44px">${cat.icon}</div>
-        <h2 style="color:var(--accent);font-size:16px;margin-top:6px">${cat.name}</h2>
-        <p style="font-size:12px;opacity:.7;margin-top:2px">${cat.count} Apps · Kategorie ${key}</p>
-      </div>
-      <div class="app-grid">${apps.map(([n, i]) => `<div class="app-tile" data-open-app="${n}"><div class="ico">${i}</div><div class="nm">${n}</div></div>`).join('')}</div>
-      <p style="text-align:center;opacity:.5;font-size:11px;margin-top:14px">+ ${cat.count - apps.length} weitere Apps folgen</p>
-    </div>`;
-    HalDo.Win.open(`${cat.icon} ${cat.name}`, html, { w: 460, h: 600 });
-    setTimeout(() => {
-      document.querySelectorAll('[data-open-app]').forEach(el => el.onclick = () => {
-        const appName = el.dataset.openApp;
-        if (appName === 'HalDo Entwickler Pro Max') {
-          const app = HalDo.Registry.getFeatured().find(entry => entry && entry.id === 'devtools');
-          if (app) HalDo.Launch(app);
-          return;
-        }
-        HalDo.Win.open(appName, HalDo.Greeting(appName), { w: 380, h: 380 });
-        HalDo.Sound.play('cosmic');
-      });
-    }, 100);
-  };
-
-  const open = () => {
-    const cats = HalDo.Registry.getCategories();
-    const featured = HalDo.Registry.getFeatured();
-    let html = `<div style="padding:4px">
-      <div style="text-align:center;padding:10px;background:rgba(0,229,255,.1);border-radius:12px;margin-bottom:14px">
-        <strong style="color:var(--accent);font-size:16px">${HalDo.Registry.totalCount()}+ Apps</strong>
-        <div style="font-size:11px;opacity:.7;margin-top:4px">HalDo AI OS Pro Max · A–Z</div>
-      </div>
-      <div style="margin-bottom:10px;font-weight:600">⭐ Featured</div>
-      <div class="app-grid">${featured.slice(0, 20).map(a => `<div class="app-tile" data-app="${a.id}"><div class="ico">${a.i}</div><div class="nm">${a.n}</div></div>`).join('')}</div>
-      <div style="margin:16px 0 10px;font-weight:600">📚 Alle 26 Kategorien A–Z</div>
-      <div class="app-grid">${Object.entries(cats).map(([k, c]) => `<div class="app-tile" data-cat="${k}"><div class="ico">${c.icon}</div><div class="nm">${k} · ${c.name}<br><small style="opacity:.6">${c.count} Apps</small></div></div>`).join('')}</div>
-    </div>`;
-    HalDo.Win.open('📦 App-Registry · 26 Kategorien', html, { w: 560, h: 660 });
-    setTimeout(() => {
-      document.querySelectorAll('[data-app]').forEach(el => el.onclick = () => {
-        const app = HalDo.Registry.featured.find(a => a.id === el.dataset.app);
-        if (app) HalDo.Launch(app);
-      });
-      document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => {
-        const key = el.dataset.cat;
-        openCategory(key, HalDo.Registry.getCategories()[key]);
-        HalDo.Sound.play('tap');
-      });
-    }, 100);
-  };
-  return { open, openCategory };
-})();
 
 /* ================================================================
    ▶ 4) G — MUSIC PLAYER, CALCULATOR PRO, WEATHER v2
