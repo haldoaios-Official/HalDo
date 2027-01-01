@@ -2,22 +2,22 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
+    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "feat/haldo-stable-pr-gate-main-20261231"
+    "candidateBranch": "integration/all-four-verified-prs-20270101"
   },
-  "fileCount": 1082,
+  "fileCount": 1114,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 160,
+    "quality-tooling": 175,
     "repository-source": 175,
     "standalone-entry": 23,
-    "documentation": 100,
+    "documentation": 107,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 12
+    "backend-scaffold": 22
   },
   "entries": [
     {
@@ -35,11 +35,25 @@
       "size": 89
     },
     {
+      "path": ".github/actionlint.yaml",
+      "type": "actionlint-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 129
+    },
+    {
       "path": ".github/workflows/audit-anatomy-assets.yml",
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1388
+    },
+    {
+      "path": ".github/workflows/haldo-local-agent.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 9054
     },
     {
       "path": ".github/workflows/test-anatomy-app-browser.yml",
@@ -137,7 +151,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3641
+      "size": 5332
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -152,6 +166,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 1461
+    },
+    {
+      "path": ".github/workflows/validate-haldo-local-agent.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 2139
     },
     {
       "path": ".github/workflows/validate-health-tracker-storage.yml",
@@ -819,6 +840,13 @@
       "size": 88148
     },
     {
+      "path": "docs/HALDO_ARGON2ID_PASSWORD_HASHING.md",
+      "type": "Markdown",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 4356
+    },
+    {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
       "type": "Markdown",
       "area": "HalDo Assistant Core Dokumentation",
@@ -830,14 +858,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22917
+      "size": 22912
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 71804
+      "size": 72128
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -868,6 +896,13 @@
       "size": 3122
     },
     {
+      "path": "docs/HALDO_EMAIL_VERIFICATION.md",
+      "type": "Architektur-Dokumentation",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 3162
+    },
+    {
       "path": "docs/HALDO_EXPERIENCE_SYSTEM.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -887,6 +922,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 2103
+    },
+    {
+      "path": "docs/HALDO_IDENTITY_ROUTE_CONTRACT.md",
+      "type": "Dokumentation",
+      "area": "Account Identity und Sicherheit",
+      "status": "documentation",
+      "size": 13037
     },
     {
       "path": "docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md",
@@ -922,6 +964,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3261
+    },
+    {
+      "path": "docs/HALDO_LOCAL_AGENT_SETUP.md",
+      "type": "Markdown",
+      "area": "Entwicklerwerkzeuge",
+      "status": "documentation",
+      "size": 10973
     },
     {
       "path": "docs/HALDO_MEDIA_AI_PROVIDER_ARCHITECTURE.md",
@@ -1027,6 +1076,13 @@
       "area": "HalDo Datenschutz und Speicher-Audit",
       "status": "documentation",
       "size": 6151
+    },
+    {
+      "path": "docs/HALDO_SESSION_ISSUANCE.md",
+      "type": "Architektur-Dokumentation",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 2860
     },
     {
       "path": "docs/HALDO_STABLE_PR_GATE.md",
@@ -1243,7 +1299,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 119390
+      "size": 122117
     },
     {
       "path": "haldo-ai-chat.js",
@@ -1271,14 +1327,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26558
+      "size": 26485
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 98934
+      "size": 99415
     },
     {
       "path": "haldo-clone.html",
@@ -2273,6 +2329,20 @@
       "area": "Repository und Konfiguration",
       "status": "repository-source",
       "size": 966
+    },
+    {
+      "path": "migrations/0008_auth_rate_limit_buckets.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 2155
+    },
+    {
+      "path": "migrations/0009_personal_tenant_per_owner.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 353
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6356,6 +6426,27 @@
       "size": 14759
     },
     {
+      "path": "scripts/auth-argon2-workerd-smoke.mjs",
+      "type": "Workerd-Testworker",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 1616
+    },
+    {
+      "path": "scripts/auth-argon2-workerd-smoke.wrangler.jsonc",
+      "type": "Wrangler-Testkonfiguration",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 315
+    },
+    {
+      "path": "scripts/auth-identity-d1-smoke.mjs",
+      "type": "Local D1-Integrationstest Worker",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 35357
+    },
+    {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
       "type": "Node.js CLI",
       "area": "HalDo Musik-KI lokale Diagnose",
@@ -6570,14 +6661,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22681
+      "size": 22704
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9863
+      "size": 9886
+    },
+    {
+      "path": "scripts/test-argon2-workerd.mjs",
+      "type": "Workerd-Integrationstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 3253
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6627,6 +6725,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 22655
+    },
+    {
+      "path": "scripts/test-auth-rate-limit.mjs",
+      "type": "JavaScript-Test",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4561
     },
     {
       "path": "scripts/test-avatar-model-inventory.mjs",
@@ -6710,7 +6815,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30235
+      "size": 36209
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6746,6 +6851,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 30762
+    },
+    {
+      "path": "scripts/test-email-verification.mjs",
+      "type": "JavaScript-Testmodul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 10092
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -6804,6 +6916,20 @@
       "size": 21300
     },
     {
+      "path": "scripts/test-haldo-local-agent-contract.mjs",
+      "type": "Node.js-Prüfskript",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 13651
+    },
+    {
+      "path": "scripts/test-haldo-local-agent-powershell.ps1",
+      "type": "PowerShell-Prüfskript",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 4264
+    },
+    {
       "path": "scripts/test-haldo-music-ai-bridge.mjs",
       "type": "Node.js-Vertragstest",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6846,11 +6972,25 @@
       "size": 4927
     },
     {
+      "path": "scripts/test-identity-d1-integration.mjs",
+      "type": "Node.js D1-Integrationstest",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6725
+    },
+    {
+      "path": "scripts/test-identity-route-contract.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6328
+    },
+    {
       "path": "scripts/test-identity-schema.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 53450
+      "size": 65732
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -6986,6 +7126,13 @@
       "size": 34247
     },
     {
+      "path": "scripts/test-password-hashing.mjs",
+      "type": "JavaScript-Test",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2728
+    },
+    {
       "path": "scripts/test-personal-productivity-apps.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -7004,7 +7151,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3010
+      "size": 3245
     },
     {
       "path": "scripts/test-provider-center-browser.mjs",
@@ -7039,7 +7186,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 20251
+      "size": 20267
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
@@ -7063,11 +7210,18 @@
       "size": 8988
     },
     {
+      "path": "scripts/test-session-issuer.mjs",
+      "type": "JavaScript-Testmodul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4210
+    },
+    {
       "path": "scripts/test-stable-pr-gate.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13094
+      "size": 17735
     },
     {
       "path": "scripts/test-system-center-main.mjs",
@@ -7420,6 +7574,34 @@
       "size": 7256
     },
     {
+      "path": "vendor/argon2id-wasm-v2.2.0.mjs",
+      "type": "Vendored Argon2id-WASM-Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 65348
+    },
+    {
+      "path": "vendor/argon2id-wasm-v2.2.0.wasm",
+      "type": "Vendored Argon2id-WASM-Binary",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 40822
+    },
+    {
+      "path": "vendor/README.md",
+      "type": "Drittanbieter-Abhängigkeitsnachweis",
+      "area": "HalDo Account & Identity Backend",
+      "status": "documentation",
+      "size": 1832
+    },
+    {
+      "path": "vendor/THIRD_PARTY_LICENSES.txt",
+      "type": "Drittanbieter-Lizenztexte",
+      "area": "Drittanbieter-Lizenzen",
+      "status": "documentation",
+      "size": 13482
+    },
+    {
       "path": "verkehr.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -7546,11 +7728,32 @@
       "size": 11652
     },
     {
+      "path": "worker/auth-rate-limit.js",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 6149
+    },
+    {
+      "path": "worker/email-verification.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 11636
+    },
+    {
+      "path": "worker/identity-api.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 18465
+    },
+    {
       "path": "worker/index.js",
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 23224
+      "size": 24629
     },
     {
       "path": "worker/media-generation-queue-consumer.js",
@@ -7574,6 +7777,20 @@
       "size": 8627
     },
     {
+      "path": "worker/password-hashing-core.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 2924
+    },
+    {
+      "path": "worker/password-hashing.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 668
+    },
+    {
       "path": "worker/providers/ace-step.js",
       "type": "Cloudflare Worker Provider-Modul",
       "area": "HalDo Musik- und Medien-KI-Backend",
@@ -7581,11 +7798,18 @@
       "size": 24190
     },
     {
+      "path": "worker/session-issuer.mjs",
+      "type": "Cloudflare Worker Modul",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 3978
+    },
+    {
       "path": "wrangler.jsonc",
       "type": "Deployment-Konfiguration",
       "area": "Cloudflare Workers",
       "status": "deployment-config",
-      "size": 322
+      "size": 439
     },
     {
       "path": "zuhause.js",

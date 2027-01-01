@@ -99,6 +99,39 @@ function matchesPathFilter(files, eventConfig) {
   return true;
 }
 
+function workflowTargetsChangedPr(workflow, files, baseBranch) {
+  const prEvent = eventObject(workflow).pull_request;
+  if (prEvent === undefined) return false;
+  const config = objectOrEmpty(prEvent);
+  if (!branchAllowsMain({ ...config, branches: config.branches ?? [baseBranch] })) return false;
+  return matchesPathFilter(files, prEvent);
+}
+
+function testAddedWorkflowSelection() {
+  const workflowPath = '.github/workflows/validate-new-contract.yml';
+  const matchingWorkflow = {
+    on: { pull_request: { branches: ['main'], paths: [workflowPath] } }
+  };
+  const wrongBranchWorkflow = {
+    on: { pull_request: { branches: ['release'], paths: [workflowPath] } }
+  };
+  const wrongPathWorkflow = {
+    on: { pull_request: { branches: ['main'], paths: ['docs/**'] } }
+  };
+  const pushOnlyWorkflow = {
+    on: { push: { branches: ['main'] } }
+  };
+  assert.equal(workflowTargetsChangedPr(matchingWorkflow, [workflowPath], 'main'), true,
+    'A newly added main-targeting workflow matching changed paths must be expected.');
+  assert.equal(workflowTargetsChangedPr(wrongBranchWorkflow, [workflowPath], 'main'), false,
+    'A new workflow targeting another branch must not be expected for main.');
+  assert.equal(workflowTargetsChangedPr(wrongPathWorkflow, [workflowPath], 'main'), false,
+    'A new workflow with non-matching path filters must not be expected.');
+  assert.equal(workflowTargetsChangedPr(pushOnlyWorkflow, [workflowPath], 'main'), false,
+    'A push-only workflow must not be expected in pull-request aggregation.');
+  console.log('PASS newly added workflow selection: matching main PR workflows are included; other branches, paths and push-only triggers are excluded.');
+}
+
 function branchAllowsMain(eventConfig) {
   if (!eventConfig || typeof eventConfig !== 'object' || Array.isArray(eventConfig)) return true;
   const include = asArray(eventConfig.branches);
@@ -126,6 +159,7 @@ function readWorkflowsFromCheckout() {
 
 function auditPathFilterCoverage(workflows) {
   testDuplicatePatternGuard();
+  testAddedWorkflowSelection();
   let paired = 0;
   let exceptions = 0;
   for (const { name, path, document } of workflows) {
@@ -191,19 +225,47 @@ function checkChangedSourceFiles(files) {
 }
 
 function baselineWorkflowExpectations(base, files, baseBranch) {
-  const paths = git(['ls-tree', '-r', '--name-only', base, '--', workflowsDir]).split('\n').filter(Boolean);
-  const expected = [];
-  for (const workflowPath of paths.filter(path => /\.ya?ml$/i.test(path))) {
+  const basePaths = git(['ls-tree', '-r', '--name-only', base, '--', workflowsDir])
+    .split('\n').filter(Boolean);
+  const headPaths = git(['ls-tree', '-r', '--name-only', headSha, '--', workflowsDir])
+    .split('\n').filter(Boolean);
+  const basePathSet = new Set(basePaths);
+  const baselineExpected = [];
+  const addedExpected = [];
+
+  // Existing workflows are selected from the trusted base commit. A PR cannot
+  // remove or weaken an established check by editing its workflow trigger.
+  for (const workflowPath of basePaths.filter(path => /\.ya?ml$/i.test(path))) {
+    // The gate must not wait for its own workflow run; that would deadlock this job.
+    if (workflowPath === gateWorkflowPath) continue;
     const source = git(['show', base + ':' + workflowPath]);
     const document = parseWorkflow(source, workflowPath + ' at base');
-    const prEvent = eventObject(document).pull_request;
-    if (prEvent === undefined) continue;
-    const config = objectOrEmpty(prEvent);
-    if (!branchAllowsMain({ ...config, branches: config.branches ?? [baseBranch] })) continue;
-    if (!matchesPathFilter(files, prEvent)) continue;
-    expected.push(workflowPath);
+    if (workflowTargetsChangedPr(document, files, baseBranch)) {
+      baselineExpected.push(workflowPath);
+    }
   }
-  return expected.sort();
+
+  // Newly added workflows have no base-commit definition to select from.
+  // Include only new YAML workflows whose PR trigger targets main and whose
+  // own path filters match this change set. The gate remains explicitly excluded.
+  for (const workflowPath of headPaths.filter(path => /\.ya?ml$/i.test(path))) {
+    if (basePathSet.has(workflowPath) || workflowPath === gateWorkflowPath) continue;
+    const source = git(['show', headSha + ':' + workflowPath]);
+    const document = parseWorkflow(source, workflowPath + ' at PR head');
+    if (workflowTargetsChangedPr(document, files, baseBranch)) {
+      addedExpected.push(workflowPath);
+    }
+  }
+
+  console.log('PASS base workflow selection: ' + baselineExpected.length +
+    ' existing path-filtered workflow(s) match the PR change set.');
+  console.log('PASS new workflow selection: ' + addedExpected.length +
+    ' newly added PR workflow(s) match the PR change set.');
+  if (addedExpected.length) {
+    for (const path of addedExpected.sort()) console.log('  NEW ' + path);
+  }
+
+  return [...new Set([...baselineExpected, ...addedExpected])].sort();
 }
 
 async function fetchRuns() {
@@ -234,6 +296,26 @@ function latestRunForPath(runs, path) {
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || Number(b.run_number) - Number(a.run_number))[0];
 }
 
+async function fetchRunDetails(run) {
+  assert.ok(Number.isSafeInteger(Number(run.id)) && Number(run.id) > 0,
+    'Workflow run ID must be a positive integer before confirming its state.');
+  const url = new URL('https://api.github.com/repos/' + repository + '/actions/runs/' + run.id);
+  const response = await fetch(url, {
+    headers: {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': apiVersion
+    }
+  });
+  const body = await response.text();
+  assert.ok(response.ok, 'GitHub Actions single-run API returned HTTP ' +
+    response.status + ': ' + body.slice(0, 1200));
+  const parsed = JSON.parse(body);
+  assert.equal(Number(parsed.id), Number(run.id),
+    'GitHub Actions single-run response must match the candidate run ID.');
+  return parsed;
+}
+
 async function waitForExpectedWorkflows(expected) {
   if (expected.length === 0) {
     console.log('PASS scoped workflow aggregation: no path-filtered workflow was expected for this change set.');
@@ -254,7 +336,24 @@ async function waitForExpectedWorkflows(expected) {
       } else if (run.status !== 'completed') {
         running.push({ path, status: run.status, url: run.html_url });
       } else if (run.conclusion !== 'success') {
-        failed.push({ path, conclusion: run.conclusion, url: run.html_url });
+        // The Actions list endpoint can briefly expose a stale completed
+        // conclusion while the canonical single-run endpoint still reports
+        // queued/in-progress. Confirm every failure against the exact run ID
+        // before rejecting the PR; never accept an unconfirmed success.
+        const confirmedRun = await fetchRunDetails(run);
+        if (confirmedRun.status !== 'completed') {
+          running.push({
+            path,
+            status: confirmedRun.status,
+            url: confirmedRun.html_url || run.html_url
+          });
+        } else if (confirmedRun.conclusion !== 'success') {
+          failed.push({
+            path,
+            conclusion: confirmedRun.conclusion,
+            url: confirmedRun.html_url || run.html_url
+          });
+        }
       }
     }
 
@@ -298,6 +397,6 @@ const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const baseBranch = event.pull_request?.base?.ref ?? 'main';
 assert.equal(baseBranch, 'main', 'This required gate is scoped to pull requests targeting main.');
 const expected = baselineWorkflowExpectations(baseSha, changedFiles, baseBranch);
-console.log('PASS base workflow selection: ' + expected.length + ' existing path-filtered workflow(s) match the PR change set.');
+console.log('PASS total scoped workflow selection: ' + expected.length + ' baseline/new workflow run(s) must succeed.');
 await waitForExpectedWorkflows(expected);
 console.log('PASS HalDo Stable PR Gate: baseline contracts, changed-file syntax, workflow trigger coverage and scoped CI aggregation all passed.');

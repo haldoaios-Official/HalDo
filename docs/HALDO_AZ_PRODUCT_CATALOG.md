@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
+**Stand:** 31.12.2026 · verifizierter A–Z-Main-Snapshot `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` nach PRs #420–#424  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,9 +25,9 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter A–Z-Kandidatenstand – 29.12.2026 (Main-Basis vor PR-Konsolidierung)
+## 2. Verifizierter A–Z-Main-Snapshot – 31.12.2026
 
-Prüfbasis: Main-Commit `ee7c6d605113968534e10f698919ef219bd781f4` vom 29.12.2026 nach PR #409. Dieser Kandidat entfernt einen unbelegten doppelten Backup-Planplatz und erhält eine Rückwärtsroute auf das bereits registrierte `backup-recovery`; `main` bleibt bis zum Merge unverändert. Die Kennzahlen beschreiben den Kandidaten-Branch, keine Fertigstellungsquote.
+Prüfbasis: `main` auf Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` vom 31.12.2026 nach den geprüften Wartungs-/Qualitäts-PRs #420, #421, #422 und #424. Die A–Z-Konsolidierung ist in `main` integriert; der aktuelle Snapshot umfasst 26 Kategorien, 375 geplante Sollplätze, 100 Runtime-Apps, 134 eindeutige A–Z-Zuordnungen, 34 benannte offene Plan-IDs und 241 noch nicht einzeln benannte Sollplätze. Die Kennzahlen beschreiben Registry und Planung, keine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -766,7 +766,7 @@ DAW, Timeline/Tracks, Instrumente, Live-Aufnahme, Sprachen, Lyrics, Stimmen, Eff
 
 Echter NLE-Workflow, Timeline, Bild/Ton/Untertitel, Effekte, Export und rechtmäßige Medienpipelines.
 
-### P1 – 43 noch nicht registrierte A–Z-Plan-IDs
+### P1 – 34 noch nicht registrierte A–Z-Plan-IDs
 
 Quellcode-Triage, kanonische IDs, fachlicher Umfang, Datenmodell und Startweg; keine Fake-Kacheln.
 
@@ -816,7 +816,7 @@ Nach jeder Änderung:
 
 ## 15. Sitzungsnotiz und verbindlicher Nutzerauftrag – 06.12.2026
 
-Der Nutzer hat ausdrücklich festgelegt, dass die vollständige bekannte HalDo-App-Landschaft und sämtliche geplanten/gewünschten Funktionen dauerhaft im Repository und als Arbeitsgedächtnis für jede weitere Entwicklung erhalten bleiben sollen. **Diese Datei und das maschinenlesbare JSON sind dafür die kanonische A–Z-Quelle.** Die ursprüngliche 75er-Kernwunschliste, die 26 Kategorien, die 43 konkret benannten offenen Plan-IDs, sämtliche ausdrücklich zusätzlich gewünschten Apps und die Fachprogramme bleiben erhalten. Die 241 noch nicht spezifizierten Sollplätze bleiben bewusst unbenannt; wir erfinden keine App-Namen oder Anforderungen, um die Zahl 375 zu füllen.
+Der Nutzer hat ausdrücklich festgelegt, dass die vollständige bekannte HalDo-App-Landschaft und sämtliche geplanten/gewünschten Funktionen dauerhaft im Repository und als Arbeitsgedächtnis für jede weitere Entwicklung erhalten bleiben sollen. **Diese Datei und das maschinenlesbare JSON sind dafür die kanonische A–Z-Quelle.** Die ursprüngliche 75er-Kernwunschliste, die 26 Kategorien und die damals 43 konkret benannten offenen Plan-IDs bleiben als historische Anforderungsspur erhalten. Nach Alias- und Workbench-Konsolidierung weist der aktuelle Main-Snapshot 34 offene benannte Plan-IDs aus. Sämtliche ausdrücklich zusätzlich gewünschten Apps und Fachprogramme bleiben erhalten. Die 241 noch nicht spezifizierten Sollplätze bleiben bewusst unbenannt; wir erfinden keine App-Namen oder Anforderungen, um die Zahl 375 zu füllen.
 
 ### Verbindliche A–Z-Pflege
 
@@ -943,7 +943,7 @@ Die bestehenden A–Z-IDs `trip` und `packing` wurden über PR [#248](https://gi
 
 **Nicht implementiert:** keine Buchungs- oder Zahlungsanbieter, keine Live-Flüge/Hotels, keine Karten-/Routen-API, keine automatische Reise-Synchronisierung und keine Cloud-Freigabe.
 
-**Verifizierter Main-Registry-Snapshot:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
+**Historischer Main-Registry-Snapshot (16.12.2026):** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze. Der aktuelle Main-Snapshot vom 31.12.2026 ist in Abschnitt 2 ausgewiesen.
 
 **Abnahmegrenze:** Die Module sind in `main` integriert. Der aktuelle Haupt-Shell-Lauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestätigte die gemeinsame Reise-/Packlistenregression mit 17/17 Prüfungen: Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Vorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und 390/360/320-px-Layouts. Beide Apps bleiben ohne vollständige app-spezifische Produktfreigabe.
 

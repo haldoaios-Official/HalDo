@@ -1,7 +1,7 @@
 # HalDo A–Z – offene Prüfungen und konsolidierte Entwicklerwerkzeuge
 
-Prüfstand: 29.12.2026 · erneuter Quellabgleich gegen den aktuellen main  
-Geprüfte Basis: `main` · `ee7c6d605113968534e10f698919ef219bd781f4` · Konsolidierungskandidat `chore/consolidate-legacy-backup-alias-20261229`  
+Prüfstand: 31.12.2026 · erneuter Quellabgleich gegen `main`  
+Geprüfte Basis: `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` nach PRs #420–#424; `index.html`-Blob `7560441ea4edeaa53775b6c260ef591d797536ec`  
 Quelldateien: `index.html` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
 Quellprüfung: **39/39 dokumentierte Quellmarker** bestätigt; die Zeilenreferenzen für `code-editor`, `terminal` und `debugger` wurden auf den aktuellen Main-Stand korrigiert.  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`

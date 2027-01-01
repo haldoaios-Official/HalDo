@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
 const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8');
 const routerAI = readFileSync(new URL('../HalDo/apps/router-ai-pro/haldo-router-ai-pro.js', import.meta.url), 'utf8');

@@ -1,0 +1,61 @@
+name: Validate HalDo Local Agent Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/actionlint.yaml'
+      - '.github/workflows/haldo-local-agent.yml'
+      - '.github/workflows/validate-haldo-local-agent.yml'
+      - 'docs/HALDO_LOCAL_AGENT_SETUP.md'
+      - 'scripts/test-haldo-local-agent-contract.mjs'
+      - 'scripts/test-haldo-local-agent-powershell.ps1'
+      - 'project-catalog.json'
+  push:
+    branches: [main]
+    paths:
+      - '.github/actionlint.yaml'
+      - '.github/workflows/haldo-local-agent.yml'
+      - '.github/workflows/validate-haldo-local-agent.yml'
+      - 'docs/HALDO_LOCAL_AGENT_SETUP.md'
+      - 'scripts/test-haldo-local-agent-contract.mjs'
+      - 'scripts/test-haldo-local-agent-powershell.ps1'
+      - 'project-catalog.json'
+
+permissions:
+  contents: read
+
+jobs:
+  local-agent-contract:
+    name: Local agent workflow safety contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Setup Go for actionlint
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.25.0'
+          cache: false
+      - name: Lint both GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/haldo-local-agent.yml .github/workflows/validate-haldo-local-agent.yml
+      - name: Validate the Windows local agent safety contract
+        run: node scripts/test-haldo-local-agent-contract.mjs
+
+  windows-powershell-syntax:
+    name: Parse Local Agent PowerShell on Windows
+    runs-on: windows-2025
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Parse every inline PowerShell block without executing it
+        shell: powershell
+        run: ./scripts/test-haldo-local-agent-powershell.ps1
