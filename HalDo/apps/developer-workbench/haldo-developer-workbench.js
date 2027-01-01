@@ -336,7 +336,7 @@
       azAudit: null, azCatalogError: '',
       statusLine: 'Lädt Projektinventar …', loadError: '', query: '', fileStatus: 'all',
       limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.',
-      masterplanText: '', masterplanError: ''
+      masterplanText: '', masterplanError: '', systemAuditText: '', systemAuditError: ''
     };
 
     function renderFiles() {
@@ -482,7 +482,7 @@
             : 'Abweichung zwischen Live-Registry und A–Z-Katalog. Registry: ' + live.apps +
               ', Katalog: ' + az.registeredApps + '. Vor Änderungen zuerst die Quellen prüfen.'));
       content.innerHTML = '<h3 class="hdw-section-title" style="margin-top:0">Gesamtprüfung & Masterplan</h3>' +
-        '<div class="hdw-muted">Live-Werte aus der geladenen Registry und dem kanonischen A–Z-Produktkatalog · Bericht: 23.12.2026</div>' +
+        '<div class="hdw-muted">Live-Werte aus der geladenen Registry und dem kanonischen A–Z-Produktkatalog · aktueller Masterplan plus letzte vollständige Systemprüfung vom 21.12.2026</div>' +
         '<section class="hdw-grid" data-wb-masterplan-stats style="margin-top:10px">' +
         '<article class="hdw-card"><small>Live-Registry</small><strong data-wb-masterplan-stat="registry">' + live.apps + '</strong><small>' + (live.duplicates.length ? live.duplicates.length + ' doppelte IDs' : 'Keine doppelten App-IDs') + '</small></article>' +
         '<article class="hdw-card"><small>A–Z-Index</small><strong data-wb-masterplan-stat="mapped">' + (az && az.valid ? az.uniqueMappedIds : '—') + '</strong><small>' + (az && az.valid ? az.categoryCount + ' Kategorien · ' + az.registeredApps + ' live + ' + az.unresolvedPlanIds + ' Plan-IDs' : 'Katalogwerte noch nicht bestätigt') + '</small></article>' +
@@ -494,8 +494,19 @@
       var statusNode = content.querySelector('[data-wb-masterplan-status]');
       if (statusNode) statusNode.textContent = statusText;
       var documentNode = content.querySelector('[data-wb-masterplan-doc]');
-      documentNode.textContent = state.masterplanText || state.masterplanError ||
-        'Der versionierte Gesamtprüfungsbericht wird geladen …';
+      var documents = [];
+      if (state.masterplanText) {
+        documents.push('AKTUELLER MASTERPLAN\n\n' + state.masterplanText);
+      } else if (state.masterplanError) {
+        documents.push(state.masterplanError);
+      }
+      if (state.systemAuditText) {
+        documents.push('LETZTE VOLLSTÄNDIGE SYSTEM-GESAMTPRÜFUNG (21.12.2026)\n\n' + state.systemAuditText);
+      } else if (state.systemAuditError) {
+        documents.push(state.systemAuditError);
+      }
+      documentNode.textContent = documents.join('\n\n\n') ||
+        'Die versionierten Projektberichte werden geladen …';
     }
 
     function render() {
@@ -623,14 +634,25 @@
     });
 
     render();
-    window.fetch(assetUrl('docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md'), { cache: 'no-store' }).then(function(response) {
+    window.fetch(assetUrl('HALDO_MASTERPLAN.md'), { cache: 'no-store' }).then(function(response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.text();
     }).then(function(markdown) {
       state.masterplanText = markdown;
       if (state.tab === 'masterplan') renderMasterplan();
     }).catch(function(error) {
-      state.masterplanError = 'Gesamtprüfungsbericht nicht verfügbar: ' + (error && error.message || error);
+      state.masterplanError = 'Aktueller Masterplan nicht verfügbar: ' + (error && error.message || error);
+      if (state.tab === 'masterplan') renderMasterplan();
+    });
+
+    window.fetch(assetUrl('docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md'), { cache: 'no-store' }).then(function(response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    }).then(function(markdown) {
+      state.systemAuditText = markdown;
+      if (state.tab === 'masterplan') renderMasterplan();
+    }).catch(function(error) {
+      state.systemAuditError = 'Letzte vollständige Systemprüfung nicht verfügbar: ' + (error && error.message || error);
       if (state.tab === 'masterplan') renderMasterplan();
     });
 
