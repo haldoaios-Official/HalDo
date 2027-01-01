@@ -134,6 +134,7 @@ try {
     duplicatePersonalTenantRejected: true,
     tenantProvisioningFailureRolledBack: true,
     tenantProvisioningRetrySucceeded: true,
+    existingPersonalTenantDoesNotPartiallyActivate: true,
     sessionStoredAsHashes: true,
     sessionCookiePolicyVerified: true,
     challengeSchemaHasNoRawEmailOrToken: true

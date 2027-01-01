@@ -6976,7 +6976,7 @@
       "type": "Node.js D1-Integrationstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5576
+      "size": 5634
     },
     {
       "path": "scripts/test-identity-route-contract.mjs",
