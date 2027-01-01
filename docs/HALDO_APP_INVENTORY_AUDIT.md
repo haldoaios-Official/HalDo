@@ -65,15 +65,13 @@ Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents,
 
 **Wichtige Abgrenzung:** 85 Registry-Einträge sind weder 85 vollständig entwickelte Apps noch 85 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
-## 2. App-Browser – korrigierter Befund
+## 2. App-Browser – eine kanonische Implementierung
 
-In index.html existieren mehrere Entwicklungsstände des App-Browsers:
+Die zwei überholten App-Browser-Varianten wurden aus `index.html` entfernt: die frühe Variante mit `HalDo.Registry.getCategories()` / `getFeatured()` und die statische v2-Variante mit dem hardcodierten `CAT_APPS`-Beispielkatalog. Beide wurden vor dem zuletzt eingebundenen AppStore definiert und später überschrieben; ihre parallelen Datenquellen waren unnötige Altlasten.
 
-- Eine ältere Implementierung verwendet statische Beispielkarten (CAT_APPS) und begrenzt die Featured-Ausgabe auf 20 Einträge.
-- Eine spätere Implementierung überschreibt H.AppBrowser. Diese aktive Version liest die Liste aus H.Registry.featured, bietet Suche und Kategorien und rendert die vollständige gefilterte Registry-Liste.
-- Die Kategorieansicht nutzt namedForCategory() aus dem A–Z-Master-Mapping.
+Es bleibt genau eine kanonische `H.AppBrowser`-Implementierung. Sie liest `H.Registry.featured`, bietet Suche und Kategorien und rendert die vollständige gefilterte Registry-Liste. Die Kategorieansicht nutzt `H.Master.getCategoryApps()` mit dem A–Z-Master-Mapping als Fallback.
 
-Die ältere 20er-Implementierung bleibt im Quelltext, ist aber nicht die zuletzt zugewiesene aktive App-Browser-Version. Der Registry-Vertragstest prüft diese Reihenfolge und die Live-Registry-Quelle.
+Der Registry-Vertragstest prüft jetzt zusätzlich, dass in der Haupt-Shell genau eine App-Browser-Implementierung existiert und weder die alten Registry-Aufrufe noch `CAT_APPS` / der v2-Block zurückkehren.
 
 ## 3. System Center Pro – jetzt in main
 
