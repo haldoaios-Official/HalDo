@@ -52,6 +52,12 @@ assert.match(workerTests, /assetRequests\.length, 1/);
 
 assert.doesNotMatch(worker, /identity-api\.mjs|createIdentityApi/,
   "The route specification stage must not wire an unreviewed identity handler into production Worker routing.");
+assert.match(worker, /function getCsrfCookie\(request\)/,
+  "The existing logout route must parse the dedicated host-only CSRF cookie.");
+assert.match(worker, /constantTimeBytesEqual\(headerBytes, cookieBytes\)/,
+  "Logout must require the CSRF header to match the CSRF cookie.");
+assert.match(worker, /__Host-haldo_csrf=; Path=\\/; Max-Age=0; Secure; SameSite=Lax/,
+  "Logout must clear the readable CSRF cookie with its host-only attributes.");
 assert.doesNotMatch(worker, /HALDO_IDENTITY_ENABLED/,
   "The Worker must not advertise an activation switch before the route implementation and full test suite exist.");
 

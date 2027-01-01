@@ -7,7 +7,7 @@
 `worker/session-issuer.mjs` exposes `createSessionIssuer({ DB, now })`. The returned function creates one browser session for a user ID supplied by a trusted server-side caller.
 
 - Session and CSRF tokens are independently generated from 32 cryptographically random bytes and encoded as 43-character base64url strings.
-- D1 stores only SHA-256 hashes of those tokens. The raw session token is returned only in the cookie value; the raw CSRF token is returned once to the caller for a future no-store response.
+- D1 stores only SHA-256 hashes of those tokens. The raw session token is returned only in the session-cookie value. The raw CSRF token is returned once to a trusted future route handler, which must set it in the readable `__Host-haldo_csrf` cookie on a `Cache-Control: no-store` response; it must never be written to browser storage, URLs, logs or analytics.
 - The insert is an `INSERT … SELECT` restricted to `account_status = 'active'` and a non-null `email_verified_at_ms`; the database trigger independently requires an active account.
 - The service returns a cookie with `__Host-`, `Path=/`, `Secure`, `HttpOnly`, `SameSite=Lax`, and no `Domain` attribute.
 - The initial absolute lifetime is 12 hours. There is no sliding extension or refresh operation in this primitive.

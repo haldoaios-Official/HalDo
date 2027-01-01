@@ -18,7 +18,13 @@ const JSON_HEADERS = Object.freeze({
 function json(status, payload, extraHeaders) {
   const headers = new Headers(JSON_HEADERS);
   if (extraHeaders) {
-    for (const [name, value] of Object.entries(extraHeaders)) headers.set(name, value);
+    for (const [name, value] of Object.entries(extraHeaders)) {
+      if (name.toLowerCase() === "set-cookie" && Array.isArray(value)) {
+        for (const cookie of value) headers.append(name, cookie);
+      } else {
+        headers.set(name, value);
+      }
+    }
   }
   return new Response(JSON.stringify(payload), { status, headers });
 }
@@ -182,19 +188,28 @@ function handleVideoApi(request, url) {
   return json(404, { ok: false, code: "not_found" });
 }
 
-function getSessionCookie(request) {
+function getNamedCookie(request, name) {
   const header = request.headers.get("Cookie");
   if (!header) return null;
   const matches = [];
   for (const part of header.split(";")) {
     const separator = part.indexOf("=");
     if (separator < 0) continue;
-    if (part.slice(0, separator).trim() === "__Host-haldo_session") {
+    if (part.slice(0, separator).trim() === name) {
       matches.push(part.slice(separator + 1).trim());
     }
   }
-  if (matches.length !== 1) return null;
-  return /^[A-Za-z0-9_-]{43}$/.test(matches[0]) ? matches[0] : null;
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function getSessionCookie(request) {
+  const token = getNamedCookie(request, "__Host-haldo_session");
+  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+}
+
+function getCsrfCookie(request) {
+  const token = getNamedCookie(request, "__Host-haldo_csrf");
+  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }
 
 async function findActiveSession(request, env) {
@@ -240,6 +255,22 @@ async function handleSessionLogout(request, url, env) {
   if (!origin || origin !== url.origin) {
     return json(403, { ok: false, code: "origin_rejected" });
   }
+
+  const csrfToken = request.headers.get("X-HalDo-CSRF");
+  const csrfCookie = getCsrfCookie(request);
+  if (!csrfToken || !csrfCookie ||
+      !/^[A-Za-z0-9_-]{43}$/.test(csrfToken)) {
+    return json(403, { ok: false, code: "csrf_rejected" });
+  }
+  const headerBytes = new TextEncoder().encode(csrfToken);
+  const cookieBytes = new TextEncoder().encode(csrfCookie);
+  const csrfMatchesCookie = constantTimeBytesEqual(headerBytes, cookieBytes);
+  headerBytes.fill(0);
+  cookieBytes.fill(0);
+  if (!csrfMatchesCookie) {
+    return json(403, { ok: false, code: "csrf_rejected" });
+  }
+
   if (!env || !env.DB || typeof env.DB.prepare !== "function") {
     return json(503, { ok: false, code: "backend_not_configured" }, { "Retry-After": "60" });
   }
@@ -250,10 +281,6 @@ async function handleSessionLogout(request, url, env) {
     session = await findActiveSession(request, env);
     if (!session || !session.session_id || !session.user_id) {
       return json(401, { ok: false, code: "authentication_required" });
-    }
-    const csrfToken = request.headers.get("X-HalDo-CSRF");
-    if (!csrfToken || !/^[A-Za-z0-9_-]{43}$/.test(csrfToken)) {
-      return json(403, { ok: false, code: "csrf_rejected" });
     }
     const digest = await crypto.subtle.digest(
       "SHA-256",
@@ -287,7 +314,10 @@ async function handleSessionLogout(request, url, env) {
     ok: true,
     code: "session_revoked"
   }, {
-    "Set-Cookie": "__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+    "Set-Cookie": [
+      "__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax",
+      "__Host-haldo_csrf=; Path=/; Max-Age=0; Secure; SameSite=Lax"
+    ]
   });
 }
 

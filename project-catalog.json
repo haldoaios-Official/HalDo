@@ -1082,7 +1082,7 @@
       "type": "Architektur-Dokumentation",
       "area": "HalDo Account & Identity Backend",
       "status": "documentation",
-      "size": 2691
+      "size": 2860
     },
     {
       "path": "docs/HALDO_STABLE_PR_GATE.md",
@@ -6808,7 +6808,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30266
+      "size": 33641
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6976,7 +6976,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3401
+      "size": 3848
     },
     {
       "path": "scripts/test-identity-schema.py",
@@ -7739,7 +7739,7 @@
       "type": "Cloudflare Worker",
       "area": "HalDo Medien-Backend",
       "status": "backend-scaffold",
-      "size": 23224
+      "size": 24147
     },
     {
       "path": "worker/media-generation-queue-consumer.js",

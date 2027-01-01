@@ -459,12 +459,13 @@ async function call(pathname, method = 'GET', body, headers = {}) {
   });
 
 
-  // Logout revokes only the authenticated session after a server-verified CSRF token.
+  // Logout requires the CSRF cookie, matching header and D1 hash before revoking.
   {
+    const logoutCookie = cookie + '; __Host-haldo_csrf=' + validCsrfToken;
     const logoutSession = { ...session, revokedAt: null };
     const logoutDb = fakeD1(logoutSession, []);
     const logout = await accountCall('/api/haldo/account/v1/session/logout', {
-      db: logoutDb, cookie, csrf: validCsrfToken, method: 'POST'
+      db: logoutDb, cookie: logoutCookie, csrf: validCsrfToken, method: 'POST'
     });
     assert.equal(logout.response.status, 200);
     assert.deepEqual(await logout.response.json(), {
@@ -472,8 +473,13 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     });
     assert.equal(logout.request.bodyUsed, false);
     assert.equal(logout.response.headers.get('cache-control'), 'no-store');
-    assert.equal(logout.response.headers.get('set-cookie'),
-      '__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax');
+    const clearedCookies = typeof logout.response.headers.getSetCookie === 'function'
+      ? logout.response.headers.getSetCookie()
+      : (logout.response.headers.get('set-cookie') || '').split(/,\\s*(?=__Host-haldo_)/).filter(Boolean);
+    assert.deepEqual(clearedCookies, [
+      '__Host-haldo_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax',
+      '__Host-haldo_csrf=; Path=/; Max-Age=0; Secure; SameSite=Lax'
+    ], 'Logout must clear both host-only cookies with their original attributes.');
     const revokeCall = logoutDb.calls.find(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms'));
     assert.ok(revokeCall, 'Logout must issue a server-side session revocation.');
     assert.deepEqual(revokeCall.values.slice(1, 3), ['session-u1', 'user-1'],
@@ -488,21 +494,26 @@ async function call(pathname, method = 'GET', body, headers = {}) {
     assert.equal(logoutDb.calls.filter(call => call.sql.includes('FROM tenant_memberships AS m')).length, 0);
 
     const replayLogout = await accountCall('/api/haldo/account/v1/session/logout', {
-      db: logoutDb, cookie, csrf: validCsrfToken, method: 'POST'
+      db: logoutDb, cookie: logoutCookie, csrf: validCsrfToken, method: 'POST'
     });
     assert.equal(replayLogout.response.status, 401,
       'A second logout with an already revoked session must not report a new success.');
-    assert.equal(replayLogout.response.headers.get('set-cookie'), null,
-      'A replayed logout must not issue another session-expiration success response.');
+    const replayCookies = typeof replayLogout.response.headers.getSetCookie === 'function'
+      ? replayLogout.response.headers.getSetCookie()
+      : replayLogout.response.headers.get('set-cookie');
+    assert.equal(Array.isArray(replayCookies) ? replayCookies.length : replayCookies,
+      Array.isArray(replayCookies) ? 0 : null,
+      'A replayed logout must not issue another cookie-expiration success response.');
     assert.equal(logoutDb.calls.filter(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')).length, 1,
       'A replayed logout must not attempt a second session revocation.');
   }
 
+  const logoutCookie = cookie + '; __Host-haldo_csrf=' + validCsrfToken;
   for (const invalidCsrf of [undefined, 'not-a-token', Buffer.alloc(32, 9).toString('base64url')]) {
     const candidate = { ...session, revokedAt: null };
     const db = fakeD1(candidate, []);
     const denied = await accountCall('/api/haldo/account/v1/session/logout', {
-      db, cookie, csrf: invalidCsrf, method: 'POST'
+      db, cookie: logoutCookie, csrf: invalidCsrf, method: 'POST'
     });
     assert.equal(denied.response.status, 403);
     assert.equal(db.calls.some(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')), false,
@@ -512,7 +523,7 @@ async function call(pathname, method = 'GET', body, headers = {}) {
 
   const foreignLogoutDb = fakeD1({ ...session, revokedAt: null }, []);
   const foreignLogout = await accountCall('/api/haldo/account/v1/session/logout', {
-    db: foreignLogoutDb, cookie, csrf: validCsrfToken, method: 'POST',
+    db: foreignLogoutDb, cookie: logoutCookie, csrf: validCsrfToken, method: 'POST',
     origin: 'https://attacker.example'
   });
   assert.equal(foreignLogout.response.status, 403);
@@ -520,25 +531,76 @@ async function call(pathname, method = 'GET', body, headers = {}) {
 
   const noOriginLogoutDb = fakeD1({ ...session, revokedAt: null }, []);
   const noOriginLogout = await accountCall('/api/haldo/account/v1/session/logout', {
-    db: noOriginLogoutDb, cookie, csrf: validCsrfToken, method: 'POST', origin: null
+    db: noOriginLogoutDb, cookie: logoutCookie, csrf: validCsrfToken, method: 'POST', origin: null
   });
   assert.equal(noOriginLogout.response.status, 403);
   assert.equal(noOriginLogoutDb.calls.length, 0);
 
   const missingLogoutSession = await accountCall('/api/haldo/account/v1/session/logout', {
-    db: fakeD1(null, []), csrf: validCsrfToken, method: 'POST'
+    db: fakeD1(null, []),
+    cookie: '__Host-haldo_csrf=' + validCsrfToken,
+    csrf: validCsrfToken,
+    method: 'POST'
   });
   assert.equal(missingLogoutSession.response.status, 401);
 
+  const missingCsrfCookieDb = fakeD1({ ...session, revokedAt: null }, []);
+  const missingCsrfCookie = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: missingCsrfCookieDb, cookie, csrf: validCsrfToken, method: 'POST'
+  });
+  assert.equal(missingCsrfCookie.response.status, 403);
+  assert.equal(missingCsrfCookieDb.calls.length, 0,
+    'Missing CSRF cookie must be rejected before session lookup in D1.');
+
+  const mismatchedCsrfCookieDb = fakeD1({ ...session, revokedAt: null }, []);
+  const mismatchedCsrfCookie = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: mismatchedCsrfCookieDb,
+    cookie: cookie + '; __Host-haldo_csrf=' + Buffer.alloc(32, 9).toString('base64url'),
+    csrf: validCsrfToken,
+    method: 'POST'
+  });
+  assert.equal(mismatchedCsrfCookie.response.status, 403);
+  assert.equal(mismatchedCsrfCookieDb.calls.length, 0,
+    'A mismatched CSRF cookie/header pair must be rejected before D1.');
+
+  const duplicateCsrfCookieDb = fakeD1({ ...session, revokedAt: null }, []);
+  const duplicateCsrfCookie = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: duplicateCsrfCookieDb,
+    cookie: logoutCookie + '; __Host-haldo_csrf=' + validCsrfToken,
+    csrf: validCsrfToken,
+    method: 'POST'
+  });
+  assert.equal(duplicateCsrfCookie.response.status, 403);
+  assert.equal(duplicateCsrfCookieDb.calls.length, 0,
+    'Duplicate CSRF cookies must be rejected before session lookup in D1.');
+
+  const wrongStoredCsrfToken = Buffer.alloc(32, 10).toString('base64url');
+  const wrongStoredCsrfHash = new Uint8Array(await crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(wrongStoredCsrfToken)
+  ));
+  const wrongStoredSession = {
+    ...session, csrfTokenHash: wrongStoredCsrfHash, revokedAt: null
+  };
+  const wrongStoredCsrfDb = fakeD1(wrongStoredSession, []);
+  const wrongStoredCsrf = await accountCall('/api/haldo/account/v1/session/logout', {
+    db: wrongStoredCsrfDb, cookie: logoutCookie, csrf: validCsrfToken, method: 'POST'
+  });
+  assert.equal(wrongStoredCsrf.response.status, 403);
+  assert.ok(wrongStoredCsrfDb.calls.some(call => call.sql.includes('FROM sessions AS s')),
+    'A matching CSRF cookie/header pair must still be checked against the D1 session hash.');
+  assert.equal(wrongStoredCsrfDb.calls.some(call => call.sql.startsWith('UPDATE sessions SET revoked_at_ms')), false,
+    'A D1 CSRF hash mismatch must not revoke the session.');
+
   const logoutMethod = await accountCall('/api/haldo/account/v1/session/logout', {
-    db: fakeD1({ ...session, revokedAt: null }, []), cookie, csrf: validCsrfToken, method: 'GET'
+    db: fakeD1({ ...session, revokedAt: null }, []),
+    cookie: logoutCookie, csrf: validCsrfToken, method: 'GET'
   });
   assert.equal(logoutMethod.response.status, 405);
   assert.equal(logoutMethod.response.headers.get('allow'), 'POST');
 
   const backendLogout = await accountCall('/api/haldo/account/v1/session/logout', {
     db: { prepare() { throw new Error('synthetic_d1_failure'); } },
-    cookie, csrf: validCsrfToken, method: 'POST'
+    cookie: logoutCookie, csrf: validCsrfToken, method: 'POST'
   });
   assert.equal(backendLogout.response.status, 503);
 
