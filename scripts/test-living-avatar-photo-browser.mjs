@@ -136,6 +136,24 @@ try{
   pass('Die gemeinsame Foto-Bibliothek liefert die gespeicherten persönlichen Originalansichten für alle sechs Avatar-Rollen.');
   const welcomeHeading=page.locator('#haldo-v161-welcome .h161-title');
   assert.match(await welcomeHeading.innerText(),/Willkommen, Halil Donma/);
+  const welcomeStage=page.locator('#haldo-v161-welcome [data-avatar-stage]');
+  const welcomePresence=page.locator('#haldo-v161-welcome [data-h168-presence]');
+  await welcomePresence.waitFor({state:'visible',timeout:10000});
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-persona'),'ai');
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'idle');
+  assert.match(await welcomePresence.innerText(),/HalDo AI/);
+  assert.match(await welcomePresence.innerText(),/BEREIT/);
+  assert.equal(await welcomeStage.locator('[data-h168-orbit]').count(),2,
+    'The Welcome must show two decorative 3D orbital rings around the personal portrait.');
+  const emblemMotion=await welcomeStage.locator('.h164-emblem').evaluate(node=>getComputedStyle(node).animationName);
+  assert.match(emblemMotion,/h168-avatar-breathe/,
+    'The personal photo emblem must use the stronger slow breathing/perspective animation.');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="cyborg"]').click();
+  await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='cyborg');
+  assert.match(await welcomePresence.innerText(),/HalDo Cyborg/);
+  assert.equal(await welcomeStage.getAttribute('data-h168-accent'),'cyan');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
+  await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='ai');
   const welcomeSpeak=page.locator('#haldo-v161-welcome .h161-speak');
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
   await page.evaluate(()=>{
@@ -159,12 +177,30 @@ try{
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'true');
   assert.match((await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken))[0],/Willkommen, Halil Donma/);
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'speaking');
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'speaking');
+  assert.match(await welcomePresence.innerText(),/SPRICHT/);
   assert.match(await page.locator('#haldo-v161-welcome [data-avatar-state]').innerText(),/Spricht/);
   await welcomeSpeak.click();
   assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.stops),1);
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'idle');
-  pass('Das Welcome begrüßt Halil auf ausdrücklichen Klick über den gemeinsamen Voice Hub; Sprechzustand und Stop werden sichtbar synchronisiert.');
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'idle');
+  assert.match(await welcomePresence.innerText(),/BEREIT/);
+  await page.setViewportSize({width:390,height:844});
+  const compactPresence=await welcomePresence.evaluate(node=>{
+    const box=node.getBoundingClientRect(),stage=node.closest('[data-avatar-stage]').getBoundingClientRect();
+    return {left:box.left,right:box.right,stageLeft:stage.left,stageRight:stage.right,scrollWidth:node.closest('[data-avatar-stage]').scrollWidth,clientWidth:node.closest('[data-avatar-stage]').clientWidth};
+  });
+  assert.ok(compactPresence.left>=compactPresence.stageLeft-1&&compactPresence.right<=compactPresence.stageRight+1,
+    'The living presence HUD must remain inside the mobile portrait stage: '+JSON.stringify(compactPresence));
+  assert.ok(compactPresence.scrollWidth<=compactPresence.clientWidth+2,
+    'The mobile Welcome portrait stage must not overflow horizontally.');
+  await page.setViewportSize({width:1440,height:1000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reducedMotion=await welcomeStage.locator('.h164-emblem').evaluate(node=>getComputedStyle(node).animationName);
+  assert.equal(reducedMotion,'none','The living photo animation must stop when reduced motion is requested.');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  pass('Das Welcome begrüßt Halil auf ausdrücklichen Klick über den gemeinsamen Voice Hub; die 2D-Porträtpräsenz atmet sichtbar, Rollen-/Sprachzustände wechseln live und Mobil-/Reduced-Motion-Grenzen bleiben erhalten.');
   await page.evaluate(()=>{delete window.__haldoWelcomeVoiceProbe;});
   await dismissWelcome(page);
 

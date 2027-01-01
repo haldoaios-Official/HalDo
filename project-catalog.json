@@ -1971,7 +1971,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1112113
+      "size": 1112223
     },
     {
       "path": "init.js",
@@ -2062,7 +2062,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 23937
+      "size": 35125
     },
     {
       "path": "js/HeadTTS-main.zip",
@@ -6913,7 +6913,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 24072
+      "size": 27208
     },
     {
       "path": "scripts/test-media-generation-queue-consumer.mjs",
@@ -7123,7 +7123,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21739
+      "size": 22552
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",

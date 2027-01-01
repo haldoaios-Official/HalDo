@@ -15,6 +15,7 @@
   var STYLE_ID="haldo-v163-welcome-motion-style";
   var OVERLAY_ID="haldo-v161-welcome";
   var active=null;
+  var presenceBinding=null;
 
   var PERSONA_PHOTO_KEY='haldo_welcome_persona_photos_v1';
   var DEFAULT_PERSONA_PHOTOS={
@@ -32,6 +33,22 @@
     cyborg:'HalDo Cyborg',
     robot:'HalDo Roboter',
     hologram:'HalDo Hologramm'
+  };
+  var PERSONA_PRESENCE={
+    ai:{name:'HalDo AI',role:'DEIN DIGITALER BEGLEITER',accent:'gold'},
+    ki:{name:'HalDo KI',role:'INTELLIGENTE ASSISTENZ',accent:'gold'},
+    jarvis:{name:'HalDo Jarvis',role:'VOICE & APP-ASSISTENZ',accent:'blue'},
+    cyborg:{name:'HalDo Cyborg',role:'MENSCH & TECHNOLOGIE',accent:'cyan'},
+    robot:{name:'HalDo Roboter',role:'ROBOTISCHE IDENTITÄT',accent:'steel'},
+    hologram:{name:'HalDo Hologramm',role:'HOLOGRAFISCHE IDENTITÄT',accent:'cyan'}
+  };
+  var PRESENCE_STATES={
+    idle:'BEREIT',
+    listening:'HÖRT ZU',
+    thinking:'DENKT NACH',
+    speaking:'SPRICHT',
+    performing:'KREIERT',
+    error:'PRÜFT VERBINDUNG'
   };
 
   function readPersonaPhotoMap(){
@@ -389,6 +406,126 @@
         #${OVERLAY_ID} .h161-copy{animation:none!important}
         #${OVERLAY_ID} .h163-stars{display:none!important}
       }
+
+      /* v168: a stronger living presence layer on the existing personal-photo stage. */
+      #${OVERLAY_ID} .h168-orbit{
+        position:absolute;left:50%;top:50%;z-index:2;display:block;
+        width:clamp(290px,33vw,395px);aspect-ratio:1;border:1px solid rgba(255,224,158,.34);
+        border-radius:50%;pointer-events:none;transform-style:preserve-3d;
+        filter:drop-shadow(0 0 10px rgba(255,205,118,.2));opacity:.86
+      }
+      #${OVERLAY_ID} .h168-orbit:after{
+        content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;
+        background:#fff0bd;box-shadow:0 0 8px 3px rgba(255,218,139,.78)
+      }
+      #${OVERLAY_ID} .h168-orbit-one{
+        animation:h168-orbit-one 23s linear infinite
+      }
+      #${OVERLAY_ID} .h168-orbit-two{
+        width:clamp(320px,37vw,435px);border-color:rgba(153,196,255,.22);
+        transform:translate(-50%,-50%) rotateX(68deg) rotateZ(52deg);
+        animation:h168-orbit-two 31s linear infinite reverse;opacity:.62
+      }
+      #${OVERLAY_ID} .h168-orbit-two:after{
+        width:5px;height:5px;top:50%;left:-3px;background:#a9d8ff;
+        box-shadow:0 0 9px 3px rgba(126,196,255,.78)
+      }
+      #${OVERLAY_ID} .h168-presence{
+        position:absolute;left:12px;right:12px;top:11px;z-index:9;
+        display:flex;align-items:center;gap:8px;min-width:0;max-width:calc(100% - 24px);
+        padding:8px 11px;border:1px solid rgba(255,224,164,.35);border-radius:999px;
+        background:linear-gradient(100deg,rgba(5,14,32,.88),rgba(12,28,49,.68));
+        box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);
+        color:#fff1ca;text-align:left;backdrop-filter:blur(12px);pointer-events:none
+      }
+      #${OVERLAY_ID} .h168-presence-led{
+        display:block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;
+        background:#76e3bd;box-shadow:0 0 0 3px rgba(118,227,189,.13),0 0 13px rgba(118,227,189,.7);
+        animation:h168-presence-pulse 2.4s ease-in-out infinite
+      }
+      #${OVERLAY_ID} .h168-presence-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+      #${OVERLAY_ID} .h168-presence-name{
+        color:#fff1ca;font:850 10px/1.2 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase
+      }
+      #${OVERLAY_ID} .h168-presence-role{
+        color:rgba(222,232,248,.72);font:700 8px/1.25 system-ui,sans-serif;letter-spacing:.11em
+      }
+      #${OVERLAY_ID} .h168-presence-state{
+        flex:0 0 auto;padding:4px 7px;border:1px solid rgba(255,224,164,.24);
+        border-radius:999px;color:#ffe7ac;background:rgba(255,205,118,.09);
+        font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.1em
+      }
+      #${OVERLAY_ID} .h161-stage[data-h168-accent="cyan"] .h168-orbit{
+        border-color:rgba(116,225,255,.54);filter:drop-shadow(0 0 12px rgba(65,205,255,.34))
+      }
+      #${OVERLAY_ID} .h161-stage[data-h168-accent="cyan"] .h168-orbit:after{
+        background:#a7efff;box-shadow:0 0 8px 3px rgba(81,216,255,.8)
+      }
+      #${OVERLAY_ID} .h161-stage[data-h168-accent="cyan"] .h168-presence{
+        border-color:rgba(116,225,255,.45);box-shadow:0 7px 22px rgba(0,0,0,.24),0 0 22px rgba(65,205,255,.12)
+      }
+      #${OVERLAY_ID} .h161-stage[data-h168-accent="blue"] .h168-orbit{
+        border-color:rgba(145,190,255,.52)
+      }
+      #${OVERLAY_ID} .h161-stage[data-h168-accent="steel"] .h168-orbit{
+        border-color:rgba(190,205,220,.45)
+      }
+      #${OVERLAY_ID} .h161-stage .h164-emblem{
+        transform-style:preserve-3d;will-change:transform,filter;
+        animation:h168-avatar-breathe 7.2s ease-in-out infinite,h164-emblem-glow 4.6s ease-in-out infinite
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="listening"] .h164-emblem{
+        animation-duration:5.2s,4.6s
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="thinking"] .h164-emblem{
+        animation-duration:5.8s,4.6s
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="speaking"] .h164-emblem{
+        animation-duration:3.6s,4.6s
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="speaking"] .h168-orbit-one{
+        animation-duration:9s
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="listening"] .h168-presence-led{
+        background:#7be2ff;box-shadow:0 0 0 3px rgba(123,226,255,.15),0 0 14px rgba(123,226,255,.8)
+      }
+      #${OVERLAY_ID} .h161-stage[data-avatar-state="speaking"] .h168-presence-led{
+        background:#ffe5a0;box-shadow:0 0 0 3px rgba(255,229,160,.17),0 0 15px rgba(255,229,160,.9)
+      }
+      @keyframes h168-avatar-breathe{
+        0%,100%{transform:translateY(1px) translateZ(22px) rotateY(-1deg) scale(.992)}
+        24%{transform:translateY(-1px) translateZ(22px) rotateY(.4deg) scale(1)}
+        52%{transform:translateY(-5px) translateZ(22px) rotateY(1.7deg) scale(1.018)}
+        78%{transform:translateY(-2px) translateZ(22px) rotateY(.3deg) scale(1.004)}
+      }
+      @keyframes h168-orbit-one{
+        from{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(0deg)}
+        to{transform:translate(-50%,-50%) rotateX(70deg) rotateZ(360deg)}
+      }
+      @keyframes h168-orbit-two{
+        from{transform:translate(-50%,-50%) rotateX(48deg) rotateZ(0deg)}
+        to{transform:translate(-50%,-50%) rotateX(48deg) rotateZ(360deg)}
+      }
+      @keyframes h168-presence-pulse{
+        0%,100%{opacity:.68;transform:scale(.88)}
+        50%{opacity:1;transform:scale(1.15)}
+      }
+      @media(max-width:620px){
+        #${OVERLAY_ID} .h168-orbit{width:clamp(230px,70vw,285px)}
+        #${OVERLAY_ID} .h168-orbit-two{width:clamp(255px,75vw,305px)}
+        #${OVERLAY_ID} .h168-presence{left:8px;right:8px;top:8px;max-width:calc(100% - 16px);padding:6px 8px;gap:6px}
+        #${OVERLAY_ID} .h168-presence-name{font-size:9px}
+        #${OVERLAY_ID} .h168-presence-role{font-size:7px;letter-spacing:.07em}
+        #${OVERLAY_ID} .h168-presence-state{font-size:7px;padding:4px 6px}
+      }
+      @media(max-width:360px){
+        #${OVERLAY_ID} .h168-presence-role{display:none}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #${OVERLAY_ID} .h168-orbit,
+        #${OVERLAY_ID} .h168-presence-led,
+        #${OVERLAY_ID} .h161-stage .h164-emblem{animation:none!important}
+      }
     `;
     document.head.appendChild(style);
   }
@@ -440,6 +577,96 @@
     canvas.setAttribute("aria-hidden","true");
     stage.insertBefore(canvas,stage.firstChild);
 
+    var orbitOne=document.createElement("span");
+    orbitOne.className="h168-orbit h168-orbit-one";
+    orbitOne.setAttribute("data-h168-orbit","");
+    orbitOne.setAttribute("aria-hidden","true");
+    stage.appendChild(orbitOne);
+    var orbitTwo=document.createElement("span");
+    orbitTwo.className="h168-orbit h168-orbit-two";
+    orbitTwo.setAttribute("data-h168-orbit","");
+    orbitTwo.setAttribute("aria-hidden","true");
+    stage.appendChild(orbitTwo);
+
+    var presence=document.createElement("div");
+    presence.className="h168-presence";
+    presence.setAttribute("data-h168-presence","");
+    presence.setAttribute("role","status");
+    presence.setAttribute("aria-live","polite");
+    var led=document.createElement("span");
+    led.className="h168-presence-led";
+    led.setAttribute("aria-hidden","true");
+    var presenceCopy=document.createElement("span");
+    presenceCopy.className="h168-presence-copy";
+    var presenceName=document.createElement("span");
+    presenceName.className="h168-presence-name";
+    presenceName.setAttribute("data-h168-presence-name","");
+    var presenceRole=document.createElement("span");
+    presenceRole.className="h168-presence-role";
+    presenceRole.setAttribute("data-h168-presence-role","");
+    presenceCopy.appendChild(presenceName);
+    presenceCopy.appendChild(presenceRole);
+    var presenceState=document.createElement("span");
+    presenceState.className="h168-presence-state";
+    presenceState.setAttribute("data-h168-presence-state","");
+    presence.appendChild(led);
+    presence.appendChild(presenceCopy);
+    presence.appendChild(presenceState);
+    stage.appendChild(presence);
+
+    function syncPresence(){
+      var persona=root.dataset.haldoPersona||'ai';
+      var info=PERSONA_PRESENCE[persona]||PERSONA_PRESENCE.ai;
+      var state=stage.getAttribute('data-avatar-state')||'idle';
+      stage.dataset.h168Accent=info.accent;
+      stage.dataset.h168Persona=persona;
+      presence.dataset.h168PresencePersona=persona;
+      presence.dataset.h168PresenceState=state;
+      presenceName.textContent=info.name;
+      presenceRole.textContent=info.role;
+      presenceState.textContent=PRESENCE_STATES[state]||PRESENCE_STATES.idle;
+    }
+    function onWelcomeClick(event){
+      var target=event.target;
+      var choice=target&&target.closest?target.closest('[data-haldo-persona-choice]'):null;
+      if(choice&&root.contains(choice))window.setTimeout(syncPresence,0);
+    }
+    function onIdentityActivity(event){
+      var activity=event.detail&&event.detail.activity;
+      if(['idle','listening','thinking','speaking','performing','error'].indexOf(activity)!==-1){
+        stage.dataset.avatarState=activity;
+      }else syncPresence();
+    }
+    function onVoiceState(payload){
+      var state=String(payload&&payload.state||'');
+      if(['idle','listening','thinking','speaking','error'].indexOf(state)!==-1){
+        stage.dataset.avatarState=state;
+      }else syncPresence();
+    }
+    root.addEventListener('click',onWelcomeClick);
+    document.addEventListener('haldo:identity:activity',onIdentityActivity);
+    var stageObserver=new MutationObserver(syncPresence);
+    stageObserver.observe(root,{attributes:true,attributeFilter:['data-haldo-persona']});
+    stageObserver.observe(stage,{attributes:true,attributeFilter:['data-avatar-state']});
+    var voiceUnsubscribe=null;
+    var voice=window.HalDo&&window.HalDo.VoiceHub;
+    if(voice&&typeof voice.on==='function'){
+      try{
+        var unsubscribe=voice.on('state',onVoiceState);
+        if(typeof unsubscribe==='function')voiceUnsubscribe=unsubscribe;
+      }catch(error){console.warn('[HalDo Welcome Motion] Voice Hub state binding failed:',error);}
+    }
+    syncPresence();
+    presenceBinding={
+      root:root,
+      stop:function(){
+        stageObserver.disconnect();
+        root.removeEventListener('click',onWelcomeClick);
+        document.removeEventListener('haldo:identity:activity',onIdentityActivity);
+        if(typeof voiceUnsubscribe==='function'){try{voiceUnsubscribe();}catch(error){}}
+      }
+    };
+
     var ctx=canvas.getContext&&canvas.getContext("2d");
     if(!ctx||window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -488,6 +715,11 @@
 
   function scan(){
     var root=document.getElementById(OVERLAY_ID);
+    if(presenceBinding&&(!root||presenceBinding.root!==root)){
+      var previous=presenceBinding;
+      presenceBinding=null;
+      previous.stop();
+    }
     if(root) decorate(root);
   }
   if(document.body){
