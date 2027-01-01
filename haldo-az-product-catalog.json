@@ -13,7 +13,7 @@
   "sourceSnapshot": {
     "branch": "main",
     "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
-    "indexBlobSha": "7560441ea4edeaa53775b6c260ef591d797536ec",
+    "indexBlobSha": "53f8e8f45a8697c11c575e6f38dcb86bba6af2ad",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -25,7 +25,7 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "57150807f1e5b20dc191440755348ef3c070d6d9"
+        "blobSha": "4bdad3d874745ef86ca309284627d85fb0a70f4b"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -33,11 +33,11 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "fc5acede9ab2bbc91f80cec905965e2b503f0b27"
+        "blobSha": "271e258df4fdf0351167cec375bcaaf53c4bb772"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "3dd089caa8910914c9b6ca3057f9e1e10bab7246"
+        "blobSha": "03855425b0c928403aeb539212d0b0f41f45d0e4"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -57,7 +57,7 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "7b498e9cbee538305dcb03c6e648a1ea804b43c2"
+        "blobSha": "4890b81acc8fda5a67ee28a43f581bd965999876"
       }
     },
     "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101",
