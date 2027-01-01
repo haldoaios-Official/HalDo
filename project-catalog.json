@@ -4,16 +4,16 @@
   "generatedFrom": {
     "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "integration/all-four-verified-prs-20270101"
+    "candidateBranch": "feat/identity-route-contract-20270101"
   },
-  "fileCount": 1110,
+  "fileCount": 1112,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
-    "quality-tooling": 174,
+    "quality-tooling": 175,
     "repository-source": 175,
     "standalone-entry": 23,
-    "documentation": 106,
+    "documentation": 107,
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
@@ -151,7 +151,7 @@
       "type": "GitHub Actions Workflow",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5101
+      "size": 5332
     },
     {
       "path": ".github/workflows/validate-experience-system.yml",
@@ -922,6 +922,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 2103
+    },
+    {
+      "path": "docs/HALDO_IDENTITY_ROUTE_CONTRACT.md",
+      "type": "Dokumentation",
+      "area": "Account Identity und Sicherheit",
+      "status": "documentation",
+      "size": 12298
     },
     {
       "path": "docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md",
@@ -6801,7 +6808,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30235
+      "size": 30266
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -6963,6 +6970,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 5258
+    },
+    {
+      "path": "scripts/test-identity-route-contract.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 3401
     },
     {
       "path": "scripts/test-identity-schema.py",
