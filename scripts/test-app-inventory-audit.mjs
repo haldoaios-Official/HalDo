@@ -245,6 +245,12 @@ const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includ
 assert.equal(missingCategoryIds.length, 34, '34 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool and Backup alias consolidation');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
+const appBrowserDefinitions = [...html.matchAll(/\b(?:H|HalDo)\.AppBrowser\s*=\s*\(\(\)\s*=>/g)];
+assert.equal(appBrowserDefinitions.length, 1,
+  'The main shell must define exactly one canonical AppBrowser implementation.');
+assert.doesNotMatch(html, /APP-BROWSER v2|CAT_APPS|HalDo\.Registry\.getCategories\(\)|HalDo\.Registry\.getFeatured\(\)/,
+  'Obsolete AppBrowser variants and their static/legacy data sources must not remain in the main shell.');
+
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');
 const appBrowserEnd = html.indexOf('\n  })();', appBrowserStart);
