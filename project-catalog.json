@@ -4,7 +4,7 @@
   "generatedFrom": {
     "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "feat/identity-route-contract-20270101"
+    "candidateBranch": "integration/all-four-verified-prs-20270101"
   },
   "fileCount": 1112,
   "statusCounts": {
