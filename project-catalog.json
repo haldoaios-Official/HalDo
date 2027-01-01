@@ -6444,7 +6444,7 @@
       "type": "Local D1-Integrationstest Worker",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 35371
+      "size": 35357
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",

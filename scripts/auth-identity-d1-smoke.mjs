@@ -685,7 +685,8 @@ async function runIdentityHttpContract(DB, suffix) {
     email, password, deviceLabel: "Local identity API test"
   });
   assert.equal(login.response.status, 200, "verified account must be able to log in");
-  assert.deepEqual(await login.response.json(), {
+  const loginPayload = await login.response.json();
+  assert.deepEqual(loginPayload, {
     ok: true, code: "authenticated"
   });
   const cookieParts = typeof login.response.headers.getSetCookie === "function"
@@ -707,9 +708,8 @@ async function runIdentityHttpContract(DB, suffix) {
     equalBytes(storedSession.session_token_hash, await sha256(sessionMatch[1])) &&
     equalBytes(storedSession.csrf_token_hash, await sha256(csrfMatch[1])),
     "D1 must store only SHA-256 hashes of the issued session and CSRF tokens");
-  const loginJson = await login.response.clone().json();
-  assert(!JSON.stringify(loginJson).includes(sessionMatch[1]) &&
-    !JSON.stringify(loginJson).includes(csrfMatch[1]),
+  assert(!JSON.stringify(loginPayload).includes(sessionMatch[1]) &&
+    !JSON.stringify(loginPayload).includes(csrfMatch[1]),
     "login response JSON must never expose bearer tokens");
 
   const wrongPassword = await call("/login", { email, password: password + "!" });
