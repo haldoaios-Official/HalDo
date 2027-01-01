@@ -82,8 +82,8 @@ try{
       searchFields:root.querySelectorAll('[data-product-search]').length,
       catalogTab:!!root.querySelector('.hsc-tabs [data-tab="catalog"][aria-current="page"]')
     }));
-    assert.deepEqual(appStoreInventory,{cards:134,registered:100,planned:34,searchFields:1,catalogTab:true},
-      'The canonical AppStore must expose all 100 registered apps and 34 explicitly planned entries in its A–Z catalog.');
+    assert.deepEqual(appStoreInventory,{cards:132,registered:98,planned:34,searchFields:1,catalogTab:true},
+      'The canonical AppStore must expose all 98 canonical apps and 34 explicitly planned entries in its A–Z catalog.');
     const appStoreSearch=registryRoot.locator('[data-product-search]');
     const closeAppWindows=async()=>{
       await page.evaluate(rootWindowId=>{
@@ -238,7 +238,7 @@ try{
 
   // These real modules had missing central dispatcher aliases. They must open
   // on both desktop and mobile and must not be classified as unavailable.
-  const restoredDispatcherRouteIds=['workout','scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall','utilities','unitconv','heatmap','science-lab','wlan-bt'];
+  const restoredDispatcherRouteIds=['scientific','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','language-voice','ai-voice-core','system-diagnostics','videocall','utilities','unitconv','heatmap','science-lab','wlan-bt'];
   const missingRestoredDispatcherRoutes=[];
   for(const viewportName of ['desktop','mobile']){
     for(const id of restoredDispatcherRouteIds){
@@ -249,6 +249,14 @@ try{
   }
   assert.deepEqual(missingRestoredDispatcherRoutes,[],
     'Every registered module with a restored central dispatcher route must open a real app window on desktop and mobile.');
+  const compatibilityRouteModules=await page.evaluate(()=>({
+    stats:window.HalDo.SystemV157.moduleFor('stats'),
+    stats2:window.HalDo.SystemV157.moduleFor('stats2'),
+    fitness:window.HalDo.SystemV157.moduleFor('fitness'),
+    workout:window.HalDo.SystemV157.moduleFor('workout')
+  }));
+  assert.deepEqual(compatibilityRouteModules,{stats:'Stats',stats2:'Stats',fitness:'Fitness',workout:'Fitness'},
+    'Legacy Stats 2 and Workout IDs must keep pointing to the one canonical Statistics and Fitness implementation.');
   assert.deepEqual(
     report.notImplemented.filter(item=>restoredDispatcherRouteIds.includes(item.id)),
     [],
