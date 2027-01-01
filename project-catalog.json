@@ -6444,7 +6444,7 @@
       "type": "Local D1-Integrationstest Worker",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18643
+      "size": 21572
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6857,7 +6857,7 @@
       "type": "JavaScript-Testmodul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9918
+      "size": 10092
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -7739,7 +7739,7 @@
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 11459
+      "size": 11636
     },
     {
       "path": "worker/index.js",

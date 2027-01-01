@@ -374,6 +374,58 @@ async function runEmailAndSessionContract(DB, suffix) {
     retryTenant.membership_status === "active",
     "retry must create the personal tenant and its active owner membership");
 
+  // A legacy or inconsistent pending account may already own a personal
+  // tenant. Verification must reject before consuming the challenge or
+  // activating the account; a zero-row tenant INSERT is not a D1 rollback.
+  const existingTenantUser = await createPendingUser(
+    DB, suffix + "-existing-personal-tenant", FIXED_NOW
+  );
+  const existingTenantId = crypto.randomUUID();
+  await DB.prepare(
+    "UPDATE users SET account_status = 'active', email_verified_at_ms = ?, " +
+    "updated_at_ms = ? WHERE user_id = ?"
+  ).bind(FIXED_NOW + 1, FIXED_NOW + 1, existingTenantUser.userId).run();
+  await DB.prepare(
+    "INSERT INTO tenants (tenant_id, tenant_type, display_name, owner_user_id, " +
+    "tenant_status, created_at_ms, updated_at_ms) VALUES (?, 'personal', ?, ?, 'active', ?, ?)"
+  ).bind(
+    existingTenantId, "Existing personal tenant", existingTenantUser.userId,
+    FIXED_NOW + 1, FIXED_NOW + 1
+  ).run();
+  await DB.prepare(
+    "UPDATE users SET account_status = 'pending', email_verified_at_ms = NULL, " +
+    "updated_at_ms = ? WHERE user_id = ?"
+  ).bind(FIXED_NOW + 2, existingTenantUser.userId).run();
+  const existingTenantIssue = await emailService.issueEmailVerification({
+    userId: existingTenantUser.userId,
+    emailNormalized: existingTenantUser.emailNormalized
+  });
+  const existingTenantService = createEmailVerificationService({
+    DB,
+    destinationHashKey: DESTINATION_HASH_TEST_KEY,
+    now: () => FIXED_NOW + 3
+  });
+  const existingTenantResult = await existingTenantService.verifyEmailVerification({
+    token: existingTenantIssue.token
+  });
+  const existingTenantAccount = await DB.prepare(
+    "SELECT account_status, email_verified_at_ms FROM users WHERE user_id = ?"
+  ).bind(existingTenantUser.userId).first();
+  const existingTenantChallengeHash = await sha256(existingTenantIssue.token);
+  const existingTenantChallenge = await DB.prepare(
+    "SELECT consumed_at_ms FROM auth_challenges WHERE challenge_hash = ?"
+  ).bind(existingTenantChallengeHash).first();
+  const existingTenantCount = await DB.prepare(
+    "SELECT COUNT(*) AS tenant_count FROM tenants WHERE owner_user_id = ? " +
+    "AND tenant_type = 'personal' AND tenant_status <> 'deleted'"
+  ).bind(existingTenantUser.userId).first();
+  assert(!existingTenantResult.ok &&
+    existingTenantAccount?.account_status === "pending" &&
+    existingTenantAccount.email_verified_at_ms == null &&
+    existingTenantChallenge?.consumed_at_ms == null &&
+    Number(existingTenantCount?.tenant_count) === 1,
+    "existing personal tenant must not allow partial challenge consumption or account activation");
+
   const expiredUser = await createPendingUser(DB, suffix + "-expired", FIXED_NOW);
   const expiredIssue = await emailService.issueEmailVerification({
     userId: expiredUser.userId,
@@ -420,6 +472,11 @@ async function runEmailAndSessionContract(DB, suffix) {
     tenantProvisioningFailureRolledBack: tenantProvisioningFailureObserved &&
       rollbackAccount.account_status === "pending" && rollbackChallenge.consumed_at_ms == null,
     tenantProvisioningRetrySucceeded: tenantRetry.ok === true && Boolean(retryTenant?.tenant_id),
+    existingPersonalTenantDoesNotPartiallyActivate: !existingTenantResult.ok &&
+      existingTenantAccount.account_status === "pending" &&
+      existingTenantAccount.email_verified_at_ms == null &&
+      existingTenantChallenge.consumed_at_ms == null &&
+      Number(existingTenantCount.tenant_count) === 1,
     sessionStoredAsHashes: true,
     sessionCookiePolicyVerified: true,
     challengeSchemaHasNoRawEmailOrToken: true

@@ -121,6 +121,8 @@ assert.equal(verifyCapture.statements.length, 3);
 assert.match(verifyCapture.statements[0].sql, /^UPDATE auth_challenges SET consumed_at_ms/);
 assert.match(verifyCapture.statements[0].sql, /consumed_at_ms IS NULL/);
 assert.match(verifyCapture.statements[0].sql, /expires_at_ms > \?/);
+assert.match(verifyCapture.statements[0].sql, /AND NOT EXISTS \(SELECT 1 FROM tenants AS t/);
+assert.match(verifyCapture.statements[0].sql, /t\.tenant_status <> 'deleted'/);
 assert.match(verifyCapture.statements[1].sql, /^UPDATE users SET email_verified_at_ms/);
 assert.match(verifyCapture.statements[1].sql, /account_status = 'pending'/);
 assert.match(verifyCapture.statements[1].sql, /c\.consumed_at_ms = \?/);

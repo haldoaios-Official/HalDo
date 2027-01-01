@@ -38,7 +38,10 @@ const CONSUME_CHALLENGE_SQL =
   "WHERE challenge_hash = ? AND purpose = 'email_verification' " +
   "AND consumed_at_ms IS NULL AND expires_at_ms > ? " +
   "AND user_id = ? AND destination_hash = ? " +
-  "AND EXISTS (" +
+  "AND NOT EXISTS (" +
+  "SELECT 1 FROM tenants AS t WHERE t.owner_user_id = auth_challenges.user_id " +
+  "AND t.tenant_type = 'personal' AND t.tenant_status <> 'deleted'" +
+  ") AND EXISTS (" +
   "SELECT 1 FROM users AS u WHERE u.user_id = auth_challenges.user_id " +
   "AND u.email_normalized = ? " +
   "AND u.account_status = 'pending' AND u.email_verified_at_ms IS NULL" +
