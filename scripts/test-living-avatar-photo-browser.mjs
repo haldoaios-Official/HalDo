@@ -178,7 +178,7 @@ try{
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'speaking');
   assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'speaking');
   assert.match(await welcomePresence.innerText(),/SPRICHT/);
-  assert.match(await page.locator('#haldo-v161-welcome [data-avatar-state]').innerText(),/Spricht/);
+  assert.match(await page.locator('#haldo-v161-welcome .h161-voice-state[data-avatar-state]').innerText(),/Spricht/);
   await welcomeSpeak.click();
   assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.stops),1);
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
