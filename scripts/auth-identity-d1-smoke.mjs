@@ -551,10 +551,15 @@ async function runIdentityHttpContract(DB, suffix) {
           : payload === undefined ? undefined : JSON.stringify(payload)
       }
     );
-    return {
-      request,
-      response: await haldoWorker.fetch(request, options.env || runtimeEnv)
-    };
+    try {
+      return {
+        request,
+        response: await haldoWorker.fetch(request, options.env || runtimeEnv)
+      };
+    } catch (error) {
+      throw new Error("identity_http_route_" + path + "_fetch_failed: " +
+        String(error?.stack || error?.message || error));
+    }
   }
 
   const envWithoutDelivery = { ...runtimeEnv };
@@ -810,7 +815,7 @@ export default {
       return json(500, {
         ok: false,
         code: "identity_d1_integration_failed",
-        detail: String(error?.message || error).slice(0, 500)
+        detail: String(error?.stack || error?.message || error).slice(0, 1200)
       });
     }
   }
