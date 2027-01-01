@@ -4,6 +4,9 @@ import { readFile } from "node:fs/promises";
 const contract = await readFile("docs/HALDO_IDENTITY_ROUTE_CONTRACT.md", "utf8");
 const worker = await readFile("worker/index.js", "utf8");
 const workerTests = await readFile("scripts/test-cloudflare-worker.mjs", "utf8");
+const verification = await readFile("worker/email-verification.mjs", "utf8");
+const identitySchema = await readFile("migrations/0009_personal_tenant_per_owner.sql", "utf8");
+const d1Integration = await readFile("scripts/auth-identity-d1-smoke.mjs", "utf8");
 const workflow = await readFile(".github/workflows/validate-cloudflare-worker.yml", "utf8");
 
 assert.match(contract, /^# HalDo Account Identity – Route- und Datenflussvertrag$/m);
@@ -58,6 +61,14 @@ assert.match(worker, /constantTimeBytesEqual\(headerBytes, cookieBytes\)/,
   "Logout must require the CSRF header to match the CSRF cookie.");
 assert.ok(worker.includes("__Host-haldo_csrf=; Path=/; Max-Age=0; Secure; SameSite=Lax"),
   "Logout must clear the readable CSRF cookie with its host-only attributes.");
+assert.ok(verification.includes("CREATE_PERSONAL_TENANT_SQL"));
+assert.ok(verification.includes("DB.prepare(CREATE_PERSONAL_TENANT_SQL).bind("));
+assert.ok(verification.includes("isOneChange(results[2])"));
+assert.ok(identitySchema.includes("idx_tenants_one_personal_per_owner"));
+assert.ok(d1Integration.includes("exactly one personal tenant"));
+assert.ok(d1Integration.includes("personal tenant must have its active owner membership"));
+assert.ok(d1Integration.includes("tenantProvisioningFailureRolledBack"));
+assert.ok(d1Integration.includes("tenantProvisioningRetrySucceeded"));
 assert.doesNotMatch(worker, /HALDO_IDENTITY_ENABLED/,
   "The Worker must not advertise an activation switch before the route implementation and full test suite exist.");
 

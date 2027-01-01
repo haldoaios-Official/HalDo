@@ -41,7 +41,7 @@ function createIssueDatabase(changes = 1) {
   return { DB, capture };
 }
 
-function createVerifyDatabase({ destinationHash, selectRow, batchChanges = [1, 1] }) {
+function createVerifyDatabase({ destinationHash, selectRow, batchChanges = [1, 1, 1] }) {
   const capture = { selectSql: null, selectBindings: null, statements: [], batches: 0 };
   const DB = {
     prepare(sql) {
@@ -117,13 +117,21 @@ const verifyService = createEmailVerificationService({ DB: verifyDB, destination
 const verified = await verifyService.verifyEmailVerification({ token: issued.token });
 assert.deepEqual(verified, { ok: true, userId });
 assert.equal(verifyCapture.batches, 1);
-assert.equal(verifyCapture.statements.length, 2);
+assert.equal(verifyCapture.statements.length, 3);
 assert.match(verifyCapture.statements[0].sql, /^UPDATE auth_challenges SET consumed_at_ms/);
 assert.match(verifyCapture.statements[0].sql, /consumed_at_ms IS NULL/);
 assert.match(verifyCapture.statements[0].sql, /expires_at_ms > \?/);
 assert.match(verifyCapture.statements[1].sql, /^UPDATE users SET email_verified_at_ms/);
 assert.match(verifyCapture.statements[1].sql, /account_status = 'pending'/);
 assert.match(verifyCapture.statements[1].sql, /c\.consumed_at_ms = \?/);
+assert.match(verifyCapture.statements[2].sql, /^INSERT INTO tenants \(/);
+assert.match(verifyCapture.statements[2].sql, /u\.account_status = 'active'/);
+assert.match(verifyCapture.statements[2].sql, /u\.email_verified_at_ms = \?/);
+assert.match(verifyCapture.statements[2].sql, /NOT EXISTS \(/);
+assert.match(verifyCapture.statements[2].bindings[0], /^[0-9a-f-]{36}$/i);
+assert.deepEqual(verifyCapture.statements[2].bindings.slice(1), [
+  fixedNow + 1, fixedNow + 1, userId, fixedNow + 1
+]);
 assert.equal(verifyCapture.statements[0].bindings[0], fixedNow + 1);
 assert.deepEqual(
   new Uint8Array(verifyCapture.statements[0].bindings[1]),
@@ -156,7 +164,7 @@ assert.equal(expiredCapture.batches, 0);
 
 const { DB: usedDB, capture: usedCapture } = createVerifyDatabase({
   destinationHash: Array.from(await destinationHmac(email)),
-  batchChanges: [0, 0]
+  batchChanges: [0, 0, 0]
 });
 const usedService = createEmailVerificationService({ DB: usedDB, destinationHashKey, now: () => fixedNow + 2 });
 assert.deepEqual(
@@ -164,6 +172,20 @@ assert.deepEqual(
   { ok: false, code: "verification_rejected" }
 );
 assert.equal(usedCapture.batches, 1);
+
+const { DB: tenantFailureDB, capture: tenantFailureCapture } = createVerifyDatabase({
+  destinationHash: Array.from(await destinationHmac(email)),
+  batchChanges: [1, 1, 0]
+});
+const tenantFailureService = createEmailVerificationService({
+  DB: tenantFailureDB, destinationHashKey, now: () => fixedNow + 1
+});
+assert.deepEqual(
+  await tenantFailureService.verifyEmailVerification({ token: issued.token }),
+  { ok: false, code: "verification_rejected" }
+);
+assert.equal(tenantFailureCapture.batches, 1,
+  "A verification batch that cannot insert the personal tenant must not report success.");
 
 const invalidVerify = await verifyService.verifyEmailVerification({ token: "short" });
 assert.deepEqual(invalidVerify, { ok: false, code: "verification_rejected" });

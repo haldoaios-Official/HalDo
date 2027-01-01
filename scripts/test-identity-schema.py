@@ -74,6 +74,11 @@ def main():
     assert owner_membership == ("owner", "active"), "Tenant creation must automatically provision its active owner membership."
     expect_integrity_error(
         db,
+        "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t1-duplicate-personal", "personal", "Duplicate Personal", "u1", now, now)
+    )
+    expect_integrity_error(
+        db,
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "u1", "owner", "active", now, now)
     )
@@ -240,7 +245,7 @@ def main():
     )
     db.execute(
         "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
-        ("t2", "personal", "Second Tenant", "u1", now, now)
+        ("t2", "organization", "Second Tenant", "u1", now, now)
     )
     expect_integrity_error(
         db,

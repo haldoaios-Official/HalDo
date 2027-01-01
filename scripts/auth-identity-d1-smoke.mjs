@@ -254,6 +254,33 @@ async function runEmailAndSessionContract(DB, suffix) {
     "successful verification did not activate the exact pending account"
   );
 
+  const personalTenantCount = await DB.prepare(
+    "SELECT COUNT(*) AS tenant_count FROM tenants " +
+    "WHERE owner_user_id = ? AND tenant_type = 'personal' AND tenant_status <> 'deleted'"
+  ).bind(pending.userId).first();
+  assert(Number(personalTenantCount?.tenant_count) === 1,
+    "successful verification must create exactly one personal tenant");
+  const ownerMembership = await DB.prepare(
+    "SELECT t.tenant_id, t.tenant_status, m.member_role, m.membership_status " +
+    "FROM tenants AS t INNER JOIN tenant_memberships AS m ON m.tenant_id = t.tenant_id " +
+    "WHERE t.owner_user_id = ? AND t.tenant_type = 'personal' AND t.tenant_status = 'active' " +
+    "AND m.user_id = ?"
+  ).bind(pending.userId, pending.userId).first();
+  assert(ownerMembership?.tenant_id && ownerMembership.tenant_status === "active" &&
+    ownerMembership.member_role === "owner" && ownerMembership.membership_status === "active",
+    "personal tenant must have its active owner membership");
+  let duplicatePersonalTenantRejected = false;
+  try {
+    await DB.prepare(
+      "INSERT INTO tenants (tenant_id, tenant_type, display_name, owner_user_id, " +
+      "tenant_status, created_at_ms, updated_at_ms) VALUES (?, 'personal', ?, ?, 'active', ?, ?)"
+    ).bind(crypto.randomUUID(), "Duplicate", pending.userId, FIXED_NOW + 2, FIXED_NOW + 2).run();
+  } catch {
+    duplicatePersonalTenantRejected = true;
+  }
+  assert(duplicatePersonalTenantRejected,
+    "D1 must reject a second non-deleted personal tenant for the same owner");
+
   const challengeHash = await sha256(issued.token);
   const challenge = await DB.prepare(
     "SELECT consumed_at_ms, destination_hash FROM auth_challenges " +
@@ -297,6 +324,56 @@ async function runEmailAndSessionContract(DB, suffix) {
     "D1 session metadata does not match the bounded session policy"
   );
 
+  // Force the tenant insert (the third verification statement) to fail.
+  // D1 must roll back both the account activation and challenge consumption.
+  const rollbackUser = await createPendingUser(DB, suffix + "-tenant-rollback", FIXED_NOW);
+  const rollbackIssue = await emailService.issueEmailVerification({
+    userId: rollbackUser.userId,
+    emailNormalized: rollbackUser.emailNormalized
+  });
+  const rollbackTrigger = "test_fail_personal_tenant_" + suffix;
+  await DB.prepare(
+    "CREATE TRIGGER " + rollbackTrigger +
+    " BEFORE INSERT ON tenants WHEN NEW.owner_user_id = '" + rollbackUser.userId + "'" +
+    " BEGIN SELECT RAISE(ABORT, 'synthetic_personal_tenant_failure'); END"
+  ).run();
+  const rollbackService = createEmailVerificationService({
+    DB,
+    destinationHashKey: DESTINATION_HASH_TEST_KEY,
+    now: () => FIXED_NOW + 1
+  });
+  let tenantProvisioningFailureObserved = false;
+  try {
+    await rollbackService.verifyEmailVerification({ token: rollbackIssue.token });
+  } catch {
+    tenantProvisioningFailureObserved = true;
+  }
+  await DB.prepare("DROP TRIGGER " + rollbackTrigger).run();
+  assert(tenantProvisioningFailureObserved,
+    "synthetic personal-tenant failure must not be reported as success");
+  const rollbackAccount = await DB.prepare(
+    "SELECT account_status, email_verified_at_ms FROM users WHERE user_id = ?"
+  ).bind(rollbackUser.userId).first();
+  const rollbackChallengeHash = await sha256(rollbackIssue.token);
+  const rollbackChallenge = await DB.prepare(
+    "SELECT consumed_at_ms FROM auth_challenges WHERE challenge_hash = ?"
+  ).bind(rollbackChallengeHash).first();
+  assert(rollbackAccount?.account_status === "pending" &&
+    rollbackAccount.email_verified_at_ms == null &&
+    rollbackChallenge?.consumed_at_ms == null,
+    "failed tenant insert must roll back challenge consumption and account activation");
+  const tenantRetry = await rollbackService.verifyEmailVerification({ token: rollbackIssue.token });
+  assert(tenantRetry.ok === true && tenantRetry.userId === rollbackUser.userId,
+    "the same verification token must retry successfully after removing the failing trigger");
+  const retryTenant = await DB.prepare(
+    "SELECT t.tenant_id, m.member_role, m.membership_status " +
+    "FROM tenants AS t INNER JOIN tenant_memberships AS m ON m.tenant_id = t.tenant_id " +
+    "WHERE t.owner_user_id = ? AND t.tenant_type = 'personal'"
+  ).bind(rollbackUser.userId).first();
+  assert(retryTenant?.tenant_id && retryTenant.member_role === "owner" &&
+    retryTenant.membership_status === "active",
+    "retry must create the personal tenant and its active owner membership");
+
   const expiredUser = await createPendingUser(DB, suffix + "-expired", FIXED_NOW);
   const expiredIssue = await emailService.issueEmailVerification({
     userId: expiredUser.userId,
@@ -336,6 +413,13 @@ async function runEmailAndSessionContract(DB, suffix) {
     replayRejected: !replay.ok,
     expiredChallengeRejected: !expiredResult.ok,
     accountActivated: account.account_status === "active",
+    exactlyOnePersonalTenant: Number(personalTenantCount.tenant_count) === 1,
+    personalTenantOwnerMembership: ownerMembership.member_role === "owner" &&
+      ownerMembership.membership_status === "active",
+    duplicatePersonalTenantRejected,
+    tenantProvisioningFailureRolledBack: tenantProvisioningFailureObserved &&
+      rollbackAccount.account_status === "pending" && rollbackChallenge.consumed_at_ms == null,
+    tenantProvisioningRetrySucceeded: tenantRetry.ok === true && Boolean(retryTenant?.tenant_id),
     sessionStoredAsHashes: true,
     sessionCookiePolicyVerified: true,
     challengeSchemaHasNoRawEmailOrToken: true

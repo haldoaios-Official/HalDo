@@ -54,6 +54,20 @@ const ACTIVATE_USER_SQL =
   "AND c.consumed_at_ms = ? AND c.user_id = ? AND c.destination_hash = ?" +
   ")";
 
+const CREATE_PERSONAL_TENANT_SQL =
+  "INSERT INTO tenants (" +
+  "tenant_id, tenant_type, display_name, owner_user_id, tenant_status, created_at_ms, updated_at_ms" +
+  ") SELECT ?, 'personal', " +
+  "substr(CASE WHEN length(trim(u.display_name)) > 0 " +
+  "THEN trim(u.display_name) ELSE u.email_normalized END, 1, 160), " +
+  "u.user_id, 'active', ?, ? FROM users AS u " +
+  "WHERE u.user_id = ? AND u.account_status = 'active' " +
+  "AND u.email_verified_at_ms = ? " +
+  "AND NOT EXISTS (" +
+  "SELECT 1 FROM tenants AS t WHERE t.owner_user_id = u.user_id " +
+  "AND t.tenant_type = 'personal' AND t.tenant_status <> 'deleted'" +
+  ")";
+
 function bytesOf(value) {
   if (value instanceof Uint8Array) return value;
   if (value instanceof ArrayBuffer) return new Uint8Array(value);
@@ -257,9 +271,9 @@ export function createEmailVerificationService({
       return Object.freeze({ ok: false, code: "verification_rejected" });
     }
 
-    // D1 executes these writes in order in one SQLite transaction. The first
-    // statement consumes the single-use token; the second activates only the
-    // same still-pending account and only if that exact challenge was consumed.
+    // Challenge consumption, account activation and personal-tenant creation
+    // commit together. The existing tenant trigger creates the active owner
+    // membership in the same D1 transaction.
     const results = await DB.batch([
       DB.prepare(CONSUME_CHALLENGE_SQL).bind(
         verifiedAtMs,
@@ -278,11 +292,19 @@ export function createEmailVerificationService({
         verifiedAtMs,
         challenge.user_id,
         expectedDestinationHash
+      ),
+      DB.prepare(CREATE_PERSONAL_TENANT_SQL).bind(
+        crypto.randomUUID(),
+        verifiedAtMs,
+        verifiedAtMs,
+        challenge.user_id,
+        verifiedAtMs
       )
     ]);
 
-    if (!Array.isArray(results) || results.length !== 2 ||
-        !isOneChange(results[0]) || !isOneChange(results[1])) {
+    if (!Array.isArray(results) || results.length !== 3 ||
+        !isOneChange(results[0]) || !isOneChange(results[1]) ||
+        !isOneChange(results[2])) {
       return Object.freeze({ ok: false, code: "verification_rejected" });
     }
 

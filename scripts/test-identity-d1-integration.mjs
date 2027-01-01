@@ -129,6 +129,11 @@ try {
     replayRejected: true,
     expiredChallengeRejected: true,
     accountActivated: true,
+    exactlyOnePersonalTenant: true,
+    personalTenantOwnerMembership: true,
+    duplicatePersonalTenantRejected: true,
+    tenantProvisioningFailureRolledBack: true,
+    tenantProvisioningRetrySucceeded: true,
     sessionStoredAsHashes: true,
     sessionCookiePolicyVerified: true,
     challengeSchemaHasNoRawEmailOrToken: true
@@ -137,6 +142,7 @@ try {
   console.log("PASS local Wrangler D1 applies the repository migrations without remote database access.");
   console.log("PASS concurrent fixed-window rate-limit burst: exactly 5/20 allowed; lockout lasts to the boundary.");
   console.log("PASS concurrent email verification: exactly one success; replay and expiry are rejected.");
+  console.log("PASS personal tenant, active owner membership, duplicate prevention, rollback and retry.");
   console.log("PASS sessions are denied before verification and stored only as token hashes after activation.");
   console.log("PASS identity D1 integration completed against the real local D1 binding.");
 } finally {

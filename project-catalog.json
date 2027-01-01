@@ -6,7 +6,7 @@
     "ref": "main",
     "candidateBranch": "integration/all-four-verified-prs-20270101"
   },
-  "fileCount": 1112,
+  "fileCount": 1113,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
@@ -17,7 +17,7 @@
     "asset-unverified": 554,
     "loaded-in-shell": 48,
     "main-entry": 1,
-    "backend-scaffold": 20
+    "backend-scaffold": 21
   },
   "entries": [
     {
@@ -928,7 +928,7 @@
       "type": "Dokumentation",
       "area": "Account Identity und Sicherheit",
       "status": "documentation",
-      "size": 12298
+      "size": 12340
     },
     {
       "path": "docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md",
@@ -2336,6 +2336,13 @@
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
       "size": 2155
+    },
+    {
+      "path": "migrations/0009_personal_tenant_per_owner.sql",
+      "type": "SQL-Migration",
+      "area": "HalDo Account & Identity Backend",
+      "status": "backend-scaffold",
+      "size": 353
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6437,7 +6444,7 @@
       "type": "Local D1-Integrationstest Worker",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13953
+      "size": 18643
     },
     {
       "path": "scripts/check-haldo-music-ai-readiness.mjs",
@@ -6850,7 +6857,7 @@
       "type": "JavaScript-Testmodul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8825
+      "size": 9918
     },
     {
       "path": "scripts/test-experience-system-browser.mjs",
@@ -6969,21 +6976,21 @@
       "type": "Node.js D1-Integrationstest",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5258
+      "size": 5576
     },
     {
       "path": "scripts/test-identity-route-contract.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3852
+      "size": 4694
     },
     {
       "path": "scripts/test-identity-schema.py",
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 65469
+      "size": 65732
     },
     {
       "path": "scripts/test-index-shell-structure.mjs",
@@ -7732,7 +7739,7 @@
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 10509
+      "size": 11330
     },
     {
       "path": "worker/index.js",

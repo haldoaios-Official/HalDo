@@ -77,9 +77,9 @@ Ein D1-Commit und ein externer Mailversand sind keine gemeinsame Transaktion. Da
 1. Token ausschließlich im POST-Body annehmen, niemals in URL oder Querystring.
 2. IP- und Token-Rate-Limit vor der Challenge-Suche anwenden.
 3. Den vorhandenen Service für Ablauf-, Zielbindungs- und Einmalprüfung verwenden.
-4. Challenge-Verbrauch und Aktivierung desselben Pending-Benutzers müssen atomar sein.
-5. Die Anlage des persönlichen Tenants und der Owner-Mitgliedschaft muss entweder in dieselbe D1-Transaktion integriert oder über einen idempotenten, erneut ausführbaren Schritt abgesichert sein. Ein aktivierter Benutzer darf bei einem Teilausfall nicht dauerhaft ohne wiederherstellbaren Tenant verbleiben.
-6. Erst nach bestätigter Aktivierung Erfolg melden. Replay, Ablauf, falsche Zieladresse und parallele Doppelverifikation werden abgewiesen.
+4. Challenge-Verbrauch, Kontoaktivierung und Anlage genau eines persönlichen Tenants erfolgen in derselben D1-Transaktion.
+5. Der bestehende Tenant-Insert-Trigger legt die aktive Owner-Mitgliedschaft in derselben Transaktion an. Ein Unique-Index verhindert mehrere nicht gelöschte persönliche Tenants pro Owner. Scheitert die Tenant-Anlage, müssen Challenge-Verbrauch und Kontoaktivierung zurückgerollt werden.
+6. Erst nach bestätigtem Ergebnis aller drei Schreibvorgänge Erfolg melden. Replay, Ablauf, falsche Zieladresse und parallele Doppelverifikation werden abgewiesen.
 
 ### Login
 
