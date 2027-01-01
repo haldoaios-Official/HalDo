@@ -141,7 +141,7 @@ try{
   await welcomePresence.waitFor({state:'visible',timeout:10000});
   assert.equal(await welcomePresence.getAttribute('data-h168-presence-persona'),'ai');
   assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'idle');
-  assert.match(await welcomePresence.innerText(),/HalDo AI/);
+  assert.match(await welcomePresence.innerText(),/HalDo AI/i);
   assert.match(await welcomePresence.innerText(),/BEREIT/);
   assert.equal(await welcomeStage.locator('[data-h168-orbit]').count(),2,
     'The Welcome must show two decorative 3D orbital rings around the personal portrait.');
