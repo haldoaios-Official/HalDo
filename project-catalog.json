@@ -6976,7 +6976,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3848
+      "size": 3852
     },
     {
       "path": "scripts/test-identity-schema.py",
