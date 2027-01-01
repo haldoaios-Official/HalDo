@@ -7746,7 +7746,7 @@
       "type": "Cloudflare Worker Modul",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 18255
+      "size": 18465
     },
     {
       "path": "worker/index.js",

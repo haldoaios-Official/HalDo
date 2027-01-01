@@ -113,6 +113,10 @@ async function readLimitedJson(request) {
     }
   } catch {
     return { ok: false, status: 400, code: "invalid_request" };
+  } finally {
+    // Release the request stream even on early size/type rejection. Workerd
+    // must not retain a reader lock after the bounded body parser returns.
+    try { reader.releaseLock(); } catch {}
   }
 
   const bytes = new Uint8Array(total);
