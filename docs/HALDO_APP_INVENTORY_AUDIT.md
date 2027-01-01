@@ -2,7 +2,7 @@
 
 ## Alias-Konsolidierungskandidat – 01.01.2027
 
-Prüfbranch: `fix/consolidate-stats-workout-aliases-20270101`, gestapelt auf den AppBrowser-Bereinigungskandidaten PR #431. Diese Registry-Änderung ist **noch nicht in main**.
+Prüfbranch: `fix/consolidate-stats-workout-aliases-20270101`, auf `main` aufgebaut. Der Branch enthält zusätzlich den AppBrowser-Bereinigungsstand aus PR #431; beide Änderungen werden gemeinsam gegen `main` geprüft. Bis zur abgeschlossenen CI bleibt alles außerhalb von `main`.
 
 - Zwei nachweislich doppelte Registry-IDs werden zusammengeführt: `stats2` → `stats` (beide öffneten `H.Stats.open()`) und `workout` → `fitness` (beide öffneten `H.Fitness.open()`).
 - Entfernt werden ausschließlich die zwei parallelen Registry-Kacheln und die dazugehörigen A–Z-Platzierungen. `stats` bleibt in I; `fitness` bleibt als kanonisches Modul in D.
