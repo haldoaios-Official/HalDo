@@ -194,6 +194,8 @@ function baselineWorkflowExpectations(base, files, baseBranch) {
   const paths = git(['ls-tree', '-r', '--name-only', base, '--', workflowsDir]).split('\n').filter(Boolean);
   const expected = [];
   for (const workflowPath of paths.filter(path => /\.ya?ml$/i.test(path))) {
+    // The gate is itself triggered by every PR to main; aggregating it would make it wait on itself forever.
+    if (workflowPath === gateWorkflowPath) continue;
     const source = git(['show', base + ':' + workflowPath]);
     const document = parseWorkflow(source, workflowPath + ' at base');
     const prEvent = eventObject(document).pull_request;
@@ -298,6 +300,7 @@ const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const baseBranch = event.pull_request?.base?.ref ?? 'main';
 assert.equal(baseBranch, 'main', 'This required gate is scoped to pull requests targeting main.');
 const expected = baselineWorkflowExpectations(baseSha, changedFiles, baseBranch);
-console.log('PASS base workflow selection: ' + expected.length + ' existing path-filtered workflow(s) match the PR change set.');
+assert.ok(!expected.includes(gateWorkflowPath), 'The stable PR gate must never aggregate or wait for its own workflow run.');
+console.log('PASS base workflow selection: ' + expected.length + ' existing path-filtered workflow(s) match the PR change set; the gate itself is excluded.');
 await waitForExpectedWorkflows(expected);
 console.log('PASS HalDo Stable PR Gate: baseline contracts, changed-file syntax, workflow trigger coverage and scoped CI aggregation all passed.');
