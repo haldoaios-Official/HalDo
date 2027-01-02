@@ -52,14 +52,14 @@
       return [];
     }
   }
-  function normalise(item, index){
+  function normalise(item, occurrence){
     var ts = Number(item.ts || item.updatedAt || item.createdAt || 0);
     if (!Number.isFinite(ts) || ts < 0) ts = 0;
     var title = String(item.title || '').slice(0, 120);
     var legacyBody = String(item.body || '');
     var agenda = item.agenda == null ? legacyBody : String(item.agenda);
     var status = ['planned', 'in-progress', 'done'].includes(item.status) ? item.status : 'planned';
-    var identity = String(item.id || ('legacy-' + hashText(ts + '|' + title + '|' + legacyBody) + '-' + index));
+    var identity = String(item.id || ('legacy-' + hashText(ts + '|' + title + '|' + legacyBody) + '-' + (occurrence || 0)));
     return {
       id: identity,
       title: title,
@@ -79,8 +79,18 @@
       body: legacyBody
     };
   }
+  function normaliseList(items){
+    var occurrences = Object.create(null);
+    return items.map(function(item){
+      var ts = Number(item.ts || item.updatedAt || item.createdAt || 0);
+      var fingerprint = hashText(ts + '|' + String(item.title || '') + '|' + String(item.body || ''));
+      var occurrence = occurrences[fingerprint] || 0;
+      occurrences[fingerprint] = occurrence + 1;
+      return normalise(item, occurrence);
+    });
+  }
   function all(){
-    return storeRead().map(normalise).sort(function(a, b){
+    return normaliseList(storeRead()).sort(function(a, b){
       return String(b.date).localeCompare(String(a.date)) || b.updatedAt - a.updatedAt;
     });
   }
@@ -295,7 +305,7 @@
           try {
             var data = validate(values());
             var raw = storeRead();
-            var items = raw.map(normalise);
+            var items = normaliseList(raw);
             var position = selectedId ? items.findIndex(function(item){ return item.id === selectedId; }) : -1;
             var old = position >= 0 ? items[position] : null;
             var now = Date.now();
