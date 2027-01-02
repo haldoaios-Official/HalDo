@@ -15072,23 +15072,23 @@ if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
 var PERSONAS=[
-{id:'ai',label:'HalDo AI Pro Max Professional'},
-{id:'ki',label:'HalDo KI Pro Max Professional'},
-{id:'jarvis',label:'HalDo Jarvis Pro Max Professional'},
-{id:'cyborg',label:'HalDo Cyborg Pro Max Professional'},
-{id:'robot',label:'HalDo Roboter Pro Max Professional'},
-{id:'hologram',label:'HalDo Hologramm Pro Max Professional'}
+{id:'ai',label:'HalDo AI Pro Max Professional',shortLabel:'AI'},
+{id:'ki',label:'HalDo KI Pro Max Professional',shortLabel:'KI'},
+{id:'jarvis',label:'HalDo Jarvis Pro Max Professional',shortLabel:'Jarvis'},
+{id:'cyborg',label:'HalDo Cyborg Pro Max Professional',shortLabel:'Cyborg'},
+{id:'robot',label:'HalDo Roboter Pro Max Professional',shortLabel:'Roboter'},
+{id:'hologram',label:'HalDo Hologramm Pro Max Professional',shortLabel:'Hologramm'}
 ];
 function readPersona(){
 try{var value=localStorage.getItem('haldo_welcome_persona');return PERSONAS.some(function(item){return item.id===value;})?value:'ai';}catch(error){return 'ai';}
 }
 function personaMarkup(){
-return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-pressed="false">'+esc(item.label)+'</button>';}).join('')+'</div><p class="h161-persona-note">Auswahl der Begrüßungsrolle. Die Begrüßung verwendet dein aktuell gewähltes persönliches Originalfoto; goldene Flügel und Pfauenfeder-Motiv sind künstlerische HalDo-Gestaltung. Vollständige 3D-Figuren mit Gesichtsrigger und Lippen-Sync sind noch nicht integriert.</p>';
+return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-label="'+esc(item.label)+' auswählen" title="'+esc(item.label)+'" aria-pressed="false"><span class="h161-persona-name">'+esc(item.shortLabel)+'</span></button>';}).join('')+'</div><p class="h161-persona-note">Aktive Rolle im gemeinsamen HalDo-Identity-System. Die persönliche Ansicht ist ein 2D-Porträt; vollständige 3D-Mimik und echtes Lip-Sync sind noch nicht aktiv.</p>';
 }
 function photoChoiceMarkup(){
 var library=H.PersonalPhotoLibrary,photos=library&&typeof library.list==='function'?library.list():[];
 if(!photos.length)return '';
-return '<section class="h161-photo-picker" aria-label="Persönliches Begrüßungsfoto auswählen"><span class="h161-photo-picker-label">DEIN PERSÖNLICHES FOTO</span><div class="h161-photo-grid">'+photos.map(function(photo){return '<button class="h161-photo-choice" type="button" data-personal-photo-choice="'+esc(photo.id)+'" aria-label="Begrüßungsfoto auswählen: '+esc(photo.label)+'" aria-pressed="false"><img src="'+esc(photo.src)+'" alt=""><span>'+esc(photo.label)+'</span></button>';}).join('')+'</div></section>';
+return '<details class="h161-photo-settings"><summary>Persönliches Foto anpassen · 4 Ansichten</summary><section class="h161-photo-picker" aria-label="Persönliches Begrüßungsfoto auswählen"><span class="h161-photo-picker-label">DEIN PERSÖNLICHES FOTO</span><div class="h161-photo-grid">'+photos.map(function(photo){return '<button class="h161-photo-choice" type="button" data-personal-photo-choice="'+esc(photo.id)+'" aria-label="Begrüßungsfoto auswählen: '+esc(photo.label)+'" aria-pressed="false"><img src="'+esc(photo.src)+'" alt=""><span>'+esc(photo.label)+'</span></button>';}).join('')+'</div></section></details>';
 }
 function applyPersona(root,id){
 if(!PERSONAS.some(function(item){return item.id===id;}))id='ai';
