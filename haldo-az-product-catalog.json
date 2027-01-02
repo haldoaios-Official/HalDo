@@ -1779,7 +1779,7 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 100 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 100 vollständig freigegebenen Apps."
+    "note": "Die 98 Runtime-Apps bestehen aus 70 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 98 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2596,7 +2596,7 @@
       ]
     }
   ],
-  "candidateNotes": "01.01.2027: Der Alias-Konsolidierungskandidat entfernt die doppelten Runtime-Produkte stats2 → stats und workout → fitness. Beide bestehenden Funktionen und Legacy-Dispatcher-Routen bleiben erhalten; nur die parallelen Registry-Kacheln und A–Z-Platzierungen werden entfernt. Kandidatenstand: 70 Basis-IDs + 28 dynamische IDs = 98 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = 132 eindeutige A–Z-Zuordnungen; 34 offene Plan-IDs und 243 unbenannte Sollplätze. Dies ist ein Prüfbranch, kein Main- oder Freigabestatus.",
+  "candidateNotes": "02.01.2027: PR #433 wurde in main integriert und konsolidiert die doppelten Runtime-Produkte stats2 → stats und workout → fitness. Beide bestehenden Funktionen und Legacy-Dispatcher-Routen bleiben erhalten; nur die parallelen Registry-Kacheln und A–Z-Platzierungen wurden entfernt. Verifizierter Main-Stand 1662a67c04af95e5a8d151b3a0d07e1112acb819: 70 Basis-IDs + 28 dynamische IDs = 98 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = 132 eindeutige A–Z-Zuordnungen; 34 offene Plan-IDs und 243 unbenannte Sollplätze. Das ist ein Main-Inventar, keine App-Fertigstellungs- oder Freigabeaussage.",
   "resolvedAliases": [
     {
       "id": "stats2",
