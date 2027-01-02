@@ -1,5 +1,25 @@
 # HalDo A–Z – offene Prüfungen und konsolidierte Entwicklerwerkzeuge
 
+Prüfstand: 02.01.2027 · isolierter Kandidat für strukturierte Meeting-Notizen  
+Geprüfte Basis: `main` · `1662a67c04af95e5a8d151b3a0d07e1112acb819` · Branch `feat/meeting-notes-workspace-20270102`  
+Quelldateien: `index.html`, `HalDo/apps/work/haldo-meeting-notes.js` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
+Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
+
+## Aktueller Kandidatenabgleich – 02.01.2027 (noch nicht in main)
+
+- **Registry:** 70 Basis-IDs + 29 dynamische IDs = **99 eindeutige Runtime-Apps**.
+- **A–Z:** 117 eindeutige konfigurierte IDs; 15 eindeutige Laufzeit-Zuordnungen ergänzen die statische Liste, insgesamt **132 eindeutige Kategorie-IDs**.
+- **Offene Planung:** **33 IDs** in der Live-Registry weiterhin nicht registriert; zusätzlich bleiben **243 unbenannte Sollplätze** bei 375 geplanten Plätzen.
+- **Laufzeit-Soll im Kandidaten:** **99 Platzierungen, 99 eindeutige Registry-Apps**, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
+- **15 Registry-IDs** erhalten genau eine modul-/systemeigene A–Z-Zuordnung; Meeting bleibt als statische E-Kategorie-ID eingetragen und wird nicht doppelt zugeordnet.
+- **Meeting Notes:** Der frühere generische Text-Handler wird durch `HalDo/apps/work/haldo-meeting-notes.js:159` ersetzt. Der neue Arbeitsbereich verwendet dieselbe Registry-ID `meeting`, den bestehenden Speicher `meetings_v1` und das gemeinsame HalDo-Fenstersystem. Alte `body`-Notizen erscheinen weiterhin als Agenda. Neue Felder sind Datum/Zeit, Ort, Teilnehmer, Agenda, Beschlüsse, Aufgaben, Status und Nachverfolgung; Einzel-TXT- und Gesamt-JSON-Export sind vorgesehen.
+- Der Meeting-Nachweis bleibt ein technischer Teilnachweis. Kein Cloudversand, keine Kalender-Synchronisierung und kein Mehrbenutzerbetrieb werden behauptet. Die neun individuellen Acceptance-Gates und unabhängige Review bleiben offen.
+- **Kompatibilitätsrouten:** `stats2` → `stats` in `index.html:14653`; `workout` → `fitness` in `index.html:14655`.
+
+Diese Kandidatenzahlen beschreiben Registry-/Planungsbestand, keine App-Fertigstellungsquote. Der Branch ist nicht gemergt und hat `main` oder GitHub Pages nicht verändert.
+
+## Historischer Kandidatenabgleich – 01.01.2027
+
 Prüfstand: 01.01.2027 · gestapelter Alias-Konsolidierungskandidat  
 Geprüfte Basis: `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` · Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`  
 Quelldateien: `index.html` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
@@ -8,7 +28,7 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-## Kandidatenabgleich – 01.01.2027 (nicht in main)
+### Historische Alias-Konsolidierung – 01.01.2027 (nicht aktueller Snapshot)
 
 Die beiden doppelten Produktidentitäten werden im Prüfbranch `fix/consolidate-stats-workout-aliases-20270101` zusammengeführt: `stats2` → `stats` und `workout` → `fitness`. Beide alten IDs riefen jeweils denselben kanonischen Funktionsbaustein auf. Nur die parallelen Registry-Kacheln und A–Z-Platzierungen entfallen; die alten Dispatcher-Routen bleiben erhalten.
 
@@ -53,7 +73,7 @@ Die Tabelle erhält 38 technische Datensätze: 34 weiterhin offene Kategorie-IDs
 | `bewerbung` | E · Bewerbung | `index.html:9925` | Erzeugt einen generischen Anschreibentext aus wenigen Prompt-Eingaben. Keine Vorlagenverwaltung, Dokumentexport oder sichere Speicherung der Bewerbungsdaten ist belegt. | Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen. |
 | `zeiterfassung` | E · Zeiterfassung | `index.html:9956` | Startet/stoppt einen einfachen Timer und speichert Laufzeiten. Pausen, Projektzuordnung, Tages-/Wochenberichte, Rundung und Fenster-Schließen-Verhalten sind offen. | Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen. |
 | `projekte` | E · Projekte | `index.html:10025` | Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt. | Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen. |
-| `meeting` | E · Meeting-Notizen | `index.html:10076` | Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt. | App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen. |
+| `meeting` | E · Meeting-Notizen | `HalDo/apps/work/haldo-meeting-notes.js:159` | Der neue Kandidat ersetzt die generische Text-Hülle durch lokalen Meeting-CRUD, Agenda, Teilnehmer, Beschlüsse, Aufgaben, Status, Suche und TXT-/JSON-Export. Der vorhandene `meetings_v1`-Schlüssel und alte `body`-Notizen bleiben lesbar. | Browser-/Speicher-/Fehler-/Mobiltests auf dem exakten PR-Head ausführen und die neun individuellen Acceptance-Gates samt unabhängiger Review nachweisen. Keine Cloud-, Kalender- oder Mehrbenutzersynchronisierung vortäuschen. |
 | `report` | E · Berichte | `index.html:10121` | Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe. | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
 | `absence` | E · Abwesenheit | `index.html:10139` | Nur allgemeine Listenhülle mit lokalem Schlüssel; Zeitraum, Art, Genehmigung und Kalenderintegration fehlen. | Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen. |
 | `gehalt` | E · Gehalt-Rechner | `index.html:10079` | Schätzt Netto über pauschale Prozentsätze; Sozialabgaben, Bundesland, Steuerjahr und individuelle Abzüge fehlen. Kein belastbarer Gehaltsrechner. | Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen. |
