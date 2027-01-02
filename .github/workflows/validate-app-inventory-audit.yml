@@ -69,6 +69,7 @@ on:
       - 'scripts/test-habits-three-zone-browser.mjs'
       - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-journal-three-zone-browser.mjs'
+      - 'scripts/test-meeting-notes-browser.mjs'
       - 'scripts/test-car-kitt-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'models/**'
@@ -162,6 +163,7 @@ on:
       - 'scripts/test-habits-three-zone-browser.mjs'
       - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-journal-three-zone-browser.mjs'
+      - 'scripts/test-meeting-notes-browser.mjs'
       - 'scripts/test-car-kitt-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -375,6 +377,12 @@ jobs:
         run: node --check scripts/test-utility-workspaces-main-shell.mjs
       - name: Run Unit Converter, Science Lab, Habit Heatmap, Utilities and WLAN/Bluetooth main-shell Chromium regression
         run: node scripts/test-utility-workspaces-main-shell.mjs
+      - name: Check Meeting Notes workspace syntax
+        run: node --check HalDo/apps/work/haldo-meeting-notes.js
+      - name: Check Meeting Notes Chromium test syntax
+        run: node --check scripts/test-meeting-notes-browser.mjs
+      - name: Run HalDo Meeting Notes main-shell CRUD and safety Chromium regression
+        run: node scripts/test-meeting-notes-browser.mjs
       - name: Check canonical Travel Planner and Packing module syntax
         run: node --check HalDo/apps/travel/haldo-travel-planner.js
       - name: Check Travel Planner and Packing browser test syntax
