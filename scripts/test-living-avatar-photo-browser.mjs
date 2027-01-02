@@ -55,8 +55,14 @@ try{
   assert.match(welcomePhotoInfo.alt,/Originalporträt/);
   pass('Die universelle Begrüßung zeigt das echte freigegebene persönliche Porträt mit den bestehenden goldenen Welcome-Effekten.');
   pass('Living Avatar, gemeinsame Voice-Hub-Schnittstelle, Living Identity und vierteilige Foto-Bibliothek sind in der Haupt-Shell geladen.');
+  const photoSettings=page.locator('#haldo-v161-welcome details.h161-photo-settings');
+  assert.equal(await photoSettings.count(),1,'The Welcome must expose one shared personal-photo settings disclosure.');
+  assert.equal(await photoSettings.evaluate(node=>node.open),false,'Personal photo controls must start collapsed to keep the Welcome uncluttered.');
+  const photoSettingsSummary=photoSettings.locator('summary');
+  await photoSettingsSummary.click();
+  assert.equal(await photoSettings.evaluate(node=>node.open),true,'The personal-photo disclosure must open through its visible summary control.');
   const welcomePhotoChoices=page.locator('#haldo-v161-welcome [data-personal-photo-choice]');
-  assert.equal(await welcomePhotoChoices.count(),4,'The Welcome dialog must expose all four personal reference photos directly.');
+  assert.equal(await welcomePhotoChoices.count(),4,'Opening the Welcome photo settings must expose all four personal reference photos.');
   const welcomePhotoPaths={
     'portrait':'/assets/avatars/personal/haldo-portrait.webp',
     'side-profile':'/assets/avatars/personal/haldo-side-profile.webp',
@@ -76,7 +82,7 @@ try{
   await welcomePhoto.evaluate(image=>image.decode());
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
   assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/i);
-  pass('Der Welcome-Bildschirm bietet Tawûsî Melek und alle vier echten persönlichen Fotos direkt an; die Auswahl synchronisiert das sichtbare Porträt und speichert lokal.');
+  pass('Der Welcome-Bildschirm bietet Tawûsî Melek; die aufklappbare Fotoauswahl öffnet alle vier echten persönlichen Ansichten, synchronisiert das Porträt und speichert lokal.');
   const personaWelcomePaths={
     ai:'/assets/avatars/personal/haldo-portrait.webp',
     ki:'/assets/avatars/personal/haldo-side-profile.webp',
