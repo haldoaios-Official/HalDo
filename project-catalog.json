@@ -109,7 +109,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 23670
+      "size": 23870
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
