@@ -1,5 +1,25 @@
 # HalDo A–Z – offene Prüfungen und konsolidierte Entwicklerwerkzeuge
 
+Prüfstand: 02.01.2027 · isolierter Kandidat für strukturierte Meeting-Notizen  
+Geprüfte Basis: `main` · `1662a67c04af95e5a8d151b3a0d07e1112acb819` · Branch `feat/meeting-notes-workspace-20270102`  
+Quelldateien: `index.html`, `HalDo/apps/work/haldo-meeting-notes.js` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
+Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
+
+## Aktueller Kandidatenabgleich – 02.01.2027 (noch nicht in main)
+
+- **Registry:** 70 Basis-IDs + 29 dynamische IDs = **99 eindeutige Runtime-Apps**.
+- **A–Z:** 117 eindeutige konfigurierte IDs; 15 eindeutige Laufzeit-Zuordnungen ergänzen die statische Liste, insgesamt **132 eindeutige Kategorie-IDs**.
+- **Offene Planung:** 33 IDs in der Live-Registry weiterhin nicht registriert; zusätzlich bleiben 243 unbenannte Sollplätze bei 375 geplanten Plätzen.
+- **Laufzeit-Soll im Kandidaten:** **99 Platzierungen, 99 eindeutige Registry-Apps**, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
+- **15 Registry-IDs** erhalten genau eine modul-/systemeigene A–Z-Zuordnung; Meeting bleibt als statische E-Kategorie-ID eingetragen und wird nicht doppelt zugeordnet.
+- **Meeting Notes:** Der frühere generische Text-Handler wird durch `HalDo/apps/work/haldo-meeting-notes.js:159` ersetzt. Der neue Arbeitsbereich verwendet dieselbe Registry-ID `meeting`, den bestehenden Speicher `meetings_v1` und das gemeinsame HalDo-Fenstersystem. Alte `body`-Notizen erscheinen weiterhin als Agenda. Neue Felder sind Datum/Zeit, Ort, Teilnehmer, Agenda, Beschlüsse, Aufgaben, Status und Nachverfolgung; Einzel-TXT- und Gesamt-JSON-Export sind vorgesehen.
+- Der Meeting-Nachweis bleibt ein technischer Teilnachweis. Kein Cloudversand, keine Kalender-Synchronisierung und kein Mehrbenutzerbetrieb werden behauptet. Die neun individuellen Acceptance-Gates und unabhängige Review bleiben offen.
+- **Kompatibilitätsrouten:** `stats2` → `stats` in `index.html:14653`; `workout` → `fitness` in `index.html:14655`.
+
+Diese Kandidatenzahlen beschreiben Registry-/Planungsbestand, keine App-Fertigstellungsquote. Der Branch ist nicht gemergt und hat `main` oder GitHub Pages nicht verändert.
+
+## Historischer Kandidatenabgleich – 01.01.2027
+
 Prüfstand: 01.01.2027 · gestapelter Alias-Konsolidierungskandidat  
 Geprüfte Basis: `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` · Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`  
 Quelldateien: `index.html` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
@@ -8,7 +28,7 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-## Kandidatenabgleich – 01.01.2027 (nicht in main)
+### Historische Alias-Konsolidierung – 01.01.2027 (nicht aktueller Snapshot)
 
 Die beiden doppelten Produktidentitäten werden im Prüfbranch `fix/consolidate-stats-workout-aliases-20270101` zusammengeführt: `stats2` → `stats` und `workout` → `fitness`. Beide alten IDs riefen jeweils denselben kanonischen Funktionsbaustein auf. Nur die parallelen Registry-Kacheln und A–Z-Platzierungen entfallen; die alten Dispatcher-Routen bleiben erhalten.
 
@@ -23,14 +43,14 @@ Diese Zahlen sind ein Kandidaten-Inventar, keine Freigabe der Apps. Die historis
 
 **Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 100 Platzierungen, 100 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die 14 Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T., Security Camera AI, DataVault sowie Anwälte, Gesetze und Logo & Patent ergänzen die 119 statischen IDs; zusätzlich kommt der System-Center-Eintrag hinzu. Damit ergeben sich 15 eindeutige Laufzeit-Zuordnungen und 134 eindeutige A–Z-IDs; 34 davon sind bewusst noch nicht als eigenständige Registry-Apps registriert.
 
-Die 34 offenen IDs unten stehen weiterhin in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. Zusätzlich bleiben vier frühere Entwickler-Triage-Datensätze erhalten, sind aber jetzt unter der kanonischen Workbench-ID `devtools` zusammengeführt: `code-editor`, `terminal`, `debugger` und der alte `devtools`-Launcher. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
+Im Main-Snapshot vor diesem Kandidaten standen 34 offene IDs in der A–Z-Kategorisierung. Im aktuellen Meeting-Notes-Kandidaten ist `meeting` durch das strukturierte Modul geklärt; 33 Plan-IDs bleiben ohne eigenen Registry-Eintrag. Vier frühere Entwickler-Triage-Datensätze bleiben unter der kanonischen Workbench-ID `devtools` zusammengeführt: `code-editor`, `terminal`, `debugger` und der alte `devtools`-Launcher. **Ein vorhandener Codebaustein ist nicht automatisch eine fertige App.** Inline-Module, einfache Listen, Link-Sammlungen und Prototypen erhalten keinen Fertigstatus allein durch Datei, `open()`-Methode oder Launcher-Zweig.
 
-Die Tabelle erhält 38 technische Datensätze: 34 weiterhin offene Kategorie-IDs und vier ausdrücklich als konsolidiert markierte Entwickler-Werkzeuge. Ein ehemaliger Backup-Planplatz wird separat als gelöster Alias `backup` → `backup-recovery` dokumentiert. Sie ist keine vollständige Browser-/Funktionsabnahme aller Einträge.
+Die Tabelle erhält 38 technische Datensätze: 33 offene Kategorie-IDs, einen durch das kanonische Meeting-Modul geklärten Eintrag und vier ausdrücklich als konsolidiert markierte Entwickler-Werkzeuge. Ein ehemaliger Backup-Planplatz wird separat als gelöster Alias `backup` → `backup-recovery` dokumentiert. Sie ist keine vollständige Browser-/Funktionsabnahme aller Einträge.
 
-**Aktueller A–Z-Quellstand:** Die Haupt-Shell enthält 72 Basis-IDs und 28 dynamische Registry-IDs (100 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 119 eindeutige statische IDs; 15 weitere IDs kommen über genau eine Modul-Erweiterung hinzu. Damit gibt es 134 eindeutige konfigurierte A–Z-IDs, davon 34 ohne eigenen Registry-Eintrag. Die vier ehemaligen Entwickler-Triage-IDs `code-editor`, `terminal`, `debugger` und `devtools` sind als zusammengeführte Unterwerkzeuge markiert; `api-tester` bleibt als bestehender Handler/Kompatibilitätsroute verfügbar, wird aber nicht mehr als eigene Registry-App geführt. Der Chromium-Vertrag bestätigt 100 Laufzeit-Platzierungen für 100 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft die aktuellen Zählwerte und jede dokumentierte Quellzeile gegen ihren eindeutigen Marker.
+**Main-Basis vor dem Meeting-Notes-Kandidaten (1662a67):** Die Haupt-Shell enthält 70 Basis-IDs und 28 dynamische Registry-IDs (98 eindeutige Registry-Apps). Die A–Z-Konfiguration umfasst 26 Kategorien und 117 eindeutige statische IDs; 15 weitere IDs kommen über genau eine Modul-Erweiterung hinzu. Damit gibt es 132 eindeutige A–Z-Zuordnungen, davon 34 ohne eigenen Registry-Eintrag. Die vier ehemaligen Entwickler-Triage-IDs `code-editor`, `terminal`, `debugger` und `devtools` sind als zusammengeführte Unterwerkzeuge markiert; `api-tester` bleibt als bestehender Handler/Kompatibilitätsroute verfügbar, wird aber nicht als eigene Registry-App geführt. Der Chromium-Vertrag bestätigt im Main-Bestand 98 Laufzeit-Platzierungen für 98 Registry-Apps und 0 unzugeordnete Registry-Apps. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps.
 
 
-**Aktuelle Kennzahlen nach Workbench-Konsolidierung:** Die 26 Kategorien enthalten 119 eindeutige konfigurierte IDs. Davon fehlen 34 IDs in der Live-Registry; 15 Registry-IDs werden über ihre Module dynamisch genau einer Kategorie zugeordnet. Die vier ehemaligen Entwickler-Einträge sind nicht mehr offene Einzel-Apps, sondern über die eine Registry-ID `devtools` erreichbar.
+**Main-Kennzahlen nach Workbench-Konsolidierung (vor Meeting Notes):** Die 26 Kategorien enthalten 117 eindeutige konfigurierte IDs. Davon fehlten 34 IDs in der Live-Registry; 15 Registry-IDs werden über ihre Module dynamisch genau einer Kategorie zugeordnet. Die vier ehemaligen Entwickler-Einträge sind nicht mehr offene Einzel-Apps, sondern über die eine Registry-ID `devtools` erreichbar. Der separate Kandidatenabgleich oben dokumentiert den neuen Stand mit 99 Apps und 33 offenen Plan-IDs.
 
 **Gelöster Legacy-Altfall (29.12.2026):** `backup` besitzt keinen eigenen Registry-Eintrag und bleibt nicht als zweiter A–Z-Planplatz bestehen. Die vorhandene App `backup-recovery` ist die kanonische Backup-Anwendung. Die frühere `backup.js` wurde im Kandidaten nach vollständiger Referenzprüfung entfernt; der zentrale Dispatcher erhält `backup` als Rückwärtsroute auf `BackupRecovery`. Bestehende lokale Speicher- und Backup-Daten werden durch diese Quellcodebereinigung nicht gelöscht.
 
@@ -53,7 +73,7 @@ Die Tabelle erhält 38 technische Datensätze: 34 weiterhin offene Kategorie-IDs
 | `bewerbung` | E · Bewerbung | `index.html:9925` | Erzeugt einen generischen Anschreibentext aus wenigen Prompt-Eingaben. Keine Vorlagenverwaltung, Dokumentexport oder sichere Speicherung der Bewerbungsdaten ist belegt. | Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen. |
 | `zeiterfassung` | E · Zeiterfassung | `index.html:9956` | Startet/stoppt einen einfachen Timer und speichert Laufzeiten. Pausen, Projektzuordnung, Tages-/Wochenberichte, Rundung und Fenster-Schließen-Verhalten sind offen. | Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen. |
 | `projekte` | E · Projekte | `index.html:10025` | Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt. | Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen. |
-| `meeting` | E · Meeting-Notizen | `index.html:10076` | Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt. | App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen. |
+| `meeting` | E · Meeting-Notizen | `HalDo/apps/work/haldo-meeting-notes.js:159` | Der neue Kandidat ersetzt die generische Text-Hülle durch lokalen Meeting-CRUD, Agenda, Teilnehmer, Beschlüsse, Aufgaben, Status, Suche und TXT-/JSON-Export. Der vorhandene `meetings_v1`-Schlüssel und alte `body`-Notizen bleiben lesbar. | Browser-/Speicher-/Fehler-/Mobiltests auf dem exakten PR-Head ausführen und die neun individuellen Acceptance-Gates samt unabhängiger Review nachweisen. Keine Cloud-, Kalender- oder Mehrbenutzersynchronisierung vortäuschen. |
 | `report` | E · Berichte | `index.html:10121` | Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe. | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
 | `absence` | E · Abwesenheit | `index.html:10139` | Nur allgemeine Listenhülle mit lokalem Schlüssel; Zeitraum, Art, Genehmigung und Kalenderintegration fehlen. | Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen. |
 | `gehalt` | E · Gehalt-Rechner | `index.html:10079` | Schätzt Netto über pauschale Prozentsätze; Sozialabgaben, Bundesland, Steuerjahr und individuelle Abzüge fehlen. Kein belastbarer Gehaltsrechner. | Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen. |

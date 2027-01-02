@@ -748,7 +748,7 @@
       ' benannten IDs</strong><small>' + runtimeDrift + ' Runtime-Abweichungen · ' +
       escapeHtml(catalog.verifiedSnapshot.unnamedPlanSlots) + ' unbenannte Sollplätze bleiben aggregiert</small></div>' +
       '<div class="hsc-product-grid">' + (cards || '<p class="hsc-empty">Keine Apps entsprechen den aktuellen Filtern.</p>') + '</div>' +
-      '<p class="hsc-product-note">Startknöpfe werden nur für in der aktuellen Registry vorhandene IDs mit erkanntem Launcher-Weg angeboten. Ein Startweg oder ein Modul ist keine Fertigfreigabe. Geplante IDs bleiben sichtbar, sind aber nicht künstlich startbar. Die 241 unbenannten Sollplätze werden je Kategorie gezählt und nicht als erfundene Apps ausgegeben.</p>' +
+      '<p class="hsc-product-note">Startknöpfe werden nur für in der aktuellen Registry vorhandene IDs mit erkanntem Launcher-Weg angeboten. Ein Startweg oder ein Modul ist keine Fertigfreigabe. Geplante IDs bleiben sichtbar, sind aber nicht künstlich startbar. Die 243 unbenannten Sollplätze werden je Kategorie gezählt und nicht als erfundene Apps ausgegeben.</p>' +
       '</section>';
   }
 
@@ -1160,13 +1160,27 @@
   if (H.AppBrowser && typeof H.AppBrowser.open === 'function') {
     H.AppBrowser.open = function () { return appStore.open(); };
   }
-  var appRegistryEntry = H.Registry && Array.isArray(H.Registry.featured)
-    ? H.Registry.featured.find(function (entry) { return entry && entry.id === 'app-registry'; })
-    : null;
-  if (appRegistryEntry) {
-    appRegistryEntry.n = 'HalDo AppStore Pro Max Professional';
-    appRegistryEntry.desc = '26 Kategorien · 375 Sollplätze · 91 Runtime-Apps · geprüfte Startwege und transparente Planung';
+  function updateAppRegistryDescription() {
+    var liveRegistryIds = H.Registry && Array.isArray(H.Registry.featured)
+      ? H.Registry.featured.map(function (entry) { return entry && entry.id; }).filter(Boolean)
+      : [];
+    var liveRegistryCount = new Set(liveRegistryIds).size +
+      (liveRegistryIds.includes('system-center') ? 0 : 1);
+    var appRegistryEntry = H.Registry && Array.isArray(H.Registry.featured)
+      ? H.Registry.featured.find(function (entry) { return entry && entry.id === 'app-registry'; })
+      : null;
+    if (appRegistryEntry) {
+      appRegistryEntry.n = 'HalDo AppStore Pro Max Professional';
+      appRegistryEntry.desc = '26 Kategorien · 375 Sollplätze · ' + liveRegistryCount +
+        ' Runtime-Apps · geprüfte Startwege und transparente Planung';
+    }
   }
+  // Recount after the remaining synchronous app modules have registered their live IDs.
+  updateAppRegistryDescription();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateAppRegistryDescription, { once: true });
+  }
+  window.addEventListener('load', updateAppRegistryDescription, { once: true });
 
   H.SystemCenter = app;
   H['system-center'] = app; // expose the same handler to the v183 AppStore readiness check

@@ -12,6 +12,7 @@ const securityCamera = read('HalDo/apps/security-camera-ai-pro/haldo-security-ca
 const gallery = read('HalDo/apps/gallery/haldo-gallery.js');
 const travel = read('HalDo/apps/travel/haldo-travel-planner.js');
 const developerWorkbench = read('HalDo/apps/developer-workbench/haldo-developer-workbench.js');
+const meetingNotes = read('HalDo/apps/work/haldo-meeting-notes.js');
 const manifest = JSON.parse(read('app-acceptance-evidence.json'));
 const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
 const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
@@ -52,10 +53,13 @@ assert.equal(new Set(baseIds).size, 70);
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
   'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing',
-  'anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
+  'anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro','meeting'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 assert.ok(html.includes('./HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
+assert.equal(html.split('./HalDo/apps/work/haldo-meeting-notes.js').length - 1, 1);
+assert.match(meetingNotes,/var KEY = 'meetings_v1'/);
+assert.match(meetingNotes,/H\.MeetingNotizen\s*=\s*\{/);
 assert.equal(html.split('./HalDo/apps/developer-workbench/haldo-developer-workbench.js').length - 1, 1);
 assert.match(developerWorkbench, /APP_ID = 'devtools'/);
 
@@ -69,8 +73,8 @@ assert.ok(html.includes("'packing':'Packing'"));
 assert.ok(travel.includes('H.TripPlanner ='));
 assert.ok(travel.includes('H.Packing ='));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 98);
-assert.equal(new Set(registryIds).size, 98);
+assert.equal(registryIds.length, 99);
+assert.equal(new Set(registryIds).size, 99);
 assert.ok(!registryIds.includes('stats2') && !registryIds.includes('workout'),
   'Statistics 2 and Workout must remain compatibility aliases, not separate Registry products.');
 assert.ok(registryIds.includes('stats') && registryIds.includes('fitness'),
@@ -109,7 +113,7 @@ assert.equal(new Set(configuredIds).size, 132);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 34);
+assert.equal(missingRegistryRefs.length, 33);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -118,8 +122,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 98);
-assert.equal(renderedUniqueApps.length, 98);
+assert.equal(renderedPlacements.length, 99);
+assert.equal(renderedUniqueApps.length, 99);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -485,7 +489,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 11);
-assert.equal(registryIds.length - partial, 87);
+assert.equal(registryIds.length - partial, 88, 'The newly registered Meeting Notes app remains unverified until its nine individual gates are proven.');
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -522,8 +526,8 @@ assert.ok(gateDoc.includes('alle 90 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Zuordnungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Current PR candidate Registry: 98 apps; A-Z: 26 categories; configured: 132/132; visible: 98/98.');
-console.log('Unresolved A-Z plan references: 34 named, 243 unnamed target slots; Registry apps without category: 0.');
+console.log('Current PR candidate Registry: 99 apps; A-Z: 26 categories; configured: 132/132; visible: 99/99.');
+console.log('Unresolved A-Z plan references: 33 named, 243 unnamed target slots; Registry apps without category: 0.');
 console.log('Current main acceptance: 0 fully accepted; 11 partial; 89 app-specific release gates open; all nine gates remain open for every partial app.');
 console.log('Gallery: 13/13 current-main browser checks; local image library and six prompt worlds verified; image-generation backend not configured.');
 console.log('Music Studio: three-zone main-shell layout, keyboard navigation and 390px mobile test 18/18 on merged PR #338 head.');
