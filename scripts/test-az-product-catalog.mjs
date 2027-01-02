@@ -132,7 +132,7 @@ assert.ok(!catalog.runtimeRegistry.dynamicModuleApps.some(app=>app.id==='api-tes
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
 assert.equal(unresolved.length,33);
-assert.equal(new Set(unresolved).size,34);
+assert.equal(new Set(unresolved).size,33);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
 assert.ok(!registryIds.includes('stats2')&&!registryIds.includes('workout'),
   'Statistics 2 and Workout must be compatibility aliases, not separate Runtime Registry apps.');
