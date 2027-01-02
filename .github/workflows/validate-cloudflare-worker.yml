@@ -9,6 +9,19 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - 'scripts/test-identity-schema.py'
+      - 'scripts/test-auth-rate-limit.mjs'
+      - 'scripts/test-password-hashing.mjs'
+      - 'scripts/test-argon2-workerd.mjs'
+      - 'scripts/auth-argon2-workerd-smoke.mjs'
+      - 'scripts/auth-argon2-workerd-smoke.wrangler.jsonc'
+      - 'vendor/**'
+      - 'docs/HALDO_ARGON2ID_PASSWORD_HASHING.md'
+      - 'scripts/test-session-issuer.mjs'
+      - 'scripts/test-email-verification.mjs'
+      - 'scripts/auth-identity-d1-smoke.mjs'
+      - 'scripts/test-identity-d1-integration.mjs'
+      - 'docs/HALDO_EMAIL_VERIFICATION.md'
+      - 'docs/HALDO_SESSION_ISSUANCE.md'
       - 'scripts/test-ace-step-provider.mjs'
       - 'scripts/test-media-generation-queue-consumer.mjs'
       - 'scripts/test-media-job-api.mjs'
@@ -38,9 +51,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Check Worker syntax
@@ -49,6 +62,18 @@ jobs:
         run: node scripts/test-cloudflare-worker.mjs
       - name: Test D1 identity and provider schema constraints
         run: python3 scripts/test-identity-schema.py
+      - name: Test privacy-preserving identity rate-limit primitives
+        run: node scripts/test-auth-rate-limit.mjs
+      - name: Test HalDo Argon2id password hashing policy and PHC verification
+        run: node scripts/test-password-hashing.mjs
+      - name: Test Argon2id hash and verify inside local Cloudflare workerd
+        run: node scripts/test-argon2-workerd.mjs
+      - name: Test bounded HalDo session issuance primitive
+        run: node scripts/test-session-issuer.mjs
+      - name: Test one-time HalDo email verification flow
+        run: node scripts/test-email-verification.mjs
+      - name: Test identity primitives against local Wrangler D1 transactions
+        run: node scripts/test-identity-d1-integration.mjs
       - name: Test durable media-generation jobs and transactional outbox schema
         run: python3 scripts/test-media-job-ledger.py
       - name: Test ACE-Step asynchronous music provider contract
@@ -83,7 +108,7 @@ jobs:
           }
           JSON
           trap 'rm -f "$config"' EXIT
-          npx --yes wrangler@4 d1 migrations apply haldo-d1-schema-test --local --config "$config"
-          npx --yes wrangler@4 d1 execute haldo-d1-schema-test --local --config "$config" --command "PRAGMA foreign_key_check;"
+          npx --yes wrangler@4.177.0 d1 migrations apply haldo-d1-schema-test --local --config "$config"
+          npx --yes wrangler@4.177.0 d1 execute haldo-d1-schema-test --local --config "$config" --command "PRAGMA foreign_key_check;"
       - name: Validate Wrangler configuration and bundle without deploying
-        run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
+        run: npx --yes wrangler@4.177.0 deploy --dry-run --outdir .wrangler/dry-run
