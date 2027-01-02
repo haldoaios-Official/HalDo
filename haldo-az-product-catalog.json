@@ -37,7 +37,7 @@
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "b35fed48989d8fb5671f5741394836204313a6b2"
+        "blobSha": "8cce5dd7cd87f15d9f1eeec0e2746a191bbfbe59"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
