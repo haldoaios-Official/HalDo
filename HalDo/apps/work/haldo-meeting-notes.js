@@ -325,7 +325,7 @@
               createdAt: old ? old.createdAt : now,
               updatedAt: now,
               ts: now,
-              body: old ? old.body : String(data.agenda || '')
+              body: String(data.agenda || '')
             };
             if (position >= 0) items[position] = record;
             else items.unshift(record);
