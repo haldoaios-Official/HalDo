@@ -355,3 +355,15 @@ Das gemeinsame Menü zeigt das persönliche Foto im 56-Pixel-Format und die vier
 - PersonalPhotoLibrary.getForPersona(id) now provides the same local saved photo assignment used by the Welcome for AI, KI, Jarvis, Cyborg, Robot and Hologramm.
 - Music Studio and Video Studio Live Production World display six compact photo-backed role shortcuts. Each opens the canonical HalDo.LivingAvatar; the shared Identity Bridge drives listening / thinking / speaking states. No parallel photo store, speech engine, window manager or avatar runtime is created.
 - These improvements are still 2D photo variants with restrained light / movement. A complete personal 3D body, facial rig, verified personal voice and real lip-sync remain unimplemented and are not represented as finished.
+
+
+## 14. Welcome-Steuerung beruhigt – 02.01.2027
+
+Die Welcome-Oberfläche bündelt die vorhandenen Identitätsfunktionen jetzt klarer, ohne eine zweite Avatar- oder Voice-Architektur einzuführen:
+
+- Die sechs Rollen bleiben erhalten; sichtbar sind kurze Namen (AI, KI, Jarvis, Cyborg, Roboter, Hologramm). Vollständige Rollennamen bleiben als zugängliche Beschriftung und Tooltip verfügbar.
+- Die vier freigegebenen persönlichen Fotoansichten bleiben auswählbar, liegen aber standardmäßig in einem nativen, per Tastatur bedienbaren Aufklappbereich. Die gemeinsame PersonalPhotoLibrary und ihre lokalen Speicherzuordnungen bleiben unverändert.
+- Die bestehende Living-Identity-Bühne, die Orbit-/Partikel-Effekte, der Status-HUD sowie die Anbindung an Voice Hub und Identity-Ereignisse werden weiterverwendet.
+- Die Desktop-Bühne benötigt weniger Mindesthöhe; auf schmalen Viewports bleibt das einspaltige Layout erhalten. Reduced Motion und sichtbarer Tastaturfokus bleiben berücksichtigt.
+
+**Funktionsgrenze:** Das Porträt ist weiterhin eine 2D-Fotoansicht mit animierter Licht-/Perspektivdarstellung und gemeinsamem Aktivitätsstatus. Ein vollständiger 3D-Körper, natürliche Gesichts-/Augenanimation und echtes Phonem-Lip-Sync sind damit nicht implementiert.

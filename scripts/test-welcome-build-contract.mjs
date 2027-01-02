@@ -47,6 +47,12 @@ assert.match(welcome, /function photoChoiceMarkup\(\)/,
   'Welcome must render a direct four-photo personal selection strip');
 assert.match(welcome, /data-personal-photo-choice=/,
   'Welcome photo options must be exposed as accessible, interactive controls');
+assert.ok(welcome.includes('<details class="h161-photo-settings">'),
+  'Personal photo choices must remain available inside a native, keyboard-accessible disclosure.');
+assert.ok(welcome.includes("shortLabel:'AI'") && welcome.includes('esc(item.shortLabel)'),
+  'Persona controls must use concise visible labels while retaining the complete persona names.');
+assert.ok(welcome.includes("aria-label=\"'+esc(item.label)+' auswählen\""),
+  'Compact persona controls must keep descriptive accessible names.');
 assert.match(welcome, /H\.PersonalPhotoLibrary\.select\(choice\.getAttribute\('data-personal-photo-choice'\)\)/,
   'Welcome photo selection must use the shared local photo library');
 assert.match(welcome, /Tawûsî Melek · goldenes Licht und Frieden/,
@@ -118,6 +124,12 @@ assert.ok(motion.includes('h168-avatar-breathe')&&motion.includes('h168-presence
   'The personal portrait stage must use natural breathing/perspective and living presence animation.');
 assert.ok(motion.includes('PERSONA_PRESENCE')&&motion.includes('h168PresencePersona'),
   'The live presence HUD must reflect the active AI/KI/Jarvis/Cyborg/Robot/Hologram persona.');
+assert.ok(motion.includes('details.h161-photo-settings{')&&motion.includes('grid-area:photos;')&&motion.includes('grid-area:auto;width:100%'),
+  'The photo disclosure must occupy the Welcome photo row while its inner picker keeps its existing grid.');
+assert.ok(motion.includes('min-height:clamp(360px,52vh,520px)'),
+  'The desktop portrait stage must be scaled to leave room for the greeting controls.');
+assert.ok(motion.includes('details.h161-photo-settings>summary:focus-visible'),
+  'The photo disclosure summary must retain a visible keyboard focus state.');
 assert.ok(motion.includes("voice.on('state',onVoiceState)")&&motion.includes("document.addEventListener('haldo:identity:activity',onIdentityActivity)"),
   'The live presence HUD must follow the shared Voice Hub and Identity Bridge, not a second speech engine.');
 const emblem = read('js/haldo-angel-emblem.js');

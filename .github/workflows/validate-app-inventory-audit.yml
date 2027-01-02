@@ -406,3 +406,39 @@ jobs:
         env:
           HALDO_PAGES_URL: https://haldoaios-official.github.io/HalDo/
         run: node scripts/test-qr-apps-browser.mjs
+      # A PR-only source snapshot makes the exact tested candidate available for local visual review.
+      # This is deliberately an artifact, not a deployment to the public GitHub Pages site.
+      - name: Package pull-request snapshot for local visual review
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p haldo-pr-preview
+          git archive --format=zip --output=haldo-pr-preview/haldo-pr-${{ github.event.pull_request.number }}-source.zip "$GITHUB_SHA"
+          cat > haldo-pr-preview/START-HERE.txt << 'EOF'
+          HalDo pull-request preview (local only)
+          =======================================
+
+          This archive is a snapshot of the pull-request commit checked by this workflow.
+          It is NOT the public GitHub Pages deployment.
+
+          1. Extract the source ZIP into a new folder.
+          2. Open CMD or PowerShell in that extracted folder.
+          3. Start a local static server with:
+               py -m http.server 8765
+          4. Open this address in your browser:
+               http://127.0.0.1:8765/
+
+          Stop the local server with Ctrl+C.
+
+          If the "py" command is unavailable, use the VS Code Live Server extension
+          on the extracted index.html instead.
+
+          Browser-local data is separate from the public HalDo site.
+          EOF
+      - name: Upload pull-request visual preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: haldo-pr-${{ github.event.pull_request.number }}-visual-preview
+          path: haldo-pr-preview/
+          if-no-files-found: error
+          retention-days: 7
