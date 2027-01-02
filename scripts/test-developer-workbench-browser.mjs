@@ -33,7 +33,7 @@ try{
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DeveloperWorkbench&&window.HalDo.DeveloperWorkbench.version==='1.0.0'&&window.HalDo.Registry&&window.HalDo.Master),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.DeveloperWorkbench&&window.HalDo.DeveloperWorkbench.version==='1.1.0'&&window.HalDo.Registry&&window.HalDo.Master),null,{timeout:30000});
   pass('Developer Workbench Modul lädt in der echten HalDo-Haupt-Shell.');
 
   const registry=await page.evaluate(()=>{
@@ -79,7 +79,62 @@ try{
   assert.equal(await page.locator('#haldo-v161-welcome[data-haldo-app-welcome="true"]').count(),0,
     'Launching an app after OS startup must open its workspace directly, without stacking another full-screen welcome.');
   await page.getByText('Katalog strukturell geprüft',{exact:true}).waitFor({timeout:15000});
-  assert.equal(await root.locator('[data-wb-tab]').count(),6);
+  assert.equal(await root.locator('[data-wb-tab]').count(),7);
+
+  const activityHead='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  let failActivityPulls=false,activityApiCalls=0,activityAuthorizationSeen=false;
+  await page.route('https://api.github.com/repos/haldoaios-Official/HalDo/**',async route=>{
+    const request=route.request();
+    if(request.method()!=='GET')return route.fulfill({status:405,contentType:'application/json',body:'{}'});
+    activityApiCalls++;
+    if(request.headers().authorization)activityAuthorizationSeen=true;
+    const url=new URL(request.url());
+    if(url.pathname.endsWith('/pulls')){
+      if(failActivityPulls)return route.fulfill({status:429,contentType:'application/json',body:JSON.stringify({message:'API rate limit fixture'})});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([
+        {number:433,title:'cleanup: unify app shell and canonical A-Z app identities',html_url:'https://github.com/haldoaios-Official/HalDo/pull/433',state:'open',draft:true,updated_at:'2027-01-02T00:00:00Z',head:{ref:'fix/consolidate-stats-workout-aliases-20270101',sha:activityHead},base:{ref:'main'}},
+        {number:432,title:'<img src=x onerror=alert(1)> unsafe title fixture',html_url:'https://github.com/haldoaios-Official/HalDo/pull/432',state:'open',draft:false,updated_at:'2027-01-01T22:00:00Z',head:{ref:'fixture/unsafe-title',sha:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'},base:{ref:'main'}}
+      ])});
+    }
+    if(url.pathname.endsWith('/actions/runs'))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({workflow_runs:[
+      {id:100,name:'Stable PR Gate',event:'pull_request',head_sha:activityHead,status:'completed',conclusion:'success',html_url:'https://github.com/haldoaios-Official/HalDo/actions/runs/100'},
+      {id:101,name:'App Inventory Audit',event:'pull_request',head_sha:activityHead,status:'in_progress',conclusion:null,html_url:'https://github.com/haldoaios-Official/HalDo/actions/runs/101'}
+    ]})});
+    if(url.pathname.endsWith('/commits'))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([
+      {sha:'cccccccccccccccccccccccccccccccccccccccc',html_url:'https://github.com/haldoaios-Official/HalDo/commit/cccccccccccccccccccccccccccccccccccccccc',commit:{message:'ci: latest main snapshot fixture\\n\\nDetails',author:{date:'2027-01-02T00:00:00Z'}}}
+    ])});
+    return route.fulfill({status:404,contentType:'application/json',body:'{}'});
+  });
+  await root.locator('[data-wb-tab="activity"]').click();
+  await root.locator('[data-wb-activity-prs]').getByText(/cleanup: unify app shell/).waitFor({timeout:10000});
+  await root.locator('[data-wb-activity-commits]').getByText(/latest main snapshot fixture/).waitFor({timeout:10000});
+  const activityText=await root.locator('[data-wb-activity-prs]').innerText();
+  assert.ok(activityText.includes('Draft'));
+  assert.ok(activityText.includes('CI-Ausschnitt: 1 erfolgreich · 1 offen · 0 fehlgeschlagen'));
+  assert.ok(activityText.includes('<img src=x onerror=alert(1)> unsafe title fixture'));
+  assert.equal(await root.locator('[data-wb-activity-prs] img').count(),0,'Untrusted GitHub text must never become HTML.');
+  assert.equal(activityApiCalls,3,'The activity panel must make exactly three read-only repository requests.');
+  assert.equal(activityAuthorizationSeen,false,'The browser activity panel must not send an authorization token.');
+  pass('Arbeitsprotokoll zeigt offene PRs, branchbezogene Actions-Läufe und aktuelle Main-Commits read-only.');
+  pass('GitHub-Titel werden als Text gerendert; der Aktivitätsabruf verwendet kein Token und keine Schreibmethode.');
+  failActivityPulls=true;
+  await root.locator('[data-wb-action="refresh-activity"]').click();
+  await page.waitForFunction(()=>{
+    const status=document.querySelector('[data-wb-activity-status]');
+    const button=document.querySelector('[data-wb-action="refresh-activity"]');
+    return !!status&&status.textContent.includes('HTTP 429')&&!!button&&!button.disabled;
+  },null,{timeout:10000});
+  assert.ok((await root.locator('[data-wb-activity-prs]').innerText()).includes('cleanup: unify app shell'),
+    'A failed refresh must keep the last valid repository snapshot visible.');
+  pass('API-Fehler werden sichtbar gemacht und überschreiben keinen zuvor gültigen Aktivitätsstand.');
+  failActivityPulls=false;
+  await root.locator('[data-wb-action="refresh-activity"]').click();
+  await page.waitForFunction(()=>{
+    const status=document.querySelector('[data-wb-activity-status]');
+    const button=document.querySelector('[data-wb-action="refresh-activity"]');
+    return !!status&&!status.textContent.includes('HTTP 429')&&!!button&&!button.disabled;
+  },null,{timeout:10000});
+  pass('Arbeitsprotokoll kann nach einem API-Fehler erneut erfolgreich aktualisiert werden.');
   pass('Workbench öffnet über den Haupt-Launcher und liest den Projektkatalog.');
 
   const filesTabState=await page.evaluate(()=>{
@@ -223,6 +278,10 @@ try{
   await root.locator('[data-wb-tab="overview"]').click();
   const responsive=await root.evaluate(element=>({width:element.clientWidth,scrollWidth:element.scrollWidth}));
   assert.ok(responsive.scrollWidth<=responsive.width+2,'Horizontaler Überlauf bei 390px: '+JSON.stringify(responsive));
+  await root.locator('[data-wb-tab="activity"]').click();
+  const activityResponsive=await root.evaluate(element=>({width:element.clientWidth,scrollWidth:element.scrollWidth}));
+  assert.ok(activityResponsive.scrollWidth<=activityResponsive.width+2,'Arbeitsprotokoll läuft bei 390px horizontal über: '+JSON.stringify(activityResponsive));
+  await root.locator('[data-wb-tab="overview"]').click();
   pass('Workbench bleibt bei 390px responsiv ohne horizontales Überlaufen.');
 
   await root.locator('[data-wb-tab="tools"]').click();
