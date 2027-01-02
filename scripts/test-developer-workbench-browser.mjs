@@ -101,7 +101,7 @@ try{
       {id:101,name:'App Inventory Audit',event:'pull_request',head_sha:activityHead,status:'in_progress',conclusion:null,html_url:'https://github.com/haldoaios-Official/HalDo/actions/runs/101'}
     ]})});
     if(url.pathname.endsWith('/commits'))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([
-      {sha:'cccccccccccccccccccccccccccccccccccccccc',html_url:'https://github.com/haldoaios-Official/HalDo/commit/cccccccccccccccccccccccccccccccccccccccc',commit:{message:'ci: latest main snapshot fixture\\n\\nDetails',author:{date:'2027-01-02T00:00:00Z'}}}
+      {sha:'cccccccccccccccccccccccccccccccccccccccc',html_url:'https://github.com/haldoaios-Official/HalDo/commit/cccccccccccccccccccccccccccccccccccccccc',commit:{message:'ci: latest main snapshot fixture\n\nDetails',author:{date:'2027-01-02T00:00:00Z'}}}
     ])});
     return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   });
