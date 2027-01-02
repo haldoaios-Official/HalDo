@@ -6941,7 +6941,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27810
+      "size": 28427
     },
     {
       "path": "scripts/test-media-generation-queue-consumer.mjs",
