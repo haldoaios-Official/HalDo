@@ -556,9 +556,11 @@ Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kern
 - **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
 - **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
 
-## 7. Offene 34 A–Z-Plan-IDs
+## 7. Offene 33 A–Z-Plan-IDs
 
-Diese 34 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+Diese 33 IDs sind im Kandidaten im Kategorieplan benannt, besitzen aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+
+**Im Kandidaten geklärt:** `meeting` ist nicht mehr offen. Das dedizierte `HalDo Meeting Notes Pro`-Modul ersetzt die generische Text-Hülle, behält den Schlüssel `meetings_v1` und wird in Kategorie E genau einmal registriert. Die neun Acceptance-Gates und die unabhängige Review bleiben für diese App offen.
 
 **Gelöster Legacy-Alias (29.12.2026):** `backup` ist kein eigenständiger A–Z-Planplatz mehr. `backup-recovery` ist die einzige kanonische Backup-App; der Launcher leitet alte `backup`-Aufrufe auf dasselbe Modul um. Die nicht geladene, nicht referenzierte `backup.js`-Altdatei wird entfernt, ohne lokale Nutzer- oder Backup-Daten anzutasten. Code-Editor, Terminal, API-Tester und Debugger werden nicht als offene Einzel-Apps geführt; ihre vorhandenen Funktionen bleiben als Werkzeuge über die registrierte `devtools`-Workbench erreichbar.
 
@@ -575,7 +577,6 @@ Diese 34 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventar
 | `bewerbung` | E | Bewerbung | template-generator | Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen. |
 | `zeiterfassung` | E | Zeiterfassung | persistent-time-tracker | Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen. |
 | `projekte` | E | Projekte | persistent-kanban | Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen. |
-| `meeting` | E | Meeting-Notizen | generic-text-shell | App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen. |
 | `report` | E | Berichte | file-export-tool | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
 | `absence` | E | Abwesenheit | generic-list-shell | Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen. |
 | `gehalt` | E | Gehalt-Rechner | simplified-financial-calculator | Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen. |
