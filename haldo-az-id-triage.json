@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
     "file": "index.html",
-    "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101"
+    "candidateBranch": "feat/meeting-notes-workspace-20270102"
   },
-  "scope": "Candidate consolidation: 34 current category IDs remain absent from the 98-ID live Registry in the 117-ID static A-Z map. Four historic developer records remain consolidated under devtools. The former backup plan is an alias to backup-recovery; stats2 aliases to stats and workout aliases to fitness. Their old dispatcher routes remain, but the alias IDs do not occupy separate Registry or A-Z products.",
+  "scope": "Candidate inventory on main 1662a67c04af95e5a8d151b3a0d07e1112acb819 plus the isolated structured Meeting Notes module. 33 category IDs remain absent from the candidate's 99-ID live Registry in the 117-ID static A-Z map. The former generic meeting-notes text shell is replaced by one structured local workspace under the existing meeting ID and meetings_v1 data key. Four historic developer records remain consolidated under devtools. The former backup plan is an alias to backup-recovery; stats2 aliases to stats and workout aliases to fitness. These legacy dispatcher routes remain, but alias IDs do not occupy separate Registry or A-Z products.",
   "records": [
     {
       "id": "chat",
@@ -144,13 +144,13 @@
       "id": "meeting",
       "category": "E",
       "name": "Meeting-Notizen",
-      "sourceFile": "index.html",
-      "sourceMarker": "HalDo.MeetingNotizen =",
-      "sourceLine": 10076,
-      "classification": "generic-text-shell",
-      "launcher": "Generische factory.text()-Notiz",
-      "finding": "Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt.",
-      "nextAction": "App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen."
+      "sourceFile": "HalDo/apps/work/haldo-meeting-notes.js",
+      "sourceMarker": "H.MeetingNotizen = {",
+      "sourceLine": 159,
+      "classification": "persistent-meeting-workspace",
+      "launcher": "Kanonisches Meeting-Modul; wird nach dem Legacy-Handler geladen und über die bestehende Registry-ID meeting sowie den gemeinsamen Window Manager gestartet.",
+      "finding": "Der frühere factory.text()-Prototyp wurde durch einen strukturierten lokalen Meeting-Arbeitsbereich ersetzt. Nachgewiesen werden im Kandidaten-Modul: CRUD für Meetings, Datum/Zeiten/Ort, Teilnehmer, Agenda, Beschlüsse, Aufgaben, Status, Suche, TXT-Einzelexport und JSON-Gesamtexport. Die vorhandene meetings_v1-Speicherkennung und alte body-Notizen bleiben lesbar. Das ist ein technischer Browser-Teilnachweis, keine Mehrbenutzer-, Cloud- oder Kalender-Synchronisierung.",
+      "nextAction": "Die neue Registry-Integration und alle Browser-/Datenlebenszyklusprüfungen auf dem exakten PR-Head ausführen; anschließend die neun individuellen Acceptance-Gates inklusive Datenschutz, Mobil-/Barrierefreiheit, Dokumentation und unabhängiger Review nachweisen. Meeting bleibt bis dahin nicht vollständig freigegeben."
     },
     {
       "id": "report",
@@ -508,5 +508,8 @@
       "finding": "Die Basis-Registry führte Workout separat, obwohl sowohl workout als auch fitness im finalen Dispatcher dasselbe Modul Fitness und dieselbe H.Fitness.open()-Implementierung starten. Die kanonische Fitness-App wird bereits durch das Modul HalDo/apps/fitness/haldo-fitness.js registriert.",
       "nextAction": "Keine zweite Workout-App anlegen. fitness bleibt die kanonische Registry-ID unter D. workout bleibt ausschließlich als kompatible Rückwärtsroute zu Fitness erhalten; bestehende Fitness-Daten und Legacy-Migrationsquellen werden nicht verändert."
     }
+  ],
+  "resolvedByCanonicalModule": [
+    "meeting"
   ]
 }
