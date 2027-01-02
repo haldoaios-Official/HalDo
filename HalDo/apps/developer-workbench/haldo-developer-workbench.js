@@ -9,7 +9,7 @@
     console.error('[HalDo Developer Workbench] Window manager unavailable.');
     return;
   }
-  if (H.DeveloperWorkbench && H.DeveloperWorkbench.version === '1.0.0') return;
+  if (H.DeveloperWorkbench && H.DeveloperWorkbench.version === '1.1.0') return;
 
   var APP_ID = 'devtools';
   var APP_NAME = 'HalDo Entwickler Pro Max';
@@ -317,11 +317,13 @@
       '.hdw{height:100%;min-height:520px;display:flex;flex-direction:column;gap:12px;padding:14px;box-sizing:border-box;color:var(--text,#e8eef8);font:13px/1.45 system-ui,sans-serif;overflow:hidden}' +
       '.hdw *{box-sizing:border-box}.hdw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hdw-title{font-size:20px;font-weight:800;margin:0}.hdw-muted{color:var(--muted,#95a3b8);font-size:12px}.hdw-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,rgba(255,255,255,.14));padding-bottom:8px}.hdw-btn,.hdw-tab{border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit}.hdw-tab[aria-selected=true],.hdw-btn.primary{background:var(--accent,rgba(50,150,255,.25));border-color:var(--accent,#3996e8)}.hdw-btn:focus-visible,.hdw-tab:focus-visible,.hdw a:focus-visible,.hdw input:focus-visible,.hdw textarea:focus-visible,.hdw select:focus-visible{outline:2px solid var(--accent,#56aaff);outline-offset:2px}.hdw-content{min-height:0;overflow:auto;flex:1;padding-right:2px}.hdw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hdw-card{min-width:0;border:1px solid var(--border,rgba(255,255,255,.14));background:rgba(255,255,255,.035);border-radius:12px;padding:12px}.hdw-card strong{display:block;font-size:20px;font-weight:800;overflow-wrap:anywhere}.hdw-card small{display:block;color:var(--muted,#95a3b8);font-size:11px}.hdw-section-title{font-size:15px;margin:16px 0 8px}.hdw-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.hdw-field{min-width:0;max-width:100%;background:rgba(0,0,0,.12);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:8px;padding:8px;font:inherit}.hdw-search{flex:1;min-width:180px}.hdw-list{display:flex;flex-direction:column;gap:6px}.hdw-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:9px}.hdw-file a{color:var(--accent,#74b7ff);overflow-wrap:anywhere}.hdw-file small{display:block;color:var(--muted,#95a3b8)}.hdw-status{font-size:11px;border:1px solid var(--border,rgba(255,255,255,.16));padding:3px 7px;border-radius:999px;white-space:nowrap}.hdw-status.ok{color:#69d7a1}.hdw-status.warn{color:#f3c56b}.hdw-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hdw-tools .hdw-card{display:flex;flex-direction:column;gap:8px}.hdw-tool-desc{color:var(--muted,#95a3b8);min-height:36px;font-size:12px}.hdw-note{width:100%;min-height:180px;resize:vertical}.hdw-report{padding:10px;border-radius:9px;background:rgba(0,0,0,.12);border:1px solid var(--border,rgba(255,255,255,.12));white-space:pre-wrap;overflow-wrap:anywhere}.hdw-warning{border-left:3px solid #e6b856;padding:9px 11px;background:rgba(230,184,86,.08);border-radius:7px}.hdw-empty{padding:18px;text-align:center;color:var(--muted,#95a3b8)}.hdw-footer{font-size:11px;color:var(--muted,#95a3b8);border-top:1px solid var(--border,rgba(255,255,255,.14));padding-top:8px}.hdw-document{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:10px;background:rgba(0,0,0,.14);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:12px/1.6 system-ui,sans-serif;color:inherit}' +
       '@media(max-width:700px){.hdw{padding:9px;gap:8px}.hdw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.hdw-title{font-size:17px}.hdw-file{grid-template-columns:1fr}.hdw-search{min-width:120px}}' +
-      '@media(max-width:420px){.hdw-tools{grid-template-columns:1fr}.hdw-card{padding:9px}.hdw-tabs{gap:4px}.hdw-tab{padding:7px 8px;font-size:12px}}' +
+      '.hdw-activity-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.hdw-activity-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--border,rgba(255,255,255,.13));border-radius:10px;background:rgba(255,255,255,.025)}.hdw-activity-main{min-width:0;flex:1}.hdw-activity-main strong{display:block;overflow-wrap:anywhere}.hdw-activity-meta{font-size:11px;color:var(--muted,#95a3b8);margin-top:4px;overflow-wrap:anywhere}.hdw-activity-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.hdw-activity-links a{color:var(--accent,#74b7ff);font-size:12px}.hdw-activity-badge{font-size:10px;border:1px solid var(--border,rgba(255,255,255,.16));padding:3px 7px;border-radius:999px;white-space:nowrap}.hdw-activity-badge.ok{color:#69d7a1}.hdw-activity-badge.warn{color:#f3c56b}.hdw-activity-badge.bad{color:#ff8b8b}.hdw-activity-refresh{white-space:nowrap}.hdw-activity-section{display:flex;flex-direction:column;gap:7px;margin-top:14px}' +
+      '@media(max-width:420px){.hdw-tools{grid-template-columns:1fr}.hdw-card{padding:9px}.hdw-tabs{gap:4px}.hdw-tab{padding:7px 8px;font-size:12px}.hdw-activity-row{flex-direction:column}.hdw-activity-badge{align-self:flex-start}}' +
       '</style><div class="hdw">' +
-        '<header class="hdw-head"><div><h2 class="hdw-title">👨‍💻 HalDo Entwickler Pro Max</h2><div class="hdw-muted">Eine Werkstatt · eine App-ID · sichere vorhandene Werkzeuge</div></div><span>Workbench 1.0.0</span></header>' +
+        '<header class="hdw-head"><div><h2 class="hdw-title">👨‍💻 HalDo Entwickler Pro Max</h2><div class="hdw-muted">Eine Werkstatt · eine App-ID · sichere vorhandene Werkzeuge</div></div><span>Workbench 1.1.0</span></header>' +
         '<nav class="hdw-tabs" aria-label="Entwickler-Werkstatt">' +
           '<button class="hdw-tab" data-wb-tab="overview" aria-selected="true">Übersicht</button>' +
+        '<button class="hdw-tab" data-wb-tab="activity" aria-selected="false">Arbeitsprotokoll</button>' +
           '<button class="hdw-tab" data-wb-tab="files" aria-selected="false">Projektdateien</button>' +
           '<button class="hdw-tab" data-wb-tab="tools" aria-selected="false">Werkzeuge</button>' +
           '<button class="hdw-tab" data-wb-tab="backup" aria-selected="false">Sicherung</button>' +
@@ -333,6 +335,8 @@
     var content = root.querySelector('[data-wb-content]');
     var state = {
       tab: 'overview', catalog: null, audit: null, registry: auditRegistry(),
+      activity: { loading: false, loaded: false, pulls: [], runs: [], commits: [], errors: [], updatedAt: '' },
+      activityRequestId: 0,
       azAudit: null, azCatalogError: '',
       statusLine: 'Lädt Projektinventar …', loadError: '', query: '', fileStatus: 'all',
       limit: 80, notes: loadNotes(), backupStatus: 'Lokale Notizen sind bereit.',
@@ -395,7 +399,8 @@
         '<div class="hdw-tools" style="margin-top:10px">' +
         '<article class="hdw-card"><strong>🔎 Inventur</strong><div class="hdw-tool-desc">Projektkatalog, Dateipfade und Registry-Duplikate prüfen.</div><button class="hdw-btn" data-wb-tab-open="files">Projektdateien prüfen</button></article>' +
         '<article class="hdw-card"><strong>🧪 Debugging</strong><div class="hdw-tool-desc">Vorhandene Sandbox, Terminal und Debugger öffnen.</div><button class="hdw-btn" data-wb-tab-open="tools">Werkzeuge öffnen</button></article>' +
-        '<article class="hdw-card"><strong>🛡️ Freigabe</strong><div class="hdw-tool-desc">Sicherheitsgrenzen und menschliche Prüfschritte ansehen.</div><button class="hdw-btn" data-wb-tab-open="security">Freigabe prüfen</button></article></div>' +
+        '<article class="hdw-card"><strong>🛡️ Freigabe</strong><div class="hdw-tool-desc">Sicherheitsgrenzen und menschliche Prüfschritte ansehen.</div><button class="hdw-btn" data-wb-tab-open="security">Freigabe prüfen</button></article>' +
+        '<article class="hdw-card"><strong>📡 Arbeitsprotokoll</strong><div class="hdw-tool-desc">Offene Pull Requests, letzte Main-Commits und sichtbare CI-Läufe direkt aus GitHub lesen.</div><button class="hdw-btn" data-wb-tab-open="activity">Repository-Fortschritt ansehen</button></article></div>' +
         '<h3 class="hdw-section-title">Befund</h3><div class="hdw-report" data-wb-report></div>';
       content.querySelector('[data-wb-report]').textContent = [
         'Katalog: ' + (audit && audit.valid ? 'strukturell gültig' : 'nicht vollständig geprüft'),
@@ -498,6 +503,232 @@
         'Der versionierte Gesamtprüfungsbericht wird geladen …';
     }
 
+
+    function activityApi(endpoint) {
+      if (typeof window.fetch !== 'function') return Promise.reject(new Error('Fetch ist in diesem Browser nicht verfügbar.'));
+      var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+      var timeout = window.setTimeout(function() {
+        if (controller) controller.abort();
+      }, 12000);
+      var options = {
+        method: 'GET',
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store'
+      };
+      if (controller) options.signal = controller.signal;
+      return window.fetch('https://api.github.com/repos/haldoaios-Official/HalDo/' + endpoint, options)
+        .then(function(response) {
+          if (!response.ok) throw new Error('GitHub API HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function(data) {
+          window.clearTimeout(timeout);
+          return data;
+        }, function(error) {
+          window.clearTimeout(timeout);
+          throw error;
+        });
+    }
+
+    function activityDate(value) {
+      var timestamp = Date.parse(value || '');
+      if (!Number.isFinite(timestamp)) return 'Datum unbekannt';
+      try {
+        return new Intl.DateTimeFormat('de-DE', {
+          dateStyle: 'medium', timeStyle: 'short'
+        }).format(new Date(timestamp));
+      } catch (_) {
+        return new Date(timestamp).toLocaleString();
+      }
+    }
+
+    function activityGithubUrl(value) {
+      try {
+        var url = new URL(String(value || ''));
+        if (url.protocol === 'https:' && url.hostname === 'github.com' &&
+            url.pathname.indexOf('/haldoaios-Official/HalDo/') === 0) return url.href;
+      } catch (_) {}
+      return '';
+    }
+
+    function activityNode(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function activityLink(parent, url, label) {
+      var safeUrl = activityGithubUrl(url);
+      if (!safeUrl) {
+        parent.appendChild(activityNode('span', 'hdw-activity-meta', label));
+        return;
+      }
+      var link = activityNode('a', '', label);
+      link.href = safeUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      parent.appendChild(link);
+    }
+
+    function loadActivity() {
+      if (state.activity.loading) return;
+      state.activity.loading = true;
+      state.activity.errors = [];
+      var requestId = ++state.activityRequestId;
+      if (state.tab === 'activity') renderActivity();
+
+      function request(key, endpoint, validate) {
+        return activityApi(endpoint).then(function(data) {
+          if (!validate(data)) throw new Error('GitHub-Antwort für ' + key + ' hat ein unerwartetes Format.');
+          return { key: key, data: data };
+        }).catch(function(error) {
+          return { key: key, error: String(error && error.message || error) };
+        });
+      }
+
+      Promise.all([
+        request('pulls', 'pulls?state=open&per_page=30&sort=updated&direction=desc', Array.isArray),
+        request('runs', 'actions/runs?per_page=100', function(data) {
+          return !!data && Array.isArray(data.workflow_runs);
+        }),
+        request('commits', 'commits?sha=main&per_page=5', Array.isArray)
+      ]).then(function(results) {
+        if (requestId !== state.activityRequestId) return;
+        results.forEach(function(result) {
+          if (result.error) {
+            state.activity.errors.push(result.key + ': ' + result.error);
+            return;
+          }
+          if (result.key === 'pulls') state.activity.pulls = result.data;
+          else if (result.key === 'runs') state.activity.runs = result.data.workflow_runs;
+          else if (result.key === 'commits') state.activity.commits = result.data;
+        });
+        state.activity.loading = false;
+        state.activity.loaded = true;
+        state.activity.updatedAt = new Date().toISOString();
+        if (state.tab === 'activity') renderActivity();
+      }).catch(function(error) {
+        if (requestId !== state.activityRequestId) return;
+        state.activity.loading = false;
+        state.activity.errors = [String(error && error.message || error)];
+        state.activity.loaded = true;
+        state.activity.updatedAt = new Date().toISOString();
+        if (state.tab === 'activity') renderActivity();
+      });
+    }
+
+    function renderActivity() {
+      var activity = state.activity;
+      var openPulls = Array.isArray(activity.pulls) ? activity.pulls : [];
+      var runs = Array.isArray(activity.runs) ? activity.runs : [];
+      var commits = Array.isArray(activity.commits) ? activity.commits : [];
+      var runningCount = runs.filter(function(run) {
+        return run && run.status && run.status !== 'completed';
+      }).length;
+      var failedCount = runs.filter(function(run) {
+        return run && run.status === 'completed' &&
+          ['failure', 'timed_out', 'action_required'].indexOf(run.conclusion) !== -1;
+      }).length;
+      var successCount = runs.filter(function(run) {
+        return run && run.status === 'completed' && run.conclusion === 'success';
+      }).length;
+
+      content.innerHTML =
+        '<div class=\"hdw-activity-head\"><div><h3 class=\"hdw-section-title\" style=\"margin:0\">Arbeitsprotokoll & GitHub-Status</h3>' +
+        '<div class=\"hdw-muted\">Nachvollziehbare Repository-Arbeit: offene PRs, letzte Main-Commits und GitHub-Actions.</div></div>' +
+        '<button class=\"hdw-btn primary hdw-activity-refresh\" data-wb-action=\"refresh-activity\" ' +
+        (activity.loading ? 'disabled' : '') + '>' + (activity.loading ? 'Aktualisiere …' : '↻ Aktualisieren') + '</button></div>' +
+        '<section class=\"hdw-grid\" style=\"margin-top:10px\">' +
+        '<article class=\"hdw-card\"><small>Offene Pull Requests</small><strong>' + openPulls.length + '</strong><small>Maximal 30 zuletzt geänderte</small></article>' +
+        '<article class=\"hdw-card\"><small>CI-Läufe erfolgreich</small><strong>' + successCount + '</strong><small>Aus den 100 neuesten Actions-Läufen</small></article>' +
+        '<article class=\"hdw-card\"><small>CI-Läufe in Arbeit</small><strong>' + runningCount + '</strong><small>Wartend oder laufend</small></article>' +
+        '<article class=\"hdw-card\"><small>CI-Fehler im Ausschnitt</small><strong>' + failedCount + '</strong><small>Abgeschlossene fehlgeschlagene Läufe</small></article></section>' +
+        '<div class=\"hdw-warning\" data-wb-activity-status role=\"status\" style=\"margin-top:10px\"></div>' +
+        '<h3 class=\"hdw-section-title\">Offene Pull Requests</h3><div class=\"hdw-activity-section\" data-wb-activity-prs></div>' +
+        '<h3 class=\"hdw-section-title\">Zuletzt auf main veröffentlicht</h3><div class=\"hdw-activity-section\" data-wb-activity-commits></div>' +
+        '<div class=\"hdw-muted\" style=\"margin-top:12px\">Read-only-Snapshot: keine GitHub-Schreibrechte. Es werden höchstens 30 offene PRs, 100 aktuelle Actions-Läufe und 5 Main-Commits abgefragt. Ein fehlender Lauf im Ausschnitt ist kein Beweis, dass kein CI-Lauf existiert; die Anzeige ersetzt weder den Stable PR Gate noch die vollständige Freigabe.</div>';
+
+      var statusNode = content.querySelector('[data-wb-activity-status]');
+      var messages = [];
+      if (activity.loading) messages.push('GitHub-Daten werden gelesen …');
+      else if (activity.updatedAt) messages.push('Letzte Aktualisierung: ' + activityDate(activity.updatedAt));
+      if (activity.errors.length) messages.push('Teilweise nicht verfügbar: ' + activity.errors.join(' · '));
+      if (!activity.loaded && !activity.loading) messages.push('Noch nicht geladen. Aktualisieren, um den Repository-Stand abzurufen.');
+      if (statusNode) statusNode.textContent = messages.join('\\n');
+
+      var pullList = content.querySelector('[data-wb-activity-prs]');
+      if (!openPulls.length) {
+        pullList.appendChild(activityNode('div', 'hdw-empty',
+          activity.errors.some(function(error) { return error.indexOf('pulls:') === 0; })
+            ? 'Pull Requests konnten nicht geladen werden.'
+            : 'Keine offenen Pull Requests im geladenen Ausschnitt.'));
+      } else {
+        openPulls.slice(0, 30).forEach(function(pr) {
+          var row = activityNode('article', 'hdw-activity-row');
+          var main = activityNode('div', 'hdw-activity-main');
+          main.appendChild(activityNode('strong', '', '#' + Number(pr.number || 0) + ' · ' + String(pr.title || 'Ohne Titel')));
+          main.appendChild(activityNode('div', 'hdw-activity-meta',
+            String(pr.head && pr.head.ref || 'Branch unbekannt') + ' → ' +
+            String(pr.base && pr.base.ref || 'Ziel unbekannt') + ' · aktualisiert ' + activityDate(pr.updated_at)));
+          var links = activityNode('div', 'hdw-activity-links');
+          activityLink(links, pr.html_url, 'Pull Request öffnen');
+          var matchingRuns = runs.filter(function(run) {
+            return run && pr.head && run.head_sha && run.head_sha === pr.head.sha;
+          });
+          var ok = matchingRuns.filter(function(run) {
+            return run.status === 'completed' && run.conclusion === 'success';
+          }).length;
+          var pending = matchingRuns.filter(function(run) {
+            return run.status && run.status !== 'completed';
+          }).length;
+          var failed = matchingRuns.filter(function(run) {
+            return run.status === 'completed' &&
+              ['failure', 'timed_out', 'action_required'].indexOf(run.conclusion) !== -1;
+          }).length;
+          var other = matchingRuns.length - ok - pending - failed;
+          var ciText = matchingRuns.length
+            ? 'CI-Ausschnitt: ' + ok + ' erfolgreich · ' + pending + ' offen · ' + failed + ' fehlgeschlagen' +
+              (other ? ' · ' + other + ' weitere' : '')
+            : 'Kein zugehöriger Lauf in den 100 neuesten Actions-Läufen gefunden.';
+          main.appendChild(activityNode('div', 'hdw-activity-meta', ciText));
+          row.appendChild(main);
+          var badges = activityNode('div', 'hdw-activity-links');
+          badges.appendChild(activityNode('span',
+            'hdw-activity-badge ' + (pr.draft ? 'warn' : 'ok'),
+            pr.draft ? 'Draft' : 'Zur Review'));
+          badges.appendChild(activityNode('span',
+            'hdw-activity-badge ' + (failed ? 'bad' : (pending ? 'warn' : (ok ? 'ok' : '')),
+            failed ? 'CI-Fehler' : (pending ? 'CI läuft' : (ok ? 'Erfasste CI grün' : 'CI unbekannt'))));
+          row.appendChild(badges);
+          pullList.appendChild(row);
+        });
+      }
+
+      var commitList = content.querySelector('[data-wb-activity-commits]');
+      if (!commits.length) {
+        commitList.appendChild(activityNode('div', 'hdw-empty',
+          activity.errors.some(function(error) { return error.indexOf('commits:') === 0; })
+            ? 'Main-Commits konnten nicht geladen werden.'
+            : 'Noch keine Main-Commits im geladenen Ausschnitt.'));
+      } else {
+        commits.slice(0, 5).forEach(function(item) {
+          var row = activityNode('article', 'hdw-activity-row');
+          var main = activityNode('div', 'hdw-activity-main');
+          var message = String(item.commit && item.commit.message || 'Commit ohne Nachricht').split('\\n')[0];
+          main.appendChild(activityNode('strong', '', message));
+          main.appendChild(activityNode('div', 'hdw-activity-meta',
+            String(item.sha || '').slice(0, 12) + ' · ' +
+            activityDate(item.commit && item.commit.author && item.commit.author.date)));
+          var links = activityNode('div', 'hdw-activity-links');
+          activityLink(links, item.html_url, 'Commit öffnen');
+          row.appendChild(main);
+          row.appendChild(links);
+          commitList.appendChild(row);
+        });
+      }
+    }
+
     function render() {
       root.querySelectorAll('[data-wb-tab]').forEach(function(button) {
         button.setAttribute('aria-selected', button.getAttribute('data-wb-tab') === state.tab ? 'true' : 'false');
@@ -508,12 +739,14 @@
       else if (state.tab === 'backup') renderBackup();
       else if (state.tab === 'security') renderSecurity();
       else if (state.tab === 'masterplan') renderMasterplan();
+      else if (state.tab === 'activity') renderActivity();
       else renderOverview();
     }
     function switchTab(tab) {
-      if (['overview', 'files', 'tools', 'backup', 'security', 'masterplan'].indexOf(tab) === -1) return;
+      if (['overview', 'files', 'tools', 'backup', 'security', 'masterplan', 'activity'].indexOf(tab) === -1) return;
       state.tab = tab;
       render();
+      if (tab === 'activity' && !state.activity.loaded) loadActivity();
     }
 
     root.addEventListener('click', function(event) {
@@ -539,6 +772,10 @@
       var action = event.target.closest('[data-wb-action]');
       if (!action) return;
       var name = action.getAttribute('data-wb-action');
+      if (name === 'refresh-activity') {
+        loadActivity();
+        return;
+      }
       if (name === 'save') {
         try {
           state.notes = content.querySelector('#hdw-notes').value;
@@ -664,7 +901,7 @@
   }
 
   var api = {
-    version: '1.0.0',
+    version: '1.1.0',
     appId: APP_ID,
     open: function() {
       var rootId = 'haldo-developer-workbench-' + Date.now().toString(36);
