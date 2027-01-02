@@ -15,6 +15,7 @@ const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', i
 const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
 const developerWorkbench = readFileSync(new URL('../HalDo/apps/developer-workbench/haldo-developer-workbench.js', import.meta.url), 'utf8');
 const professionalSuite = readFileSync(new URL('../HalDo/apps/professional/haldo-professional-app-suite.js', import.meta.url), 'utf8');
+const meetingNotes = readFileSync(new URL('../HalDo/apps/work/haldo-meeting-notes.js', import.meta.url), 'utf8');
 const dataVault = readFileSync(new URL('../HalDo/apps/shared/haldo-data-vault.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
@@ -160,19 +161,22 @@ for (const id of dynamicIds) {
   const source = id === 'data-vault' ? dataVault : ['anwaelte-pro','gesetze-pro','logo-patent-pro'].includes(id) ? professionalSuite : id === 'devtools' ? developerWorkbench : id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
     id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness :
-    (id === 'trip' || id === 'packing') ? travel : html;
+    (id === 'trip' || id === 'packing') ? travel : id === 'meeting' ? meetingNotes : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
 assert.ok(html.includes('./HalDo/apps/developer-workbench/haldo-developer-workbench.js'));
+assert.equal(html.split('./HalDo/apps/work/haldo-meeting-notes.js').length - 1, 1, 'The structured Meeting Notes module must load exactly once.');
+assert.match(meetingNotes, /var KEY = 'meetings_v1'/, 'Meeting Notes must preserve the legacy local storage key.');
+assert.match(meetingNotes, /H\.MeetingNotizen\s*=\s*\{/, 'Meeting Notes must replace the generic legacy text shell with the structured workspace.');
 assert.equal(html.split('./HalDo/apps/developer-workbench/haldo-developer-workbench.js').length - 1, 1);
 assert.match(developerWorkbench, /APP_ID = 'devtools'/);
 assert.match(developerWorkbench, /validateBackup/);
 assert.match(developerWorkbench, /auditCatalog/);
 assert.match(html, /Z:\['devtools'\]/);
 assert.doesNotMatch(html, /Z:\['code-editor','terminal','api-tester','debugger'/);
-assert.equal(new Set(registryIds).size, 98, 'Expected 98 unique Registry IDs after consolidating duplicate Statistics and Workout product identities');
+assert.equal(new Set(registryIds).size, 99, 'Expected 99 unique Registry IDs after adding the canonical structured Meeting Notes workspace.');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -247,7 +251,7 @@ assert.equal(new Set(liveCategoryIds).size, 132, 'Live category mapping must con
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 34, '34 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool and legacy alias consolidation');
+assert.equal(missingCategoryIds.length, 33, '33 future A-Z plan IDs intentionally have no Registry entry yet after adding the canonical Meeting Notes workspace.');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserDefinitions = [...html.matchAll(/\b(?:H|HalDo)\.AppBrowser\s*=\s*\(\(\)\s*=>/g)];
