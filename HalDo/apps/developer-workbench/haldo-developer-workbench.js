@@ -655,7 +655,7 @@
       else if (activity.updatedAt) messages.push('Letzte Aktualisierung: ' + activityDate(activity.updatedAt));
       if (activity.errors.length) messages.push('Teilweise nicht verfügbar: ' + activity.errors.join(' · '));
       if (!activity.loaded && !activity.loading) messages.push('Noch nicht geladen. Aktualisieren, um den Repository-Stand abzurufen.');
-      if (statusNode) statusNode.textContent = messages.join('\\n');
+      if (statusNode) statusNode.textContent = messages.join('\n');
 
       var pullList = content.querySelector('[data-wb-activity-prs]');
       if (!openPulls.length) {
@@ -698,7 +698,7 @@
             'hdw-activity-badge ' + (pr.draft ? 'warn' : 'ok'),
             pr.draft ? 'Draft' : 'Zur Review'));
           badges.appendChild(activityNode('span',
-            'hdw-activity-badge ' + (failed ? 'bad' : (pending ? 'warn' : (ok ? 'ok' : '')),
+            'hdw-activity-badge ' + (failed ? 'bad' : (pending ? 'warn' : (ok ? 'ok' : ''))),
             failed ? 'CI-Fehler' : (pending ? 'CI läuft' : (ok ? 'Erfasste CI grün' : 'CI unbekannt'))));
           row.appendChild(badges);
           pullList.appendChild(row);
@@ -715,7 +715,7 @@
         commits.slice(0, 5).forEach(function(item) {
           var row = activityNode('article', 'hdw-activity-row');
           var main = activityNode('div', 'hdw-activity-main');
-          var message = String(item.commit && item.commit.message || 'Commit ohne Nachricht').split('\\n')[0];
+          var message = String(item.commit && item.commit.message || 'Commit ohne Nachricht').split('\n')[0];
           main.appendChild(activityNode('strong', '', message));
           main.appendChild(activityNode('div', 'hdw-activity-meta',
             String(item.sha || '').slice(0, 12) + ' · ' +
