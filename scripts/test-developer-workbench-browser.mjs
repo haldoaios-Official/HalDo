@@ -111,6 +111,10 @@ try{
   const activityText=await root.locator('[data-wb-activity-prs]').innerText();
   assert.ok(activityText.includes('Draft'));
   assert.ok(activityText.includes('CI-Ausschnitt: 1 erfolgreich · 1 offen · 0 fehlgeschlagen'));
+  assert.ok(activityText.includes('Stable PR Gate · Erfolgreich'));
+  assert.ok(activityText.includes('App Inventory Audit · Läuft'));
+  assert.equal(await root.locator('[data-wb-activity-prs] a[href*="/actions/runs/100"]').count(),1);
+  assert.equal(await root.locator('[data-wb-activity-prs] a[href*="/actions/runs/101"]').count(),1);
   assert.ok(activityText.includes('<img src=x onerror=alert(1)> unsafe title fixture'));
   assert.equal(await root.locator('[data-wb-activity-prs] img').count(),0,'Untrusted GitHub text must never become HTML.');
   assert.equal(activityApiCalls,3,'The activity panel must make exactly three read-only repository requests.');
