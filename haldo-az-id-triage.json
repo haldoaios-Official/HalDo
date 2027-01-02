@@ -2,11 +2,10 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
-    "file": "index.html",
-    "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101"
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
+    "file": "index.html"
   },
-  "scope": "Candidate consolidation: 34 current category IDs remain absent from the 98-ID live Registry in the 117-ID static A-Z map. Four historic developer records remain consolidated under devtools. The former backup plan is an alias to backup-recovery; stats2 aliases to stats and workout aliases to fitness. Their old dispatcher routes remain, but the alias IDs do not occupy separate Registry or A-Z products.",
+  "scope": "Verified main snapshot: 34 current category IDs remain absent from the 98-ID live Registry in the 117-ID static A-Z map. Four historic developer records remain consolidated under devtools. The former backup plan is an alias to backup-recovery; stats2 aliases to stats and workout aliases to fitness. Their old dispatcher routes remain, but the alias IDs do not occupy separate Registry or A-Z products.",
   "records": [
     {
       "id": "chat",

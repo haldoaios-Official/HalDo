@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
+**Stand:** 02.01.2027 · verifizierter A–Z-Main-Snapshot `1662a67c04af95e5a8d151b3a0d07e1112acb819`  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,9 +25,9 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter Alias-Konsolidierungskandidat – 01.01.2027
+## 2. Verifizierter A–Z-Main-Snapshot – 02.01.2027
 
-Prüfbasis: `main`-Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` plus der vorangehende AppBrowser-Cleanup-Kandidat PR #431; aktueller Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`. Dieser Kandidat konsolidiert zwei weitere doppelte Produktidentitäten: `stats2` → `stats` und `workout` → `fitness`. Die alten Start-IDs bleiben als Rückwärtsrouten erhalten; die Kennzahlen beschreiben ausschließlich diesen Prüfbranch, nicht `main` oder eine Fertigstellungsquote.
+Prüfbasis: `main` auf Commit `1662a67c04af95e5a8d151b3a0d07e1112acb819` (index.html-Blob `a4f839ba5853bd1b3778de2c5b31c23ce01881a5`) nach dem Merge von PR #433 sowie den nachfolgenden PRs #435 und #430. Die doppelten Produktidentitäten `stats2` → `stats` und `workout` → `fitness` sind in `main` konsolidiert. Die alten Start-IDs bleiben als Rückwärtsrouten erhalten; die folgenden Kennzahlen beschreiben den verifizierten Main-Bestand, keine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -344,9 +344,9 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Kompatibilitäts-Aliase:** `stats2` → `stats` und `workout` → `fitness`. Die Alias-Routen `Statistics 2` und `Workout` bleiben erhalten; ihre doppelten Registry-Kacheln und Kategorieplätze entfallen. Die zugrunde liegenden `H.Stats`- und `H.Fitness`-Funktionen und ihre gespeicherten Daten werden nicht gelöscht.
 
 
-## 4. Aktuelle Kandidaten-Registry – 98 eindeutige Apps
+## 4. Aktuelle Main-Registry – 98 eindeutige Apps
 
-Die folgende Tabelle ist die aus diesem Kandidatenzweig der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung. Die historischen IDs `stats2` und `workout` sind in `resolvedAliases` dokumentiert und bleiben ausschließlich kompatible Dispatcher-Routen.
+Die folgende Tabelle ist aus der Haupt-Shell und den dynamisch registrierten Modulen des verifizierten Main-Commits abgeleitet. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung. Die historischen IDs `stats2` und `workout` sind in `resolvedAliases` dokumentiert und bleiben ausschließlich kompatible Dispatcher-Routen.
 
 | Stabile App-ID | Name im Quellbestand | A–Z | Registrierungsart |
 |---|---|---|---|
@@ -916,7 +916,7 @@ Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte ein
 
 PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
 
-**Historischer Kandidaten-Snapshot des damaligen PR #146 (Stand 11.12.2026):** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die aktuellen Kandidatenzahlen stehen in Abschnitt 2 und in der JSON-`verifiedSnapshot`-Prüfung.
+**Historischer Kandidaten-Snapshot des damaligen PR #146 (Stand 11.12.2026):** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die aktuellen Main-Zahlen stehen in Abschnitt 2 und in der JSON-`verifiedSnapshot`-Prüfung.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
 

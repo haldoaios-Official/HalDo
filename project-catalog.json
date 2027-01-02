@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "596bad9bfa2a4e83d716734d09ab716d0499fdbc",
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
     "ref": "main",
-    "candidateBranch": "fix/music-cpu-startup-current-main-20270101"
+    "candidateBranch": "docs/refresh-a-z-after-stable-gate-20261231"
   },
   "fileCount": 1087,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 165,
-    "repository-source": 175,
-    "standalone-entry": 23,
     "documentation": 100,
-    "asset-unverified": 554,
     "loaded-in-shell": 48,
+    "repository-source": 175,
+    "asset-unverified": 554,
+    "standalone-entry": 23,
     "main-entry": 1,
     "backend-scaffold": 12
   },
@@ -242,7 +242,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 121080
+      "size": 121692
     },
     {
       "path": "HalDo/README.md",
@@ -1425,14 +1425,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 24863
+      "size": 24924
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 72740
+      "size": 72665
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1859,14 +1859,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 28214
+      "size": 28140
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99470
+      "size": 99335
     },
     {
       "path": "haldo-clone.html",
