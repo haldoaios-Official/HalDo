@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 29.12.2026 · A–Z-Konsolidierungskandidat auf Basis von `main` `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409  
+**Stand:** 02.01.2027 · isolierter Kandidat auf Basis von `main` `1662a67c04af95e5a8d151b3a0d07e1112acb819` · Branch `feat/meeting-notes-workspace-20270102`  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -25,26 +25,26 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 **Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
 
-## 2. Verifizierter Alias-Konsolidierungskandidat – 01.01.2027
+## 2. Verifizierter A–Z-Kandidatenstand – 02.01.2027
 
-Prüfbasis: `main`-Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` plus der vorangehende AppBrowser-Cleanup-Kandidat PR #431; aktueller Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`. Dieser Kandidat konsolidiert zwei weitere doppelte Produktidentitäten: `stats2` → `stats` und `workout` → `fitness`. Die alten Start-IDs bleiben als Rückwärtsrouten erhalten; die Kennzahlen beschreiben ausschließlich diesen Prüfbranch, nicht `main` oder eine Fertigstellungsquote.
+Prüfbasis: `main`-Commit `1662a67c04af95e5a8d151b3a0d07e1112acb819` (index.html-Blob `a4f839ba5853bd1b3778de2c5b31c23ce01881a5`) und der isolierte Meeting-Notes-Branch `feat/meeting-notes-workspace-20270102`. Die Alias-Konsolidierungen `stats2` → `stats` und `workout` → `fitness` sind bereits in `main` enthalten. Der Kandidat registriert die strukturierte Meeting-Notes-Implementierung unter der vorhandenen E-Kategorie-ID `meeting`, erhält `meetings_v1` und fügt keine neue Kategorie oder einen zusätzlichen Sollplatz hinzu. Diese Kennzahlen beschreiben nur den Kandidaten, nicht `main` oder eine Fertigstellungsquote.
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **70** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **28** | Modul-/System-Erweiterungen einschließlich DataVault, Anwälte, Gesetze, Logo & Patent, Reiseplaner, Packliste, Fitness, Emoji Pro Max und Entwickler-Workbench |
-| Laufzeit-Registry gesamt | **98** | 70 Basis-IDs + 28 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 98 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **29** | Modul-/System-Erweiterungen einschließlich DataVault, Anwälte, Gesetze, Logo & Patent, Reiseplaner, Packliste, Fitness, Emoji Pro Max, Entwickler-Workbench und Meeting Notes |
+| Laufzeit-Registry gesamt | **99** | 70 Basis-IDs + 29 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 99 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **117** | Keine doppelten IDs im statischen A–Z-Mapping; vier Entwickler-Unterwerkzeuge sind in `devtools` gebündelt; der Backup-Alias belegt keinen zweiten Planplatz |
 | Modul-eigene zusätzliche Kategorien | **14** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **132** | 117 + 14 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **98** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **34** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Registrierte Apps mit Kategorie | **99** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **33** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
 | Noch nicht einzeln benannte Sollplätze | **243** | 375 minus 132 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 98 Registry-Apps sind nicht 98 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 34 offenen IDs werden nicht als installierte Apps angezeigt. Die 243 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 99 Registry-Apps sind nicht 99 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 33 offenen IDs werden nicht als installierte Apps angezeigt. Die 243 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -54,7 +54,7 @@ Prüfbasis: `main`-Commit `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` plus der vo
 | B | HalDo Bildung | 39 | 7 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
 | D | HalDo Gesundheit | 24 | 6 | 6 |
-| E | HalDo Arbeit | 18 | 0 | 8 |
+| E | HalDo Arbeit | 18 | 1 | 7 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
 | G | HalDo Zuhause & Familie | 13 | 4 | 0 |
 | H | HalDo World | 14 | 2 | 0 |
@@ -125,9 +125,9 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Energie, Ernährung, Einkauf, Erinnerungen, E-Mail, Eltern-/Familienorganisation
 
-**Aktuell registriert (0):** –
+**Aktuell registriert (1):** HalDo Meeting Notes Pro (`meeting`) – strukturierter lokaler Meeting-Arbeitsbereich im Kandidatenbranch; behält `meetings_v1` und den gemeinsamen Window Manager.
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (8):** Job-Suche (`job-search`); Bewerbung (`bewerbung`); Zeiterfassung (`zeiterfassung`); Projekte (`projekte`); Meeting-Notizen (`meeting`); Berichte (`report`); Abwesenheit (`absence`); Gehalt-Rechner (`gehalt`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Job-Suche (`job-search`); Bewerbung (`bewerbung`); Zeiterfassung (`zeiterfassung`); Projekte (`projekte`); Berichte (`report`); Abwesenheit (`absence`); Gehalt-Rechner (`gehalt`)
 
 **Dynamische Modul-/System-Zuordnung:** Modul-eigene IDs: keine; System-eigene IDs: keine.
 
@@ -344,7 +344,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Kompatibilitäts-Aliase:** `stats2` → `stats` und `workout` → `fitness`. Die Alias-Routen `Statistics 2` und `Workout` bleiben erhalten; ihre doppelten Registry-Kacheln und Kategorieplätze entfallen. Die zugrunde liegenden `H.Stats`- und `H.Fitness`-Funktionen und ihre gespeicherten Daten werden nicht gelöscht.
 
 
-## 4. Aktuelle Kandidaten-Registry – 98 eindeutige Apps
+## 4. Aktuelle Kandidaten-Registry – 99 eindeutige Apps
 
 Die folgende Tabelle ist die aus diesem Kandidatenzweig der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung. Die historischen IDs `stats2` und `workout` sind in `resolvedAliases` dokumentiert und bleiben ausschließlich kompatible Dispatcher-Routen.
 
@@ -443,6 +443,7 @@ Die folgende Tabelle ist die aus diesem Kandidatenzweig der Haupt-Shell und den 
 | `devtools` | HalDo Entwickler Pro Max | Z | dynamisches Modul |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
+| `meeting` | HalDo Meeting Notes Pro | E | dynamisches Modul |
 
 **Nachführung 21.12.2026 – Entwickler-Werkzeuge kanonisch gebündelt:** PR #296 führt `devtools` als einzige eigenständige Z-Registry-App und AppStore-Produkt-ID. Die vier bisherigen Entwickler-Triage-IDs werden nicht mehr als zusätzliche Plan-/Store-Produkte gezählt. Der vorhandene `HalDo.ApiTester.open()`-Handler und die Code-Editor-, Terminal- und Debugger-Funktionen bleiben als Werkzeuge erhalten; der API-Tester ist jedoch keine eigenständige Registry-App mehr.
 
