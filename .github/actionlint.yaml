@@ -1,0 +1,5 @@
+# Custom labels used by the isolated HalDo Windows runner.
+self-hosted-runner:
+  labels:
+    - haldo-local
+    - haldo-ephemeral
