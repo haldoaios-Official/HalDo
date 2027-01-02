@@ -4,7 +4,7 @@
   "generatedFrom": {
     "commit": "596bad9bfa2a4e83d716734d09ab716d0499fdbc",
     "ref": "main",
-    "candidateBranch": "fix/music-cpu-startup-current-main-20270101"
+    "candidateBranch": "feat/welcome-presence-clean-layout-20270102"
   },
   "fileCount": 1087,
   "statusCounts": {
@@ -1691,7 +1691,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 38357
+      "size": 39637
     },
     {
       "path": "docs/JARVIS-PROVIDER-READINESS.md",
@@ -1971,7 +1971,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1112223
+      "size": 1112453
     },
     {
       "path": "index_alt.html",
@@ -2076,7 +2076,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 35133
+      "size": 37992
     },
     {
       "path": "kalender.js",
@@ -7151,7 +7151,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22545
+      "size": 23617
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",
