@@ -26,10 +26,12 @@ if not defined ACE_STEP_BACKEND (
   echo Select the backend used by your ACE-Step installation:
   echo   cuda = NVIDIA CUDA (default)
   echo   rocm = AMD ROCm
+  echo   cpu  = CPU-only inference (DiT only, slower)
   set "ACE_STEP_BACKEND=cuda"
-  set /p "ACE_STEP_BACKEND=Backend [cuda/rocm]: "
+  set /p "ACE_STEP_BACKEND=Backend [cuda/rocm/cpu]: "
 )
 
+if /i "%ACE_STEP_BACKEND%"=="cpu" goto :run_cpu
 if /i "%ACE_STEP_BACKEND%"=="rocm" goto :run_rocm
 if /i not "%ACE_STEP_BACKEND%"=="cuda" goto :invalid_backend
 
@@ -51,6 +53,48 @@ echo Expected start_api_server.bat, pyproject.toml with uv, or acestep\api_serve
 set "RESULT=3"
 goto :finish
 
+:run_cpu
+set "ACESTEP_DEVICE=cpu"
+set "ACESTEP_LM_BACKEND=pt"
+set "ACESTEP_INIT_LLM=false"
+if not defined ACE_STEP_PYTHON if exist ".venv\Scripts\python.exe" set "ACE_STEP_PYTHON=%CD%\.venv\Scripts\python.exe"
+if defined ACE_STEP_PYTHON (
+  if not exist "%ACE_STEP_PYTHON%" goto :cpu_python_missing
+  goto :run_cpu_python
+)
+where python >nul 2>nul
+if errorlevel 1 goto :cpu_python_missing
+set "ACE_STEP_PYTHON=python"
+
+:run_cpu_python
+if not exist "acestep\api_server.py" goto :cpu_api_not_found
+if not exist "%~dp0tools\haldo-music-ai-bridge\haldo-acestep-cpu-dionly-api.py" goto :cpu_bootstrap_not_found
+echo.
+echo Starting the ACE-Step REST API in CPU-only DiT mode...
+echo HalDo verifies DiT, VAE and text-encoder weights before the API is started.
+echo The optional 5Hz language model is excluded from the model-completeness check.
+echo This path performs no automatic model download.
+"%ACE_STEP_PYTHON%" "%~dp0tools\haldo-music-ai-bridge\haldo-acestep-cpu-dionly-api.py"
+set "RESULT=%ERRORLEVEL%"
+goto :finish
+
+:cpu_python_missing
+echo [HalDo] CPU mode requires a working Python interpreter.
+echo Set ACE_STEP_PYTHON to the ACE-Step virtual-environment python.exe.
+set "RESULT=6"
+goto :finish
+
+:cpu_api_not_found
+echo [HalDo] CPU mode requires acestep\api_server.py in the ACE-Step source folder.
+set "RESULT=7"
+goto :finish
+
+:cpu_bootstrap_not_found
+echo [HalDo] The safe CPU/DiT-only API bootstrap is missing from the HalDo repository.
+echo Update the HalDo workspace before starting local CPU inference.
+set "RESULT=8"
+goto :finish
+
 :run_rocm
 if exist "start_api_server_rocm.bat" goto :run_official_rocm
 echo [HalDo] AMD ROCm was selected, but start_api_server_rocm.bat is missing.
@@ -60,7 +104,7 @@ goto :finish
 
 :invalid_backend
 echo [HalDo] Unsupported ACE_STEP_BACKEND: "%ACE_STEP_BACKEND%"
-echo Use cuda or rocm.
+echo Use cuda, rocm or cpu.
 set "RESULT=5"
 goto :finish
 

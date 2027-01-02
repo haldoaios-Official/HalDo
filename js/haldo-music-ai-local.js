@@ -13,6 +13,7 @@
   var state={
     checked:false,
     audioReady:false,
+    cpuDitOnly:false,
     llmReady:false,
     llmModelStatus:'not_initialized',
     loadedLmModel:null,
@@ -55,6 +56,7 @@
     catch(error){throw new Error('Die Bridge-Adresse konnte nicht lokal gespeichert werden.');}
     state.checked=false;
     state.audioReady=false;
+    state.cpuDitOnly=false;
     state.llmReady=false;
     state.llmModelStatus='not_initialized';
     state.loadedLmModel=null;
@@ -78,7 +80,7 @@
         signal:options.signal
       });
     }catch(error){
-      state={checked:true,audioReady:false,lyricsReady:false,provider:'ACE-Step 1.5',code:'bridge_unreachable',checkedAt:new Date().toISOString()};
+      state={checked:true,audioReady:false,cpuDitOnly:false,lyricsReady:false,provider:'ACE-Step 1.5',code:'bridge_unreachable',checkedAt:new Date().toISOString()};
       throw new Error('HalDo Music AI Bridge nicht erreichbar. Starte zuerst die lokale Bridge auf '+baseUrl+'.');
     }
     var payload={};
@@ -86,6 +88,7 @@
     state={
       checked:true,
       audioReady:!!(payload&&payload.audioReady),
+      cpuDitOnly:!!(payload&&payload.cpuDitOnly),
       llmReady:!!(payload&&payload.llmReady),
       llmModelStatus:String(payload&&payload.llmModelStatus||'not_initialized'),
       loadedLmModel:payload&&payload.loadedLmModel||null,
@@ -144,6 +147,9 @@
       }
       return 'ACE-Step ist nicht erreichbar. Prüfe, ob der Modellserver auf Port 8001 läuft.'+lyricsNote;
     }
+    if(state.cpuDitOnly){
+      return 'ACE-Step Audio-Modell ist im CPU-only-DiT-Modus bereit. CPU-Inferenz kann deutlich langsamer sein. 5Hz-/Sample-Modi und deren Downloads sind gesperrt; verwende eigene Lyrics oder ein Instrumentalstück.'+lyricsStatusNote();
+    }
     if(!state.llmReady){
       var lmMessage=state.llmModelStatus==='no_lm_model_available'
         ?'Für Songideen ohne eigenen Liedtext fehlt noch ein verfügbares ACE-Step-5Hz-Language-Model.'
@@ -198,12 +204,13 @@
   async function loadLanguageModel(options){
     options=options||{};
     var signal=options.signal;
+    await checkConnection({signal:signal});
+    if(state.cpuDitOnly)throw new Error('CPU-only-DiT-Modus: 5Hz-/Sample-Modi und deren Downloads sind gesperrt.');
+    if(!state.audioReady)throw new Error(statusMessage());
     var selectedModel=String(options.lmModel||state.loadedLmModel||
       (state.availableLmModels&&state.availableLmModels[0])||
       (state.supportedLmModels&&state.supportedLmModels[0])||'').trim();
     if(!selectedModel)throw new Error('ACE-Step meldet kein verfügbares 5Hz-Language-Model. Prüfe die installierten Modelle.');
-    await checkConnection({signal:signal});
-    if(!state.audioReady)throw new Error(statusMessage());
     var result=await requestJson('/api/music/language-model/init',{lmModel:selectedModel},signal);
     state=Object.assign({},state,{
       checked:true,
