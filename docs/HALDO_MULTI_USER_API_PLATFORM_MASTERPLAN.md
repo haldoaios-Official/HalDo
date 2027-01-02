@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – Multi-User, Account, API & Provider Masterplan
 
-**Stand:** 17.12.2026  
+**Stand:** 02.01.2027 (mit historischen, datierten Umsetzungsnachträgen)  
 **Status:** verbindliche Zielarchitektur und Umsetzungsauftrag. Es gibt noch keinen produktiven HalDo-Login, keine produktive Mandantentrennung und keinen aktiven Provider-Credential-Vault.  
 **Geltungsbereich:** komplette A–Z-App-Familie, Haupt-Shell/AppStore, HalDo AI/KI/Jarvis, Voice, Living Identity, Bilder, Musik, Video, Arztbuch/Anatomie und alle künftigen Apps.
 
@@ -325,3 +325,138 @@ Die folgenden Account-Routen bleiben bis zur vollständigen Umsetzung ausdrückl
 6. **Nachweis vor Preview/Produktivbetrieb:** Der vollständige Flow muss gegen lokale D1-Migrationen und danach in einer isolierten Preview mit echten Cookie-/Origin-Grenzen geprüft werden. Erforderlich sind Negativtests für E-Mail-Enumeration, parallele Challenge-Wiederverwendung, Passwort-/Passkey-Brute-Force, Session-Fixation, CSRF, fremde Origins, Mandantenquerzugriff, Sperrung, Recovery, Logout und Kontolöschung. Erst nach Security Review, Backup-/Restore-Prüfung und expliziter Betreiberfreigabe darf eine Produktionsressource eingerichtet werden.
 
 Bis diese Voraussetzungen erfüllt und getestet sind, bleiben Auth-Ausstellung, Registrierung, Recovery, Providerverkehr und Mediengenerierung deaktiviert. Es wird keine Demo-Anmeldung und kein erfolgreicher Login-Status ohne tatsächlich ausgestellte und überprüfte Session angezeigt.
+
+
+## 18. HalDo AppStore Professional, Entwicklerportal und weltweite Veröffentlichung – 30.12.2026
+
+**Produktziel:** HalDo wird nicht nur eine lokale App-Sammlung, sondern eine eigenständige Betriebssystem- und App-Plattform. Nutzer verwenden eine zentrale HalDo-Identität und gemeinsame Plattformdienste. HalDo selbst sowie später geprüfte externe Publisher können Apps mit nachvollziehbaren Versionen, Rechten, Preisen und Support im HalDo AppStore anbieten. Die Verteilung an Apple App Store, Google Play, Desktop und Web ist ein eigener, kanalabhängiger Releaseprozess.
+
+### 18.1 Ein gemeinsames Produkt, vier getrennte Plattformebenen
+
+1. **HalDo OS / App Runtime:** Haupt-Shell, gemeinsame Fenster-/Lifecycle-Engine, stabile App-IDs, Navigation, lokale und serverseitige Speicherdienste, Permissions, Localization, Updates und Recovery. Apps behalten ihre Fachlogik; sie bauen kein zweites Login und keine konkurrierende Fensterarchitektur.
+2. **HalDo Platform API:** zentrales Auth-Gateway, Tenant-/Rollenprüfung, App-/Capability-Rechte, API-Gateway, Provider Registry, Secret Vault, Private Media, Usage/Budget, Audit und Developer Tokens.
+3. **HalDo AppStore / Marketplace:** verifizierte Publisher, App-Manifest, signierte und versionierte Pakete, Test-/Review-Prozess, Freigabe, Listing, Installations-/Updateverwaltung, Bewertungen/Meldungen, Support und Lizenz-/Entitlementprüfung.
+4. **Distribution Channels:** Web/PWA, Android, iOS/iPadOS und Desktop erhalten getrennte Build-, Berechtigungs-, Datenschutz-, Zahlungs- und Releaseadapter. Eine erfolgreiche Web-App ist kein automatischer Nachweis für eine native Store-Freigabe.
+
+### 18.2 Schlüssel- und Identitätsmodell – keine universelle Master-Key-Freigabe
+
+Die folgenden Geheimnisse sind getrennte Sicherheitsklassen und dürfen nicht als ein allgemeiner „API Key“ vermischt werden:
+
+- **HalDo-Kontositzung:** normale Nutzer-Apps sprechen die HalDo-Plattform mit der authentifizierten Session an. Dafür braucht ein Endnutzer keinen sichtbaren API-Schlüssel pro App.
+- **HalDo Developer API Token:** HalDo stellt Publishern/Entwicklern eigene Tokens aus, wenn sie außerhalb der Browser-Session über die Plattform-API integrieren. Jedes Token ist an User, Tenant, Publisher, App, Umgebung und enge Scopes gebunden; es wird einmalig angezeigt, danach nur gehasht/Fingerprinted gespeichert. Es besitzt Ablauf, Quota/Budget, Rate-Limit, Audit, Rotation und sofortigen Widerruf.
+- **BYOK Provider Connection:** der Nutzer verbindet einen extern beim Anbieter erstellten Schlüssel. Der Wert wird im HalDo-Backend nur verschlüsselt im Provider-Vault verwaltet und nur für eine ausdrücklich erlaubte Capability entschlüsselt.
+- **Operator-/Service Secrets:** Schlüssel, mit denen HalDo selbst einen externen Dienst betreibt, verbleiben ausschließlich im serverseitigen Secret Store. Sie sind nie für Endnutzer oder App-JavaScript sichtbar.
+
+**Wichtig:** Keine App bekommt einen unbegrenzten Plattform-Master-Key. Der Server prüft jede Anfrage gegen Session/Token, Tenant-Mitgliedschaft, App-ID, Scope, Capability, Zustimmung, Modell-Allowlist, Rate-/Kostenlimit und Nutzungsstatus. Für interne App-Aufrufe ist ein kurzlebiger serverseitiger Dienstkontext vorzuziehen; private Betreiber-Secrets dürfen nicht in ein Client-Token umgewandelt werden.
+
+### 18.3 Publisher-Portal und signiertes App-Paket
+
+Ein Publisher benötigt einen verifizierten HalDo-Entwickler-/Organisations-Tenant. Ein App-Paket ist keine beliebige hochgeladene JavaScript-Datei. Der kanonische Manifestvertrag muss mindestens enthalten:
+
+- stabile und eindeutige App-ID, Publisher-ID, Name, Kategorie, Sprache/Locales, Version und kompatible HalDo-OS-Version;
+- Einstiegspunkt, feste relative Paketpfade, SHA-256-Prüfsummen und digitale Paket-/Release-Signatur;
+- angeforderte Permissions und Capabilities mit verständlicher Begründung; Netzwerkziele, Datenarten und externe Provider werden einzeln deklariert;
+- Datenschutz-/Aufbewahrungserklärung, Nutzungsbedingungen, Open-Source-/Third-Party-Lizenzen, Supportkontakt und Melde-/Widerrufsweg;
+- Store-Texte, Screenshots, Icon, Alters-/Inhaltsangabe, Region-/Sprachverfügbarkeit und Barrierefreiheitsinformationen;
+- Preis-/Produkt-IDs, Kaufart, Abonnementbedingungen und erforderliche Store-Billing-Zuordnung, sofern die App kostenpflichtige digitale Leistungen anbietet.
+
+Die Runtime installiert nur freigegebene, versionierte und signaturgeprüfte Pakete. Die App läuft in einer begrenzten Umgebung mit isoliertem Datennamespace. Zugriff auf Kamera, Mikrofon, Dateien, Standort, Kontakte, private HalDo-Daten und Netzwerk wird nicht aus einem Manifest allein gewährt: der Nutzer muss die passende Plattformberechtigung erteilen, und der Server erzwingt sie erneut. Eine App kann weder andere App-Daten noch Operator-Secrets lesen.
+
+### 18.4 Prüf-, Release- und Rücknahmeprozess
+
+Verbindlicher Lebenszyklus:
+
+**draft → submitted → automated_review → manual_review → approved → staged → published**
+
+Zusätzliche Endzustände sind **rejected**, **suspended**, **withdrawn** und **deprecated**. Jede Statusänderung wird mit Publisher, Prüfer, Paket-Hash, Version, Zeitpunkt und Begründung protokolliert.
+
+Automatisierte Prüfung umfasst mindestens Manifest-/Schema-Validierung, stabile App-ID, Paketpfade, Signatur/Hash, Malware-/Dependency-/Lizenzscan, CSP-/Sandbox-Vertrag, Secretscan, Permission- und Netzwerkaudit, Barrierefreiheits-/Responsive-Tests, App-spezifische Acceptance-Suites und Install-/Update-/Rollbacktests. Kritische Rechte oder sensible Bereiche erhalten zusätzlich menschliche Prüfung. Eine veröffentlichte Version bleibt unveränderlich; Updates sind neue signierte Releases. Bei Sicherheitsproblemen muss eine Version gesperrt, die Auslieferung gestoppt und eine sichere Rücknahme/Updateaufforderung ausgelöst werden können.
+
+**Kein Publisher darf durch einen Upload direkt Code in die öffentliche Haupt-Shell einschleusen.** Die Store-Runtime benötigt einen kontrollierten Package-Loader, einen überprüften Permission-Bridge-Vertrag und explizite Vertrauensgrenzen.
+
+### 18.5 Produktkatalog, Kauf, Lizenz und Abrechnung
+
+HalDo braucht einen zentralen Produkt-/Entitlement-Dienst. Ein Kaufbeleg und ein Nutzungsrecht sind unterschiedliche Objekte:
+
+- **products:** App, Add-on, einmaliger Kauf, Abo oder kostenpflichtiger Dienst mit Version, Region, Preis-/Währung, Steuer- und Anbieterreferenz;
+- **purchases:** verifizierter Kaufbeleg aus dem jeweiligen Kanal, idempotenter Provider-Event-/Transaction-Identifier, Status, Rückerstattung und Chargeback;
+- **entitlements:** wirksames Recht eines Users/Tenants auf App, Version, Capability, Speicher, Laufzeit oder Abo-Zeitraum;
+- **usage_ledger:** tatsächliche KI-/Cloud-/API-Nutzung pro User, Tenant, App, Provider, Modell, Menge, Laufzeit, Kosten und Limit;
+- **publisher_payouts:** nachvollziehbare Erlöse, Plattformanteil, Store-Kommission, Steuer-/Abrechnungsstatus und Auszahlung an verifizierte Publisher.
+
+Kaufstatus wird ausschließlich serverseitig über validierte Zahlungs-/Storebelege und signierte Webhooks aktualisiert. Clientseitige Preise, „success“-Callbacks oder lokale Flags erteilen keine Lizenz. Refund, Ablauf, Widerruf, Offline-/Grace-Period und plattformübergreifende Rechte erhalten eigene Regeln und Tests.
+
+**Store-Kanalregel:** Es gibt einen gemeinsamen Entitlement-Kern, aber getrennte Billingadapter. Apple StoreKit, Google Play Billing und ein zulässiger Web-Zahlungsweg sind keine austauschbaren Checkout-URLs. Die jeweilige Store-Policy entscheidet, welche digitalen Funktionen/Abos im jeweiligen Kanal über In-App-Kauf laufen müssen. Nutzerrechte dürfen nur dann über Plattformen synchronisiert werden, wenn die jeweils geltenden Store-Regeln dies erlauben.
+
+### 18.6 Plattform- und Store-Freigaben
+
+**Web/PWA:** zuerst ein vollständiges, signiertes Web-Release mit eigenem HalDo-Konto, Publisher-Verifizierung, Paketmanifest, Update/Rollback, Datenschutz-/Supportseiten und funktionierender Zahlungs-/Entitlement-Prüfung vorbereiten. Der Browser bleibt eine begrenzte Runtime und darf keine Betriebssystemrechte vortäuschen.
+
+**Android / Google Play:** native Android-Auslieferung benötigt ein reproduzierbares Releaseartefakt (Android App Bundle), Signierung, Play-App-Metadaten, Data-Safety-Angaben, Datenschutz-URL, Content-Rating, App-Access-/Demo-Zugang und einen getesteten In-App-Billingadapter für digitale Waren/Funktionen. Google Play Billing ist grundsätzlich für digitale In-App-Produkte und Abos erforderlich, einschließlich zusätzlicher App-Funktionen und bestimmter Cloud-Software-/Speicherdienste, soweit keine ausdrücklich anwendbare Policy-Ausnahme oder regionale Alternative greift. Für persönliche Entwicklerkonten, die nach dem 13.11.2023 erstellt wurden, verlangt Google vor Production-Zugang einen geschlossenen Test mit mindestens zwölf durchgehend angemeldeten Testern für mindestens 14 Tage. Die Play-Console-Registrierungsgebühr beträgt 25 USD einmalig.
+
+**Apple / iOS und iPadOS:** native Builds müssen auf echten Geräten getestet und vollständig reviewfähig sein; Backenddienste müssen während der Prüfung erreichbar sein und bei accountbasierten Apps sind funktionierende Demo-Zugangsdaten oder ein genehmigter vollwertiger Demomodus bereitzustellen. Wenn eine App Kontoerstellung anbietet, muss sie auch die Kontolöschung innerhalb der App ermöglichen. Digitale Freischaltungen/Abos unterliegen grundsätzlich den In-App-Purchase-Regeln, soweit keine anwendbare Store-/Region-Ausnahme oder genehmigte Entitlement-Regel greift. Werden personenbezogene Daten mit Drittanbietern – ausdrücklich auch Drittanbieter-KI – geteilt, müssen Nutzer klar über die Weitergabe informiert werden und der Weitergabe ausdrücklich zustimmen. Der Apple Developer Program Standardbeitrag beträgt 99 USD pro Jahr (regionale Umrechnung kann abweichen).
+
+**Wichtige iOS-Architekturgrenze:** Apple behandelt nachgeladene HTML-/JavaScript-Mini-Apps, Plug-ins und ähnliche Software unter Guideline 4.7 mit zusätzlichen Anforderungen. Dazu zählen unter anderem ein vollständiger Index der angebotenen Software mit Universal Links, Regeln zu Datenschutz/Berechtigungen, Inhaltsfilterung sowie Melde-/Blockiermöglichkeiten und Alterskontrolle. Der HalDo AppStore darf daher nicht als unbegrenzter, ungeprüfter Fremdcode-Loader in eine iOS-WebView eingebaut werden. Vor iOS-Implementierung ist pro Vertriebsmodell zu entscheiden, ob eine native Einzel-App, eine streng kontrollierte Mini-App-Runtime unter 4.7 oder eine andere zulässige Distribution die richtige Form ist.
+
+**EU-Vertrieb:** vor öffentlichem Verkauf müssen Händlerstatus, verifizierbare Kontakt-/Unternehmensangaben, Datenschutz, Verbraucherinformationen, Widerruf/Erstattung, Steuer-/Umsatzsteuerbehandlung, Support und Rechte/Lizenzen pro Publisher geklärt sein. Apple verlangt für Händler im EU-App-Store die Verifikation und Anzeige von Adresse, Telefonnummer und E-Mail nach DSA; der Händlerstatus muss auch erklärt werden, wenn keine EU-Verteilung geplant ist.
+
+Offizielle Richtlinien/Anbieterinformationen (am 02.01.2027 erneut geprüft):
+- Apple App Review: https://developer.apple.com/app-store/review/guidelines/
+- Apple Developer Program Enrollment und Jahresbeitrag: https://developer.apple.com/help/account/membership/program-enrollment/
+- Apple EU-Digital-Services-Act-Händleranforderungen: https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/
+- Google Play Registrierung: https://support.google.com/googleplay/android-developer/answer/6112435
+- Google Play Testpflicht neuer persönlicher Entwicklerkonten: https://support.google.com/googleplay/android-developer/answer/14151465
+- Google Play Payments Policy: https://support.google.com/googleplay/android-developer/answer/10281818
+
+Gebühren und Richtlinien sind vor jeder echten Store-Einreichung erneut beim jeweiligen Anbieter zu prüfen. Diese Dokumentation löst keine Registrierung, Zahlung, Publisher-Verifizierung, Store-Anmeldung oder Veröffentlichung aus.
+
+### 18.7 Historischer HalDo-Ist-Stand – 30.12.2026 (Main-Snapshot vom 29.12.2026)
+
+- Der A–Z-Katalog auf dem aktuellen Main-Snapshot vom 29.12.2026 führt **100 aktive Runtime-Registry-Apps**, eine **geplante Kapazität von 375**, **35 benannte Plan-IDs ohne eigenen Runtime-Registry-Eintrag** und **240 unbenannte Planplätze**. Das ist eine Inventur, keine Zahl vollständig fertiger oder verkaufsfähiger Apps.
+- Der CI-Startaudit auf dem PR-Kandidaten **a2175c338a8b8351a24504bd39285ab4c5b9b73a** öffnet 100 Registry-Apps auf Desktop und Mobil-Chromium. Ein erfolgreicher Launcher-Start ersetzt nicht die neun app-spezifischen Release-Gates (Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehler/Recovery, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation/Support und commitgenaue Release-CI).
+- Das vorhandene **appstore.js** ist aktuell ein lokaler Katalog für installierte/geplante Registry-Einträge. **appstore-erweitert.js** zeigt Filter und eine statische Updateansicht. Publisher-Uploads, serverseitig verifizierte Installationspakete, Zahlungen, Käufe, Lizenzrechte, Reviews, Publisher-Payouts und externe Store-Distribution sind damit noch nicht implementiert.
+- Der bestehende API-Key-Manager ist auf einen read-only/fail-closed Legacy-Sicherheitsmodus begrenzt. Es gibt keine produktive HalDo-Kontoanmeldung, keine Session-Ausstellung, keinen aktiven Provider-Credential-Vault, keine produktiven HalDo-Developer-Tokens und keine Usage-/Billing-Laufzeit.
+- Die Identitäts-/Tenant-Migrationen und negativen SQLite-/lokalen D1-Tests liefern eine wertvolle Schema-Grundlage. In **wrangler.jsonc** ist derzeit jedoch keine D1-Bindung konfiguriert; die lokale CI-Datenbank ist keine Produktionsdatenbank. Die Worker-Auth-/Provider-Ausstellung bleibt deshalb bewusst fail-closed.
+- **app-acceptance-evidence.json** enthält einen historischen Snapshot vom 04.12.2026 und darf nicht als aktuelle globale Releasefreigabe verwendet werden. Vor einer Store-Einreichung muss die Akzeptanzmatrix auf dem exakten Release-Commit mit aktuellen Test-/Workflow-Referenzen neu erzeugt und geprüft werden.
+
+### 18.8 Verbindliche Ausbaureihenfolge – keine Parallelarchitektur
+
+1. **P0 – aktueller Bestand:** A–Z-Katalog, Registry, App-IDs und App-Akzeptanzmatrix auf einem einheitlichen Main-Commit synchron halten; geplante, registrierte, teilweise getestete und freigegebene Apps klar trennen.
+2. **P1 – HalDo Identity:** verifizierte Registrierung, Login/Passkeys, Session- und CSRF-Ausstellung, Recovery, Logout, Kontolöschung und Abuse-Schutz in isolierter D1-Preview vollständig testen.
+3. **P2 – Nutzer-/Tenant-Sicherheit:** serverseitige Ressourcenautorisierung, Daten-/Objektisolation, Consent, Privacy Center, Export, Löschung und Backup/Restore.
+4. **P3 – HalDo API & Provider Center:** gehashte HalDo Developer Tokens, Scopes, Rotation/Widerruf, encrypted BYOK Vault, Operator Secrets, App-Allowlist, Kostenbudget, Usage-Ledger und Audit; zuerst ein einziger echter Providerpfad in einer Referenz-App.
+5. **P4 – App SDK / Manifest / Sandbox:** ein gemeinsamer App-Vertrag für stabile IDs, Lifecycle, Permission-Brücke, Storage, Events, Providerzugriff, Paketsignatur und Releasekompatibilität.
+6. **P5 – HalDo Publisher Portal:** Entwickler-/Organisationskonto, App-Entwurf, signierter Upload, automatisierte Prüfungen, manuelle Reviews, Testkanäle, Release-Notizen und Rücknahme.
+7. **P6 – Marketplace & Entitlements:** Suche/Listing, Preis-/Region-Modelle, Lizenzrechte, sichere Checkoutadapter, Kaufbelegverifikation, Refund, Abonnement, Publisher-Abrechnung und Missbrauchsmeldung.
+8. **P7 – Referenzveröffentlichung:** zuerst eine kleine, risikoarme HalDo-App als Web/PWA-Release end-to-end veröffentlichen; anschließend Android und iOS anhand eigener Build-/Policy-Gates. Erst wenn die komplette Strecke nachweisbar funktioniert, weitere Apps schrittweise freigeben.
+9. **P8 – A–Z-Rollout:** jede App einzeln durch dieselben neun Release-Gates führen. Externe Entwickler erhalten erst nach Stabilität, Security Review und funktionsfähigem Publisher-Support Zugriff.
+
+
+
+### 18.9 Aktueller Main-Checkpoint – 02.01.2027
+
+**Verifizierte Basis:** `main` auf Commit `1662a67c04af95e5a8d151b3a0d07e1112acb819` (nach Integration von PR #433, #435 und #430). Die folgenden Kennzahlen sind Inventarwerte und kein Fertigstellungsgrad:
+
+- **A–Z:** 26 Kategorien und 375 geplante Plätze.
+- **Runtime-Registry:** 70 Basis-IDs + 28 dynamische IDs = **98 Apps**.
+- **Kategoriezuordnung:** 117 statische IDs + 14 modulverwaltete + 1 systemverwaltete Zuordnung = **132 eindeutige A–Z-IDs**.
+- **Offene Planung:** 34 benannte Kategorie-IDs ohne eigenen Runtime-Eintrag und 243 unbenannte Sollplätze.
+- **Kompatibilitätsrouten:** `stats2` → `stats` und `workout` → `fitness` bleiben als Rückwärtsrouten erhalten; sie erzeugen keine zweite Registry-Kachel oder A–Z-Platzierung.
+
+**Tatsächlicher Plattformstand auf diesem Main-Commit:**
+
+- Das vorhandene `appstore.js` und `appstore-erweitert.js` bilden weiterhin einen lokalen Registry-Katalog mit Filtern und einer statischen Updateansicht. Ein serverseitiger Marketplace mit Publisher-Upload, signierten Paketen, serverseitiger Installation/Update/Rollback, Checkout, Entitlements, Refunds, Reviews oder Publisher-Auszahlungen ist nicht implementiert.
+- `worker/index.js` enthält begrenzte, fail-closed Session-/Tenant-Kontext- und Logout-Bausteine. Die Session-Ausstellung ist ausdrücklich nicht implementiert. Registrierung, Login-/Passkey-Ausgabe, Recovery und produktive HalDo-Developer-Tokens sind nicht als produktiver End-to-End-Dienst nachgewiesen.
+- Der Worker besitzt keinen aktiven Provider-Credential-Vault und keinen produktiven Usage-/Billing-Dienst. Provider- und Generierungsrouten bleiben ohne vollständige Session-, CSRF-, Consent-, Quota-, Private-Media- und Provider-Policy-Gates geschlossen.
+- `wrangler.jsonc` enthält auf diesem Commit weder eine D1- noch eine KV-Bindung. Vorhandene Migrationsdateien und lokale SQLite-/Wrangler-Verträge sind keine Produktionsdatenbank und kein produktiver Auth-/Marketplace-Deploy.
+- Die auf diesem Main-Commit nachgewiesenen Repository-Prüfungen: App Inventory **103/103 Schritte**, Media Studios **28/28**, Windows NVDA **13/13**, Shared Control **10/10**, Visual Assets **8/8**; der Pages-Build samt Deployment war erfolgreich. Diese CI-Ergebnisse sind keine Store-Freigabe und ersetzen nicht die Sicherheits-, Datenschutz- und App-spezifischen Release-Gates.
+
+**Aktuelle Store- und Datenschutz-Gates (offizielle Quellen am 02.01.2027 erneut geprüft):**
+
+- Apple: Das Developer Program kostet 99 USD jährlich, in regionaler Währung ggf. umgerechnet. Apps mit Kontoerstellung müssen die Kontolöschung innerhalb der App anbieten. Für nachgeladene HTML5-/JavaScript-Mini-Apps und Plug-ins gilt Guideline 4.7 mit u. a. Software-Index/Universal Links, Inhaltsfilterung, Melde-/Blockiermöglichkeit, Berechtigungs- und Altersregeln. Vor einer Weitergabe personenbezogener Daten an Drittanbieter einschließlich Drittanbieter-KI ist eine klare Offenlegung und ausdrückliche Zustimmung erforderlich.
+- Google Play: Die Entwicklerregistrierung kostet 25 USD einmalig. Für betroffene neue persönliche Konten (erstellt nach dem 13.11.2023) ist vor Production-Zugang ein geschlossener Test mit mindestens zwölf Testern, die mindestens 14 Tage fortlaufend angemeldet sind, erforderlich. Play Billing gilt grundsätzlich für digitale In-App-Produkte, Abos, Funktionen und bestimmte Cloud-Dienste; Ausnahmen und EWR-Alternativen sind nur nach der jeweils geltenden Policy und deren zusätzlichen Bedingungen zulässig.
+- EU/DSA: Bei als Händler eingestuften Publishern sind die jeweils erforderlichen verifizierten Angaben – je nach Kontotyp insbesondere Adresse, Telefonnummer und E-Mail – nach den Apple-/EU-Vorgaben bereitzustellen. Händlerstatus und Pflichten sind pro Publisher und Vertriebsgebiet rechtlich zu prüfen.
+
+**Releasegrenze:** Dieser Checkpoint dokumentiert ausschließlich den Repository-Zustand. Es wurde keine Apple-/Google-Entwicklerregistrierung begonnen, keine Gebühr ausgelöst, kein Produktions-D1/KV-Dienst eingerichtet, kein Auth-/Marketplace-Worker produktiv geschaltet, kein Zahlungsanbieter verbunden und keine App veröffentlicht. Vor jedem bezahlten Schritt ist eine ausdrückliche Betreiberfreigabe erforderlich.
+
+**Freigaberegel:** Ein vollständiger HalDo AppStore ist erst erreicht, wenn ein verifizierter Publisher ein signiertes App-Paket einreichen kann, HalDo es prüft/freigibt, ein Nutzer es mit seinen Rechten sicher installieren/aktualisieren/deinstallieren kann, ein gegebenenfalls nötiger Kauf kanalrichtig bestätigt wird und Refund/Widerruf/Support/Recovery reproduzierbar funktionieren. Ein lokaler App-Katalog, eine Registry-Kachel oder ein grüner Launcher-Test ist kein veröffentlichter Marktplatz.

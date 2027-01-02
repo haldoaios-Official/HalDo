@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "596bad9bfa2a4e83d716734d09ab716d0499fdbc",
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
     "ref": "main",
-    "candidateBranch": "fix/music-cpu-startup-current-main-20270101"
+    "candidateBranch": "feat/haldo-platform-marketplace-publishing-20261230"
   },
   "fileCount": 1087,
   "statusCounts": {
     "deployment-config": 2,
     "repository-file": 7,
     "quality-tooling": 165,
-    "repository-source": 175,
-    "standalone-entry": 23,
     "documentation": 100,
-    "asset-unverified": 554,
     "loaded-in-shell": 48,
+    "repository-source": 175,
+    "asset-unverified": 554,
+    "standalone-entry": 23,
     "main-entry": 1,
     "backend-scaffold": 12
   },
@@ -1558,7 +1558,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 38432
+      "size": 59659
     },
     {
       "path": "docs/HALDO_MUSIC_AI_ADAPTER.md",
@@ -1607,7 +1607,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 124712
+      "size": 131367
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
