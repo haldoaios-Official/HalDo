@@ -1160,12 +1160,18 @@
   if (H.AppBrowser && typeof H.AppBrowser.open === 'function') {
     H.AppBrowser.open = function () { return appStore.open(); };
   }
+  var liveRegistryIds = H.Registry && Array.isArray(H.Registry.featured)
+    ? H.Registry.featured.map(function (entry) { return entry && entry.id; }).filter(Boolean)
+    : [];
+  var liveRegistryCount = new Set(liveRegistryIds).size +
+    (liveRegistryIds.includes('system-center') ? 0 : 1);
   var appRegistryEntry = H.Registry && Array.isArray(H.Registry.featured)
     ? H.Registry.featured.find(function (entry) { return entry && entry.id === 'app-registry'; })
     : null;
   if (appRegistryEntry) {
     appRegistryEntry.n = 'HalDo AppStore Pro Max Professional';
-    appRegistryEntry.desc = '26 Kategorien · 375 Sollplätze · 91 Runtime-Apps · geprüfte Startwege und transparente Planung';
+    appRegistryEntry.desc = '26 Kategorien · 375 Sollplätze · ' + liveRegistryCount +
+      ' Runtime-Apps · geprüfte Startwege und transparente Planung';
   }
 
   H.SystemCenter = app;
