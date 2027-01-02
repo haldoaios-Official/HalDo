@@ -1,5 +1,18 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
+## Alias-Konsolidierungskandidat – 01.01.2027
+
+Prüfbranch: `fix/consolidate-stats-workout-aliases-20270101`, auf `main` aufgebaut. Der Branch enthält zusätzlich den AppBrowser-Bereinigungsstand aus PR #431; beide Änderungen werden gemeinsam gegen `main` geprüft. Bis zur abgeschlossenen CI bleibt alles außerhalb von `main`.
+
+- Zwei nachweislich doppelte Registry-IDs werden zusammengeführt: `stats2` → `stats` (beide öffneten `H.Stats.open()`) und `workout` → `fitness` (beide öffneten `H.Fitness.open()`).
+- Entfernt werden ausschließlich die zwei parallelen Registry-Kacheln und die dazugehörigen A–Z-Platzierungen. `stats` bleibt in I; `fitness` bleibt als kanonisches Modul in D.
+- Die alten Routen `stats2` und `workout` bleiben im zentralen Dispatcher erhalten. Das System Center führt sie weiterhin als Modul-Aliase; die historischen Wünsche bleiben im ursprünglichen 75er-Kernkatalog sichtbar.
+- Kandidatenzählung: 70 Basis-IDs + 28 dynamische IDs = **98 Runtime-Apps**; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = **132 eindeutige A–Z-IDs**; 34 offene benannte Pläne und 243 unbenannte Sollplätze.
+- Keine App-Funktion, keine Fitness-/Statistikdaten und keine Legacy-Speicherschlüssel werden gelöscht. Die neun Freigabe-Gates je teilweise geprüfter App bleiben unverändert.
+
+Der Kandidat braucht eigene Inventar-, A–Z-, Desktop-/Mobil- und Stable-Gate-Prüfungen auf seinem exakten PR-Head. Diese Zahlen sind kein Nachweis einer App-Vollfreigabe.
+
+
 ## Main-Basis und A–Z-Konsolidierungskandidat – 29.12.2026
 
 Die bisherige Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` bleibt bis zum PR-Merge bei 100 Registry-Apps und 135 A–Z-Zuordnungen. Der Kandidat schlägt die Entfernung eines nicht registrierten Backup-Duplikatplatzes, die Rückwärtsroute `backup` → `backup-recovery` und das Löschen der nicht geladenen Altdatei `backup.js` vor. Die geänderten Katalogzahlen 119 / 134 / 34 / 241 und 1.079 Project-Explorer-Einträge gelten zunächst nur für diesen Kandidaten.
@@ -65,15 +78,13 @@ Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents,
 
 **Wichtige Abgrenzung:** 85 Registry-Einträge sind weder 85 vollständig entwickelte Apps noch 85 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
-## 2. App-Browser – korrigierter Befund
+## 2. App-Browser – eine kanonische Implementierung
 
-In index.html existieren mehrere Entwicklungsstände des App-Browsers:
+Die zwei überholten App-Browser-Varianten wurden aus `index.html` entfernt: die frühe Variante mit `HalDo.Registry.getCategories()` / `getFeatured()` und die statische v2-Variante mit dem hardcodierten `CAT_APPS`-Beispielkatalog. Beide wurden vor dem zuletzt eingebundenen AppStore definiert und später überschrieben; ihre parallelen Datenquellen waren unnötige Altlasten.
 
-- Eine ältere Implementierung verwendet statische Beispielkarten (CAT_APPS) und begrenzt die Featured-Ausgabe auf 20 Einträge.
-- Eine spätere Implementierung überschreibt H.AppBrowser. Diese aktive Version liest die Liste aus H.Registry.featured, bietet Suche und Kategorien und rendert die vollständige gefilterte Registry-Liste.
-- Die Kategorieansicht nutzt namedForCategory() aus dem A–Z-Master-Mapping.
+Es bleibt genau eine kanonische `H.AppBrowser`-Implementierung. Sie liest `H.Registry.featured`, bietet Suche und Kategorien und rendert die vollständige gefilterte Registry-Liste. Die Kategorieansicht nutzt `H.Master.getCategoryApps()` mit dem A–Z-Master-Mapping als Fallback.
 
-Die ältere 20er-Implementierung bleibt im Quelltext, ist aber nicht die zuletzt zugewiesene aktive App-Browser-Version. Der Registry-Vertragstest prüft diese Reihenfolge und die Live-Registry-Quelle.
+Der Registry-Vertragstest prüft jetzt zusätzlich, dass in der Haupt-Shell genau eine App-Browser-Implementierung existiert und weder die alten Registry-Aufrufe noch `CAT_APPS` / der v2-Block zurückkehren.
 
 ## 3. System Center Pro – jetzt in main
 

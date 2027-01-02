@@ -42,11 +42,11 @@ const dynamicIds = [
   'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','emoji-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','devtools','fitness','trip','packing','anwaelte-pro','data-vault','gesetze-pro','logo-patent-pro'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 100);
+assert.equal(liveRegistryIds.size, 98);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(categoryById.size, 119, 'The live A-Z map must contain 119 unique configured IDs after consolidating developer subtools and the legacy Backup alias.');
+assert.equal(categoryById.size, 117, 'The live A-Z map must contain 117 unique configured IDs after consolidating developer subtools and the Statistics/Workout aliases.');
 assert.equal(missingRegistryIds.length, 34);
-assert.ok(doc.includes('119 eindeutige konfigurierte IDs'));
+assert.ok(doc.includes('117 eindeutige konfigurierte IDs'));
 assert.ok(doc.includes('34 IDs in der Live-Registry'));
 assert.ok(doc.includes('15 Registry-IDs'));
 const moduleCategoryAssignments = [
@@ -62,7 +62,7 @@ assert.deepEqual(
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
 assert.ok(doc.includes('15 eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('100 Platzierungen, 100 eindeutige Registry-Apps'));
+assert.ok(doc.includes('98 Platzierungen, 98 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const consolidatedDeveloperIds = new Set(triage.resolvedByCanonicalWorkbench || []);
@@ -132,6 +132,27 @@ assert.equal(html.slice(0, aliasPosition).split('\n').length, backupAlias.source
   'The resolved alias source line must match the current index.html.');
 assert.ok(doc.includes('`backup` → `backup-recovery`'),
   'The triage document must explain the resolved compatibility alias.');
+for (const [aliasId,canonicalId,sourceMarker] of [
+  ['stats2','stats',"'stats2':'Stats'"],
+  ['workout','fitness',"'workout':'Fitness'"]
+]) {
+  const record=(triage.resolvedAliases||[]).find((item)=>item.id===aliasId);
+  assert.ok(record,'The resolved alias record must exist: '+aliasId);
+  assert.equal(record.canonicalId,canonicalId);
+  assert.equal(record.classification,'canonical-app-alias');
+  assert.equal(record.sourceFile,'index.html');
+  assert.equal(record.sourceMarker,sourceMarker);
+  assert.ok(!categoryById.has(aliasId),'Resolved alias must not occupy a second A-Z product slot: '+aliasId);
+  assert.ok(liveRegistryIds.has(canonicalId),'Canonical product must remain in the live Registry: '+canonicalId);
+  const position=html.indexOf(sourceMarker);
+  assert.notEqual(position,-1,'Compatibility route source marker must exist: '+aliasId);
+  assert.equal(html.slice(0,position).split('\n').length,record.sourceLine,
+    'Compatibility route source line must match for '+aliasId);
+  assert.ok(doc.includes('`'+aliasId+'` → `'+canonicalId+'`'),
+    'The triage document must explain the resolved alias: '+aliasId);
+  assert.ok(doc.includes('`index.html:'+record.sourceLine+'`'),
+    'The triage document must cite the source line for '+aliasId);
+}
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
 
 console.log('HalDo A-Z triage contract: PASS');

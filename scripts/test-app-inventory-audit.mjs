@@ -27,8 +27,9 @@ function sourceBlock(source, startMarker, endMarker, label) {
 
 const baseBlock = sourceBlock(html, 'const featured = [', '\n  ];', 'base registry');
 const baseIds = [...baseBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((match) => match[1]);
-assert.equal(baseIds.length, 72, 'Base registry must contain 72 named entries');
-assert.equal(new Set(baseIds).size, 72, 'Base registry IDs must be unique');
+assert.equal(baseIds.length, 70, 'Base registry must contain 70 canonical named entries after Stats 2 and Workout alias consolidation');
+assert.equal(new Set(baseIds).size, 70, 'Base registry IDs must be unique');
+assert.ok(!baseIds.includes('stats2') && !baseIds.includes('workout'), 'Statistics 2 and Workout must not create parallel base Registry products.');
 
 const categoriesBlock = sourceBlock(html, 'const categories = {', '\n  };', 'A-Z categories');
 
@@ -80,6 +81,8 @@ assert.match(dispatcherRoutesBlock, /'videocall'\s*:\s*'VideoCalls'/,
   'The existing Video Calls module must be reachable through the canonical dispatcher');
 assert.match(dispatcherRoutesBlock, /'backup'\s*:\s*'BackupRecovery'/,
   'The legacy Backup ID must route to the one canonical Backup & Recovery module.');
+assert.match(dispatcherRoutesBlock, /'stats2'\s*:\s*'Stats'/, 'Statistics 2 must remain a compatibility route to canonical Statistics.');
+assert.match(dispatcherRoutesBlock, /'workout'\s*:\s*'Fitness'/, 'Workout must remain a compatibility route to canonical Fitness.');
 assert.ok(!categoryIds.includes('backup'), 'Legacy backup must not create a duplicate A-Z category slot.');
 assert.ok(categoryIds.includes('backup-recovery') || moduleCategoryAssignments.includes('backup-recovery'),
   'The canonical backup-recovery app must retain one A-Z assignment.');
@@ -118,9 +121,11 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 119, 'Static A-Z mapping must contain 119 primary placements after developer subtool and Backup alias consolidation');
-assert.equal(uniqueCategoryIds.length, 119, 'All 119 static category IDs must be unique');
+assert.equal(categoryIds.length, 117, 'Static A-Z mapping must contain 117 primary placements after developer subtool, Backup, Stats 2 and Workout alias consolidation');
+assert.equal(uniqueCategoryIds.length, 117, 'All 117 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
+assert.ok(!categoryIds.includes('stats2') && !categoryIds.includes('workout'), 'Resolved aliases must not retain extra A-Z product placements.');
+assert.ok(categoryMap.I.includes('stats') && categoryMap.D.includes('fitness'), 'Canonical Statistics and Fitness products must retain their primary categories.');
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
@@ -167,7 +172,7 @@ assert.match(developerWorkbench, /validateBackup/);
 assert.match(developerWorkbench, /auditCatalog/);
 assert.match(html, /Z:\['devtools'\]/);
 assert.doesNotMatch(html, /Z:\['code-editor','terminal','api-tester','debugger'/);
-assert.equal(new Set(registryIds).size, 100, 'Expected 96 unique Registry IDs including Emoji Pro Max, the Developer Workbench, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 98, 'Expected 98 unique Registry IDs after consolidating duplicate Statistics and Workout product identities');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -235,15 +240,21 @@ assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N categ
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 134,
-  'Live category mapping must contain 134 unique placements after adding the Professional Suite apps');
-assert.equal(new Set(liveCategoryIds).size, 134, 'Live category mapping must contain 134 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 132,
+  'Live category mapping must contain 132 unique placements after consolidating duplicate Statistics and Workout aliases');
+assert.equal(new Set(liveCategoryIds).size, 132, 'Live category mapping must contain 132 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 34, '34 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool and Backup alias consolidation');
+assert.equal(missingCategoryIds.length, 34, '34 future A-Z plan IDs intentionally have no Registry entry yet after developer subtool and legacy alias consolidation');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
+
+const appBrowserDefinitions = [...html.matchAll(/\b(?:H|HalDo)\.AppBrowser\s*=\s*\(\(\)\s*=>/g)];
+assert.equal(appBrowserDefinitions.length, 1,
+  'The main shell must define exactly one canonical AppBrowser implementation.');
+assert.doesNotMatch(html, /APP-BROWSER v2|CAT_APPS|HalDo\.Registry\.getCategories\(\)|HalDo\.Registry\.getFeatured\(\)/,
+  'Obsolete AppBrowser variants and their static/legacy data sources must not remain in the main shell.');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');

@@ -154,7 +154,7 @@ try{
   await page.waitForFunction(()=>{
     const doc=document.querySelector('[data-wb-masterplan-doc]');
     const status=document.querySelector('[data-wb-masterplan-status]');
-    return !!doc && doc.textContent.includes('100 eindeutige Apps') &&
+    return !!doc && doc.textContent.includes('98 eindeutige Apps') &&
       !!status && status.textContent.includes('Live-Registry und A–Z-Katalog stimmen überein');
   },null,{timeout:20000});
   const liveMasterplanStats=await root.locator('[data-wb-masterplan-stats]').evaluate(node=>{
@@ -165,7 +165,7 @@ try{
     };
   });
   assert.deepEqual(liveMasterplanStats,{
-    registry:'100',mapped:'134',unresolved:'34',unnamed:'241',capacity:'375'
+    registry:'98',mapped:'132',unresolved:'34',unnamed:'243',capacity:'375'
   },'Masterplan cards must be derived from the current runtime registry and canonical A-Z catalog, not stale hard-coded counts.');
   const auditMasterplan=await root.locator('[data-wb-masterplan-doc]').innerText();
   assert.ok(auditMasterplan.includes('Welcome wird zu häufig und zu groß angezeigt'));

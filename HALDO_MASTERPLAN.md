@@ -9,6 +9,21 @@
 **Letzte vollständige System-Gesamtprüfung:** 21.12.2026 – [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht bleibt die letzte vollständige A–Z-Systemprüfung und ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
 **Aktueller Main-/A–Z-Abgleich:** 29.12.2026 – Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409. Der Kandidatenbranch `chore/consolidate-legacy-backup-alias-20261229` bereinigt den doppelten Backup-Planplatz; bis zum Merge bleibt `main` unverändert.
 
+### Aktueller Konsolidierungs-Prüfstand – 01.01.2027 (PR #433, nicht in main)
+
+**Exakt geprüfte Basis:** `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9`  
+**Prüfbranch:** `fix/consolidate-stats-workout-aliases-20270101` · gemeinsamer main-basierter Draft PR #433.
+
+- **Runtime-Registry:** 70 Basis-IDs + 28 dynamische IDs = **98 eindeutige Apps**.
+- **A–Z:** 26 Kategorien; 117 statische IDs + 14 modulverwaltete + 1 systemverwaltete Zuordnung = **132 eindeutige A–Z-IDs**.
+- **Offene Planung:** 34 benannte Kategorie-IDs ohne eigenen Registry-Eintrag und **243 unbenannte Sollplätze** bei 375 geplanten Plätzen.
+- **Daten-/Startweg-Konsolidierung:** `stats2` → `stats` und `workout` → `fitness`. Die alten Dispatcher-Routen bleiben für Rückwärtskompatibilität erhalten; die doppelten Registry-Kacheln und A–Z-Platzierungen entfallen. Kein Statistik-/Fitness-Handler und keine lokalen Nutzerdaten werden gelöscht.
+- **AppBrowser:** Der geprüfte Cleanup verankert eine einzige zentrale Browser-/Registry-Implementierung; der veraltete Doppelpfad wird nicht weitergeführt.
+- **Abnahmegrenze:** 0 vollständig freigegebene Apps, 11 teilweise browsergeprüfte Apps und 87 App-Abnahmen im aktuellen Kandidatenbestand offen. Alle neun Pflichtgates je teilweise geprüfter App bleiben offen. 98 Registry-Einträge sind ausdrücklich keine Fertigstellungsquote.
+
+Dieser Kandidatenstand ist **nicht** der veröffentlichte Main-Stand. PR #433 bündelt die AppBrowser-Bereinigung und die Alias-Konsolidierung gegen `main`; die früheren Drafts #431 und #432 sind geschlossen und nicht gemergt. Erst nach vollständiger grüner CI darf ein Integrationsschritt erfolgen.
+
+
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
 ### Aktueller Arbeitscheckpoint – 29.12.2026

@@ -136,6 +136,24 @@ try{
   pass('Die gemeinsame Foto-Bibliothek liefert die gespeicherten persönlichen Originalansichten für alle sechs Avatar-Rollen.');
   const welcomeHeading=page.locator('#haldo-v161-welcome .h161-title');
   assert.match(await welcomeHeading.innerText(),/Willkommen, Halil Donma/);
+  const welcomeStage=page.locator('#haldo-v161-welcome [data-avatar-stage]');
+  const welcomePresence=page.locator('#haldo-v161-welcome [data-h168-presence]');
+  await welcomePresence.waitFor({state:'visible',timeout:10000});
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-persona'),'ai');
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'idle');
+  assert.match(await welcomePresence.innerText(),/HalDo AI/i);
+  assert.match(await welcomePresence.innerText(),/BEREIT/);
+  assert.equal(await welcomeStage.locator('[data-h168-orbit]').count(),2,
+    'The Welcome must show two decorative 3D orbital rings around the personal portrait.');
+  const emblemMotion=await welcomeStage.locator('.h164-emblem').evaluate(node=>getComputedStyle(node).animationName);
+  assert.match(emblemMotion,/h168-avatar-breathe/,
+    'The personal photo emblem must use the stronger slow breathing/perspective animation.');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="cyborg"]').click();
+  await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='cyborg');
+  assert.match(await welcomePresence.innerText(),/HalDo Cyborg/i);
+  assert.equal(await welcomeStage.getAttribute('data-h168-accent'),'cyan');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
+  await page.waitForFunction(()=>document.querySelector('#haldo-v161-welcome [data-h168-presence]')?.dataset.h168PresencePersona==='ai');
   const welcomeSpeak=page.locator('#haldo-v161-welcome .h161-speak');
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
   await page.evaluate(()=>{
@@ -143,28 +161,56 @@ try{
     window.__haldoWelcomeVoiceProbe={spoken:[],stops:0};
     H.VoiceHub.speak=function(text){
       window.__haldoWelcomeVoiceProbe.spoken.push(String(text));
-      H.LivingAvatar.setState('speaking');
+      document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'speaking',source:'welcome-voice-test'}}));
       return true;
     };
     H.VoiceHub.stop=function(){
       window.__haldoWelcomeVoiceProbe.stops++;
-      H.LivingAvatar.setState('idle');
+      document.dispatchEvent(new CustomEvent('haldo:identity:activity',{detail:{activity:'idle',source:'welcome-voice-test'}}));
       return true;
     };
   });
   assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken.length),0,
     'The OS welcome must not start microphone or speech output automatically.');
   await welcomeSpeak.click();
-  const welcomeStage=page.locator('#haldo-v161-welcome [data-avatar-stage]');
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'true');
   assert.match((await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.spoken))[0],/Willkommen, Halil Donma/);
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'speaking');
-  assert.match(await page.locator('#haldo-v161-welcome [data-avatar-state]').innerText(),/Spricht/);
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'speaking');
+  assert.match(await welcomePresence.innerText(),/SPRICHT/);
   await welcomeSpeak.click();
   assert.equal(await page.evaluate(()=>window.__haldoWelcomeVoiceProbe.stops),1);
   assert.equal(await welcomeSpeak.getAttribute('aria-pressed'),'false');
   assert.equal(await welcomeStage.getAttribute('data-avatar-state'),'idle');
-  pass('Das Welcome begrüßt Halil auf ausdrücklichen Klick über den gemeinsamen Voice Hub; Sprechzustand und Stop werden sichtbar synchronisiert.');
+  assert.equal(await welcomePresence.getAttribute('data-h168-presence-state'),'idle');
+  assert.match(await welcomePresence.innerText(),/BEREIT/);
+  await page.setViewportSize({width:390,height:844});
+  const compactPresence=await welcomePresence.evaluate(node=>{
+    const stageNode=node.closest('[data-avatar-stage]');
+    const rootNode=node.closest('#haldo-v161-welcome');
+    const box=node.getBoundingClientRect(),stage=stageNode.getBoundingClientRect();
+    const orbits=[...stageNode.querySelectorAll('[data-h168-orbit]')].map(orbit=>{
+      const rect=orbit.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};
+    });
+    return {
+      left:box.left,right:box.right,stageLeft:stage.left,stageRight:stage.right,
+      rootScrollWidth:rootNode.scrollWidth,rootClientWidth:rootNode.clientWidth,
+      orbits
+    };
+  });
+  assert.ok(compactPresence.left>=compactPresence.stageLeft-1&&compactPresence.right<=compactPresence.stageRight+1,
+    'The living presence HUD must remain inside the mobile portrait stage: '+JSON.stringify(compactPresence));
+  assert.ok(compactPresence.orbits.every(orbit=>orbit.left>=compactPresence.stageLeft-1&&orbit.right<=compactPresence.stageRight+1),
+    'Both animated orbital rings must remain visibly inside the clipped mobile portrait stage: '+JSON.stringify(compactPresence));
+  assert.ok(compactPresence.rootScrollWidth<=compactPresence.rootClientWidth+2,
+    'The mobile Welcome shell must not create horizontal page overflow: '+JSON.stringify(compactPresence));
+  await page.setViewportSize({width:1440,height:1000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reducedMotion=await welcomeStage.locator('.h164-emblem').evaluate(node=>getComputedStyle(node).animationName);
+  assert.equal(reducedMotion,'none','The living photo animation must stop when reduced motion is requested.');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  pass('Das Welcome begrüßt Halil auf ausdrücklichen Klick über den gemeinsamen Voice Hub; die 2D-Porträtpräsenz atmet sichtbar, Rollen-/Sprachzustände wechseln live und Mobil-/Reduced-Motion-Grenzen bleiben erhalten.');
   await page.evaluate(()=>{delete window.__haldoWelcomeVoiceProbe;});
   await dismissWelcome(page);
 

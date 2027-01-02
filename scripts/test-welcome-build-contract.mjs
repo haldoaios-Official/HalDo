@@ -112,6 +112,14 @@ assert.ok(motion.includes('grid-template-columns:repeat(2,minmax(0,1fr))')&&moti
   'Photo and persona controls must remain legible on narrow mobile screens.');
 assert.ok(motion.includes('prefers-reduced-motion:reduce'),
   'The modern Welcome layout must keep its reduced-motion support.');
+assert.ok(motion.includes('h168-presence')&&motion.includes('h168-orbit'),
+  'The welcome motion layer must add a visible presence HUD and orbital portrait rings.');
+assert.ok(motion.includes('h168-avatar-breathe')&&motion.includes('h168-presence-pulse'),
+  'The personal portrait stage must use natural breathing/perspective and living presence animation.');
+assert.ok(motion.includes('PERSONA_PRESENCE')&&motion.includes('h168PresencePersona'),
+  'The live presence HUD must reflect the active AI/KI/Jarvis/Cyborg/Robot/Hologram persona.');
+assert.ok(motion.includes("voice.on('state',onVoiceState)")&&motion.includes("document.addEventListener('haldo:identity:activity',onIdentityActivity)"),
+  'The live presence HUD must follow the shared Voice Hub and Identity Bridge, not a second speech engine.');
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
 const photoLibrary = read('js/haldo-personal-photo-library.js');

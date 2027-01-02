@@ -46,8 +46,8 @@ for (const gate of gates) assert.ok(gate.id && gate.label);
 
 const registryBlock = sourceBlock(html, 'const featured = [', '\n  ];', 'base Registry');
 const baseIds = [...registryBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
-assert.equal(baseIds.length, 72);
-assert.equal(new Set(baseIds).size, 72);
+assert.equal(baseIds.length, 70);
+assert.equal(new Set(baseIds).size, 70);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
@@ -69,8 +69,12 @@ assert.ok(html.includes("'packing':'Packing'"));
 assert.ok(travel.includes('H.TripPlanner ='));
 assert.ok(travel.includes('H.Packing ='));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 100);
-assert.equal(new Set(registryIds).size, 100);
+assert.equal(registryIds.length, 98);
+assert.equal(new Set(registryIds).size, 98);
+assert.ok(!registryIds.includes('stats2') && !registryIds.includes('workout'),
+  'Statistics 2 and Workout must remain compatibility aliases, not separate Registry products.');
+assert.ok(registryIds.includes('stats') && registryIds.includes('fitness'),
+  'Canonical Statistics and Fitness products must remain registered.');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -80,8 +84,12 @@ const categoryMap = Object.fromEntries(categoryEntries.map((m) => [
 ]));
 const staticIds = Object.values(categoryMap).flat();
 const uniqueStaticIds = [...new Set(staticIds)];
-assert.equal(staticIds.length, 119);
-assert.equal(uniqueStaticIds.length, 119);
+assert.equal(staticIds.length, 117);
+assert.equal(uniqueStaticIds.length, 117);
+assert.ok(!uniqueStaticIds.includes('stats2') && !uniqueStaticIds.includes('workout'),
+  'Resolved Statistics 2 and Workout aliases must not retain duplicate A-Z slots.');
+assert.ok(html.includes("'stats2':'Stats'") && html.includes("'workout':'Fitness'"),
+  'Legacy Statistics 2 and Workout dispatcher routes must remain backward compatible.');
 
 const moduleCategoryAdditions = {
   A:['jarvis','anwaelte-pro'], B:['bibliothek'], D:['data-vault'], I:['inventar'], M:['mindmap'],
@@ -96,8 +104,8 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 134);
-assert.equal(new Set(configuredIds).size, 134);
+assert.equal(configuredIds.length, 132);
+assert.equal(new Set(configuredIds).size, 132);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
@@ -110,8 +118,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 100);
-assert.equal(renderedUniqueApps.length, 100);
+assert.equal(renderedPlacements.length, 98);
+assert.equal(renderedUniqueApps.length, 98);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -477,7 +485,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 11);
-assert.equal(registryIds.length - partial, 89);
+assert.equal(registryIds.length - partial, 87);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -514,8 +522,8 @@ assert.ok(gateDoc.includes('alle 90 Registry-Apps'));
 assert.ok(auditDoc.includes('135 eindeutige A–Z-Zuordnungen'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Current PR candidate Registry: 100 apps; A-Z: 26 categories; configured: 134/134; visible: 100/100.');
-console.log('Unresolved A-Z plan references: 34 named, 241 unnamed target slots; Registry apps without category: 0.');
+console.log('Current PR candidate Registry: 98 apps; A-Z: 26 categories; configured: 132/132; visible: 98/98.');
+console.log('Unresolved A-Z plan references: 34 named, 243 unnamed target slots; Registry apps without category: 0.');
 console.log('Current main acceptance: 0 fully accepted; 11 partial; 89 app-specific release gates open; all nine gates remain open for every partial app.');
 console.log('Gallery: 13/13 current-main browser checks; local image library and six prompt worlds verified; image-generation backend not configured.');
 console.log('Music Studio: three-zone main-shell layout, keyboard navigation and 390px mobile test 18/18 on merged PR #338 head.');

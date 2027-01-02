@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "bcc376c492be04a95c3efdc4bd722642a83e205f",
+    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
     "ref": "main",
-    "candidateBranch": "feat/haldo-stable-pr-gate-main-20261231"
+    "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101"
   },
   "fileCount": 1082,
   "statusCounts": {
@@ -816,7 +816,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 88148
+      "size": 89856
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -830,14 +830,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 22917
+      "size": 24863
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 71804
+      "size": 72740
     },
     {
       "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
@@ -1243,7 +1243,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 119390
+      "size": 121080
     },
     {
       "path": "haldo-ai-chat.js",
@@ -1271,14 +1271,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26558
+      "size": 28214
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 98934
+      "size": 99470
     },
     {
       "path": "haldo-clone.html",
@@ -1404,7 +1404,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 45916
+      "size": 47017
     },
     {
       "path": "HalDo/apps/developer-workbench/README.md",
@@ -1971,7 +1971,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1120919
+      "size": 1112223
     },
     {
       "path": "init.js",
@@ -2062,7 +2062,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 23937
+      "size": 35133
     },
     {
       "path": "js/HeadTTS-main.zip",
@@ -6465,7 +6465,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12713
+      "size": 12748
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
@@ -6556,7 +6556,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41113
+      "size": 41777
     },
     {
       "path": "scripts/test-app-dependency-monitor.mjs",
@@ -6570,14 +6570,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 22681
+      "size": 23894
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9863
+      "size": 11130
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6640,7 +6640,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14675
+      "size": 15545
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
@@ -6731,7 +6731,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 17572
+      "size": 17570
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -6864,7 +6864,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18184
+      "size": 18181
     },
     {
       "path": "scripts/test-jarvis-provider-browser.mjs",
@@ -6913,7 +6913,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 24072
+      "size": 27810
     },
     {
       "path": "scripts/test-media-generation-queue-consumer.mjs",
@@ -7039,7 +7039,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 20251
+      "size": 20762
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
@@ -7067,14 +7067,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13094
+      "size": 13412
     },
     {
       "path": "scripts/test-system-center-main.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 29503
+      "size": 29978
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
@@ -7123,7 +7123,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 21739
+      "size": 22545
     },
     {
       "path": "scripts/test-world-clock-browser.mjs",

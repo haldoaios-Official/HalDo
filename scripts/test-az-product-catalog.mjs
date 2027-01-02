@@ -84,25 +84,25 @@ assert.equal(catalog.categories.length,26);
 assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
 assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,70);
 assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,28);
 assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,28);
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,100);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,98);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
-assert.equal(new Set(registryIds).size,100,'Registry IDs must be unique.');
-assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,100);
+assert.equal(new Set(registryIds).size,98,'Registry IDs must be unique after alias consolidation.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,98);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
-assert.equal(staticIds.length,119);
-assert.equal(new Set(staticIds).size,119,'Static A-Z app IDs must not repeat.');
+assert.equal(staticIds.length,117);
+assert.equal(new Set(staticIds).size,117,'Static A-Z app IDs must not repeat.');
 const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
 const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
 assert.equal(moduleIds.length,14);
 assert.equal(systemIds.length,1);
 const mappedIds=staticIds.concat(moduleIds,systemIds);
-assert.equal(mappedIds.length,134);
-assert.equal(new Set(mappedIds).size,134,'All category assignments must be unique.');
-assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
+assert.equal(mappedIds.length,132);
+assert.equal(new Set(mappedIds).size,132,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,132);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
@@ -133,6 +133,17 @@ assert.ok(!unresolved.includes('api-tester'));
 assert.equal(unresolved.length,34);
 assert.equal(new Set(unresolved).size,34);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
+assert.ok(!registryIds.includes('stats2')&&!registryIds.includes('workout'),
+  'Statistics 2 and Workout must be compatibility aliases, not separate Runtime Registry apps.');
+assert.ok(!staticIds.includes('stats2')&&!staticIds.includes('workout'),
+  'Statistics 2 and Workout must not occupy duplicate static A-Z slots.');
+assert.ok(registryIds.includes('stats')&&registryIds.includes('fitness'),
+  'Canonical Statistics and Fitness apps must remain registered.');
+assert.ok(index.includes("'stats2':'Stats'")&&index.includes("'workout':'Fitness'"),
+  'Legacy Statistics 2 and Workout IDs must keep their canonical dispatcher routes.');
+const resolvedAliases=new Map((catalog.resolvedAliases||[]).map(alias=>[alias.id,alias.canonicalId]));
+assert.equal(resolvedAliases.get('stats2'),'stats');
+assert.equal(resolvedAliases.get('workout'),'fitness');
 assert.equal(registryIds.filter(id=>id==='fitness').length,1);
 assert.ok(index.includes('./HalDo/apps/fitness/haldo-fitness.js'));
 assert.match(fitnessSource,/H\.Fitness\s*=\s*\{/);
@@ -164,8 +175,8 @@ assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook',
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
 assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,34);
-assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,100);
-assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,98);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,243);
 
 for (const [categoryCode,id,name] of [
   ['A','anwaelte-pro','HalDo Anwälte App Pro'],
@@ -228,4 +239,4 @@ assert.match(catalogMarkdown,/Historischer Kandidaten-Snapshot des damaligen PR 
   'The dated 92-app candidate snapshot must not be presented as current.');
 console.log('HalDo A-Z Markdown inventory: 26 category rows and 12 summary metrics match the JSON snapshot.');
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 100 runtime app IDs / 134 unique category mappings / 34 unresolved plans / 241 unspecified slots.');
+console.log('26 categories / 375 planned slots / 98 runtime app IDs / 132 unique category mappings / 34 unresolved plans / 243 unspecified slots.');
