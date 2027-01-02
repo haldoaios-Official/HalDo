@@ -1,0 +1,235 @@
+name: HalDo Local Agent — Windows
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haldo-local-agent-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  validate-request:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'haldoaios-Official' &&
+      contains(fromJSON('["/haldo-local-agent status","/haldo-local-agent triage","/haldo-local-agent inventory","/haldo-local-agent workbench","/haldo-local-agent full-safe"]'), github.event.comment.body)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      head_sha: ${{ steps.validate.outputs.head_sha }}
+    steps:
+      - name: Validate the PR before allocating a self-hosted runner
+        id: validate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HALDO_PR_NUMBER: ${{ github.event.issue.number }}
+          HALDO_AGENT_COMMAND: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+
+          # GitHub expression comparisons are case-insensitive; enforce the
+          # documented command allow-list with exact, case-sensitive Bash matching.
+          case "${HALDO_AGENT_COMMAND}" in
+            "/haldo-local-agent status"|\
+            "/haldo-local-agent triage"|\
+            "/haldo-local-agent inventory"|\
+            "/haldo-local-agent workbench"|\
+            "/haldo-local-agent full-safe")
+              ;;
+            *)
+              echo "::error::Nicht erlaubter Agentenauftrag." >&2
+              exit 1
+              ;;
+          esac
+
+          pull_json="$(curl --fail --silent --show-error --retry 2 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls/${HALDO_PR_NUMBER}")"
+
+          if ! jq -e --arg repository "${GITHUB_REPOSITORY}" '
+            .state == "open" and
+            .draft == false and
+            .base.ref == "main" and
+            .base.repo.full_name == $repository and
+            .user.login == "haldoaios-Official" and
+            .head.user.login == "haldoaios-Official" and
+            .head.repo.full_name == $repository and
+            (.head.sha | type == "string" and test("^[0-9a-f]{40}$"))
+          ' <<< "${pull_json}" >/dev/null; then
+            echo "::error::PR wurde vor Zuweisung eines selbstgehosteten Runners abgewiesen."
+            exit 1
+          fi
+
+          approved_head_sha="$(jq -er '.head.sha' <<< "${pull_json}")"
+          printf 'head_sha=%s\n' "${approved_head_sha}" >> "${GITHUB_OUTPUT}"
+          echo "PR und Head-Repository sind freigegeben; geprüft wird exakt ${approved_head_sha}."
+
+  run-allowlisted-suite:
+    needs: validate-request
+    if: needs.validate-request.result == 'success'
+    runs-on: [self-hosted, Windows, X64, haldo-local, haldo-ephemeral]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      HALDO_AGENT_COMMAND: ${{ github.event.comment.body }}
+      HALDO_PR_NUMBER: ${{ github.event.issue.number }}
+
+    steps:
+      - name: Checkout the exact PR commit approved by the hosted gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.validate-request.outputs.head_sha }}
+          persist-credentials: false
+          clean: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          check-latest: false
+
+      - name: Install isolated browser-test dependencies
+        if: contains(fromJSON('["/haldo-local-agent workbench","/haldo-local-agent full-safe"]'), env.HALDO_AGENT_COMMAND)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm install --no-save --package-lock=false playwright@1.66.1 draco3dgltf@1.5.9
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright-Abhängigkeiten konnten nicht installiert werden.' }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw 'Chromium konnte nicht installiert werden.' }
+
+      - name: Run the allow-listed local test suite
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-NodeTest([string] $File) {
+            Write-Host "=== $File ==="
+            & node $File
+            if ($LASTEXITCODE -ne 0) { throw "Prüfung fehlgeschlagen: $File (Exit $LASTEXITCODE)" }
+          }
+          function Invoke-InventorySuite {
+            Invoke-NodeTest 'scripts/test-index-shell-structure.mjs'
+            Invoke-NodeTest 'scripts/test-app-inventory-audit.mjs'
+            Invoke-NodeTest 'scripts/test-app-acceptance-gate.mjs'
+            Invoke-NodeTest 'scripts/test-app-triage.mjs'
+            Invoke-NodeTest 'scripts/test-az-product-catalog.mjs'
+            Invoke-NodeTest 'scripts/test-project-catalog-snapshot.mjs'
+          }
+          Write-Host "Geprüfter Checkout: $(git rev-parse HEAD)"
+          switch ($env:HALDO_AGENT_COMMAND) {
+            '/haldo-local-agent status' {
+              node --version
+              git status --short --branch
+              git rev-parse HEAD
+            }
+            '/haldo-local-agent triage' {
+              Invoke-NodeTest 'scripts/test-app-triage.mjs'
+            }
+            '/haldo-local-agent inventory' {
+              Invoke-InventorySuite
+            }
+            '/haldo-local-agent workbench' {
+              Invoke-NodeTest 'scripts/test-developer-workbench-browser.mjs'
+            }
+            '/haldo-local-agent full-safe' {
+              Invoke-InventorySuite
+              Invoke-NodeTest 'scripts/test-registry-runtime-launch-browser.mjs'
+              Invoke-NodeTest 'scripts/test-developer-workbench-browser.mjs'
+            }
+            default {
+              throw 'Nicht erlaubter Agentenauftrag.'
+            }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Letzter Testprozess endete mit Exit $LASTEXITCODE." }
+
+      - name: Write a machine-readable result report
+        if: always()
+        shell: powershell
+        env:
+          HALDO_JOB_STATUS: ${{ job.status }}
+          HALDO_TARGET_SHA: ${{ needs.validate-request.outputs.head_sha }}
+          HALDO_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          $report = [ordered]@{
+            schemaVersion = 1
+            command = $env:HALDO_AGENT_COMMAND
+            status = $env:HALDO_JOB_STATUS
+            pullRequest = [int]$env:HALDO_PR_NUMBER
+            testedCommit = $env:HALDO_TARGET_SHA
+            workflowRun = $env:HALDO_RUN_URL
+            completedAtUtc = [DateTime]::UtcNow.ToString('o')
+            note = 'Allow-List-Testlauf; keine Repository-Schreib-, Commit-, Push- oder Merge-Aktion.'
+          }
+          $json = $report | ConvertTo-Json -Depth 4
+          Set-Content -Path 'haldo-local-agent-report.json' -Value $json -Encoding UTF8
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $json -Encoding UTF8
+
+      - name: Upload the result report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: haldo-local-agent-report-${{ github.run_id }}
+          path: haldo-local-agent-report.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish-result:
+    needs: [validate-request, run-allowlisted-suite]
+    if: always() && needs.validate-request.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Publish the Windows runner result from a GitHub-hosted runner
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HALDO_PR_NUMBER: ${{ github.event.issue.number }}
+          HALDO_AGENT_COMMAND: ${{ github.event.comment.body }}
+          HALDO_JOB_STATUS: ${{ needs.run-allowlisted-suite.result }}
+          HALDO_TARGET_SHA: ${{ needs.validate-request.outputs.head_sha }}
+          HALDO_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          case "${HALDO_JOB_STATUS}" in
+            success|failure|cancelled|skipped) ;;
+            *)
+              echo "::error::Unbekannter Windows-Runner-Status."
+              exit 1
+              ;;
+          esac
+
+          body="$(cat <<EOF
+          ## HalDo Local Agent – Testergebnis
+
+          - Auftrag: ${HALDO_AGENT_COMMAND}
+          - Pull Request: #${HALDO_PR_NUMBER}
+          - Geprüfter Commit: ${HALDO_TARGET_SHA}
+          - Ergebnis: **${HALDO_JOB_STATUS}**
+          - [Workflow-Lauf öffnen](${HALDO_RUN_URL})
+
+          Der Auftrag wurde ausschließlich aus der festgelegten Test-Allowlist ausgeführt. Der Windows-Runner hatte keine Berechtigung zum Schreiben von Issues oder Pull-Requests. Es wurden keine Dateien im bestehenden OneDrive-Arbeitsordner verändert und keine Commits, Pushes oder Merges erstellt.
+          EOF
+          )"
+
+          payload="$(jq -n --arg body "${body}" '{body: $body}')"
+          curl --fail --silent --show-error --retry 2 \
+            -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Content-Type: application/json" \
+            --data "${payload}" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/issues/${HALDO_PR_NUMBER}/comments"
