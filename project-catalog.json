@@ -6731,7 +6731,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 22794
+      "size": 22792
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
