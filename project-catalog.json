@@ -6591,7 +6591,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 24442
+      "size": 24453
     },
     {
       "path": "scripts/test-app-triage.mjs",
