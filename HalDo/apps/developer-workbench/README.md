@@ -34,7 +34,7 @@ Der Bericht unterscheidet technische Registry-Präsenz, Prototypen, partielle Br
 
 Die Registerkarte **Arbeitsprotokoll** zeigt direkt in HalDo den aktuellen öffentlichen Repository-Stand:
 - bis zu 30 zuletzt geänderte offene Pull Requests inklusive Draft-Status und Branch-Ziel,
-- bis zu 100 der neuesten GitHub-Actions-Läufe; sichtbare Läufe werden anhand des exakten Head-SHA dem PR zugeordnet,
+- bis zu 100 der neuesten GitHub-Actions-Läufe; sichtbare Läufe werden anhand des exakten Head-SHA dem PR zugeordnet und pro PR mit Workflow-Namen, Zustand und direktem Prüflauf-Link angezeigt,
 - die letzten fünf Commits auf main.
 
 Die Daten werden beim ersten Öffnen der Registerkarte und danach nur auf ausdrücklichen Klick auf **Aktualisieren** gelesen. Die Abfrage ist ein anonymer, öffentlicher HTTP-GET auf die GitHub-API. Es werden keine Tokens, Passwörter oder Provider-Schlüssel verwendet und keine Schreiboperationen ausgelöst. GitHub-Titel und Commit-Nachrichten werden als Text, nicht als HTML, angezeigt.
