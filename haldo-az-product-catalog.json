@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2027-01-01",
+  "lastUpdated": "2027-01-02",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -12,8 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
-    "indexBlobSha": "53f8e8f45a8697c11c575e6f38dcb86bba6af2ad",
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
+    "indexBlobSha": "a4f839ba5853bd1b3778de2c5b31c23ce01881a5",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -60,25 +60,25 @@
         "blobSha": "4890b81acc8fda5a67ee28a43f581bd965999876"
       }
     },
-    "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101",
-    "baseCommit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9"
+    "candidateBranch": "feat/meeting-notes-workspace-20270102",
+    "baseCommit": "1662a67c04af95e5a8d151b3a0d07e1112acb819"
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 70,
-    "dynamicRegistryApps": 28,
-    "runtimeRegistryApps": 98,
+    "dynamicRegistryApps": 29,
+    "runtimeRegistryApps": 99,
     "staticCategoryIds": 117,
     "staticCategoryIdsUnique": 117,
     "moduleOwnedCategoryIds": 14,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 132,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 98,
-    "unresolvedPlannedIds": 34,
+    "registeredAppsMapped": 99,
+    "unresolvedPlannedIds": 33,
     "unnamedPlanSlots": 243,
-    "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
+    "meaning": "Registry-/Mapping-Bestand im isolierten Meeting-Notes-Kandidaten, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
   "categories": [
     {
@@ -347,7 +347,13 @@
       ],
       "moduleOwnedIds": [],
       "systemOwnedIds": [],
-      "registeredApps": [],
+      "registeredApps": [
+        {
+          "id": "meeting",
+          "name": "HalDo Meeting Notes Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
       "unresolvedPlannedApps": [
         {
           "id": "job-search",
@@ -372,12 +378,6 @@
           "name": "Projekte",
           "sourceFinding": "Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt.",
           "nextAction": "Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen."
-        },
-        {
-          "id": "meeting",
-          "name": "Meeting-Notizen",
-          "sourceFinding": "Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt.",
-          "nextAction": "App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen."
         },
         {
           "id": "report",
@@ -1741,6 +1741,11 @@
         "source": "HalDo/apps/professional/haldo-professional-app-suite.js"
       },
       {
+        "id": "meeting",
+        "name": "HalDo Meeting Notes Pro",
+        "source": "HalDo/apps/work/haldo-meeting-notes.js"
+      },
+      {
         "id": "mindmap",
         "name": "HalDo Mindmap Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
@@ -1781,7 +1786,7 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 100 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 100 vollständig freigegebenen Apps."
+    "note": "Die 99 Runtime-Apps bestehen aus 70 Basis-Registry-Einträgen und 29 dynamisch registrierten IDs. Das ist keine Liste von 99 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -1871,14 +1876,6 @@
       "classification": "persistent-kanban",
       "finding": "Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt.",
       "nextAction": "Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen."
-    },
-    {
-      "id": "meeting",
-      "name": "Meeting-Notizen",
-      "category": "E",
-      "classification": "generic-text-shell",
-      "finding": "Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt.",
-      "nextAction": "App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen."
     },
     {
       "id": "report",
@@ -2598,7 +2595,7 @@
       ]
     }
   ],
-  "candidateNotes": "01.01.2027: Der Alias-Konsolidierungskandidat entfernt die doppelten Runtime-Produkte stats2 → stats und workout → fitness. Beide bestehenden Funktionen und Legacy-Dispatcher-Routen bleiben erhalten; nur die parallelen Registry-Kacheln und A–Z-Platzierungen werden entfernt. Kandidatenstand: 70 Basis-IDs + 28 dynamische IDs = 98 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = 132 eindeutige A–Z-Zuordnungen; 34 offene Plan-IDs und 243 unbenannte Sollplätze. Dies ist ein Prüfbranch, kein Main- oder Freigabestatus.",
+  "candidateNotes": "02.01.2027: Der Kandidat auf main 1662a67c04af95e5a8d151b3a0d07e1112acb819 ergänzt die strukturierte Meeting-Notes-Implementierung unter der bereits vorhandenen E-Kategorie-ID meeting. Das Modul erhält eine dynamische Registry-Registrierung und verwendet weiterhin meetings_v1, den gemeinsamen Window Manager und lokale Speicherung; alte body-Notizen bleiben lesbar. Die 70 Basis-IDs + 29 dynamischen IDs ergeben 99 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung bleiben 132 eindeutige A-Z-Zuordnungen. 33 benannte Plan-IDs und 243 unbenannte Sollplätze bleiben offen. Dies ist ein nicht gemergter Prüfbranch, keine Produktfreigabe.",
   "resolvedAliases": [
     {
       "id": "stats2",
