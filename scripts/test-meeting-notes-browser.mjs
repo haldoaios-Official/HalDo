@@ -43,6 +43,9 @@ async function openMeeting(){
   await page.evaluate(()=>window.HalDo.MeetingNotizen.open());
   const root=page.locator('.hmn-root').last();
   await root.waitFor({state:'visible',timeout:10000});
+  // H.Win creates the window before the module's deferred 75 ms mount callback.
+  // Wait for the real workspace root; visibility of the empty window shell is not enough.
+  await root.locator('[data-meeting-workspace]').waitFor({state:'visible',timeout:10000});
   return root;
 }
 try{
@@ -68,13 +71,16 @@ try{
   pass('Meeting Notes besitzt eine kanonische Registry-ID und erscheint genau einmal in Kategorie E.');
 
   const malicious='<img src=x onerror="window.hmnXss=true"> Altprotokoll';
-  await page.evaluate(malicious=>{
+  const seededCount=await page.evaluate(malicious=>{
     window.hmnXss=false;
-    window.HalDo.Store.set('meetings_v1',[
+    const legacy=[
       {title:'Altes Meeting',body:'Legacy-Notiz bleibt erhalten.',ts:1700000000000},
       {title:malicious,body:'Alter Text mit <script>window.hmnXss=true</script>.',ts:1700000001000}
-    ]);
+    ];
+    window.HalDo.Store.setOrThrow('meetings_v1',legacy);
+    return window.HalDo.Store.get('meetings_v1',[]).length;
   },malicious);
+  assert.equal(seededCount,2,'Both legacy meeting fixtures must be durably present before app launch.');
   let root=await openMeeting();
   assert.equal(await root.locator('[data-meeting-select]').count(),2);
   await root.locator('[data-meeting-select]').filter({hasText:'Altes Meeting'}).click();
