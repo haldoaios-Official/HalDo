@@ -217,6 +217,8 @@ try {
   const meetingProduct=center.locator('.hsc-product-card[data-product-id="meeting"][data-product-scope="registered"]');
   assert.equal(await meetingProduct.count(),1,'Meeting Notes must appear exactly once as a registered AppStore product.');
   assert.equal(await meetingProduct.locator('button[data-launch="meeting"]').count(),1,'Meeting Notes must expose its existing shared-window launch route.');
+  assert.match(await center.locator('.hsc-product-note').innerText(),/243 unbenannten Sollplätze/,
+    'AppStore must report all 243 currently unnamed plan slots, not a stale historical count.');
 
   const scientificButton = center.locator('.hsc-product-card[data-product-id="scientific"] button[data-launch="scientific"]');
   assert.equal(await scientificButton.count(),1,'Scientific Calc must have one canonical AppStore launch action.');
