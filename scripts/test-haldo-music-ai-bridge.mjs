@@ -224,6 +224,18 @@ try {
   assert.ok(hasSingleTrailingBackslash(lmInitLines[1] || ''), 'The Content-Type line must use exactly one shell line-continuation backslash.');
   pass('Die optionale 5Hz-LM-Installationsanleitung enthält gültige Bash-Zeilenfortsetzungen für den curl-Aufruf.');
 
+  const localMusicAdapterSource = await readFile(new URL('../js/haldo-music-ai-local.js', import.meta.url), 'utf8');
+  assert.match(localMusicAdapterSource, /cpuDitOnly:!!\(payload&&payload\.cpuDitOnly\)/);
+  assert.match(localMusicAdapterSource, /CPU-only-DiT-Modus: 5Hz-\/Sample-Modi und deren Downloads sind gesperrt/);
+  assert.match(localMusicAdapterSource, /if\(state\.cpuDitOnly\)throw new Error/);
+  pass('Local Music AI adapter carries CPU DiT-only status, explains the restricted mode and rejects direct 5Hz load actions.');
+
+  const musicStudioSource = await readFile(new URL('../HalDo/apps/music-studio-pro/music-studio-pro.js', import.meta.url), 'utf8');
+  assert.match(musicStudioSource, /cpuDitOnly/);
+  assert.match(musicStudioSource, /5Hz-\/Sample-Modi und deren Downloads sind in diesem Modus gesperrt/);
+  assert.match(musicStudioSource, /Im CPU-DiT-only-Modus deaktiviert/);
+  pass('Music Studio blendet 5Hz-LM-Ladeoptionen im CPU-DiT-only-Modus sichtbar und deaktiviert aus.');
+
   assert.throws(() => createHalDoMusicBridgeServer({
     aceStepBaseUrl: 'ftp://127.0.0.1:8001',
     allowedOrigins: ['https://haldoaios-official.github.io']
@@ -261,6 +273,44 @@ try {
   assert.equal(health.aceStep.llmModelStatus, 'ready');
   assert.equal(health.loadedLmModel, 'acestep-5Hz-lm-0.6B');
   pass('Health prüft geladenes DiT-Modell und initialisiertes 5Hz-LM; kein Schlüssel wird zurückgegeben.');
+
+  const cpuDitOnlyBridge = createHalDoMusicBridgeServer({
+    aceStepBaseUrl: aceBase,
+    aceStepApiKey: 'ace-test-key',
+    allowedOrigins: [origin],
+    env: { ...process.env, ACE_STEP_BACKEND: 'cpu' },
+    timeoutMs: 5000
+  });
+  const cpuDitOnlyBase = await listen(cpuDitOnlyBridge.server);
+  try {
+    const cpuHealthResponse = await fetch(cpuDitOnlyBase + '/health', { headers: { Origin: origin } });
+    assert.equal(cpuHealthResponse.status, 200);
+    const cpuHealth = await cpuHealthResponse.json();
+    assert.equal(cpuHealth.cpuDitOnly, true);
+    assert.equal(cpuHealth.audioReady, true);
+    assert.equal(cpuHealth.llmReady, false);
+    assert.equal(cpuHealth.llmModelStatus, 'disabled_cpu_dit_only');
+    assert.equal(cpuHealth.aceStep.llmInitialized, false);
+    assert.equal(cpuHealth.aceStep.llmReady, false);
+    assert.equal(cpuHealth.aceStep.loadedLmModel, null);
+    assert.deepEqual(cpuHealth.aceStep.availableLmModels, []);
+    assert.deepEqual(cpuHealth.availableLmModels, []);
+    assert.deepEqual(cpuHealth.supportedLmModels, []);
+    assert.equal(cpuHealth.loadedLmModel, null);
+
+    const cpuInitCount = aceInitCount;
+    const cpuLmInitResponse = await fetch(cpuDitOnlyBase + '/api/music/language-model/init', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lmModel: 'acestep-5Hz-lm-0.6B' })
+    });
+    assert.equal(cpuLmInitResponse.status, 403);
+    assert.deepEqual(await cpuLmInitResponse.json(), { ok: false, code: 'cpu_dit_only_language_model_disabled' });
+    assert.equal(aceInitCount, cpuInitCount, 'CPU DiT-only mode must never forward a 5Hz init request to ACE-Step.');
+    pass('CPU DiT-only bridge hides 5Hz models and blocks direct language-model initialization requests.');
+  } finally {
+    await cpuDitOnlyBridge.close();
+  }
 
   aceModelIsLoaded = false;
   const downloadedOnlyHealthResponse = await fetch(bridgeBase + '/health', { headers: { Origin: origin } });

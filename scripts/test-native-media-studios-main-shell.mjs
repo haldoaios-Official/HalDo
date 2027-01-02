@@ -664,6 +664,8 @@ try {
   assert.equal(await page.evaluate(()=>window.HalDoServices.musicLocal?.kind),'local-acestep-bridge');
   assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
     'AI song generation must stay disabled until a real local ACE-Step service reports ready.');
+  assert.match(await musicRoot.locator('#hdms-song-status').innerText(),/noch nicht geprüft/i,
+    'The Song Studio must explain that its configured local adapter has not been health-checked yet; it must not claim that no backend is connected.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'AI lyrics generation must stay disabled until a separate real Lyrics service reports ready.');
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_music_ai_bridge_url_v1')),null,
@@ -693,7 +695,10 @@ try {
   });
   await localMusicConnection.locator('[data-music-ai-check]').click();
   await page.waitForFunction(()=>document.querySelector('[data-music-ai-detail]')?.textContent.includes('konfigurierte Modell ist nicht in /v1/models verfügbar: acestep-v15-not-loaded'));
-  pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler.');
+  await page.waitForFunction(()=>document.querySelector('#hdms-song-status')?.textContent.includes('konfigurierte Modell ist nicht in /v1/models verfügbar: acestep-v15-not-loaded'));
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'A reachable Bridge with a missing DiT model must keep generation disabled.');
+  pass('Music Studio unterscheidet einen erreichbaren ACE-Step-Server ohne geladenes Wunschmodell von einem Verbindungsfehler und zeigt den Modellfehler direkt am Song-Generator.');
   const initialMusicDiagnostics=await musicRoot.locator('[data-music-ai-diagnostics]').textContent();
   assert.match(initialMusicDiagnostics,/HalDo Bridge:\s*Erreichbar/);
   assert.match(initialMusicDiagnostics,/ACE-Step API:\s*Erreichbar/);

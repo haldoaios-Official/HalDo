@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,36 @@ assert.ok(major >= 22, 'The Windows starter requires Node.js 22 or newer.');
 function pass(message) {
   console.log('PASS ' + message);
 }
+
+const studioLauncherSource = readFileSync(launcher, 'utf8');
+const aceStepLauncherSource = readFileSync(path.join(root, 'start-acestep-ai.bat'), 'utf8');
+const cpuApiBootstrapSource = readFileSync(path.join(root, 'tools', 'haldo-music-ai-bridge', 'haldo-acestep-cpu-dionly-api.py'), 'utf8');
+const cpuModelDownloaderSource = readFileSync(path.join(root, 'scripts', 'download-haldo-acestep-cpu-core-models.py'), 'utf8');
+assert.match(studioLauncherSource, /Backend \[cuda\/rocm\/cpu\]/);
+assert.match(aceStepLauncherSource, /ACESTEP_DEVICE=cpu/);
+assert.match(aceStepLauncherSource, /ACESTEP_LM_BACKEND=pt/);
+assert.match(aceStepLauncherSource, /ACESTEP_INIT_LLM=false/);
+assert.match(aceStepLauncherSource, /haldo-acestep-cpu-dionly-api\.py/);
+assert.match(cpuApiBootstrapSource, /MAIN_MODEL_COMPONENTS = \[/);
+assert.match(cpuApiBootstrapSource, /Qwen3-Embedding-0\.6B/);
+assert.match(cpuApiBootstrapSource, /ACESTEP_INIT_LLM.*false/);
+assert.match(cpuApiBootstrapSource, /ACESTEP_COMPILE_MODEL.*false/);
+assert.match(cpuApiBootstrapSource, /ACESTEP_NO_INIT.*false/);
+assert.match(cpuApiBootstrapSource, /No automatic download was attempted/);
+assert.ok(studioLauncherSource.indexOf('ACE_STEP_BACKEND') < studioLauncherSource.indexOf('start "ACE-Step 1.5 API"'));
+assert.ok(studioLauncherSource.indexOf('ACE_STEP_BACKEND') < studioLauncherSource.indexOf('start "HalDo Music AI Bridge"'));
+assert.match(cpuModelDownloaderSource, /allow_patterns=/);
+assert.match(cpuModelDownloaderSource, /acestep-v15-turbo\/\*/);
+assert.match(cpuModelDownloaderSource, /vae\/\*/);
+assert.match(cpuModelDownloaderSource, /Qwen3-Embedding-0\.6B\/\*/);
+assert.doesNotMatch(cpuModelDownloaderSource, /acestep-5Hz-lm-1\.7B/);
+pass('CPU starter: allow-listed DiT/VAE/text-encoder download skips the optional 1.7B LM and startup cannot auto-download missing core files.');
+assert.match(studioLauncherSource, /check-haldo-acestep-local-environment\.mjs/);
+assert.match(studioLauncherSource, /--local-start-preflight/);
+assert.match(studioLauncherSource, /--backend/);
+assert.ok(studioLauncherSource.indexOf('--local-start-preflight') < studioLauncherSource.indexOf('Starte ACE-Step mit Backend'),
+  'Local model preflight must complete before either service console is opened.');
+pass('Studio launcher: read-only local model preflight is wired before service startup.');
 
 function run(overrides) {
   return spawnSync(commandProcessor, ['/d', '/c', 'call', launcher], {
@@ -239,13 +269,20 @@ try {
   });
   assert.equal(validRocm.status, 0, validRocm.stdout + '\n' + validRocm.stderr);
 
+  const validCpu = run({
+    ACE_STEP_HOME: fakeAceHome,
+    ACE_STEP_BACKEND: 'cpu',
+    HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
+  });
+  assert.equal(validCpu.status, 0, validCpu.stdout + '\n' + validCpu.stderr);
+
   const invalidBackend = run({
     ACE_STEP_HOME: fakeAceHome,
     ACE_STEP_BACKEND: 'vulkan',
     HALDO_MUSIC_STARTER_VALIDATE_ONLY: '1'
   });
   assert.equal(invalidBackend.status, 3, invalidBackend.stdout + '\n' + invalidBackend.stderr);
-  assert.match(invalidBackend.stdout, /cuda oder rocm/);
+  assert.match(invalidBackend.stdout, /cuda, rocm oder cpu/);
 
   const missingHome = run({
     ACE_STEP_HOME: path.join(tempRoot, 'missing ACE Step'),
@@ -259,4 +296,4 @@ try {
   rmSync(tempRoot, { recursive: true, force: true });
 }
 
-console.log('PASS Windows Music AI startup: Node version, paths with spaces, CUDA, ROCm, invalid backend, missing install folder, secret-safe preflight and local readiness diagnostics.');
+console.log('PASS Windows Music AI startup: Node version, paths with spaces, CUDA, ROCm, CPU-only route, invalid backend, missing install folder, secret-safe preflight and local readiness diagnostics.');

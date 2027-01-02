@@ -52,6 +52,61 @@ Wenn ACE-Step-API-Key-Schutz aktiviert ist, ergänze `-H 'Authorization: Bearer 
 
 Die Bridge spricht nur mit der lokalen ACE-Step-Adresse. Sie gibt keine offenen LAN-Ports frei und akzeptiert Browseraufrufe nur von den explizit konfigurierten HalDo-/Entwicklungs-Origin-Adressen.
 
+### CPU-only: explizite DiT-only-Modellvorbereitung
+
+ACE-Step 1.5 unterstützt CPU-Inferenz, sie ist aber deutlich langsamer als GPU-Inferenz. HalDo verwendet für diesen Pfad ausschließlich DiT-Audio ohne 5Hz-Language-Model: ACESTEP_DEVICE=cpu, ACESTEP_LM_BACKEND=pt, ACESTEP_INIT_LLM=false und ACESTEP_COMPILE_MODEL=false. Training, LoRA und 5Hz-/Sample-Modi sind in diesem CPU-Pfad nicht freigegeben.
+
+**Warum ein eigener Download nötig ist:** Das offizielle ACE-Step-Hauptmodellpaket enthält zusätzlich zum DiT, VAE und Qwen3-Textencoder standardmäßig auch das optionale 1,7B-5Hz-Language-Model. Upstreams normale Vollständigkeitsprüfung zählt diesen LM auch dann als Bestandteil des Hauptpakets, wenn init_llm=false gesetzt ist. Ein normaler erster Start kann dadurch mehr als die für DiT-only benötigten Dateien laden.
+
+HalDo vermeidet das mit zwei getrennten, expliziten Schritten:
+
+1. scripts/download-haldo-acestep-cpu-core-models.py lädt nur den fest gepinnten öffentlichen Upstream-Stand 571cee88618ae5ef3d3fcdf79c46068ce4e2d727. Die Allow-Liste umfasst genau die Ordner acestep-v15-turbo/, vae/ und Qwen3-Embedding-0.6B/. Der optionale 1,7B-LM-Ordner wird nicht geladen.
+2. haldo-acestep-cpu-dionly-api.py prüft alle erforderlichen DiT-, VAE- und Qwen-Konfigurations-, Gewichts- und Tokenizer-Dateien, bevor es den API-Prozess startet. Fehlt eine Datei, ist leer oder entkommt der Checkpoint-Root über einen symbolischen Link, wird der Start blockiert. Die Upstream-Hauptmodellliste wird nur im laufenden Python-Prozess um den optionalen 5Hz-LM bereinigt; keine ACE-Step-Quelldatei wird verändert.
+
+#### Einmaliger, ausdrücklich ausgelöster Download
+
+Die drei offiziellen Ordner umfassen zusammen ungefähr 6,34 GB: rund 4,79 GB DiT, 337 MB VAE und 1,21 GB Qwen3-Embedding. Der zusätzliche 1,7B-5Hz-LM (rund 3,76 GB) bleibt ausgeschlossen. Die Gesamtgröße des vollständigen Upstream-Modell-Repositorys liegt bei ungefähr 10,1 GB. [DiT-Dateien](https://huggingface.co/ACE-Step/Ace-Step1.5/tree/main/acestep-v15-turbo) · [VAE-Dateien](https://huggingface.co/ACE-Step/Ace-Step1.5/tree/main/vae) · [Qwen3-Dateien](https://huggingface.co/ACE-Step/Ace-Step1.5/tree/main/Qwen3-Embedding-0.6B) · [Upstream-Repository](https://huggingface.co/ACE-Step/Ace-Step1.5/tree/main).
+
+Der Downloader wird **nicht** vom API-Starter aufgerufen. Er benötigt mindestens 8 GiB freien Festplattenspeicher und kann einen unterbrochenen Download fortsetzen. Im HalDo-Repository ausführen (Installationspfad anpassen):
+
+```cmd
+set ACE_STEP_HOME=C:\Users\PC\AI\ACE-Step-1.5
+"%ACE_STEP_HOME%\.venv\Scripts\python.exe" scripts\download-haldo-acestep-cpu-core-models.py --ace-home "%ACE_STEP_HOME%"
+```
+
+Der Download verwendet das öffentliche, MIT-lizenzierte Hugging-Face-Repository. Er verursacht keine GPU-Miete, keine kostenpflichtige API und keine Cloud-Kosten; es wird jedoch ungefähr 6,34 GB Internet-Datenvolumen verbraucht.
+
+#### Lokaler Modellstart und Speichergrenzen
+
+Nach erfolgreichem Modell-Download lädt der HalDo-CPU-Wrapper die geprüften Kernkomponenten beim API-Start, damit der Bridge-Healthcheck den tatsächlich geladenen DiT-Status erkennen kann. Er setzt ACESTEP_NO_INIT=false, aber nur nachdem alle drei Kernkomponenten lokal bestätigt wurden. Dadurch bleibt die Audio-Schaltfläche nicht in einem Zustand hängen, in dem das Modell erst beim ersten Songauftrag geladen werden müsste. Bei fehlenden Dateien endet der Start vorher; es findet kein automatischer Download statt.
+
+ACE-Step setzt beim CPU-Gerätepfad float32. Der Turbo-DiT-Checkpoint ist als BF16-Gewichtsdatei ungefähr 4,79 GB groß; der CPU-Ladevorgang kann durch FP32-Tensoren und zusätzliche Aktivierungen deutlich mehr Arbeitsspeicher benötigen. Die Dateigröße und die HalDo-RAM-Untergrenze sind deshalb kein Beweis, dass eine echte Inferenz durchläuft. Der API-Start kann bei knappem RAM scheitern oder sehr langsam sein. Erst ein erfolgreicher /health- und /v1/models-Healthcheck mit geladenem DiT schaltet die Audiofunktion frei; danach müssen ein echter MP3-Export, Dekodierung/Dauerprüfung und manuelles Anhören separat bestätigt werden.
+
+Im CPU-Modus sperrt die HalDo-Bridge direkte 5Hz-Initialisierungsaufrufe und meldet keine verfügbaren 5Hz-Modelle. Das Musikstudio deaktiviert die dazugehörigen Bedienelemente. Zusätzlich blockiert der CPU-API-Wrapper direkte 5Hz-Initialisierungen über ACE-Steps eigenes /v1/init, bevor der Upstream-Downloader aufgerufen werden kann. Eigene Lyrics und Instrumentalstücke bleiben der vorgesehene DiT-only-Pfad. Für CPU-Inferenz wird kein Remote-GPU-Anbieter vorausgesetzt oder automatisch verbunden.
+
+### Read-only-Lokaldiagnose für ACE-Step
+
+HalDo enthält einen Nur-Lese-Bericht, der die lokale ACE-Step-Installation prüft, ohne ein Modell zu laden:
+
+```bat
+node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --python "C:\AI\ACE-Step-1.5\.venv\Scripts\python.exe"
+```
+
+Optional erzeugt `--json` einen maschinenlesbaren Bericht. Geprüft werden Python-/PyTorch-Paketmetadaten, bekannte Checkpoint-Pfade und -Dateigrößen, freier RAM sowie ausschließlich `127.0.0.1:8787` und `127.0.0.1:8001`. Das Skript importiert PyTorch nicht, startet keine Dienste, lädt keine Modelle, sendet keine Songaufträge und liest oder druckt keine Provider-API-Schlüssel. Dateien mit null Byte werden nicht als Modellgewichte gezählt; ein passender Dateiname allein reicht nicht. Ein gefundener Checkpoint oder ein erreichbarer Port beweist noch keine Modellbereitschaft; dafür bleibt der Bridge-Healthcheck erforderlich.
+
+Die Vorprüfung unterscheidet jetzt das konfigurierte **DiT-Hauptmodell** vom optionalen 5Hz-Language-Model. Sie folgt `ACESTEP_CONFIG_PATH` (Standard: `acestep-v15-turbo`) und erkennt die offiziellen ACE-Step-1.5-DiT-Verzeichnisse nur dann als vorhanden, wenn darin unterstützte Gewichtsdateien liegen. Ein Ordner wie `acestep-5Hz-lm-0.6B` allein kann den DiT-Nachweis nicht erfüllen. Auch eine Datei wie `model.safetensors.index.json` ist nur ein Shard-Manifest und zählt ohne mindestens eine vorhandene Gewichtungsdatei nicht als DiT-Checkpoint. Sobald ein Shard-Manifest vorhanden ist, werden alle darin referenzierten Shard-Dateien geprüft; ein fehlender, leerer, ungültig referenzierter oder nicht lesbarer Shard blockiert den lokalen Vorabcheck. Erreicht der Verzeichnis-Scan sein Datei-/Tiefenlimit oder bleibt ein Kandidatenpfad unlesbar, gilt auch ein bereits gefundener Modellordner nicht als vollständig: Der Vorabcheck wird fail-closed blockiert, statt einen nur teilweise geprüften Ordner freizugeben. Modellgewichte und referenzierte Shards werden außerdem per kanonischem Dateipfad auf das jeweilige konfigurierte Checkpoint-Root begrenzt. Symbolische Links auf Ziele außerhalb dieses Roots werden abgewiesen; interne Blob-Ziele im Hugging-Face-Cache bleiben zulässig. Die begrenzte Prüfung liest nur Index-Metadaten, keine Gewichtsdateien. Werden mehrere konfigurierte Checkpoint-Suchpfade geprüft, darf ein vollständiger DiT-Checkpoint in einem der Pfade einen unvollständigen gleichnamigen Fund in einem anderen Pfad ersetzen. Im CPU-DiT-only-Modus wird die RAM-Untergrenze gegen die größte Datei des ausgewählten DiT-Modells geprüft; ein größeres, deaktiviertes 5Hz-Modell blockiert diesen CPU-Test nicht.
+
+Der Check bestätigt nur das Vorhandensein der ausgewählten DiT-Gewichte und eine konservative Dateigrößen-Untergrenze. Er beweist weder, dass VAE/Text-Encoder vollständig sind, noch dass das Modell bereits im Speicher liegt. Erst der anschließende ACE-Step-/Bridge-Healthcheck bestätigt ein tatsächlich geladenes DiT-Modell. Offizielle Referenzen: [ACE-Step Model Registry und Model Check](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/model_downloader.py) und [Model Settings](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/.env.example).
+
+Der offizielle ACE-Step-Pfad `ACESTEP_CHECKPOINTS_DIR` wird zusätzlich berücksichtigt. `ACESTEP_PROJECT_ROOT` wird ebenfalls ausgewertet; ohne diese Variable wird der explizit angegebene `ACE_STEP_HOME` als Projektwurzel verwendet (der ACE-Step-Windows-Starter wechselt vor dem Serverstart in diesen Ordner). Die Tilde-Schreibweise `~/...` wird wie in ACE-Steps eigener Pfadauflösung auf das Benutzerverzeichnis erweitert. Der Nur-Lese-Bericht listet jetzt jeden tatsächlich geprüften Suchpfad samt Status auf. Einen abweichenden Projekt- oder Modellordner kannst du direkt angeben:
+
+```bat
+set ACESTEP_CHECKPOINTS_DIR=D:\HalDo-Modelle
+node scripts/check-haldo-acestep-local-environment.mjs --ace-home "C:\AI\ACE-Step-1.5" --project-root "C:\AI\ACE-Step-1.5" --checkpoint-dir "%ACESTEP_CHECKPOINTS_DIR%" --json
+```
+
+Der benutzerdefinierte Modellordner wird nur gelesen; vorhandene Dateien werden weder verschoben noch verändert.
+
 ## Windows starten
 
 ACE-Step-Server (Terminal 1):
@@ -81,6 +136,13 @@ set ACE_STEP_API_KEY=DEIN_LOKALER_ACESTEP_SCHLUESSEL
 set HALDO_MUSIC_BRIDGE_PORT=8787
 start-haldo-music-ai.bat
 ```
+
+**Wichtig für CPU-DiT-only bei getrennten Terminals:** Die Bridge muss den gleichen Backend-Modus kennen, damit sie 5Hz-/Sample-Funktionen sichtbar sperrt. Vor dem Bridge-Start in Terminal 2 ebenfalls setzen:
+```bat
+set ACE_STEP_BACKEND=cpu
+start-haldo-music-ai.bat
+```
+Der Einmalstarter `start-haldo-music-studio.bat` übernimmt diese Variable automatisch an beide Kindprozesse.
 
 Beim eigenständigen Start der Bridge kannst du ebenfalls deine portable Node.js-Runtime direkt festlegen. Der Starter akzeptiert Pfade mit Leerzeichen, prüft Node.js 22 oder neuer und verwendet bei gesetztem `HALDO_NODE_EXE` genau diese Datei statt der ersten Node-Version im `PATH`:
 

@@ -115,6 +115,9 @@ function makePromptForLyrics(input) {
 
 export function createHalDoMusicBridgeServer(options = {}) {
   const env = options.env || process.env;
+  const cpuDitOnlyMode = String(env.ACE_STEP_BACKEND || '').trim().toLowerCase() === 'cpu' ||
+    (String(env.ACESTEP_DEVICE || '').trim().toLowerCase() === 'cpu' &&
+     String(env.ACESTEP_INIT_LLM || '').trim().toLowerCase() === 'false');
   const aceStepBase = normalizeBaseUrl(
     options.aceStepBaseUrl || env.ACE_STEP_API_URL || env.HALDO_ACESTEP_BASE_URL || 'http://127.0.0.1:8001',
     'ACE_STEP_API_URL'
@@ -182,10 +185,12 @@ export function createHalDoMusicBridgeServer(options = {}) {
     let loadedModels = [];
     let defaultModel = '';
     let modelListHasLoadState = false;
-    let llmReady = !!(aceStep && aceStep.llmInitialized);
-    let llmModelStatus = llmReady ? 'ready' : 'not_initialized';
+    let llmReady = !cpuDitOnlyMode && !!(aceStep && aceStep.llmInitialized);
+    let llmModelStatus = cpuDitOnlyMode
+      ? 'disabled_cpu_dit_only'
+      : llmReady ? 'ready' : 'not_initialized';
     let availableLmModels = [];
-    let loadedLmModel = aceStep ? aceStep.loadedLmModel : '';
+    let loadedLmModel = cpuDitOnlyMode ? '' : aceStep ? aceStep.loadedLmModel : '';
     if (serverHealthy) {
       try {
         const response = await fetchImpl(aceStepBase + '/v1/models', {
@@ -230,17 +235,19 @@ export function createHalDoMusicBridgeServer(options = {}) {
               modelStatus = 'model_load_state_unavailable';
             }
 
-            const lmModels = Array.isArray(detail.lm_models) ? detail.lm_models : [];
-            availableLmModels = lmModels.map(item => typeof item === 'string'
-              ? safeString(item, 120)
-              : safeString(item && (item.name || item.id), 120)).filter(Boolean);
-            const loadedLmModels = lmModels.filter(item => item && typeof item === 'object' && item.is_loaded === true)
-              .map(item => safeString(item.name || item.id, 120)).filter(Boolean);
-            loadedLmModel = safeString(detail.loaded_lm_model, 120) || loadedLmModel ||
-              loadedLmModels[0] || '';
-            llmReady = detail.llm_initialized === true || !!(aceStep && aceStep.llmInitialized);
-            if (loadedLmModels.length && !loadedLmModel) loadedLmModel = loadedLmModels[0];
-            llmModelStatus = llmReady ? 'ready' : availableLmModels.length ? 'not_initialized' : 'no_lm_model_available';
+            if (!cpuDitOnlyMode) {
+              const lmModels = Array.isArray(detail.lm_models) ? detail.lm_models : [];
+              availableLmModels = lmModels.map(item => typeof item === 'string'
+                ? safeString(item, 120)
+                : safeString(item && (item.name || item.id), 120)).filter(Boolean);
+              const loadedLmModels = lmModels.filter(item => item && typeof item === 'object' && item.is_loaded === true)
+                .map(item => safeString(item.name || item.id, 120)).filter(Boolean);
+              loadedLmModel = safeString(detail.loaded_lm_model, 120) || loadedLmModel ||
+                loadedLmModels[0] || '';
+              llmReady = detail.llm_initialized === true || !!(aceStep && aceStep.llmInitialized);
+              if (loadedLmModels.length && !loadedLmModel) loadedLmModel = loadedLmModels[0];
+              llmModelStatus = llmReady ? 'ready' : availableLmModels.length ? 'not_initialized' : 'no_lm_model_available';
+            }
           }
         }
       } catch {}
@@ -252,6 +259,7 @@ export function createHalDoMusicBridgeServer(options = {}) {
       aceStep.defaultModel = defaultModel || null;
       aceStep.llmModelStatus = llmModelStatus;
       aceStep.availableLmModels = availableLmModels.slice(0, 20);
+      aceStep.llmInitialized = llmReady;
       aceStep.llmReady = llmReady;
       aceStep.loadedLmModel = loadedLmModel || null;
     }
@@ -290,8 +298,9 @@ export function createHalDoMusicBridgeServer(options = {}) {
       audioReady,
       llmReady,
       llmModelStatus,
+      cpuDitOnly: cpuDitOnlyMode,
       availableLmModels: availableLmModels.slice(0, 20),
-      supportedLmModels: SUPPORTED_LM_MODELS.slice(),
+      supportedLmModels: cpuDitOnlyMode ? [] : SUPPORTED_LM_MODELS.slice(),
       loadedLmModel: loadedLmModel || null,
       lyricsReady,
       lyricsConfigured,
@@ -306,6 +315,9 @@ export function createHalDoMusicBridgeServer(options = {}) {
 
 
   async function initializeLanguageModel(input, signal) {
+    if (cpuDitOnlyMode) {
+      throw Object.assign(new Error('cpu_dit_only_language_model_disabled'), { status: 403 });
+    }
     const requestedModel = safeString(input && input.lmModel, 120);
     if (!/^acestep-5Hz-lm-[A-Za-z0-9._-]{1,80}$/.test(requestedModel)) {
       throw Object.assign(new Error('invalid_lm_model_name'), { status: 400 });
