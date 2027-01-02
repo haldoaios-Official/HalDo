@@ -674,7 +674,8 @@
           var links = activityNode('div', 'hdw-activity-links');
           activityLink(links, pr.html_url, 'Pull Request öffnen');
           var matchingRuns = runs.filter(function(run) {
-            return run && pr.head && run.head_sha && run.head_sha === pr.head.sha;
+            return run && pr.head && run.head_sha && run.head_sha === pr.head.sha &&
+              (!run.event || run.event === 'pull_request');
           });
           var ok = matchingRuns.filter(function(run) {
             return run.status === 'completed' && run.conclusion === 'success';
@@ -713,9 +714,9 @@
           badges.appendChild(activityNode('span',
             'hdw-activity-badge ' + (pr.draft ? 'warn' : 'ok'),
             pr.draft ? 'Draft' : 'Zur Review'));
-          badges.appendChild(activityNode('span',
-            'hdw-activity-badge ' + (failed ? 'bad' : (pending ? 'warn' : (ok ? 'ok' : ''))),
-            failed ? 'CI-Fehler' : (pending ? 'CI läuft' : (ok ? 'Erfasste CI grün' : 'CI unbekannt'))));
+          var ciBadgeClass = failed ? 'bad' : (pending || other ? 'warn' : (ok ? 'ok' : ''));
+          var ciBadgeLabel = failed ? 'CI-Fehler' : (pending ? 'CI läuft' : (other ? 'CI unvollständig' : (ok ? 'Erfasste CI grün' : 'CI unbekannt')));
+          badges.appendChild(activityNode('span', 'hdw-activity-badge ' + ciBadgeClass, ciBadgeLabel));
           row.appendChild(badges);
           pullList.appendChild(row);
         });
