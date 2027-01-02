@@ -71,7 +71,7 @@ assert.deepEqual([...resolvedModuleIds], ['meeting'], 'Meeting Notes must be rec
 assert.deepEqual([...consolidatedDeveloperIds].sort(), ['code-editor','debugger','devtools','terminal'],
   'Former developer entries remain traceable but are consolidated under the canonical devtools Workbench.');
 const allRecords = triage.records;
-assert.equal(allRecords.length, 38, 'The active and consolidated A-Z evidence set must retain 34 unresolved IDs and four Workbench subtools.');
+assert.equal(allRecords.length, 38, 'The triage evidence must retain 33 unresolved IDs, one resolved canonical module and four Workbench subtools.');
 const records = allRecords.filter((record) => !consolidatedDeveloperIds.has(record.id) && !resolvedModuleIds.has(record.id));
 assert.equal(records.length, 33, 'Exactly 33 unresolved A-Z IDs must retain active triage records.');
 const ids = records.map((record) => record.id);
