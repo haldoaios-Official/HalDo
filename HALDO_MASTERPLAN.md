@@ -7,26 +7,26 @@
 **Hauptdatei:** `index.html`  
 **Dokumentstatus:** Arbeitsplan und Bestandsinventar; kein Versprechen, dass jede aufgeführte Moduldatei bereits eine vollständig fertige App ist.
 **Letzte vollständige System-Gesamtprüfung:** 21.12.2026 – [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht bleibt die letzte vollständige A–Z-Systemprüfung und ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
-**Aktueller Main-/A–Z-Abgleich:** 29.12.2026 – Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409. Der Kandidatenbranch `chore/consolidate-legacy-backup-alias-20261229` bereinigt den doppelten Backup-Planplatz; bis zum Merge bleibt `main` unverändert.
+**Aktueller Main-/A–Z-Abgleich:** 02.01.2027 – verifizierter Hauptzweig `1662a67c04af95e5a8d151b3a0d07e1112acb819` (index.html-Blob `a4f839ba5853bd1b3778de2c5b31c23ce01881a5`). PR #433 hat die Alias-Konsolidierung `stats2` → `stats` und `workout` → `fitness` samt AppBrowser-Bereinigung in `main` integriert. Der aktuelle Snapshot umfasst 98 Runtime-Apps, 132 eindeutige A–Z-Zuordnungen, 34 offene benannte Plan-IDs und 243 unbenannte Sollplätze; diese Zahlen sind kein Reifegrad.
 
-### Aktueller Konsolidierungs-Prüfstand – 01.01.2027 (PR #433, nicht in main)
+### Aktueller Main-/A–Z-Checkpoint – 02.01.2027 (PR #433 integriert)
 
-**Exakt geprüfte Basis:** `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9`  
-**Prüfbranch:** `fix/consolidate-stats-workout-aliases-20270101` · gemeinsamer main-basierter Draft PR #433.
+**Verifizierter Main-Commit:** `1662a67c04af95e5a8d151b3a0d07e1112acb819`. PR #433 wurde mit Merge-Commit `04ee12073be3e5dd4750439a9d803b70bf43c144` integriert; die nachfolgenden PRs #435 (Developer Workbench) und #430 (CPU-only Musik-KI-Vorprüfung) sind ebenfalls in diesem Main-Stand enthalten.
 
 - **Runtime-Registry:** 70 Basis-IDs + 28 dynamische IDs = **98 eindeutige Apps**.
 - **A–Z:** 26 Kategorien; 117 statische IDs + 14 modulverwaltete + 1 systemverwaltete Zuordnung = **132 eindeutige A–Z-IDs**.
 - **Offene Planung:** 34 benannte Kategorie-IDs ohne eigenen Registry-Eintrag und **243 unbenannte Sollplätze** bei 375 geplanten Plätzen.
-- **Daten-/Startweg-Konsolidierung:** `stats2` → `stats` und `workout` → `fitness`. Die alten Dispatcher-Routen bleiben für Rückwärtskompatibilität erhalten; die doppelten Registry-Kacheln und A–Z-Platzierungen entfallen. Kein Statistik-/Fitness-Handler und keine lokalen Nutzerdaten werden gelöscht.
-- **AppBrowser:** Der geprüfte Cleanup verankert eine einzige zentrale Browser-/Registry-Implementierung; der veraltete Doppelpfad wird nicht weitergeführt.
-- **Abnahmegrenze:** 0 vollständig freigegebene Apps, 11 teilweise browsergeprüfte Apps und 87 App-Abnahmen im aktuellen Kandidatenbestand offen. Alle neun Pflichtgates je teilweise geprüfter App bleiben offen. 98 Registry-Einträge sind ausdrücklich keine Fertigstellungsquote.
+- **Kanonische Identitäten:** `stats2` bleibt Rückwärtsroute auf `stats`; `workout` bleibt Rückwärtsroute auf `fitness`. Die doppelten Registry-Kacheln und A–Z-Platzierungen wurden entfernt; die alten Dispatcher-Routen bleiben erhalten.
+- **AppBrowser:** Die AppBrowser-Bereinigung aus PR #433 hält einen zentralen Browser-/Registry-Pfad; es wird kein zweiter Window-/Registry-Stack eingeführt.
+- **Aktuelle CI-Nachweise auf Main `1662a67`:** App Inventory 103/103 Schritte, Media Studios 28/28, Windows NVDA 13/13, Shared Control 10/10 und Visual Assets 8/8 erfolgreich. Der Pages-Build samt Deployment ist erfolgreich abgeschlossen.
+- **Abnahmegrenze:** Ein erfolgreicher Registry-/Launcher-Test ist keine vollständige Funktionsfreigabe. Die neun App-Abnahmekriterien, Datenschutz-/Sicherheitsprüfung und fachliche Einzeltests bleiben je App verbindlich.
+- **Musik-KI:** Der CPU-only-Start und die lokale Modellvorprüfung sind integriert. Es gibt keinen automatischen Modell-Download; reale Modellinferenz und Hörprüfung bleiben gesondert nachzuweisen. Es wurde kein kostenpflichtiger GPU-Dienst aktiviert.
 
-Dieser Kandidatenstand ist **nicht** der veröffentlichte Main-Stand. PR #433 bündelt die AppBrowser-Bereinigung und die Alias-Konsolidierung gegen `main`; die früheren Drafts #431 und #432 sind geschlossen und nicht gemergt. Erst nach vollständiger grüner CI darf ein Integrationsschritt erfolgen.
-
+Diese Zahlen beschreiben ausschließlich den aktuellen Registry-/Planungsbestand, keine Fertigstellungsquote. Historische Prüfstände und Kandidatenwerte bleiben in den nachfolgenden datierten Abschnitten als Verlauf erhalten.
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
-### Aktueller Arbeitscheckpoint – 29.12.2026
+### Historischer Arbeitscheckpoint – 29.12.2026
 
 **Verifizierte Main-Basis:** `ee7c6d605113968534e10f698919ef219bd781f4` nach den gemergten PRs #408 und #409. Der folgende A–Z-Schritt ist ein eigener Kandidat und wird erst nach seinen Tests in `main` übernommen.
 

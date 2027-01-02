@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2027-01-01",
+  "lastUpdated": "2027-01-02",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -12,12 +12,12 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9",
-    "indexBlobSha": "53f8e8f45a8697c11c575e6f38dcb86bba6af2ad",
+    "commit": "1662a67c04af95e5a8d151b3a0d07e1112acb819",
+    "indexBlobSha": "a4f839ba5853bd1b3778de2c5b31c23ce01881a5",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "e433438f2d892589b4591eba3691cb46e3ccf629"
+        "blobSha": "42dade90b67ecbc5cf50dc8e90a465eff1dc59cb"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
@@ -33,11 +33,11 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "271e258df4fdf0351167cec375bcaaf53c4bb772"
+        "blobSha": "2d6ee92660e3c8d2722dbf67f6cbe814c8e5cece"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "03855425b0c928403aeb539212d0b0f41f45d0e4"
+        "blobSha": "8cce5dd7cd87f15d9f1eeec0e2746a191bbfbe59"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
@@ -57,11 +57,9 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "4890b81acc8fda5a67ee28a43f581bd965999876"
+        "blobSha": "9eca9b43de689b930eb57e87c5b1c993361a8055"
       }
-    },
-    "candidateBranch": "fix/consolidate-stats-workout-aliases-20270101",
-    "baseCommit": "a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9"
+    }
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
@@ -1781,7 +1779,7 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 100 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 100 vollständig freigegebenen Apps."
+    "note": "Die 98 Runtime-Apps bestehen aus 70 Basis-Registry-Einträgen und 28 dynamisch registrierten IDs. Das ist keine Liste von 98 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2598,7 +2596,7 @@
       ]
     }
   ],
-  "candidateNotes": "01.01.2027: Der Alias-Konsolidierungskandidat entfernt die doppelten Runtime-Produkte stats2 → stats und workout → fitness. Beide bestehenden Funktionen und Legacy-Dispatcher-Routen bleiben erhalten; nur die parallelen Registry-Kacheln und A–Z-Platzierungen werden entfernt. Kandidatenstand: 70 Basis-IDs + 28 dynamische IDs = 98 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = 132 eindeutige A–Z-Zuordnungen; 34 offene Plan-IDs und 243 unbenannte Sollplätze. Dies ist ein Prüfbranch, kein Main- oder Freigabestatus.",
+  "candidateNotes": "02.01.2027: PR #433 wurde in main integriert und konsolidiert die doppelten Runtime-Produkte stats2 → stats und workout → fitness. Beide bestehenden Funktionen und Legacy-Dispatcher-Routen bleiben erhalten; nur die parallelen Registry-Kacheln und A–Z-Platzierungen wurden entfernt. Verifizierter Main-Stand 1662a67c04af95e5a8d151b3a0d07e1112acb819: 70 Basis-IDs + 28 dynamische IDs = 98 Registry-Apps; 117 statische + 14 modulverwaltete + 1 systemverwaltete Zuordnung = 132 eindeutige A–Z-Zuordnungen; 34 offene Plan-IDs und 243 unbenannte Sollplätze. Das ist ein Main-Inventar, keine App-Fertigstellungs- oder Freigabeaussage.",
   "resolvedAliases": [
     {
       "id": "stats2",

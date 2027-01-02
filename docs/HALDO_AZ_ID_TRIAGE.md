@@ -1,40 +1,40 @@
 # HalDo A–Z – offene Prüfungen und konsolidierte Entwicklerwerkzeuge
 
-Prüfstand: 01.01.2027 · gestapelter Alias-Konsolidierungskandidat  
-Geprüfte Basis: `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9` · Prüfbranch `fix/consolidate-stats-workout-aliases-20270101`  
+Prüfstand: 02.01.2027 · verifizierter Main-Stand  
+Geprüfte Basis: `main` · `1662a67c04af95e5a8d151b3a0d07e1112acb819` · `index.html`-Blob `a4f839ba5853bd1b3778de2c5b31c23ce01881a5`  
 Quelldateien: `index.html` und `HalDo/apps/developer-workbench/haldo-developer-workbench.js`  
 Quellprüfung: **41/41 dokumentierte Quellmarker** bestätigt; zusätzlich sind die Kompatibilitätsrouten `stats2` → `stats` und `workout` → `fitness` eindeutig belegt.  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-## Kandidatenabgleich – 01.01.2027 (nicht in main)
+## In main integrierte Alias-Konsolidierung – PR #433 (02.01.2027)
 
-Die beiden doppelten Produktidentitäten werden im Prüfbranch `fix/consolidate-stats-workout-aliases-20270101` zusammengeführt: `stats2` → `stats` und `workout` → `fitness`. Beide alten IDs riefen jeweils denselben kanonischen Funktionsbaustein auf. Nur die parallelen Registry-Kacheln und A–Z-Platzierungen entfallen; die alten Dispatcher-Routen bleiben erhalten.
+Die beiden doppelten Produktidentitäten wurden mit PR #433 (Merge-Commit `04ee12073be3e5dd4750439a9d803b70bf43c144`) in `main` zusammengeführt: `stats2` → `stats` und `workout` → `fitness`. Beide alten IDs riefen jeweils denselben kanonischen Funktionsbaustein auf. Nur die parallelen Registry-Kacheln und A–Z-Platzierungen wurden entfernt; die alten Dispatcher-Routen bleiben für Rückwärtskompatibilität erhalten.
 
 - **Registry:** 70 Basis-IDs + 28 dynamische IDs = 98 eindeutige Runtime-Apps.
 - **A–Z:** 117 eindeutige konfigurierte IDs; 15 eindeutige Laufzeit-Zuordnungen ergänzen die statische Liste, insgesamt 132 eindeutige Kategorie-IDs.
 - **Offene Planung:** 34 benannte IDs ohne Runtime-Registry und 243 unbenannte Sollplätze bei 375 geplanten Plätzen.
-- **Laufzeit-Soll im Kandidaten:** 98 Platzierungen, 98 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
+- **Laufzeit-Soll in main:** 98 Platzierungen, 98 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
 - **Kompatibilitätsrouten:** `stats2` → `stats` in `index.html:14653`; `workout` → `fitness` in `index.html:14655`.
 
-Diese Zahlen sind ein Kandidaten-Inventar, keine Freigabe der Apps. Die historische 75er-Wunschliste bleibt erhalten; die beiden Namen werden dort als zusammengeführte Alias-Wünsche verstanden.
+Diese Zahlen beschreiben den verifizierten Main-Inventarstand, keine Freigabe der Apps. Die historische 75er-Wunschliste bleibt erhalten; die beiden Namen werden dort als zusammengeführte Alias-Wünsche verstanden.
 
 
-**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 100 Platzierungen, 100 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die 14 Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T., Security Camera AI, DataVault sowie Anwälte, Gesetze und Logo & Patent ergänzen die 119 statischen IDs; zusätzlich kommt der System-Center-Eintrag hinzu. Damit ergeben sich 15 eindeutige Laufzeit-Zuordnungen und 134 eindeutige A–Z-IDs; 34 davon sind bewusst noch nicht als eigenständige Registry-Apps registriert.
+**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 98 Platzierungen, 98 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die 14 Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T., Security Camera AI, DataVault sowie Anwälte, Gesetze und Logo & Patent ergänzen die 117 statischen IDs; zusätzlich kommt der System-Center-Eintrag hinzu. Damit ergeben sich 15 eindeutige Laufzeit-Zuordnungen und 132 eindeutige A–Z-IDs; 34 davon sind bewusst noch nicht als eigenständige Registry-Apps registriert.
 
 Die 34 offenen IDs unten stehen weiterhin in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. Zusätzlich bleiben vier frühere Entwickler-Triage-Datensätze erhalten, sind aber jetzt unter der kanonischen Workbench-ID `devtools` zusammengeführt: `code-editor`, `terminal`, `debugger` und der alte `devtools`-Launcher. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle erhält 38 technische Datensätze: 34 weiterhin offene Kategorie-IDs und vier ausdrücklich als konsolidiert markierte Entwickler-Werkzeuge. Ein ehemaliger Backup-Planplatz wird separat als gelöster Alias `backup` → `backup-recovery` dokumentiert. Sie ist keine vollständige Browser-/Funktionsabnahme aller Einträge.
 
-**Aktueller A–Z-Quellstand:** Die Haupt-Shell enthält 72 Basis-IDs und 28 dynamische Registry-IDs (100 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 119 eindeutige statische IDs; 15 weitere IDs kommen über genau eine Modul-Erweiterung hinzu. Damit gibt es 134 eindeutige konfigurierte A–Z-IDs, davon 34 ohne eigenen Registry-Eintrag. Die vier ehemaligen Entwickler-Triage-IDs `code-editor`, `terminal`, `debugger` und `devtools` sind als zusammengeführte Unterwerkzeuge markiert; `api-tester` bleibt als bestehender Handler/Kompatibilitätsroute verfügbar, wird aber nicht mehr als eigene Registry-App geführt. Der Chromium-Vertrag bestätigt 100 Laufzeit-Platzierungen für 100 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft die aktuellen Zählwerte und jede dokumentierte Quellzeile gegen ihren eindeutigen Marker.
+**Aktueller A–Z-Quellstand:** Die Haupt-Shell enthält 70 Basis-IDs und 28 dynamische Registry-IDs (98 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 117 eindeutige statische IDs; 15 weitere IDs kommen über genau eine Modul-Erweiterung hinzu. Damit gibt es 132 eindeutige konfigurierte A–Z-IDs, davon 34 ohne eigenen Registry-Eintrag. Die vier ehemaligen Entwickler-Triage-IDs `code-editor`, `terminal`, `debugger` und `devtools` sind als zusammengeführte Unterwerkzeuge markiert; `api-tester` bleibt als bestehender Handler/Kompatibilitätsroute verfügbar, wird aber nicht mehr als eigene Registry-App geführt. Der Chromium-Vertrag bestätigt 98 Laufzeit-Platzierungen für 98 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft die aktuellen Zählwerte und jede dokumentierte Quellzeile gegen ihren eindeutigen Marker.
 
 
-**Aktuelle Kennzahlen nach Workbench-Konsolidierung:** Die 26 Kategorien enthalten 119 eindeutige konfigurierte IDs. Davon fehlen 34 IDs in der Live-Registry; 15 Registry-IDs werden über ihre Module dynamisch genau einer Kategorie zugeordnet. Die vier ehemaligen Entwickler-Einträge sind nicht mehr offene Einzel-Apps, sondern über die eine Registry-ID `devtools` erreichbar.
+**Aktuelle Kennzahlen nach Workbench- und Alias-Konsolidierung:** Die 26 Kategorien enthalten 117 eindeutige konfigurierte IDs. Davon fehlen 34 IDs in der Live-Registry; 15 Registry-IDs werden über ihre Module dynamisch genau einer Kategorie zugeordnet. Die vier ehemaligen Entwickler-Einträge sind nicht mehr offene Einzel-Apps, sondern über die eine Registry-ID `devtools` erreichbar.
 
-**Gelöster Legacy-Altfall (29.12.2026):** `backup` besitzt keinen eigenen Registry-Eintrag und bleibt nicht als zweiter A–Z-Planplatz bestehen. Die vorhandene App `backup-recovery` ist die kanonische Backup-Anwendung. Die frühere `backup.js` wurde im Kandidaten nach vollständiger Referenzprüfung entfernt; der zentrale Dispatcher erhält `backup` als Rückwärtsroute auf `BackupRecovery`. Bestehende lokale Speicher- und Backup-Daten werden durch diese Quellcodebereinigung nicht gelöscht.
+**Gelöster Legacy-Altfall (29.12.2026):** `backup` besitzt keinen eigenen Registry-Eintrag und bleibt nicht als zweiter A–Z-Planplatz bestehen. Die vorhandene App `backup-recovery` ist die kanonische Backup-Anwendung. Die frühere `backup.js` wurde nach vollständiger Referenzprüfung aus `main` entfernt; der zentrale Dispatcher erhält `backup` als Rückwärtsroute auf `BackupRecovery`. Bestehende lokale Speicher- und Backup-Daten werden durch diese Quellcodebereinigung nicht gelöscht.
 
-**Weitere Alias-Konsolidierung (01.01.2027):** `stats2` wird als kompatible Rückwärtsroute auf `stats` (`H.Stats.open()`) geführt; `workout` wird auf `fitness` (`H.Fitness.open()`) geführt. Beide alten Registry-IDs hatten keinen eigenständigen Funktionskern und erzeugten doppelte AppStore-/A–Z-Einträge. Die ursprünglichen Wünsche bleiben in der historischen 75er-Kernliste erhalten; es werden keine Handler, Fitness-Daten oder Statistik-Daten gelöscht.
+**In main integrierte Alias-Konsolidierung (PR #433, 02.01.2027):** `stats2` bleibt als kompatible Rückwärtsroute auf `stats` (`H.Stats.open()`) erhalten; `workout` bleibt auf `fitness` (`H.Fitness.open()`) geroutet. Beide alten Registry-IDs hatten keinen eigenständigen Funktionskern und erzeugten doppelte AppStore-/A–Z-Einträge; die doppelten Einträge sind in PR #433 aus `main` entfernt worden. Die ursprünglichen Wünsche bleiben in der historischen 75er-Kernliste erhalten; es wurden keine Handler, Fitness-Daten oder Statistik-Daten gelöscht.
 
 - `stats2` → `stats`: Kompatibilitätsroute in `index.html:14653`; keine eigene Registry-ID oder A–Z-Platzierung.
 - `workout` → `fitness`: Kompatibilitätsroute in `index.html:14655`; keine eigene Registry-ID oder A–Z-Platzierung.
@@ -96,7 +96,7 @@ Die Funktion bleibt ein direkter Browser-HTTP-Client; CORS-/Browsergrenzen bleib
 - **Sicherheit und KI-Identität:** Der Code-Editor führt Code in einem separaten Web Worker aus und verändert nicht das globale `console.log`; Worker-Code hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff. Netzwerk- und IndexedDB-APIs können weiterhin verfügbar sein; bis diese Zugriffe begrenzt oder per Berechtigung freigegeben sind, ist der Editor keine vollständige Sandbox für nicht vertrauenswürdigen Code. Der Chat ist aktuell ein regelbasierter Schlüsselwort-Prototyp und kein nachgewiesener KI-Backenddienst. Der API-Tester besitzt inzwischen geprüfte URL-/Request-Grenzen, bleibt aber ein Browser-Client ohne Backend-Proxy. Der Debugger kann HalDo-Speicherschlüssel löschen.
 - **Nur Links statt App-Funktion:** Job-Suche, Podcasts, Radio, Mediathek, Streaming, Cloud, Downloads, Social und News sind derzeit überwiegend Verzeichnisse externer Seiten. Das ist als Linkhub zulässig, aber nicht als integrierter Dienst zu zählen.
 - **Generische Hüllen:** Meeting-Notizen, Abwesenheit, Playlists und Karaoke verwenden allgemeine Text-/Listen-Factorys. Die fachlichen Datenmodelle bzw. Hauptabläufe fehlen.
-- **Erledigte doppelte Produktidentität:** `backup` wird nur noch als Kompatibilitätsroute auf `backup-recovery` geführt. Die nicht geladene und unreferenzierte `backup.js`-Altdatei ist im Kandidaten entfernt; es gibt keine zweite Backup-Registry-ID.
+- **Erledigte doppelte Produktidentität:** `backup` wird nur noch als Kompatibilitätsroute auf `backup-recovery` geführt. Die nicht geladene und unreferenzierte `backup.js`-Altdatei ist aus `main` entfernt; es gibt keine zweite Backup-Registry-ID.
 
 ## Umsetzung in Reihenfolge
 
