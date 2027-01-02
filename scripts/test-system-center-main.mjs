@@ -191,7 +191,7 @@ try {
     appStore:'function',
     appStoreAlias:'function',
     registryName:'HalDo AppStore Pro Max Professional',
-    registryDescription:expect.stringMatching(/99 Runtime-Apps/)
+    registryDescription:'26 Kategorien · 375 Sollplätze · 99 Runtime-Apps · geprüfte Startwege und transparente Planung'
   });
   assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
     'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
