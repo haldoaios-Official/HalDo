@@ -9,7 +9,7 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 - **Registry:** 70 Basis-IDs + 29 dynamische IDs = **99 eindeutige Runtime-Apps**.
 - **A–Z:** 117 eindeutige konfigurierte IDs; 15 eindeutige Laufzeit-Zuordnungen ergänzen die statische Liste, insgesamt **132 eindeutige Kategorie-IDs**.
-- **Offene Planung:** **33 IDs** in der Live-Registry weiterhin nicht registriert; zusätzlich bleiben **243 unbenannte Sollplätze** bei 375 geplanten Plätzen.
+- **Offene Planung:** 33 IDs in der Live-Registry weiterhin nicht registriert; zusätzlich bleiben 243 unbenannte Sollplätze bei 375 geplanten Plätzen.
 - **Laufzeit-Soll im Kandidaten:** **99 Platzierungen, 99 eindeutige Registry-Apps**, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
 - **15 Registry-IDs** erhalten genau eine modul-/systemeigene A–Z-Zuordnung; Meeting bleibt als statische E-Kategorie-ID eingetragen und wird nicht doppelt zugeordnet.
 - **Meeting Notes:** Der frühere generische Text-Handler wird durch `HalDo/apps/work/haldo-meeting-notes.js:159` ersetzt. Der neue Arbeitsbereich verwendet dieselbe Registry-ID `meeting`, den bestehenden Speicher `meetings_v1` und das gemeinsame HalDo-Fenstersystem. Alte `body`-Notizen erscheinen weiterhin als Agenda. Neue Felder sind Datum/Zeit, Ort, Teilnehmer, Agenda, Beschlüsse, Aufgaben, Status und Nachverfolgung; Einzel-TXT- und Gesamt-JSON-Export sind vorgesehen.
