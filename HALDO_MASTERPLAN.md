@@ -9,7 +9,22 @@
 **Letzte vollständige System-Gesamtprüfung:** 21.12.2026 – [docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md](./docs/HALDO_SYSTEM_AUDIT_MASTERPLAN_2026-12-21.md). Der Bericht bleibt die letzte vollständige A–Z-Systemprüfung und ist direkt in HalDo Entwickler Pro Max (devtools) lesbar.
 **Aktueller Main-/A–Z-Abgleich:** 29.12.2026 – Main-Basis `ee7c6d605113968534e10f698919ef219bd781f4` nach PR #409. Der Kandidatenbranch `chore/consolidate-legacy-backup-alias-20261229` bereinigt den doppelten Backup-Planplatz; bis zum Merge bleibt `main` unverändert.
 
-### Aktueller Konsolidierungs-Prüfstand – 01.01.2027 (PR #433, nicht in main)
+### Aktueller Kandidatenstand – 02.01.2027 (PR #437, noch nicht in main)
+
+**Geprüfte Basis:** `main` · `1662a67c04af95e5a8d151b3a0d07e1112acb819`  
+**Arbeitsbranch:** `feat/meeting-notes-workspace-20270102` · Draft PR #437.
+
+- **Runtime-Registry:** 70 Basis-IDs + 29 dynamische IDs = **99 eindeutige Apps**.
+- **A–Z:** 26 Kategorien und **132 eindeutige A–Z-Zuordnungen**.
+- **Offene Planung:** **33 benannte IDs** ohne eigenen Runtime-Registry-Eintrag sowie **243 unbenannte Sollplätze** bei 375 geplanten Plätzen.
+- **Meeting Notes:** Das vorhandene `meeting`-Planungsziel in Kategorie E ist jetzt mit einem strukturierten Arbeitsbereich belegt. Es entsteht keine zweite Meeting-ID und kein zusätzlicher Sollplatz.
+- **Laufzeit-Soll im Kandidaten:** **99 Platzierungen für 99 eindeutige Registry-Apps**, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie.
+- **Browser-Inventarprüfung:** Der Registry-Launcher-Audit hat alle 99 Apps auf Desktop und Mobil geöffnet; 0 Launch-Ausnahmen, 0 Startfehler, 0 fehlende Menüs und 0 Seitenfehler. Das ist ein technischer Startnachweis, keine vollständige Funktionsabnahme.
+- **Freigabegrenze:** Meeting bleibt fachlich `unverified`, bis die app-spezifischen Acceptance-Gates und unabhängige Review vorliegen. PR #437 bleibt Draft; `main` und GitHub Pages sind durch diesen Kandidaten nicht verändert.
+
+Diese Werte sind der Kandidatenstand zu PR #437 und keine Fertigstellungsquote. Historische Zahlen darunter bleiben als datierte Prüfsnapshots erhalten.
+
+### Historischer Konsolidierungs-Prüfstand – 01.01.2027 (PR #433, vor Meeting Notes; nicht in main)
 
 **Exakt geprüfte Basis:** `main` · `a6e776eb6b0b5967bb2d20a29e2f481f24ba58d9`  
 **Prüfbranch:** `fix/consolidate-stats-workout-aliases-20270101` · gemeinsamer main-basierter Draft PR #433.
