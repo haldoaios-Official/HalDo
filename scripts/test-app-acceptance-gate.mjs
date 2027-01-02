@@ -489,7 +489,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 11);
-assert.equal(registryIds.length - partial, 87);
+assert.equal(registryIds.length - partial, 88, 'The newly registered Meeting Notes app remains unverified until its nine individual gates are proven.');
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
