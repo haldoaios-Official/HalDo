@@ -77,6 +77,7 @@ try{
   },malicious);
   let root=await openMeeting();
   assert.equal(await root.locator('[data-meeting-select]').count(),2);
+  await root.locator('[data-meeting-select]').filter({hasText:'Altes Meeting'}).click();
   assert.match(await root.locator('[data-field="agenda"]').inputValue(),/Legacy-Notiz bleibt erhalten/);
   assert.equal(await root.locator('img').count(),0);
   assert.equal(await page.evaluate(()=>window.hmnXss),false);
