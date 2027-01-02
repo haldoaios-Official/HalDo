@@ -145,7 +145,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'devtools', 'fitness', 'trip', 'packing', 'anwaelte-pro', 'data-vault', 'gesetze-pro', 'logo-patent-pro'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'devtools', 'fitness', 'trip', 'packing', 'anwaelte-pro', 'data-vault', 'gesetze-pro', 'logo-patent-pro', 'meeting'
 ];
 assert.doesNotMatch(html, /additions\.push\(\{id:'api-tester'/,
   'The API Tester must be a Workbench subtool, not a second live Registry app.');
