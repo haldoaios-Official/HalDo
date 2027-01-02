@@ -1404,14 +1404,14 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 47017
+      "size": 62385
     },
     {
       "path": "HalDo/apps/developer-workbench/README.md",
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2378
+      "size": 3750
     },
     {
       "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
@@ -6731,7 +6731,7 @@
       "type": "Browser-Test",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 17570
+      "size": 23131
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
