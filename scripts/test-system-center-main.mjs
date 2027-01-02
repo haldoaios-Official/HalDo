@@ -184,12 +184,14 @@ try {
   const appStoreRegistration = await page.evaluate(() => ({
     appStore:typeof window.HalDo.AppStore?.open,
     appStoreAlias:typeof window.HalDo['app-store']?.open,
-    registryName:(window.HalDo.Registry.featured.find((entry) => entry.id === 'app-registry') || {}).n
+    registryName:(window.HalDo.Registry.featured.find((entry) => entry.id === 'app-registry') || {}).n,
+    registryDescription:(window.HalDo.Registry.featured.find((entry) => entry.id === 'app-registry') || {}).desc
   }));
   assert.deepEqual(appStoreRegistration, {
     appStore:'function',
     appStoreAlias:'function',
-    registryName:'HalDo AppStore Pro Max Professional'
+    registryName:'HalDo AppStore Pro Max Professional',
+    registryDescription:expect.stringMatching(/99 Runtime-Apps/)
   });
   assert.equal(await center.locator('.hsc-tabs [data-tab="catalog"][aria-current="page"]').count(),1,
     'System Center launched after the AppStore route must preserve the selected canonical catalog tab.');
