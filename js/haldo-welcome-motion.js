@@ -526,6 +526,60 @@
         #${OVERLAY_ID} .h168-presence-led,
         #${OVERLAY_ID} .h161-stage .h164-emblem{animation:none!important}
       }
+
+      /* 2027-01-02: reduce welcome clutter without removing user controls. */
+      #${OVERLAY_ID} .h161-stage{min-height:clamp(360px,52vh,520px)}
+      #${OVERLAY_ID} details.h161-photo-settings{
+        grid-area:photos;align-self:start;min-width:0;width:100%;margin:2px 0 0
+      }
+      #${OVERLAY_ID} details.h161-photo-settings>summary{
+        list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+        min-height:40px;padding:9px 13px;border:1px solid rgba(255,225,153,.22);
+        border-radius:13px;background:rgba(7,18,40,.52);color:rgba(255,239,203,.88);
+        font:750 10px/1.3 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;
+        cursor:pointer;transition:background .18s,border-color .18s
+      }
+      #${OVERLAY_ID} details.h161-photo-settings>summary::-webkit-details-marker{display:none}
+      #${OVERLAY_ID} details.h161-photo-settings>summary:after{
+        content:"＋";flex:0 0 auto;color:#ffe4a3;font-size:15px;line-height:1
+      }
+      #${OVERLAY_ID} details.h161-photo-settings[open]>summary:after{content:"−"}
+      #${OVERLAY_ID} details.h161-photo-settings>summary:hover{
+        border-color:rgba(255,225,153,.52);background:rgba(25,35,58,.72)
+      }
+      #${OVERLAY_ID} details.h161-photo-settings>summary:focus-visible{
+        outline:2px solid #fff0bd;outline-offset:3px
+      }
+      #${OVERLAY_ID} .h161-photo-picker{
+        grid-area:auto;width:100%;max-width:none;margin:10px 0 0
+      }
+      #${OVERLAY_ID} .h161-personas{
+        grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 0
+      }
+      #${OVERLAY_ID} .h161-personas:before{
+        content:"AKTIVE HALDO-ROLLE";grid-column:1/-1;
+        color:rgba(255,235,190,.7);font:800 9px/1.3 system-ui,sans-serif;
+        letter-spacing:.15em;text-align:left
+      }
+      #${OVERLAY_ID} .h161-persona{
+        min-height:42px;padding:7px 9px;border-radius:13px;gap:7px;
+        justify-content:flex-start;font-size:11px;line-height:1.2;text-align:left;
+        white-space:normal;overflow-wrap:anywhere
+      }
+      #${OVERLAY_ID} .h161-persona-name{font-weight:850;letter-spacing:.015em}
+      #${OVERLAY_ID} .h161-persona[aria-pressed="true"]{
+        border-color:#ffe3a0;background:linear-gradient(110deg,rgba(139,91,26,.8),rgba(227,185,92,.42));
+        box-shadow:0 0 16px rgba(255,196,91,.16)
+      }
+      #${OVERLAY_ID} .h161-persona-note{font-size:9px;line-height:1.4;margin-top:3px}
+      @media(max-width:920px){
+        #${OVERLAY_ID} .h161-stage{min-height:240px;height:clamp(240px,36vh,340px)}
+        #${OVERLAY_ID} details.h161-photo-settings{margin:2px 0 0}
+        #${OVERLAY_ID} .h161-personas:before{text-align:center}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #${OVERLAY_ID} details.h161-photo-settings>summary{transition:none}
+      }
     `;
     document.head.appendChild(style);
   }
